@@ -30,7 +30,6 @@ collection model
 collection unknownKeyLines
 collection vars
 collection schemaBodies
-collection allParams
 collection params
 collection pathParams
 collection queryParams
@@ -598,7 +597,6 @@ collection operations.decided.clientOwnImports
 collection operations.decided.clientStandardImports
 collection operations.operation
 collection operations.serverTypeDefs
-collection vendorExtensions.decided.namedExamples
 collection vendorExtensions.decided.opErrorSchemaResponses
 collection vendorExtensions.decided.opExposedExtensions
 collection vendorExtensions.decided.opSignatureArgs
@@ -626,17 +624,14 @@ collection dateTimeParsers
 collection decided.clientExternalImports
 collection decided.clientOwnImports
 collection decided.clientStandardImports
-collection goComments
 collection goDeprecationSeparators
 collection goDeprecations
 collection goDescriptions
 collection goHeaders.all
 collection goHeaders.parsed
-collection goIntegerEnums
 collection goPointerFields
 collection goReaderFields
 collection goRequiredFields
-collection goStringEnums
 collection integerParsers
 collection lists
 collection longParsers
@@ -802,7 +797,6 @@ collection serverQualifiers
 collection optionsArguments
 collection rangeBranch
 collection statusBranch
-collection lastBranch
 collection javaApiClasses
 collection javaBodyReturns
 collection javaTagSummaries
@@ -1770,6 +1764,7 @@ collection barrelOAuth2ImplicitBlocks
 collection barrelOAuth2DeviceAuthorizationBlocks
 collection barrelOpenIdConnectBlocks
 collection barrelClientAuthMethodBlocks
+collection barrelOAuth2TokenBlocks
 collection perSchemeAuthExports
 collection serverNames
 collection serverRows
@@ -2634,6 +2629,7 @@ collection vendorExtensions.py.requestContentTypeArgument
 collection vendorExtensions.py.returnDocTypes
 collection vendorExtensions.py.scopeNoteLines
 collection vendorExtensions.py.serverArgument
+collection vendorExtensions.py.serverDocLines
 collection vendorExtensions.py.sseTerminatorArgument
 collection vendorExtensions.py.streamItemArgument
 collection vendorExtensions.py.streamOptionsParameters
@@ -2838,3 +2834,14 @@ collection vendorExtensions.kt.selectsArguments
 collection vendorExtensions.kt.selectsDocs
 collection vendorExtensions.kt.serverDocs
 collection vendorExtensions.kt.serverOverrides
+collection vendorExtensions.cs.plainSummaryTexts
+collection vendorExtensions.dartOp.httpInfoSummaryDocs
+collection vendorExtensions.rubyOp.serverDocs
+collection vendorExtensions.rust.serverDocs
+collection vendorExtensions.go.readOnlyNotes
+collection vendorExtensions.go.writeOnlyNotes
+collection vendorExtensions.rust.readOnlyNotes
+collection vendorExtensions.rust.writeOnlyNotes
+collection vendorExtensions.go.argumentExamples
+collection goExamples
+collection swiftExamples

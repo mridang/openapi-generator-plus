@@ -116,7 +116,7 @@ class HealthApi(BaseApi):
         options: Optional[PingHealthOptions] = None,
     ) -> StrictStr:
         """Reports that the service is up, with a body that names no model
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: StrictStr
         :raises ApiException: if fails to make API call
 
@@ -144,8 +144,8 @@ class HealthApi(BaseApi):
         self,
         options: Optional[PingHealthOptions] = None,
     ) -> "ApiResult[StrictStr]":
-        """Reports that the service is up, with a body that names no model (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Reports that the service is up, with a body that names no model, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -220,7 +220,7 @@ class HealthApi(BaseApi):
     ) -> StrictStr:
         """Probes one component, whose path parameter is an inline union with no schema name
         :param probe:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: StrictStr
         :raises ApiException: if fails to make API call
 
@@ -250,9 +250,9 @@ class HealthApi(BaseApi):
         probe: ProbeHealthProbeParameter,
         options: Optional[ProbeHealthOptions] = None,
     ) -> "ApiResult[StrictStr]":
-        """Probes one component, whose path parameter is an inline union with no schema name (with HTTP info)
+        """Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
         :param probe:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """

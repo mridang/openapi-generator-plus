@@ -23,7 +23,7 @@
     * `{{paramName}}` - {{{dataType}}}{{{vendorExtensions.ex.descriptionSuffix}}}
   {{#vendorExtensions.ex.exNamedExamples}}
 
-  ### `{{paramName}}` example — {{{decidedDoc.docSummary}}}
+  ### `{{paramName}}` example — {{{decidedDoc.docLabel}}}
 
       {{{decidedDoc.docValue}}}
   {{/vendorExtensions.ex.exNamedExamples}}
@@ -32,14 +32,14 @@
     * `{{paramName}}` - {{{dataType}}}{{{vendorExtensions.ex.descriptionSuffix}}}
   {{#vendorExtensions.ex.exNamedExamples}}
 
-  ### `{{paramName}}` example — {{{decidedDoc.docSummary}}}
+  ### `{{paramName}}` example — {{{decidedDoc.docLabel}}}
 
       {{{decidedDoc.docValue}}}
   {{/vendorExtensions.ex.exNamedExamples}}
   {{/vendorExtensions.ex.bodyParameters}}
 {{#vendorExtensions.ex.when.optionsDocs}}
   
-    * `options` - Optional per-call settings (`timeout`, `headers`, `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url`){{{vendorExtensions.ex.optionalParamsDoc}}}.
+    * `options` - {{{vendorExtensions.decided.opOptionsDoc}}}
 {{/vendorExtensions.ex.when.optionsDocs}}
   
     * `opts` - Keyword list.{{{vendorExtensions.ex.optsDoc}}}
@@ -139,7 +139,13 @@
   end
 
   @doc """
-  Same as `{{operationId}}` but returns the full `ApiResult`.
+  {{{vendorExtensions.decided.opHttpInfoSummaryDoc}}}
+{{#vendorExtensions.ex.externalDocs}}
+
+  ## See also
+
+    * [{{{linkText}}}]({{{url}}})
+{{/vendorExtensions.ex.externalDocs}}
   """
 {{#vendorExtensions.ex.deprecatedAttributeLines}}
   {{{.}}}

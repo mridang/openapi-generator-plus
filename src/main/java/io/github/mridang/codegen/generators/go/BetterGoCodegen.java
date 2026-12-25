@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.go;
 
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -33,7 +34,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
@@ -135,16 +135,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
                 "Version of the generated Go module (default: 1.0.0).").defaultValue("1.0.0"));
-        cliOptions.add(CliOption.newString(OPTION_REPOSITORY_URL,
-                "Source repository URL, written to the README."));
-        cliOptions.add(CliOption.newString(OPTION_HOMEPAGE_URL,
-                "Project homepage URL, written to the README."));
-        cliOptions.add(CliOption.newString(OPTION_AUTHORS,
-                "Comma-separated author names, written to the README."));
-        cliOptions.add(CliOption.newString(OPTION_DOCUMENTATION_URL,
-                "Documentation URL, written to the README (optional)."));
-        cliOptions.add(CliOption.newString(OPTION_ISSUE_TRACKER_URL,
-                "Issue tracker URL, written to the README (optional)."));
     }
 
     /**
@@ -618,13 +608,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     /**
      * Adds to the row of one Options parameter the lists the options template loops over.
      *
-     * @param param the row, with its Go name, reader flag and enum already set
+     * @param param the row, with its Go name and reader flag already set
      * @param required whether the parameter must be given
-     * @param doc how text is written in a comment
      */
-    @SuppressWarnings("unchecked")
-    static void prepareOptionsParameter(final Map<String, Object> param, final boolean required,
-            final DocText doc) {
+    static void prepareOptionsParameter(final Map<String, Object> param, final boolean required) {
         final boolean reader = OptionalBlock.isSet(param.get("isReader"));
         param.put("goRequiredFields", OptionalBlock.when(required));
         param.put("pointerMark", required && OptionalBlock.isSet(param.get("requiredNullable")) ? "*" : "");
@@ -635,17 +622,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         param.put("goDeprecations", OptionalBlock.when(OptionalBlock.isSet(param.get("deprecated"))));
         param.put("goDeprecationSeparators",
                 OptionalBlock.when(OptionalBlock.isSet(param.get("deprecated")) && OptionalBlock.isSet(description)));
-        final boolean enumerated = OptionalBlock.isSet(param.get("enumTypeName"));
-        param.put("goEnums", OptionalBlock.when(enumerated));
-        param.put("goStringEnums", OptionalBlock.when(enumerated && OptionalBlock.isSet(param.get("isStringEnum"))));
-        param.put("goIntegerEnums", OptionalBlock.when(enumerated && !OptionalBlock.isSet(param.get("isStringEnum"))));
-        final Object values = param.get("enumValues");
-        for (final Object value : values instanceof List ? (List<?>) values : List.of()) {
-            final Map<String, Object> constant = (Map<String, Object>) value;
-            final Object note = constant.get("enumDescription");
-            constant.put("goComments", OptionalBlock.of(OptionalBlock.isSet(note)
-                    ? doc.line(DocText.Unescape.DOUBLE_QUOTED.apply(String.valueOf(note))) : null));
-        }
     }
 
     @Override
@@ -664,59 +640,11 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         boolean hasCivilImport = false;
         boolean hasTimeImport = false;
         boolean hasDecimalImport = false;
-        boolean hasIntEnum = false;
         for (int i = 0; i < optionsParams.size(); i++) {
             final CodegenParameter p = optionsParams.get(i);
             final Map<String, Object> param = options.rows().get(i);
             param.put("name", optionsFieldName(p.paramName));
             param.put("isReader", "io.Reader".equals(p.dataType) || "*BodySource".equals(p.dataType));
-            final String className = options.className();
-            /* An inline enum parameter is a named type with a constant per allowed
-             * value, like an inline enum on a model (F876). */
-            final boolean inlineEnum =
-                    p.isEnum
-                            && !p.isContainer
-                            && p._enum != null
-                            && !p._enum.isEmpty()
-                            && (p.isString || p.isInteger || p.isLong);
-            if (inlineEnum) {
-                final String optionsBase =
-                        className.endsWith("Options")
-                                ? className.substring(0, className.length() - "Options".length())
-                                : className;
-                final String enumType = optionsBase + optionsFieldName(p.paramName);
-                final String enumBase = p.isInteger ? "int32" : p.isLong ? "int64" : "string";
-                final List<Map<String, Object>> enumValues = new ArrayList<>();
-                final Set<String> usedNames = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-                for (final String value : p._enum) {
-                    final Map<String, Object> declared = declaredEnumVar(p.allowableValues, value);
-                    final String memberName =
-                            declared != null && Boolean.TRUE.equals(declared.get("nameSupplied"))
-                                    ? String.valueOf(declared.get("name"))
-                                    : toEnumVarName(value, enumBase);
-                    String constName = enumType + memberName;
-                    while (!usedNames.add(constName)) {
-                        constName = constName + "2";
-                    }
-                    final Map<String, Object> constant = new LinkedHashMap<>();
-                    constant.put("constName", constName);
-                    constant.put(
-                            "literal",
-                            "string".equals(enumBase) ? "\"" + GoModelDescriptor.DESCRIPTOR.stringBody(value) + "\"" : value);
-                    if (declared != null && declared.get("enumDescription") != null) {
-                        constant.put("enumDescription", String.valueOf(declared.get("enumDescription")));
-                    }
-                    enumValues.add(constant);
-                }
-                param.put("enumTypeName", enumType);
-                param.put("enumBase", enumBase);
-                param.put("isStringEnum", "string".equals(enumBase));
-                param.put("enumValues", enumValues);
-                param.put("dataType", enumType);
-                if (!"string".equals(enumBase)) {
-                    hasIntEnum = true;
-                }
-            }
             // A date-time options param emits the generated
             // models.DateTime wrapper, which is reported as a
             // primitive (or sits inside a map) and would otherwise skip the model
@@ -755,13 +683,13 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 /* The models package also holds helper types a parameter can print, such as Set. */
                 hasModelImport = true;
             }
-            prepareOptionsParameter(param, p.required, docText());
+            prepareOptionsParameter(param, p.required);
+            param.put("goExamples", GoOperationView.exampleRows(param.get("pluralExamples"), docText()));
             /* A model the decided type names inside a map needs the dot-import too. */
             hasModelImport |= !decidedModels(p).isEmpty();
         }
 
         context.put("packageName", "options");
-        context.put("hasIntEnum", hasIntEnum);
         context.put("moduleName", packageName);
         if (hasModelImport) {
             context.put("hasModelImport", true);
@@ -1900,7 +1828,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     /** Declares the packages a generated file imports when the matching flag of the file is set, in order. */
     private void declareImportFlags() {
         final Map<String, String> standard = new LinkedHashMap<>();
-        standard.put("hasIntEnum", "strconv");
         standard.put("hasIoImport", "io");
         standard.put("hasNetipImport", "net/netip");
         standard.put("hasStringsImport", "strings");
@@ -1948,7 +1875,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         "var base opts.%{type}")
                 .form("pageDoc", "*", "")
                 .form("pageDoc", "options",
-                        "// param options: Options for query, header, form, and cookie parameters;"
-                                + " they are repeated on every page.");
+                        "// param options: " + OperationProse.PARAMETERS);
     }
 }

@@ -154,7 +154,7 @@ defmodule {{moduleName}}.TransportOptions do
             timeout: {{transportDefaults.timeoutMillisGrouped}},
             follow_redirects: true,
             max_redirects: nil,
-            user_agent: "{{userAgentDefault}}",
+            user_agent: "{{userAgentProduct}}/" <> {{moduleName}}.version() <> " (elixir)",
             default_headers: %{},
             inject_request_id: false,
             idempotency_header: nil,

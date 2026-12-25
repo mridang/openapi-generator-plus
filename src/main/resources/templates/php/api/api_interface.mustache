@@ -53,22 +53,28 @@ interface {{apiInterfaceName}}
 {{#vendorExtensions.phpView.resultMethods}}
 
     /**
+     * {{{vendorExtensions.phpView.httpInfoSummary}}}
+     *
 {{>api/operation_interface_info_doc}}
      * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
      * @throws \{{invokerPackage}}\Errors\ApiException
 {{>api/operation_doc_throws}}
 {{>api/operation_doc_deprecated}}
+{{>api/operation_doc_see}}
      */
     public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
 {{/vendorExtensions.phpView.resultMethods}}
 {{#vendorExtensions.phpView.voidMethods}}
 
     /**
+     * {{{vendorExtensions.phpView.httpInfoSummary}}}
+     *
 {{>api/operation_interface_info_doc}}
      * @return ApiResult<null>
      * @throws \{{invokerPackage}}\Errors\ApiException
 {{>api/operation_doc_throws}}
 {{>api/operation_doc_deprecated}}
+{{>api/operation_doc_see}}
      */
     public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
 {{/vendorExtensions.phpView.voidMethods}}

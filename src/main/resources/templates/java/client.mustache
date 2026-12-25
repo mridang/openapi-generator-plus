@@ -67,6 +67,9 @@ import javax.annotation.Nullable;
  * spells it the same way. */
 public final class {{clientClassName}} implements {{clientInterfaceName}} {
 
+    /** The version of this SDK, which the default User-Agent and the telemetry scope carry. */
+    public static final String VERSION = "{{artifactVersion}}";
+
     private final ApiClient apiClient;
 
     /** Sends the requests of {@link #request}, through the same pipeline as the API groups. */
@@ -242,7 +245,9 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
      *
      * @param method  one of {{{undocumented.methodList}}}, in any case
      * @param path    a path that starts with {@code /}, which is joined to the base URL, or an
-     *     absolute {@code http} or {@code https} URL, which is used as it is
+     *     absolute {@code http} or {@code https} URL, which is used as it is and gets the credential
+     *     of the client only when its scheme, host and port are those of the base URL or of one of
+     *     the {@code credentialOrigins} of the options
      * @param query   query values by name: a string, number or boolean, or a list of them (the key
      *     repeats); a {@code null} value is left out; {@code null} for none
      * @param headers request headers, which win over the default headers, or {@code null}
@@ -269,6 +274,7 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
                 body,
                 options == null ? null : options.timeout(),
                 options == null ? null : options.maxRetries(),
+                options == null ? List.of() : options.credentialOrigins(),
                 options == null ? null : options.omitHeaders());
     }
 
@@ -291,9 +297,11 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
                 @Nullable Object body,
                 @Nullable Integer timeoutMillis,
                 @Nullable Integer maxRetries,
+                List<String> credentialOrigins,
                 @Nullable List<String> omitHeaders) {
             return invokeRequest(
-                    method, path, query, headers, body, timeoutMillis, maxRetries, omitHeaders);
+                    method, path, query, headers, body, timeoutMillis, maxRetries, credentialOrigins,
+                    omitHeaders);
         }
     }
 

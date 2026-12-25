@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// DossierStepGate What the step waits for
+/// What the step waits for
 public struct DossierStepGate: Codable, Sendable, Equatable, Hashable {
   public let condition: String?
 

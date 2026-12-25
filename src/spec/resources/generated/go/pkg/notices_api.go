@@ -41,13 +41,14 @@ func NewNoticesApi(apiClient ApiClient, config *Configuration, authenticator Aut
 // NoticesApiInterface is the set of operations NoticesApi provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
 type NoticesApiInterface interface {
+	// The AcknowledgeNotice operation.
 	AcknowledgeNotice(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (*NoticeAcknowledgement, error)
+	// The AcknowledgeNotice operation with its status code, headers and body.
 	AcknowledgeNoticeWithHTTPInfo(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (*ApiResult[NoticeAcknowledgement], error)
-	AcknowledgeNoticeAsRequest(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	AcknowledgeNoticeWithStreamingResponse(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The AttachNoticeImage operation.
 	AttachNoticeImage(ctx context.Context, body *BodySource, callOptions ...RequestOption) error
+	// The AttachNoticeImage operation with its status code, headers and body.
 	AttachNoticeImageWithHTTPInfo(ctx context.Context, body *BodySource, callOptions ...RequestOption) (*ApiResult[any], error)
-	AttachNoticeImageAsRequest(ctx context.Context, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error)
 }
 
 var _ NoticesApiInterface = (*NoticesApi)(nil)
@@ -55,8 +56,8 @@ var _ NoticesApiInterface = (*NoticesApi)(nil)
 // AcknowledgeNotice Acknowledge a notice
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Response 200 example: Example
 // {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
@@ -76,91 +77,12 @@ func (a *NoticesApi) AcknowledgeNotice(ctx context.Context, options *opts.Acknow
 	return result.Data, nil
 }
 
-// AcknowledgeNoticeWithHTTPInfo performs the AcknowledgeNotice operation and returns the full API result.
+// AcknowledgeNoticeWithHTTPInfo Acknowledge a notice, with its status code, headers and body.
 func (a *NoticesApi) AcknowledgeNoticeWithHTTPInfo(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (_ *ApiResult[NoticeAcknowledgement], callErr error) {
-	params, err := a.acknowledgeNoticeParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data NoticeAcknowledgement
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *NoticeAcknowledgement
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[NoticeAcknowledgement]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for NoticesApi.AcknowledgeNotice: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[NoticeAcknowledgement]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* acknowledgeNoticeParams checks the arguments of AcknowledgeNotice and describes its call. */
-func (a *NoticesApi) acknowledgeNoticeParams(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -180,11 +102,12 @@ func (a *NoticesApi) acknowledgeNoticeParams(ctx context.Context, options *opts.
 	}
 	var requestBody any = formBody
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "acknowledgeNotice",
 		urlTemplate:  "/notices/acknowledgement",
+		call:         call,
 		order:        []string{"reference"},
 		method:       "POST",
 		path:         path,
@@ -197,42 +120,81 @@ func (a *NoticesApi) acknowledgeNoticeParams(ctx context.Context, options *opts.
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// AcknowledgeNoticeAsRequest builds the request of AcknowledgeNotice and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *NoticesApi) AcknowledgeNoticeAsRequest(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.acknowledgeNoticeParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data NoticeAcknowledgement
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *NoticeAcknowledgement
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[NoticeAcknowledgement]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "POST", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for NoticesApi.AcknowledgeNotice: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// AcknowledgeNoticeWithStreamingResponse performs the AcknowledgeNotice operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *NoticesApi) AcknowledgeNoticeWithStreamingResponse(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.acknowledgeNoticeParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[NoticeAcknowledgement]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // AttachNoticeImage Attach an image to the notice board
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL, WithRequestContentType.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRequestContentType)
 //
 // PUT /notices/attachment
 func (a *NoticesApi) AttachNoticeImage(ctx context.Context, body *BodySource, callOptions ...RequestOption) error {
@@ -244,32 +206,12 @@ func (a *NoticesApi) AttachNoticeImage(ctx context.Context, body *BodySource, ca
 	return nil
 }
 
-// AttachNoticeImageWithHTTPInfo performs the AttachNoticeImage operation and returns the full API result.
+// AttachNoticeImageWithHTTPInfo Attach an image to the notice board, with its status code, headers and body.
 func (a *NoticesApi) AttachNoticeImageWithHTTPInfo(ctx context.Context, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
-	params, err := a.attachNoticeImageParams(ctx, body, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* attachNoticeImageParams checks the arguments of AttachNoticeImage and describes its call. */
-func (a *NoticesApi) attachNoticeImageParams(ctx context.Context, body *BodySource, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -328,11 +270,12 @@ func (a *NoticesApi) attachNoticeImageParams(ctx context.Context, body *BodySour
 		}
 	}
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "attachNoticeImage",
 		urlTemplate:  "/notices/attachment",
+		call:         call,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -346,16 +289,15 @@ func (a *NoticesApi) attachNoticeImageParams(ctx context.Context, body *BodySour
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
-
-// AttachNoticeImageAsRequest builds the request of AttachNoticeImage and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *NoticesApi) AttachNoticeImageAsRequest(ctx context.Context, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.attachNoticeImageParams(ctx, body, callOptions)
+	})
 	if err != nil {
 		return nil, err
 	}
-	return a.buildRequest(params)
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }

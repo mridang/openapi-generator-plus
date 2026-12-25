@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.ruby;
 
+import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
@@ -8,7 +9,6 @@ import io.github.mridang.codegen.generators.files.FileCondition;
 
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
-import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
@@ -122,16 +122,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 .defaultValue("1.0.0"));
         cliOptions.add(CliOption.newString(CodegenConstants.MODULE_NAME,
                 CodegenConstants.MODULE_NAME_DESC));
-        cliOptions.add(CliOption.newString("authors",
-                "Comma-separated authors written to the gemspec (default: the API title)."));
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "Source repository URL, written to the gemspec as source_code_uri."));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "Home page URL, written to the gemspec as homepage."));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "Documentation URL, written to the gemspec as documentation_uri."));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "Issue tracker URL, written to the gemspec as bug_tracker_uri."));
         cliOptions.add(CliOption.newString("apiErrorParent",
                 "Fully-qualified superclass for the generated ApiException, and the SDK-wide "
                         + "error base under which all serialization/HTTP errors are rooted. "
@@ -369,25 +359,17 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * {@code licenseId} the shared generator already carries.
      */
     private void putManifestMetadata() {
-        final String authors = getPropertyOrDefault("authors", "");
         final List<Map<String, String>> authorList = new ArrayList<>();
-        for (final String author : Splitter.on(',').split(authors)) {
-            if (!author.trim().isEmpty()) {
-                authorList.add(Map.of("name", RubyModelDescriptor.DESCRIPTOR.stringBody(author.trim())));
-            }
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
+            authorList.add(Map.of("name", RubyModelDescriptor.DESCRIPTOR.stringBody(name)));
         }
         additionalProperties.put("authorList", authorList);
         additionalProperties.put("hasAuthorList", !authorList.isEmpty());
-        for (final String key :
-                new String[] {"repositoryUrl", "homepageUrl", "documentationUrl", "issueTrackerUrl"}) {
-            final String value = getPropertyOrDefault(key, "").trim();
-            if (value.isEmpty()) {
-                // An absent option stays absent: an empty string would still open a section.
-                additionalProperties.remove(key);
-                continue;
+        for (final String key : PackageOptions.URLS) {
+            final Object value = additionalProperties.get(key);
+            if (value != null) {
+                additionalProperties.put(key + "Literal", RubyModelDescriptor.DESCRIPTOR.stringBody(value.toString()));
             }
-            additionalProperties.put(key, value);
-            additionalProperties.put(key + "Literal", RubyModelDescriptor.DESCRIPTOR.stringBody(value));
         }
     }
 
@@ -782,7 +764,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /** Sentinel return type for a top-level {@code format: byte} response. */
-    private static final String BYTE_RETURN_TYPE = "ByteArray";
+    static final String BYTE_RETURN_TYPE = "ByteArray";
 
     /**
      * Re-types a top-level bare {@code format: byte} response so the transport

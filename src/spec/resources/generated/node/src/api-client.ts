@@ -26,14 +26,6 @@ import type { Clock } from "./clock.js";
  *   `TransportOptions.defaultHeaders`. Used for OAuth2 token and OIDC
  *   discovery requests, which go to the identity provider and must not carry
  *   an `Authorization` or API-key default meant for the API.
- * - `omitDefaultHeaders` -- the names, in any case, of the transport's default
- *   headers to leave off this one request (the per-call `omitHeaders`). The
- *   headers passed with the request are sent whatever their name.
- * - `attemptHeader` -- the name of the header that holds the attempt number.
- *   The headers passed with the request carry the number of the first attempt;
- *   the transport writes the number of each retry in its place.
- * - `plainBody` -- returns the body before it was compressed; called at most
- *   once, when a compressed body is answered with 415.
  * - `signal` -- aborts the request when it fires. The transport rejects with
  *   the signal's reason (an `AbortError` by default), which is distinct from
  *   the timeout error.
@@ -48,14 +40,6 @@ import type { Clock } from "./clock.js";
 export interface SendRequestOptions {
   readonly noRedirect?: boolean;
   readonly noDefaultHeaders?: boolean;
-  readonly omitDefaultHeaders?: readonly string[];
-  readonly attemptHeader?: string;
-  /**
-   * Returns the body before it was compressed. When a compressed body is
-   * answered with 415, the transport sends what it returns once, at once and
-   * without the `Content-Encoding` header, and does not count that as a retry.
-   */
-  readonly plainBody?: () => string;
   readonly signal?: AbortSignal;
   readonly timeout?: number | null;
   readonly maxRetries?: number;
@@ -104,25 +88,18 @@ export interface SendStreamingOptions extends SendRequestOptions {
  * - `headers` -- extra headers sent with this call. They replace a header of
  *   the same name from the client defaults or the operation, but never the
  *   authentication headers.
- * - `omitHeaders` -- the names of the default headers to leave out of this call.
  * - `rawQuery` -- query text appended after the encoded query parameters
  *   exactly as written.
  * - `rawBody` -- fields the specification does not declare, merged into the
  *   top level of a JSON object body after the documented properties.
- * - `requestUrl` -- an absolute URL that takes the place of the base URL, the
- *   path and the documented query.
+ * - `credentialOrigins` -- the origins `request` may send the credential of the
+ *   client to, besides the origin of the base URL.
  */
 export interface RequestOptions {
   readonly signal?: AbortSignal;
   readonly timeout?: number | null;
   readonly maxRetries?: number;
   readonly headers?: Readonly<Record<string, string>>;
-  /**
-   * Default headers to leave out of this call: it is sent as if neither the configuration nor the
-   * transport options held a header of these names, in any case. A header the call sets itself, and
-   * the credential of the client, are still sent. A name that no default header has does nothing.
-   */
-  readonly omitHeaders?: readonly string[];
   /**
    * Query text appended after the encoded query parameters exactly as written, for a parameter the
    * specification does not declare. It may hold only URL query characters and complete
@@ -137,14 +114,12 @@ export interface RequestOptions {
    */
   readonly rawBody?: Record<string, unknown>;
   /**
-   * An absolute http or https URL that the server returned, such as a saved link or a delta link,
-   * to send this call to; the result is still the typed one of the operation. It takes the place of
-   * the base URL, the path and the documented query, so the path and query arguments of the call
-   * are not sent. The credential of the client is sent only when the URL has the origin (scheme,
-   * host and port) of the base URL. On a `...Pages` method the URL is the first page. Any other text
-   * is refused with a `TypeError` before anything is sent.
+   * The origins, such as `https://files.example.com`, that `request` with an absolute URL may
+   * send the credential of the client to, besides the origin of the base URL. An origin is the
+   * scheme, the host and the port. A request to any other origin goes out without the credential.
+   * An operation of the specification ignores it.
    */
-  readonly requestUrl?: string;
+  readonly credentialOrigins?: readonly string[];
 }
 
 /**

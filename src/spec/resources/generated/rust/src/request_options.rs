@@ -26,9 +26,11 @@ pub struct RequestOptions {
     /// Cancels this call when the token is cancelled: the call fails with
     /// `CancelledException`, and a token that is already cancelled sends nothing.
     pub cancellation_token: Option<CancellationToken>,
-    /// The names, in any case, of default headers this call leaves out: it is sent as
-    /// if neither the configuration nor the transport options held them.
-    pub omit_headers: Vec<String>,
+    /// The origins, such as `https://files.example.com`, that a call with an
+    /// absolute URL may send the credential of the client to, besides the origin
+    /// of the base URL. An origin is the scheme, the host and the port. A request
+    /// to any other origin goes out without the credential.
+    pub credential_origins: Vec<String>,
 }
 
 impl RequestOptions {
@@ -55,12 +57,13 @@ impl RequestOptions {
         self
     }
 
-    /// Leaves the default headers of these names, in any case, out of this call. A
-    /// header the call sets itself, and the credential of the client, are still sent.
-    /// The names of several calls add up.
-    pub fn omit_headers(mut self, names: &[&str]) -> Self {
-        self.omit_headers
-            .extend(names.iter().map(|name| name.to_string()));
+    /// Sets the origins, besides that of the base URL, that may receive the
+    /// credential of the client.
+    pub fn credential_origins(
+        mut self,
+        origins: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
+        self.credential_origins = origins.into_iter().map(Into::into).collect();
         self
     }
 }

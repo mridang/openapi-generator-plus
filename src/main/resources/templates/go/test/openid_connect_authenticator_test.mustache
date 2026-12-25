@@ -21,6 +21,7 @@ import (
 	"{{packageName}}/pkg/auth"
 	"{{packageName}}/pkg/auth/oauth"
 	apierrors "{{packageName}}/pkg/errors"
+	"{{packageName}}/pkg/secret"
 )
 
 // fakeOIDCClient implements auth.ApiClient for OpenID Connect tests.
@@ -1588,5 +1589,32 @@ func TestOpenIdConnectAuthenticator_DoesNotSendTheTransportDefaultHeadersToTheDi
 	}
 	if got := headers.Get("X-Default-Header"); got != "" {
 		t.Errorf("expected no transport default header on the discovery request, got %q", got)
+	}
+}
+
+// A token restored before the first discovery lets the OpenID Connect authenticator authenticate without a code exchange, and a revoked one needs a new exchange.
+// bhv: authoidc950
+func TestOpenIdConnectAuthenticator_ATokenRestoredBeforeTheFirstDiscoveryNeedsNoCodeExchangeAndARevokedOneNeedsANewOne(t *testing.T) {
+	t.Parallel()
+	client := &recordingTokenClient{responses: []fakeResponse{
+		oidcDiscoveryResponse("max-age=3600"),
+		{body: "", statusCode: 200},
+	}}
+	authObj := createOpenIdConnectAuthenticator()
+	authObj.SetApiClient(client)
+	authObj.RestoreToken(oauth.OAuth2Token{AccessToken: secret.New{{secretTypeName}}("saved")})
+
+	headers, err := authObj.AuthHeadersOrError()
+	if err != nil || headers["Authorization"] != "Bearer saved" {
+		t.Errorf("expected the saved token, got %v (%v)", headers, err)
+	}
+	if err := authObj.RevokeToken("https://auth.example.com/revoke"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := client.requests[1].body; got != "client_id=my-client-id&client_secret=my-client-secret&token=saved&token_type_hint=access_token" {
+		t.Errorf("unexpected revocation %q", got)
+	}
+	if _, err := authObj.AuthHeadersOrError(); !errors.Is(err, oauth.ErrAuthCodeNotExchanged) {
+		t.Errorf("expected ErrAuthCodeNotExchanged, got %v", err)
 	}
 }

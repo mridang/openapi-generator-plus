@@ -10,14 +10,12 @@
 import type { ApiClient, RequestOptions } from "../api-client.js";
 import { ApiException } from "../errors/api-exception.js";
 import type { ApiResult } from "../api-result.js";
-import type { BuiltRequest } from "../built-request.js";
 import { Paginator } from "../paginator.js";
 import type { BodySource } from "../body-source.js";
 import type { ByteStream } from "../byte-stream.js";
 import type { Authenticator } from "../auth/authenticator.js";
 import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
-import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import { ValueSerializer } from "../value-serializer.js";
@@ -257,980 +255,918 @@ export class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServe
 }
 /**
  * The contract of {@link PetApi}: every operation of the Pet API group and its
- * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
+ * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface PetApiInterface {
+  /**
+   * The `addPet` operation.
+   */
   addPet(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>;
+  /**
+   * The `addPet` operation with its status code, headers and body.
+   */
   addPetWithHttpInfo(
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
-  addPetAsRequest(
-    pet: DeepInput<Pet>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  addPetWithStreamingResponse(
-    pet: DeepInput<Pet>,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `addPetLabel` operation.
+   */
   addPetLabel(
     petId: bigint,
     petLabel: DeepInput<PetLabel>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `addPetLabel` operation with its status code, headers and body.
+   */
   addPetLabelWithHttpInfo(
     petId: bigint,
     petLabel: DeepInput<PetLabel>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  addPetLabelAsRequest(
-    petId: bigint,
-    petLabel: DeepInput<PetLabel>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `addPetLabelForm` operation.
+   */
   addPetLabelForm(
     petId: bigint,
     options: AddPetLabelFormOptions,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `addPetLabelForm` operation with its status code, headers and body.
+   */
   addPetLabelFormWithHttpInfo(
     petId: bigint,
     options: AddPetLabelFormOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  addPetLabelFormAsRequest(
-    petId: bigint,
-    options: AddPetLabelFormOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `addPetPhotos` operation.
+   */
   addPetPhotos(
     petId: bigint,
     options: AddPetPhotosOptions,
     requestOptions?: RequestOptions,
   ): Promise<Array<Photo>>;
+  /**
+   * The `addPetPhotos` operation with its status code, headers and body.
+   */
   addPetPhotosWithHttpInfo(
     petId: bigint,
     options: AddPetPhotosOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Photo>>>;
-  addPetPhotosAsRequest(
-    petId: bigint,
-    options: AddPetPhotosOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  addPetPhotosWithStreamingResponse(
-    petId: bigint,
-    options: AddPetPhotosOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `addPetTreatment` operation.
+   */
   addPetTreatment(
     petId: bigint,
     petTreatment: DeepInput<PetTreatment>,
     requestOptions?: RequestOptions,
   ): Promise<PetTreatment>;
+  /**
+   * The `addPetTreatment` operation with its status code, headers and body.
+   */
   addPetTreatmentWithHttpInfo(
     petId: bigint,
     petTreatment: DeepInput<PetTreatment>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetTreatment>>;
-  addPetTreatmentAsRequest(
-    petId: bigint,
-    petTreatment: DeepInput<PetTreatment>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  addPetTreatmentWithStreamingResponse(
-    petId: bigint,
-    petTreatment: DeepInput<PetTreatment>,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `appendPetNote` operation.
+   */
   appendPetNote(
     petId: bigint,
     options?: AppendPetNoteOptions,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `appendPetNote` operation with its status code, headers and body.
+   */
   appendPetNoteWithHttpInfo(
     petId: bigint,
     options?: AppendPetNoteOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  appendPetNoteAsRequest(
-    petId: bigint,
-    options?: AppendPetNoteOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `attachPetFiles` operation.
+   */
   attachPetFiles(
     petId: bigint,
     options: AttachPetFilesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
+  /**
+   * The `attachPetFiles` operation with its status code, headers and body.
+   */
   attachPetFilesWithHttpInfo(
     petId: bigint,
     options: AttachPetFilesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
-  attachPetFilesAsRequest(
-    petId: bigint,
-    options: AttachPetFilesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  attachPetFilesWithStreamingResponse(
-    petId: bigint,
-    options: AttachPetFilesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `attachPetImage` operation.
+   */
   attachPetImage(
     petId: bigint,
     options: AttachPetImageOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
+  /**
+   * The `attachPetImage` operation with its status code, headers and body.
+   */
   attachPetImageWithHttpInfo(
     petId: bigint,
     options: AttachPetImageOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
-  attachPetImageAsRequest(
-    petId: bigint,
-    options: AttachPetImageOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  attachPetImageWithStreamingResponse(
-    petId: bigint,
-    options: AttachPetImageOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `createAdoption` operation.
+   */
   createAdoption(
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
   ): Promise<Adoption>;
+  /**
+   * The `createAdoption` operation with its status code, headers and body.
+   */
   createAdoptionWithHttpInfo(
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Adoption>>;
-  createAdoptionAsRequest(
-    adoption: DeepInput<Adoption>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  createAdoptionWithStreamingResponse(
-    adoption: DeepInput<Adoption>,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `deletePet` operation.
+   */
   deletePet(
     petId: bigint,
     options?: DeletePetOptions,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `deletePet` operation with its status code, headers and body.
+   */
   deletePetWithHttpInfo(
     petId: bigint,
     options?: DeletePetOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  deletePetAsRequest(
-    petId: bigint,
-    options?: DeletePetOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `downloadPetDocument` operation.
+   */
   downloadPetDocument(
     petId: bigint,
     documentId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
+  /**
+   * The `downloadPetDocument` operation with its status code, headers and body.
+   */
   downloadPetDocumentWithHttpInfo(
     petId: bigint,
     documentId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
-  downloadPetDocumentAsRequest(
-    petId: bigint,
-    documentId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `findPetsBornOn` operation.
+   */
   findPetsBornOn(
     bornOn: string | Date,
     requestOptions?: RequestOptions,
   ): Promise<Array<Pet>>;
+  /**
+   * The `findPetsBornOn` operation with its status code, headers and body.
+   */
   findPetsBornOnWithHttpInfo(
     bornOn: string | Date,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>>;
-  findPetsBornOnAsRequest(
-    bornOn: string | Date,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  findPetsBornOnWithStreamingResponse(
-    bornOn: string | Date,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
-  /** @deprecated This operation is deprecated. */
+  /**
+   * The `findPetsByStatus` operation.
+   * @deprecated This operation is deprecated.
+   */
   findPetsByStatus(
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
   ): Promise<Array<Pet>>;
-  /** @deprecated This operation is deprecated. */
+  /**
+   * The `findPetsByStatus` operation with its status code, headers and body.
+   * @deprecated This operation is deprecated.
+   */
   findPetsByStatusWithHttpInfo(
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>>;
-  /** @deprecated This operation is deprecated. */
-  findPetsByStatusAsRequest(
-    options?: FindPetsByStatusOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  /** @deprecated This operation is deprecated. */
-  findPetsByStatusWithStreamingResponse(
-    options?: FindPetsByStatusOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `getExternalPetInfo` operation.
+   */
   getExternalPetInfo(
     petId: bigint,
     server?: GetExternalPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `getExternalPetInfo` operation with its status code, headers and body.
+   */
   getExternalPetInfoWithHttpInfo(
     petId: bigint,
     server?: GetExternalPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
-  getExternalPetInfoAsRequest(
-    petId: bigint,
-    server?: GetExternalPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  getExternalPetInfoWithStreamingResponse(
-    petId: bigint,
-    server?: GetExternalPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `getMultiServerPetInfo` operation.
+   */
   getMultiServerPetInfo(
     petId: bigint,
     server?: GetMultiServerPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `getMultiServerPetInfo` operation with its status code, headers and body.
+   */
   getMultiServerPetInfoWithHttpInfo(
     petId: bigint,
     server?: GetMultiServerPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
-  getMultiServerPetInfoAsRequest(
-    petId: bigint,
-    server?: GetMultiServerPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  getMultiServerPetInfoWithStreamingResponse(
-    petId: bigint,
-    server?: GetMultiServerPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `getPetAvatar` operation.
+   */
   getPetAvatar(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
+  /**
+   * The `getPetAvatar` operation with its status code, headers and body.
+   */
   getPetAvatarWithHttpInfo(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
-  getPetAvatarAsRequest(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `getPetAvatarThumbnail` operation.
+   */
   getPetAvatarThumbnail(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<Uint8Array>;
+  /**
+   * The `getPetAvatarThumbnail` operation with its status code, headers and body.
+   */
   getPetAvatarThumbnailWithHttpInfo(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Uint8Array>>;
-  getPetAvatarThumbnailAsRequest(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  getPetAvatarThumbnailWithStreamingResponse(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
-  /** @deprecated This operation is deprecated. */
+  /**
+   * The `getPetById` operation.
+   * @deprecated This operation is deprecated.
+   */
   getPetById(
     petId: bigint,
     server?: GetPetByIdServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
-  /** @deprecated This operation is deprecated. */
+  /**
+   * The `getPetById` operation with its status code, headers and body.
+   * @deprecated This operation is deprecated.
+   */
   getPetByIdWithHttpInfo(
     petId: bigint,
     server?: GetPetByIdServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
-  /** @deprecated This operation is deprecated. */
-  getPetByIdAsRequest(
-    petId: bigint,
-    server?: GetPetByIdServer,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  /** @deprecated This operation is deprecated. */
-  getPetByIdWithStreamingResponse(
-    petId: bigint,
-    server?: GetPetByIdServer,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `getPetByName` operation.
+   */
   getPetByName(
     name: string,
     options: GetPetByNameOptions,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `getPetByName` operation with its status code, headers and body.
+   */
   getPetByNameWithHttpInfo(
     name: string,
     options: GetPetByNameOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
-  getPetByNameAsRequest(
-    name: string,
-    options: GetPetByNameOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  getPetByNameWithStreamingResponse(
-    name: string,
-    options: GetPetByNameOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `getPetByNote` operation.
+   */
   getPetByNote(
     options: GetPetByNoteOptions,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `getPetByNote` operation with its status code, headers and body.
+   */
   getPetByNoteWithHttpInfo(
     options: GetPetByNoteOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
-  getPetByNoteAsRequest(
-    options: GetPetByNoteOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  getPetByNoteWithStreamingResponse(
-    options: GetPetByNoteOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `getPetPassport` operation.
+   */
   getPetPassport(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<PetPassport>;
+  /**
+   * The `getPetPassport` operation with its status code, headers and body.
+   */
   getPetPassportWithHttpInfo(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetPassport>>;
-  getPetPassportAsRequest(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  getPetPassportWithStreamingResponse(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `getPetPhoto` operation.
+   */
   getPetPhoto(
     petId: bigint,
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
+  /**
+   * The `getPetPhoto` operation with its status code, headers and body.
+   */
   getPetPhotoWithHttpInfo(
     petId: bigint,
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
-  getPetPhotoAsRequest(
-    petId: bigint,
-    photoId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `getPetPhotoJpeg` operation.
+   */
   getPetPhotoJpeg(
     petId: bigint,
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
+  /**
+   * The `getPetPhotoJpeg` operation with its status code, headers and body.
+   */
   getPetPhotoJpegWithHttpInfo(
     petId: bigint,
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
-  getPetPhotoJpegAsRequest(
-    petId: bigint,
-    photoId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `getPetPhotoPng` operation.
+   */
   getPetPhotoPng(
     petId: bigint,
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
+  /**
+   * The `getPetPhotoPng` operation with its status code, headers and body.
+   */
   getPetPhotoPngWithHttpInfo(
     petId: bigint,
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
-  getPetPhotoPngAsRequest(
-    petId: bigint,
-    photoId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `getPetSummary` operation.
+   */
   getPetSummary(
     petId: bigint,
     asOf: string | Date,
     options: GetPetSummaryOptions,
     requestOptions?: RequestOptions,
   ): Promise<string>;
+  /**
+   * The `getPetSummary` operation with its status code, headers and body.
+   */
   getPetSummaryWithHttpInfo(
     petId: bigint,
     asOf: string | Date,
     options: GetPetSummaryOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<string>>;
-  getPetSummaryAsRequest(
-    petId: bigint,
-    asOf: string | Date,
-    options: GetPetSummaryOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  getPetSummaryWithStreamingResponse(
-    petId: bigint,
-    asOf: string | Date,
-    options: GetPetSummaryOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `getPetTag` operation.
+   */
   getPetTag(
     petId: bigint,
     tagName: string,
     options?: GetPetTagOptions,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `getPetTag` operation with its status code, headers and body.
+   */
   getPetTagWithHttpInfo(
     petId: bigint,
     tagName: string,
     options?: GetPetTagOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
-  getPetTagAsRequest(
-    petId: bigint,
-    tagName: string,
-    options?: GetPetTagOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  getPetTagWithStreamingResponse(
-    petId: bigint,
-    tagName: string,
-    options?: GetPetTagOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `getStagingPetInfo` operation.
+   */
   getStagingPetInfo(
     petId: bigint,
     server?: GetStagingPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `getStagingPetInfo` operation with its status code, headers and body.
+   */
   getStagingPetInfoWithHttpInfo(
     petId: bigint,
     server?: GetStagingPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
-  getStagingPetInfoAsRequest(
-    petId: bigint,
-    server?: GetStagingPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  getStagingPetInfoWithStreamingResponse(
-    petId: bigint,
-    server?: GetStagingPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `listPetArchive` operation.
+   */
   listPetArchive(
     options?: ListPetArchiveOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetArchivePage>;
+  /**
+   * The `listPetArchive` operation with its status code, headers and body.
+   */
   listPetArchiveWithHttpInfo(
     options?: ListPetArchiveOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetArchivePage>>;
-  listPetArchiveAsRequest(
-    options?: ListPetArchiveOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  listPetArchiveWithStreamingResponse(
-    options?: ListPetArchiveOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `listPetCatalog` operation.
+   */
   listPetCatalog(
     options?: ListPetCatalogOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetCatalogPage>;
+  /**
+   * The `listPetCatalog` operation with its status code, headers and body.
+   */
   listPetCatalogWithHttpInfo(
     options?: ListPetCatalogOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetCatalogPage>>;
+  /**
+   * The items of the `listPetCatalog` operation, read page by page.
+   */
   listPetCatalogPages(
     options?: ListPetCatalogOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, string>;
-  listPetCatalogAsRequest(
-    options?: ListPetCatalogOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  listPetCatalogWithStreamingResponse(
-    options?: ListPetCatalogOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `listPetEvents` operation.
+   */
   listPetEvents(
     options?: ListPetEventsOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetEventPage>;
+  /**
+   * The `listPetEvents` operation with its status code, headers and body.
+   */
   listPetEventsWithHttpInfo(
     options?: ListPetEventsOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetEventPage>>;
+  /**
+   * The items of the `listPetEvents` operation, read page by page.
+   */
   listPetEventsPages(
     options?: ListPetEventsOptions,
     requestOptions?: RequestOptions,
   ): Paginator<string, string>;
-  listPetEventsAsRequest(
-    options?: ListPetEventsOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  listPetEventsWithStreamingResponse(
-    options?: ListPetEventsOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `listPetFeed` operation.
+   */
   listPetFeed(
     options?: ListPetFeedOptions,
     requestOptions?: RequestOptions,
   ): Promise<Array<Pet>>;
+  /**
+   * The `listPetFeed` operation with its status code, headers and body.
+   */
   listPetFeedWithHttpInfo(
     options?: ListPetFeedOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>>;
+  /**
+   * The items of the `listPetFeed` operation, read page by page.
+   */
   listPetFeedPages(
     options?: ListPetFeedOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, never>;
-  listPetFeedAsRequest(
-    options?: ListPetFeedOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  listPetFeedWithStreamingResponse(
-    options?: ListPetFeedOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `listPetMatches` operation.
+   */
   listPetMatches(
     options?: ListPetMatchesOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetMatchPage>;
+  /**
+   * The `listPetMatches` operation with its status code, headers and body.
+   */
   listPetMatchesWithHttpInfo(
     options?: ListPetMatchesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetMatchPage>>;
-  listPetMatchesAsRequest(
-    options?: ListPetMatchesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  listPetMatchesWithStreamingResponse(
-    options?: ListPetMatchesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `listPetNextUrl` operation.
+   */
   listPetNextUrl(
     options?: ListPetNextUrlOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetNextUrlPage>;
+  /**
+   * The `listPetNextUrl` operation with its status code, headers and body.
+   */
   listPetNextUrlWithHttpInfo(
     options?: ListPetNextUrlOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetNextUrlPage>>;
+  /**
+   * The items of the `listPetNextUrl` operation, read page by page.
+   */
   listPetNextUrlPages(
     options?: ListPetNextUrlOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, never>;
-  listPetNextUrlAsRequest(
-    options?: ListPetNextUrlOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  listPetNextUrlWithStreamingResponse(
-    options?: ListPetNextUrlOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `listPetNotes` operation.
+   */
   listPetNotes(
     options?: ListPetNotesOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetNotePage>;
+  /**
+   * The `listPetNotes` operation with its status code, headers and body.
+   */
   listPetNotesWithHttpInfo(
     options?: ListPetNotesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetNotePage>>;
+  /**
+   * The items of the `listPetNotes` operation, read page by page.
+   */
   listPetNotesPages(
     options?: ListPetNotesOptions,
     requestOptions?: RequestOptions,
   ): Paginator<string, string>;
-  listPetNotesAsRequest(
-    options?: ListPetNotesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  listPetNotesWithStreamingResponse(
-    options?: ListPetNotesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `listPetOffsets` operation.
+   */
   listPetOffsets(
     options?: ListPetOffsetsOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetOffsetPage>;
+  /**
+   * The `listPetOffsets` operation with its status code, headers and body.
+   */
   listPetOffsetsWithHttpInfo(
     options?: ListPetOffsetsOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetOffsetPage>>;
+  /**
+   * The items of the `listPetOffsets` operation, read page by page.
+   */
   listPetOffsetsPages(
     options?: ListPetOffsetsOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, number>;
-  listPetOffsetsAsRequest(
-    options?: ListPetOffsetsOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  listPetOffsetsWithStreamingResponse(
-    options?: ListPetOffsetsOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `listPetPageNumbers` operation.
+   */
   listPetPageNumbers(
     options?: ListPetPageNumbersOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetPageNumberPage>;
+  /**
+   * The `listPetPageNumbers` operation with its status code, headers and body.
+   */
   listPetPageNumbersWithHttpInfo(
     options?: ListPetPageNumbersOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetPageNumberPage>>;
+  /**
+   * The items of the `listPetPageNumbers` operation, read page by page.
+   */
   listPetPageNumbersPages(
     options?: ListPetPageNumbersOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, number>;
-  listPetPageNumbersAsRequest(
-    options?: ListPetPageNumbersOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  listPetPageNumbersWithStreamingResponse(
-    options?: ListPetPageNumbersOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `listPetsAfter` operation.
+   */
   listPetsAfter(
     options?: ListPetsAfterOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetAfterPage>;
+  /**
+   * The `listPetsAfter` operation with its status code, headers and body.
+   */
   listPetsAfterWithHttpInfo(
     options?: ListPetsAfterOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetAfterPage>>;
+  /**
+   * The items of the `listPetsAfter` operation, read page by page.
+   */
   listPetsAfterPages(
     options?: ListPetsAfterOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, string>;
-  listPetsAfterAsRequest(
-    options?: ListPetsAfterOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  listPetsAfterWithStreamingResponse(
-    options?: ListPetsAfterOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `postNote` operation.
+   */
   postNote(
     postNoteRequest: DeepInput<PostNoteRequest>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `postNote` operation with its status code, headers and body.
+   */
   postNoteWithHttpInfo(
     postNoteRequest: DeepInput<PostNoteRequest>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  postNoteAsRequest(
-    postNoteRequest: DeepInput<PostNoteRequest>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `postNoteXml` operation.
+   */
   postNoteXml(
     postNoteRequest: DeepInput<PostNoteRequest>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `postNoteXml` operation with its status code, headers and body.
+   */
   postNoteXmlWithHttpInfo(
     postNoteRequest: DeepInput<PostNoteRequest>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  postNoteXmlAsRequest(
-    postNoteRequest: DeepInput<PostNoteRequest>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `readPetAsMachine` operation.
+   */
   readPetAsMachine(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `readPetAsMachine` operation with its status code, headers and body.
+   */
   readPetAsMachineWithHttpInfo(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
-  readPetAsMachineAsRequest(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  readPetAsMachineWithStreamingResponse(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `recordPetCatalogEntry` operation.
+   */
   recordPetCatalogEntry(
     petId: bigint,
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `recordPetCatalogEntry` operation with its status code, headers and body.
+   */
   recordPetCatalogEntryWithHttpInfo(
     petId: bigint,
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  recordPetCatalogEntryAsRequest(
-    petId: bigint,
-    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `registerPetWebhook` operation.
+   */
   registerPetWebhook(
     petId: bigint,
     options: RegisterPetWebhookOptions,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `registerPetWebhook` operation with its status code, headers and body.
+   */
   registerPetWebhookWithHttpInfo(
     petId: bigint,
     options: RegisterPetWebhookOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  registerPetWebhookAsRequest(
-    petId: bigint,
-    options: RegisterPetWebhookOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `schedulePetReminder` operation.
+   */
   schedulePetReminder(
     petId: bigint,
     options: SchedulePetReminderOptions,
     petLabel?: DeepInput<PetLabel>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `schedulePetReminder` operation with its status code, headers and body.
+   */
   schedulePetReminderWithHttpInfo(
     petId: bigint,
     options: SchedulePetReminderOptions,
     petLabel?: DeepInput<PetLabel>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  schedulePetReminderAsRequest(
-    petId: bigint,
-    options: SchedulePetReminderOptions,
-    petLabel?: DeepInput<PetLabel>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `searchPetsByOwner` operation.
+   */
   searchPetsByOwner(
     options: SearchPetsByOwnerOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetNotePage>;
+  /**
+   * The `searchPetsByOwner` operation with its status code, headers and body.
+   */
   searchPetsByOwnerWithHttpInfo(
     options: SearchPetsByOwnerOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetNotePage>>;
+  /**
+   * The items of the `searchPetsByOwner` operation, read page by page.
+   */
   searchPetsByOwnerPages(
     options: SearchPetsByOwnerOptions,
     requestOptions?: RequestOptions,
   ): Paginator<string, string>;
-  searchPetsByOwnerAsRequest(
-    options: SearchPetsByOwnerOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  searchPetsByOwnerWithStreamingResponse(
-    options: SearchPetsByOwnerOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `setPetAvatar` operation.
+   */
   setPetAvatar(
     petId: bigint,
     setPetAvatarRequest: DeepInput<SetPetAvatarRequest>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `setPetAvatar` operation with its status code, headers and body.
+   */
   setPetAvatarWithHttpInfo(
     petId: bigint,
     setPetAvatarRequest: DeepInput<SetPetAvatarRequest>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  setPetAvatarAsRequest(
-    petId: bigint,
-    setPetAvatarRequest: DeepInput<SetPetAvatarRequest>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `setPetAvatarJpeg` operation.
+   */
   setPetAvatarJpeg(
     petId: bigint,
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `setPetAvatarJpeg` operation with its status code, headers and body.
+   */
   setPetAvatarJpegWithHttpInfo(
     petId: bigint,
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  setPetAvatarJpegAsRequest(
-    petId: bigint,
-    body: BodySource,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `setPetAvatarPng` operation.
+   */
   setPetAvatarPng(
     petId: bigint,
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `setPetAvatarPng` operation with its status code, headers and body.
+   */
   setPetAvatarPngWithHttpInfo(
     petId: bigint,
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  setPetAvatarPngAsRequest(
-    petId: bigint,
-    body: BodySource,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `setPetAvatarThumbnail` operation.
+   */
   setPetAvatarThumbnail(
     petId: bigint,
     setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `setPetAvatarThumbnail` operation with its status code, headers and body.
+   */
   setPetAvatarThumbnailWithHttpInfo(
     petId: bigint,
     setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  setPetAvatarThumbnailAsRequest(
-    petId: bigint,
-    setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `setPetPreferences` operation.
+   */
   setPetPreferences(
     petId: bigint,
     options: SetPetPreferencesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
+  /**
+   * The `setPetPreferences` operation with its status code, headers and body.
+   */
   setPetPreferencesWithHttpInfo(
     petId: bigint,
     options: SetPetPreferencesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
-  setPetPreferencesAsRequest(
-    petId: bigint,
-    options: SetPetPreferencesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  setPetPreferencesWithStreamingResponse(
-    petId: bigint,
-    options: SetPetPreferencesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `updatePet` operation.
+   */
   updatePet(
     petId: bigint,
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `updatePet` operation with its status code, headers and body.
+   */
   updatePetWithHttpInfo(
     petId: bigint,
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
-  updatePetAsRequest(
-    petId: bigint,
-    pet: DeepInput<Pet>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  updatePetWithStreamingResponse(
-    petId: bigint,
-    pet: DeepInput<Pet>,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `updatePetProfile` operation.
+   */
   updatePetProfile(
     petId: bigint,
     petProfileUpdate: DeepInput<PetProfileUpdate>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `updatePetProfile` operation with its status code, headers and body.
+   */
   updatePetProfileWithHttpInfo(
     petId: bigint,
     petProfileUpdate: DeepInput<PetProfileUpdate>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  updatePetProfileAsRequest(
-    petId: bigint,
-    petProfileUpdate: DeepInput<PetProfileUpdate>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
+  /**
+   * The `uploadPetCertificate` operation.
+   */
   uploadPetCertificate(
     petId: bigint,
     options: UploadPetCertificateOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
+  /**
+   * The `uploadPetCertificate` operation with its status code, headers and body.
+   */
   uploadPetCertificateWithHttpInfo(
     petId: bigint,
     options: UploadPetCertificateOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
-  uploadPetCertificateAsRequest(
-    petId: bigint,
-    options: UploadPetCertificateOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  uploadPetCertificateWithStreamingResponse(
-    petId: bigint,
-    options: UploadPetCertificateOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `uploadPetDocument` operation.
+   */
   uploadPetDocument(
     petId: bigint,
     options: UploadPetDocumentOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
+  /**
+   * The `uploadPetDocument` operation with its status code, headers and body.
+   */
   uploadPetDocumentWithHttpInfo(
     petId: bigint,
     options: UploadPetDocumentOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
-  uploadPetDocumentAsRequest(
-    petId: bigint,
-    options: UploadPetDocumentOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  uploadPetDocumentWithStreamingResponse(
-    petId: bigint,
-    options: UploadPetDocumentOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `uploadPetDocumentOctet` operation.
+   */
   uploadPetDocumentOctet(
     petId: bigint,
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
+  /**
+   * The `uploadPetDocumentOctet` operation with its status code, headers and body.
+   */
   uploadPetDocumentOctetWithHttpInfo(
     petId: bigint,
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
-  uploadPetDocumentOctetAsRequest(
-    petId: bigint,
-    body: BodySource,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  uploadPetDocumentOctetWithStreamingResponse(
-    petId: bigint,
-    body: BodySource,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `uploadPetScan` operation.
+   */
   uploadPetScan(
     petId: bigint,
     body: BodySource,
     requestContentType?: string,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
+  /**
+   * The `uploadPetScan` operation with its status code, headers and body.
+   */
   uploadPetScanWithHttpInfo(
     petId: bigint,
     body: BodySource,
     requestContentType?: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
-  uploadPetScanAsRequest(
-    petId: bigint,
-    body: BodySource,
-    requestContentType?: string,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
 }
 
 /**
@@ -1251,7 +1187,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Add a new pet to the store
    * @param pet Create a new pet in the store (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -1277,8 +1213,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Add a new pet to the store (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Add a new pet to the store, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
@@ -1286,32 +1222,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
-    return await this.invokeForResult(
-      this.#addPetCall(pet, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `addPet` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async addPetAsRequest(
-    pet: DeepInput<Pet>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(this.#addPetCall(pet, requestOptions));
-  }
-
-  /* Checks the arguments of addPet and describes its call. */
-  #addPetCall(
-    pet: DeepInput<Pet>,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (pet == null) {
       throw new TypeError(
         "Missing the required parameter 'pet' when calling PetApi.addPet",
@@ -1320,41 +1230,25 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const path = "/pet";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: pet,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["apiKeyHeader", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "addPet",
+      pet,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
+      this.resolveSchemeAuth(["apiKeyHeader", "petStoreBearer"]),
+      false,
+      "model",
+      "addPet",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "addPet",
-      urlTemplate: "/pet",
-      bodyType: "Pet",
-    });
-  }
-
-  /**
-   * Performs `addPet` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   * @throws BadRequestException on HTTP 400
-   */
-  async addPetWithStreamingResponse(
-    pet: DeepInput<Pet>,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#addPetCall(pet, requestOptions),
+      undefined,
+      "addPet",
+      "/pet",
+      "Pet",
     );
-    return result.data as ByteStream;
   }
 
   /**
@@ -1362,7 +1256,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
    * @param petId  (required)
    * @param petLabel  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -1375,8 +1269,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Add a label to a pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Add a label to a pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -1385,36 +1279,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     petLabel: DeepInput<PetLabel>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#addPetLabelCall(petId, petLabel, requestOptions),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `addPetLabel` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async addPetLabelAsRequest(
-    petId: bigint,
-    petLabel: DeepInput<PetLabel>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#addPetLabelCall(petId, petLabel, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of addPetLabel and describes its call. */
-  #addPetLabelCall(
-    petId: bigint,
-    petLabel: DeepInput<PetLabel>,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.addPetLabel",
@@ -1441,32 +1305,34 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: petLabel,
-      accepts: [],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "addPetLabel",
+      petLabel,
+      [],
+      "application/json",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "addPetLabel",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "addPetLabel",
-      urlTemplate: "/pet/{petId}/label",
-      bodyType: "PetLabel",
-    });
+      undefined,
+      "addPetLabel",
+      "/pet/{petId}/label",
+      "PetLabel",
+    );
   }
 
   /**
    * Add a label to a pet
    * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.label The label text. (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -1479,8 +1345,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Add a label to a pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Add a label to a pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -1489,36 +1355,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options: AddPetLabelFormOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#addPetLabelFormCall(petId, options, requestOptions),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `addPetLabelForm` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async addPetLabelFormAsRequest(
-    petId: bigint,
-    options: AddPetLabelFormOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#addPetLabelFormCall(petId, options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of addPetLabelForm and describes its call. */
-  #addPetLabelFormCall(
-    petId: bigint,
-    options: AddPetLabelFormOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.addPetLabelForm",
@@ -1550,32 +1386,34 @@ export class PetApi extends BaseApi implements PetApiInterface {
       formBody["label"] = options.label;
     }
 
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: formBody,
-      accepts: [],
-      contentType: "application/x-www-form-urlencoded",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "addPetLabelForm",
+      formBody,
+      [],
+      "application/x-www-form-urlencoded",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "addPetLabelForm",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "addPetLabel_form",
-      urlTemplate: "/pet/{petId}/label",
-    });
+      undefined,
+      "addPetLabel_form",
+      "/pet/{petId}/label",
+    );
   }
 
   /**
    * Add photos to the pet's gallery
    * Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.files  (required)
    * @param options.metadata  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Photo>
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -1606,8 +1444,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Add photos to the pet's gallery (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Add photos to the pet's gallery, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -1616,36 +1454,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options: AddPetPhotosOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Photo>>> {
-    return await this.invokeForResult(
-      this.#addPetPhotosCall(petId, options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserializeArray(json, Photo),
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `addPetPhotos` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async addPetPhotosAsRequest(
-    petId: bigint,
-    options: AddPetPhotosOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#addPetPhotosCall(petId, options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of addPetPhotos and describes its call. */
-  #addPetPhotosCall(
-    petId: bigint,
-    options: AddPetPhotosOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.addPetPhotos",
@@ -1689,48 +1497,31 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
 
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: formBody,
-      accepts: ["application/json"],
-      contentType: "multipart/form-data",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "addPetPhotos",
+      formBody,
+      ["application/json"],
+      "multipart/form-data",
+      (json: unknown) => ObjectSerializer.deserializeArray(json, Photo),
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "addPetPhotos",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "addPetPhotos",
-      urlTemplate: "/pet/{petId}/photos",
-    });
-  }
-
-  /**
-   * Performs `addPetPhotos` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   * @throws NotFoundException on HTTP 404
-   */
-  async addPetPhotosWithStreamingResponse(
-    petId: bigint,
-    options: AddPetPhotosOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#addPetPhotosCall(petId, options, requestOptions),
+      undefined,
+      "addPetPhotos",
+      "/pet/{petId}/photos",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Record a treatment for a pet
    * @param petId  (required)
    * @param petTreatment  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetTreatment
    * @throws {ApiException} if fails to make API call
    */
@@ -1760,8 +1551,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Record a treatment for a pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Record a treatment for a pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async addPetTreatmentWithHttpInfo(
@@ -1769,36 +1560,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     petTreatment: DeepInput<PetTreatment>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetTreatment>> {
-    return await this.invokeForResult(
-      this.#addPetTreatmentCall(petId, petTreatment, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, PetTreatment)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `addPetTreatment` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async addPetTreatmentAsRequest(
-    petId: bigint,
-    petTreatment: DeepInput<PetTreatment>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#addPetTreatmentCall(petId, petTreatment, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of addPetTreatment and describes its call. */
-  #addPetTreatmentCall(
-    petId: bigint,
-    petTreatment: DeepInput<PetTreatment>,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.addPetTreatment",
@@ -1825,50 +1586,34 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: petTreatment,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: undefined,
-      rawBody: false,
-      operationName: "addPetTreatment",
+      petTreatment,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, PetTreatment)!,
+      undefined,
+      false,
+      "model",
+      "addPetTreatment",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "addPetTreatment",
-      urlTemplate: "/pet/{petId}/treatment",
-      bodyType: "PetTreatment",
-    });
-  }
-
-  /**
-   * Performs `addPetTreatment` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async addPetTreatmentWithStreamingResponse(
-    petId: bigint,
-    petTreatment: DeepInput<PetTreatment>,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#addPetTreatmentCall(petId, petTreatment, requestOptions),
+      undefined,
+      "addPetTreatment",
+      "/pet/{petId}/treatment",
+      "PetTreatment",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Appends a note to a pet, where every option is optional and the body is a form
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.note  (optional)
    * @param options.pinned  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async appendPetNote(
@@ -1880,8 +1625,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Appends a note to a pet, where every option is optional and the body is a form (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async appendPetNoteWithHttpInfo(
@@ -1889,36 +1634,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options?: AppendPetNoteOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#appendPetNoteCall(petId, options, requestOptions),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `appendPetNote` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async appendPetNoteAsRequest(
-    petId: bigint,
-    options?: AppendPetNoteOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#appendPetNoteCall(petId, options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of appendPetNote and describes its call. */
-  #appendPetNoteCall(
-    petId: bigint,
-    options?: AppendPetNoteOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.appendPetNote",
@@ -1948,32 +1663,34 @@ export class PetApi extends BaseApi implements PetApiInterface {
       formBody["pinned"] = options.pinned;
     }
 
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: formBody,
-      accepts: [],
-      contentType: "application/x-www-form-urlencoded",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "appendPetNote",
+      formBody,
+      [],
+      "application/x-www-form-urlencoded",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "appendPetNote",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "appendPetNote",
-      urlTemplate: "/pet/{petId}/notes/append",
-    });
+      undefined,
+      "appendPetNote",
+      "/pet/{petId}/notes/append",
+    );
   }
 
   /**
    * Attach files in a multipart/mixed request
    * Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.file  (required)
    * @param options.caption  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    */
@@ -2003,8 +1720,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Attach files in a multipart/mixed request (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Attach files in a multipart/mixed request, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async attachPetFilesWithHttpInfo(
@@ -2012,36 +1729,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options: AttachPetFilesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
-    return await this.invokeForResult(
-      this.#attachPetFilesCall(petId, options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `attachPetFiles` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async attachPetFilesAsRequest(
-    petId: bigint,
-    options: AttachPetFilesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#attachPetFilesCall(petId, options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of attachPetFiles and describes its call. */
-  #attachPetFilesCall(
-    petId: bigint,
-    options: AttachPetFilesOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.attachPetFiles",
@@ -2080,50 +1767,34 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
 
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: formBody,
-      accepts: ["application/json"],
-      contentType: "multipart/mixed",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "attachPetFiles",
+      formBody,
+      ["application/json"],
+      "multipart/mixed",
+      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "attachPetFiles",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "attachPetFiles",
-      urlTemplate: "/pet/{petId}/attachments",
-    });
-  }
-
-  /**
-   * Performs `attachPetFiles` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async attachPetFilesWithStreamingResponse(
-    petId: bigint,
-    options: AttachPetFilesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#attachPetFilesCall(petId, options, requestOptions),
+      undefined,
+      "attachPetFiles",
+      "/pet/{petId}/attachments",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Upload an image whose content type the caller chooses
    * The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.image  (required)
    * @param options.note  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    */
@@ -2153,8 +1824,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Upload an image whose content type the caller chooses (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Upload an image whose content type the caller chooses, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async attachPetImageWithHttpInfo(
@@ -2162,36 +1833,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options: AttachPetImageOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
-    return await this.invokeForResult(
-      this.#attachPetImageCall(petId, options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `attachPetImage` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async attachPetImageAsRequest(
-    petId: bigint,
-    options: AttachPetImageOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#attachPetImageCall(petId, options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of attachPetImage and describes its call. */
-  #attachPetImageCall(
-    petId: bigint,
-    options: AttachPetImageOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.attachPetImage",
@@ -2241,47 +1882,31 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
 
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: formBody,
-      accepts: ["application/json"],
-      contentType: "multipart/form-data",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "attachPetImage",
+      formBody,
+      ["application/json"],
+      "multipart/form-data",
+      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "attachPetImage",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "attachPetImage",
-      urlTemplate: "/pet/{petId}/images",
-    });
-  }
-
-  /**
-   * Performs `attachPetImage` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async attachPetImageWithStreamingResponse(
-    petId: bigint,
-    options: AttachPetImageOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#attachPetImageCall(petId, options, requestOptions),
+      undefined,
+      "attachPetImage",
+      "/pet/{petId}/images",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Create an adoption request
    * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    * @param adoption  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Adoption
    * @throws {ApiException} if fails to make API call
    */
@@ -2309,42 +1934,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Create an adoption request (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Create an adoption request, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async createAdoptionWithHttpInfo(
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Adoption>> {
-    return await this.invokeForResult(
-      this.#createAdoptionCall(adoption, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, Adoption)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `createAdoption` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async createAdoptionAsRequest(
-    adoption: DeepInput<Adoption>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#createAdoptionCall(adoption, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of createAdoption and describes its call. */
-  #createAdoptionCall(
-    adoption: DeepInput<Adoption>,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (adoption == null) {
       throw new TypeError(
         "Missing the required parameter 'adoption' when calling PetApi.createAdoption",
@@ -2353,51 +1950,36 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const path = "/adoptions";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: adoption,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["adoptionAuth"], {
+      adoption,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Adoption)!,
+      this.resolveSchemeAuth(["adoptionAuth"], {
         adoptionAuth: ["adoptions:write"],
       }),
-      rawBody: false,
-      operationName: "createAdoption",
+      false,
+      "model",
+      "createAdoption",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "createAdoption",
-      urlTemplate: "/adoptions",
-      bodyType: "Adoption",
-    });
-  }
-
-  /**
-   * Performs `createAdoption` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async createAdoptionWithStreamingResponse(
-    adoption: DeepInput<Adoption>,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#createAdoptionCall(adoption, requestOptions),
+      undefined,
+      "createAdoption",
+      "/adoptions",
+      "Adoption",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Deletes a pet
    * Requires the OAuth scopes `pets:write` of `machineAuth`.
    * @param petId Pet id to delete (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.apiKey Session cookie used for authentication (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
@@ -2410,8 +1992,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Deletes a pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Deletes a pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
@@ -2420,36 +2002,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options?: DeletePetOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#deletePetCall(petId, options, requestOptions),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `deletePet` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async deletePetAsRequest(
-    petId: bigint,
-    options?: DeletePetOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#deletePetCall(petId, options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of deletePet and describes its call. */
-  #deletePetCall(
-    petId: bigint,
-    options?: DeletePetOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.deletePet",
@@ -2492,24 +2044,26 @@ export class PetApi extends BaseApi implements PetApiInterface {
     if (cookieParts.length > 0) {
       headerParams["Cookie"] = cookieParts.join("; ");
     }
-    return this.atRequestUrl({
-      method: "DELETE",
+    return await this.invokeApiForResult(
+      "DELETE",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: [],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["adminBasic", "machineAuth"], {
+      null,
+      [],
+      "application/json",
+      null,
+      this.resolveSchemeAuth(["adminBasic", "machineAuth"], {
         machineAuth: ["pets:write"],
       }),
-      rawBody: false,
-      operationName: "deletePet",
+      false,
+      undefined,
+      "deletePet",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "deletePet",
-      urlTemplate: "/pet/{petId}",
-    });
+      undefined,
+      "deletePet",
+      "/pet/{petId}",
+    );
   }
 
   /**
@@ -2517,7 +2071,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
    * @param petId  (required)
    * @param documentId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ByteStream
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -2549,8 +2103,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Download a vet document (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Download a vet document, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -2559,34 +2113,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     documentId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>> {
-    return await this.invokeForStream(
-      this.#downloadPetDocumentCall(petId, documentId, requestOptions),
-    );
-  }
-
-  /**
-   * Builds the request of `downloadPetDocument` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async downloadPetDocumentAsRequest(
-    petId: bigint,
-    documentId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#downloadPetDocumentCall(petId, documentId, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of downloadPetDocument and describes its call. */
-  #downloadPetDocumentCall(
-    petId: bigint,
-    documentId: bigint,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.downloadPetDocument",
@@ -2626,28 +2152,28 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForStream(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/octet-stream"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "downloadPetDocument",
+      null,
+      ["application/octet-stream"],
+      "application/json",
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "downloadPetDocument",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "downloadPetDocument",
-      urlTemplate: "/pet/{petId}/documents/{documentId}",
-    });
+      undefined,
+      "downloadPetDocument",
+      "/pet/{petId}/documents/{documentId}",
+    );
   }
 
   /**
    * List pets born on a given date
    * @param bornOn Date of birth to match (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Pet>
    * @throws {ApiException} if fails to make API call
    */
@@ -2675,42 +2201,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * List pets born on a given date (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * List pets born on a given date, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async findPetsBornOnWithHttpInfo(
     bornOn: string | Date,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>> {
-    return await this.invokeForResult(
-      this.#findPetsBornOnCall(bornOn, requestOptions),
-      (json: unknown) => ObjectSerializer.deserializeArray(json, Pet),
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `findPetsBornOn` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async findPetsBornOnAsRequest(
-    bornOn: string | Date,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#findPetsBornOnCall(bornOn, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of findPetsBornOn and describes its call. */
-  #findPetsBornOnCall(
-    bornOn: string | Date,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (bornOn == null) {
       throw new TypeError(
         "Missing the required parameter 'bornOn' when calling PetApi.findPetsBornOn",
@@ -2732,52 +2230,35 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "findPetsBornOn",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserializeArray(json, Pet),
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "findPetsBornOn",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "findPetsBornOn",
-      urlTemplate: "/pet/born-on/{bornOn}",
-    });
-  }
-
-  /**
-   * Performs `findPetsBornOn` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async findPetsBornOnWithStreamingResponse(
-    bornOn: string | Date,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#findPetsBornOnCall(bornOn, requestOptions),
+      undefined,
+      "findPetsBornOn",
+      "/pet/born-on/{bornOn}",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Finds Pets by status
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.status Status values that need to be considered for filter (optional) (deprecated)
-   * @example options.status: Available only - available
-   * @example options.status: Sold pets - sold
    * @param options.filter Filter criteria as key-value pairs (optional)
    * @param options.bornAfter Only return pets born on or after this date (optional)
    * @param options.n2ndPage  (optional)
    * @param options.reportDate Reference date for the report (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Pet>
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -2808,45 +2289,17 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Finds Pets by status (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Finds Pets by status, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @deprecated This operation is deprecated.
+   * @see {@link https://example.com/docs/filtering} Find out more about filtering
    */
   async findPetsByStatusWithHttpInfo(
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>> {
-    return await this.invokeForResult(
-      this.#findPetsByStatusCall(options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserializeArray(json, Pet),
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `findPetsByStatus` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   * @deprecated This operation is deprecated.
-   */
-  async findPetsByStatusAsRequest(
-    options?: FindPetsByStatusOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#findPetsByStatusCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of findPetsByStatus and describes its call. */
-  #findPetsByStatusCall(
-    options?: FindPetsByStatusOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     const path = "/pet/findByStatus";
     const queryParams: Record<string, unknown> = {};
     if (options?.status != null) {
@@ -2910,48 +2363,31 @@ export class PetApi extends BaseApi implements PetApiInterface {
         false,
       ) as string;
     }
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "findPetsByStatus",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserializeArray(json, Pet),
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "findPetsByStatus",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "findPetsByStatus",
-      urlTemplate: "/pet/findByStatus",
-    });
-  }
-
-  /**
-   * Performs `findPetsByStatus` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   * @throws BadRequestException on HTTP 400
-   * @deprecated This operation is deprecated.
-   */
-  async findPetsByStatusWithStreamingResponse(
-    options?: FindPetsByStatusOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#findPetsByStatusCall(options, requestOptions),
+      undefined,
+      "findPetsByStatus",
+      "/pet/findByStatus",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Get external pet info
    * @param petId  (required)
-   * @param server the server to send the request to, or null for the default
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param server The server to send the request to, or undefined for the default.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    */
@@ -2981,8 +2417,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get external pet info (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Get external pet info, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getExternalPetInfoWithHttpInfo(
@@ -2990,36 +2426,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     server?: GetExternalPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
-    return await this.invokeForResult(
-      this.#getExternalPetInfoCall(petId, server, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `getExternalPetInfo` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getExternalPetInfoAsRequest(
-    petId: bigint,
-    server?: GetExternalPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getExternalPetInfoCall(petId, server, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getExternalPetInfo and describes its call. */
-  #getExternalPetInfoCall(
-    petId: bigint,
-    server?: GetExternalPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.getExternalPetInfo",
@@ -3042,51 +2448,34 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const serverUrl = server ? server.getUrl() : null;
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
-      path:
-        serverUrl &&
+    return await this.invokeApiForResult(
+      "GET",
+      serverUrl &&
         (serverUrl.startsWith("http://") || serverUrl.startsWith("https://"))
-          ? serverUrl + path
-          : path,
+        ? serverUrl + path
+        : path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getExternalPetInfo",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "getExternalPetInfo",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getExternalPetInfo",
-      urlTemplate: "/pet/{petId}/external",
-    });
-  }
-
-  /**
-   * Performs `getExternalPetInfo` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async getExternalPetInfoWithStreamingResponse(
-    petId: bigint,
-    server?: GetExternalPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#getExternalPetInfoCall(petId, server, requestOptions),
+      undefined,
+      "getExternalPetInfo",
+      "/pet/{petId}/external",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Get multi-server pet info
    * @param petId  (required)
-   * @param server the server to send the request to, or null for the default
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param server The server to send the request to, or undefined for the default.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    */
@@ -3117,8 +2506,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get multi-server pet info (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Get multi-server pet info, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getMultiServerPetInfoWithHttpInfo(
@@ -3126,36 +2515,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     server?: GetMultiServerPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
-    return await this.invokeForResult(
-      this.#getMultiServerPetInfoCall(petId, server, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `getMultiServerPetInfo` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getMultiServerPetInfoAsRequest(
-    petId: bigint,
-    server?: GetMultiServerPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getMultiServerPetInfoCall(petId, server, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getMultiServerPetInfo and describes its call. */
-  #getMultiServerPetInfoCall(
-    petId: bigint,
-    server?: GetMultiServerPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.getMultiServerPetInfo",
@@ -3178,51 +2537,34 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const serverUrl = server ? server.getUrl() : null;
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
-      path:
-        serverUrl &&
+    return await this.invokeApiForResult(
+      "GET",
+      serverUrl &&
         (serverUrl.startsWith("http://") || serverUrl.startsWith("https://"))
-          ? serverUrl + path
-          : path,
+        ? serverUrl + path
+        : path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getMultiServerPetInfo",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "getMultiServerPetInfo",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getMultiServerPetInfo",
-      urlTemplate: "/pet/{petId}/multi",
-    });
-  }
-
-  /**
-   * Performs `getMultiServerPetInfo` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async getMultiServerPetInfoWithStreamingResponse(
-    petId: bigint,
-    server?: GetMultiServerPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#getMultiServerPetInfoCall(petId, server, requestOptions),
+      undefined,
+      "getMultiServerPetInfo",
+      "/pet/{petId}/multi",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Get the pet's profile photo
    * Returns the raw image bytes of the pet's current avatar.
    * @param petId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ByteStream
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -3251,8 +2593,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get the pet's profile photo (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Get the pet's profile photo, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -3260,32 +2602,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>> {
-    return await this.invokeForStream(
-      this.#getPetAvatarCall(petId, requestOptions),
-    );
-  }
-
-  /**
-   * Builds the request of `getPetAvatar` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getPetAvatarAsRequest(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getPetAvatarCall(petId, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getPetAvatar and describes its call. */
-  #getPetAvatarCall(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.getPetAvatar",
@@ -3307,29 +2623,29 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForStream(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["image/jpeg", "image/png"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getPetAvatar",
+      null,
+      ["image/jpeg", "image/png"],
+      "application/json",
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "getPetAvatar",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getPetAvatar",
-      urlTemplate: "/pet/{petId}/avatar",
-    });
+      undefined,
+      "getPetAvatar",
+      "/pet/{petId}/avatar",
+    );
   }
 
   /**
    * Get the pet's avatar thumbnail as base64
    * Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
    * @param petId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Uint8Array
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -3356,8 +2672,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get the pet's avatar thumbnail as base64 (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Get the pet's avatar thumbnail as base64, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -3365,34 +2681,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Uint8Array>> {
-    return await this.invokeForResult(
-      this.#getPetAvatarThumbnailCall(petId, requestOptions),
-      (json: unknown) => ObjectSerializer.decodeBase64(json as string),
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `getPetAvatarThumbnail` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getPetAvatarThumbnailAsRequest(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getPetAvatarThumbnailCall(petId, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getPetAvatarThumbnail and describes its call. */
-  #getPetAvatarThumbnailCall(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.getPetAvatarThumbnail",
@@ -3414,51 +2702,35 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getPetAvatarThumbnail",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.decodeBase64(json as string),
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "byte",
+      "getPetAvatarThumbnail",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getPetAvatarThumbnail",
-      urlTemplate: "/pet/{petId}/avatar/thumbnail",
-    });
-  }
-
-  /**
-   * Performs `getPetAvatarThumbnail` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   * @throws NotFoundException on HTTP 404
-   */
-  async getPetAvatarThumbnailWithStreamingResponse(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#getPetAvatarThumbnailCall(petId, requestOptions),
+      undefined,
+      "getPetAvatarThumbnail",
+      "/pet/{petId}/avatar/thumbnail",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Find pet by ID
    * Returns a single pet
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes. (required)
-   * @example petId: Small breed ID - 1
-   * @example petId: Large breed ID - 42
-   * @example petId: Any id of a list kept in C:\users\Nina or under *\/* - 7
-   * @param server the server to send the request to, or null for the default
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @example petId: Small breed ID (A common small-breed pet identifier) - 1
+   * @example petId: Large breed ID (A common large-breed pet identifier) - 42
+   * @example petId: Any id of a list kept in C:\users\Nina or under *\/* (An id read from C:\users\Nina, whatever the type *\/* is) - 7
+   * @param server The server to send the request to, or undefined for the default.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -3491,8 +2763,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Find pet by ID (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Find pet by ID, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
@@ -3503,37 +2775,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     server?: GetPetByIdServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
-    return await this.invokeForResult(
-      this.#getPetByIdCall(petId, server, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `getPetById` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   * @deprecated This operation is deprecated.
-   */
-  async getPetByIdAsRequest(
-    petId: bigint,
-    server?: GetPetByIdServer,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getPetByIdCall(petId, server, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getPetById and describes its call. */
-  #getPetByIdCall(
-    petId: bigint,
-    server?: GetPetByIdServer,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.getPetById",
@@ -3556,56 +2797,36 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const serverUrl = server ? server.getUrl() : null;
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
-      path:
-        serverUrl &&
+    return await this.invokeApiForResult(
+      "GET",
+      serverUrl &&
         (serverUrl.startsWith("http://") || serverUrl.startsWith("https://"))
-          ? serverUrl + path
-          : path,
+        ? serverUrl + path
+        : path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getPetById",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "getPetById",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getPetById",
-      urlTemplate: "/pet/{petId}",
-    });
-  }
-
-  /**
-   * Performs `getPetById` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   * @throws BadRequestException on HTTP 400
-   * @throws NotFoundException on HTTP 404
-   * @deprecated This operation is deprecated.
-   */
-  async getPetByIdWithStreamingResponse(
-    petId: bigint,
-    server?: GetPetByIdServer,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#getPetByIdCall(petId, server, requestOptions),
+      undefined,
+      "getPetById",
+      "/pet/{petId}",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Look up a pet by name (simple string path param + required query)
    * @param name  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.category  (required)
    * @param options.xCorrelationId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    */
@@ -3635,8 +2856,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Look up a pet by name (simple string path param + required query) (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Look up a pet by name (simple string path param + required query), with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getPetByNameWithHttpInfo(
@@ -3644,36 +2865,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options: GetPetByNameOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
-    return await this.invokeForResult(
-      this.#getPetByNameCall(name, options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `getPetByName` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getPetByNameAsRequest(
-    name: string,
-    options: GetPetByNameOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getPetByNameCall(name, options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getPetByName and describes its call. */
-  #getPetByNameCall(
-    name: string,
-    options: GetPetByNameOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (name == null || name === "") {
       throw new TypeError(
         "Missing the required parameter 'name' when calling PetApi.getPetByName",
@@ -3730,48 +2921,32 @@ export class PetApi extends BaseApi implements PetApiInterface {
         false,
       ) as string;
     }
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getPetByName",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "getPetByName",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getPetByName",
-      urlTemplate: "/pet/byName/{name}",
-    });
-  }
-
-  /**
-   * Performs `getPetByName` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async getPetByNameWithStreamingResponse(
-    name: string,
-    options: GetPetByNameOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#getPetByNameCall(name, options, requestOptions),
+      undefined,
+      "getPetByName",
+      "/pet/byName/{name}",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Look up a pet by note (required query parameters whose value may be null)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.note  (required)
    * @param options.rank  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    */
@@ -3799,42 +2974,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Look up a pet by note (required query parameters whose value may be null) (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getPetByNoteWithHttpInfo(
     options: GetPetByNoteOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
-    return await this.invokeForResult(
-      this.#getPetByNoteCall(options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `getPetByNote` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getPetByNoteAsRequest(
-    options: GetPetByNoteOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getPetByNoteCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getPetByNote and describes its call. */
-  #getPetByNoteCall(
-    options: GetPetByNoteOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (options?.note === "") {
       throw new TypeError(
         "Missing the required parameter 'note' when calling PetApi.getPetByNote",
@@ -3875,46 +3022,31 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getPetByNote",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "getPetByNote",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getPetByNote",
-      urlTemplate: "/pet/byNote",
-    });
-  }
-
-  /**
-   * Performs `getPetByNote` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async getPetByNoteWithStreamingResponse(
-    options: GetPetByNoteOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#getPetByNoteCall(options, requestOptions),
+      undefined,
+      "getPetByNote",
+      "/pet/byNote",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Get the pet's passport
    * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
    * @param petId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetPassport
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -3943,8 +3075,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get the pet's passport (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Get the pet's passport, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -3952,34 +3084,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetPassport>> {
-    return await this.invokeForResult(
-      this.#getPetPassportCall(petId, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, PetPassport)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `getPetPassport` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getPetPassportAsRequest(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getPetPassportCall(petId, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getPetPassport and describes its call. */
-  #getPetPassportCall(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.getPetPassport",
@@ -4001,40 +3105,24 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json", "application/vnd.petstore.passport+json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getPetPassport",
+      null,
+      ["application/json", "application/vnd.petstore.passport+json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, PetPassport)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "getPetPassport",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getPetPassport",
-      urlTemplate: "/pet/{petId}/passport",
-    });
-  }
-
-  /**
-   * Performs `getPetPassport` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   * @throws NotFoundException on HTTP 404
-   */
-  async getPetPassportWithStreamingResponse(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#getPetPassportCall(petId, requestOptions),
+      undefined,
+      "getPetPassport",
+      "/pet/{petId}/passport",
     );
-    return result.data as ByteStream;
   }
 
   /**
@@ -4042,7 +3130,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
    * @param petId  (required)
    * @param photoId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ByteStream
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -4073,8 +3161,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get a photo or its metadata (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Get a photo or its metadata, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -4083,34 +3171,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>> {
-    return await this.invokeForStream(
-      this.#getPetPhotoCall(petId, photoId, requestOptions),
-    );
-  }
-
-  /**
-   * Builds the request of `getPetPhoto` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getPetPhotoAsRequest(
-    petId: bigint,
-    photoId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getPetPhotoCall(petId, photoId, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getPetPhoto and describes its call. */
-  #getPetPhotoCall(
-    petId: bigint,
-    photoId: bigint,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.getPetPhoto",
@@ -4150,22 +3210,22 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForStream(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["image/jpeg", "image/png", "application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getPetPhoto",
+      null,
+      ["image/jpeg", "image/png", "application/json"],
+      "application/json",
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "getPetPhoto",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getPetPhoto",
-      urlTemplate: "/pet/{petId}/photos/{photoId}",
-    });
+      undefined,
+      "getPetPhoto",
+      "/pet/{petId}/photos/{photoId}",
+    );
   }
 
   /**
@@ -4173,7 +3233,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
    * @param petId  (required)
    * @param photoId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ByteStream
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -4204,8 +3264,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get a photo or its metadata (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Get a photo or its metadata, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -4214,34 +3274,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>> {
-    return await this.invokeForStream(
-      this.#getPetPhotoJpegCall(petId, photoId, requestOptions),
-    );
-  }
-
-  /**
-   * Builds the request of `getPetPhotoJpeg` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getPetPhotoJpegAsRequest(
-    petId: bigint,
-    photoId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getPetPhotoJpegCall(petId, photoId, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getPetPhotoJpeg and describes its call. */
-  #getPetPhotoJpegCall(
-    petId: bigint,
-    photoId: bigint,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.getPetPhotoJpeg",
@@ -4281,22 +3313,22 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForStream(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["image/jpeg"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getPetPhotoJpeg",
+      null,
+      ["image/jpeg"],
+      "application/json",
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "getPetPhotoJpeg",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getPetPhoto_jpeg",
-      urlTemplate: "/pet/{petId}/photos/{photoId}",
-    });
+      undefined,
+      "getPetPhoto_jpeg",
+      "/pet/{petId}/photos/{photoId}",
+    );
   }
 
   /**
@@ -4304,7 +3336,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
    * @param petId  (required)
    * @param photoId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ByteStream
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -4335,8 +3367,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get a photo or its metadata (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Get a photo or its metadata, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -4345,34 +3377,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>> {
-    return await this.invokeForStream(
-      this.#getPetPhotoPngCall(petId, photoId, requestOptions),
-    );
-  }
-
-  /**
-   * Builds the request of `getPetPhotoPng` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getPetPhotoPngAsRequest(
-    petId: bigint,
-    photoId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getPetPhotoPngCall(petId, photoId, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getPetPhotoPng and describes its call. */
-  #getPetPhotoPngCall(
-    petId: bigint,
-    photoId: bigint,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.getPetPhotoPng",
@@ -4412,22 +3416,22 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForStream(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["image/png"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getPetPhotoPng",
+      null,
+      ["image/png"],
+      "application/json",
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "getPetPhotoPng",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getPetPhoto_png",
-      urlTemplate: "/pet/{petId}/photos/{photoId}",
-    });
+      undefined,
+      "getPetPhoto_png",
+      "/pet/{petId}/photos/{photoId}",
+    );
   }
 
   /**
@@ -4438,10 +3442,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * hello
    * @param petId  (required)
    * @param asOf Summary date, sent as a matrix-style path segment (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.days Extra dates to summarise (optional)
    * @param options.session Session token: \"a<b>\" & it's required (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return string
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -4474,8 +3478,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get a <plain> \"text\" summary & it's short (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Get a <plain> \"text\" summary & it's short, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -4485,38 +3489,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options: GetPetSummaryOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<string>> {
-    return await this.invokeForResult(
-      this.#getPetSummaryCall(petId, asOf, options, requestOptions),
-      (json: unknown) => json as string,
-      "string",
-    );
-  }
-
-  /**
-   * Builds the request of `getPetSummary` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getPetSummaryAsRequest(
-    petId: bigint,
-    asOf: string | Date,
-    options: GetPetSummaryOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getPetSummaryCall(petId, asOf, options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getPetSummary and describes its call. */
-  #getPetSummaryCall(
-    petId: bigint,
-    asOf: string | Date,
-    options: GetPetSummaryOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.getPetSummary",
@@ -4596,49 +3568,31 @@ export class PetApi extends BaseApi implements PetApiInterface {
     if (cookieParts.length > 0) {
       headerParams["Cookie"] = cookieParts.join("; ");
     }
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["text/plain"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getPetSummary",
+      null,
+      ["text/plain"],
+      "application/json",
+      (json: unknown) => json as string,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "string",
+      "getPetSummary",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getPetSummary",
-      urlTemplate: "/pet/{petId}/summary/{asOf}",
-    });
-  }
-
-  /**
-   * Performs `getPetSummary` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   * @throws NotFoundException on HTTP 404
-   */
-  async getPetSummaryWithStreamingResponse(
-    petId: bigint,
-    asOf: string | Date,
-    options: GetPetSummaryOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#getPetSummaryCall(petId, asOf, options, requestOptions),
+      undefined,
+      "getPetSummary",
+      "/pet/{petId}/summary/{asOf}",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Get a tag for a pet
    * @param petId  (required)
    * @param tagName  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.colors  (optional)
    * @param options.sizes  (optional)
    * @param options.filter  (optional)
@@ -4649,7 +3603,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param options.fingerprint Opaque bytes, base64 on the wire (OAS format byte) (optional)
    * @param options.xCriteria  (optional)
    * @param options.xFingerprint  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    */
@@ -4681,8 +3635,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get a tag for a pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Get a tag for a pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getPetTagWithHttpInfo(
@@ -4691,38 +3645,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options?: GetPetTagOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
-    return await this.invokeForResult(
-      this.#getPetTagCall(petId, tagName, options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `getPetTag` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getPetTagAsRequest(
-    petId: bigint,
-    tagName: string,
-    options?: GetPetTagOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getPetTagCall(petId, tagName, options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getPetTag and describes its call. */
-  #getPetTagCall(
-    petId: bigint,
-    tagName: string,
-    options?: GetPetTagOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.getPetTag",
@@ -4889,48 +3811,31 @@ export class PetApi extends BaseApi implements PetApiInterface {
         false,
       ) as string;
     }
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getPetTag",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "getPetTag",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getPetTag",
-      urlTemplate: "/pet/{petId}/tag/{tagName}",
-    });
-  }
-
-  /**
-   * Performs `getPetTag` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async getPetTagWithStreamingResponse(
-    petId: bigint,
-    tagName: string,
-    options?: GetPetTagOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#getPetTagCall(petId, tagName, options, requestOptions),
+      undefined,
+      "getPetTag",
+      "/pet/{petId}/tag/{tagName}",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Get staging pet info
    * @param petId  (required)
-   * @param server the server to send the request to, or null for the default
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param server The server to send the request to, or undefined for the default.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    */
@@ -4960,8 +3865,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get staging pet info (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Get staging pet info, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getStagingPetInfoWithHttpInfo(
@@ -4969,36 +3874,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     server?: GetStagingPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
-    return await this.invokeForResult(
-      this.#getStagingPetInfoCall(petId, server, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `getStagingPetInfo` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getStagingPetInfoAsRequest(
-    petId: bigint,
-    server?: GetStagingPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getStagingPetInfoCall(petId, server, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getStagingPetInfo and describes its call. */
-  #getStagingPetInfoCall(
-    petId: bigint,
-    server?: GetStagingPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.getStagingPetInfo",
@@ -5021,51 +3896,34 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const serverUrl = server ? server.getUrl() : null;
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
-      path:
-        serverUrl &&
+    return await this.invokeApiForResult(
+      "GET",
+      serverUrl &&
         (serverUrl.startsWith("http://") || serverUrl.startsWith("https://"))
-          ? serverUrl + path
-          : path,
+        ? serverUrl + path
+        : path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "getStagingPetInfo",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "getStagingPetInfo",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getStagingPetInfo",
-      urlTemplate: "/pet/{petId}/staging",
-    });
-  }
-
-  /**
-   * Performs `getStagingPetInfo` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async getStagingPetInfoWithStreamingResponse(
-    petId: bigint,
-    server?: GetStagingPetInfoServer,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#getStagingPetInfoCall(petId, server, requestOptions),
+      undefined,
+      "getStagingPetInfo",
+      "/pet/{petId}/staging",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Lists archived pets; it looks paged, and the generator option says it is not
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.cursor  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetArchivePage
    * @throws {ApiException} if fails to make API call
    */
@@ -5093,42 +3951,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists archived pets; it looks paged, and the generator option says it is not (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetArchiveWithHttpInfo(
     options?: ListPetArchiveOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetArchivePage>> {
-    return await this.invokeForResult(
-      this.#listPetArchiveCall(options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, PetArchivePage)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `listPetArchive` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async listPetArchiveAsRequest(
-    options?: ListPetArchiveOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#listPetArchiveCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of listPetArchive and describes its call. */
-  #listPetArchiveCall(
-    options?: ListPetArchiveOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     const path = "/pet/archive";
     const queryParams: Record<string, unknown> = {};
     if (options?.cursor != null) {
@@ -5146,48 +3976,33 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBearer"]),
-      rawBody: false,
-      operationName: "listPetArchive",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, PetArchivePage)!,
+      this.resolveSchemeAuth(["petStoreBearer"]),
+      false,
+      "model",
+      "listPetArchive",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "listPetArchive",
-      urlTemplate: "/pet/archive",
-    });
-  }
-
-  /**
-   * Performs `listPetArchive` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async listPetArchiveWithStreamingResponse(
-    options?: ListPetArchiveOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#listPetArchiveCall(options, requestOptions),
+      undefined,
+      "listPetArchive",
+      "/pet/archive",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Lists the pet catalog one page at a time with a next-cursor token
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.bucket Bucket to filter the catalog by, an integer enum with non-contiguous values (optional)
    * @param options.limit The number of pets on a page (optional)
    * @param options.cursor Where to continue, as returned in next_cursor of the previous page (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetCatalogPage
    * @throws {ApiException} if fails to make API call
    */
@@ -5215,78 +4030,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists the pet catalog one page at a time with a next-cursor token (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetCatalogWithHttpInfo(
     options?: ListPetCatalogOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetCatalogPage>> {
-    return await this.invokeForResult(
-      this.#listPetCatalogCall(options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, PetCatalogPage)!,
-      "model",
-    );
-  }
-
-  /**
-   * Lists the pet catalog one page at a time with a next-cursor token
-   *
-   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
-   * or a page, and each next page is requested only when you ask for more. Every page is an
-   * ordinary call of {@link listPetCatalogWithHttpInfo}, with the same options on each page but
-   * `requestUrl`, which is the first page only.
-   * The value of the `cursor` option is where the
-   * list starts, and the page after each one is requested with the `next_cursor`
-   * it returned.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery` and `rawBody` apply to each page, and `requestUrl` is the first page
-   * @returns the paginator over the items
-   */
-  listPetCatalogPages(
-    options?: ListPetCatalogOptions,
-    requestOptions?: RequestOptions,
-  ): Paginator<Pet, string> {
-    return Paginator.ofCursor<Pet, string, PetCatalogPage>(
-      options?.cursor,
-      (cursor) =>
-        this.listPetCatalogWithHttpInfo(
-          { ...options, cursor: cursor },
-          BaseApi.pageOptions(
-            requestOptions,
-            cursor === (options?.cursor ?? undefined),
-          ),
-        ),
-      (page) => page.items,
-      (page) => page.next_cursor,
-      undefined,
-      "/pet/catalog",
-    );
-  }
-
-  /**
-   * Builds the request of `listPetCatalog` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async listPetCatalogAsRequest(
-    options?: ListPetCatalogOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#listPetCatalogCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of listPetCatalog and describes its call. */
-  #listPetCatalogCall(
-    options?: ListPetCatalogOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     const path = "/pet/catalog";
     const queryParams: Record<string, unknown> = {};
     if (options?.bucket != null) {
@@ -5332,46 +4083,63 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBearer"]),
-      rawBody: false,
-      operationName: "listPetCatalog",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, PetCatalogPage)!,
+      this.resolveSchemeAuth(["petStoreBearer"]),
+      false,
+      "model",
+      "listPetCatalog",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "listPetCatalog",
-      urlTemplate: "/pet/catalog",
-    });
+      undefined,
+      "listPetCatalog",
+      "/pet/catalog",
+    );
   }
 
   /**
-   * Performs `listPetCatalog` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
+   * Lists the pet catalog one page at a time with a next-cursor token
    *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
+   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
+   * or a page, and each next page is requested only when you ask for more. Every page is an
+   * ordinary call of {@link listPetCatalogWithHttpInfo}, with the same options on each page.
+   * The value of the `cursor` option is where the
+   * list starts, and the page after each one is requested with the `next_cursor`
+   * it returned.
+   *
+   * @param options The query, header, form and cookie parameters.
+   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
+   * @returns the paginator over the items
    */
-  async listPetCatalogWithStreamingResponse(
+  listPetCatalogPages(
     options?: ListPetCatalogOptions,
     requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#listPetCatalogCall(options, requestOptions),
+  ): Paginator<Pet, string> {
+    return Paginator.ofCursor<Pet, string, PetCatalogPage>(
+      options?.cursor,
+      (cursor) =>
+        this.listPetCatalogWithHttpInfo(
+          { ...options, cursor: cursor },
+          requestOptions,
+        ),
+      (page) => page.items,
+      (page) => page.next_cursor,
+      undefined,
+      "/pet/catalog",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Lists pet events; only the generator option says it is paged
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.since  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetEventPage
    * @throws {ApiException} if fails to make API call
    */
@@ -5399,78 +4167,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists pet events; only the generator option says it is paged (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Lists pet events; only the generator option says it is paged, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetEventsWithHttpInfo(
     options?: ListPetEventsOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetEventPage>> {
-    return await this.invokeForResult(
-      this.#listPetEventsCall(options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, PetEventPage)!,
-      "model",
-    );
-  }
-
-  /**
-   * Lists pet events; only the generator option says it is paged
-   *
-   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
-   * or a page, and each next page is requested only when you ask for more. Every page is an
-   * ordinary call of {@link listPetEventsWithHttpInfo}, with the same options on each page but
-   * `requestUrl`, which is the first page only.
-   * The value of the `since` option is where the
-   * list starts, and the page after each one is requested with the `upto`
-   * it returned.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery` and `rawBody` apply to each page, and `requestUrl` is the first page
-   * @returns the paginator over the items
-   */
-  listPetEventsPages(
-    options?: ListPetEventsOptions,
-    requestOptions?: RequestOptions,
-  ): Paginator<string, string> {
-    return Paginator.ofCursor<string, string, PetEventPage>(
-      options?.since,
-      (cursor) =>
-        this.listPetEventsWithHttpInfo(
-          { ...options, since: cursor },
-          BaseApi.pageOptions(
-            requestOptions,
-            cursor === (options?.since ?? undefined),
-          ),
-        ),
-      (page) => page.events,
-      (page) => page.upto,
-      undefined,
-      "/pet/events",
-    );
-  }
-
-  /**
-   * Builds the request of `listPetEvents` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async listPetEventsAsRequest(
-    options?: ListPetEventsOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#listPetEventsCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of listPetEvents and describes its call. */
-  #listPetEventsCall(
-    options?: ListPetEventsOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     const path = "/pet/events";
     const queryParams: Record<string, unknown> = {};
     if (options?.since != null) {
@@ -5488,46 +4192,63 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBearer"]),
-      rawBody: false,
-      operationName: "listPetEvents",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, PetEventPage)!,
+      this.resolveSchemeAuth(["petStoreBearer"]),
+      false,
+      "model",
+      "listPetEvents",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "listPetEvents",
-      urlTemplate: "/pet/events",
-    });
+      undefined,
+      "listPetEvents",
+      "/pet/events",
+    );
   }
 
   /**
-   * Performs `listPetEvents` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
+   * Lists pet events; only the generator option says it is paged
    *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
+   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
+   * or a page, and each next page is requested only when you ask for more. Every page is an
+   * ordinary call of {@link listPetEventsWithHttpInfo}, with the same options on each page.
+   * The value of the `since` option is where the
+   * list starts, and the page after each one is requested with the `upto`
+   * it returned.
+   *
+   * @param options The query, header, form and cookie parameters.
+   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
+   * @returns the paginator over the items
    */
-  async listPetEventsWithStreamingResponse(
+  listPetEventsPages(
     options?: ListPetEventsOptions,
     requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#listPetEventsCall(options, requestOptions),
+  ): Paginator<string, string> {
+    return Paginator.ofCursor<string, string, PetEventPage>(
+      options?.since,
+      (cursor) =>
+        this.listPetEventsWithHttpInfo(
+          { ...options, since: cursor },
+          requestOptions,
+        ),
+      (page) => page.events,
+      (page) => page.upto,
+      undefined,
+      "/pet/events",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Lists the pet feed one page at a time with a Link header
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.limit The number of pets on a page (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Pet>
    * @throws {ApiException} if fails to make API call
    */
@@ -5555,8 +4276,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists the pet feed one page at a time with a Link header (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetFeedWithHttpInfo(
@@ -5572,63 +4293,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     requestOptions?: RequestOptions,
     pageUrl?: string,
   ): Promise<ApiResult<Array<Pet>>> {
-    return await this.invokeForResult(
-      this.#listPetFeedCall(
-        options,
-        BaseApi.followPage(requestOptions, pageUrl),
-      ),
-      (json: unknown) => ObjectSerializer.deserializeArray(json, Pet),
-      "model",
-    );
-  }
-
-  /**
-   * Lists the pet feed one page at a time with a Link header
-   *
-   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
-   * or a page, and each next page is requested only when you ask for more. Every page is an
-   * ordinary call of {@link listPetFeedWithHttpInfo}, with the same options on each page but
-   * `requestUrl`, which is the first page only.
-   * The page after each one is the `rel="next"` link of its `Link` header, followed only within
-   * the origin of the client.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery` and `rawBody` apply to each page, and `requestUrl` is the first page
-   * @returns the paginator over the items
-   */
-  listPetFeedPages(
-    options?: ListPetFeedOptions,
-    requestOptions?: RequestOptions,
-  ): Paginator<Pet, never> {
-    return Paginator.ofLink<Pet, Array<Pet>>(
-      this.config.baseUrl,
-      (pageUrl) => this.listPetFeedPage(options, requestOptions, pageUrl),
-      (page) => page,
-      "/pet/feed",
-    );
-  }
-
-  /**
-   * Builds the request of `listPetFeed` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async listPetFeedAsRequest(
-    options?: ListPetFeedOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#listPetFeedCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of listPetFeed and describes its call. */
-  #listPetFeedCall(
-    options?: ListPetFeedOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     const path = "/pet/feed";
     const queryParams: Record<string, unknown> = {};
     if (options?.limit != null) {
@@ -5646,46 +4310,63 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
-      path,
+    if (pageUrl !== undefined) {
+      for (const name of Object.keys(queryParams)) {
+        delete queryParams[name];
+      }
+    }
+    return await this.invokeApiForResult(
+      "GET",
+      pageUrl ?? path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBearer"]),
-      rawBody: false,
-      operationName: "listPetFeed",
-      requestOptions,
-      errorSchemas: undefined,
-      operationId: "listPetFeed",
-      urlTemplate: "/pet/feed",
-    });
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserializeArray(json, Pet),
+      this.resolveSchemeAuth(["petStoreBearer"]),
+      false,
+      "model",
+      "listPetFeed",
+      pageUrl !== undefined && requestOptions !== undefined
+        ? { ...requestOptions, rawQuery: undefined }
+        : requestOptions,
+      undefined,
+      "listPetFeed",
+      "/pet/feed",
+    );
   }
 
   /**
-   * Performs `listPetFeed` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
+   * Lists the pet feed one page at a time with a Link header
    *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
+   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
+   * or a page, and each next page is requested only when you ask for more. Every page is an
+   * ordinary call of {@link listPetFeedWithHttpInfo}, with the same options on each page.
+   * The page after each one is the `rel="next"` link of its `Link` header, followed only within
+   * the origin of the client.
+   *
+   * @param options The query, header, form and cookie parameters.
+   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
+   * @returns the paginator over the items
    */
-  async listPetFeedWithStreamingResponse(
+  listPetFeedPages(
     options?: ListPetFeedOptions,
     requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#listPetFeedCall(options, requestOptions),
+  ): Paginator<Pet, never> {
+    return Paginator.ofLink<Pet, Array<Pet>>(
+      this.config.baseUrl,
+      (pageUrl) => this.listPetFeedPage(options, requestOptions, pageUrl),
+      (page) => page,
+      "/pet/feed",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Finds pets and their owners; two lists make it ambiguous, so it is not paged
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.cursor  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetMatchPage
    * @throws {ApiException} if fails to make API call
    */
@@ -5713,42 +4394,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Finds pets and their owners; two lists make it ambiguous, so it is not paged (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetMatchesWithHttpInfo(
     options?: ListPetMatchesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetMatchPage>> {
-    return await this.invokeForResult(
-      this.#listPetMatchesCall(options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, PetMatchPage)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `listPetMatches` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async listPetMatchesAsRequest(
-    options?: ListPetMatchesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#listPetMatchesCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of listPetMatches and describes its call. */
-  #listPetMatchesCall(
-    options?: ListPetMatchesOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     const path = "/pet/matches";
     const queryParams: Record<string, unknown> = {};
     if (options?.cursor != null) {
@@ -5766,46 +4419,31 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBearer"]),
-      rawBody: false,
-      operationName: "listPetMatches",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, PetMatchPage)!,
+      this.resolveSchemeAuth(["petStoreBearer"]),
+      false,
+      "model",
+      "listPetMatches",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "listPetMatches",
-      urlTemplate: "/pet/matches",
-    });
-  }
-
-  /**
-   * Performs `listPetMatches` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async listPetMatchesWithStreamingResponse(
-    options?: ListPetMatchesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#listPetMatchesCall(options, requestOptions),
+      undefined,
+      "listPetMatches",
+      "/pet/matches",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Lists pets with the URL of the next page in the body
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.limit The number of pets on a page (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetNextUrlPage
    * @throws {ApiException} if fails to make API call
    */
@@ -5833,8 +4471,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists pets with the URL of the next page in the body (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Lists pets with the URL of the next page in the body, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetNextUrlWithHttpInfo(
@@ -5850,64 +4488,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     requestOptions?: RequestOptions,
     pageUrl?: string,
   ): Promise<ApiResult<PetNextUrlPage>> {
-    return await this.invokeForResult(
-      this.#listPetNextUrlCall(
-        options,
-        BaseApi.followPage(requestOptions, pageUrl),
-      ),
-      (json: unknown) => ObjectSerializer.deserialize(json, PetNextUrlPage)!,
-      "model",
-    );
-  }
-
-  /**
-   * Lists pets with the URL of the next page in the body
-   *
-   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
-   * or a page, and each next page is requested only when you ask for more. Every page is an
-   * ordinary call of {@link listPetNextUrlWithHttpInfo}, with the same options on each page but
-   * `requestUrl`, which is the first page only.
-   * The page after each one is the URL in its `next_url`
-   * property, followed only within the origin of the client.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery` and `rawBody` apply to each page, and `requestUrl` is the first page
-   * @returns the paginator over the items
-   */
-  listPetNextUrlPages(
-    options?: ListPetNextUrlOptions,
-    requestOptions?: RequestOptions,
-  ): Paginator<Pet, never> {
-    return Paginator.ofNextUrl<Pet, PetNextUrlPage>(
-      this.config.baseUrl,
-      (pageUrl) => this.listPetNextUrlPage(options, requestOptions, pageUrl),
-      (page) => page.items,
-      (page) => page.next_url,
-      "/pet/next",
-    );
-  }
-
-  /**
-   * Builds the request of `listPetNextUrl` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async listPetNextUrlAsRequest(
-    options?: ListPetNextUrlOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#listPetNextUrlCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of listPetNextUrl and describes its call. */
-  #listPetNextUrlCall(
-    options?: ListPetNextUrlOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     const path = "/pet/next";
     const queryParams: Record<string, unknown> = {};
     if (options?.limit != null) {
@@ -5925,46 +4505,64 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
-      path,
+    if (pageUrl !== undefined) {
+      for (const name of Object.keys(queryParams)) {
+        delete queryParams[name];
+      }
+    }
+    return await this.invokeApiForResult(
+      "GET",
+      pageUrl ?? path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBearer"]),
-      rawBody: false,
-      operationName: "listPetNextUrl",
-      requestOptions,
-      errorSchemas: undefined,
-      operationId: "listPetNextUrl",
-      urlTemplate: "/pet/next",
-    });
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, PetNextUrlPage)!,
+      this.resolveSchemeAuth(["petStoreBearer"]),
+      false,
+      "model",
+      "listPetNextUrl",
+      pageUrl !== undefined && requestOptions !== undefined
+        ? { ...requestOptions, rawQuery: undefined }
+        : requestOptions,
+      undefined,
+      "listPetNextUrl",
+      "/pet/next",
+    );
   }
 
   /**
-   * Performs `listPetNextUrl` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
+   * Lists pets with the URL of the next page in the body
    *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
+   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
+   * or a page, and each next page is requested only when you ask for more. Every page is an
+   * ordinary call of {@link listPetNextUrlWithHttpInfo}, with the same options on each page.
+   * The page after each one is the URL in its `next_url`
+   * property, followed only within the origin of the client.
+   *
+   * @param options The query, header, form and cookie parameters.
+   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
+   * @returns the paginator over the items
    */
-  async listPetNextUrlWithStreamingResponse(
+  listPetNextUrlPages(
     options?: ListPetNextUrlOptions,
     requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#listPetNextUrlCall(options, requestOptions),
+  ): Paginator<Pet, never> {
+    return Paginator.ofNextUrl<Pet, PetNextUrlPage>(
+      this.config.baseUrl,
+      (pageUrl) => this.listPetNextUrlPage(options, requestOptions, pageUrl),
+      (page) => page.items,
+      (page) => page.next_url,
+      "/pet/next",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.pos  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetNotePage
    * @throws {ApiException} if fails to make API call
    */
@@ -5992,78 +4590,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetNotesWithHttpInfo(
     options?: ListPetNotesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetNotePage>> {
-    return await this.invokeForResult(
-      this.#listPetNotesCall(options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, PetNotePage)!,
-      "model",
-    );
-  }
-
-  /**
-   * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-   *
-   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
-   * or a page, and each next page is requested only when you ask for more. Every page is an
-   * ordinary call of {@link listPetNotesWithHttpInfo}, with the same options on each page but
-   * `requestUrl`, which is the first page only.
-   * The value of the `pos` option is where the
-   * list starts, and the page after each one is requested with the `following`
-   * it returned.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery` and `rawBody` apply to each page, and `requestUrl` is the first page
-   * @returns the paginator over the items
-   */
-  listPetNotesPages(
-    options?: ListPetNotesOptions,
-    requestOptions?: RequestOptions,
-  ): Paginator<string, string> {
-    return Paginator.ofCursor<string, string, PetNotePage>(
-      options?.pos,
-      (cursor) =>
-        this.listPetNotesWithHttpInfo(
-          { ...options, pos: cursor },
-          BaseApi.pageOptions(
-            requestOptions,
-            cursor === (options?.pos ?? undefined),
-          ),
-        ),
-      (page) => page.rows,
-      (page) => page.following,
-      undefined,
-      "/pet/notes",
-    );
-  }
-
-  /**
-   * Builds the request of `listPetNotes` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async listPetNotesAsRequest(
-    options?: ListPetNotesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#listPetNotesCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of listPetNotes and describes its call. */
-  #listPetNotesCall(
-    options?: ListPetNotesOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     const path = "/pet/notes";
     const queryParams: Record<string, unknown> = {};
     if (options?.pos != null) {
@@ -6081,47 +4615,64 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBearer"]),
-      rawBody: false,
-      operationName: "listPetNotes",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, PetNotePage)!,
+      this.resolveSchemeAuth(["petStoreBearer"]),
+      false,
+      "model",
+      "listPetNotes",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "listPetNotes",
-      urlTemplate: "/pet/notes",
-    });
+      undefined,
+      "listPetNotes",
+      "/pet/notes",
+    );
   }
 
   /**
-   * Performs `listPetNotes` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
+   * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
    *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
+   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
+   * or a page, and each next page is requested only when you ask for more. Every page is an
+   * ordinary call of {@link listPetNotesWithHttpInfo}, with the same options on each page.
+   * The value of the `pos` option is where the
+   * list starts, and the page after each one is requested with the `following`
+   * it returned.
+   *
+   * @param options The query, header, form and cookie parameters.
+   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
+   * @returns the paginator over the items
    */
-  async listPetNotesWithStreamingResponse(
+  listPetNotesPages(
     options?: ListPetNotesOptions,
     requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#listPetNotesCall(options, requestOptions),
+  ): Paginator<string, string> {
+    return Paginator.ofCursor<string, string, PetNotePage>(
+      options?.pos,
+      (cursor) =>
+        this.listPetNotesWithHttpInfo(
+          { ...options, pos: cursor },
+          requestOptions,
+        ),
+      (page) => page.rows,
+      (page) => page.following,
+      undefined,
+      "/pet/notes",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Lists pets by offset and limit; the list ends on an empty page
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.offset The offset of the first pet on the page (optional)
    * @param options.limit The number of pets on a page (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetOffsetPage
    * @throws {ApiException} if fails to make API call
    */
@@ -6149,77 +4700,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists pets by offset and limit; the list ends on an empty page (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetOffsetsWithHttpInfo(
     options?: ListPetOffsetsOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetOffsetPage>> {
-    return await this.invokeForResult(
-      this.#listPetOffsetsCall(options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, PetOffsetPage)!,
-      "model",
-    );
-  }
-
-  /**
-   * Lists pets by offset and limit; the list ends on an empty page
-   *
-   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
-   * or a page, and each next page is requested only when you ask for more. Every page is an
-   * ordinary call of {@link listPetOffsetsWithHttpInfo}, with the same options on each page but
-   * `requestUrl`, which is the first page only.
-   * The value of the `offset` option is the offset of the
-   * first item, and each page after one is requested at the offset past the items it received. The list
-   * ends on an empty page or when its `has_more` is false.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery` and `rawBody` apply to each page, and `requestUrl` is the first page
-   * @returns the paginator over the items
-   */
-  listPetOffsetsPages(
-    options?: ListPetOffsetsOptions,
-    requestOptions?: RequestOptions,
-  ): Paginator<Pet, number> {
-    return Paginator.ofOffset<Pet, PetOffsetPage>(
-      options?.offset,
-      (offset) =>
-        this.listPetOffsetsWithHttpInfo(
-          { ...options, offset: offset },
-          BaseApi.pageOptions(
-            requestOptions,
-            offset === (options?.offset ?? undefined),
-          ),
-        ),
-      (page) => page.items,
-      (page) => page.has_more,
-      "/pet/offsets",
-    );
-  }
-
-  /**
-   * Builds the request of `listPetOffsets` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async listPetOffsetsAsRequest(
-    options?: ListPetOffsetsOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#listPetOffsetsCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of listPetOffsets and describes its call. */
-  #listPetOffsetsCall(
-    options?: ListPetOffsetsOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     const path = "/pet/offsets";
     const queryParams: Record<string, unknown> = {};
     if (options?.offset != null) {
@@ -6251,47 +4739,63 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBearer"]),
-      rawBody: false,
-      operationName: "listPetOffsets",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, PetOffsetPage)!,
+      this.resolveSchemeAuth(["petStoreBearer"]),
+      false,
+      "model",
+      "listPetOffsets",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "listPetOffsets",
-      urlTemplate: "/pet/offsets",
-    });
+      undefined,
+      "listPetOffsets",
+      "/pet/offsets",
+    );
   }
 
   /**
-   * Performs `listPetOffsets` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
+   * Lists pets by offset and limit; the list ends on an empty page
    *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
+   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
+   * or a page, and each next page is requested only when you ask for more. Every page is an
+   * ordinary call of {@link listPetOffsetsWithHttpInfo}, with the same options on each page.
+   * The value of the `offset` option is the offset of the
+   * first item, and each page after one is requested at the offset past the items it received. The list
+   * ends on an empty page or when its `has_more` is false.
+   *
+   * @param options The query, header, form and cookie parameters.
+   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
+   * @returns the paginator over the items
    */
-  async listPetOffsetsWithStreamingResponse(
+  listPetOffsetsPages(
     options?: ListPetOffsetsOptions,
     requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#listPetOffsetsCall(options, requestOptions),
+  ): Paginator<Pet, number> {
+    return Paginator.ofOffset<Pet, PetOffsetPage>(
+      options?.offset,
+      (offset) =>
+        this.listPetOffsetsWithHttpInfo(
+          { ...options, offset: offset },
+          requestOptions,
+        ),
+      (page) => page.items,
+      (page) => page.has_more,
+      "/pet/offsets",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Lists pets one numbered page at a time; the list ends on an empty page
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.page The number of the page, from 1 (optional)
    * @param options.perPage The number of pets on a page (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetPageNumberPage
    * @throws {ApiException} if fails to make API call
    */
@@ -6319,77 +4823,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists pets one numbered page at a time; the list ends on an empty page (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetPageNumbersWithHttpInfo(
     options?: ListPetPageNumbersOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetPageNumberPage>> {
-    return await this.invokeForResult(
-      this.#listPetPageNumbersCall(options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, PetPageNumberPage)!,
-      "model",
-    );
-  }
-
-  /**
-   * Lists pets one numbered page at a time; the list ends on an empty page
-   *
-   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
-   * or a page, and each next page is requested only when you ask for more. Every page is an
-   * ordinary call of {@link listPetPageNumbersWithHttpInfo}, with the same options on each page but
-   * `requestUrl`, which is the first page only.
-   * The value of the `page` option is the page number of
-   * the first request, and each page after one is requested with the next page number. The list ends on
-   * an empty page or when its `has_more` is false.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery` and `rawBody` apply to each page, and `requestUrl` is the first page
-   * @returns the paginator over the items
-   */
-  listPetPageNumbersPages(
-    options?: ListPetPageNumbersOptions,
-    requestOptions?: RequestOptions,
-  ): Paginator<Pet, number> {
-    return Paginator.ofPage<Pet, PetPageNumberPage>(
-      options?.page,
-      (pageNumber) =>
-        this.listPetPageNumbersWithHttpInfo(
-          { ...options, page: pageNumber },
-          BaseApi.pageOptions(
-            requestOptions,
-            pageNumber === (options?.page ?? undefined),
-          ),
-        ),
-      (page) => page.items,
-      (page) => page.has_more,
-      "/pet/pages",
-    );
-  }
-
-  /**
-   * Builds the request of `listPetPageNumbers` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async listPetPageNumbersAsRequest(
-    options?: ListPetPageNumbersOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#listPetPageNumbersCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of listPetPageNumbers and describes its call. */
-  #listPetPageNumbersCall(
-    options?: ListPetPageNumbersOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     const path = "/pet/pages";
     const queryParams: Record<string, unknown> = {};
     if (options?.page != null) {
@@ -6421,47 +4862,63 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBearer"]),
-      rawBody: false,
-      operationName: "listPetPageNumbers",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, PetPageNumberPage)!,
+      this.resolveSchemeAuth(["petStoreBearer"]),
+      false,
+      "model",
+      "listPetPageNumbers",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "listPetPageNumbers",
-      urlTemplate: "/pet/pages",
-    });
+      undefined,
+      "listPetPageNumbers",
+      "/pet/pages",
+    );
   }
 
   /**
-   * Performs `listPetPageNumbers` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
+   * Lists pets one numbered page at a time; the list ends on an empty page
    *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
+   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
+   * or a page, and each next page is requested only when you ask for more. Every page is an
+   * ordinary call of {@link listPetPageNumbersWithHttpInfo}, with the same options on each page.
+   * The value of the `page` option is the page number of
+   * the first request, and each page after one is requested with the next page number. The list ends on
+   * an empty page or when its `has_more` is false.
+   *
+   * @param options The query, header, form and cookie parameters.
+   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
+   * @returns the paginator over the items
    */
-  async listPetPageNumbersWithStreamingResponse(
+  listPetPageNumbersPages(
     options?: ListPetPageNumbersOptions,
     requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#listPetPageNumbersCall(options, requestOptions),
+  ): Paginator<Pet, number> {
+    return Paginator.ofPage<Pet, PetPageNumberPage>(
+      options?.page,
+      (pageNumber) =>
+        this.listPetPageNumbersWithHttpInfo(
+          { ...options, page: pageNumber },
+          requestOptions,
+        ),
+      (page) => page.items,
+      (page) => page.has_more,
+      "/pet/pages",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Lists pets after the id of the last one; the has_more flag says when the list ends
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.startingAfter The id of the last pet of the previous page (optional)
    * @param options.limit The number of pets on a page (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetAfterPage
    * @throws {ApiException} if fails to make API call
    */
@@ -6489,78 +4946,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists pets after the id of the last one; the has_more flag says when the list ends (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetsAfterWithHttpInfo(
     options?: ListPetsAfterOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetAfterPage>> {
-    return await this.invokeForResult(
-      this.#listPetsAfterCall(options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, PetAfterPage)!,
-      "model",
-    );
-  }
-
-  /**
-   * Lists pets after the id of the last one; the has_more flag says when the list ends
-   *
-   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
-   * or a page, and each next page is requested only when you ask for more. Every page is an
-   * ordinary call of {@link listPetsAfterWithHttpInfo}, with the same options on each page but
-   * `requestUrl`, which is the first page only.
-   * The value of the `startingAfter` option is where the
-   * list starts, the page after each one is requested with the `last_id`
-   * it returned, and the list ends when its `has_more` is false.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery` and `rawBody` apply to each page, and `requestUrl` is the first page
-   * @returns the paginator over the items
-   */
-  listPetsAfterPages(
-    options?: ListPetsAfterOptions,
-    requestOptions?: RequestOptions,
-  ): Paginator<Pet, string> {
-    return Paginator.ofCursor<Pet, string, PetAfterPage>(
-      options?.startingAfter,
-      (cursor) =>
-        this.listPetsAfterWithHttpInfo(
-          { ...options, startingAfter: cursor },
-          BaseApi.pageOptions(
-            requestOptions,
-            cursor === (options?.startingAfter ?? undefined),
-          ),
-        ),
-      (page) => page.data,
-      (page) => page.last_id,
-      (page) => page.has_more,
-      "/pet/after",
-    );
-  }
-
-  /**
-   * Builds the request of `listPetsAfter` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async listPetsAfterAsRequest(
-    options?: ListPetsAfterOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#listPetsAfterCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of listPetsAfter and describes its call. */
-  #listPetsAfterCall(
-    options?: ListPetsAfterOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     const path = "/pet/after";
     const queryParams: Record<string, unknown> = {};
     if (options?.startingAfter != null) {
@@ -6592,45 +4985,62 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBearer"]),
-      rawBody: false,
-      operationName: "listPetsAfter",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, PetAfterPage)!,
+      this.resolveSchemeAuth(["petStoreBearer"]),
+      false,
+      "model",
+      "listPetsAfter",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "listPetsAfter",
-      urlTemplate: "/pet/after",
-    });
+      undefined,
+      "listPetsAfter",
+      "/pet/after",
+    );
   }
 
   /**
-   * Performs `listPetsAfter` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
+   * Lists pets after the id of the last one; the has_more flag says when the list ends
    *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
+   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
+   * or a page, and each next page is requested only when you ask for more. Every page is an
+   * ordinary call of {@link listPetsAfterWithHttpInfo}, with the same options on each page.
+   * The value of the `startingAfter` option is where the
+   * list starts, the page after each one is requested with the `last_id`
+   * it returned, and the list ends when its `has_more` is false.
+   *
+   * @param options The query, header, form and cookie parameters.
+   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
+   * @returns the paginator over the items
    */
-  async listPetsAfterWithStreamingResponse(
+  listPetsAfterPages(
     options?: ListPetsAfterOptions,
     requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#listPetsAfterCall(options, requestOptions),
+  ): Paginator<Pet, string> {
+    return Paginator.ofCursor<Pet, string, PetAfterPage>(
+      options?.startingAfter,
+      (cursor) =>
+        this.listPetsAfterWithHttpInfo(
+          { ...options, startingAfter: cursor },
+          requestOptions,
+        ),
+      (page) => page.data,
+      (page) => page.last_id,
+      (page) => page.has_more,
+      "/pet/after",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Post a note in either JSON or XML
    * @param postNoteRequest  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async postNote(
@@ -6641,42 +5051,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Post a note in either JSON or XML (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Post a note in either JSON or XML, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async postNoteWithHttpInfo(
     postNoteRequest: DeepInput<PostNoteRequest>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#postNoteCall(postNoteRequest, requestOptions),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `postNote` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async postNoteAsRequest(
-    postNoteRequest: DeepInput<PostNoteRequest>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#postNoteCall(postNoteRequest, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of postNote and describes its call. */
-  #postNoteCall(
-    postNoteRequest: DeepInput<PostNoteRequest>,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (postNoteRequest == null) {
       throw new TypeError(
         "Missing the required parameter 'postNoteRequest' when calling PetApi.postNote",
@@ -6685,29 +5067,31 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const path = "/notes";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: postNoteRequest,
-      accepts: [],
-      contentType: "application/json",
-      auth: NO_AUTH,
-      rawBody: false,
-      operationName: "postNote",
+      postNoteRequest,
+      [],
+      "application/json",
+      null,
+      NO_AUTH,
+      false,
+      undefined,
+      "postNote",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "postNote",
-      urlTemplate: "/notes",
-      bodyType: "PostNoteRequest",
-    });
+      undefined,
+      "postNote",
+      "/notes",
+      "PostNoteRequest",
+    );
   }
 
   /**
    * Post a note in either JSON or XML
    * @param postNoteRequest  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async postNoteXml(
@@ -6718,42 +5102,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Post a note in either JSON or XML (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Post a note in either JSON or XML, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async postNoteXmlWithHttpInfo(
     postNoteRequest: DeepInput<PostNoteRequest>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#postNoteXmlCall(postNoteRequest, requestOptions),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `postNoteXml` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async postNoteXmlAsRequest(
-    postNoteRequest: DeepInput<PostNoteRequest>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#postNoteXmlCall(postNoteRequest, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of postNoteXml and describes its call. */
-  #postNoteXmlCall(
-    postNoteRequest: DeepInput<PostNoteRequest>,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (postNoteRequest == null) {
       throw new TypeError(
         "Missing the required parameter 'postNoteRequest' when calling PetApi.postNoteXml",
@@ -6762,23 +5118,25 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const path = "/notes";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: postNoteRequest,
-      accepts: [],
-      contentType: "application/xml",
-      auth: NO_AUTH,
-      rawBody: false,
-      operationName: "postNoteXml",
+      postNoteRequest,
+      [],
+      "application/xml",
+      null,
+      NO_AUTH,
+      false,
+      undefined,
+      "postNoteXml",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "postNote_xml",
-      urlTemplate: "/notes",
-      bodyType: "PostNoteRequest",
-    });
+      undefined,
+      "postNote_xml",
+      "/notes",
+      "PostNoteRequest",
+    );
   }
 
   /**
@@ -6786,7 +5144,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
    * Requires the OAuth scopes `pets:read` of `machineAuth`.
    * @param petId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -6815,8 +5173,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Reads a pet as a machine client (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Reads a pet as a machine client, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -6824,34 +5182,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
-    return await this.invokeForResult(
-      this.#readPetAsMachineCall(petId, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `readPetAsMachine` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async readPetAsMachineAsRequest(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#readPetAsMachineCall(petId, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of readPetAsMachine and describes its call. */
-  #readPetAsMachineCall(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.readPetAsMachine",
@@ -6873,49 +5203,31 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["machineAuth"], {
-        machineAuth: ["pets:read"],
-      }),
-      rawBody: false,
-      operationName: "readPetAsMachine",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
+      this.resolveSchemeAuth(["machineAuth"], { machineAuth: ["pets:read"] }),
+      false,
+      "model",
+      "readPetAsMachine",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "readPetAsMachine",
-      urlTemplate: "/pet/{petId}/machine-read",
-    });
-  }
-
-  /**
-   * Performs `readPetAsMachine` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   * @throws NotFoundException on HTTP 404
-   */
-  async readPetAsMachineWithStreamingResponse(
-    petId: bigint,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#readPetAsMachineCall(petId, requestOptions),
+      undefined,
+      "readPetAsMachine",
+      "/pet/{petId}/machine-read",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
    * @param petId  (required)
    * @param petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async recordPetCatalogEntry(
@@ -6931,8 +5243,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async recordPetCatalogEntryWithHttpInfo(
@@ -6940,44 +5252,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#recordPetCatalogEntryCall(
-        petId,
-        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-        requestOptions,
-      ),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `recordPetCatalogEntry` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async recordPetCatalogEntryAsRequest(
-    petId: bigint,
-    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#recordPetCatalogEntryCall(
-        petId,
-        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-        requestOptions,
-      ),
-    );
-  }
-
-  /* Checks the arguments of recordPetCatalogEntry and describes its call. */
-  #recordPetCatalogEntryCall(
-    petId: bigint,
-    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.recordPetCatalogEntry",
@@ -7007,34 +5281,35 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-      accepts: [],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "recordPetCatalogEntry",
+      petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      [],
+      "application/json",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "recordPetCatalogEntry",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "recordPetCatalogEntry",
-      urlTemplate: "/pet/{petId}/catalog-entries",
-      bodyType:
-        "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields",
-    });
+      undefined,
+      "recordPetCatalogEntry",
+      "/pet/{petId}/catalog-entries",
+      "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields",
+    );
   }
 
   /**
    * Registers a callback for a pet, with a uri query parameter and a required uri form field
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.callbackUri  (required)
    * @param options.filter  (optional)
    * @param options.url  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async registerPetWebhook(
@@ -7046,8 +5321,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Registers a callback for a pet, with a uri query parameter and a required uri form field (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async registerPetWebhookWithHttpInfo(
@@ -7055,36 +5330,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options: RegisterPetWebhookOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#registerPetWebhookCall(petId, options, requestOptions),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `registerPetWebhook` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async registerPetWebhookAsRequest(
-    petId: bigint,
-    options: RegisterPetWebhookOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#registerPetWebhookCall(petId, options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of registerPetWebhook and describes its call. */
-  #registerPetWebhookCall(
-    petId: bigint,
-    options: RegisterPetWebhookOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.registerPetWebhook",
@@ -7149,32 +5394,34 @@ export class PetApi extends BaseApi implements PetApiInterface {
       formBody["Url"] = options.url;
     }
 
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: formBody,
-      accepts: [],
-      contentType: "application/x-www-form-urlencoded",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "registerPetWebhook",
+      formBody,
+      [],
+      "application/x-www-form-urlencoded",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "registerPetWebhook",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "registerPetWebhook",
-      urlTemplate: "/pet/{petId}/webhooks",
-    });
+      undefined,
+      "registerPetWebhook",
+      "/pet/{petId}/webhooks",
+    );
   }
 
   /**
    * Schedule a reminder for a pet
    * @param petId  (required)
    * @param petLabel  (optional)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.snoozeMinutes  (optional)
    * @param options.channel  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -7193,8 +5440,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Schedule a reminder for a pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Schedule a reminder for a pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -7204,38 +5451,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     petLabel?: DeepInput<PetLabel>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#schedulePetReminderCall(petId, options, petLabel, requestOptions),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `schedulePetReminder` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async schedulePetReminderAsRequest(
-    petId: bigint,
-    options: SchedulePetReminderOptions,
-    petLabel?: DeepInput<PetLabel>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#schedulePetReminderCall(petId, options, petLabel, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of schedulePetReminder and describes its call. */
-  #schedulePetReminderCall(
-    petId: bigint,
-    options: SchedulePetReminderOptions,
-    petLabel?: DeepInput<PetLabel>,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.schedulePetReminder",
@@ -7290,37 +5505,36 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: petLabel,
-      accepts: [],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "schedulePetReminder",
+      petLabel,
+      [],
+      "application/json",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "schedulePetReminder",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "schedulePetReminder",
-      urlTemplate: "/pet/{petId}/reminder",
-      bodyType: "PetLabel",
-    });
+      undefined,
+      "schedulePetReminder",
+      "/pet/{petId}/reminder",
+      "PetLabel",
+    );
   }
 
   /**
    * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.owner The owner of the pets to search for; a manager is written `\"the boss\"` in the records. (required)
-   * @example options.owner: Example - Ada
    * @param options.tags Tags the pets must carry. (optional)
-   * @example options.tags: Example - ["red","blue"]
    * @param options.ids Pet ids to match. (optional)
-   * @example options.ids: Example - [1,2,3]
    * @param options.owners Tag objects the pets must match. (optional)
    * @param options.cursor  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetNotePage
    * @throws {ApiException} if fails to make API call
    */
@@ -7348,78 +5562,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Searches pets by owner; a required query sits beside optional array filters, and the list is paged (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async searchPetsByOwnerWithHttpInfo(
     options: SearchPetsByOwnerOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetNotePage>> {
-    return await this.invokeForResult(
-      this.#searchPetsByOwnerCall(options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, PetNotePage)!,
-      "model",
-    );
-  }
-
-  /**
-   * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
-   *
-   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
-   * or a page, and each next page is requested only when you ask for more. Every page is an
-   * ordinary call of {@link searchPetsByOwnerWithHttpInfo}, with the same options on each page but
-   * `requestUrl`, which is the first page only.
-   * The value of the `cursor` option is where the
-   * list starts, and the page after each one is requested with the `following`
-   * it returned.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery` and `rawBody` apply to each page, and `requestUrl` is the first page
-   * @returns the paginator over the items
-   */
-  searchPetsByOwnerPages(
-    options: SearchPetsByOwnerOptions,
-    requestOptions?: RequestOptions,
-  ): Paginator<string, string> {
-    return Paginator.ofCursor<string, string, PetNotePage>(
-      options?.cursor,
-      (cursor) =>
-        this.searchPetsByOwnerWithHttpInfo(
-          { ...options, cursor: cursor },
-          BaseApi.pageOptions(
-            requestOptions,
-            cursor === (options?.cursor ?? undefined),
-          ),
-        ),
-      (page) => page.rows,
-      (page) => page.following,
-      undefined,
-      "/pet/search",
-    );
-  }
-
-  /**
-   * Builds the request of `searchPetsByOwner` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async searchPetsByOwnerAsRequest(
-    options: SearchPetsByOwnerOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#searchPetsByOwnerCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of searchPetsByOwner and describes its call. */
-  #searchPetsByOwnerCall(
-    options: SearchPetsByOwnerOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (options?.owner == null || options.owner === "") {
       throw new TypeError(
         "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner",
@@ -7498,39 +5648,56 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBearer"]),
-      rawBody: false,
-      operationName: "searchPetsByOwner",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, PetNotePage)!,
+      this.resolveSchemeAuth(["petStoreBearer"]),
+      false,
+      "model",
+      "searchPetsByOwner",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "searchPetsByOwner",
-      urlTemplate: "/pet/search",
-    });
+      undefined,
+      "searchPetsByOwner",
+      "/pet/search",
+    );
   }
 
   /**
-   * Performs `searchPetsByOwner` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
+   * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
    *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
+   * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
+   * or a page, and each next page is requested only when you ask for more. Every page is an
+   * ordinary call of {@link searchPetsByOwnerWithHttpInfo}, with the same options on each page.
+   * The value of the `cursor` option is where the
+   * list starts, and the page after each one is requested with the `following`
+   * it returned.
+   *
+   * @param options The query, header, form and cookie parameters.
+   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
+   * @returns the paginator over the items
    */
-  async searchPetsByOwnerWithStreamingResponse(
+  searchPetsByOwnerPages(
     options: SearchPetsByOwnerOptions,
     requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#searchPetsByOwnerCall(options, requestOptions),
+  ): Paginator<string, string> {
+    return Paginator.ofCursor<string, string, PetNotePage>(
+      options?.cursor,
+      (cursor) =>
+        this.searchPetsByOwnerWithHttpInfo(
+          { ...options, cursor: cursor },
+          requestOptions,
+        ),
+      (page) => page.rows,
+      (page) => page.following,
+      undefined,
+      "/pet/search",
     );
-    return result.data as ByteStream;
   }
 
   /**
@@ -7538,7 +5705,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
    * @param petId  (required)
    * @param setPetAvatarRequest  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -7555,8 +5722,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's profile photo (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Set the pet's profile photo, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -7565,36 +5732,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     setPetAvatarRequest: DeepInput<SetPetAvatarRequest>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#setPetAvatarCall(petId, setPetAvatarRequest, requestOptions),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `setPetAvatar` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async setPetAvatarAsRequest(
-    petId: bigint,
-    setPetAvatarRequest: DeepInput<SetPetAvatarRequest>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#setPetAvatarCall(petId, setPetAvatarRequest, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of setPetAvatar and describes its call. */
-  #setPetAvatarCall(
-    petId: bigint,
-    setPetAvatarRequest: DeepInput<SetPetAvatarRequest>,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.setPetAvatar",
@@ -7621,23 +5758,25 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "PUT",
+    return await this.invokeApiForResult(
+      "PUT",
       path,
       queryParams,
       headerParams,
-      body: setPetAvatarRequest,
-      accepts: [],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "setPetAvatar",
+      setPetAvatarRequest,
+      [],
+      "application/json",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "setPetAvatar",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "setPetAvatar",
-      urlTemplate: "/pet/{petId}/avatar",
-      bodyType: "SetPetAvatarRequest",
-    });
+      undefined,
+      "setPetAvatar",
+      "/pet/{petId}/avatar",
+      "SetPetAvatarRequest",
+    );
   }
 
   /**
@@ -7645,7 +5784,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
    * @param petId  (required)
    * @param body  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -7658,8 +5797,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's profile photo (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Set the pet's profile photo, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -7668,36 +5807,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#setPetAvatarJpegCall(petId, body, requestOptions),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `setPetAvatarJpeg` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async setPetAvatarJpegAsRequest(
-    petId: bigint,
-    body: BodySource,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#setPetAvatarJpegCall(petId, body, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of setPetAvatarJpeg and describes its call. */
-  #setPetAvatarJpegCall(
-    petId: bigint,
-    body: BodySource,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.setPetAvatarJpeg",
@@ -7724,22 +5833,24 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "PUT",
+    return await this.invokeApiForResult(
+      "PUT",
       path,
       queryParams,
       headerParams,
-      body: body,
-      accepts: [],
-      contentType: "image/jpeg",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: true,
-      operationName: "setPetAvatarJpeg",
+      body,
+      [],
+      "image/jpeg",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      true,
+      undefined,
+      "setPetAvatarJpeg",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "setPetAvatar_jpeg",
-      urlTemplate: "/pet/{petId}/avatar",
-    });
+      undefined,
+      "setPetAvatar_jpeg",
+      "/pet/{petId}/avatar",
+    );
   }
 
   /**
@@ -7747,7 +5858,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
    * @param petId  (required)
    * @param body  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -7760,8 +5871,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's profile photo (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Set the pet's profile photo, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -7770,36 +5881,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#setPetAvatarPngCall(petId, body, requestOptions),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `setPetAvatarPng` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async setPetAvatarPngAsRequest(
-    petId: bigint,
-    body: BodySource,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#setPetAvatarPngCall(petId, body, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of setPetAvatarPng and describes its call. */
-  #setPetAvatarPngCall(
-    petId: bigint,
-    body: BodySource,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.setPetAvatarPng",
@@ -7826,22 +5907,24 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "PUT",
+    return await this.invokeApiForResult(
+      "PUT",
       path,
       queryParams,
       headerParams,
-      body: body,
-      accepts: [],
-      contentType: "image/png",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: true,
-      operationName: "setPetAvatarPng",
+      body,
+      [],
+      "image/png",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      true,
+      undefined,
+      "setPetAvatarPng",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "setPetAvatar_png",
-      urlTemplate: "/pet/{petId}/avatar",
-    });
+      undefined,
+      "setPetAvatar_png",
+      "/pet/{petId}/avatar",
+    );
   }
 
   /**
@@ -7849,7 +5932,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
    * @param petId  (required)
    * @param setPetAvatarThumbnailRequest  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -7866,8 +5949,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's avatar thumbnail as base64 (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Set the pet's avatar thumbnail as base64, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -7876,44 +5959,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#setPetAvatarThumbnailCall(
-        petId,
-        setPetAvatarThumbnailRequest,
-        requestOptions,
-      ),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `setPetAvatarThumbnail` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async setPetAvatarThumbnailAsRequest(
-    petId: bigint,
-    setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#setPetAvatarThumbnailCall(
-        petId,
-        setPetAvatarThumbnailRequest,
-        requestOptions,
-      ),
-    );
-  }
-
-  /* Checks the arguments of setPetAvatarThumbnail and describes its call. */
-  #setPetAvatarThumbnailCall(
-    petId: bigint,
-    setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.setPetAvatarThumbnail",
@@ -7940,30 +5985,32 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "PUT",
+    return await this.invokeApiForResult(
+      "PUT",
       path,
       queryParams,
       headerParams,
-      body: setPetAvatarThumbnailRequest,
-      accepts: [],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "setPetAvatarThumbnail",
+      setPetAvatarThumbnailRequest,
+      [],
+      "application/json",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "setPetAvatarThumbnail",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "setPetAvatarThumbnail",
-      urlTemplate: "/pet/{petId}/avatar/thumbnail",
-      bodyType: "SetPetAvatarThumbnailRequest",
-    });
+      undefined,
+      "setPetAvatarThumbnail",
+      "/pet/{petId}/avatar/thumbnail",
+      "SetPetAvatarThumbnailRequest",
+    );
   }
 
   /**
    * Update a pet's notification preferences
    * Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.nickname  (required)
    * @param options.tags  (optional)
    * @param options.note  (optional)
@@ -7977,7 +6024,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param options.aliases  (optional)
    * @param options.limits  (optional)
    * @param options.labels  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -8008,8 +6055,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Update a pet's notification preferences (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Update a pet's notification preferences, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -8018,36 +6065,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options: SetPetPreferencesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
-    return await this.invokeForResult(
-      this.#setPetPreferencesCall(petId, options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `setPetPreferences` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async setPetPreferencesAsRequest(
-    petId: bigint,
-    options: SetPetPreferencesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#setPetPreferencesCall(petId, options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of setPetPreferences and describes its call. */
-  #setPetPreferencesCall(
-    petId: bigint,
-    options: SetPetPreferencesOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.setPetPreferences",
@@ -8143,48 +6160,31 @@ export class PetApi extends BaseApi implements PetApiInterface {
       );
     }
 
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: formBody,
-      accepts: ["application/json"],
-      contentType: "application/x-www-form-urlencoded",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "setPetPreferences",
+      formBody,
+      ["application/json"],
+      "application/x-www-form-urlencoded",
+      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "setPetPreferences",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "setPetPreferences",
-      urlTemplate: "/pet/{petId}/preferences",
-    });
-  }
-
-  /**
-   * Performs `setPetPreferences` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   * @throws NotFoundException on HTTP 404
-   */
-  async setPetPreferencesWithStreamingResponse(
-    petId: bigint,
-    options: SetPetPreferencesOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#setPetPreferencesCall(petId, options, requestOptions),
+      undefined,
+      "setPetPreferences",
+      "/pet/{petId}/preferences",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Update an existing pet
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -8216,8 +6216,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Update an existing pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Update an existing pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
@@ -8227,36 +6227,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
-    return await this.invokeForResult(
-      this.#updatePetCall(petId, pet, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `updatePet` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async updatePetAsRequest(
-    petId: bigint,
-    pet: DeepInput<Pet>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#updatePetCall(petId, pet, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of updatePet and describes its call. */
-  #updatePetCall(
-    petId: bigint,
-    pet: DeepInput<Pet>,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.updatePet",
@@ -8283,43 +6253,25 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "PUT",
+    return await this.invokeApiForResult(
+      "PUT",
       path,
       queryParams,
       headerParams,
-      body: pet,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "updatePet",
+      pet,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "updatePet",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "updatePet",
-      urlTemplate: "/pet/{petId}",
-      bodyType: "Pet",
-    });
-  }
-
-  /**
-   * Performs `updatePet` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   * @throws BadRequestException on HTTP 400
-   * @throws NotFoundException on HTTP 404
-   */
-  async updatePetWithStreamingResponse(
-    petId: bigint,
-    pet: DeepInput<Pet>,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#updatePetCall(petId, pet, requestOptions),
+      undefined,
+      "updatePet",
+      "/pet/{petId}",
+      "Pet",
     );
-    return result.data as ByteStream;
   }
 
   /**
@@ -8327,7 +6279,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * A property that is left out keeps its value, and a property that is null is cleared.
    * @param petId ID of the pet to update (required)
    * @param petProfileUpdate  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async updatePetProfile(
@@ -8343,8 +6295,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Update a part of a pet's profile (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Update a part of a pet's profile, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async updatePetProfileWithHttpInfo(
@@ -8352,36 +6304,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     petProfileUpdate: DeepInput<PetProfileUpdate>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#updatePetProfileCall(petId, petProfileUpdate, requestOptions),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `updatePetProfile` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async updatePetProfileAsRequest(
-    petId: bigint,
-    petProfileUpdate: DeepInput<PetProfileUpdate>,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#updatePetProfileCall(petId, petProfileUpdate, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of updatePetProfile and describes its call. */
-  #updatePetProfileCall(
-    petId: bigint,
-    petProfileUpdate: DeepInput<PetProfileUpdate>,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.updatePetProfile",
@@ -8408,32 +6330,34 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "PATCH",
+    return await this.invokeApiForResult(
+      "PATCH",
       path,
       queryParams,
       headerParams,
-      body: petProfileUpdate,
-      accepts: [],
-      contentType: "application/json",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "updatePetProfile",
+      petProfileUpdate,
+      [],
+      "application/json",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "updatePetProfile",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "updatePetProfile",
-      urlTemplate: "/pet/{petId}/profile",
-      bodyType: "PetProfileUpdate",
-    });
+      undefined,
+      "updatePetProfile",
+      "/pet/{petId}/profile",
+      "PetProfileUpdate",
+    );
   }
 
   /**
    * Upload the pet's adoption certificate
    * Attaches a single adoption certificate document. No metadata fields are required alongside the file.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.file  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -8465,8 +6389,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Upload the pet's adoption certificate (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Upload the pet's adoption certificate, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -8475,36 +6399,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options: UploadPetCertificateOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
-    return await this.invokeForResult(
-      this.#uploadPetCertificateCall(petId, options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `uploadPetCertificate` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async uploadPetCertificateAsRequest(
-    petId: bigint,
-    options: UploadPetCertificateOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#uploadPetCertificateCall(petId, options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of uploadPetCertificate and describes its call. */
-  #uploadPetCertificateCall(
-    petId: bigint,
-    options: UploadPetCertificateOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.uploadPetCertificate",
@@ -8536,48 +6430,31 @@ export class PetApi extends BaseApi implements PetApiInterface {
       formBody["file"] = options.file;
     }
 
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: formBody,
-      accepts: ["application/json"],
-      contentType: "multipart/form-data",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "uploadPetCertificate",
+      formBody,
+      ["application/json"],
+      "multipart/form-data",
+      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "uploadPetCertificate",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "uploadPetCertificate",
-      urlTemplate: "/pet/{petId}/certificate",
-    });
-  }
-
-  /**
-   * Performs `uploadPetCertificate` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   * @throws NotFoundException on HTTP 404
-   */
-  async uploadPetCertificateWithStreamingResponse(
-    petId: bigint,
-    options: UploadPetCertificateOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#uploadPetCertificateCall(petId, options, requestOptions),
+      undefined,
+      "uploadPetCertificate",
+      "/pet/{petId}/certificate",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Attach a vet document or health record
    * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.file  (required)
    * @param options.documentType  (optional)
    * @param options.notes  (optional)
@@ -8585,7 +6462,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param options.pageCount  (optional)
    * @param options.takenAt  (optional)
    * @param options.swatch  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -8616,8 +6493,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Attach a vet document or health record (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Attach a vet document or health record, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -8626,36 +6503,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options: UploadPetDocumentOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
-    return await this.invokeForResult(
-      this.#uploadPetDocumentCall(petId, options, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `uploadPetDocument` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async uploadPetDocumentAsRequest(
-    petId: bigint,
-    options: UploadPetDocumentOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#uploadPetDocumentCall(petId, options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of uploadPetDocument and describes its call. */
-  #uploadPetDocumentCall(
-    petId: bigint,
-    options: UploadPetDocumentOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.uploadPetDocument",
@@ -8705,41 +6552,24 @@ export class PetApi extends BaseApi implements PetApiInterface {
       formBody["swatch"] = options.swatch;
     }
 
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: formBody,
-      accepts: ["application/json"],
-      contentType: "multipart/form-data",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: false,
-      operationName: "uploadPetDocument",
+      formBody,
+      ["application/json"],
+      "multipart/form-data",
+      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      "model",
+      "uploadPetDocument",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "uploadPetDocument",
-      urlTemplate: "/pet/{petId}/documents",
-    });
-  }
-
-  /**
-   * Performs `uploadPetDocument` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   * @throws NotFoundException on HTTP 404
-   */
-  async uploadPetDocumentWithStreamingResponse(
-    petId: bigint,
-    options: UploadPetDocumentOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#uploadPetDocumentCall(petId, options, requestOptions),
+      undefined,
+      "uploadPetDocument",
+      "/pet/{petId}/documents",
     );
-    return result.data as ByteStream;
   }
 
   /**
@@ -8747,7 +6577,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
    * @param petId  (required)
    * @param body  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -8779,8 +6609,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Attach a vet document or health record (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Attach a vet document or health record, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -8789,36 +6619,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
-    return await this.invokeForResult(
-      this.#uploadPetDocumentOctetCall(petId, body, requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `uploadPetDocumentOctet` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async uploadPetDocumentOctetAsRequest(
-    petId: bigint,
-    body: BodySource,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#uploadPetDocumentOctetCall(petId, body, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of uploadPetDocumentOctet and describes its call. */
-  #uploadPetDocumentOctetCall(
-    petId: bigint,
-    body: BodySource,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.uploadPetDocumentOctet",
@@ -8845,41 +6645,24 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: body,
-      accepts: ["application/json"],
-      contentType: "application/octet-stream",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: true,
-      operationName: "uploadPetDocumentOctet",
+      body,
+      ["application/json"],
+      "application/octet-stream",
+      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      true,
+      "model",
+      "uploadPetDocumentOctet",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "uploadPetDocument_octet",
-      urlTemplate: "/pet/{petId}/documents",
-    });
-  }
-
-  /**
-   * Performs `uploadPetDocumentOctet` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   * @throws NotFoundException on HTTP 404
-   */
-  async uploadPetDocumentOctetWithStreamingResponse(
-    petId: bigint,
-    body: BodySource,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#uploadPetDocumentOctetCall(petId, body, requestOptions),
+      undefined,
+      "uploadPetDocument_octet",
+      "/pet/{petId}/documents",
     );
-    return result.data as ByteStream;
   }
 
   /**
@@ -8888,7 +6671,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param petId  (required)
    * @param body The scanned paperwork (required)
    * @param requestContentType optional request Content-Type; one of image/*. Defaults to the first declared type (application/octet-stream) when omitted.
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ByteStream
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -8921,8 +6704,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Upload a scan of the pet's paperwork (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Upload a scan of the pet's paperwork, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -8932,36 +6715,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     requestContentType?: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>> {
-    return await this.invokeForStream(
-      this.#uploadPetScanCall(petId, body, requestContentType, requestOptions),
-    );
-  }
-
-  /**
-   * Builds the request of `uploadPetScan` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async uploadPetScanAsRequest(
-    petId: bigint,
-    body: BodySource,
-    requestContentType?: string,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#uploadPetScanCall(petId, body, requestContentType, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of uploadPetScan and describes its call. */
-  #uploadPetScanCall(
-    petId: bigint,
-    body: BodySource,
-    requestContentType?: string,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (petId == null) {
       throw new TypeError(
         "Missing the required parameter 'petId' when calling PetApi.uploadPetScan",
@@ -9020,21 +6773,21 @@ export class PetApi extends BaseApi implements PetApiInterface {
         `Unsupported request content-type '${requestContentType}' for uploadPetScan; declared types are [${declaredContentTypes.join(", ")}]`,
       );
     }
-    return this.atRequestUrl({
-      method: "PUT",
+    return await this.invokeApiForStream(
+      "PUT",
       path,
       queryParams,
       headerParams,
-      body: body,
-      accepts: ["*/*"],
-      contentType: requestContentType ?? "application/octet-stream",
-      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      rawBody: true,
-      operationName: "uploadPetScan",
+      body,
+      ["*/*"],
+      requestContentType ?? "application/octet-stream",
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      true,
+      "uploadPetScan",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "uploadPetScan",
-      urlTemplate: "/pet/{petId}/scan",
-    });
+      undefined,
+      "uploadPetScan",
+      "/pet/{petId}/scan",
+    );
   }
 }

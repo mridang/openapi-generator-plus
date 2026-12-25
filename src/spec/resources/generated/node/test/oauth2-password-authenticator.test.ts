@@ -499,3 +499,38 @@ describe("OAuth2PasswordAuthenticator", () => {
     });
   });
 });
+
+describe("OAuth2PasswordAuthenticator token parameters and revocation", () => {
+  // bhv: authoauthtwopassword950
+  test("the password authenticator sends its token parameters hands its token to the listener and revokes it with its own client authentication", async () => {
+    const auth = new OAuth2PasswordAuthenticator(
+      "https://api.example.com",
+      "my-client-id",
+      "my-client-secret",
+      "https://auth.example.com/token",
+      "testuser",
+      "testpass",
+      ["read"],
+    );
+    const client = new MockApiClient();
+    client.responseBody = '{"access_token":"tok1","expires_in":3600}';
+    auth.setApiClient(client);
+    auth.setTokenParams({ audience: "a" });
+    const saved: string[] = [];
+    auth.setTokenListener((token) => {
+      saved.push(token.accessToken.expose());
+    });
+
+    await auth.getAuthHeadersAsync();
+    expect(saved).toEqual(["tok1"]);
+    expect(client.lastBody).toMatch(/&audience=a$/);
+    client.responseBody = "";
+    await auth.revokeToken("https://auth.example.com/revoke");
+
+    expect(client.lastUrl).toBe("https://auth.example.com/revoke");
+    expect(client.lastBody).toBe(
+      "client_id=my-client-id&client_secret=my-client-secret&token=tok1&token_type_hint=access_token",
+    );
+    expect(client.lastHeaders.Authorization).toBe(undefined);
+  });
+});

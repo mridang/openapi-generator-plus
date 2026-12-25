@@ -63,171 +63,182 @@ func NewStoreApi(apiClient ApiClient, config *Configuration, authenticator Authe
 // StoreApiInterface is the set of operations StoreApi provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
 type StoreApiInterface interface {
+	// The AUDITR153 operation.
 	AUDITR153(ctx context.Context, callOptions ...RequestOption) error
+	// The AUDITR153 operation with its status code, headers and body.
 	AUDITR153WithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[any], error)
-	AUDITR153AsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The AuditShelves operation.
 	AuditShelves(ctx context.Context, callOptions ...RequestOption) (*AuditShelvesResponse, error)
+	// The AuditShelves operation with its status code, headers and body.
 	AuditShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[AuditShelvesResponse], error)
-	AuditShelvesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	AuditShelvesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The CountShelves operation.
 	CountShelves(ctx context.Context, callOptions ...RequestOption) (*CountShelvesResponse, error)
+	// The CountShelves operation with its status code, headers and body.
 	CountShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[CountShelvesResponse], error)
-	CountShelvesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	CountShelvesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The CreateAccount operation.
 	CreateAccount(ctx context.Context, account Account, callOptions ...RequestOption) (*Account, error)
+	// The CreateAccount operation with its status code, headers and body.
 	CreateAccountWithHTTPInfo(ctx context.Context, account Account, callOptions ...RequestOption) (*ApiResult[Account], error)
-	CreateAccountAsRequest(ctx context.Context, account Account, callOptions ...RequestOption) (*BuiltRequest, error)
-	CreateAccountWithStreamingResponse(ctx context.Context, account Account, callOptions ...RequestOption) (*ByteStream, error)
+	// The DeleteOrder operation.
 	DeleteOrder(ctx context.Context, orderId int64, callOptions ...RequestOption) error
+	// The DeleteOrder operation with its status code, headers and body.
 	DeleteOrderWithHTTPInfo(ctx context.Context, orderId int64, callOptions ...RequestOption) (*ApiResult[any], error)
-	DeleteOrderAsRequest(ctx context.Context, orderId int64, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ExportOrderLines operation as a stream; it has no buffered form.
 	ExportOrderLinesStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
-	ExportOrderLinesStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ExportOrderParts operation as a stream; it has no buffered form.
 	ExportOrderPartsStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
-	ExportOrderPartsStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ExportOrders operation as a stream; it has no buffered form.
 	ExportOrdersStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
-	ExportOrdersStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ExportOrdersSequence operation as a stream; it has no buffered form.
 	ExportOrdersSequenceStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
-	ExportOrdersSequenceStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ExportShelves operation.
+	ExportShelves(ctx context.Context, callOptions ...RequestOption) (*ExportShelvesResponse, error)
+	// The ExportShelves operation with its status code, headers and body.
+	ExportShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[ExportShelvesResponse], error)
+	// The FollowOrders operation.
 	FollowOrders(ctx context.Context, callOptions ...RequestOption) (*Order, error)
+	// The FollowOrders operation with its status code, headers and body.
 	FollowOrdersWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[Order], error)
-	FollowOrdersAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	FollowOrdersWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The FollowOrders operation as a stream; it has no buffered form.
 	FollowOrdersStream(ctx context.Context, callOptions ...RequestOption) (*SseStream[Order], error)
-	FollowOrdersStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The GetAuditTrail operation.
 	GetAuditTrail(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ApiResponse, error)
+	// The GetAuditTrail operation with its status code, headers and body.
 	GetAuditTrailWithHTTPInfo(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
-	GetAuditTrailAsRequest(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetAuditTrailWithStreamingResponse(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetBySwatch operation.
 	GetBySwatch(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*Category, error)
+	// The GetBySwatch operation with its status code, headers and body.
 	GetBySwatchWithHTTPInfo(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*ApiResult[Category], error)
-	GetBySwatchAsRequest(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetBySwatchWithStreamingResponse(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetDefaults operation.
 	GetDefaults(ctx context.Context, callOptions ...RequestOption) (*Defaults, error)
+	// The GetDefaults operation with its status code, headers and body.
 	GetDefaultsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[Defaults], error)
-	GetDefaultsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetDefaultsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetDepartment operation.
 	GetDepartment(ctx context.Context, callOptions ...RequestOption) (*Department, error)
+	// The GetDepartment operation with its status code, headers and body.
 	GetDepartmentWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[Department], error)
-	GetDepartmentAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetDepartmentWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetGroupedCategories operation.
 	GetGroupedCategories(ctx context.Context, callOptions ...RequestOption) ([]map[string]Category, error)
+	// The GetGroupedCategories operation with its status code, headers and body.
 	GetGroupedCategoriesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[[]map[string]Category], error)
-	GetGroupedCategoriesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetGroupedCategoriesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetInventory operation.
 	GetInventory(ctx context.Context, callOptions ...RequestOption) (map[string]int32, error)
+	// The GetInventory operation with its status code, headers and body.
 	GetInventoryWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[map[string]int32], error)
-	GetInventoryAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetInventoryWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetLedgerEntry operation.
 	GetLedgerEntry(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (*ApiResponse, error)
+	// The GetLedgerEntry operation with its status code, headers and body.
 	GetLedgerEntryWithHTTPInfo(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
-	GetLedgerEntryAsRequest(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetLedgerEntryWithStreamingResponse(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetMatrix operation.
 	GetMatrix(ctx context.Context, callOptions ...RequestOption) ([][]int32, error)
+	// The GetMatrix operation with its status code, headers and body.
 	GetMatrixWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[[][]int32], error)
-	GetMatrixAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetMatrixWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetMemo operation.
 	GetMemo(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (*Memo, error)
+	// The GetMemo operation with its status code, headers and body.
 	GetMemoWithHTTPInfo(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (*ApiResult[Memo], error)
-	GetMemoAsRequest(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetMemoWithStreamingResponse(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetNativeAmount operation.
 	GetNativeAmount(ctx context.Context, callOptions ...RequestOption) (*decimal.Decimal, error)
+	// The GetNativeAmount operation with its status code, headers and body.
 	GetNativeAmountWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[decimal.Decimal], error)
-	GetNativeAmountAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetNativeAmountWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetNativeValues operation.
 	GetNativeValues(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*NativeValues, error)
+	// The GetNativeValues operation with its status code, headers and body.
 	GetNativeValuesWithHTTPInfo(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*ApiResult[NativeValues], error)
-	GetNativeValuesAsRequest(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetNativeValuesWithStreamingResponse(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetOrderById operation.
 	GetOrderById(ctx context.Context, orderId int64, callOptions ...RequestOption) (*Order, error)
+	// The GetOrderById operation with its status code, headers and body.
 	GetOrderByIdWithHTTPInfo(ctx context.Context, orderId int64, callOptions ...RequestOption) (*ApiResult[Order], error)
-	GetOrderByIdAsRequest(ctx context.Context, orderId int64, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetOrderByIdWithStreamingResponse(ctx context.Context, orderId int64, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetOrderByTrackingId operation.
 	GetOrderByTrackingId(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*Order, error)
+	// The GetOrderByTrackingId operation with its status code, headers and body.
 	GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*ApiResult[Order], error)
-	GetOrderByTrackingIdAsRequest(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetOrderByTrackingIdWithStreamingResponse(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetStockItem operation.
 	GetStockItem(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*StockItem, error)
+	// The GetStockItem operation with its status code, headers and body.
 	GetStockItemWithHTTPInfo(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*ApiResult[StockItem], error)
-	GetStockItemAsRequest(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetStockItemWithStreamingResponse(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetSwatch operation.
 	GetSwatch(ctx context.Context, callOptions ...RequestOption) (*Swatch, error)
+	// The GetSwatch operation with its status code, headers and body.
 	GetSwatchWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[Swatch], error)
-	GetSwatchAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetSwatchWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetSwatchGroups operation.
 	GetSwatchGroups(ctx context.Context, callOptions ...RequestOption) ([]map[string]Swatch, error)
+	// The GetSwatchGroups operation with its status code, headers and body.
 	GetSwatchGroupsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[[]map[string]Swatch], error)
-	GetSwatchGroupsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetSwatchGroupsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetTimestampGroups operation.
 	GetTimestampGroups(ctx context.Context, callOptions ...RequestOption) ([]map[string]DateTime, error)
+	// The GetTimestampGroups operation with its status code, headers and body.
 	GetTimestampGroupsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[[]map[string]DateTime], error)
-	GetTimestampGroupsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetTimestampGroupsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetTree operation.
 	GetTree(ctx context.Context, callOptions ...RequestOption) (*TreeNode, error)
+	// The GetTree operation with its status code, headers and body.
 	GetTreeWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[TreeNode], error)
-	GetTreeAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetTreeWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetWorkspace operation.
 	GetWorkspace(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (*Workspace, error)
+	// The GetWorkspace operation with its status code, headers and body.
 	GetWorkspaceWithHTTPInfo(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (*ApiResult[Workspace], error)
-	GetWorkspaceAsRequest(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetWorkspaceWithStreamingResponse(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The HeadMemo operation.
 	HeadMemo(ctx context.Context, memoId string, callOptions ...RequestOption) error
+	// The HeadMemo operation with its status code, headers and body.
 	HeadMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (*ApiResult[any], error)
-	HeadMemoAsRequest(ctx context.Context, memoId string, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ListNativeAmounts operation.
 	ListNativeAmounts(ctx context.Context, callOptions ...RequestOption) ([]decimal.Decimal, error)
+	// The ListNativeAmounts operation with its status code, headers and body.
 	ListNativeAmountsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[[]decimal.Decimal], error)
-	ListNativeAmountsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	ListNativeAmountsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The LookupAccount operation.
 	LookupAccount(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (*Account, error)
+	// The LookupAccount operation with its status code, headers and body.
 	LookupAccountWithHTTPInfo(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (*ApiResult[Account], error)
-	LookupAccountAsRequest(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	LookupAccountWithStreamingResponse(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The OptionsMemo operation.
 	OptionsMemo(ctx context.Context, memoId string, callOptions ...RequestOption) error
+	// The OptionsMemo operation with its status code, headers and body.
 	OptionsMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (*ApiResult[any], error)
-	OptionsMemoAsRequest(ctx context.Context, memoId string, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The PatchMemo operation.
 	PatchMemo(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (*Memo, error)
+	// The PatchMemo operation with its status code, headers and body.
 	PatchMemoWithHTTPInfo(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (*ApiResult[Memo], error)
-	PatchMemoAsRequest(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (*BuiltRequest, error)
-	PatchMemoWithStreamingResponse(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (*ByteStream, error)
+	// The PlaceOrder operation.
 	PlaceOrder(ctx context.Context, order *Order, callOptions ...RequestOption) (*Order, error)
+	// The PlaceOrder operation with its status code, headers and body.
 	PlaceOrderWithHTTPInfo(ctx context.Context, order *Order, callOptions ...RequestOption) (*ApiResult[Order], error)
-	PlaceOrderAsRequest(ctx context.Context, order *Order, callOptions ...RequestOption) (*BuiltRequest, error)
-	PlaceOrderWithStreamingResponse(ctx context.Context, order *Order, callOptions ...RequestOption) (*ByteStream, error)
+	// The PlanShelves operation.
 	PlanShelves(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*File2, error)
+	// The PlanShelves operation with its status code, headers and body.
 	PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*ApiResult[File2], error)
-	PlanShelvesAsRequest(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	PlanShelvesWithStreamingResponse(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The ReserveStock operation.
 	ReserveStock(ctx context.Context, callOptions ...RequestOption) (*ReserveStockResponse, error)
+	// The ReserveStock operation with its status code, headers and body.
 	ReserveStockWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[ReserveStockResponse], error)
-	ReserveStockAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
-	ReserveStockWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
+	// The SearchStore operation.
 	SearchStore(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) ([]Order, error)
+	// The SearchStore operation with its status code, headers and body.
 	SearchStoreWithHTTPInfo(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) (*ApiResult[[]Order], error)
-	SearchStoreAsRequest(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	SearchStoreWithStreamingResponse(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The SubmitAllowance operation.
 	SubmitAllowance(ctx context.Context, allowance Allowance, callOptions ...RequestOption) error
+	// The SubmitAllowance operation with its status code, headers and body.
 	SubmitAllowanceWithHTTPInfo(ctx context.Context, allowance Allowance, callOptions ...RequestOption) (*ApiResult[any], error)
-	SubmitAllowanceAsRequest(ctx context.Context, allowance Allowance, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The SubmitTicket operation.
 	SubmitTicket(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*SubmitTicket, error)
+	// The SubmitTicket operation with its status code, headers and body.
 	SubmitTicketWithHTTPInfo(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*ApiResult[SubmitTicket], error)
-	SubmitTicketAsRequest(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	SubmitTicketWithStreamingResponse(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The SubmitTicket_0 operation.
 	SubmitTicket_0(ctx context.Context, callOptions ...RequestOption) error
+	// The SubmitTicket_0 operation with its status code, headers and body.
 	SubmitTicket_0WithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[any], error)
-	SubmitTicket_0AsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The TicketsSettings operation.
 	TicketsSettings(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*TicketSettings, error)
+	// The TicketsSettings operation with its status code, headers and body.
 	TicketsSettingsWithHTTPInfo(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*ApiResult[TicketSettings], error)
-	TicketsSettingsAsRequest(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*BuiltRequest, error)
-	TicketsSettingsWithStreamingResponse(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*ByteStream, error)
+	// The TraceMemo operation.
 	TraceMemo(ctx context.Context, memoId string, callOptions ...RequestOption) error
+	// The TraceMemo operation with its status code, headers and body.
 	TraceMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (*ApiResult[any], error)
-	TraceMemoAsRequest(ctx context.Context, memoId string, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The WatchNotices operation as a stream; it has no buffered form.
 	WatchNoticesStream(ctx context.Context, callOptions ...RequestOption) (*SseStream[string], error)
-	WatchNoticesStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The WatchOrderEnvelopes operation as a stream; it has no buffered form.
 	WatchOrderEnvelopesStream(ctx context.Context, callOptions ...RequestOption) (*SseStream[Order], error)
-	WatchOrderEnvelopesStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The WatchOrders operation as a stream; it has no buffered form.
 	WatchOrdersStream(ctx context.Context, options *opts.WatchOrdersOptions, callOptions ...RequestOption) (*SseStream[Order], error)
-	WatchOrdersStreamAsRequest(ctx context.Context, options *opts.WatchOrdersOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 }
 
 var _ StoreApiInterface = (*StoreApi)(nil)
@@ -235,7 +246,7 @@ var _ StoreApiInterface = (*StoreApi)(nil)
 // AUDITR153 Checks the ticket audit log
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/tickets/audits
 func (a *StoreApi) AUDITR153(ctx context.Context, callOptions ...RequestOption) error {
@@ -247,32 +258,12 @@ func (a *StoreApi) AUDITR153(ctx context.Context, callOptions ...RequestOption) 
 	return nil
 }
 
-// AUDITR153WithHTTPInfo performs the AUDITR153 operation and returns the full API result.
+// AUDITR153WithHTTPInfo Checks the ticket audit log, with its status code, headers and body.
 func (a *StoreApi) AUDITR153WithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
-	params, err := a.aUDITR153Params(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* aUDITR153Params checks the arguments of AUDITR153 and describes its call. */
-func (a *StoreApi) aUDITR153Params(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -286,11 +277,12 @@ func (a *StoreApi) aUDITR153Params(ctx context.Context, callOptions []RequestOpt
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "AUDIT_r153",
 		urlTemplate:  "/store/tickets/audits",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -303,24 +295,23 @@ func (a *StoreApi) aUDITR153Params(ctx context.Context, callOptions []RequestOpt
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
-
-// AUDITR153AsRequest builds the request of AUDITR153 and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) AUDITR153AsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.aUDITR153Params(ctx, callOptions)
+	})
 	if err != nil {
 		return nil, err
 	}
-	return a.buildRequest(params)
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // AuditShelves Audit the shelves, answering with the slots or with a task that was accepted
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/shelf-audit
 func (a *StoreApi) AuditShelves(ctx context.Context, callOptions ...RequestOption) (*AuditShelvesResponse, error) {
@@ -337,18 +328,44 @@ func (a *StoreApi) AuditShelves(ctx context.Context, callOptions ...RequestOptio
 	return result.Data, nil
 }
 
-// AuditShelvesWithHTTPInfo performs the AuditShelves operation and returns the full API result.
+// AuditShelvesWithHTTPInfo Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
 func (a *StoreApi) AuditShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[AuditShelvesResponse], callErr error) {
-	params, err := a.auditShelvesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/shelf-audit"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "auditShelves",
+		urlTemplate:  "/store/shelf-audit",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "AuditShelvesResponse",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -385,24 +402,29 @@ func (a *StoreApi) AuditShelvesWithHTTPInfo(ctx context.Context, callOptions ...
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[AuditShelvesResponse]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := decodeSuccess(response.StatusCode, []byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if !isTextContentType(respContentType) {
+			/* The transport carries a binary body as base64 text: it is handed over as
+			 * the JSON string of a format: byte value, which decodes to the bytes. */
+			if err := decodeSuccess(response.StatusCode, []byte("\""+response.Body+"\""), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -410,7 +432,7 @@ func (a *StoreApi) AuditShelvesWithHTTPInfo(ctx context.Context, callOptions ...
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
+				return nil, attachResponseContext(decErr, response, "GET", path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -424,13 +446,13 @@ func (a *StoreApi) AuditShelvesWithHTTPInfo(ctx context.Context, callOptions ...
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
+				return nil, attachResponseContext(decErr, response, "GET", path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.AuditShelves: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.AuditShelves: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
 		}
 		dataPtr = &data
 	}
@@ -443,74 +465,10 @@ func (a *StoreApi) AuditShelvesWithHTTPInfo(ctx context.Context, callOptions ...
 	}, nil
 }
 
-/* auditShelvesParams checks the arguments of AuditShelves and describes its call. */
-func (a *StoreApi) auditShelvesParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/store/shelf-audit"
-
-	queryParams := make(map[string]any)
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	return a.atRequestURL(&invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "auditShelves",
-		urlTemplate:  "/store/shelf-audit",
-		order:        []string{},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "AuditShelvesResponse",
-		auth:         noAuth,
-		schemes:      []string{},
-		schemeGroups: [][]string{},
-	}), nil
-}
-
-// AuditShelvesAsRequest builds the request of AuditShelves and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) AuditShelvesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.auditShelvesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	return a.buildRequest(params)
-}
-
-// AuditShelvesWithStreamingResponse performs the AuditShelves operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) AuditShelvesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.auditShelvesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
-}
-
 // CountShelves Count the shelves, answering with the counts or with a task that was accepted
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/shelf-count
 func (a *StoreApi) CountShelves(ctx context.Context, callOptions ...RequestOption) (*CountShelvesResponse, error) {
@@ -527,18 +485,44 @@ func (a *StoreApi) CountShelves(ctx context.Context, callOptions ...RequestOptio
 	return result.Data, nil
 }
 
-// CountShelvesWithHTTPInfo performs the CountShelves operation and returns the full API result.
+// CountShelvesWithHTTPInfo Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
 func (a *StoreApi) CountShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[CountShelvesResponse], callErr error) {
-	params, err := a.countShelvesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/shelf-count"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "countShelves",
+		urlTemplate:  "/store/shelf-count",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "CountShelvesResponse",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -575,24 +559,29 @@ func (a *StoreApi) CountShelvesWithHTTPInfo(ctx context.Context, callOptions ...
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[CountShelvesResponse]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := decodeSuccess(response.StatusCode, []byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if !isTextContentType(respContentType) {
+			/* The transport carries a binary body as base64 text: it is handed over as
+			 * the JSON string of a format: byte value, which decodes to the bytes. */
+			if err := decodeSuccess(response.StatusCode, []byte("\""+response.Body+"\""), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -600,7 +589,7 @@ func (a *StoreApi) CountShelvesWithHTTPInfo(ctx context.Context, callOptions ...
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
+				return nil, attachResponseContext(decErr, response, "GET", path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -614,13 +603,13 @@ func (a *StoreApi) CountShelvesWithHTTPInfo(ctx context.Context, callOptions ...
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
+				return nil, attachResponseContext(decErr, response, "GET", path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.CountShelves: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.CountShelves: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
 		}
 		dataPtr = &data
 	}
@@ -633,74 +622,10 @@ func (a *StoreApi) CountShelvesWithHTTPInfo(ctx context.Context, callOptions ...
 	}, nil
 }
 
-/* countShelvesParams checks the arguments of CountShelves and describes its call. */
-func (a *StoreApi) countShelvesParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/store/shelf-count"
-
-	queryParams := make(map[string]any)
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	return a.atRequestURL(&invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "countShelves",
-		urlTemplate:  "/store/shelf-count",
-		order:        []string{},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "CountShelvesResponse",
-		auth:         noAuth,
-		schemes:      []string{},
-		schemeGroups: [][]string{},
-	}), nil
-}
-
-// CountShelvesAsRequest builds the request of CountShelves and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) CountShelvesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.countShelvesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	return a.buildRequest(params)
-}
-
-// CountShelvesWithStreamingResponse performs the CountShelves operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) CountShelvesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.countShelvesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
-}
-
 // CreateAccount Create an account
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // POST /store/account
 func (a *StoreApi) CreateAccount(ctx context.Context, account Account, callOptions ...RequestOption) (*Account, error) {
@@ -717,91 +642,12 @@ func (a *StoreApi) CreateAccount(ctx context.Context, account Account, callOptio
 	return result.Data, nil
 }
 
-// CreateAccountWithHTTPInfo performs the CreateAccount operation and returns the full API result.
+// CreateAccountWithHTTPInfo Create an account, with its status code, headers and body.
 func (a *StoreApi) CreateAccountWithHTTPInfo(ctx context.Context, account Account, callOptions ...RequestOption) (_ *ApiResult[Account], callErr error) {
-	params, err := a.createAccountParams(ctx, account, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data Account
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Account
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Account]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.CreateAccount: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[Account]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* createAccountParams checks the arguments of CreateAccount and describes its call. */
-func (a *StoreApi) createAccountParams(ctx context.Context, account Account, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -815,11 +661,12 @@ func (a *StoreApi) createAccountParams(ctx context.Context, account Account, cal
 
 	var requestBody any = account
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "createAccount",
 		urlTemplate:  "/store/account",
+		call:         call,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -832,43 +679,82 @@ func (a *StoreApi) createAccountParams(ctx context.Context, account Account, cal
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// CreateAccountAsRequest builds the request of CreateAccount and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) CreateAccountAsRequest(ctx context.Context, account Account, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.createAccountParams(ctx, account, callOptions)
-	if err != nil {
-		return nil, err
+	var data Account
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Account
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Account]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "POST", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.CreateAccount: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// CreateAccountWithStreamingResponse performs the CreateAccount operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) CreateAccountWithStreamingResponse(ctx context.Context, account Account, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.createAccountParams(ctx, account, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[Account]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // DeleteOrder Delete purchase order by ID
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param orderId: ID of the order to delete
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param orderId: ID of the order to delete (required)
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -884,32 +770,12 @@ func (a *StoreApi) DeleteOrder(ctx context.Context, orderId int64, callOptions .
 	return nil
 }
 
-// DeleteOrderWithHTTPInfo performs the DeleteOrder operation and returns the full API result.
+// DeleteOrderWithHTTPInfo Delete purchase order by ID, with its status code, headers and body.
 func (a *StoreApi) DeleteOrderWithHTTPInfo(ctx context.Context, orderId int64, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
-	params, err := a.deleteOrderParams(ctx, orderId, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* deleteOrderParams checks the arguments of DeleteOrder and describes its call. */
-func (a *StoreApi) deleteOrderParams(ctx context.Context, orderId int64, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -937,11 +803,12 @@ func (a *StoreApi) deleteOrderParams(ctx context.Context, orderId int64, callOpt
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "deleteOrder",
 		urlTemplate:  "/store/order/{orderId}",
+		call:         call,
 		order:        []string{},
 		method:       "DELETE",
 		path:         path,
@@ -954,44 +821,33 @@ func (a *StoreApi) deleteOrderParams(ctx context.Context, orderId int64, callOpt
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	}), nil
-}
-
-// DeleteOrderAsRequest builds the request of DeleteOrder and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) DeleteOrderAsRequest(ctx context.Context, orderId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.deleteOrderParams(ctx, orderId, callOptions)
+	})
 	if err != nil {
 		return nil, err
 	}
-	return a.buildRequest(params)
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // ExportOrderLinesStream Exports every order as JSON Lines, with an item schema beside the array schema
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL, WithIdleTimeout and WithMaxEventBytes.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithIdleTimeout and WithMaxEventBytes)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
 //
 // GET /store/orders/lines
 func (a *StoreApi) ExportOrderLinesStream(ctx context.Context, callOptions ...RequestOption) (_ *JsonLinesStream[Order], callErr error) {
-	params, err := a.exportOrderLinesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	return invokeJsonLines(a.baseApi, *params, decodeItem[Order], false)
-}
-
-/* exportOrderLinesParams checks the arguments of ExportOrderLines and describes its call. */
-func (a *StoreApi) exportOrderLinesParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -1005,11 +861,12 @@ func (a *StoreApi) exportOrderLinesParams(ctx context.Context, callOptions []Req
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	params := invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "exportOrderLines",
 		urlTemplate:  "/store/orders/lines",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1018,48 +875,27 @@ func (a *StoreApi) exportOrderLinesParams(ctx context.Context, callOptions []Req
 		body:         requestBody,
 		accepts:      []string{"application/x-ndjson"},
 		contentType:  "application/json",
-		returnType:   "JsonLinesStream[Order]",
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
-
-// ExportOrderLinesStreamAsRequest builds the request of ExportOrderLines and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) ExportOrderLinesStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.exportOrderLinesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
 	}
-	return a.buildRequest(params)
+	return invokeJsonLines(a.baseApi, params, decodeItem[Order], false)
 }
 
 // ExportOrderPartsStream Exports every order as a multipart/mixed body, one order per part
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL, WithIdleTimeout and WithMaxEventBytes.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithIdleTimeout and WithMaxEventBytes)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
 //
 // GET /store/orders/parts
 func (a *StoreApi) ExportOrderPartsStream(ctx context.Context, callOptions ...RequestOption) (_ *JsonLinesStream[Order], callErr error) {
-	params, err := a.exportOrderPartsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	return invokeJsonLines(a.baseApi, *params, decodeItem[Order], false)
-}
-
-/* exportOrderPartsParams checks the arguments of ExportOrderParts and describes its call. */
-func (a *StoreApi) exportOrderPartsParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -1073,11 +909,12 @@ func (a *StoreApi) exportOrderPartsParams(ctx context.Context, callOptions []Req
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	params := invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "exportOrderParts",
 		urlTemplate:  "/store/orders/parts",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1086,48 +923,27 @@ func (a *StoreApi) exportOrderPartsParams(ctx context.Context, callOptions []Req
 		body:         requestBody,
 		accepts:      []string{"multipart/mixed"},
 		contentType:  "application/json",
-		returnType:   "JsonLinesStream[Order]",
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
-
-// ExportOrderPartsStreamAsRequest builds the request of ExportOrderParts and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) ExportOrderPartsStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.exportOrderPartsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
 	}
-	return a.buildRequest(params)
+	return invokeJsonLines(a.baseApi, params, decodeItem[Order], false)
 }
 
 // ExportOrdersStream Exports every order as JSON Lines
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL, WithIdleTimeout and WithMaxEventBytes.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithIdleTimeout and WithMaxEventBytes)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
 //
 // GET /store/orders/export
 func (a *StoreApi) ExportOrdersStream(ctx context.Context, callOptions ...RequestOption) (_ *JsonLinesStream[Order], callErr error) {
-	params, err := a.exportOrdersParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	return invokeJsonLines(a.baseApi, *params, decodeItem[Order], false)
-}
-
-/* exportOrdersParams checks the arguments of ExportOrders and describes its call. */
-func (a *StoreApi) exportOrdersParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -1141,11 +957,12 @@ func (a *StoreApi) exportOrdersParams(ctx context.Context, callOptions []Request
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	params := invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "exportOrders",
 		urlTemplate:  "/store/orders/export",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1154,48 +971,27 @@ func (a *StoreApi) exportOrdersParams(ctx context.Context, callOptions []Request
 		body:         requestBody,
 		accepts:      []string{"application/x-ndjson"},
 		contentType:  "application/json",
-		returnType:   "JsonLinesStream[Order]",
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
-
-// ExportOrdersStreamAsRequest builds the request of ExportOrders and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) ExportOrdersStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.exportOrdersParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
 	}
-	return a.buildRequest(params)
+	return invokeJsonLines(a.baseApi, params, decodeItem[Order], false)
 }
 
 // ExportOrdersSequenceStream Exports every order as a JSON text sequence
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL, WithIdleTimeout and WithMaxEventBytes.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithIdleTimeout and WithMaxEventBytes)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
 //
 // GET /store/orders/sequence
 func (a *StoreApi) ExportOrdersSequenceStream(ctx context.Context, callOptions ...RequestOption) (_ *JsonLinesStream[Order], callErr error) {
-	params, err := a.exportOrdersSequenceParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	return invokeJsonLines(a.baseApi, *params, decodeItem[Order], true)
-}
-
-/* exportOrdersSequenceParams checks the arguments of ExportOrdersSequence and describes its call. */
-func (a *StoreApi) exportOrdersSequenceParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -1209,11 +1005,12 @@ func (a *StoreApi) exportOrdersSequenceParams(ctx context.Context, callOptions [
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	params := invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "exportOrdersSequence",
 		urlTemplate:  "/store/orders/sequence",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1222,28 +1019,174 @@ func (a *StoreApi) exportOrdersSequenceParams(ctx context.Context, callOptions [
 		body:         requestBody,
 		accepts:      []string{"application/json-seq"},
 		contentType:  "application/json",
-		returnType:   "JsonLinesStream[Order]",
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
+	}
+	return invokeJsonLines(a.baseApi, params, decodeItem[Order], true)
 }
 
-// ExportOrdersSequenceStreamAsRequest builds the request of ExportOrdersSequence and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) ExportOrdersSequenceStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.exportOrdersSequenceParams(ctx, callOptions)
+// ExportShelves Export the shelves, answering with the file or with the receipt of an export that was accepted
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+//
+// GET /store/shelf-export
+func (a *StoreApi) ExportShelves(ctx context.Context, callOptions ...RequestOption) (*ExportShelvesResponse, error) {
+	result, err := a.ExportShelvesWithHTTPInfo(ctx, callOptions...)
 	if err != nil {
 		return nil, err
 	}
-	return a.buildRequest(params)
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("ExportShelves", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// ExportShelvesWithHTTPInfo Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+func (a *StoreApi) ExportShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[ExportShelvesResponse], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/shelf-export"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "exportShelves",
+		urlTemplate:  "/store/shelf-export",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/octet-stream", "application/json"},
+		contentType:  "application/json",
+		returnType:   "ExportShelvesResponse",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	var data ExportShelvesResponse
+	/* The operation declares several success responses with different schemas:
+	 * the body is decoded as the schema of the status the server answered with,
+	 * never guessed from its shape, and wrapped in the union. A success status
+	 * the spec does not declare falls back to the union's own decode. */
+	decodeSuccess := func(status int, body []byte, target *ExportShelvesResponse) error {
+		switch status {
+		case 200:
+			var variant []byte
+			if err := deserialize(body, &variant); err != nil {
+				return err
+			}
+			*target = NewExportShelvesResponseFromByteSlice(variant)
+			return nil
+		case 202:
+			var variant ReservationReceipt
+			if err := deserialize(body, &variant); err != nil {
+				return err
+			}
+			*target = NewExportShelvesResponseFromReservationReceipt(variant)
+			return nil
+		}
+		return deserialize(body, target)
+	}
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *ExportShelvesResponse
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[ExportShelvesResponse]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := decodeSuccess(response.StatusCode, []byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if !isTextContentType(respContentType) {
+			/* The transport carries a binary body as base64 text: it is handed over as
+			 * the JSON string of a format: byte value, which decodes to the bytes. */
+			if err := decodeSuccess(response.StatusCode, []byte("\""+response.Body+"\""), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.ExportShelves: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[ExportShelvesResponse]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // FollowOrders Returns the latest order change, or streams the changes as server-sent events
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/orders/feed
 func (a *StoreApi) FollowOrders(ctx context.Context, callOptions ...RequestOption) (*Order, error) {
@@ -1260,18 +1203,44 @@ func (a *StoreApi) FollowOrders(ctx context.Context, callOptions ...RequestOptio
 	return result.Data, nil
 }
 
-// FollowOrdersWithHTTPInfo performs the FollowOrders operation and returns the full API result.
+// FollowOrdersWithHTTPInfo Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
 func (a *StoreApi) FollowOrdersWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[Order], callErr error) {
-	params, err := a.followOrdersParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/orders/feed"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "followOrders",
+		urlTemplate:  "/store/orders/feed",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "Order",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -1285,24 +1254,23 @@ func (a *StoreApi) FollowOrdersWithHTTPInfo(ctx context.Context, callOptions ...
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[Order]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
+				return nil, attachResponseContext(err, response, "GET", path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -1310,7 +1278,7 @@ func (a *StoreApi) FollowOrdersWithHTTPInfo(ctx context.Context, callOptions ...
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
+				return nil, attachResponseContext(decErr, response, "GET", path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -1324,13 +1292,13 @@ func (a *StoreApi) FollowOrdersWithHTTPInfo(ctx context.Context, callOptions ...
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
+				return nil, attachResponseContext(decErr, response, "GET", path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.FollowOrders: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.FollowOrders: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
 		}
 		dataPtr = &data
 	}
@@ -1343,94 +1311,20 @@ func (a *StoreApi) FollowOrdersWithHTTPInfo(ctx context.Context, callOptions ...
 	}, nil
 }
 
-/* followOrdersParams checks the arguments of FollowOrders and describes its call. */
-func (a *StoreApi) followOrdersParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/store/orders/feed"
-
-	queryParams := make(map[string]any)
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	return a.atRequestURL(&invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "followOrders",
-		urlTemplate:  "/store/orders/feed",
-		order:        []string{},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "Order",
-		auth:         noAuth,
-		schemes:      []string{},
-		schemeGroups: [][]string{},
-	}), nil
-}
-
-// FollowOrdersAsRequest builds the request of FollowOrders and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) FollowOrdersAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.followOrdersParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	return a.buildRequest(params)
-}
-
-// FollowOrdersWithStreamingResponse performs the FollowOrders operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) FollowOrdersWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.followOrdersParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
-}
-
 // FollowOrdersStream Returns the latest order change, or streams the changes as server-sent events
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
 //
 // GET /store/orders/feed
 func (a *StoreApi) FollowOrdersStream(ctx context.Context, callOptions ...RequestOption) (_ *SseStream[Order], callErr error) {
-	params, err := a.followOrdersStreamParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	return invokeSse(a.baseApi, *params, decodeItem[Order], nil)
-}
-
-/* followOrdersStreamParams checks the arguments of FollowOrders and describes its call. */
-func (a *StoreApi) followOrdersStreamParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -1444,11 +1338,12 @@ func (a *StoreApi) followOrdersStreamParams(ctx context.Context, callOptions []R
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	params := invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "followOrders",
 		urlTemplate:  "/store/orders/feed",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1457,30 +1352,19 @@ func (a *StoreApi) followOrdersStreamParams(ctx context.Context, callOptions []R
 		body:         requestBody,
 		accepts:      []string{"text/event-stream"},
 		contentType:  "application/json",
-		returnType:   "SseStream[Order]",
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
-
-// FollowOrdersStreamAsRequest builds the request of FollowOrders and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) FollowOrdersStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.followOrdersStreamParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
 	}
-	return a.buildRequest(params)
+	return invokeSse(a.baseApi, params, decodeItem[Order], nil)
 }
 
 // GetAuditTrail Read the audit trail, which needs a bearer token and an API key together
 // One security requirement that names two schemes, so a request carries both credentials.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for this operation; it has no parameters of its own, so pass nil.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The operation has no query, header, form or cookie parameters, so pass nil.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/audit
 func (a *StoreApi) GetAuditTrail(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -1497,91 +1381,12 @@ func (a *StoreApi) GetAuditTrail(ctx context.Context, options *opts.GetAuditTrai
 	return result.Data, nil
 }
 
-// GetAuditTrailWithHTTPInfo performs the GetAuditTrail operation and returns the full API result.
+// GetAuditTrailWithHTTPInfo Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
 func (a *StoreApi) GetAuditTrailWithHTTPInfo(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
-	params, err := a.getAuditTrailParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data ApiResponse
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *ApiResponse
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[ApiResponse]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetAuditTrail: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[ApiResponse]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getAuditTrailParams checks the arguments of GetAuditTrail and describes its call. */
-func (a *StoreApi) getAuditTrailParams(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -1595,11 +1400,12 @@ func (a *StoreApi) getAuditTrailParams(ctx context.Context, options *opts.GetAud
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getAuditTrail",
 		urlTemplate:  "/store/audit",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1612,43 +1418,82 @@ func (a *StoreApi) getAuditTrailParams(ctx context.Context, options *opts.GetAud
 		auth:         nil,
 		schemes:      []string{"petStoreBearer", "apiKeyHeader"},
 		schemeGroups: [][]string{{"petStoreBearer", "apiKeyHeader"}},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetAuditTrailAsRequest builds the request of GetAuditTrail and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetAuditTrailAsRequest(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getAuditTrailParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data ApiResponse
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *ApiResponse
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[ApiResponse]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetAuditTrail: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetAuditTrailWithStreamingResponse performs the GetAuditTrail operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetAuditTrailWithStreamingResponse(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getAuditTrailParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[ApiResponse]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetBySwatch Echoes a swatch supplied via path, query and header parameters.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/by-swatch/{pathSwatch}
 func (a *StoreApi) GetBySwatch(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*Category, error) {
@@ -1665,91 +1510,12 @@ func (a *StoreApi) GetBySwatch(ctx context.Context, pathSwatch Swatch, options *
 	return result.Data, nil
 }
 
-// GetBySwatchWithHTTPInfo performs the GetBySwatch operation and returns the full API result.
+// GetBySwatchWithHTTPInfo Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
 func (a *StoreApi) GetBySwatchWithHTTPInfo(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (_ *ApiResult[Category], callErr error) {
-	params, err := a.getBySwatchParams(ctx, pathSwatch, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data Category
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Category
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Category]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetBySwatch: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[Category]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getBySwatchParams checks the arguments of GetBySwatch and describes its call. */
-func (a *StoreApi) getBySwatchParams(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -1795,11 +1561,12 @@ func (a *StoreApi) getBySwatchParams(ctx context.Context, pathSwatch Swatch, opt
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getBySwatch",
 		urlTemplate:  "/store/by-swatch/{pathSwatch}",
+		call:         call,
 		order:        []string{"querySwatch"},
 		method:       "GET",
 		path:         path,
@@ -1812,42 +1579,81 @@ func (a *StoreApi) getBySwatchParams(ctx context.Context, pathSwatch Swatch, opt
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetBySwatchAsRequest builds the request of GetBySwatch and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetBySwatchAsRequest(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getBySwatchParams(ctx, pathSwatch, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data Category
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Category
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Category]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetBySwatch: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetBySwatchWithStreamingResponse performs the GetBySwatch operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetBySwatchWithStreamingResponse(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getBySwatchParams(ctx, pathSwatch, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[Category]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetDefaults Returns a model exercising schema defaults on deserialize.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/defaults
 func (a *StoreApi) GetDefaults(ctx context.Context, callOptions ...RequestOption) (*Defaults, error) {
@@ -1864,91 +1670,12 @@ func (a *StoreApi) GetDefaults(ctx context.Context, callOptions ...RequestOption
 	return result.Data, nil
 }
 
-// GetDefaultsWithHTTPInfo performs the GetDefaults operation and returns the full API result.
+// GetDefaultsWithHTTPInfo Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
 func (a *StoreApi) GetDefaultsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[Defaults], callErr error) {
-	params, err := a.getDefaultsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data Defaults
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Defaults
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Defaults]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetDefaults: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[Defaults]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getDefaultsParams checks the arguments of GetDefaults and describes its call. */
-func (a *StoreApi) getDefaultsParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -1962,11 +1689,12 @@ func (a *StoreApi) getDefaultsParams(ctx context.Context, callOptions []RequestO
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getDefaults",
 		urlTemplate:  "/store/defaults",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1979,42 +1707,81 @@ func (a *StoreApi) getDefaultsParams(ctx context.Context, callOptions []RequestO
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetDefaultsAsRequest builds the request of GetDefaults and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetDefaultsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getDefaultsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
+	var data Defaults
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Defaults
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Defaults]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetDefaults: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetDefaultsWithStreamingResponse performs the GetDefaults operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetDefaultsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getDefaultsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[Defaults]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetDepartment Returns a department (mutual-recursion codegen fixture).
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/department
 func (a *StoreApi) GetDepartment(ctx context.Context, callOptions ...RequestOption) (*Department, error) {
@@ -2031,91 +1798,12 @@ func (a *StoreApi) GetDepartment(ctx context.Context, callOptions ...RequestOpti
 	return result.Data, nil
 }
 
-// GetDepartmentWithHTTPInfo performs the GetDepartment operation and returns the full API result.
+// GetDepartmentWithHTTPInfo Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
 func (a *StoreApi) GetDepartmentWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[Department], callErr error) {
-	params, err := a.getDepartmentParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data Department
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Department
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Department]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetDepartment: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[Department]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getDepartmentParams checks the arguments of GetDepartment and describes its call. */
-func (a *StoreApi) getDepartmentParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -2129,11 +1817,12 @@ func (a *StoreApi) getDepartmentParams(ctx context.Context, callOptions []Reques
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getDepartment",
 		urlTemplate:  "/store/department",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2146,42 +1835,81 @@ func (a *StoreApi) getDepartmentParams(ctx context.Context, callOptions []Reques
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetDepartmentAsRequest builds the request of GetDepartment and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetDepartmentAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getDepartmentParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
+	var data Department
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Department
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Department]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetDepartment: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetDepartmentWithStreamingResponse performs the GetDepartment operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetDepartmentWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getDepartmentParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[Department]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetGroupedCategories Returns categories grouped into an array of string-keyed maps.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/grouped-categories
 func (a *StoreApi) GetGroupedCategories(ctx context.Context, callOptions ...RequestOption) ([]map[string]Category, error) {
@@ -2199,91 +1927,12 @@ func (a *StoreApi) GetGroupedCategories(ctx context.Context, callOptions ...Requ
 	return *result.Data, nil
 }
 
-// GetGroupedCategoriesWithHTTPInfo performs the GetGroupedCategories operation and returns the full API result.
+// GetGroupedCategoriesWithHTTPInfo Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
 func (a *StoreApi) GetGroupedCategoriesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[[]map[string]Category], callErr error) {
-	params, err := a.getGroupedCategoriesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data []map[string]Category
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *[]map[string]Category
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[[]map[string]Category]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetGroupedCategories: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[[]map[string]Category]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getGroupedCategoriesParams checks the arguments of GetGroupedCategories and describes its call. */
-func (a *StoreApi) getGroupedCategoriesParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -2297,11 +1946,12 @@ func (a *StoreApi) getGroupedCategoriesParams(ctx context.Context, callOptions [
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getGroupedCategories",
 		urlTemplate:  "/store/grouped-categories",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2314,42 +1964,81 @@ func (a *StoreApi) getGroupedCategoriesParams(ctx context.Context, callOptions [
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetGroupedCategoriesAsRequest builds the request of GetGroupedCategories and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetGroupedCategoriesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getGroupedCategoriesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
+	var data []map[string]Category
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *[]map[string]Category
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[[]map[string]Category]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetGroupedCategories: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetGroupedCategoriesWithStreamingResponse performs the GetGroupedCategories operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetGroupedCategoriesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getGroupedCategoriesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[[]map[string]Category]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetInventory Returns pet inventories by status
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/inventory
 func (a *StoreApi) GetInventory(ctx context.Context, callOptions ...RequestOption) (map[string]int32, error) {
@@ -2367,91 +2056,12 @@ func (a *StoreApi) GetInventory(ctx context.Context, callOptions ...RequestOptio
 	return *result.Data, nil
 }
 
-// GetInventoryWithHTTPInfo performs the GetInventory operation and returns the full API result.
+// GetInventoryWithHTTPInfo Returns pet inventories by status, with its status code, headers and body.
 func (a *StoreApi) GetInventoryWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[map[string]int32], callErr error) {
-	params, err := a.getInventoryParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data map[string]int32
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *map[string]int32
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[map[string]int32]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetInventory: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[map[string]int32]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getInventoryParams checks the arguments of GetInventory and describes its call. */
-func (a *StoreApi) getInventoryParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -2465,11 +2075,12 @@ func (a *StoreApi) getInventoryParams(ctx context.Context, callOptions []Request
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getInventory",
 		urlTemplate:  "/store/inventory",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2482,44 +2093,83 @@ func (a *StoreApi) getInventoryParams(ctx context.Context, callOptions []Request
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetInventoryAsRequest builds the request of GetInventory and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetInventoryAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getInventoryParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
+	var data map[string]int32
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *map[string]int32
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[map[string]int32]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetInventory: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetInventoryWithStreamingResponse performs the GetInventory operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetInventoryWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getInventoryParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[map[string]int32]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetLedgerEntry Read a ledger entry, whose path parameter is named like a local of the generated method
 // The query parameter has the wire name of a path parameter, and the path parameter is named path.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/ledgers/{accountId}/{path}
 func (a *StoreApi) GetLedgerEntry(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -2536,91 +2186,12 @@ func (a *StoreApi) GetLedgerEntry(ctx context.Context, accountId string, pathPar
 	return result.Data, nil
 }
 
-// GetLedgerEntryWithHTTPInfo performs the GetLedgerEntry operation and returns the full API result.
+// GetLedgerEntryWithHTTPInfo Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
 func (a *StoreApi) GetLedgerEntryWithHTTPInfo(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
-	params, err := a.getLedgerEntryParams(ctx, accountId, pathParam, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data ApiResponse
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *ApiResponse
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[ApiResponse]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetLedgerEntry: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[ApiResponse]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getLedgerEntryParams checks the arguments of GetLedgerEntry and describes its call. */
-func (a *StoreApi) getLedgerEntryParams(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -2671,11 +2242,12 @@ func (a *StoreApi) getLedgerEntryParams(ctx context.Context, accountId string, p
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getLedgerEntry",
 		urlTemplate:  "/store/ledgers/{accountId}/{path}",
+		call:         call,
 		order:        []string{"accountId"},
 		method:       "GET",
 		path:         path,
@@ -2688,42 +2260,81 @@ func (a *StoreApi) getLedgerEntryParams(ctx context.Context, accountId string, p
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetLedgerEntryAsRequest builds the request of GetLedgerEntry and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetLedgerEntryAsRequest(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getLedgerEntryParams(ctx, accountId, pathParam, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data ApiResponse
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *ApiResponse
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[ApiResponse]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetLedgerEntry: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetLedgerEntryWithStreamingResponse performs the GetLedgerEntry operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetLedgerEntryWithStreamingResponse(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getLedgerEntryParams(ctx, accountId, pathParam, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[ApiResponse]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetMatrix Returns a matrix as an array of integer arrays.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/matrix
 func (a *StoreApi) GetMatrix(ctx context.Context, callOptions ...RequestOption) ([][]int32, error) {
@@ -2741,91 +2352,12 @@ func (a *StoreApi) GetMatrix(ctx context.Context, callOptions ...RequestOption) 
 	return *result.Data, nil
 }
 
-// GetMatrixWithHTTPInfo performs the GetMatrix operation and returns the full API result.
+// GetMatrixWithHTTPInfo Returns a matrix as an array of integer arrays, with its status code, headers and body.
 func (a *StoreApi) GetMatrixWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[[][]int32], callErr error) {
-	params, err := a.getMatrixParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data [][]int32
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *[][]int32
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[[][]int32]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetMatrix: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[[][]int32]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getMatrixParams checks the arguments of GetMatrix and describes its call. */
-func (a *StoreApi) getMatrixParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -2839,11 +2371,12 @@ func (a *StoreApi) getMatrixParams(ctx context.Context, callOptions []RequestOpt
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getMatrix",
 		urlTemplate:  "/store/matrix",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2856,44 +2389,83 @@ func (a *StoreApi) getMatrixParams(ctx context.Context, callOptions []RequestOpt
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetMatrixAsRequest builds the request of GetMatrix and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetMatrixAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getMatrixParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
+	var data [][]int32
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *[][]int32
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[[][]int32]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetMatrix: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetMatrixWithStreamingResponse performs the GetMatrix operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetMatrixWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getMatrixParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[[][]int32]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetMemo Reads a memo from the server its path declares
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param memoId: The memo to address
+// param memoId: The memo to address (required)
 // param server: The server to send the request to, or nil for the default.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 // Example for `memoId` — Example: m1
 //
 // Response 200 example: A short memo
@@ -2920,91 +2492,12 @@ func (a *StoreApi) GetMemo(ctx context.Context, memoId string, server GetMemoSer
 	return result.Data, nil
 }
 
-// GetMemoWithHTTPInfo performs the GetMemo operation and returns the full API result.
+// GetMemoWithHTTPInfo Reads a memo from the server its path declares, with its status code, headers and body.
 func (a *StoreApi) GetMemoWithHTTPInfo(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (_ *ApiResult[Memo], callErr error) {
-	params, err := a.getMemoParams(ctx, memoId, server, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data Memo
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Memo
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Memo]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetMemo: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[Memo]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getMemoParams checks the arguments of GetMemo and describes its call. */
-func (a *StoreApi) getMemoParams(ctx context.Context, memoId string, server GetMemoServer, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -3038,11 +2531,12 @@ func (a *StoreApi) getMemoParams(ctx context.Context, memoId string, server GetM
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getMemo",
 		urlTemplate:  "/store/memos/{memoId}",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -3055,42 +2549,81 @@ func (a *StoreApi) getMemoParams(ctx context.Context, memoId string, server GetM
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetMemoAsRequest builds the request of GetMemo and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetMemoAsRequest(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getMemoParams(ctx, memoId, server, callOptions)
-	if err != nil {
-		return nil, err
+	var data Memo
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Memo
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Memo]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetMemo: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetMemoWithStreamingResponse performs the GetMemo operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetMemoWithStreamingResponse(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getMemoParams(ctx, memoId, server, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[Memo]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetNativeAmount Reads one exact decimal as the whole response body.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/native-values/amount
 func (a *StoreApi) GetNativeAmount(ctx context.Context, callOptions ...RequestOption) (*decimal.Decimal, error) {
@@ -3107,91 +2640,12 @@ func (a *StoreApi) GetNativeAmount(ctx context.Context, callOptions ...RequestOp
 	return result.Data, nil
 }
 
-// GetNativeAmountWithHTTPInfo performs the GetNativeAmount operation and returns the full API result.
+// GetNativeAmountWithHTTPInfo Reads one exact decimal as the whole response body, with its status code, headers and body.
 func (a *StoreApi) GetNativeAmountWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[decimal.Decimal], callErr error) {
-	params, err := a.getNativeAmountParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data decimal.Decimal
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *decimal.Decimal
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[decimal.Decimal]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetNativeAmount: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[decimal.Decimal]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getNativeAmountParams checks the arguments of GetNativeAmount and describes its call. */
-func (a *StoreApi) getNativeAmountParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -3205,11 +2659,12 @@ func (a *StoreApi) getNativeAmountParams(ctx context.Context, callOptions []Requ
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getNativeAmount",
 		urlTemplate:  "/store/native-values/amount",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -3222,43 +2677,82 @@ func (a *StoreApi) getNativeAmountParams(ctx context.Context, callOptions []Requ
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetNativeAmountAsRequest builds the request of GetNativeAmount and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetNativeAmountAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getNativeAmountParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
+	var data decimal.Decimal
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *decimal.Decimal
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[decimal.Decimal]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetNativeAmount: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetNativeAmountWithStreamingResponse performs the GetNativeAmount operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetNativeAmountWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getNativeAmountParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[decimal.Decimal]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetNativeValues Reads values of the formats the SDKs type natively.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/native-values
 func (a *StoreApi) GetNativeValues(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*NativeValues, error) {
@@ -3275,91 +2769,12 @@ func (a *StoreApi) GetNativeValues(ctx context.Context, options *opts.GetNativeV
 	return result.Data, nil
 }
 
-// GetNativeValuesWithHTTPInfo performs the GetNativeValues operation and returns the full API result.
+// GetNativeValuesWithHTTPInfo Reads values of the formats the SDKs type natively, with its status code, headers and body.
 func (a *StoreApi) GetNativeValuesWithHTTPInfo(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (_ *ApiResult[NativeValues], callErr error) {
-	params, err := a.getNativeValuesParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data NativeValues
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *NativeValues
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[NativeValues]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetNativeValues: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[NativeValues]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getNativeValuesParams checks the arguments of GetNativeValues and describes its call. */
-func (a *StoreApi) getNativeValuesParams(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -3427,11 +2842,12 @@ func (a *StoreApi) getNativeValuesParams(ctx context.Context, options *opts.GetN
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getNativeValues",
 		urlTemplate:  "/store/native-values",
+		call:         call,
 		order:        []string{"address4", "delay", "amount", "wait", "toString"},
 		method:       "GET",
 		path:         path,
@@ -3444,43 +2860,82 @@ func (a *StoreApi) getNativeValuesParams(ctx context.Context, options *opts.GetN
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetNativeValuesAsRequest builds the request of GetNativeValues and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetNativeValuesAsRequest(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getNativeValuesParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data NativeValues
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *NativeValues
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[NativeValues]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetNativeValues: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetNativeValuesWithStreamingResponse performs the GetNativeValues operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetNativeValuesWithStreamingResponse(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getNativeValuesParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[NativeValues]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetOrderById Find purchase order by ID
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param orderId: ID of order to return
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param orderId: ID of order to return (required)
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -3501,91 +2956,12 @@ func (a *StoreApi) GetOrderById(ctx context.Context, orderId int64, callOptions 
 	return result.Data, nil
 }
 
-// GetOrderByIdWithHTTPInfo performs the GetOrderById operation and returns the full API result.
+// GetOrderByIdWithHTTPInfo Find purchase order by ID, with its status code, headers and body.
 func (a *StoreApi) GetOrderByIdWithHTTPInfo(ctx context.Context, orderId int64, callOptions ...RequestOption) (_ *ApiResult[Order], callErr error) {
-	params, err := a.getOrderByIdParams(ctx, orderId, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data Order
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Order
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Order]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetOrderById: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[Order]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getOrderByIdParams checks the arguments of GetOrderById and describes its call. */
-func (a *StoreApi) getOrderByIdParams(ctx context.Context, orderId int64, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -3613,11 +2989,12 @@ func (a *StoreApi) getOrderByIdParams(ctx context.Context, orderId int64, callOp
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getOrderById",
 		urlTemplate:  "/store/order/{orderId}",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -3630,43 +3007,82 @@ func (a *StoreApi) getOrderByIdParams(ctx context.Context, orderId int64, callOp
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetOrderByIdAsRequest builds the request of GetOrderById and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetOrderByIdAsRequest(ctx context.Context, orderId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getOrderByIdParams(ctx, orderId, callOptions)
-	if err != nil {
-		return nil, err
+	var data Order
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Order
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Order]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetOrderById: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetOrderByIdWithStreamingResponse performs the GetOrderById operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetOrderByIdWithStreamingResponse(ctx context.Context, orderId int64, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getOrderByIdParams(ctx, orderId, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[Order]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetOrderByTrackingId Find purchase order by tracking id
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/order/by-tracking/{trackingId}
 func (a *StoreApi) GetOrderByTrackingId(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*Order, error) {
@@ -3683,91 +3099,12 @@ func (a *StoreApi) GetOrderByTrackingId(ctx context.Context, trackingId uuid.UUI
 	return result.Data, nil
 }
 
-// GetOrderByTrackingIdWithHTTPInfo performs the GetOrderByTrackingId operation and returns the full API result.
+// GetOrderByTrackingIdWithHTTPInfo Find purchase order by tracking id, with its status code, headers and body.
 func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (_ *ApiResult[Order], callErr error) {
-	params, err := a.getOrderByTrackingIdParams(ctx, trackingId, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data Order
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Order
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Order]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetOrderByTrackingId: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[Order]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getOrderByTrackingIdParams checks the arguments of GetOrderByTrackingId and describes its call. */
-func (a *StoreApi) getOrderByTrackingIdParams(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -3816,11 +3153,12 @@ func (a *StoreApi) getOrderByTrackingIdParams(ctx context.Context, trackingId uu
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getOrderByTrackingId",
 		urlTemplate:  "/store/order/by-tracking/{trackingId}",
+		call:         call,
 		order:        []string{"sessionId", "since"},
 		method:       "GET",
 		path:         path,
@@ -3833,43 +3171,82 @@ func (a *StoreApi) getOrderByTrackingIdParams(ctx context.Context, trackingId uu
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetOrderByTrackingIdAsRequest builds the request of GetOrderByTrackingId and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetOrderByTrackingIdAsRequest(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getOrderByTrackingIdParams(ctx, trackingId, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data Order
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Order
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Order]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetOrderByTrackingId: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetOrderByTrackingIdWithStreamingResponse performs the GetOrderByTrackingId operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetOrderByTrackingIdWithStreamingResponse(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getOrderByTrackingIdParams(ctx, trackingId, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[Order]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetStockItem Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/stock-item
 func (a *StoreApi) GetStockItem(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*StockItem, error) {
@@ -3886,91 +3263,12 @@ func (a *StoreApi) GetStockItem(ctx context.Context, options *opts.GetStockItemO
 	return result.Data, nil
 }
 
-// GetStockItemWithHTTPInfo performs the GetStockItem operation and returns the full API result.
+// GetStockItemWithHTTPInfo Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
 func (a *StoreApi) GetStockItemWithHTTPInfo(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (_ *ApiResult[StockItem], callErr error) {
-	params, err := a.getStockItemParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data StockItem
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *StockItem
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[StockItem]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetStockItem: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[StockItem]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getStockItemParams checks the arguments of GetStockItem and describes its call. */
-func (a *StoreApi) getStockItemParams(ctx context.Context, options *opts.GetStockItemOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -3993,11 +3291,12 @@ func (a *StoreApi) getStockItemParams(ctx context.Context, options *opts.GetStoc
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getStockItem",
 		urlTemplate:  "/store/stock-item",
+		call:         call,
 		order:        []string{"asOf"},
 		method:       "GET",
 		path:         path,
@@ -4010,42 +3309,81 @@ func (a *StoreApi) getStockItemParams(ctx context.Context, options *opts.GetStoc
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetStockItemAsRequest builds the request of GetStockItem and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetStockItemAsRequest(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getStockItemParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data StockItem
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *StockItem
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[StockItem]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetStockItem: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetStockItemWithStreamingResponse performs the GetStockItem operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetStockItemWithStreamingResponse(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getStockItemParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[StockItem]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetSwatch Returns a bare enum (value-type response codegen fixture).
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/swatch
 func (a *StoreApi) GetSwatch(ctx context.Context, callOptions ...RequestOption) (*Swatch, error) {
@@ -4062,91 +3400,12 @@ func (a *StoreApi) GetSwatch(ctx context.Context, callOptions ...RequestOption) 
 	return result.Data, nil
 }
 
-// GetSwatchWithHTTPInfo performs the GetSwatch operation and returns the full API result.
+// GetSwatchWithHTTPInfo Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
 func (a *StoreApi) GetSwatchWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[Swatch], callErr error) {
-	params, err := a.getSwatchParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data Swatch
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Swatch
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Swatch]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetSwatch: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[Swatch]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getSwatchParams checks the arguments of GetSwatch and describes its call. */
-func (a *StoreApi) getSwatchParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -4160,11 +3419,12 @@ func (a *StoreApi) getSwatchParams(ctx context.Context, callOptions []RequestOpt
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getSwatch",
 		urlTemplate:  "/store/swatch",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -4177,42 +3437,81 @@ func (a *StoreApi) getSwatchParams(ctx context.Context, callOptions []RequestOpt
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetSwatchAsRequest builds the request of GetSwatch and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetSwatchAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getSwatchParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
+	var data Swatch
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Swatch
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Swatch]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetSwatch: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetSwatchWithStreamingResponse performs the GetSwatch operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetSwatchWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getSwatchParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[Swatch]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetSwatchGroups Returns swatches grouped as an array of string-keyed enum maps.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/swatch-groups
 func (a *StoreApi) GetSwatchGroups(ctx context.Context, callOptions ...RequestOption) ([]map[string]Swatch, error) {
@@ -4230,91 +3529,12 @@ func (a *StoreApi) GetSwatchGroups(ctx context.Context, callOptions ...RequestOp
 	return *result.Data, nil
 }
 
-// GetSwatchGroupsWithHTTPInfo performs the GetSwatchGroups operation and returns the full API result.
+// GetSwatchGroupsWithHTTPInfo Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
 func (a *StoreApi) GetSwatchGroupsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[[]map[string]Swatch], callErr error) {
-	params, err := a.getSwatchGroupsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data []map[string]Swatch
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *[]map[string]Swatch
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[[]map[string]Swatch]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetSwatchGroups: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[[]map[string]Swatch]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getSwatchGroupsParams checks the arguments of GetSwatchGroups and describes its call. */
-func (a *StoreApi) getSwatchGroupsParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -4328,11 +3548,12 @@ func (a *StoreApi) getSwatchGroupsParams(ctx context.Context, callOptions []Requ
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getSwatchGroups",
 		urlTemplate:  "/store/swatch-groups",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -4345,42 +3566,81 @@ func (a *StoreApi) getSwatchGroupsParams(ctx context.Context, callOptions []Requ
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetSwatchGroupsAsRequest builds the request of GetSwatchGroups and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetSwatchGroupsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getSwatchGroupsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
+	var data []map[string]Swatch
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *[]map[string]Swatch
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[[]map[string]Swatch]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetSwatchGroups: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetSwatchGroupsWithStreamingResponse performs the GetSwatchGroups operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetSwatchGroupsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getSwatchGroupsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[[]map[string]Swatch]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetTimestampGroups Returns timestamps grouped as an array of string-keyed maps.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/timestamp-groups
 func (a *StoreApi) GetTimestampGroups(ctx context.Context, callOptions ...RequestOption) ([]map[string]DateTime, error) {
@@ -4398,91 +3658,12 @@ func (a *StoreApi) GetTimestampGroups(ctx context.Context, callOptions ...Reques
 	return *result.Data, nil
 }
 
-// GetTimestampGroupsWithHTTPInfo performs the GetTimestampGroups operation and returns the full API result.
+// GetTimestampGroupsWithHTTPInfo Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
 func (a *StoreApi) GetTimestampGroupsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[[]map[string]DateTime], callErr error) {
-	params, err := a.getTimestampGroupsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data []map[string]DateTime
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *[]map[string]DateTime
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[[]map[string]DateTime]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetTimestampGroups: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[[]map[string]DateTime]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getTimestampGroupsParams checks the arguments of GetTimestampGroups and describes its call. */
-func (a *StoreApi) getTimestampGroupsParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -4496,11 +3677,12 @@ func (a *StoreApi) getTimestampGroupsParams(ctx context.Context, callOptions []R
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getTimestampGroups",
 		urlTemplate:  "/store/timestamp-groups",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -4513,42 +3695,81 @@ func (a *StoreApi) getTimestampGroupsParams(ctx context.Context, callOptions []R
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetTimestampGroupsAsRequest builds the request of GetTimestampGroups and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetTimestampGroupsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getTimestampGroupsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
+	var data []map[string]DateTime
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *[]map[string]DateTime
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[[]map[string]DateTime]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetTimestampGroups: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetTimestampGroupsWithStreamingResponse performs the GetTimestampGroups operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetTimestampGroupsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getTimestampGroupsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[[]map[string]DateTime]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetTree Returns a self-referential tree (recursive-type codegen fixture)
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/tree
 func (a *StoreApi) GetTree(ctx context.Context, callOptions ...RequestOption) (*TreeNode, error) {
@@ -4565,91 +3786,12 @@ func (a *StoreApi) GetTree(ctx context.Context, callOptions ...RequestOption) (*
 	return result.Data, nil
 }
 
-// GetTreeWithHTTPInfo performs the GetTree operation and returns the full API result.
+// GetTreeWithHTTPInfo Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
 func (a *StoreApi) GetTreeWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[TreeNode], callErr error) {
-	params, err := a.getTreeParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data TreeNode
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *TreeNode
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[TreeNode]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetTree: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[TreeNode]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getTreeParams checks the arguments of GetTree and describes its call. */
-func (a *StoreApi) getTreeParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -4663,11 +3805,12 @@ func (a *StoreApi) getTreeParams(ctx context.Context, callOptions []RequestOptio
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getTree",
 		urlTemplate:  "/store/tree",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -4680,43 +3823,82 @@ func (a *StoreApi) getTreeParams(ctx context.Context, callOptions []RequestOptio
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetTreeAsRequest builds the request of GetTree and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetTreeAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getTreeParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
+	var data TreeNode
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *TreeNode
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[TreeNode]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetTree: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetTreeWithStreamingResponse performs the GetTree operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetTreeWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getTreeParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[TreeNode]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetWorkspace Reads a workspace
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Response 200 example: Example
 // {"accept":"*/*"}
@@ -4736,91 +3918,12 @@ func (a *StoreApi) GetWorkspace(ctx context.Context, quote string, options *opts
 	return result.Data, nil
 }
 
-// GetWorkspaceWithHTTPInfo performs the GetWorkspace operation and returns the full API result.
+// GetWorkspaceWithHTTPInfo Reads a workspace, with its status code, headers and body.
 func (a *StoreApi) GetWorkspaceWithHTTPInfo(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (_ *ApiResult[Workspace], callErr error) {
-	params, err := a.getWorkspaceParams(ctx, quote, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data Workspace
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Workspace
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Workspace]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetWorkspace: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[Workspace]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getWorkspaceParams checks the arguments of GetWorkspace and describes its call. */
-func (a *StoreApi) getWorkspaceParams(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -4869,11 +3972,12 @@ func (a *StoreApi) getWorkspaceParams(ctx context.Context, quote string, options
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getWorkspace",
 		urlTemplate:  "/store/workspaces/{quote}",
+		call:         call,
 		order:        []string{"window", "expand"},
 		method:       "GET",
 		path:         path,
@@ -4886,44 +3990,83 @@ func (a *StoreApi) getWorkspaceParams(ctx context.Context, quote string, options
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetWorkspaceAsRequest builds the request of GetWorkspace and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) GetWorkspaceAsRequest(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getWorkspaceParams(ctx, quote, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data Workspace
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Workspace
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Workspace]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.GetWorkspace: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetWorkspaceWithStreamingResponse performs the GetWorkspace operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) GetWorkspaceWithStreamingResponse(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getWorkspaceParams(ctx, quote, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[Workspace]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // HeadMemo Checks that a memo exists with a HEAD request
 // Revisions of one memo, read and changed with the less common HTTP methods.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param memoId: The memo whose revisions are read or changed
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param memoId: The memo whose revisions are read or changed (required)
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 // Example for `memoId` — Example: m1
 //
 // HEAD /store/memos/{memoId}/revisions
@@ -4936,32 +4079,12 @@ func (a *StoreApi) HeadMemo(ctx context.Context, memoId string, callOptions ...R
 	return nil
 }
 
-// HeadMemoWithHTTPInfo performs the HeadMemo operation and returns the full API result.
+// HeadMemoWithHTTPInfo Checks that a memo exists with a HEAD request, with its status code, headers and body.
 func (a *StoreApi) HeadMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
-	params, err := a.headMemoParams(ctx, memoId, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* headMemoParams checks the arguments of HeadMemo and describes its call. */
-func (a *StoreApi) headMemoParams(ctx context.Context, memoId string, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -4989,11 +4112,12 @@ func (a *StoreApi) headMemoParams(ctx context.Context, memoId string, callOption
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "headMemo",
 		urlTemplate:  "/store/memos/{memoId}/revisions",
+		call:         call,
 		order:        []string{},
 		method:       "HEAD",
 		path:         path,
@@ -5006,24 +4130,23 @@ func (a *StoreApi) headMemoParams(ctx context.Context, memoId string, callOption
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
-
-// HeadMemoAsRequest builds the request of HeadMemo and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) HeadMemoAsRequest(ctx context.Context, memoId string, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.headMemoParams(ctx, memoId, callOptions)
+	})
 	if err != nil {
 		return nil, err
 	}
-	return a.buildRequest(params)
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // ListNativeAmounts Reads a list of exact decimals as the whole response body.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/native-values/amounts
 func (a *StoreApi) ListNativeAmounts(ctx context.Context, callOptions ...RequestOption) ([]decimal.Decimal, error) {
@@ -5041,91 +4164,12 @@ func (a *StoreApi) ListNativeAmounts(ctx context.Context, callOptions ...Request
 	return *result.Data, nil
 }
 
-// ListNativeAmountsWithHTTPInfo performs the ListNativeAmounts operation and returns the full API result.
+// ListNativeAmountsWithHTTPInfo Reads a list of exact decimals as the whole response body, with its status code, headers and body.
 func (a *StoreApi) ListNativeAmountsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[[]decimal.Decimal], callErr error) {
-	params, err := a.listNativeAmountsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data []decimal.Decimal
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *[]decimal.Decimal
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[[]decimal.Decimal]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.ListNativeAmounts: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[[]decimal.Decimal]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* listNativeAmountsParams checks the arguments of ListNativeAmounts and describes its call. */
-func (a *StoreApi) listNativeAmountsParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -5139,11 +4183,12 @@ func (a *StoreApi) listNativeAmountsParams(ctx context.Context, callOptions []Re
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "listNativeAmounts",
 		urlTemplate:  "/store/native-values/amounts",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -5156,43 +4201,82 @@ func (a *StoreApi) listNativeAmountsParams(ctx context.Context, callOptions []Re
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// ListNativeAmountsAsRequest builds the request of ListNativeAmounts and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) ListNativeAmountsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.listNativeAmountsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
+	var data []decimal.Decimal
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *[]decimal.Decimal
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[[]decimal.Decimal]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.ListNativeAmounts: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// ListNativeAmountsWithStreamingResponse performs the ListNativeAmounts operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) ListNativeAmountsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.listNativeAmountsParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[[]decimal.Decimal]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // LookupAccount Looks an account up by a password-formatted query and header value
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/account/lookup
 func (a *StoreApi) LookupAccount(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (*Account, error) {
@@ -5209,91 +4293,12 @@ func (a *StoreApi) LookupAccount(ctx context.Context, options *opts.LookupAccoun
 	return result.Data, nil
 }
 
-// LookupAccountWithHTTPInfo performs the LookupAccount operation and returns the full API result.
+// LookupAccountWithHTTPInfo Looks an account up by a password-formatted query and header value, with its status code, headers and body.
 func (a *StoreApi) LookupAccountWithHTTPInfo(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (_ *ApiResult[Account], callErr error) {
-	params, err := a.lookupAccountParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data Account
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Account
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Account]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.LookupAccount: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[Account]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* lookupAccountParams checks the arguments of LookupAccount and describes its call. */
-func (a *StoreApi) lookupAccountParams(ctx context.Context, options *opts.LookupAccountOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -5328,11 +4333,12 @@ func (a *StoreApi) lookupAccountParams(ctx context.Context, options *opts.Lookup
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "lookupAccount",
 		urlTemplate:  "/store/account/lookup",
+		call:         call,
 		order:        []string{"passphrase"},
 		method:       "GET",
 		path:         path,
@@ -5345,44 +4351,83 @@ func (a *StoreApi) lookupAccountParams(ctx context.Context, options *opts.Lookup
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// LookupAccountAsRequest builds the request of LookupAccount and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) LookupAccountAsRequest(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.lookupAccountParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data Account
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Account
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Account]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.LookupAccount: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// LookupAccountWithStreamingResponse performs the LookupAccount operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) LookupAccountWithStreamingResponse(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.lookupAccountParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[Account]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // OptionsMemo Lists the methods a memo accepts with an OPTIONS request
 // Revisions of one memo, read and changed with the less common HTTP methods.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param memoId: The memo whose revisions are read or changed
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param memoId: The memo whose revisions are read or changed (required)
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 // Example for `memoId` — Example: m1
 //
 // OPTIONS /store/memos/{memoId}/revisions
@@ -5395,32 +4440,12 @@ func (a *StoreApi) OptionsMemo(ctx context.Context, memoId string, callOptions .
 	return nil
 }
 
-// OptionsMemoWithHTTPInfo performs the OptionsMemo operation and returns the full API result.
+// OptionsMemoWithHTTPInfo Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
 func (a *StoreApi) OptionsMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
-	params, err := a.optionsMemoParams(ctx, memoId, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* optionsMemoParams checks the arguments of OptionsMemo and describes its call. */
-func (a *StoreApi) optionsMemoParams(ctx context.Context, memoId string, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -5448,11 +4473,12 @@ func (a *StoreApi) optionsMemoParams(ctx context.Context, memoId string, callOpt
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "optionsMemo",
 		urlTemplate:  "/store/memos/{memoId}/revisions",
+		call:         call,
 		order:        []string{},
 		method:       "OPTIONS",
 		path:         path,
@@ -5465,27 +4491,26 @@ func (a *StoreApi) optionsMemoParams(ctx context.Context, memoId string, callOpt
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
-
-// OptionsMemoAsRequest builds the request of OptionsMemo and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) OptionsMemoAsRequest(ctx context.Context, memoId string, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.optionsMemoParams(ctx, memoId, callOptions)
+	})
 	if err != nil {
 		return nil, err
 	}
-	return a.buildRequest(params)
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // PatchMemo Changes a memo with a PATCH request
 // Revisions of one memo, read and changed with the less common HTTP methods.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param memoId: The memo whose revisions are read or changed
-// param memo: The fields of the memo to change
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param memoId: The memo whose revisions are read or changed (required)
+// param memo: The fields of the memo to change (required)
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 // Example for `memoId` — Example: m1
 //
 // Request body example: A short memo
@@ -5512,91 +4537,12 @@ func (a *StoreApi) PatchMemo(ctx context.Context, memoId string, memo Memo, call
 	return result.Data, nil
 }
 
-// PatchMemoWithHTTPInfo performs the PatchMemo operation and returns the full API result.
+// PatchMemoWithHTTPInfo Changes a memo with a PATCH request, with its status code, headers and body.
 func (a *StoreApi) PatchMemoWithHTTPInfo(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (_ *ApiResult[Memo], callErr error) {
-	params, err := a.patchMemoParams(ctx, memoId, memo, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data Memo
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Memo
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Memo]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "PATCH", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "PATCH", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "PATCH", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.PatchMemo: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "PATCH", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[Memo]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* patchMemoParams checks the arguments of PatchMemo and describes its call. */
-func (a *StoreApi) patchMemoParams(ctx context.Context, memoId string, memo Memo, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -5624,11 +4570,12 @@ func (a *StoreApi) patchMemoParams(ctx context.Context, memoId string, memo Memo
 
 	var requestBody any = memo
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "patchMemo",
 		urlTemplate:  "/store/memos/{memoId}/revisions",
+		call:         call,
 		order:        []string{},
 		method:       "PATCH",
 		path:         path,
@@ -5641,42 +4588,81 @@ func (a *StoreApi) patchMemoParams(ctx context.Context, memoId string, memo Memo
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// PatchMemoAsRequest builds the request of PatchMemo and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) PatchMemoAsRequest(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.patchMemoParams(ctx, memoId, memo, callOptions)
-	if err != nil {
-		return nil, err
+	var data Memo
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Memo
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Memo]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "PATCH", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "PATCH", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "PATCH", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.PatchMemo: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "PATCH", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// PatchMemoWithStreamingResponse performs the PatchMemo operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) PatchMemoWithStreamingResponse(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.patchMemoParams(ctx, memoId, memo, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[Memo]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // PlaceOrder Place an order for a pet
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -5696,91 +4682,12 @@ func (a *StoreApi) PlaceOrder(ctx context.Context, order *Order, callOptions ...
 	return result.Data, nil
 }
 
-// PlaceOrderWithHTTPInfo performs the PlaceOrder operation and returns the full API result.
+// PlaceOrderWithHTTPInfo Place an order for a pet, with its status code, headers and body.
 func (a *StoreApi) PlaceOrderWithHTTPInfo(ctx context.Context, order *Order, callOptions ...RequestOption) (_ *ApiResult[Order], callErr error) {
-	params, err := a.placeOrderParams(ctx, order, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data Order
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Order
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Order]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.PlaceOrder: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[Order]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* placeOrderParams checks the arguments of PlaceOrder and describes its call. */
-func (a *StoreApi) placeOrderParams(ctx context.Context, order *Order, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -5794,11 +4701,12 @@ func (a *StoreApi) placeOrderParams(ctx context.Context, order *Order, callOptio
 
 	var requestBody any = order
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "placeOrder",
 		urlTemplate:  "/store/order",
+		call:         call,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -5811,43 +4719,82 @@ func (a *StoreApi) placeOrderParams(ctx context.Context, order *Order, callOptio
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// PlaceOrderAsRequest builds the request of PlaceOrder and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) PlaceOrderAsRequest(ctx context.Context, order *Order, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.placeOrderParams(ctx, order, callOptions)
-	if err != nil {
-		return nil, err
+	var data Order
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Order
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Order]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "POST", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.PlaceOrder: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// PlaceOrderWithStreamingResponse performs the PlaceOrder operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) PlaceOrderWithStreamingResponse(ctx context.Context, order *Order, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.placeOrderParams(ctx, order, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[Order]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // PlanShelves Plan the shelves
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // POST /store/shelf-plan
 func (a *StoreApi) PlanShelves(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*File2, error) {
@@ -5864,91 +4811,12 @@ func (a *StoreApi) PlanShelves(ctx context.Context, options *opts.PlanShelvesOpt
 	return result.Data, nil
 }
 
-// PlanShelvesWithHTTPInfo performs the PlanShelves operation and returns the full API result.
+// PlanShelvesWithHTTPInfo Plan the shelves, with its status code, headers and body.
 func (a *StoreApi) PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (_ *ApiResult[File2], callErr error) {
-	params, err := a.planShelvesParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data File2
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *File2
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[File2]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.PlanShelves: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[File2]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* planShelvesParams checks the arguments of PlanShelves and describes its call. */
-func (a *StoreApi) planShelvesParams(ctx context.Context, options *opts.PlanShelvesOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -5979,11 +4847,12 @@ func (a *StoreApi) planShelvesParams(ctx context.Context, options *opts.PlanShel
 	}
 	var requestBody any = formBody
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "planShelves",
 		urlTemplate:  "/store/shelf-plan",
+		call:         call,
 		order:        []string{"labels", "slots"},
 		method:       "POST",
 		path:         path,
@@ -5996,43 +4865,82 @@ func (a *StoreApi) planShelvesParams(ctx context.Context, options *opts.PlanShel
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// PlanShelvesAsRequest builds the request of PlanShelves and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) PlanShelvesAsRequest(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.planShelvesParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data File2
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *File2
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[File2]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "POST", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.PlanShelves: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// PlanShelvesWithStreamingResponse performs the PlanShelves operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) PlanShelvesWithStreamingResponse(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.planShelvesParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[File2]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // ReserveStock Reserve stock, answering with the existing or a new reservation
 // Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -6052,18 +4960,44 @@ func (a *StoreApi) ReserveStock(ctx context.Context, callOptions ...RequestOptio
 	return result.Data, nil
 }
 
-// ReserveStockWithHTTPInfo performs the ReserveStock operation and returns the full API result.
+// ReserveStockWithHTTPInfo Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
 func (a *StoreApi) ReserveStockWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[ReserveStockResponse], callErr error) {
-	params, err := a.reserveStockParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/reservation"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "reserveStock",
+		urlTemplate:  "/store/reservation",
+		call:         call,
+		order:        []string{},
+		method:       "POST",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "ReserveStockResponse",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -6100,24 +5034,29 @@ func (a *StoreApi) ReserveStockWithHTTPInfo(ctx context.Context, callOptions ...
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[ReserveStockResponse]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := decodeSuccess(response.StatusCode, []byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", params.path)
+				return nil, attachResponseContext(err, response, "POST", path)
+			}
+		} else if !isTextContentType(respContentType) {
+			/* The transport carries a binary body as base64 text: it is handed over as
+			 * the JSON string of a format: byte value, which decodes to the bytes. */
+			if err := decodeSuccess(response.StatusCode, []byte("\""+response.Body+"\""), &data); err != nil {
+				return nil, attachResponseContext(err, response, "POST", path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -6125,7 +5064,7 @@ func (a *StoreApi) ReserveStockWithHTTPInfo(ctx context.Context, callOptions ...
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
+				return nil, attachResponseContext(decErr, response, "POST", path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -6139,13 +5078,13 @@ func (a *StoreApi) ReserveStockWithHTTPInfo(ctx context.Context, callOptions ...
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
+				return nil, attachResponseContext(decErr, response, "POST", path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.ReserveStock: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.ReserveStock: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
 		}
 		dataPtr = &data
 	}
@@ -6158,75 +5097,11 @@ func (a *StoreApi) ReserveStockWithHTTPInfo(ctx context.Context, callOptions ...
 	}, nil
 }
 
-/* reserveStockParams checks the arguments of ReserveStock and describes its call. */
-func (a *StoreApi) reserveStockParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/store/reservation"
-
-	queryParams := make(map[string]any)
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	return a.atRequestURL(&invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "reserveStock",
-		urlTemplate:  "/store/reservation",
-		order:        []string{},
-		method:       "POST",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "ReserveStockResponse",
-		auth:         noAuth,
-		schemes:      []string{},
-		schemeGroups: [][]string{},
-	}), nil
-}
-
-// ReserveStockAsRequest builds the request of ReserveStock and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) ReserveStockAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.reserveStockParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	return a.buildRequest(params)
-}
-
-// ReserveStockWithStreamingResponse performs the ReserveStock operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) ReserveStockWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.reserveStockParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
-}
-
 // SearchStore Searches the store; exercises content-encoded, Set and time-of-day parameters.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/search
 func (a *StoreApi) SearchStore(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) ([]Order, error) {
@@ -6244,91 +5119,12 @@ func (a *StoreApi) SearchStore(ctx context.Context, options *opts.SearchStoreOpt
 	return *result.Data, nil
 }
 
-// SearchStoreWithHTTPInfo performs the SearchStore operation and returns the full API result.
+// SearchStoreWithHTTPInfo Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
 func (a *StoreApi) SearchStoreWithHTTPInfo(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) (_ *ApiResult[[]Order], callErr error) {
-	params, err := a.searchStoreParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data []Order
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *[]Order
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[[]Order]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.SearchStore: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[[]Order]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* searchStoreParams checks the arguments of SearchStore and describes its call. */
-func (a *StoreApi) searchStoreParams(ctx context.Context, options *opts.SearchStoreOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6377,11 +5173,12 @@ func (a *StoreApi) searchStoreParams(ctx context.Context, options *opts.SearchSt
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "searchStore",
 		urlTemplate:  "/store/search",
+		call:         call,
 		order:        []string{"q", "labels", "at"},
 		method:       "GET",
 		path:         path,
@@ -6394,42 +5191,81 @@ func (a *StoreApi) searchStoreParams(ctx context.Context, options *opts.SearchSt
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// SearchStoreAsRequest builds the request of SearchStore and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) SearchStoreAsRequest(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.searchStoreParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data []Order
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *[]Order
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[[]Order]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.SearchStore: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// SearchStoreWithStreamingResponse performs the SearchStore operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) SearchStoreWithStreamingResponse(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.searchStoreParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[[]Order]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // SubmitAllowance Submit an allowance whose schema uses every validation keyword
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // POST /store/allowance
 func (a *StoreApi) SubmitAllowance(ctx context.Context, allowance Allowance, callOptions ...RequestOption) error {
@@ -6441,32 +5277,12 @@ func (a *StoreApi) SubmitAllowance(ctx context.Context, allowance Allowance, cal
 	return nil
 }
 
-// SubmitAllowanceWithHTTPInfo performs the SubmitAllowance operation and returns the full API result.
+// SubmitAllowanceWithHTTPInfo Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
 func (a *StoreApi) SubmitAllowanceWithHTTPInfo(ctx context.Context, allowance Allowance, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
-	params, err := a.submitAllowanceParams(ctx, allowance, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* submitAllowanceParams checks the arguments of SubmitAllowance and describes its call. */
-func (a *StoreApi) submitAllowanceParams(ctx context.Context, allowance Allowance, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6480,11 +5296,12 @@ func (a *StoreApi) submitAllowanceParams(ctx context.Context, allowance Allowanc
 
 	var requestBody any = allowance
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "submitAllowance",
 		urlTemplate:  "/store/allowance",
+		call:         call,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -6497,25 +5314,24 @@ func (a *StoreApi) submitAllowanceParams(ctx context.Context, allowance Allowanc
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	}), nil
-}
-
-// SubmitAllowanceAsRequest builds the request of SubmitAllowance and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) SubmitAllowanceAsRequest(ctx context.Context, allowance Allowance, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.submitAllowanceParams(ctx, allowance, callOptions)
+	})
 	if err != nil {
 		return nil, err
 	}
-	return a.buildRequest(params)
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // SubmitTicket Submits a support ticket
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Request body example: A ticket that refers to an external schema URL.
 // The first line of the description and its second line.
@@ -6541,91 +5357,12 @@ func (a *StoreApi) SubmitTicket(ctx context.Context, submitTicket SubmitTicket, 
 	return result.Data, nil
 }
 
-// SubmitTicketWithHTTPInfo performs the SubmitTicket operation and returns the full API result.
+// SubmitTicketWithHTTPInfo Submits a support ticket, with its status code, headers and body.
 func (a *StoreApi) SubmitTicketWithHTTPInfo(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (_ *ApiResult[SubmitTicket], callErr error) {
-	params, err := a.submitTicketParams(ctx, submitTicket, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data SubmitTicket
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *SubmitTicket
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[SubmitTicket]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.SubmitTicket: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[SubmitTicket]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* submitTicketParams checks the arguments of SubmitTicket and describes its call. */
-func (a *StoreApi) submitTicketParams(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6648,11 +5385,12 @@ func (a *StoreApi) submitTicketParams(ctx context.Context, submitTicket SubmitTi
 
 	var requestBody any = submitTicket
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "submitTicket",
 		urlTemplate:  "/store/tickets",
+		call:         call,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -6670,42 +5408,81 @@ func (a *StoreApi) submitTicketParams(ctx context.Context, submitTicket SubmitTi
 			"501": NewNotImplementedModelExceptionFromResponse,
 			"503": NewResponseTooLargeModelExceptionFromResponse,
 		},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// SubmitTicketAsRequest builds the request of SubmitTicket and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) SubmitTicketAsRequest(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.submitTicketParams(ctx, submitTicket, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data SubmitTicket
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *SubmitTicket
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[SubmitTicket]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "POST", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.SubmitTicket: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// SubmitTicketWithStreamingResponse performs the SubmitTicket operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) SubmitTicketWithStreamingResponse(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.submitTicketParams(ctx, submitTicket, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[SubmitTicket]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // SubmitTicket_0 Submits the last ticket again
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // POST /store/tickets/resubmissions
 func (a *StoreApi) SubmitTicket_0(ctx context.Context, callOptions ...RequestOption) error {
@@ -6717,32 +5494,12 @@ func (a *StoreApi) SubmitTicket_0(ctx context.Context, callOptions ...RequestOpt
 	return nil
 }
 
-// SubmitTicket_0WithHTTPInfo performs the SubmitTicket_0 operation and returns the full API result.
+// SubmitTicket_0WithHTTPInfo Submits the last ticket again, with its status code, headers and body.
 func (a *StoreApi) SubmitTicket_0WithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
-	params, err := a.submitTicket_0Params(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* submitTicket_0Params checks the arguments of SubmitTicket_0 and describes its call. */
-func (a *StoreApi) submitTicket_0Params(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6756,11 +5513,12 @@ func (a *StoreApi) submitTicket_0Params(ctx context.Context, callOptions []Reque
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "SubmitTicket",
 		urlTemplate:  "/store/tickets/resubmissions",
+		call:         call,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -6773,24 +5531,23 @@ func (a *StoreApi) submitTicket_0Params(ctx context.Context, callOptions []Reque
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
-
-// SubmitTicket_0AsRequest builds the request of SubmitTicket_0 and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) SubmitTicket_0AsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.submitTicket_0Params(ctx, callOptions)
+	})
 	if err != nil {
 		return nil, err
 	}
-	return a.buildRequest(params)
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // TicketsSettings Reads the settings of a ticket
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // GET /store/tickets/settings/{ticketCode}
 func (a *StoreApi) TicketsSettings(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*TicketSettings, error) {
@@ -6807,91 +5564,12 @@ func (a *StoreApi) TicketsSettings(ctx context.Context, ticketCode string, callO
 	return result.Data, nil
 }
 
-// TicketsSettingsWithHTTPInfo performs the TicketsSettings operation and returns the full API result.
+// TicketsSettingsWithHTTPInfo Reads the settings of a ticket, with its status code, headers and body.
 func (a *StoreApi) TicketsSettingsWithHTTPInfo(ctx context.Context, ticketCode string, callOptions ...RequestOption) (_ *ApiResult[TicketSettings], callErr error) {
-	params, err := a.ticketsSettingsParams(ctx, ticketCode, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data TicketSettings
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *TicketSettings
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[TicketSettings]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.TicketsSettings: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[TicketSettings]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* ticketsSettingsParams checks the arguments of TicketsSettings and describes its call. */
-func (a *StoreApi) ticketsSettingsParams(ctx context.Context, ticketCode string, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6919,11 +5597,12 @@ func (a *StoreApi) ticketsSettingsParams(ctx context.Context, ticketCode string,
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "tickets/settings",
 		urlTemplate:  "/store/tickets/settings/{ticketCode}",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -6936,44 +5615,83 @@ func (a *StoreApi) ticketsSettingsParams(ctx context.Context, ticketCode string,
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// TicketsSettingsAsRequest builds the request of TicketsSettings and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) TicketsSettingsAsRequest(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.ticketsSettingsParams(ctx, ticketCode, callOptions)
-	if err != nil {
-		return nil, err
+	var data TicketSettings
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *TicketSettings
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[TicketSettings]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.TicketsSettings: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// TicketsSettingsWithStreamingResponse performs the TicketsSettings operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *StoreApi) TicketsSettingsWithStreamingResponse(ctx context.Context, ticketCode string, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.ticketsSettingsParams(ctx, ticketCode, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[TicketSettings]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // TraceMemo Echoes a memo request with a TRACE request
 // Revisions of one memo, read and changed with the less common HTTP methods.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param memoId: The memo whose revisions are read or changed
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param memoId: The memo whose revisions are read or changed (required)
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 // Example for `memoId` — Example: m1
 //
 // TRACE /store/memos/{memoId}/revisions
@@ -6986,32 +5704,12 @@ func (a *StoreApi) TraceMemo(ctx context.Context, memoId string, callOptions ...
 	return nil
 }
 
-// TraceMemoWithHTTPInfo performs the TraceMemo operation and returns the full API result.
+// TraceMemoWithHTTPInfo Echoes a memo request with a TRACE request, with its status code, headers and body.
 func (a *StoreApi) TraceMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
-	params, err := a.traceMemoParams(ctx, memoId, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* traceMemoParams checks the arguments of TraceMemo and describes its call. */
-func (a *StoreApi) traceMemoParams(ctx context.Context, memoId string, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -7039,11 +5737,12 @@ func (a *StoreApi) traceMemoParams(ctx context.Context, memoId string, callOptio
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "traceMemo",
 		urlTemplate:  "/store/memos/{memoId}/revisions",
+		call:         call,
 		order:        []string{},
 		method:       "TRACE",
 		path:         path,
@@ -7056,44 +5755,33 @@ func (a *StoreApi) traceMemoParams(ctx context.Context, memoId string, callOptio
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
-
-// TraceMemoAsRequest builds the request of TraceMemo and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) TraceMemoAsRequest(ctx context.Context, memoId string, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.traceMemoParams(ctx, memoId, callOptions)
+	})
 	if err != nil {
 		return nil, err
 	}
-	return a.buildRequest(params)
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // WatchNoticesStream Streams plain text notices as server-sent events
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
 //
 // GET /store/notices
 func (a *StoreApi) WatchNoticesStream(ctx context.Context, callOptions ...RequestOption) (_ *SseStream[string], callErr error) {
-	params, err := a.watchNoticesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	return invokeSse(a.baseApi, *params, decodeText, nil)
-}
-
-/* watchNoticesParams checks the arguments of WatchNotices and describes its call. */
-func (a *StoreApi) watchNoticesParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -7107,11 +5795,12 @@ func (a *StoreApi) watchNoticesParams(ctx context.Context, callOptions []Request
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	params := invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "watchNotices",
 		urlTemplate:  "/store/notices",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -7120,48 +5809,27 @@ func (a *StoreApi) watchNoticesParams(ctx context.Context, callOptions []Request
 		body:         requestBody,
 		accepts:      []string{"text/event-stream"},
 		contentType:  "application/json",
-		returnType:   "SseStream[string]",
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
-
-// WatchNoticesStreamAsRequest builds the request of WatchNotices and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) WatchNoticesStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.watchNoticesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
 	}
-	return a.buildRequest(params)
+	return invokeSse(a.baseApi, params, decodeText, nil)
 }
 
 // WatchOrderEnvelopesStream Streams order changes as server-sent events whose data is JSON
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
 //
 // GET /store/orders/envelopes
 func (a *StoreApi) WatchOrderEnvelopesStream(ctx context.Context, callOptions ...RequestOption) (_ *SseStream[Order], callErr error) {
-	params, err := a.watchOrderEnvelopesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	return invokeSse(a.baseApi, *params, decodeItem[Order], nil)
-}
-
-/* watchOrderEnvelopesParams checks the arguments of WatchOrderEnvelopes and describes its call. */
-func (a *StoreApi) watchOrderEnvelopesParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -7175,11 +5843,12 @@ func (a *StoreApi) watchOrderEnvelopesParams(ctx context.Context, callOptions []
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	params := invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "watchOrderEnvelopes",
 		urlTemplate:  "/store/orders/envelopes",
+		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -7188,49 +5857,28 @@ func (a *StoreApi) watchOrderEnvelopesParams(ctx context.Context, callOptions []
 		body:         requestBody,
 		accepts:      []string{"text/event-stream"},
 		contentType:  "application/json",
-		returnType:   "SseStream[Order]",
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
-
-// WatchOrderEnvelopesStreamAsRequest builds the request of WatchOrderEnvelopes and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) WatchOrderEnvelopesStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.watchOrderEnvelopesParams(ctx, callOptions)
-	if err != nil {
-		return nil, err
 	}
-	return a.buildRequest(params)
+	return invokeSse(a.baseApi, params, decodeItem[Order], nil)
 }
 
 // WatchOrdersStream Streams order changes as server-sent events
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
 //
 // GET /store/orders/events
 func (a *StoreApi) WatchOrdersStream(ctx context.Context, options *opts.WatchOrdersOptions, callOptions ...RequestOption) (_ *SseStream[Order], callErr error) {
-	params, err := a.watchOrdersParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	return invokeSse(a.baseApi, *params, decodeItem[Order], nil)
-}
-
-/* watchOrdersParams checks the arguments of WatchOrders and describes its call. */
-func (a *StoreApi) watchOrdersParams(ctx context.Context, options *opts.WatchOrdersOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -7253,11 +5901,12 @@ func (a *StoreApi) watchOrdersParams(ctx context.Context, options *opts.WatchOrd
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	params := invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "watchOrders",
 		urlTemplate:  "/store/orders/events",
+		call:         call,
 		order:        []string{"status"},
 		method:       "GET",
 		path:         path,
@@ -7266,20 +5915,9 @@ func (a *StoreApi) watchOrdersParams(ctx context.Context, options *opts.WatchOrd
 		body:         requestBody,
 		accepts:      []string{"text/event-stream"},
 		contentType:  "application/json",
-		returnType:   "SseStream[Order]",
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	}), nil
-}
-
-// WatchOrdersStreamAsRequest builds the request of WatchOrders and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *StoreApi) WatchOrdersStreamAsRequest(ctx context.Context, options *opts.WatchOrdersOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.watchOrdersParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
 	}
-	return a.buildRequest(params)
+	return invokeSse(a.baseApi, params, decodeItem[Order], nil)
 }

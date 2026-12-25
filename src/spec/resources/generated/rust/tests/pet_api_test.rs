@@ -625,6 +625,34 @@ async fn a_binary_return_type_gets_the_raw_bytes_of_a_json_body() {
 }
 
 #[tokio::test]
+/* bhv: serialization860 */
+async fn a_binary_result_keeps_the_bytes_of_a_json_body_and_only_a_json_string_is_decoded_as_base64(
+) {
+    for (body, bytes) in [
+        (r#""dGVzdA==""#, "test"),
+        ("[1,2,3]", "[1,2,3]"),
+        ("5", "5"),
+        ("true", "true"),
+        ("null", "null"),
+    ] {
+        let (api, _) = new_pet_api_for_mock(200, "application/json", body);
+        let mut stream = api.get_pet_avatar(1, None).await.expect("the stream");
+        assert_eq!(
+            stream.read_all().await.expect("the body"),
+            body.as_bytes().to_vec()
+        );
+
+        let (api, _) = new_pet_api_for_mock(200, "application/json", body);
+        assert_eq!(
+            api.get_pet_avatar_thumbnail(1, None)
+                .await
+                .expect("the bytes"),
+            bytes.as_bytes().to_vec()
+        );
+    }
+}
+
+#[tokio::test]
 /* bhv: operations055 */
 async fn getting_a_pet_photo_returns_the_photo_bytes() {
     let (api, _) = new_pet_api_for_mock(200, "image/jpeg", "FAKE_JPEG_BYTES");
@@ -2872,8 +2900,9 @@ fn no_operation_options_object_offers_a_per_call_authenticator() {
         .map(str::trim)
         .collect();
     assert!(
-        doc_block
-            .contains(&"/// * `options`: Options for query, header, form, and cookie parameters."),
+        doc_block.contains(
+            &"/// * `options`: The per-call timeout, retry count, headers and raw query."
+        ),
         "add_pet must document options without an authenticator"
     );
     assert!(
@@ -2896,7 +2925,9 @@ fn operation_documentation_text_is_emitted_without_escaping() {
         "operation summary and notes must be raw prose"
     );
     assert!(
-        source.contains("    /// * `session`: Session token: \"a\\<b\\>\" & it's required\n"),
+        source.contains(
+            "    /// * `session`: Session token: \"a\\<b\\>\" & it's required (required)\n"
+        ),
         "parameter description must be raw prose"
     );
     let options = include_str!("../src/api/options/get_pet_summary_options.rs");
@@ -4460,9 +4491,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_catalog_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_catalog_pages(options)
     }
 
     fn list_pet_catalog_as_request(
@@ -4520,9 +4558,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_events_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_events_pages(options)
     }
 
     fn list_pet_events_as_request(
@@ -4580,9 +4625,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_feed_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_feed_pages(options)
     }
 
     fn list_pet_feed_as_request(
@@ -4687,9 +4739,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_next_url_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_next_url_pages(options)
     }
 
     fn list_pet_next_url_as_request(
@@ -4747,9 +4806,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_notes_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_notes_pages(options)
     }
 
     fn list_pet_notes_as_request(
@@ -4807,9 +4873,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_offsets_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_offsets_pages(options)
     }
 
     fn list_pet_offsets_as_request(
@@ -4867,9 +4940,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_page_numbers_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_page_numbers_pages(options)
     }
 
     fn list_pet_page_numbers_as_request(
@@ -4927,9 +5007,16 @@ impl PetApiTrait for FakePetApi {
             "list_pets_after_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pets_after_pages(options)
     }
 
     fn list_pets_after_as_request(
@@ -5247,9 +5334,16 @@ impl PetApiTrait for FakePetApi {
             "search_pets_by_owner_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .search_pets_by_owner_pages(options)
     }
 
     fn search_pets_by_owner_as_request(

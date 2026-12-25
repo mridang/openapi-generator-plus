@@ -8,6 +8,7 @@ class RequestOptions {
   const RequestOptions({
     this.timeout,
     this.maxRetries,
+    this.credentialOrigins = const [],
     this.omitHeaders,
     this.cancellationToken,
   });
@@ -20,6 +21,12 @@ class RequestOptions {
   /// replacing the transport's `maxRetries`. 0 disables retries; null keeps
   /// the transport's value.
   final int? maxRetries;
+
+  /// The origins, such as `https://files.example.com`, that a call with an
+  /// absolute URL may send the credential of the client to, besides the origin
+  /// of the base URL. An origin is the scheme, the host and the port. A request
+  /// to any other origin goes out without the credential.
+  final List<String> credentialOrigins;
 
   /// Default headers to leave out of this call: it is sent as if neither the
   /// configuration nor the transport options held a header of these names, in

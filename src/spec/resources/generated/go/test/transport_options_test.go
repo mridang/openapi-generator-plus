@@ -169,6 +169,21 @@ func TestTransportOptions_UserAgentDefaultsToThePublishedArtifactNameVersionAndL
 	}
 }
 
+// bhv: options940
+func TestTransportOptions_TheVersionConstantIsTheVersionTheDefaultUserAgentNames(t *testing.T) {
+	t.Parallel()
+	opts, err := petstore.NewTransportOptionsBuilder().Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if petstore.Version != "2.4.1" {
+		t.Errorf("expected Version %q, got %q", "2.4.1", petstore.Version)
+	}
+	if want := "petstore/" + petstore.Version + " (go)"; opts.UserAgent() == nil || *opts.UserAgent() != want {
+		t.Errorf("expected the default UserAgent to be %q", want)
+	}
+}
+
 // bhv: options041
 func TestTransportOptions_UserAgentDefaultsToNonEmptyString(t *testing.T) {
 	t.Parallel()

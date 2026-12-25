@@ -34,7 +34,7 @@ interface AdoptionsApiInterface
     /**
      * Create an adoption request
      * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-     * @param CreateAdoptionOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
@@ -42,7 +42,9 @@ interface AdoptionsApiInterface
     public function createAdoption(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): \PetstoreClient\Models\Adoption;
 
     /**
-     * @param CreateAdoptionOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * Create an adoption request, with its status code, headers and body.
+     *
+     * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\PetstoreClient\Models\Adoption>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -73,7 +75,8 @@ interface AdoptionsApiInterface
 
     /**
      * Finds Pets by status
-     * @param FindPetsByStatusOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return \Ds\Vector<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -84,12 +87,16 @@ interface AdoptionsApiInterface
     public function findPetsByStatus(?FindPetsByStatusOptions $options = null): \Ds\Vector;
 
     /**
-     * @param FindPetsByStatusOptions|null $options Options for query, header, form, and cookie parameters
+     * Finds Pets by status, with its status code, headers and body.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\Ds\Vector<\PetstoreClient\Models\Pet>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @deprecated This operation is deprecated.
+     * @see https://example.com/docs/filtering Find out more about filtering
      */
     public function findPetsByStatusWithHttpInfo(?FindPetsByStatusOptions $options = null): ApiResult;
 
@@ -118,7 +125,8 @@ interface AdoptionsApiInterface
     /**
      * Fetch the decision on an adoption
      * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
-     * @param GetAdoptionOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
@@ -127,7 +135,10 @@ interface AdoptionsApiInterface
     public function getAdoption(\Symfony\Component\Uid\Uuid $adoptionId, ?GetAdoptionOptions $options = null): \PetstoreClient\Models\AdoptionResult;
 
     /**
-     * @param GetAdoptionOptions|null $options Options for query, header, form, and cookie parameters
+     * Fetch the decision on an adoption, with its status code, headers and body.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\PetstoreClient\Models\AdoptionResult>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -160,7 +171,7 @@ interface AdoptionsApiInterface
 
     /**
      * Upload the signed adoption contract
-     * @param UploadAdoptionContractOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param UploadAdoptionContractOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
@@ -169,7 +180,9 @@ interface AdoptionsApiInterface
     public function uploadAdoptionContract(\Symfony\Component\Uid\Uuid $adoptionId, \PetstoreClient\BodySource $body, ?UploadAdoptionContractOptions $options = null): void;
 
     /**
-     * @param UploadAdoptionContractOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * Upload the signed adoption contract, with its status code, headers and body.
+     *
+     * @param UploadAdoptionContractOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's

@@ -120,6 +120,9 @@ from petstore_client.models.enum_flags import EnumFlags as EnumFlags
 from petstore_client.models.environment import Environment as Environment
 from petstore_client.models.episode_entry import EpisodeEntry as EpisodeEntry
 from petstore_client.models.error import Error as Error
+from petstore_client.models.export_shelves_response import (
+    ExportShelvesResponse as ExportShelvesResponse,
+)
 from petstore_client.models.file import File as File
 from petstore_client.models.file2 import File2 as File2
 from petstore_client.models.format_defaults import FormatDefaults as FormatDefaults

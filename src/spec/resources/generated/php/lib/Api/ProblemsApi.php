@@ -40,7 +40,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 {
     /**
      * Read a fallback, declaring a default response
-     * @param GetFallbackOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -70,7 +70,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
     }
 
     /**
-     * @param GetFallbackOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * Read a fallback, declaring a default response, with its status code, headers and body.
+     *
+     * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -193,7 +195,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
     /**
      * Read a member, declaring a 404 with a different schema
-     * @param GetMemberOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param GetMemberOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -223,7 +225,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
     }
 
     /**
-     * @param GetMemberOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+     *
+     * @param GetMemberOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -345,7 +349,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
     /**
      * Read a project, declaring a 404 with its own schema
-     * @param GetProjectOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param GetProjectOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -375,7 +379,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
     }
 
     /**
-     * @param GetProjectOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+     *
+     * @param GetProjectOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -497,7 +503,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
     /**
      * Read a range, declaring one schema for every 4XX status
-     * @param GetRangeOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param GetRangeOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -527,7 +533,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
     }
 
     /**
-     * @param GetRangeOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+     *
+     * @param GetRangeOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -649,7 +657,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
     /**
      * Read an upstream, declaring one schema for every 5XX status
-     * @param GetUpstreamOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -679,7 +687,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
     }
 
     /**
-     * @param GetUpstreamOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+     *
+     * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -802,7 +812,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
     /**
      * Take a lock, declaring one schema under two statuses
-     * @param TakeLockOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param TakeLockOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -834,7 +844,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
     }
 
     /**
-     * @param TakeLockOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+     *
+     * @param TakeLockOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong

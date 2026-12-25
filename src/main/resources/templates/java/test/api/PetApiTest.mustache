@@ -487,6 +487,20 @@ class PetApiTest {
     }
 
     @Test
+    @Tag("serialization860")
+    @DisplayName("a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64")
+    void binaryResultKeepsTheBytesOfAJSONBodyAndOnlyAJSONStringIsDecodedAsBase64() throws Exception {
+        for (String body : List.of("\"dGVzdA==\"", "[1,2,3]", "5", "true", "null")) {
+            PetApi mockApi = newPetApiForMock(200, "application/json", body);
+            try (InputStream streamed = mockApi.getPetAvatar(1L)) {
+                assertThat(new String(streamed.readAllBytes(), StandardCharsets.UTF_8)).isEqualTo(body);
+            }
+            String bytes = body.startsWith("\"") ? "test" : body;
+            assertThat(new String(mockApi.getPetAvatarThumbnail(1L), StandardCharsets.UTF_8)).isEqualTo(bytes);
+        }
+    }
+
+    @Test
     @Tag("operations089")
     @DisplayName("uploading a multipart mock sends the parts and returns the result")
     void uploadingAMultipartMockSendsThePartsAndReturnsTheResult() throws Exception {
@@ -1288,6 +1302,32 @@ class PetApiTest {
                     "",
                     "abc",
                     ""));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    @Tag("langjava862")
+    @DisplayName("a nested multipart part keeps the property order and ends with its delimiter and a blank line")
+    void nestedMultipartPartKeepsThePropertyOrderAndEndsWithItsDelimiterAndABlankLine() throws Exception {
+        final byte[][] capturedBody = new byte[1][];
+        HttpServer server = startWireCaptureServer(capturedBody);
+        try {
+            var fields = new {{modelPackage}}.Medication("1").toBuilder().dosage("2").build();
+            var nested = new {{invokerPackage}}.ObjectSerializer.NestedEncoding(Map.of(), List.of(), null);
+            new DefaultApiClient().sendRequest(
+                    "POST",
+                    "http://localhost:" + server.getAddress().getPort(),
+                    Map.of("Content-Type", "multipart/form-data"),
+                    Map.of("outer", new {{invokerPackage}}.ObjectSerializer.EncodedPart(fields, "multipart/mixed", Map.of(), nested)));
+
+            String body = new String(capturedBody[0], StandardCharsets.UTF_8);
+            String inner = body.replaceAll("(?s).*multipart/mixed; boundary=\"?([0-9a-f-]{36}).*", "$1");
+            assertThat(body).contains(
+                    "\r\n\r\n--" + inner + "\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n"
+                            + "--" + inner + "\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n"
+                            + "--" + inner + "--\r\n\r\n--");
         } finally {
             server.stop(0);
         }

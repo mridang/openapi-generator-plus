@@ -54,7 +54,9 @@ class TelemetryCallHook
     end
   end
 
-  def initialize(tracer_provider: OpenTelemetry.tracer_provider, meter_provider: OpenTelemetry.meter_provider)
+  def initialize(tracer_provider: OpenTelemetry.tracer_provider, meter_provider: OpenTelemetry.meter_provider,
+                 propagator: nil)
+    @propagator = propagator
     @tracer = tracer_provider.tracer('petstore_client', ::Petstore::Client::VERSION)
     meter = meter_provider.meter('petstore_client', version: ::Petstore::Client::VERSION)
     @count = meter.create_counter('http.client.request.count', unit: '{request}')
@@ -68,7 +70,7 @@ class TelemetryCallHook
       'server.address' => info.server_address
     }
     span = @tracer.start_span(info.operation_id, kind: :client, attributes: attributes)
-    OpenTelemetry.propagation.inject(headers, context: OpenTelemetry::Trace.context_with_span(span))
+    (@propagator || OpenTelemetry.propagation).inject(headers, context: OpenTelemetry::Trace.context_with_span(span))
     Observer.new(span, attributes, @count, @duration)
   end
 end
@@ -143,18 +145,26 @@ class RecipeCountingTracerProvider
   end
 end
 
+# Writes one header of its own instead of the W3C ones.
+class RecipeMarkerPropagator
+  def inject(carrier, context:)
+    carrier['x-marker'] = OpenTelemetry::Trace.current_span(context).context.hex_span_id
+  end
+end
+
 # In-memory providers for traces and metrics, and the hook built on them.
 class RecipeTelemetry
   attr_reader :hook, :span_exporter, :metric_exporter, :tracer_provider
 
-  def initialize(tracer_provider: nil)
+  def initialize(tracer_provider: nil, propagator: nil)
     @span_exporter = OpenTelemetry::SDK::Trace::Export::InMemorySpanExporter.new
     @tracer_provider = OpenTelemetry::SDK::Trace::TracerProvider.new
     @tracer_provider.add_span_processor(OpenTelemetry::SDK::Trace::Export::SimpleSpanProcessor.new(@span_exporter))
     @metric_exporter = OpenTelemetry::SDK::Metrics::Export::InMemoryMetricPullExporter.new
     @meter_provider = OpenTelemetry::SDK::Metrics::MeterProvider.new
     @meter_provider.add_metric_reader(@metric_exporter)
-    @hook = TelemetryCallHook.new(tracer_provider: tracer_provider || @tracer_provider, meter_provider: @meter_provider)
+    @hook = TelemetryCallHook.new(tracer_provider: tracer_provider || @tracer_provider, meter_provider: @meter_provider,
+                                  propagator: propagator)
   end
 
   def spans
@@ -314,6 +324,7 @@ describe TelemetryCallHook do
 
     count = telemetry.metric('http.client.request.count')
     _(count.unit).must_equal '{request}'
+    _(count.description.to_s).must_equal ''
     _(count.data_points.length).must_equal 1
     _(count.data_points.first.value).must_equal 1
     _(count.data_points.first.attributes).must_equal telemetry.spans.first.attributes
@@ -332,6 +343,7 @@ describe TelemetryCallHook do
 
     duration = telemetry.metric('http.client.request.duration')
     _(duration.unit).must_equal 's'
+    _(duration.description.to_s).must_equal ''
     _(duration.data_points.length).must_equal 1
     point = duration.data_points.first
     _(point.count).must_equal 1
@@ -379,6 +391,18 @@ describe TelemetryCallHook do
     _(telemetry.spans.length).must_equal 1
     _(other.spans).must_be_empty
     _(other.metrics).must_be_empty
+  end
+
+  # bhv: telemetry040
+  it 'a propagator handed to the adapter writes the trace headers instead of the global one' do
+    telemetry = RecipeTelemetry.new(propagator: RecipeMarkerPropagator.new)
+    client = ok_client
+
+    api_for(client, telemetry.hook).call('/items/7')
+
+    sent = client.sent.first
+    _(sent['x-marker']).must_equal telemetry.spans.first.hex_span_id
+    _(sent.keys.any? { |name| name.casecmp?('traceparent') }).must_equal false
   end
 
   # bhv: telemetry012

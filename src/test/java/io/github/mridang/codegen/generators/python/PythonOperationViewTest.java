@@ -178,8 +178,11 @@ class PythonOperationViewTest {
     void theServerArgumentIsPrintedOnlyWhenAServerIsSelected() {
         op.servers = List.of();
         assertEquals(NO, view().serverArgument());
+        assertEquals(List.of(), view().serverDocLines());
         op.servers = List.of(new CodegenServer());
         assertEquals(YES, view().serverArgument());
+        assertEquals(List.of(":param server: The server to send the request to, or None for the default."),
+                view().serverDocLines());
     }
 
     @Test

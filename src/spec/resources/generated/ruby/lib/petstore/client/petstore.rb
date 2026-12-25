@@ -173,12 +173,15 @@ module Petstore::Client
     # @param method [String, Symbol] one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
     # @param path [String] a path that starts with +/+ (joined to the base URL) or an
     #   absolute +http://+ or +https://+ URL (used as it is); a +?+ in it starts the query
+    #   An absolute URL gets the credential of the client only when its scheme, host and
+    #   port are those of the base URL or of one of the +credential_origins+.
     # @param query [Hash{String => Object}, nil] query values: a string, number or boolean, or
     #   a list of those (the key repeats); a +nil+ value is left out
     # @param headers [Hash{String => String}, nil] headers that win over the default headers
     # @param body [Object, nil] any JSON value, sent as JSON unless +headers+ name another
     #   content type; nil sends no body
-    # @param options [RequestOptions, nil] the +timeout+, +max_retries+, +omit_headers+ and +cancellation_token+ of this call
+    # @param options [RequestOptions, nil] the +timeout+, +max_retries+, +cancellation_token+ and
+    #   +credential_origins+ of this call
     # @return [ApiResult] the status, headers and raw body of the response; its data is the
     #   decoded JSON when the response is JSON and not empty, else nil
     # @raise [ArgumentError] if the method or the path is not valid, before anything is sent

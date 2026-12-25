@@ -162,7 +162,7 @@ defmodule PetstoreClient.TransportOptions do
             timeout: 60_000,
             follow_redirects: true,
             max_redirects: nil,
-            user_agent: "petstore_client/2.4.1 (elixir)",
+            user_agent: "petstore_client/" <> PetstoreClient.version() <> " (elixir)",
             default_headers: %{},
             inject_request_id: false,
             idempotency_header: nil,

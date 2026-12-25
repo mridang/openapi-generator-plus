@@ -283,7 +283,7 @@ func newPetApiRecordingQueries(t *testing.T) (*petstore.PetApi, *[]string) {
 func TestPetApi_ARawQueryGivenPerCallIsAppendedAfterTheEncodedParametersExactlyAsWritten(t *testing.T) {
 	t.Parallel()
 	api, queries := newPetApiRecordingQueries(t)
-	status := options.FindPetsByStatusStatusSold
+	status := "sold"
 
 	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status}, petstore.WithRawQuery("a=1&a=2&b=%20x%2B&c=%7E")); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -318,7 +318,7 @@ func TestPetApi_ARawQueryHoldingACharacterThatIsNotAllowedInAURLQueryOrAnIncompl
 func TestPetApi_ARawQueryOnACallWithNoQueryParametersStartsTheQueryAndAnEmptyOneAddsNothing(t *testing.T) {
 	t.Parallel()
 	api, queries := newPetApiRecordingQueries(t)
-	status := options.FindPetsByStatusStatusSold
+	status := "sold"
 
 	if _, err := api.FindPetsByStatus(context.Background(), nil, petstore.WithRawQuery("a=1")); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -477,7 +477,7 @@ func TestPetApi_FindingPetsByStatusReturnsTheMatchingPets(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
-	status := options.FindPetsByStatusStatusAvailable
+	status := "available"
 	result, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status})
 	if err != nil {
 		t.Fatalf("FindPetsByStatus failed: %v", err)
@@ -492,7 +492,7 @@ func TestPetApi_FindPetsByStatusWithHttpInfoReturnsTheFullResultWithItsStatusCod
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
-	status := options.FindPetsByStatusStatusAvailable
+	status := "available"
 	result, err := api.FindPetsByStatusWithHTTPInfo(context.Background(), &options.FindPetsByStatusOptions{Status: &status})
 	if err != nil {
 		t.Fatalf("FindPetsByStatusWithHTTPInfo failed: %v", err)
@@ -535,7 +535,7 @@ func TestPetApi_FindPetsByStatusExplicitEmptyStatusSendsStatusKeyInQuery(t *test
 
 	// (b) explicit empty value: the bare key "status=" must appear.
 	capturedQuery = ""
-	empty := options.FindPetsByStatusStatus("")
+	empty := ""
 	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &empty}); err != nil {
 		t.Fatalf("FindPetsByStatus with explicit empty status failed: %v", err)
 	}
@@ -559,7 +559,7 @@ func TestPetApi_AnAllowEmptyValueQueryParameterIsSentWhenItsValueIsAnEmptyString
 	defer server.Close()
 	api := newPetApiForMock(t, server)
 
-	empty := options.FindPetsByStatusStatus("")
+	empty := ""
 	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &empty}); err != nil {
 		t.Fatalf("FindPetsByStatus failed: %v", err)
 	}
@@ -1026,7 +1026,7 @@ func TestPetApi_UploadingAPetDocumentSendsTheDocumentAndReturnsTheResult(t *test
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "document-content")
-	docType := options.UploadPetDocumentDocumentTypeVaccinationRecord
+	docType := "vaccination_record"
 	notes := "Annual checkup"
 
 	result, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{
@@ -2842,9 +2842,9 @@ func TestPetApi_OperationDocEndsWithTheMethodAndPath(t *testing.T) {
 func TestPetApi_NoOperationOptionsObjectOffersAPerCallAuthenticator(t *testing.T) {
 	t.Parallel()
 	cases := map[string]string{
-		"AddPet":        "param options: Options for this operation; it has no parameters of its own, so pass nil.",
-		"DeletePet":     "param options: Options for query, header, form, and cookie parameters.\n",
-		"GetPetSummary": "param options: Options for query, header, form, and cookie parameters.\n",
+		"AddPet":        "param options: The operation has no query, header, form or cookie parameters, so pass nil.",
+		"DeletePet":     "param options: The query, header, form and cookie parameters.\n",
+		"GetPetSummary": "param options: The query, header, form and cookie parameters.\n",
 	}
 	for name, want := range cases {
 		doc := declDoc(t, "../pkg/pet_api.go", name)
@@ -3868,6 +3868,49 @@ func TestStore_OperationsDeclaringDifferentBodyTypesPerSuccessStatusDecodeEachBy
 	result, err := client.Store.ReserveStock(context.Background())
 	if err != nil || !result.IsReservationReceipt() {
 		t.Errorf("expected the 201 body decoded as the receipt, got %v %v", result, err)
+	}
+}
+
+// The bytes of a 200 and the receipt of a 202 are the two members of one result.
+// bhv: serialization861
+func TestStore_ABinarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion(t *testing.T) {
+	t.Parallel()
+	var calls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		call := calls.Add(1)
+		if call <= 2 {
+			w.Header().Set("Content-Type", "application/octet-stream")
+			if call == 2 {
+				w.WriteHeader(203)
+			}
+			_, _ = w.Write([]byte("shelf"))
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(199 + int(call))
+		_, _ = w.Write([]byte(`{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}`))
+	}))
+	defer server.Close()
+	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = client.Close() }()
+
+	for range 2 {
+		file, err := client.Store.ExportShelves(context.Background())
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got, ok := file.AsByteSlice(); !ok || string(got) != "shelf" {
+			t.Errorf("expected the bytes of the file, got %q", got)
+		}
+	}
+	for range 2 {
+		accepted, err := client.Store.ExportShelves(context.Background())
+		if err != nil || !accepted.IsReservationReceipt() {
+			t.Errorf("expected the receipt, got %v %v", accepted, err)
+		}
 	}
 }
 

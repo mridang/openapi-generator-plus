@@ -193,7 +193,7 @@ class DartOperationViewTest {
     CodegenParameter bare = new CodegenParameter();
     bare.paramName = "limit";
     op.allParams = List.of(described, bare);
-    assertThat(view.parameterDocs()).containsExactly(Map.of("paramName", "id", "text", "The id"));
+    assertThat(view.parameterDocs()).containsExactly(Map.of("paramName", "id", "text", "The id (optional)"));
   }
 
   @Test
@@ -416,7 +416,7 @@ class DartOperationViewTest {
     assertThat(view.optionsDocLines()).isEmpty();
     arguments("id", "options");
     assertThat(view.optionsDocLines())
-        .containsExactly("`options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL");
+        .containsExactly("`options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.");
   }
 
   @Test
@@ -508,10 +508,7 @@ class DartOperationViewTest {
 
   @Test
   void theOptionsDocSaysWhatTheOptionsCarry() {
-    assertThat(view.optionsDoc()).isEqualTo("options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL");
-    keys.put("hasOptionsParam", true);
-    assertThat(view.optionsDoc()).isEqualTo("options carrying the query, header, form and cookie parameters and "
-        + "the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL");
+    assertThat(view.optionsDoc()).isEqualTo("The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.");
   }
 
   @Test

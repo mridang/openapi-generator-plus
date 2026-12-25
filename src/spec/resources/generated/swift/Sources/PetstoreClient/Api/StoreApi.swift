@@ -42,7 +42,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Audit the shelves, answering with the slots or with a task that was accepted
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func auditShelves(options: AuditShelvesOptions? = nil) async throws -> AuditShelvesResponse
   {
     let result = try await auditShelvesWithHTTPInfo(options: options)
@@ -57,11 +57,37 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the auditShelves operation and returns the full API result.
+  /// Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
   public func auditShelvesWithHTTPInfo(options: AuditShelvesOptions? = nil) async throws
     -> ApiResult<AuditShelvesResponse>
   {
-    let params = try auditShelvesParams(options: options)
+
+    let path = "/store/shelf-audit"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "AuditShelvesResponse",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.auditShelves",
+      operationId: "auditShelves",
+      urlTemplate: "/store/shelf-audit",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
     /* Several 2xx responses with different schemas: the body is read as the
      * schema of the status that arrived. */
@@ -100,78 +126,19 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     }
   }
 
-  /* Checks the arguments of auditShelves and describes its call. */
-  private func auditShelvesParams(options: AuditShelvesOptions?) throws -> InvokeAPIParams {
-
-    let path = "/store/shelf-audit"
-
-    let queryParams: OrderedParams<Any?> = [:]
-
-    let headerParams: [String: String] = [:]
-
-    let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "AuditShelvesResponse",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.auditShelves",
-        operationId: "auditShelves",
-        urlTemplate: "/store/shelf-audit",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
-
-  /// Builds the request of auditShelves and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func auditShelvesAsRequest(options: AuditShelvesOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(auditShelvesParams(options: options))
-  }
-
-  /// Performs the auditShelves operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func auditShelvesWithStreamingResponse(options: AuditShelvesOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(auditShelvesParams(options: options))
-  }
-
   /// Checks the ticket audit log
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func auditr153(options: AUDITR153Options? = nil) async throws {
     let result = try await auditr153WithHTTPInfo(options: options)
     _ = result
   }
 
-  /// Performs the auditr153 operation and returns the full API result.
+  /// Checks the ticket audit log, with its status code, headers and body.
   public func auditr153WithHTTPInfo(options: AUDITR153Options? = nil) async throws -> ApiResult<
     Void
   > {
-    let params = try auditr153Params(options: options)
-
-    return try await invokeAPIForEmptyResult(params)
-  }
-
-  /* Checks the arguments of auditr153 and describes its call. */
-  private func auditr153Params(options: AUDITR153Options?) throws -> InvokeAPIParams {
 
     let path = "/store/tickets/audits"
 
@@ -180,41 +147,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: "application/json",
-        returnType: "",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.auditr153",
-        operationId: "AUDIT_r153",
-        urlTemplate: "/store/tickets/audits",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.auditr153",
+      operationId: "AUDIT_r153",
+      urlTemplate: "/store/tickets/audits",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of auditr153 and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func auditr153AsRequest(options: AUDITR153Options? = nil) async throws -> BuiltRequest {
-    return try await buildRequest(auditr153Params(options: options))
+    return try await invokeAPIForEmptyResult(params)
   }
 
   /// Count the shelves, answering with the counts or with a task that was accepted
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func countShelves(options: CountShelvesOptions? = nil) async throws -> CountShelvesResponse
   {
     let result = try await countShelvesWithHTTPInfo(options: options)
@@ -229,11 +188,37 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the countShelves operation and returns the full API result.
+  /// Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
   public func countShelvesWithHTTPInfo(options: CountShelvesOptions? = nil) async throws
     -> ApiResult<CountShelvesResponse>
   {
-    let params = try countShelvesParams(options: options)
+
+    let path = "/store/shelf-count"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "CountShelvesResponse",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.countShelves",
+      operationId: "countShelves",
+      urlTemplate: "/store/shelf-count",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
     /* Several 2xx responses with different schemas: the body is read as the
      * schema of the status that arrived. */
@@ -272,63 +257,11 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     }
   }
 
-  /* Checks the arguments of countShelves and describes its call. */
-  private func countShelvesParams(options: CountShelvesOptions?) throws -> InvokeAPIParams {
-
-    let path = "/store/shelf-count"
-
-    let queryParams: OrderedParams<Any?> = [:]
-
-    let headerParams: [String: String] = [:]
-
-    let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "CountShelvesResponse",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.countShelves",
-        operationId: "countShelves",
-        urlTemplate: "/store/shelf-count",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
-
-  /// Builds the request of countShelves and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func countShelvesAsRequest(options: CountShelvesOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(countShelvesParams(options: options))
-  }
-
-  /// Performs the countShelves operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func countShelvesWithStreamingResponse(options: CountShelvesOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(countShelvesParams(options: options))
-  }
-
   /// Create an account
   ///
   /// - Parameters:
   ///   - account: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func createAccount(account: Account, options: CreateAccountOptions? = nil) async throws
     -> Account
   {
@@ -344,18 +277,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the createAccount operation and returns the full API result.
+  /// Create an account, with its status code, headers and body.
   public func createAccountWithHTTPInfo(account: Account, options: CreateAccountOptions? = nil)
     async throws -> ApiResult<Account>
-  {
-    let params = try createAccountParams(account: account, options: options)
-
-    return try await invokeAPIForResult(params, as: Account.self)
-  }
-
-  /* Checks the arguments of createAccount and describes its call. */
-  private func createAccountParams(account: Account, options: CreateAccountOptions?) throws
-    -> InvokeAPIParams
   {
 
     let path = "/store/account"
@@ -365,53 +289,34 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = account
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "POST",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "Account",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.createAccount",
-        operationId: "createAccount",
-        urlTemplate: "/store/account",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Account",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.createAccount",
+      operationId: "createAccount",
+      urlTemplate: "/store/account",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of createAccount and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func createAccountAsRequest(account: Account, options: CreateAccountOptions? = nil)
-    async throws -> BuiltRequest
-  {
-    return try await buildRequest(createAccountParams(account: account, options: options))
-  }
-
-  /// Performs the createAccount operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func createAccountWithStreamingResponse(
-    account: Account, options: CreateAccountOptions? = nil
-  ) async throws -> ByteStream {
-    return try await openedStream(createAccountParams(account: account, options: options))
+    return try await invokeAPIForResult(params, as: Account.self)
   }
 
   /// Delete purchase order by ID
   ///
   /// - Parameters:
-  ///   - orderId: ID of the order to delete
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - orderId: ID of the order to delete (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -421,22 +326,13 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the deleteOrder operation and returns the full API result.
+  /// Delete purchase order by ID, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   ///   - ``NotFoundException`` on HTTP 404
   public func deleteOrderWithHTTPInfo(orderId: Int64, options: DeleteOrderOptions? = nil)
     async throws -> ApiResult<Void>
-  {
-    let params = try deleteOrderParams(orderId: orderId, options: options)
-
-    return try await invokeAPIForEmptyResult(params)
-  }
-
-  /* Checks the arguments of deleteOrder and describes its call. */
-  private func deleteOrderParams(orderId: Int64, options: DeleteOrderOptions?) throws
-    -> InvokeAPIParams
   {
 
     var path = "/store/order/{orderId}"
@@ -453,56 +349,37 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "DELETE",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: "application/json",
-        returnType: "",
-        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-        operation: "StoreApi.deleteOrder",
-        operationId: "deleteOrder",
-        urlTemplate: "/store/order/{orderId}",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "DELETE",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "StoreApi.deleteOrder",
+      operationId: "deleteOrder",
+      urlTemplate: "/store/order/{orderId}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of deleteOrder and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func deleteOrderAsRequest(orderId: Int64, options: DeleteOrderOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(deleteOrderParams(orderId: orderId, options: options))
+    return try await invokeAPIForEmptyResult(params)
   }
 
   /// Exports every order as JSON Lines, with an item schema beside the array schema
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func exportOrderLinesStream(
     options: ExportOrderLinesOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> JsonLinesStream<Order> {
-    let params = try exportOrderLinesParams(options: options)
-
-    return try await invokeAPIForJsonLines(
-      params, streamOptions: streamOptions,
-      decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
-  }
-
-  /* Checks the arguments of exportOrderLines and describes its call. */
-  private func exportOrderLinesParams(options: ExportOrderLinesOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/orders/lines"
 
@@ -511,57 +388,39 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/x-ndjson"],
-        contentType: "application/json",
-        returnType: "JsonLinesStream<Order>",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.exportOrderLines",
-        operationId: "exportOrderLines",
-        urlTemplate: "/store/orders/lines",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
-
-  /// Builds the request of exportOrderLines and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func exportOrderLinesStreamAsRequest(
-    options: ExportOrderLinesOptions? = nil, streamOptions: StreamOptions? = nil
-  ) async throws -> BuiltRequest {
-    return try await buildRequest(
-      exportOrderLinesParams(options: options), streamOptions: streamOptions)
-  }
-
-  /// Exports every order as a multipart/mixed body, one order per part
-  ///
-  /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
-  ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
-  public func exportOrderPartsStream(
-    options: ExportOrderPartsOptions? = nil, streamOptions: StreamOptions? = nil
-  ) async throws -> JsonLinesStream<Order> {
-    let params = try exportOrderPartsParams(options: options)
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/x-ndjson"],
+      contentType: "application/json",
+      returnType: "JsonLinesStream<Order>",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.exportOrderLines",
+      operationId: "exportOrderLines",
+      urlTemplate: "/store/orders/lines",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
     return try await invokeAPIForJsonLines(
       params, streamOptions: streamOptions,
       decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
   }
 
-  /* Checks the arguments of exportOrderParts and describes its call. */
-  private func exportOrderPartsParams(options: ExportOrderPartsOptions?) throws -> InvokeAPIParams {
+  /// Exports every order as a multipart/mixed body, one order per part
+  ///
+  /// - Parameters:
+  ///   - options: The per-call timeout, retry count, headers and raw query.
+  ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  public func exportOrderPartsStream(
+    options: ExportOrderPartsOptions? = nil, streamOptions: StreamOptions? = nil
+  ) async throws -> JsonLinesStream<Order> {
 
     let path = "/store/orders/parts"
 
@@ -570,57 +429,39 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["multipart/mixed"],
-        contentType: "application/json",
-        returnType: "JsonLinesStream<Order>",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.exportOrderParts",
-        operationId: "exportOrderParts",
-        urlTemplate: "/store/orders/parts",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
-
-  /// Builds the request of exportOrderParts and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func exportOrderPartsStreamAsRequest(
-    options: ExportOrderPartsOptions? = nil, streamOptions: StreamOptions? = nil
-  ) async throws -> BuiltRequest {
-    return try await buildRequest(
-      exportOrderPartsParams(options: options), streamOptions: streamOptions)
-  }
-
-  /// Exports every order as JSON Lines
-  ///
-  /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
-  ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
-  public func exportOrdersStream(
-    options: ExportOrdersOptions? = nil, streamOptions: StreamOptions? = nil
-  ) async throws -> JsonLinesStream<Order> {
-    let params = try exportOrdersParams(options: options)
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["multipart/mixed"],
+      contentType: "application/json",
+      returnType: "JsonLinesStream<Order>",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.exportOrderParts",
+      operationId: "exportOrderParts",
+      urlTemplate: "/store/orders/parts",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
     return try await invokeAPIForJsonLines(
       params, streamOptions: streamOptions,
       decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
   }
 
-  /* Checks the arguments of exportOrders and describes its call. */
-  private func exportOrdersParams(options: ExportOrdersOptions?) throws -> InvokeAPIParams {
+  /// Exports every order as JSON Lines
+  ///
+  /// - Parameters:
+  ///   - options: The per-call timeout, retry count, headers and raw query.
+  ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  public func exportOrdersStream(
+    options: ExportOrdersOptions? = nil, streamOptions: StreamOptions? = nil
+  ) async throws -> JsonLinesStream<Order> {
 
     let path = "/store/orders/export"
 
@@ -629,60 +470,39 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/x-ndjson"],
-        contentType: "application/json",
-        returnType: "JsonLinesStream<Order>",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.exportOrders",
-        operationId: "exportOrders",
-        urlTemplate: "/store/orders/export",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/x-ndjson"],
+      contentType: "application/json",
+      returnType: "JsonLinesStream<Order>",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.exportOrders",
+      operationId: "exportOrders",
+      urlTemplate: "/store/orders/export",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of exportOrders and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func exportOrdersStreamAsRequest(
-    options: ExportOrdersOptions? = nil, streamOptions: StreamOptions? = nil
-  ) async throws -> BuiltRequest {
-    return try await buildRequest(
-      exportOrdersParams(options: options), streamOptions: streamOptions)
+    return try await invokeAPIForJsonLines(
+      params, streamOptions: streamOptions,
+      decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
   }
 
   /// Exports every order as a JSON text sequence
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func exportOrdersSequenceStream(
     options: ExportOrdersSequenceOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> JsonLinesStream<Order> {
-    let params = try exportOrdersSequenceParams(options: options)
-
-    return try await invokeAPIForJsonLines(
-      params, streamOptions: streamOptions,
-      recordSeparated: true,
-      decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
-  }
-
-  /* Checks the arguments of exportOrdersSequence and describes its call. */
-  private func exportOrdersSequenceParams(options: ExportOrdersSequenceOptions?) throws
-    -> InvokeAPIParams
-  {
 
     let path = "/store/orders/sequence"
 
@@ -691,44 +511,124 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json-seq"],
-        contentType: "application/json",
-        returnType: "JsonLinesStream<Order>",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.exportOrdersSequence",
-        operationId: "exportOrdersSequence",
-        urlTemplate: "/store/orders/sequence",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json-seq"],
+      contentType: "application/json",
+      returnType: "JsonLinesStream<Order>",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.exportOrdersSequence",
+      operationId: "exportOrdersSequence",
+      urlTemplate: "/store/orders/sequence",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
+
+    return try await invokeAPIForJsonLines(
+      params, streamOptions: streamOptions,
+      recordSeparated: true,
+      decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
   }
 
-  /// Builds the request of exportOrdersSequence and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func exportOrdersSequenceStreamAsRequest(
-    options: ExportOrdersSequenceOptions? = nil, streamOptions: StreamOptions? = nil
-  ) async throws -> BuiltRequest {
-    return try await buildRequest(
-      exportOrdersSequenceParams(options: options), streamOptions: streamOptions)
+  /// Export the shelves, answering with the file or with the receipt of an export that was accepted
+  ///
+  /// - Parameters:
+  ///   - options: The per-call timeout, retry count, headers and raw query.
+  public func exportShelves(options: ExportShelvesOptions? = nil) async throws
+    -> ExportShelvesResponse
+  {
+    let result = try await exportShelvesWithHTTPInfo(options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for exportShelves but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+  public func exportShelvesWithHTTPInfo(options: ExportShelvesOptions? = nil) async throws
+    -> ApiResult<ExportShelvesResponse>
+  {
+
+    let path = "/store/shelf-export"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/octet-stream", "application/json"],
+      contentType: "application/json",
+      returnType: "ExportShelvesResponse",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.exportShelves",
+      operationId: "exportShelves",
+      urlTemplate: "/store/shelf-export",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
+
+    /* Several 2xx responses with different schemas: the body is read as the
+     * schema of the status that arrived. */
+    return try await invokeAPIForResult(params) {
+      (response: ApiHttpResponse) -> ExportShelvesResponse? in
+      switch response.statusCode {
+      case 200:
+        return try ObjectSerializer.deserialize(response.body, as: Data.self)
+          .map { ExportShelvesResponse($0) }
+      case 202:
+        return try ObjectSerializer.deserialize(response.body, as: ReservationReceipt.self)
+          .map { ExportShelvesResponse($0) }
+      default:
+        /* An undeclared success status takes the first success schema that
+         * decodes the body, in declaration order. */
+        var lastError: Error?
+        do {
+          if let value = try ObjectSerializer.deserialize(response.body, as: Data.self) {
+            return ExportShelvesResponse(value)
+          }
+        } catch {
+          lastError = error
+        }
+        do {
+          if let value = try ObjectSerializer.deserialize(
+            response.body, as: ReservationReceipt.self)
+          {
+            return ExportShelvesResponse(value)
+          }
+        } catch {
+          lastError = error
+        }
+        if let lastError { throw lastError }
+        return nil
+      }
+    }
   }
 
   /// Returns the latest order change, or streams the changes as server-sent events
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func followOrders(options: FollowOrdersOptions? = nil) async throws -> Order {
     let result = try await followOrdersWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -742,17 +642,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the followOrders operation and returns the full API result.
+  /// Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
   public func followOrdersWithHTTPInfo(options: FollowOrdersOptions? = nil) async throws
     -> ApiResult<Order>
   {
-    let params = try followOrdersParams(options: options)
-
-    return try await invokeAPIForResult(params, as: Order.self)
-  }
-
-  /* Checks the arguments of followOrders and describes its call. */
-  private func followOrdersParams(options: FollowOrdersOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/orders/feed"
 
@@ -761,112 +654,75 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "Order",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.followOrders",
-        operationId: "followOrders",
-        urlTemplate: "/store/orders/feed",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Order",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.followOrders",
+      operationId: "followOrders",
+      urlTemplate: "/store/orders/feed",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of followOrders and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func followOrdersAsRequest(options: FollowOrdersOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(followOrdersParams(options: options))
-  }
-
-  /// Performs the followOrders operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func followOrdersWithStreamingResponse(options: FollowOrdersOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(followOrdersParams(options: options))
+    return try await invokeAPIForResult(params, as: Order.self)
   }
 
   /// Returns the latest order change, or streams the changes as server-sent events
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func followOrdersStream(
     options: FollowOrdersOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> SseStream<Order> {
-    let params = try followOrdersStreamParams(options: options)
+
+    let path = "/store/orders/feed"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["text/event-stream"],
+      contentType: "application/json",
+      returnType: "SseStream<Order>",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.followOrders",
+      operationId: "followOrders",
+      urlTemplate: "/store/orders/feed",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
     return try await invokeAPIForSse(
       params, streamOptions: streamOptions,
       decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
   }
 
-  /* Checks the arguments of followOrders and describes its call. */
-  private func followOrdersStreamParams(options: FollowOrdersOptions?) throws -> InvokeAPIParams {
-
-    let path = "/store/orders/feed"
-
-    let queryParams: OrderedParams<Any?> = [:]
-
-    let headerParams: [String: String] = [:]
-
-    let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["text/event-stream"],
-        contentType: "application/json",
-        returnType: "SseStream<Order>",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.followOrders",
-        operationId: "followOrders",
-        urlTemplate: "/store/orders/feed",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
-
-  /// Builds the request of followOrders and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func followOrdersStreamAsRequest(
-    options: FollowOrdersOptions? = nil, streamOptions: StreamOptions? = nil
-  ) async throws -> BuiltRequest {
-    return try await buildRequest(
-      followOrdersStreamParams(options: options), streamOptions: streamOptions)
-  }
-
   /// Read the audit trail, which needs a bearer token and an API key together
   /// One security requirement that names two schemes, so a request carries both credentials.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getAuditTrail(options: GetAuditTrailOptions? = nil) async throws -> ApiResponse {
     let result = try await getAuditTrailWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -880,17 +736,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getAuditTrail operation and returns the full API result.
+  /// Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
   public func getAuditTrailWithHTTPInfo(options: GetAuditTrailOptions? = nil) async throws
     -> ApiResult<ApiResponse>
   {
-    let params = try getAuditTrailParams(options: options)
-
-    return try await invokeAPIForResult(params, as: ApiResponse.self)
-  }
-
-  /* Checks the arguments of getAuditTrail and describes its call. */
-  private func getAuditTrailParams(options: GetAuditTrailOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/audit"
 
@@ -899,53 +748,34 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "ApiResponse",
-        auth: requirementAuthenticator([["petStoreBearer", "apiKeyHeader"]]),
-        operation: "StoreApi.getAuditTrail",
-        operationId: "getAuditTrail",
-        urlTemplate: "/store/audit",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "ApiResponse",
+      auth: requirementAuthenticator([["petStoreBearer", "apiKeyHeader"]]),
+      operation: "StoreApi.getAuditTrail",
+      operationId: "getAuditTrail",
+      urlTemplate: "/store/audit",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getAuditTrail and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getAuditTrailAsRequest(options: GetAuditTrailOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(getAuditTrailParams(options: options))
-  }
-
-  /// Performs the getAuditTrail operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getAuditTrailWithStreamingResponse(options: GetAuditTrailOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(getAuditTrailParams(options: options))
+    return try await invokeAPIForResult(params, as: ApiResponse.self)
   }
 
   /// Echoes a swatch supplied via path, query and header parameters.
   ///
   /// - Parameters:
   ///   - pathSwatch: The pathSwatch path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func getBySwatch(pathSwatch: Swatch, options: GetBySwatchOptions? = nil) async throws
     -> Category
   {
@@ -961,18 +791,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getBySwatch operation and returns the full API result.
+  /// Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
   public func getBySwatchWithHTTPInfo(pathSwatch: Swatch, options: GetBySwatchOptions? = nil)
     async throws -> ApiResult<Category>
-  {
-    let params = try getBySwatchParams(pathSwatch: pathSwatch, options: options)
-
-    return try await invokeAPIForResult(params, as: Category.self)
-  }
-
-  /* Checks the arguments of getBySwatch and describes its call. */
-  private func getBySwatchParams(pathSwatch: Swatch, options: GetBySwatchOptions?) throws
-    -> InvokeAPIParams
   {
 
     var path = "/store/by-swatch/{pathSwatch}"
@@ -1001,52 +822,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "Category",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getBySwatch",
-        operationId: "getBySwatch",
-        urlTemplate: "/store/by-swatch/{pathSwatch}",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Category",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getBySwatch",
+      operationId: "getBySwatch",
+      urlTemplate: "/store/by-swatch/{pathSwatch}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getBySwatch and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getBySwatchAsRequest(pathSwatch: Swatch, options: GetBySwatchOptions? = nil)
-    async throws -> BuiltRequest
-  {
-    return try await buildRequest(getBySwatchParams(pathSwatch: pathSwatch, options: options))
-  }
-
-  /// Performs the getBySwatch operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getBySwatchWithStreamingResponse(
-    pathSwatch: Swatch, options: GetBySwatchOptions? = nil
-  ) async throws -> ByteStream {
-    return try await openedStream(getBySwatchParams(pathSwatch: pathSwatch, options: options))
+    return try await invokeAPIForResult(params, as: Category.self)
   }
 
   /// Returns a model exercising schema defaults on deserialize.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getDefaults(options: GetDefaultsOptions? = nil) async throws -> Defaults {
     let result = try await getDefaultsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1060,17 +862,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getDefaults operation and returns the full API result.
+  /// Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
   public func getDefaultsWithHTTPInfo(options: GetDefaultsOptions? = nil) async throws -> ApiResult<
     Defaults
   > {
-    let params = try getDefaultsParams(options: options)
-
-    return try await invokeAPIForResult(params, as: Defaults.self)
-  }
-
-  /* Checks the arguments of getDefaults and describes its call. */
-  private func getDefaultsParams(options: GetDefaultsOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/defaults"
 
@@ -1079,51 +874,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "Defaults",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getDefaults",
-        operationId: "getDefaults",
-        urlTemplate: "/store/defaults",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Defaults",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getDefaults",
+      operationId: "getDefaults",
+      urlTemplate: "/store/defaults",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getDefaults and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getDefaultsAsRequest(options: GetDefaultsOptions? = nil) async throws -> BuiltRequest
-  {
-    return try await buildRequest(getDefaultsParams(options: options))
-  }
-
-  /// Performs the getDefaults operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getDefaultsWithStreamingResponse(options: GetDefaultsOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(getDefaultsParams(options: options))
+    return try await invokeAPIForResult(params, as: Defaults.self)
   }
 
   /// Returns a department (mutual-recursion codegen fixture).
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getDepartment(options: GetDepartmentOptions? = nil) async throws -> Department {
     let result = try await getDepartmentWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1137,17 +914,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getDepartment operation and returns the full API result.
+  /// Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
   public func getDepartmentWithHTTPInfo(options: GetDepartmentOptions? = nil) async throws
     -> ApiResult<Department>
   {
-    let params = try getDepartmentParams(options: options)
-
-    return try await invokeAPIForResult(params, as: Department.self)
-  }
-
-  /* Checks the arguments of getDepartment and describes its call. */
-  private func getDepartmentParams(options: GetDepartmentOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/department"
 
@@ -1156,52 +926,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "Department",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getDepartment",
-        operationId: "getDepartment",
-        urlTemplate: "/store/department",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Department",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getDepartment",
+      operationId: "getDepartment",
+      urlTemplate: "/store/department",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getDepartment and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getDepartmentAsRequest(options: GetDepartmentOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(getDepartmentParams(options: options))
-  }
-
-  /// Performs the getDepartment operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getDepartmentWithStreamingResponse(options: GetDepartmentOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(getDepartmentParams(options: options))
+    return try await invokeAPIForResult(params, as: Department.self)
   }
 
   /// Returns categories grouped into an array of string-keyed maps.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getGroupedCategories(options: GetGroupedCategoriesOptions? = nil) async throws
     -> [[String: Category]]
   {
@@ -1217,18 +968,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getGroupedCategories operation and returns the full API result.
+  /// Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
   public func getGroupedCategoriesWithHTTPInfo(options: GetGroupedCategoriesOptions? = nil)
     async throws -> ApiResult<[[String: Category]]>
-  {
-    let params = try getGroupedCategoriesParams(options: options)
-
-    return try await invokeAPIForResult(params, as: [[String: Category]].self)
-  }
-
-  /* Checks the arguments of getGroupedCategories and describes its call. */
-  private func getGroupedCategoriesParams(options: GetGroupedCategoriesOptions?) throws
-    -> InvokeAPIParams
   {
 
     let path = "/store/grouped-categories"
@@ -1238,52 +980,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "[[String: Category]]",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getGroupedCategories",
-        operationId: "getGroupedCategories",
-        urlTemplate: "/store/grouped-categories",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "[[String: Category]]",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getGroupedCategories",
+      operationId: "getGroupedCategories",
+      urlTemplate: "/store/grouped-categories",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getGroupedCategories and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getGroupedCategoriesAsRequest(options: GetGroupedCategoriesOptions? = nil)
-    async throws -> BuiltRequest
-  {
-    return try await buildRequest(getGroupedCategoriesParams(options: options))
-  }
-
-  /// Performs the getGroupedCategories operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getGroupedCategoriesWithStreamingResponse(options: GetGroupedCategoriesOptions? = nil)
-    async throws -> ByteStream
-  {
-    return try await openedStream(getGroupedCategoriesParams(options: options))
+    return try await invokeAPIForResult(params, as: [[String: Category]].self)
   }
 
   /// Returns pet inventories by status
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getInventory(options: GetInventoryOptions? = nil) async throws -> [String: Int] {
     let result = try await getInventoryWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1297,17 +1020,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getInventory operation and returns the full API result.
+  /// Returns pet inventories by status, with its status code, headers and body.
   public func getInventoryWithHTTPInfo(options: GetInventoryOptions? = nil) async throws
     -> ApiResult<[String: Int]>
   {
-    let params = try getInventoryParams(options: options)
-
-    return try await invokeAPIForResult(params, as: [String: Int].self)
-  }
-
-  /* Checks the arguments of getInventory and describes its call. */
-  private func getInventoryParams(options: GetInventoryOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/inventory"
 
@@ -1316,46 +1032,27 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "[String: Int]",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getInventory",
-        operationId: "getInventory",
-        urlTemplate: "/store/inventory",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "[String: Int]",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getInventory",
+      operationId: "getInventory",
+      urlTemplate: "/store/inventory",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getInventory and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getInventoryAsRequest(options: GetInventoryOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(getInventoryParams(options: options))
-  }
-
-  /// Performs the getInventory operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getInventoryWithStreamingResponse(options: GetInventoryOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(getInventoryParams(options: options))
+    return try await invokeAPIForResult(params, as: [String: Int].self)
   }
 
   /// Read a ledger entry, whose path parameter is named like a local of the generated method
@@ -1364,7 +1061,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - accountId: The accountId path parameter.
   ///   - pathParam: The pathParam path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func getLedgerEntry(
     accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil
   ) async throws -> ApiResponse {
@@ -1381,20 +1078,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getLedgerEntry operation and returns the full API result.
+  /// Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
   public func getLedgerEntryWithHTTPInfo(
     accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil
   ) async throws -> ApiResult<ApiResponse> {
-    let params = try getLedgerEntryParams(
-      accountId: accountId, pathParam: pathParam, options: options)
-
-    return try await invokeAPIForResult(params, as: ApiResponse.self)
-  }
-
-  /* Checks the arguments of getLedgerEntry and describes its call. */
-  private func getLedgerEntryParams(
-    accountId: String, pathParam: String, options: GetLedgerEntryOptions?
-  ) throws -> InvokeAPIParams {
     try ValueSerializer.requirePathParam(
       "accountId", accountId, operation: "StoreApi.getLedgerEntry")
     try ValueSerializer.requirePathParam("path", pathParam, operation: "StoreApi.getLedgerEntry")
@@ -1426,54 +1113,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "ApiResponse",
-        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-        operation: "StoreApi.getLedgerEntry",
-        operationId: "getLedgerEntry",
-        urlTemplate: "/store/ledgers/{accountId}/{path}",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "ApiResponse",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "StoreApi.getLedgerEntry",
+      operationId: "getLedgerEntry",
+      urlTemplate: "/store/ledgers/{accountId}/{path}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getLedgerEntry and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getLedgerEntryAsRequest(
-    accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil
-  ) async throws -> BuiltRequest {
-    return try await buildRequest(
-      getLedgerEntryParams(accountId: accountId, pathParam: pathParam, options: options))
-  }
-
-  /// Performs the getLedgerEntry operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getLedgerEntryWithStreamingResponse(
-    accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil
-  ) async throws -> ByteStream {
-    return try await openedStream(
-      getLedgerEntryParams(accountId: accountId, pathParam: pathParam, options: options))
+    return try await invokeAPIForResult(params, as: ApiResponse.self)
   }
 
   /// Returns a matrix as an array of integer arrays.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getMatrix(options: GetMatrixOptions? = nil) async throws -> [[Int]] {
     let result = try await getMatrixWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1487,17 +1153,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getMatrix operation and returns the full API result.
+  /// Returns a matrix as an array of integer arrays, with its status code, headers and body.
   public func getMatrixWithHTTPInfo(options: GetMatrixOptions? = nil) async throws -> ApiResult<
     [[Int]]
   > {
-    let params = try getMatrixParams(options: options)
-
-    return try await invokeAPIForResult(params, as: [[Int]].self)
-  }
-
-  /* Checks the arguments of getMatrix and describes its call. */
-  private func getMatrixParams(options: GetMatrixOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/matrix"
 
@@ -1506,52 +1165,35 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "[[Int]]",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getMatrix",
-        operationId: "getMatrix",
-        urlTemplate: "/store/matrix",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "[[Int]]",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getMatrix",
+      operationId: "getMatrix",
+      urlTemplate: "/store/matrix",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getMatrix and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getMatrixAsRequest(options: GetMatrixOptions? = nil) async throws -> BuiltRequest {
-    return try await buildRequest(getMatrixParams(options: options))
-  }
-
-  /// Performs the getMatrix operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getMatrixWithStreamingResponse(options: GetMatrixOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(getMatrixParams(options: options))
+    return try await invokeAPIForResult(params, as: [[Int]].self)
   }
 
   /// Reads a memo from the server its path declares
   ///
   /// - Parameters:
-  ///   - memoId: The memo to address
-  ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - memoId: The memo to address (required)
+  ///   - server: The server to send the request to, or nil for the default.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1584,7 +1226,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getMemo operation and returns the full API result.
+  /// Reads a memo from the server its path declares, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1592,15 +1234,6 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func getMemoWithHTTPInfo(
     memoId: String, server: (any GetMemoServer)? = nil, options: GetMemoOptions? = nil
   ) async throws -> ApiResult<Memo> {
-    let params = try getMemoParams(memoId: memoId, server: server, options: options)
-
-    return try await invokeAPIForResult(params, as: Memo.self)
-  }
-
-  /* Checks the arguments of getMemo and describes its call. */
-  private func getMemoParams(memoId: String, server: (any GetMemoServer)?, options: GetMemoOptions?)
-    throws -> InvokeAPIParams
-  {
     try ValueSerializer.requirePathParam("memoId", memoId, operation: "StoreApi.getMemo")
 
     var path = "/store/memos/{memoId}"
@@ -1623,56 +1256,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "Memo",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getMemo",
-        operationId: "getMemo",
-        urlTemplate: "/store/memos/{memoId}",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Memo",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getMemo",
+      operationId: "getMemo",
+      urlTemplate: "/store/memos/{memoId}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getMemo and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getMemoAsRequest(
-    memoId: String, server: (any GetMemoServer)? = nil, options: GetMemoOptions? = nil
-  ) async throws -> BuiltRequest {
-    return try await buildRequest(getMemoParams(memoId: memoId, server: server, options: options))
-  }
-
-  /// Performs the getMemo operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  ///
-  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundException`` on HTTP 404
-  ///   - ``ServerException`` on HTTP 5XX
-  public func getMemoWithStreamingResponse(
-    memoId: String, server: (any GetMemoServer)? = nil, options: GetMemoOptions? = nil
-  ) async throws -> ByteStream {
-    return try await openedStream(getMemoParams(memoId: memoId, server: server, options: options))
+    return try await invokeAPIForResult(params, as: Memo.self)
   }
 
   /// Reads one exact decimal as the whole response body.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getNativeAmount(options: GetNativeAmountOptions? = nil) async throws -> ExactDecimal {
     let result = try await getNativeAmountWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1686,17 +1296,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getNativeAmount operation and returns the full API result.
+  /// Reads one exact decimal as the whole response body, with its status code, headers and body.
   public func getNativeAmountWithHTTPInfo(options: GetNativeAmountOptions? = nil) async throws
     -> ApiResult<ExactDecimal>
   {
-    let params = try getNativeAmountParams(options: options)
-
-    return try await invokeAPIForResult(params, as: ExactDecimal.self)
-  }
-
-  /* Checks the arguments of getNativeAmount and describes its call. */
-  private func getNativeAmountParams(options: GetNativeAmountOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/native-values/amount"
 
@@ -1705,52 +1308,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "ExactDecimal",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getNativeAmount",
-        operationId: "getNativeAmount",
-        urlTemplate: "/store/native-values/amount",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "ExactDecimal",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getNativeAmount",
+      operationId: "getNativeAmount",
+      urlTemplate: "/store/native-values/amount",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getNativeAmount and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getNativeAmountAsRequest(options: GetNativeAmountOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(getNativeAmountParams(options: options))
-  }
-
-  /// Performs the getNativeAmount operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getNativeAmountWithStreamingResponse(options: GetNativeAmountOptions? = nil)
-    async throws -> ByteStream
-  {
-    return try await openedStream(getNativeAmountParams(options: options))
+    return try await invokeAPIForResult(params, as: ExactDecimal.self)
   }
 
   /// Reads values of the formats the SDKs type natively.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func getNativeValues(options: GetNativeValuesOptions? = nil) async throws -> NativeValues {
     let result = try await getNativeValuesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1764,17 +1348,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getNativeValues operation and returns the full API result.
+  /// Reads values of the formats the SDKs type natively, with its status code, headers and body.
   public func getNativeValuesWithHTTPInfo(options: GetNativeValuesOptions? = nil) async throws
     -> ApiResult<NativeValues>
   {
-    let params = try getNativeValuesParams(options: options)
-
-    return try await invokeAPIForResult(params, as: NativeValues.self)
-  }
-
-  /* Checks the arguments of getNativeValues and describes its call. */
-  private func getNativeValuesParams(options: GetNativeValuesOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/native-values"
 
@@ -1819,53 +1396,34 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "NativeValues",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getNativeValues",
-        operationId: "getNativeValues",
-        urlTemplate: "/store/native-values",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "NativeValues",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getNativeValues",
+      operationId: "getNativeValues",
+      urlTemplate: "/store/native-values",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getNativeValues and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getNativeValuesAsRequest(options: GetNativeValuesOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(getNativeValuesParams(options: options))
-  }
-
-  /// Performs the getNativeValues operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getNativeValuesWithStreamingResponse(options: GetNativeValuesOptions? = nil)
-    async throws -> ByteStream
-  {
-    return try await openedStream(getNativeValuesParams(options: options))
+    return try await invokeAPIForResult(params, as: NativeValues.self)
   }
 
   /// Find purchase order by ID
   ///
   /// - Parameters:
-  ///   - orderId: ID of order to return
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - orderId: ID of order to return (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -1885,22 +1443,13 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getOrderById operation and returns the full API result.
+  /// Find purchase order by ID, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   ///   - ``NotFoundException`` on HTTP 404
   public func getOrderByIdWithHTTPInfo(orderId: Int64, options: GetOrderByIdOptions? = nil)
     async throws -> ApiResult<Order>
-  {
-    let params = try getOrderByIdParams(orderId: orderId, options: options)
-
-    return try await invokeAPIForResult(params, as: Order.self)
-  }
-
-  /* Checks the arguments of getOrderById and describes its call. */
-  private func getOrderByIdParams(orderId: Int64, options: GetOrderByIdOptions?) throws
-    -> InvokeAPIParams
   {
 
     var path = "/store/order/{orderId}"
@@ -1917,57 +1466,34 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "Order",
-        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-        operation: "StoreApi.getOrderById",
-        operationId: "getOrderById",
-        urlTemplate: "/store/order/{orderId}",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Order",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "StoreApi.getOrderById",
+      operationId: "getOrderById",
+      urlTemplate: "/store/order/{orderId}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getOrderById and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getOrderByIdAsRequest(orderId: Int64, options: GetOrderByIdOptions? = nil)
-    async throws -> BuiltRequest
-  {
-    return try await buildRequest(getOrderByIdParams(orderId: orderId, options: options))
-  }
-
-  /// Performs the getOrderById operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  ///
-  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestException`` on HTTP 400
-  ///   - ``NotFoundException`` on HTTP 404
-  public func getOrderByIdWithStreamingResponse(orderId: Int64, options: GetOrderByIdOptions? = nil)
-    async throws -> ByteStream
-  {
-    return try await openedStream(getOrderByIdParams(orderId: orderId, options: options))
+    return try await invokeAPIForResult(params, as: Order.self)
   }
 
   /// Find purchase order by tracking id
   ///
   /// - Parameters:
   ///   - trackingId: The trackingId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions)
     async throws -> Order
   {
@@ -1984,19 +1510,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getOrderByTrackingId operation and returns the full API result.
+  /// Find purchase order by tracking id, with its status code, headers and body.
   public func getOrderByTrackingIdWithHTTPInfo(
     trackingId: UUID, options: GetOrderByTrackingIdOptions
   ) async throws -> ApiResult<Order> {
-    let params = try getOrderByTrackingIdParams(trackingId: trackingId, options: options)
-
-    return try await invokeAPIForResult(params, as: Order.self)
-  }
-
-  /* Checks the arguments of getOrderByTrackingId and describes its call. */
-  private func getOrderByTrackingIdParams(trackingId: UUID, options: GetOrderByTrackingIdOptions)
-    throws -> InvokeAPIParams
-  {
     try ValueSerializer.requirePathParam(
       "trackingId", trackingId, operation: "StoreApi.getOrderByTrackingId")
 
@@ -2028,54 +1545,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "Order",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getOrderByTrackingId",
-        operationId: "getOrderByTrackingId",
-        urlTemplate: "/store/order/by-tracking/{trackingId}",
-        timeout: options.timeout,
-        requestHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        rawBodyFields: options.rawBody,
-        requestUrl: options.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Order",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getOrderByTrackingId",
+      operationId: "getOrderByTrackingId",
+      urlTemplate: "/store/order/by-tracking/{trackingId}",
+      timeout: options.timeout,
+      requestHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
+    )
 
-  /// Builds the request of getOrderByTrackingId and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getOrderByTrackingIdAsRequest(trackingId: UUID, options: GetOrderByTrackingIdOptions)
-    async throws -> BuiltRequest
-  {
-    return try await buildRequest(
-      getOrderByTrackingIdParams(trackingId: trackingId, options: options))
-  }
-
-  /// Performs the getOrderByTrackingId operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getOrderByTrackingIdWithStreamingResponse(
-    trackingId: UUID, options: GetOrderByTrackingIdOptions
-  ) async throws -> ByteStream {
-    return try await openedStream(
-      getOrderByTrackingIdParams(trackingId: trackingId, options: options))
+    return try await invokeAPIForResult(params, as: Order.self)
   }
 
   /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func getStockItem(options: GetStockItemOptions? = nil) async throws -> StockItem {
     let result = try await getStockItemWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2089,17 +1585,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getStockItem operation and returns the full API result.
+  /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
   public func getStockItemWithHTTPInfo(options: GetStockItemOptions? = nil) async throws
     -> ApiResult<StockItem>
   {
-    let params = try getStockItemParams(options: options)
-
-    return try await invokeAPIForResult(params, as: StockItem.self)
-  }
-
-  /* Checks the arguments of getStockItem and describes its call. */
-  private func getStockItemParams(options: GetStockItemOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/stock-item"
 
@@ -2114,52 +1603,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "StockItem",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getStockItem",
-        operationId: "getStockItem",
-        urlTemplate: "/store/stock-item",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "StockItem",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getStockItem",
+      operationId: "getStockItem",
+      urlTemplate: "/store/stock-item",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getStockItem and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getStockItemAsRequest(options: GetStockItemOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(getStockItemParams(options: options))
-  }
-
-  /// Performs the getStockItem operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getStockItemWithStreamingResponse(options: GetStockItemOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(getStockItemParams(options: options))
+    return try await invokeAPIForResult(params, as: StockItem.self)
   }
 
   /// Returns a bare enum (value-type response codegen fixture).
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getSwatch(options: GetSwatchOptions? = nil) async throws -> Swatch {
     let result = try await getSwatchWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2173,17 +1643,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getSwatch operation and returns the full API result.
+  /// Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
   public func getSwatchWithHTTPInfo(options: GetSwatchOptions? = nil) async throws -> ApiResult<
     Swatch
   > {
-    let params = try getSwatchParams(options: options)
-
-    return try await invokeAPIForResult(params, as: Swatch.self)
-  }
-
-  /* Checks the arguments of getSwatch and describes its call. */
-  private func getSwatchParams(options: GetSwatchOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/swatch"
 
@@ -2192,50 +1655,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "Swatch",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getSwatch",
-        operationId: "getSwatch",
-        urlTemplate: "/store/swatch",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Swatch",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getSwatch",
+      operationId: "getSwatch",
+      urlTemplate: "/store/swatch",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getSwatch and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getSwatchAsRequest(options: GetSwatchOptions? = nil) async throws -> BuiltRequest {
-    return try await buildRequest(getSwatchParams(options: options))
-  }
-
-  /// Performs the getSwatch operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getSwatchWithStreamingResponse(options: GetSwatchOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(getSwatchParams(options: options))
+    return try await invokeAPIForResult(params, as: Swatch.self)
   }
 
   /// Returns swatches grouped as an array of string-keyed enum maps.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getSwatchGroups(options: GetSwatchGroupsOptions? = nil) async throws -> [[String:
     Swatch]]
   {
@@ -2251,17 +1697,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getSwatchGroups operation and returns the full API result.
+  /// Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
   public func getSwatchGroupsWithHTTPInfo(options: GetSwatchGroupsOptions? = nil) async throws
     -> ApiResult<[[String: Swatch]]>
   {
-    let params = try getSwatchGroupsParams(options: options)
-
-    return try await invokeAPIForResult(params, as: [[String: Swatch]].self)
-  }
-
-  /* Checks the arguments of getSwatchGroups and describes its call. */
-  private func getSwatchGroupsParams(options: GetSwatchGroupsOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/swatch-groups"
 
@@ -2270,52 +1709,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "[[String: Swatch]]",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getSwatchGroups",
-        operationId: "getSwatchGroups",
-        urlTemplate: "/store/swatch-groups",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "[[String: Swatch]]",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getSwatchGroups",
+      operationId: "getSwatchGroups",
+      urlTemplate: "/store/swatch-groups",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getSwatchGroups and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getSwatchGroupsAsRequest(options: GetSwatchGroupsOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(getSwatchGroupsParams(options: options))
-  }
-
-  /// Performs the getSwatchGroups operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getSwatchGroupsWithStreamingResponse(options: GetSwatchGroupsOptions? = nil)
-    async throws -> ByteStream
-  {
-    return try await openedStream(getSwatchGroupsParams(options: options))
+    return try await invokeAPIForResult(params, as: [[String: Swatch]].self)
   }
 
   /// Returns timestamps grouped as an array of string-keyed maps.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getTimestampGroups(options: GetTimestampGroupsOptions? = nil) async throws
     -> [[String: Date]]
   {
@@ -2331,18 +1751,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getTimestampGroups operation and returns the full API result.
+  /// Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
   public func getTimestampGroupsWithHTTPInfo(options: GetTimestampGroupsOptions? = nil) async throws
     -> ApiResult<[[String: Date]]>
-  {
-    let params = try getTimestampGroupsParams(options: options)
-
-    return try await invokeAPIForResult(params, as: [[String: Date]].self)
-  }
-
-  /* Checks the arguments of getTimestampGroups and describes its call. */
-  private func getTimestampGroupsParams(options: GetTimestampGroupsOptions?) throws
-    -> InvokeAPIParams
   {
 
     let path = "/store/timestamp-groups"
@@ -2352,52 +1763,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "[[String: Date]]",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getTimestampGroups",
-        operationId: "getTimestampGroups",
-        urlTemplate: "/store/timestamp-groups",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "[[String: Date]]",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getTimestampGroups",
+      operationId: "getTimestampGroups",
+      urlTemplate: "/store/timestamp-groups",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getTimestampGroups and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getTimestampGroupsAsRequest(options: GetTimestampGroupsOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(getTimestampGroupsParams(options: options))
-  }
-
-  /// Performs the getTimestampGroups operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getTimestampGroupsWithStreamingResponse(options: GetTimestampGroupsOptions? = nil)
-    async throws -> ByteStream
-  {
-    return try await openedStream(getTimestampGroupsParams(options: options))
+    return try await invokeAPIForResult(params, as: [[String: Date]].self)
   }
 
   /// Returns a self-referential tree (recursive-type codegen fixture)
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getTree(options: GetTreeOptions? = nil) async throws -> TreeNode {
     let result = try await getTreeWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2411,17 +1803,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getTree operation and returns the full API result.
+  /// Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
   public func getTreeWithHTTPInfo(options: GetTreeOptions? = nil) async throws -> ApiResult<
     TreeNode
   > {
-    let params = try getTreeParams(options: options)
-
-    return try await invokeAPIForResult(params, as: TreeNode.self)
-  }
-
-  /* Checks the arguments of getTree and describes its call. */
-  private func getTreeParams(options: GetTreeOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/tree"
 
@@ -2430,51 +1815,34 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "TreeNode",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getTree",
-        operationId: "getTree",
-        urlTemplate: "/store/tree",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "TreeNode",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getTree",
+      operationId: "getTree",
+      urlTemplate: "/store/tree",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of getTree and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getTreeAsRequest(options: GetTreeOptions? = nil) async throws -> BuiltRequest {
-    return try await buildRequest(getTreeParams(options: options))
-  }
-
-  /// Performs the getTree operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getTreeWithStreamingResponse(options: GetTreeOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(getTreeParams(options: options))
+    return try await invokeAPIForResult(params, as: TreeNode.self)
   }
 
   /// Reads a workspace
   ///
   /// - Parameters:
   ///   - quote: The quote path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -2493,18 +1861,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getWorkspace operation and returns the full API result.
+  /// Reads a workspace, with its status code, headers and body.
   public func getWorkspaceWithHTTPInfo(quote: String, options: GetWorkspaceOptions) async throws
     -> ApiResult<Workspace>
-  {
-    let params = try getWorkspaceParams(quote: quote, options: options)
-
-    return try await invokeAPIForResult(params, as: Workspace.self)
-  }
-
-  /* Checks the arguments of getWorkspace and describes its call. */
-  private func getWorkspaceParams(quote: String, options: GetWorkspaceOptions) throws
-    -> InvokeAPIParams
   {
     try ValueSerializer.requirePathParam("quote", quote, operation: "StoreApi.getWorkspace")
 
@@ -2533,54 +1892,35 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "Workspace",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.getWorkspace",
-        operationId: "getWorkspace",
-        urlTemplate: "/store/workspaces/{quote}",
-        timeout: options.timeout,
-        requestHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        rawBodyFields: options.rawBody,
-        requestUrl: options.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Workspace",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getWorkspace",
+      operationId: "getWorkspace",
+      urlTemplate: "/store/workspaces/{quote}",
+      timeout: options.timeout,
+      requestHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
+    )
 
-  /// Builds the request of getWorkspace and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getWorkspaceAsRequest(quote: String, options: GetWorkspaceOptions) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(getWorkspaceParams(quote: quote, options: options))
-  }
-
-  /// Performs the getWorkspace operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func getWorkspaceWithStreamingResponse(quote: String, options: GetWorkspaceOptions)
-    async throws -> ByteStream
-  {
-    return try await openedStream(getWorkspaceParams(quote: quote, options: options))
+    return try await invokeAPIForResult(params, as: Workspace.self)
   }
 
   /// Checks that a memo exists with a HEAD request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   ///
   /// - Parameters:
-  ///   - memoId: The memo whose revisions are read or changed
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - memoId: The memo whose revisions are read or changed (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// ### `memoId` — Example
   ///
@@ -2592,17 +1932,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the headMemo operation and returns the full API result.
+  /// Checks that a memo exists with a HEAD request, with its status code, headers and body.
   public func headMemoWithHTTPInfo(memoId: String, options: HeadMemoOptions? = nil) async throws
     -> ApiResult<Void>
   {
-    let params = try headMemoParams(memoId: memoId, options: options)
-
-    return try await invokeAPIForEmptyResult(params)
-  }
-
-  /* Checks the arguments of headMemo and describes its call. */
-  private func headMemoParams(memoId: String, options: HeadMemoOptions?) throws -> InvokeAPIParams {
     try ValueSerializer.requirePathParam("memoId", memoId, operation: "StoreApi.headMemo")
 
     var path = "/store/memos/{memoId}/revisions"
@@ -2619,43 +1952,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "HEAD",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: "application/json",
-        returnType: "",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.headMemo",
-        operationId: "headMemo",
-        urlTemplate: "/store/memos/{memoId}/revisions",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "HEAD",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.headMemo",
+      operationId: "headMemo",
+      urlTemplate: "/store/memos/{memoId}/revisions",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of headMemo and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func headMemoAsRequest(memoId: String, options: HeadMemoOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(headMemoParams(memoId: memoId, options: options))
+    return try await invokeAPIForEmptyResult(params)
   }
 
   /// Reads a list of exact decimals as the whole response body.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func listNativeAmounts(options: ListNativeAmountsOptions? = nil) async throws
     -> [ExactDecimal]
   {
@@ -2671,17 +1994,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the listNativeAmounts operation and returns the full API result.
+  /// Reads a list of exact decimals as the whole response body, with its status code, headers and body.
   public func listNativeAmountsWithHTTPInfo(options: ListNativeAmountsOptions? = nil) async throws
     -> ApiResult<[ExactDecimal]>
-  {
-    let params = try listNativeAmountsParams(options: options)
-
-    return try await invokeAPIForResult(params, as: [ExactDecimal].self)
-  }
-
-  /* Checks the arguments of listNativeAmounts and describes its call. */
-  private func listNativeAmountsParams(options: ListNativeAmountsOptions?) throws -> InvokeAPIParams
   {
 
     let path = "/store/native-values/amounts"
@@ -2691,52 +2006,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "[ExactDecimal]",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.listNativeAmounts",
-        operationId: "listNativeAmounts",
-        urlTemplate: "/store/native-values/amounts",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "[ExactDecimal]",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.listNativeAmounts",
+      operationId: "listNativeAmounts",
+      urlTemplate: "/store/native-values/amounts",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of listNativeAmounts and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func listNativeAmountsAsRequest(options: ListNativeAmountsOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(listNativeAmountsParams(options: options))
-  }
-
-  /// Performs the listNativeAmounts operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func listNativeAmountsWithStreamingResponse(options: ListNativeAmountsOptions? = nil)
-    async throws -> ByteStream
-  {
-    return try await openedStream(listNativeAmountsParams(options: options))
+    return try await invokeAPIForResult(params, as: [ExactDecimal].self)
   }
 
   /// Looks an account up by a password-formatted query and header value
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func lookupAccount(options: LookupAccountOptions) async throws -> Account {
     let result = try await lookupAccountWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2750,17 +2046,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the lookupAccount operation and returns the full API result.
+  /// Looks an account up by a password-formatted query and header value, with its status code, headers and body.
   public func lookupAccountWithHTTPInfo(options: LookupAccountOptions) async throws -> ApiResult<
     Account
   > {
-    let params = try lookupAccountParams(options: options)
-
-    return try await invokeAPIForResult(params, as: Account.self)
-  }
-
-  /* Checks the arguments of lookupAccount and describes its call. */
-  private func lookupAccountParams(options: LookupAccountOptions) throws -> InvokeAPIParams {
 
     let path = "/store/account/lookup"
 
@@ -2782,52 +2071,35 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "Account",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.lookupAccount",
-        operationId: "lookupAccount",
-        urlTemplate: "/store/account/lookup",
-        timeout: options.timeout,
-        requestHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        rawBodyFields: options.rawBody,
-        requestUrl: options.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Account",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.lookupAccount",
+      operationId: "lookupAccount",
+      urlTemplate: "/store/account/lookup",
+      timeout: options.timeout,
+      requestHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
+    )
 
-  /// Builds the request of lookupAccount and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func lookupAccountAsRequest(options: LookupAccountOptions) async throws -> BuiltRequest {
-    return try await buildRequest(lookupAccountParams(options: options))
-  }
-
-  /// Performs the lookupAccount operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func lookupAccountWithStreamingResponse(options: LookupAccountOptions) async throws
-    -> ByteStream
-  {
-    return try await openedStream(lookupAccountParams(options: options))
+    return try await invokeAPIForResult(params, as: Account.self)
   }
 
   /// Lists the methods a memo accepts with an OPTIONS request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   ///
   /// - Parameters:
-  ///   - memoId: The memo whose revisions are read or changed
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - memoId: The memo whose revisions are read or changed (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// ### `memoId` — Example
   ///
@@ -2839,18 +2111,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the optionsMemo operation and returns the full API result.
+  /// Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
   public func optionsMemoWithHTTPInfo(memoId: String, options: OptionsMemoOptions? = nil)
     async throws -> ApiResult<Void>
-  {
-    let params = try optionsMemoParams(memoId: memoId, options: options)
-
-    return try await invokeAPIForEmptyResult(params)
-  }
-
-  /* Checks the arguments of optionsMemo and describes its call. */
-  private func optionsMemoParams(memoId: String, options: OptionsMemoOptions?) throws
-    -> InvokeAPIParams
   {
     try ValueSerializer.requirePathParam("memoId", memoId, operation: "StoreApi.optionsMemo")
 
@@ -2868,46 +2131,36 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "OPTIONS",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: "application/json",
-        returnType: "",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.optionsMemo",
-        operationId: "optionsMemo",
-        urlTemplate: "/store/memos/{memoId}/revisions",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "OPTIONS",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.optionsMemo",
+      operationId: "optionsMemo",
+      urlTemplate: "/store/memos/{memoId}/revisions",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of optionsMemo and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func optionsMemoAsRequest(memoId: String, options: OptionsMemoOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(optionsMemoParams(memoId: memoId, options: options))
+    return try await invokeAPIForEmptyResult(params)
   }
 
   /// Changes a memo with a PATCH request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   ///
   /// - Parameters:
-  ///   - memoId: The memo whose revisions are read or changed
-  ///   - memo: The fields of the memo to change
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - memoId: The memo whose revisions are read or changed (required)
+  ///   - memo: The fields of the memo to change (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// ### `memoId` — Example
   ///
@@ -2946,18 +2199,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the patchMemo operation and returns the full API result.
+  /// Changes a memo with a PATCH request, with its status code, headers and body.
   public func patchMemoWithHTTPInfo(memoId: String, memo: Memo, options: PatchMemoOptions? = nil)
     async throws -> ApiResult<Memo>
-  {
-    let params = try patchMemoParams(memoId: memoId, memo: memo, options: options)
-
-    return try await invokeAPIForResult(params, as: Memo.self)
-  }
-
-  /* Checks the arguments of patchMemo and describes its call. */
-  private func patchMemoParams(memoId: String, memo: Memo, options: PatchMemoOptions?) throws
-    -> InvokeAPIParams
   {
     try ValueSerializer.requirePathParam("memoId", memoId, operation: "StoreApi.patchMemo")
 
@@ -2975,53 +2219,34 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = memo
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "PATCH",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "Memo",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.patchMemo",
-        operationId: "patchMemo",
-        urlTemplate: "/store/memos/{memoId}/revisions",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "PATCH",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Memo",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.patchMemo",
+      operationId: "patchMemo",
+      urlTemplate: "/store/memos/{memoId}/revisions",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of patchMemo and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func patchMemoAsRequest(memoId: String, memo: Memo, options: PatchMemoOptions? = nil)
-    async throws -> BuiltRequest
-  {
-    return try await buildRequest(patchMemoParams(memoId: memoId, memo: memo, options: options))
-  }
-
-  /// Performs the patchMemo operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func patchMemoWithStreamingResponse(
-    memoId: String, memo: Memo, options: PatchMemoOptions? = nil
-  ) async throws -> ByteStream {
-    return try await openedStream(patchMemoParams(memoId: memoId, memo: memo, options: options))
+    return try await invokeAPIForResult(params, as: Memo.self)
   }
 
   /// Place an order for a pet
   ///
   /// - Parameters:
   ///   - order: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -3040,21 +2265,12 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the placeOrder operation and returns the full API result.
+  /// Place an order for a pet, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   public func placeOrderWithHTTPInfo(order: Order? = nil, options: PlaceOrderOptions? = nil)
     async throws -> ApiResult<Order>
-  {
-    let params = try placeOrderParams(order: order, options: options)
-
-    return try await invokeAPIForResult(params, as: Order.self)
-  }
-
-  /* Checks the arguments of placeOrder and describes its call. */
-  private func placeOrderParams(order: Order?, options: PlaceOrderOptions?) throws
-    -> InvokeAPIParams
   {
 
     let path = "/store/order"
@@ -3064,55 +2280,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = order
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "POST",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "Order",
-        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-        operation: "StoreApi.placeOrder",
-        operationId: "placeOrder",
-        urlTemplate: "/store/order",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Order",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "StoreApi.placeOrder",
+      operationId: "placeOrder",
+      urlTemplate: "/store/order",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of placeOrder and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func placeOrderAsRequest(order: Order? = nil, options: PlaceOrderOptions? = nil)
-    async throws -> BuiltRequest
-  {
-    return try await buildRequest(placeOrderParams(order: order, options: options))
-  }
-
-  /// Performs the placeOrder operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  ///
-  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestException`` on HTTP 400
-  public func placeOrderWithStreamingResponse(
-    order: Order? = nil, options: PlaceOrderOptions? = nil
-  ) async throws -> ByteStream {
-    return try await openedStream(placeOrderParams(order: order, options: options))
+    return try await invokeAPIForResult(params, as: Order.self)
   }
 
   /// Plan the shelves
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func planShelves(options: PlanShelvesOptions) async throws -> File2 {
     let result = try await planShelvesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3126,16 +2320,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the planShelves operation and returns the full API result.
+  /// Plan the shelves, with its status code, headers and body.
   public func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<File2>
   {
-    let params = try planShelvesParams(options: options)
-
-    return try await invokeAPIForResult(params, as: File2.self)
-  }
-
-  /* Checks the arguments of planShelves and describes its call. */
-  private func planShelvesParams(options: PlanShelvesOptions) throws -> InvokeAPIParams {
 
     let path = "/store/shelf-plan"
 
@@ -3159,51 +2346,34 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     formBody["slots"] = options.slots
 
     let requestBody: Any? = formBody
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "POST",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/x-www-form-urlencoded",
-        returnType: "File2",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.planShelves",
-        operationId: "planShelves",
-        urlTemplate: "/store/shelf-plan",
-        timeout: options.timeout,
-        requestHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        rawBodyFields: options.rawBody,
-        requestUrl: options.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/x-www-form-urlencoded",
+      returnType: "File2",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.planShelves",
+      operationId: "planShelves",
+      urlTemplate: "/store/shelf-plan",
+      timeout: options.timeout,
+      requestHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      rawBodyFields: options.rawBody
+    )
 
-  /// Builds the request of planShelves and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func planShelvesAsRequest(options: PlanShelvesOptions) async throws -> BuiltRequest {
-    return try await buildRequest(planShelvesParams(options: options))
-  }
-
-  /// Performs the planShelves operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func planShelvesWithStreamingResponse(options: PlanShelvesOptions) async throws
-    -> ByteStream
-  {
-    return try await openedStream(planShelvesParams(options: options))
+    return try await invokeAPIForResult(params, as: File2.self)
   }
 
   /// Reserve stock, answering with the existing or a new reservation
   /// Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -3221,14 +2391,40 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the reserveStock operation and returns the full API result.
+  /// Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   public func reserveStockWithHTTPInfo(options: ReserveStockOptions? = nil) async throws
     -> ApiResult<ReserveStockResponse>
   {
-    let params = try reserveStockParams(options: options)
+
+    let path = "/store/reservation"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "ReserveStockResponse",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.reserveStock",
+      operationId: "reserveStock",
+      urlTemplate: "/store/reservation",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
     /* Several 2xx responses with different schemas: the body is read as the
      * schema of the status that arrived. */
@@ -3267,65 +2463,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     }
   }
 
-  /* Checks the arguments of reserveStock and describes its call. */
-  private func reserveStockParams(options: ReserveStockOptions?) throws -> InvokeAPIParams {
-
-    let path = "/store/reservation"
-
-    let queryParams: OrderedParams<Any?> = [:]
-
-    let headerParams: [String: String] = [:]
-
-    let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "POST",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "ReserveStockResponse",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.reserveStock",
-        operationId: "reserveStock",
-        urlTemplate: "/store/reservation",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
-
-  /// Builds the request of reserveStock and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func reserveStockAsRequest(options: ReserveStockOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(reserveStockParams(options: options))
-  }
-
-  /// Performs the reserveStock operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  ///
-  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestException`` on HTTP 400
-  public func reserveStockWithStreamingResponse(options: ReserveStockOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(reserveStockParams(options: options))
-  }
-
   /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func searchStore(options: SearchStoreOptions? = nil) async throws -> [Order] {
     let result = try await searchStoreWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3339,17 +2480,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the searchStore operation and returns the full API result.
+  /// Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
   public func searchStoreWithHTTPInfo(options: SearchStoreOptions? = nil) async throws -> ApiResult<
     [Order]
   > {
-    let params = try searchStoreParams(options: options)
-
-    return try await invokeAPIForResult(params, as: [Order].self)
-  }
-
-  /* Checks the arguments of searchStore and describes its call. */
-  private func searchStoreParams(options: SearchStoreOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/search"
 
@@ -3380,52 +2514,34 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "[Order]",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.searchStore",
-        operationId: "searchStore",
-        urlTemplate: "/store/search",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "[Order]",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.searchStore",
+      operationId: "searchStore",
+      urlTemplate: "/store/search",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of searchStore and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func searchStoreAsRequest(options: SearchStoreOptions? = nil) async throws -> BuiltRequest
-  {
-    return try await buildRequest(searchStoreParams(options: options))
-  }
-
-  /// Performs the searchStore operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func searchStoreWithStreamingResponse(options: SearchStoreOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(searchStoreParams(options: options))
+    return try await invokeAPIForResult(params, as: [Order].self)
   }
 
   /// Submit an allowance whose schema uses every validation keyword
   ///
   /// - Parameters:
   ///   - allowance: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func submitAllowance(allowance: Allowance, options: SubmitAllowanceOptions? = nil)
     async throws
   {
@@ -3433,19 +2549,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the submitAllowance operation and returns the full API result.
+  /// Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
   public func submitAllowanceWithHTTPInfo(
     allowance: Allowance, options: SubmitAllowanceOptions? = nil
   ) async throws -> ApiResult<Void> {
-    let params = try submitAllowanceParams(allowance: allowance, options: options)
-
-    return try await invokeAPIForEmptyResult(params)
-  }
-
-  /* Checks the arguments of submitAllowance and describes its call. */
-  private func submitAllowanceParams(allowance: Allowance, options: SubmitAllowanceOptions?) throws
-    -> InvokeAPIParams
-  {
 
     let path = "/store/allowance"
 
@@ -3454,44 +2561,34 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = allowance
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "POST",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: "application/json",
-        returnType: "",
-        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-        operation: "StoreApi.submitAllowance",
-        operationId: "submitAllowance",
-        urlTemplate: "/store/allowance",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "StoreApi.submitAllowance",
+      operationId: "submitAllowance",
+      urlTemplate: "/store/allowance",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of submitAllowance and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func submitAllowanceAsRequest(allowance: Allowance, options: SubmitAllowanceOptions? = nil)
-    async throws -> BuiltRequest
-  {
-    return try await buildRequest(submitAllowanceParams(allowance: allowance, options: options))
+    return try await invokeAPIForEmptyResult(params)
   }
 
   /// Submits a support ticket
   ///
   /// - Parameters:
   ///   - submitTicket: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``AccessRefusalException`` on HTTP 403 with a ``AccessRefusal`` body
@@ -3518,7 +2615,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the submitTicket operation and returns the full API result.
+  /// Submits a support ticket, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``AccessRefusalException`` on HTTP 403 with a ``AccessRefusal`` body
@@ -3527,15 +2624,6 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func submitTicketWithHTTPInfo(
     submitTicket: SubmitTicket, options: SubmitTicketOptions? = nil
   ) async throws -> ApiResult<SubmitTicket> {
-    let params = try submitTicketParams(submitTicket: submitTicket, options: options)
-
-    return try await invokeAPIForResult(params, as: SubmitTicket.self)
-  }
-
-  /* Checks the arguments of submitTicket and describes its call. */
-  private func submitTicketParams(submitTicket: SubmitTicket, options: SubmitTicketOptions?) throws
-    -> InvokeAPIParams
-  {
 
     let path = "/store/tickets"
 
@@ -3550,78 +2638,47 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = submitTicket
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "POST",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "SubmitTicket",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.submitTicket",
-        operationId: "submitTicket",
-        urlTemplate: "/store/tickets",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        errorSchemas: [
-          "403": AccessRefusalException.fromErrorResponse,
-          "501": NotImplementedModelException.fromErrorResponse,
-          "503": ResponseTooLargeModelException.fromErrorResponse,
-        ]
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "SubmitTicket",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.submitTicket",
+      operationId: "submitTicket",
+      urlTemplate: "/store/tickets",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody,
+      errorSchemas: [
+        "403": AccessRefusalException.fromErrorResponse,
+        "501": NotImplementedModelException.fromErrorResponse,
+        "503": ResponseTooLargeModelException.fromErrorResponse,
+      ]
+    )
 
-  /// Builds the request of submitTicket and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func submitTicketAsRequest(submitTicket: SubmitTicket, options: SubmitTicketOptions? = nil)
-    async throws -> BuiltRequest
-  {
-    return try await buildRequest(submitTicketParams(submitTicket: submitTicket, options: options))
-  }
-
-  /// Performs the submitTicket operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  ///
-  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
-  ///   - ``AccessRefusalException`` on HTTP 403 with a ``AccessRefusal`` body
-  ///   - ``NotImplementedModelException`` on HTTP 501 with a ``NotImplemented`` body
-  ///   - ``ResponseTooLargeModelException`` on HTTP 503 with a ``ResponseTooLarge`` body
-  public func submitTicketWithStreamingResponse(
-    submitTicket: SubmitTicket, options: SubmitTicketOptions? = nil
-  ) async throws -> ByteStream {
-    return try await openedStream(submitTicketParams(submitTicket: submitTicket, options: options))
+    return try await invokeAPIForResult(params, as: SubmitTicket.self)
   }
 
   /// Submits the last ticket again
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func submitTicket_0(options: SubmitTicket0Options? = nil) async throws {
     let result = try await submitTicket_0WithHTTPInfo(options: options)
     _ = result
   }
 
-  /// Performs the submitTicket_0 operation and returns the full API result.
+  /// Submits the last ticket again, with its status code, headers and body.
   public func submitTicket_0WithHTTPInfo(options: SubmitTicket0Options? = nil) async throws
     -> ApiResult<Void>
   {
-    let params = try submitTicket_0Params(options: options)
-
-    return try await invokeAPIForEmptyResult(params)
-  }
-
-  /* Checks the arguments of submitTicket_0 and describes its call. */
-  private func submitTicket_0Params(options: SubmitTicket0Options?) throws -> InvokeAPIParams {
 
     let path = "/store/tickets/resubmissions"
 
@@ -3630,44 +2687,34 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "POST",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: "application/json",
-        returnType: "",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.submitTicket_0",
-        operationId: "SubmitTicket",
-        urlTemplate: "/store/tickets/resubmissions",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.submitTicket_0",
+      operationId: "SubmitTicket",
+      urlTemplate: "/store/tickets/resubmissions",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of submitTicket_0 and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func submitTicket_0AsRequest(options: SubmitTicket0Options? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(submitTicket_0Params(options: options))
+    return try await invokeAPIForEmptyResult(params)
   }
 
   /// Reads the settings of a ticket
   ///
   /// - Parameters:
   ///   - ticketCode: The ticketCode path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func ticketsSettings(ticketCode: String, options: TicketsSettingsOptions? = nil)
     async throws -> TicketSettings
   {
@@ -3683,19 +2730,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the ticketsSettings operation and returns the full API result.
+  /// Reads the settings of a ticket, with its status code, headers and body.
   public func ticketsSettingsWithHTTPInfo(
     ticketCode: String, options: TicketsSettingsOptions? = nil
   ) async throws -> ApiResult<TicketSettings> {
-    let params = try ticketsSettingsParams(ticketCode: ticketCode, options: options)
-
-    return try await invokeAPIForResult(params, as: TicketSettings.self)
-  }
-
-  /* Checks the arguments of ticketsSettings and describes its call. */
-  private func ticketsSettingsParams(ticketCode: String, options: TicketsSettingsOptions?) throws
-    -> InvokeAPIParams
-  {
     try ValueSerializer.requirePathParam(
       "ticketCode", ticketCode, operation: "StoreApi.ticketsSettings")
 
@@ -3713,54 +2751,35 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "TicketSettings",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.ticketsSettings",
-        operationId: "tickets/settings",
-        urlTemplate: "/store/tickets/settings/{ticketCode}",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "TicketSettings",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.ticketsSettings",
+      operationId: "tickets/settings",
+      urlTemplate: "/store/tickets/settings/{ticketCode}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of ticketsSettings and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func ticketsSettingsAsRequest(ticketCode: String, options: TicketsSettingsOptions? = nil)
-    async throws -> BuiltRequest
-  {
-    return try await buildRequest(ticketsSettingsParams(ticketCode: ticketCode, options: options))
-  }
-
-  /// Performs the ticketsSettings operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func ticketsSettingsWithStreamingResponse(
-    ticketCode: String, options: TicketsSettingsOptions? = nil
-  ) async throws -> ByteStream {
-    return try await openedStream(ticketsSettingsParams(ticketCode: ticketCode, options: options))
+    return try await invokeAPIForResult(params, as: TicketSettings.self)
   }
 
   /// Echoes a memo request with a TRACE request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   ///
   /// - Parameters:
-  ///   - memoId: The memo whose revisions are read or changed
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - memoId: The memo whose revisions are read or changed (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// ### `memoId` — Example
   ///
@@ -3772,17 +2791,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the traceMemo operation and returns the full API result.
+  /// Echoes a memo request with a TRACE request, with its status code, headers and body.
   public func traceMemoWithHTTPInfo(memoId: String, options: TraceMemoOptions? = nil) async throws
     -> ApiResult<Void>
-  {
-    let params = try traceMemoParams(memoId: memoId, options: options)
-
-    return try await invokeAPIForEmptyResult(params)
-  }
-
-  /* Checks the arguments of traceMemo and describes its call. */
-  private func traceMemoParams(memoId: String, options: TraceMemoOptions?) throws -> InvokeAPIParams
   {
     try ValueSerializer.requirePathParam("memoId", memoId, operation: "StoreApi.traceMemo")
 
@@ -3800,56 +2811,37 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "TRACE",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: "application/json",
-        returnType: "",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.traceMemo",
-        operationId: "traceMemo",
-        urlTemplate: "/store/memos/{memoId}/revisions",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "TRACE",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.traceMemo",
+      operationId: "traceMemo",
+      urlTemplate: "/store/memos/{memoId}/revisions",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of traceMemo and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func traceMemoAsRequest(memoId: String, options: TraceMemoOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(traceMemoParams(memoId: memoId, options: options))
+    return try await invokeAPIForEmptyResult(params)
   }
 
   /// Streams plain text notices as server-sent events
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func watchNoticesStream(
     options: WatchNoticesOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> SseStream<String> {
-    let params = try watchNoticesParams(options: options)
-
-    return try await invokeAPIForSse(
-      params, streamOptions: streamOptions,
-      decode: { (text: String) -> String in text })
-  }
-
-  /* Checks the arguments of watchNotices and describes its call. */
-  private func watchNoticesParams(options: WatchNoticesOptions?) throws -> InvokeAPIParams {
 
     let path = "/store/notices"
 
@@ -3858,59 +2850,39 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["text/event-stream"],
-        contentType: "application/json",
-        returnType: "SseStream<String>",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.watchNotices",
-        operationId: "watchNotices",
-        urlTemplate: "/store/notices",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["text/event-stream"],
+      contentType: "application/json",
+      returnType: "SseStream<String>",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.watchNotices",
+      operationId: "watchNotices",
+      urlTemplate: "/store/notices",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of watchNotices and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func watchNoticesStreamAsRequest(
-    options: WatchNoticesOptions? = nil, streamOptions: StreamOptions? = nil
-  ) async throws -> BuiltRequest {
-    return try await buildRequest(
-      watchNoticesParams(options: options), streamOptions: streamOptions)
+    return try await invokeAPIForSse(
+      params, streamOptions: streamOptions,
+      decode: { (text: String) -> String in text })
   }
 
   /// Streams order changes as server-sent events whose data is JSON
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func watchOrderEnvelopesStream(
     options: WatchOrderEnvelopesOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> SseStream<Order> {
-    let params = try watchOrderEnvelopesParams(options: options)
-
-    return try await invokeAPIForSse(
-      params, streamOptions: streamOptions,
-      decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
-  }
-
-  /* Checks the arguments of watchOrderEnvelopes and describes its call. */
-  private func watchOrderEnvelopesParams(options: WatchOrderEnvelopesOptions?) throws
-    -> InvokeAPIParams
-  {
 
     let path = "/store/orders/envelopes"
 
@@ -3919,57 +2891,39 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["text/event-stream"],
-        contentType: "application/json",
-        returnType: "SseStream<Order>",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.watchOrderEnvelopes",
-        operationId: "watchOrderEnvelopes",
-        urlTemplate: "/store/orders/envelopes",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
-
-  /// Builds the request of watchOrderEnvelopes and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func watchOrderEnvelopesStreamAsRequest(
-    options: WatchOrderEnvelopesOptions? = nil, streamOptions: StreamOptions? = nil
-  ) async throws -> BuiltRequest {
-    return try await buildRequest(
-      watchOrderEnvelopesParams(options: options), streamOptions: streamOptions)
-  }
-
-  /// Streams order changes as server-sent events
-  ///
-  /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
-  ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
-  public func watchOrdersStream(
-    options: WatchOrdersOptions? = nil, streamOptions: StreamOptions? = nil
-  ) async throws -> SseStream<Order> {
-    let params = try watchOrdersParams(options: options)
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["text/event-stream"],
+      contentType: "application/json",
+      returnType: "SseStream<Order>",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.watchOrderEnvelopes",
+      operationId: "watchOrderEnvelopes",
+      urlTemplate: "/store/orders/envelopes",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
     return try await invokeAPIForSse(
       params, streamOptions: streamOptions,
       decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
   }
 
-  /* Checks the arguments of watchOrders and describes its call. */
-  private func watchOrdersParams(options: WatchOrdersOptions?) throws -> InvokeAPIParams {
+  /// Streams order changes as server-sent events
+  ///
+  /// - Parameters:
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+  ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  public func watchOrdersStream(
+    options: WatchOrdersOptions? = nil, streamOptions: StreamOptions? = nil
+  ) async throws -> SseStream<Order> {
 
     let path = "/store/orders/events"
 
@@ -3984,36 +2938,28 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["text/event-stream"],
-        contentType: "application/json",
-        returnType: "SseStream<Order>",
-        auth: BaseApi.noAuthSentinel,
-        operation: "StoreApi.watchOrders",
-        operationId: "watchOrders",
-        urlTemplate: "/store/orders/events",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["text/event-stream"],
+      contentType: "application/json",
+      returnType: "SseStream<Order>",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.watchOrders",
+      operationId: "watchOrders",
+      urlTemplate: "/store/orders/events",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of watchOrders and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func watchOrdersStreamAsRequest(
-    options: WatchOrdersOptions? = nil, streamOptions: StreamOptions? = nil
-  ) async throws -> BuiltRequest {
-    return try await buildRequest(watchOrdersParams(options: options), streamOptions: streamOptions)
+    return try await invokeAPIForSse(
+      params, streamOptions: streamOptions,
+      decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
   }
 }

@@ -31,7 +31,6 @@ namespace PetstoreClient;
 ///   <item><description><see cref="TransportOptions.UserAgent"/> -- injected if not already set</description></item>
 ///   <item><description><see cref="TransportOptions.InjectRequestId"/> -- injected if not already set</description></item>
 ///   <item><description><see cref="TransportOptions.IdempotencyHeader"/> -- one key per operation call</description></item>
-///   <item><description><see cref="TransportOptions.AttemptHeader"/> -- the number of the attempt</description></item>
 /// </list>
 /// </summary>
 public sealed partial class DefaultApiClient : IApiClient, IDisposable
@@ -80,22 +79,15 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             || name.Contains("token", StringComparison.OrdinalIgnoreCase);
     }
 
-    /* The idempotency key and the attempt number belong to the call and not to an origin, so
-       every hop carries them although their name may say key (D450, D962). */
-    private bool IsCallHeader(string name)
+    /* The idempotency key belongs to the call and not to an origin, so every hop carries it
+       although its name says key (D450). */
+    private bool IsIdempotencyHeader(string name)
     {
         return !SensitiveHeaderNames.Contains(name)
-            && (
-                string.Equals(
-                    name,
-                    _transportOptions.IdempotencyHeader,
-                    StringComparison.OrdinalIgnoreCase
-                )
-                || string.Equals(
-                    name,
-                    _transportOptions.AttemptHeader,
-                    StringComparison.OrdinalIgnoreCase
-                )
+            && string.Equals(
+                name,
+                _transportOptions.IdempotencyHeader,
+                StringComparison.OrdinalIgnoreCase
             );
     }
 
@@ -108,39 +100,18 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     /// <inheritdoc/>
     public bool Jitter => _transportOptions.Jitter;
 
-    /// <inheritdoc/>
-    public string? IdempotencyHeader => IdempotencyHeaderFor([]);
+    /* The settings a call that names neither runs under: the replay after a 401 gets what the
+       first send left of them. */
+    internal int? CallTimeout => _transportOptions.Timeout;
+
+    internal int CallMaxRetries => _transportOptions.MaxRetries;
 
     /// <inheritdoc/>
-    public string? IdempotencyHeaderFor(IReadOnlyList<string> omitDefaultHeaders) =>
-        UnlessDefault(_transportOptions.IdempotencyHeader, omitDefaultHeaders);
-
-    /// <inheritdoc/>
-    public string? AttemptHeaderFor(IReadOnlyList<string> omitDefaultHeaders) =>
-        UnlessDefault(_transportOptions.AttemptHeader, omitDefaultHeaders);
-
-    /// <inheritdoc/>
-    public bool CompressesRequestsFor(IReadOnlyList<string> omitDefaultHeaders) =>
-        _transportOptions.CompressRequests
-        && UnlessDefault("Content-Encoding", omitDefaultHeaders) is not null;
-
-    /* The name, or null when a default header that the call does not leave out has it. */
-    private string? UnlessDefault(string? name, IReadOnlyList<string> omitDefaultHeaders) =>
-        name is not null
-        && !HasHeader(WithoutHeaders(_transportOptions.DefaultHeaders, omitDefaultHeaders), name)
+    public string? IdempotencyHeader =>
+        _transportOptions.IdempotencyHeader is { } name
+        && !_transportOptions.DefaultHeaders.Keys.Contains(name, StringComparer.OrdinalIgnoreCase)
             ? name
             : null;
-
-    /// <summary>A copy of the headers without those that <paramref name="names"/> lists, in any case.</summary>
-    internal static Dictionary<string, string> WithoutHeaders(
-        IEnumerable<KeyValuePair<string, string>> headers,
-        IReadOnlyList<string> names
-    )
-    {
-        return new Dictionary<string, string>(
-            headers.Where(header => !names.Contains(header.Key, StringComparer.OrdinalIgnoreCase))
-        );
-    }
 
     /// <summary>
     /// The SDK's configured JSON serializer. A multipart JSON model part MUST
@@ -833,11 +804,10 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             headers,
             body,
             noRedirect,
-            noDefaultHeaders ? [] : _transportOptions.DefaultHeaders,
+            noDefaultHeaders,
             refreshHeaders,
             timeout,
             maxRetries,
-            null,
             null,
             cancellationToken
         );
@@ -857,51 +827,17 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         CancellationToken cancellationToken
     )
     {
-        return SendRequestAsync(
-            method,
-            url,
-            headers,
-            body,
-            noRedirect,
-            [],
-            refreshHeaders,
-            timeout,
-            maxRetries,
-            onRetry,
-            null,
-            cancellationToken
-        );
-    }
-
-    /// <inheritdoc/>
-    public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
-        string method,
-        Uri url,
-        Dictionary<string, string> headers,
-        object? body,
-        bool noRedirect,
-        IReadOnlyList<string> omitDefaultHeaders,
-        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
-        int? timeout,
-        int? maxRetries,
-        Action<RetryInfo>? onRetry,
-        Func<object?>? plainBody,
-        CancellationToken cancellationToken
-    )
-    {
-        ArgumentNullException.ThrowIfNull(omitDefaultHeaders);
         return SendEnteredAsync(
             method,
             url,
             headers,
             body,
             noRedirect,
-            WithoutHeaders(_transportOptions.DefaultHeaders, omitDefaultHeaders),
+            false,
             refreshHeaders,
             timeout,
             maxRetries,
             onRetry,
-            plainBody,
             cancellationToken
         );
     }
@@ -912,12 +848,11 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         Dictionary<string, string> headers,
         object? body,
         bool noRedirect,
-        IEnumerable<KeyValuePair<string, string>> defaultHeaders,
+        bool noDefaultHeaders,
         Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
         Action<RetryInfo>? onRetry,
-        Func<object?>? plainBody,
         CancellationToken cancellationToken
     )
     {
@@ -937,12 +872,11 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     headers,
                     body,
                     noRedirect,
-                    defaultHeaders,
+                    noDefaultHeaders,
                     refreshHeaders,
                     timeout,
                     maxRetries,
                     onRetry,
-                    plainBody,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -988,12 +922,11 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         Dictionary<string, string> headers,
         object? body,
         bool noRedirect,
-        IEnumerable<KeyValuePair<string, string>> defaultHeaders,
+        bool noDefaultHeaders,
         Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
         Action<RetryInfo>? onRetry,
-        Func<object?>? plainBody,
         CancellationToken cancellationToken
     )
     {
@@ -1006,15 +939,14 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             timeout,
             maxRetries,
             onRetry,
-            plainBody,
-            (attemptHeaders, attemptBody, timeoutSource, state, timeoutToken) =>
+            (attemptHeaders, timeoutSource, state, timeoutToken) =>
                 SendAttemptAsync(
                     method,
                     url,
                     attemptHeaders,
-                    attemptBody,
+                    body,
                     noRedirect,
-                    defaultHeaders,
+                    noDefaultHeaders,
                     timeoutSource,
                     state,
                     timeoutToken
@@ -1030,9 +962,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     /// The one retry loop of a buffered and of a streaming call: the attempts, the
     /// backoff and the single timeout budget are the same, and only what one attempt
     /// returns differs. <paramref name="discard"/> releases a retryable response
-    /// that is not returned because another attempt follows. <paramref name="plainBody"/> gives the body
-    /// before it was compressed: it is sent once in place of a compressed body that the server refuses,
-    /// at once, and that is no retry (D963).
+    /// that is not returned because another attempt follows.
     /// </summary>
     private async global::System.Threading.Tasks.Task<T> SendWithRetriesAsync<T>(
         string method,
@@ -1043,10 +973,8 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         int? timeout,
         int? maxRetries,
         Action<RetryInfo>? onRetry,
-        Func<object?>? plainBody,
         Func<
             Dictionary<string, string>,
-            object?,
             CancellationTokenSource?,
             AttemptState,
             CancellationToken,
@@ -1096,18 +1024,12 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             AttemptState state = new();
             TimeSpan delay;
             RetryInfo retry;
+            T? refused = default;
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
             try
             {
-                T result = await send(attemptHeaders, body, timeoutSource, state, timeoutToken)
+                T result = await send(attemptHeaders, timeoutSource, state, timeoutToken)
                     .ConfigureAwait(false);
-                if (plainBody is not null && statusOf(result) == 415)
-                {
-                    discard(result);
-                    body = plainBody();
-                    plainBody = null;
-                    attemptHeaders = WithoutHeaders(attemptHeaders, ["Content-Encoding"]);
-                    continue;
-                }
                 if (
                     !canRetry
                     || attempt >= effectiveMaxRetries
@@ -1126,7 +1048,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 {
                     return result;
                 }
-                discard(result);
+                refused = result;
                 retry = new RetryInfo(attempt + 1, delay, statusOf(result), null);
             }
             catch (Errors.NetworkException ex)
@@ -1148,27 +1070,51 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 {
                     throw;
                 }
+                failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex);
                 retry = new RetryInfo(attempt + 1, delay, 0, ex);
             }
 
-            onRetry?.Invoke(retry);
+            bool reported = false;
             try
             {
-                await global::System
-                    .Threading.Tasks.Task.Delay(delay, clock, timeoutToken)
-                    .ConfigureAwait(false);
+                onRetry?.Invoke(retry);
+                try
+                {
+                    await global::System
+                        .Threading.Tasks.Task.Delay(delay, clock, timeoutToken)
+                        .ConfigureAwait(false);
+                }
+                catch (OperationCanceledException ex)
+                    when (timeoutSource?.IsCancellationRequested == true)
+                {
+                    throw new Errors.NetworkTimeoutException("Request timed out", ex);
+                }
+                attempt++;
+                /* Every retry is a fresh request: the headers are rebuilt, so a
+                   token that went stale while waiting is fetched again. When the SDK
+                   fails to obtain it, the failure that asked for the retry is the
+                   answer; any other error is the caller's own, of a token listener or
+                   a token provider, and is thrown unchanged. */
+                if (refreshHeaders != null)
+                {
+                    try
+                    {
+                        attemptHeaders = await refreshHeaders().ConfigureAwait(false);
+                    }
+                    catch (Errors.OpenAPIException)
+                    {
+                        failure?.Throw();
+                        reported = true;
+                        return refused!;
+                    }
+                }
             }
-            catch (OperationCanceledException ex)
-                when (timeoutSource?.IsCancellationRequested == true)
+            finally
             {
-                throw new Errors.NetworkTimeoutException("Request timed out", ex);
-            }
-            attempt++;
-            /* Every retry is a fresh request: the headers are rebuilt, so a
-               token that went stale while waiting is fetched again. */
-            if (refreshHeaders != null)
-            {
-                attemptHeaders = await refreshHeaders().ConfigureAwait(false);
+                if (!reported && failure is null)
+                {
+                    discard(refused!);
+                }
             }
         }
     }
@@ -1198,7 +1144,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         Dictionary<string, string> headers,
         object? body,
         bool noRedirect,
-        IEnumerable<KeyValuePair<string, string>> defaultHeaders,
+        bool noDefaultHeaders,
         HttpCompletionOption completion,
         bool streamed,
         CancellationTokenSource? timeoutSource,
@@ -1213,11 +1159,14 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         /* A request to an authorization server (the OAuth2 token POST and the
          * OIDC discovery document) must not carry the caller's default
          * headers: an Authorization or API-key header meant for the API is
-         * not sent there, and a call may leave some of them out. Redirect hops
-         * reuse these merged headers, so they stay off too. */
-        foreach (KeyValuePair<string, string> header in defaultHeaders)
+         * not sent there. Redirect hops reuse these merged headers, so they
+         * stay off too. */
+        if (!noDefaultHeaders)
         {
-            mergedHeaders[header.Key] = header.Value;
+            foreach (KeyValuePair<string, string> header in _transportOptions.DefaultHeaders)
+            {
+                mergedHeaders[header.Key] = header.Value;
+            }
         }
         foreach (KeyValuePair<string, string> header in headers)
         {
@@ -1370,7 +1319,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             emptyContent.Headers.ContentType = null;
             request.Content = emptyContent;
         }
-        AddContentEncoding(request, mergedHeaders);
 
         HttpResponseMessage response;
         try
@@ -1530,7 +1478,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                         if (
                             crossOrigin
                             && IsCredentialHeader(header.Key)
-                            && !IsCallHeader(header.Key)
+                            && !IsIdempotencyHeader(header.Key)
                         )
                         {
                             continue;
@@ -1610,7 +1558,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                             contentType ?? "application/json"
                         );
                     }
-                    AddContentEncoding(next, redirectHeaders);
                     response.Dispose();
                     currentUrl = nextUrl;
                     currentHeaders = redirectHeaders;
@@ -1662,29 +1609,13 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         return response;
     }
 
-    /* .NET keeps Content-Encoding with the body and refuses it among the request headers, so it is
-       set once the body is there. A redirect that drops the body drops it as well (D963). */
-    private static void AddContentEncoding(
-        HttpRequestMessage request,
-        Dictionary<string, string> headers
-    )
-    {
-        if (
-            request.Content is not null
-            && headers.TryGetValue("Content-Encoding", out string? encoding)
-        )
-        {
-            _ = request.Content.Headers.TryAddWithoutValidation("Content-Encoding", encoding);
-        }
-    }
-
     private async global::System.Threading.Tasks.Task<ApiHttpResponse> SendAttemptAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
         object? body,
         bool noRedirect,
-        IEnumerable<KeyValuePair<string, string>> defaultHeaders,
+        bool noDefaultHeaders,
         CancellationTokenSource? timeoutSource,
         AttemptState state,
         CancellationToken timeoutToken
@@ -1699,7 +1630,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 headers,
                 body,
                 noRedirect,
-                defaultHeaders,
+                noDefaultHeaders,
                 maxResponseBytes.HasValue
                     ? HttpCompletionOption.ResponseHeadersRead
                     : HttpCompletionOption.ResponseContentRead,
@@ -1977,55 +1908,22 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <inheritdoc/>
-    public global::System.Threading.Tasks.Task<ApiStreamResponse> SendStreamingAsync(
-        string method,
-        Uri url,
-        Dictionary<string, string> headers,
-        object? body,
-        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
-        int? timeout,
-        int? maxRetries,
-        int? idleTimeout,
-        Action<RetryInfo>? onRetry,
-        CancellationToken cancellationToken
-    )
-    {
-        return SendStreamingAsync(
-            method,
-            url,
-            headers,
-            body,
-            [],
-            refreshHeaders,
-            timeout,
-            maxRetries,
-            idleTimeout,
-            onRetry,
-            null,
-            cancellationToken
-        );
-    }
-
-    /// <inheritdoc/>
     public async global::System.Threading.Tasks.Task<ApiStreamResponse> SendStreamingAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
         object? body,
-        IReadOnlyList<string> omitDefaultHeaders,
         Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
         int? idleTimeout,
         Action<RetryInfo>? onRetry,
-        Func<object?>? plainBody,
         CancellationToken cancellationToken
     )
     {
         ArgumentNullException.ThrowIfNull(method);
         ArgumentNullException.ThrowIfNull(url);
         ArgumentNullException.ThrowIfNull(headers);
-        ArgumentNullException.ThrowIfNull(omitDefaultHeaders);
         if (idleTimeout is < 0)
         {
             throw new ArgumentOutOfRangeException(
@@ -2050,14 +1948,12 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     timeout,
                     maxRetries,
                     onRetry,
-                    plainBody,
-                    (attemptHeaders, attemptBody, timeoutSource, state, timeoutToken) =>
+                    (attemptHeaders, timeoutSource, state, timeoutToken) =>
                         OpenStreamAttemptAsync(
                             method,
                             url,
                             attemptHeaders,
-                            attemptBody,
-                            WithoutHeaders(_transportOptions.DefaultHeaders, omitDefaultHeaders),
+                            body,
                             idleTimeout,
                             timeoutSource,
                             state,
@@ -2123,7 +2019,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         Uri url,
         Dictionary<string, string> headers,
         object? body,
-        Dictionary<string, string> defaultHeaders,
         int? idleTimeout,
         CancellationTokenSource? timeoutSource,
         AttemptState state,
@@ -2136,7 +2031,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 headers,
                 body,
                 false,
-                defaultHeaders,
+                false,
                 HttpCompletionOption.ResponseHeadersRead,
                 true,
                 timeoutSource,
@@ -2324,6 +2219,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         return text;
     }
 
+    /// <summary>Whether two URLs share the scheme, the host and the port.</summary>
     internal static bool SameOrigin(Uri a, Uri b)
     {
         if (!string.Equals(a.Scheme, b.Scheme, StringComparison.OrdinalIgnoreCase))
@@ -2454,40 +2350,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         }
     }
 
-    /// <summary>
-    /// The parts of a multipart body as the one <see cref="BodySource"/> a built request carries, and
-    /// the Content-Type with its boundary (D964). The parts are read in order as the body is sent, and
-    /// it can be sent again exactly when every file part can.
-    /// </summary>
-    /// <param name="parts">The parts, as an operation hands them to the transport.</param>
-    /// <param name="contentType">The request Content-Type the operation declares.</param>
-    /// <param name="serializer">Writes the JSON parts.</param>
-    /// <returns>The body and its Content-Type.</returns>
-    internal static (BodySource Body, string ContentType) AsSingleBody(
-        object parts,
-        string contentType,
-        ObjectSerializer serializer
-    )
-    {
-        string boundary = Guid.NewGuid().ToString();
-        MultipartFormDataContent Build() =>
-            parts is ValueSerializer.OrderedParts ordered
-                ? BuildOrderedContent(ordered.Parts, serializer, boundary)
-                : BuildMultipartContent((Dictionary<string, object>)parts, serializer, boundary);
-
-        /* Built once here, so a part that cannot be sent is refused now and the length is known. */
-        using MultipartFormDataContent first = Build();
-        long? length = first.Headers.ContentLength;
-        return (
-            BodySource.OfParts(
-                () => new MultipartReadStream(Build()),
-                length,
-                IsReplayableBody(parts)
-            ),
-            MultipartMediaType(contentType) + "; boundary=" + boundary
-        );
-    }
-
     private static MultipartFormDataContent BuildMultipartContent(
         Dictionary<string, object> formParts,
         ObjectSerializer serializer,
@@ -2556,8 +2418,8 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 continue;
             }
             HttpContent content = UnnamedPartContent(partValue, serializer);
-            SetPartDisposition(content, UnnamedDisposition(partValue));
-            multipart.Add(ApplyPartEncoding(content, FileEncoding(partValue, encoding)));
+            SetPartDisposition(content, "form-data");
+            multipart.Add(ApplyPartEncoding(content, encoding));
         }
         UnquoteBoundary(multipart);
         return multipart;
@@ -2578,9 +2440,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             case BodySource source:
                 content = ContentOf(source);
                 content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
-                    source.Filename is null
-                        ? "application/octet-stream"
-                        : GetMimeType(source.Filename)
+                    "application/octet-stream"
                 );
                 break;
             case string text:
@@ -2593,33 +2453,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 break;
         }
         return content;
-    }
-
-    /* An unnamed part has no field name to fall back on, so it has a filename only when its source
-       carries one (D960). */
-    private static string UnnamedDisposition(object partValue)
-    {
-        if (partValue is not BodySource { Filename: { } filename })
-        {
-            return "form-data";
-        }
-        ValidateMultipartFilename(filename);
-        return "form-data; " + BuildFilenameDirective(filename);
-    }
-
-    /* The encoding of a file part: the one of its field, with the media type of the source in place
-       of the declared one when the source has one (D960). */
-    private static ValueSerializer.EncodedPart? FileEncoding(
-        object partValue,
-        ValueSerializer.EncodedPart? encoding
-    )
-    {
-        if (partValue is not BodySource { ContentType: { } contentType } source)
-        {
-            return encoding;
-        }
-        ValidatePartContentType(contentType);
-        return new ValueSerializer.EncodedPart(source, contentType, encoding?.Headers ?? []);
     }
 
     /// <summary>Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (#69).</summary>
@@ -2664,21 +2497,18 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     continue;
                 }
                 HttpContent content = UnnamedPartContent(item, serializer);
-                SetPartDisposition(content, UnnamedDisposition(item));
+                SetPartDisposition(content, "form-data");
                 inner.Add(
                     ApplyPartEncoding(
                         content,
-                        FileEncoding(
-                            item,
-                            position is null
-                                ? null
-                                : new ValueSerializer.EncodedPart(
-                                    item,
-                                    position.ContentType,
-                                    position.Headers,
-                                    position.Nested
-                                )
-                        )
+                        position is null
+                            ? null
+                            : new ValueSerializer.EncodedPart(
+                                item,
+                                position.ContentType,
+                                position.Headers,
+                                position.Nested
+                            )
                     )
                 );
             }
@@ -2783,20 +2613,19 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 break;
             case BodySource source:
                 /* A file part is streamed from its source while the body is sent, never read whole. */
-                string filename = source.Filename ?? name;
-                ValidateMultipartFilename(filename);
+                ValidateMultipartFilename(name);
                 HttpContent fileContent = ContentOf(source);
                 fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
-                    GetMimeType(filename)
+                    GetMimeType(name)
                 );
                 SetPartDisposition(
                     fileContent,
                     "form-data; name=\""
                         + EscapeQuotedString(name)
                         + "\"; "
-                        + BuildFilenameDirective(filename)
+                        + BuildFilenameDirective(name)
                 );
-                multipart.Add(ApplyPartEncoding(fileContent, FileEncoding(source, encoding)));
+                multipart.Add(ApplyPartEncoding(fileContent, encoding));
                 break;
             case string s:
                 StringContent stringContent = BuildTextPart(s);
@@ -2981,21 +2810,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     nameof(filename)
                 );
             }
-        }
-    }
-
-    /// <summary>
-    /// Rejects a media type of a file part that holds CR, LF, or NUL characters,
-    /// which would end its header and start another one.
-    /// </summary>
-    private static void ValidatePartContentType(string contentType)
-    {
-        if (contentType.IndexOfAny(['\r', '\n', '\0']) >= 0)
-        {
-            throw new ArgumentException(
-                "multipart part Content-Type must not contain CR, LF, or NUL characters",
-                nameof(contentType)
-            );
         }
     }
 
@@ -3776,9 +3590,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             _length = source.Length;
         }
 
-        /// <summary>Opens the source for one read of the content.</summary>
-        public Stream Open() => _source.Open();
-
         protected override global::System.Threading.Tasks.Task SerializeToStreamAsync(
             Stream stream,
             TransportContext? context
@@ -3793,7 +3604,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             CancellationToken cancellationToken
         )
         {
-            Stream opened = Open();
+            Stream opened = _source.Open();
             await using (opened.ConfigureAwait(false))
             {
                 /* Every block is flushed as it is read, so a source that produces its bytes
@@ -3819,156 +3630,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             length = _length ?? 0;
             return _length.HasValue;
         }
-    }
-
-    /// <summary>
-    /// Reads a multipart body in the bytes it is sent in: the framing, then each part from its own
-    /// stream, one after the other. <see cref="MultipartContent"/> has a stream of its own, but it
-    /// buffers the whole body when one part cannot seek.
-    /// </summary>
-    private sealed class MultipartReadStream(MultipartContent content) : Stream
-    {
-        private readonly IEnumerator<Stream> _pieces = PiecesOf(content).GetEnumerator();
-        private bool _open;
-
-        public override bool CanRead => true;
-        public override bool CanSeek => false;
-        public override bool CanWrite => false;
-        public override long Length => throw new NotSupportedException();
-        public override long Position
-        {
-            get => throw new NotSupportedException();
-            set => throw new NotSupportedException();
-        }
-
-        public override void Flush() { }
-
-        public override int Read(byte[] buffer, int offset, int count) =>
-            Read(buffer.AsSpan(offset, count));
-
-        public override int Read(Span<byte> buffer)
-        {
-            while (buffer.Length > 0 && NextPiece())
-            {
-                int read = _pieces.Current.Read(buffer);
-                if (read > 0)
-                {
-                    return read;
-                }
-                ClosePiece();
-            }
-            return 0;
-        }
-
-        public override global::System.Threading.Tasks.Task<int> ReadAsync(
-            byte[] buffer,
-            int offset,
-            int count,
-            CancellationToken cancellationToken
-        ) => ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
-
-        public override async ValueTask<int> ReadAsync(
-            Memory<byte> buffer,
-            CancellationToken cancellationToken = default
-        )
-        {
-            while (buffer.Length > 0 && NextPiece())
-            {
-                int read = await _pieces
-                    .Current.ReadAsync(buffer, cancellationToken)
-                    .ConfigureAwait(false);
-                if (read > 0)
-                {
-                    return read;
-                }
-                ClosePiece();
-            }
-            return 0;
-        }
-
-        public override long Seek(long offset, SeekOrigin origin) =>
-            throw new NotSupportedException();
-
-        public override void SetLength(long value) => throw new NotSupportedException();
-
-        public override void Write(byte[] buffer, int offset, int count) =>
-            throw new NotSupportedException();
-
-        private bool NextPiece()
-        {
-            _open = _open || _pieces.MoveNext();
-            return _open;
-        }
-
-        private void ClosePiece()
-        {
-            _pieces.Current.Dispose();
-            _open = false;
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                if (_open)
-                {
-                    ClosePiece();
-                }
-                _pieces.Dispose();
-                content.Dispose();
-            }
-            base.Dispose(disposing);
-        }
-
-        private static IEnumerable<Stream> PiecesOf(MultipartContent content)
-        {
-            string delimiter =
-                "--"
-                + content
-                    .Headers.ContentType!.Parameters.First(parameter =>
-                        string.Equals(
-                            parameter.Name,
-                            "boundary",
-                            StringComparison.OrdinalIgnoreCase
-                        )
-                    )
-                    .Value!.Trim('"');
-            string opening = delimiter + "\r\n";
-            foreach (HttpContent part in content)
-            {
-                StringBuilder head = new(opening);
-                foreach (
-                    KeyValuePair<
-                        string,
-                        System.Net.Http.Headers.HeaderStringValues
-                    > header in part.Headers.NonValidated
-                )
-                {
-                    _ = head.Append(header.Key)
-                        .Append(": ")
-                        .Append(header.Value.ToString())
-                        .Append("\r\n");
-                }
-                yield return Text(head.Append("\r\n").ToString());
-                if (part is MultipartContent nested)
-                {
-                    foreach (Stream piece in PiecesOf(nested))
-                    {
-                        yield return piece;
-                    }
-                }
-                else
-                {
-                    yield return part is BodySourceContent file ? file.Open() : part.ReadAsStream();
-                }
-                opening = "\r\n" + delimiter + "\r\n";
-            }
-            yield return Text("\r\n" + delimiter + "--\r\n");
-        }
-
-        /* Part headers hold the UTF-8 bytes of a value, one to a character. */
-        private static MemoryStream Text(string text) =>
-            new(Encoding.Latin1.GetBytes(text), writable: false);
     }
 
     /// <summary>

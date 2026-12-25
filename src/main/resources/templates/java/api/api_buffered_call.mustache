@@ -23,7 +23,7 @@
      * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Convenience overload that omits the optional {@code options} argument;
-     * any optional parameters and the per-call timeout, retry count, headers and raw query stay unset, so
+     * any optional parameters and the per-call settings stay unset, so
      * the client's configured settings apply.
      *
 {{>api/operation_doc_args}}
@@ -45,7 +45,7 @@
      * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Convenience overload that omits the optional {@code options} argument;
-     * any optional parameters and the per-call timeout, retry count, headers and raw query stay unset, so
+     * any optional parameters and the per-call settings stay unset, so
      * the client's configured settings apply.
      *
 {{>api/operation_doc_args}}
@@ -208,13 +208,10 @@
                                 {{{vendorExtensions.op.successUnionType}}}::new);
                     }
 {{/statusBranch}}
-{{#lastBranch}}
-                    return decodeVariant(
-                            successBody,
-                            new TypeReference<{{{decodeType}}}>() {}.getType(),
-                            {{{vendorExtensions.op.successUnionType}}}::new);
-{{/lastBranch}}
 {{/vendorExtensions.javaOp.successBranches}}
+                    /* A success status the document does not name decodes as the union itself. */
+                    return objectSerializer.deserialize(
+                            successBody, new TypeReference<{{{returnType}}}>() {}.getType());
                 };
 {{/vendorExtensions.javaOp.when.callMultipleSuccesses}}
         DescribedCall call = {{{vendorExtensions.javaOp.describedCall}}};

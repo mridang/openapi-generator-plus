@@ -308,10 +308,10 @@ class JavaOperationViewTest {
     void successResponsesAreSortedIntoBranches() {
         final Map<String, Object> range = Map.of("isRange", true);
         final Map<String, Object> status = Map.of("statusCode", "201");
-        final Map<String, Object> last = Map.of("isLast", true);
+        final Map<String, Object> last = Map.of("statusCode", "202", "isLast", true);
         decorators.put("successResponses", List.of(range, status, last));
         assertEquals(List.of(Map.of("rangeBranch", List.of(range)), Map.of("statusBranch", List.of(status)),
-                Map.of("lastBranch", List.of(last))), view.successBranches());
+                Map.of("statusBranch", List.of(last))), view.successBranches());
         assertEquals(List.of("null"), view.decoderLines());
         decorators.put("hasMultiple2xx", true);
         assertEquals(YES, view.when().getOrDefault("callMultipleSuccesses", List.of()));
@@ -443,13 +443,13 @@ class JavaOperationViewTest {
     @Test
     @DisplayName("the declared options are described by the parameters they carry")
     void theDeclaredOptionsAreDescribedByTheirParameters() {
-        assertEquals("options for query, header, form, and cookie parameters", view.declaredOptionsDoc());
+        assertEquals("The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.", view.declaredOptionsDoc());
     }
 
     @Test
     @DisplayName("the settings options are described by the per-call settings they carry")
     void theSettingsOptionsAreDescribedBySettings() {
-        assertEquals("options carrying the per-call timeout, retry count, headers and raw query",
+        assertEquals("The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.",
                 view.settingsOptionsDoc());
     }
 

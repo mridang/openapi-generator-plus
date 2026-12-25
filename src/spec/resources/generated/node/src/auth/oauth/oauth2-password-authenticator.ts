@@ -9,9 +9,9 @@
 
 import type { ApiClient } from "../../api-client.js";
 import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
-import { ClientAuthMethod } from "./client-auth-method.js";
+import { ClientAuthMethod, clientCredentials } from "./client-auth-method.js";
 import { OAuth2TokenManager } from "./oauth2-token-manager.js";
-import { base64Encode, utf8Bytes } from "../../bytes.js";
+import type { OAuth2Token, TokenListener } from "./oauth2-token.js";
 
 /**
  * Authenticator for the OAuth2 Resource Owner Password flow.
@@ -135,42 +135,18 @@ export class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
    * @returns a promise resolving to the authorization headers
    */
   async getAuthHeadersAsync(): Promise<Record<string, string>> {
-    const extraHeaders: Record<string, string> = {};
-    if (this.clientAuthMethod === ClientAuthMethod.Basic) {
-      /* RFC 6749 §2.3.1: form-urlencode the client_id and client_secret
-       * separately before joining with ':' and base64-encoding.
-       * encodeURIComponent keeps `!*'()` literal and emits %20 for a space; the
-       * RFC 3986 unreserved set is only `A-Za-z0-9-._~`, and the
-       * application/x-www-form-urlencoded form (matching the other SDKs'
-       * URLEncoder/url.QueryEscape) requires '+', so escape those extras and
-       * map %20 -> '+'. */
-      const formEncode = (v: string): string =>
-        encodeURIComponent(v)
-          .replace(
-            /[!'()*]/g,
-            (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
-          )
-          .replace(/%20/g, "+");
-      const encodedId = formEncode(this.clientId);
-      const encodedSecret = formEncode(this.clientSecret);
-      const credentials = base64Encode(
-        utf8Bytes(`${encodedId}:${encodedSecret}`),
-      );
-      extraHeaders.Authorization = `Basic ${credentials}`;
-    }
+    const { params, extraHeaders } = clientCredentials(
+      this.clientId,
+      this.clientSecret,
+      this.clientAuthMethod,
+    );
     /* Always hand the manager the password grant: once it holds a refresh
      * token it sends the refresh grant to refreshUrl with the same client
      * authentication (RFC 6749 section 6), and re-runs this grant against
      * tokenUrl when the refresh is rejected. */
-    const params: Record<string, string> = {
-      grant_type: "password",
-      username: this.username,
-      password: this.password,
-    };
-    if (this.clientAuthMethod !== ClientAuthMethod.Basic) {
-      params.client_id = this.clientId;
-      params.client_secret = this.clientSecret;
-    }
+    params.grant_type = "password";
+    params.username = this.username;
+    params.password = this.password;
     if (this.scopes.length > 0) {
       params.scope = this.scopes.join(" ");
     }
@@ -181,6 +157,63 @@ export class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
       this.refreshUrl,
     );
     return { Authorization: `Bearer ${token}` };
+  }
+
+  /**
+   * Set fields to add to every token request, refreshes included, such as the
+   * audience some servers require. A field the grant itself sends keeps its
+   * value. The object is copied.
+   *
+   * @param params the names and values to add
+   */
+  setTokenParams(params: Readonly<Record<string, string>>): void {
+    this.tokenManager.setTokenParams(params);
+  }
+
+  /**
+   * Set the function told of every token this authenticator obtains, by a
+   * grant or a refresh, so that it can be saved for a later process.
+   *
+   * @param listener the function, or null to remove it
+   */
+  setTokenListener(listener: TokenListener | null): void {
+    this.tokenManager.setTokenListener(listener);
+  }
+
+  /**
+   * Use a token saved earlier, as if this authenticator had obtained it
+   * itself.
+   *
+   * @param token the saved token
+   */
+  restoreToken(token: OAuth2Token): void {
+    this.tokenManager.restoreToken(token);
+  }
+
+  /**
+   * Revoke the held tokens (RFC 7009) and forget them, for a sign-out.
+   * It sends the refresh token, which ends its access tokens too, or the access
+   * token when there is no refresh token.
+   *
+   * @param revocationUrl the revocation endpoint URL
+   * @param options its `signal` cancels the request
+   * @throws OAuth2ServerException if the server refuses; the token is then kept
+   */
+  async revokeToken(
+    revocationUrl: string,
+    options?: { readonly signal?: AbortSignal },
+  ): Promise<void> {
+    const { params, extraHeaders } = clientCredentials(
+      this.clientId,
+      this.clientSecret,
+      this.clientAuthMethod,
+    );
+    await this.tokenManager.revokeToken(
+      revocationUrl,
+      params,
+      extraHeaders,
+      options?.signal,
+    );
   }
 
   /**

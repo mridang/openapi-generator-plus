@@ -75,6 +75,54 @@ open class OAuth2PasswordAuthenticator(
         tokenManager.apiClient = apiClient
     }
 
+    /**
+     * Sets fields to add to every token request, refreshes included, such as the `audience` some
+     * servers require. A field the grant itself sends keeps its value. The map is copied.
+     *
+     * @param params the names and values of the fields
+     */
+    fun setTokenParams(params: Map<String, String>) {
+        tokenManager.setTokenParams(params)
+    }
+
+    /**
+     * Sets the function told of every token this authenticator obtains, by a grant or a refresh,
+     * so that it can be saved for a later process. An exception it throws fails the call that
+     * obtained the token; the token itself is kept and the next call uses it. It must not call
+     * the authenticator.
+     *
+     * @param listener the function, or null to remove it
+     */
+    fun setTokenListener(listener: (suspend (OAuth2Token) -> Unit)?) {
+        tokenManager.setTokenListener(listener)
+    }
+
+    /**
+     * Makes the authenticator use a token saved earlier, as if it had obtained it itself.
+     *
+     * @param token the saved token
+     */
+    fun restoreToken(token: OAuth2Token) {
+        tokenManager.restoreToken(token)
+    }
+
+    /**
+     * Revokes the held tokens at [revocationUrl] (RFC 7009) and forgets them, for a
+     * sign-out. It sends the refresh token, which ends its access tokens too, or the access token
+     * when there is no refresh token.
+     *
+     * @param revocationUrl the revocation endpoint URL of the authorization server
+     * @throws com.example.petstore.errors.OAuth2ServerException when the server refuses; the token
+     *   is then kept
+     */
+    suspend fun revokeToken(revocationUrl: String) {
+        tokenManager.revokeToken(
+            revocationUrl,
+            clientAuthMethod.formFields(clientId, clientSecret),
+            clientAuthMethod.headers(clientId, clientSecret),
+        )
+    }
+
     override fun invalidateAccessToken() {
         tokenManager.invalidateAccessToken()
     }
@@ -86,31 +134,6 @@ open class OAuth2PasswordAuthenticator(
     override fun getHost(): String = host
 
     override suspend fun getAuthHeaders(): Map<String, String> {
-        val extraHeaders = mutableMapOf<String, String>()
-        if (clientAuthMethod == ClientAuthMethod.BASIC) {
-            // RFC 6749 §2.3.1: form-urlencode the client_id and client_secret
-            // separately before joining with ':' and base64-encoding. Without
-            // this, a credential containing ':' or any reserved char would
-            // corrupt the Basic header and fail against strict OPs.
-            // URLEncoder keeps '*' literal and escapes '~' to %7E — the reverse
-            // of the RFC 3986 unreserved set — so normalise both so every SDK
-            // emits byte-identical credentials (space stays '+' for the form).
-            val encodedId =
-                java.net.URLEncoder
-                    .encode(clientId, Charsets.UTF_8)
-                    .replace("*", "%2A")
-                    .replace("%7E", "~")
-            val encodedSecret =
-                java.net.URLEncoder
-                    .encode(clientSecret, Charsets.UTF_8)
-                    .replace("*", "%2A")
-                    .replace("%7E", "~")
-            val credentials =
-                java.util.Base64
-                    .getEncoder()
-                    .encodeToString("$encodedId:$encodedSecret".toByteArray(Charsets.UTF_8))
-            extraHeaders["Authorization"] = "Basic $credentials"
-        }
         // The password grant is always handed to the token manager: once a
         // refresh token is held the manager refreshes against refreshUrl with
         // the same client authentication (RFC 6749 section 6 and 3.2.1) and
@@ -121,12 +144,10 @@ open class OAuth2PasswordAuthenticator(
                 "username" to username,
                 "password" to password,
             ).also { p ->
-                if (clientAuthMethod != ClientAuthMethod.BASIC) {
-                    p["client_id"] = clientId
-                    p["client_secret"] = clientSecret
-                }
+                p += clientAuthMethod.formFields(clientId, clientSecret)
                 if (scopes.isNotEmpty()) p["scope"] = scopes.joinToString(" ")
             }
+        val extraHeaders = clientAuthMethod.headers(clientId, clientSecret)
         val token = tokenManager.getAccessToken(tokenUrl, params, extraHeaders, refreshUrl ?: tokenUrl)
         return mapOf("Authorization" to "Bearer $token")
     }

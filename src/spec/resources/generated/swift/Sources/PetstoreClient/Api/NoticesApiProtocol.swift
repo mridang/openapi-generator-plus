@@ -9,27 +9,24 @@
 
 import Foundation
 
-/// The contract of ``NoticesApi``: every operation of the Notices API group with its
-/// `WithHTTPInfo` variant, the `AsRequest` method that builds its request and the
-/// `WithStreamingResponse` method that hands over its unread response. Depend on it instead of the class
-/// to substitute a hand-written fake in your own tests. A fake implements the full form of each
-/// operation; the forms that leave out the optional parameters are provided by the extension below.
+/// The contract of ``NoticesApi``: every operation of the Notices API group and its
+/// `WithHTTPInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
+/// your own tests. A fake implements the full form of each operation; the forms that leave out
+/// the optional parameters are provided by the extension below.
 public protocol NoticesApiProtocol: Sendable {
+  /// The `acknowledgeNotice` operation.
   func acknowledgeNotice(options: AcknowledgeNoticeOptions?) async throws -> NoticeAcknowledgement
+  /// The `acknowledgeNotice` operation with its status code, headers and body.
   func acknowledgeNoticeWithHTTPInfo(options: AcknowledgeNoticeOptions?) async throws -> ApiResult<
     NoticeAcknowledgement
   >
-  func acknowledgeNoticeAsRequest(options: AcknowledgeNoticeOptions?) async throws -> BuiltRequest
-  func acknowledgeNoticeWithStreamingResponse(options: AcknowledgeNoticeOptions?) async throws
-    -> ByteStream
+  /// The `attachNoticeImage` operation.
   func attachNoticeImage(
     body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?) async throws
+  /// The `attachNoticeImage` operation with its status code, headers and body.
   func attachNoticeImageWithHTTPInfo(
     body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?
   ) async throws -> ApiResult<Void>
-  func attachNoticeImageAsRequest(
-    body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?
-  ) async throws -> BuiltRequest
 }
 
 extension NoticesApiProtocol {
@@ -44,16 +41,6 @@ extension NoticesApiProtocol {
     try await self.acknowledgeNoticeWithHTTPInfo(options: nil)
   }
 
-  /// The `acknowledgeNoticeAsRequest` operation with every optional parameter left out.
-  public func acknowledgeNoticeAsRequest() async throws -> BuiltRequest {
-    try await self.acknowledgeNoticeAsRequest(options: nil)
-  }
-
-  /// The `acknowledgeNoticeWithStreamingResponse` operation with every optional parameter left out.
-  public func acknowledgeNoticeWithStreamingResponse() async throws -> ByteStream {
-    try await self.acknowledgeNoticeWithStreamingResponse(options: nil)
-  }
-
   /// The `attachNoticeImage` operation with every optional parameter left out.
   public func attachNoticeImage(body: BodySource) async throws {
     try await self.attachNoticeImage(body: body, options: nil, requestContentType: nil)
@@ -62,10 +49,5 @@ extension NoticesApiProtocol {
   /// The `attachNoticeImageWithHTTPInfo` operation with every optional parameter left out.
   public func attachNoticeImageWithHTTPInfo(body: BodySource) async throws -> ApiResult<Void> {
     try await self.attachNoticeImageWithHTTPInfo(body: body, options: nil, requestContentType: nil)
-  }
-
-  /// The `attachNoticeImageAsRequest` operation with every optional parameter left out.
-  public func attachNoticeImageAsRequest(body: BodySource) async throws -> BuiltRequest {
-    try await self.attachNoticeImageAsRequest(body: body, options: nil, requestContentType: nil)
   }
 }

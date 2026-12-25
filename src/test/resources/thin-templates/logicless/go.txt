@@ -24,6 +24,7 @@ template go/auth/bearer_authenticator.mustache
 template go/auth/digest_authenticator.mustache
 template go/auth/http_aware_authenticator.mustache
 template go/auth/oauth/client_auth_method.mustache
+template go/auth/oauth/oauth2_token.mustache
 template go/auth/oauth/oauth2_auth_code_authenticator.mustache
 template go/auth/oauth/oauth2_client_credentials_authenticator.mustache
 template go/auth/oauth/oauth2_device_authorization_authenticator.mustache
@@ -179,7 +180,6 @@ loop goFile.tagParentLines
 loop goHeader.appNameComments
 loop goHeader.descriptionComments
 loop goHeader.versionComments
-loop allParams
 loop arrays
 loop cookieParams
 loop descriptionComments
@@ -225,7 +225,6 @@ loop textScalarLines
 loop texts
 loop threeStateSections
 loop variants
-loop vendorExtensions.decided.namedExamples
 loop vendorExtensions.decided.opErrorSchemaResponses
 loop vendorExtensions.decided.opExposedExtensions
 loop vendorExtensions.decided.opSignatureArgs
@@ -281,17 +280,14 @@ loop decided.clientOwnImports
 loop decided.clientStandardImports
 loop descriptions
 loop examples
-loop goComments
 loop goDeprecationSeparators
 loop goDeprecations
 loop goDescriptions
 loop goHeaders.all
 loop goHeaders.parsed
-loop goIntegerEnums
 loop goPointerFields
 loop goReaderFields
 loop goRequiredFields
-loop goStringEnums
 loop params
 loop constructorFields
 loop allMapping
@@ -464,3 +460,7 @@ loop decidedSlot.slotLines.pageDoc
 loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved
+loop vendorExtensions.go.readOnlyNotes
+loop vendorExtensions.go.writeOnlyNotes
+loop vendorExtensions.go.argumentExamples
+loop goExamples

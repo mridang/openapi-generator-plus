@@ -23,6 +23,7 @@ import com.example.petstore.ApiHttpResponse;
 import com.example.petstore.CancellationToken;
 import com.example.petstore.Clock;
 import com.example.petstore.DefaultApiClient;
+import com.example.petstore.SecretString;
 import com.example.petstore.errors.OAuth2ServerException;
 import com.example.petstore.errors.OAuth2TokenException;
 import com.example.petstore.errors.OpenAPIException;
@@ -2338,6 +2339,27 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
+  @Tag("authoauthtwodevice950")
+  @DisplayName("a restored token needs no poll and a revoked one needs a new approval")
+  void restoredTokenNeedsNoPollAndARevokedOneNeedsANewApproval() {
+    java.util.List<String> bodies = new java.util.ArrayList<>();
+    OAuth2DeviceAuthorizationAuthenticator auth =
+        deviceAuthenticator(
+            sequenceClient(new java.util.ArrayList<>(), bodies, answer(200, "")),
+            new java.util.ArrayList<>());
+    auth.restoreToken(savedToken("saved", null, null));
+
+    assertEquals(Map.of("Authorization", "Bearer saved"), auth.getAuthHeaders());
+    auth.revokeToken("https://auth.example.com/revoke");
+
+    assertEquals(
+        java.util.List.of("client_id=my-client&token=saved&token_type_hint=access_token"), bodies);
+    IllegalStateException after =
+        assertThrowsExactly(IllegalStateException.class, auth::getAuthHeaders);
+    assertEquals("Must call pollForToken() before making API requests", after.getMessage());
+  }
+
+  @Test
   @Tag("authoauthtwodevice706")
   @DisplayName(
       "the generated device scheme wrapper passes the spec UR ls and scopes in declared order")
@@ -2478,5 +2500,298 @@ class OAuth2TokenManagerTest {
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
     }
+  }
+
+  /** A client that records every request and gives the answers in turn, the last one repeatedly. */
+  private static ApiClient answering(
+      java.util.List<String> urls, java.util.List<String> bodies, String... answers) {
+    AtomicInteger next = new AtomicInteger();
+    return (method, url, headers, body) -> {
+      urls.add(url);
+      bodies.add(String.valueOf(body));
+      return new ApiHttpResponse(
+          200,
+          answers[Math.min(next.getAndIncrement(), answers.length - 1)],
+          ApiHttpResponse.ResponseHeaders.empty());
+    };
+  }
+
+  private static OAuth2Token savedToken(
+      String access, @Nullable String refresh, @Nullable Instant expiresAt) {
+    return new OAuth2Token(
+        new SecretString(access),
+        refresh == null ? null : new SecretString(refresh),
+        expiresAt,
+        java.util.List.of());
+  }
+
+  @Test
+  @Tag("authoauthtwotokenmgr950")
+  @DisplayName(
+      "the token parameters are sent with every token request and never replace a field of the"
+          + " grant")
+  void theTokenParametersAreSentWithEveryTokenRequestAndNeverReplaceAFieldOfTheGrant() {
+    java.util.List<String> bodies = new java.util.ArrayList<>();
+    OAuth2TokenManager manager = new OAuth2TokenManager();
+    manager.setApiClient(
+        answering(
+            new java.util.ArrayList<>(),
+            bodies,
+            "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}",
+            "{\"access_token\":\"tok2\",\"expires_in\":3600}"));
+    manager.setTokenParams(Map.of("audience", "https://api.example.com", "grant_type", "ignored"));
+    Map<String, String> grant = Map.of("grant_type", "client_credentials", "client_id", "id");
+
+    manager.getAccessToken(TOKEN_URL, grant);
+    manager.getAccessToken(TOKEN_URL, grant);
+
+    assertEquals(
+        java.util.List.of(
+            "grant_type=client_credentials&client_id=id&audience=https%3A%2F%2Fapi.example.com",
+            "grant_type=refresh_token&refresh_token=ref1&client_id=id&audience=https%3A%2F%2Fapi.example.com"),
+        bodies);
+  }
+
+  @Test
+  @Tag("authoauthtwotokenmgr951")
+  @DisplayName("the token listener is given every token a grant or a refresh obtains")
+  void theTokenListenerIsGivenEveryTokenAGrantOrARefreshObtains() {
+    FakeClock clock = new FakeClock();
+    Instant start = clock.instant();
+    OAuth2TokenManager manager = new OAuth2TokenManager();
+    manager.setApiClient(
+        withClock(
+            answering(
+                new java.util.ArrayList<>(),
+                new java.util.ArrayList<>(),
+                "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":3600}",
+                "{\"access_token\":\"tok2\"}"),
+            clock));
+    java.util.List<OAuth2Token> seen = new java.util.ArrayList<>();
+    manager.setTokenListener(seen::add);
+    Map<String, String> grant = Map.of("grant_type", "client_credentials");
+
+    for (Duration wait :
+        java.util.List.of(Duration.ZERO, Duration.ofMinutes(1), Duration.ofHours(1))) {
+      clock.advance(wait);
+      manager.getAccessToken(TOKEN_URL, grant);
+    }
+
+    assertEquals(2, seen.size());
+    assertEquals("tok1", seen.get(0).accessToken().expose());
+    assertEquals("ref1", seen.get(0).refreshToken().expose());
+    assertEquals(start.plusSeconds(3540), seen.get(0).expiresAt());
+    assertEquals("tok2", seen.get(1).accessToken().expose());
+    assertEquals("ref1", seen.get(1).refreshToken().expose());
+    assertNull(seen.get(1).expiresAt());
+    assertFalse(seen.toString().contains("tok1"), "the text form hides the secrets");
+  }
+
+  @Test
+  @Tag("authoauthtwotokenmgr952")
+  @DisplayName(
+      "a restored token is used until it expires and its refresh token then obtains the next one")
+  void restoredTokenIsUsedUntilItExpiresAndItsRefreshTokenThenObtainsTheNextOne() {
+    FakeClock clock = new FakeClock();
+    java.util.List<String> bodies = new java.util.ArrayList<>();
+    OAuth2TokenManager manager = new OAuth2TokenManager();
+    manager.setApiClient(
+        withClock(
+            answering(
+                new java.util.ArrayList<>(),
+                bodies,
+                "{\"access_token\":\"tok2\",\"expires_in\":3600}"),
+            clock));
+    manager.restoreToken(savedToken("saved", "saved-refresh", clock.instant().plusSeconds(60)));
+    Map<String, String> grant = Map.of("grant_type", "client_credentials");
+
+    assertEquals("saved", manager.getAccessToken(TOKEN_URL, grant));
+    assertEquals(0, bodies.size());
+    clock.advance(Duration.ofMinutes(1));
+    assertEquals("tok2", manager.getAccessToken(TOKEN_URL, grant));
+    assertEquals(java.util.List.of("grant_type=refresh_token&refresh_token=saved-refresh"), bodies);
+  }
+
+  @Test
+  @Tag("authoauthtwotokenmgr953")
+  @DisplayName("an error of the token listener fails the call and keeps the token")
+  void anErrorOfTheTokenListenerFailsTheCallAndKeepsTheToken() {
+    java.util.List<String> bodies = new java.util.ArrayList<>();
+    OAuth2TokenManager manager = new OAuth2TokenManager();
+    manager.setApiClient(
+        answering(
+            new java.util.ArrayList<>(),
+            bodies,
+            "{\"access_token\":\"tok2\",\"expires_in\":3600}"));
+    manager.restoreToken(savedToken("", "saved-refresh", null));
+    IllegalStateException failure = new IllegalStateException("the disk is full");
+    manager.setTokenListener(
+        token -> {
+          throw failure;
+        });
+    Map<String, String> grant = Map.of("grant_type", "client_credentials");
+
+    assertSame(
+        failure,
+        assertThrowsExactly(
+            IllegalStateException.class, () -> manager.getAccessToken(TOKEN_URL, grant)));
+    assertEquals("tok2", manager.getAccessToken(TOKEN_URL, grant));
+    assertEquals(1, bodies.size());
+  }
+
+  @Test
+  @Tag("authoauthtwotokenmgr954")
+  @DisplayName("revoking posts the refresh token or the access token and forgets the session")
+  void revokingPostsTheRefreshTokenOrTheAccessTokenAndForgetsTheSession() {
+    java.util.List<String> sent = new java.util.ArrayList<>();
+    OAuth2TokenManager manager = new OAuth2TokenManager();
+    manager.setApiClient(
+        (method, url, headers, body) -> {
+          sent.add(url + " " + body);
+          return new ApiHttpResponse(
+              sent.size() == 1 ? 503 : 200,
+              sent.size() == 1 ? "{\"error\":\"temporarily_unavailable\"}" : "",
+              ApiHttpResponse.ResponseHeaders.empty());
+        });
+    manager.setTokenParams(Map.of("audience", "a"));
+    manager.restoreToken(savedToken("acc", "ref", null));
+    String revocationUrl = "https://auth.example.com/revoke";
+    Map<String, String> client = Map.of("client_id", "id");
+
+    assertThrowsExactly(
+        OAuth2ServerException.class, () -> manager.revokeToken(revocationUrl, client, Map.of()));
+    assertEquals("ref", manager.getRefreshToken());
+    manager.revokeToken(revocationUrl, client, Map.of());
+    assertNull(manager.getRefreshToken());
+    manager.revokeToken(revocationUrl, client, Map.of());
+    manager.restoreToken(savedToken("acc", null, null));
+    manager.revokeToken(revocationUrl, client, Map.of());
+
+    String refresh = revocationUrl + " client_id=id&token=ref&token_type_hint=refresh_token";
+    assertEquals(
+        java.util.List.of(
+            refresh,
+            refresh,
+            revocationUrl + " client_id=id&token=acc&token_type_hint=access_token"),
+        sent);
+  }
+
+  @Test
+  @Tag("authoauthtwotokenmgr955")
+  @DisplayName(
+      "a scope set shares the token parameters and the listener and is restored and revoked")
+  void scopeSetSharesTheTokenParametersAndTheListenerAndIsRestoredAndRevoked() {
+    java.util.List<String> bodies = new java.util.ArrayList<>();
+    ApiClient client =
+        answering(new java.util.ArrayList<>(), bodies, "{\"access_token\":\"tok1\"}");
+    OAuth2TokenManager manager = new OAuth2TokenManager();
+    manager.setApiClient(client);
+    manager.setTokenParams(Map.of("audience", "a"));
+    java.util.List<OAuth2Token> saved = new java.util.ArrayList<>();
+    manager.setTokenListener(saved::add);
+    Map<String, String> grant = Map.of("grant_type", "client_credentials");
+
+    manager.forScopes(java.util.List.of("write", "read")).getAccessToken(TOKEN_URL, grant);
+    assertEquals(1, saved.size());
+    assertEquals(java.util.List.of("read", "write"), saved.get(0).scopes());
+
+    OAuth2TokenManager later = new OAuth2TokenManager();
+    later.restoreToken(saved.get(0));
+    later.setApiClient(client);
+    assertEquals(
+        "tok1",
+        later.forScopes(java.util.List.of("read", "write")).getAccessToken(TOKEN_URL, grant));
+    /* The scope set exists before the client is injected, and gets it all the same. */
+    OAuth2TokenManager last = new OAuth2TokenManager();
+    last.restoreToken(saved.get(0));
+    last.setApiClient(client);
+    last.revokeToken("https://auth.example.com/revoke", Map.of(), Map.of());
+
+    assertEquals(
+        java.util.List.of(
+            "grant_type=client_credentials&audience=a", "token=tok1&token_type_hint=access_token"),
+        bodies);
+  }
+
+  /** A client that holds each request until the test lets it go. */
+  private static ApiClient pausedClient(
+      java.util.List<String> bodies,
+      CountDownLatch entered,
+      CountDownLatch release,
+      String answer) {
+    return (method, url, headers, body) -> {
+      bodies.add(String.valueOf(body));
+      entered.countDown();
+      awaitQuietly(release);
+      return new ApiHttpResponse(200, answer, ApiHttpResponse.ResponseHeaders.empty());
+    };
+  }
+
+  @Test
+  @Tag("authoauthtwotokenmgr956")
+  @DisplayName("a token restored while a token request is in flight is the session that is kept")
+  void tokenRestoredWhileATokenRequestIsInFlightIsTheSessionThatIsKept()
+      throws InterruptedException {
+    CountDownLatch entered = new CountDownLatch(1);
+    CountDownLatch release = new CountDownLatch(1);
+    OAuth2TokenManager manager = new OAuth2TokenManager();
+    manager.setApiClient(
+        pausedClient(
+            new java.util.concurrent.CopyOnWriteArrayList<>(),
+            entered,
+            release,
+            "{\"access_token\":\"late\",\"refresh_token\":\"late-refresh\"}"));
+    Map<String, String> grant = Map.of("grant_type", "client_credentials");
+    Thread caller = new Thread(() -> manager.getAccessToken(TOKEN_URL, grant));
+    caller.start();
+    assertTrue(entered.await(10, TimeUnit.SECONDS), "the token request is in flight");
+
+    Thread restorer = new Thread(() -> manager.restoreToken(savedToken("restored", null, null)));
+    restorer.start();
+    release.countDown();
+    caller.join();
+    restorer.join();
+
+    assertEquals("restored", manager.getAccessToken(TOKEN_URL, grant));
+    assertNull(manager.getRefreshToken());
+  }
+
+  @Test
+  @Tag("authoauthtwotokenmgr957")
+  @DisplayName(
+      "a call that waited for a revocation does not refresh with the revoked refresh token")
+  void callThatWaitedForARevocationDoesNotRefreshWithTheRevokedRefreshToken()
+      throws InterruptedException {
+    CountDownLatch entered = new CountDownLatch(1);
+    CountDownLatch release = new CountDownLatch(1);
+    java.util.List<String> bodies = new java.util.concurrent.CopyOnWriteArrayList<>();
+    OAuth2TokenManager manager = new OAuth2TokenManager();
+    manager.setApiClient(pausedClient(bodies, entered, release, "{\"access_token\":\"wrong\"}"));
+    manager.restoreToken(savedToken("", "revoked", null));
+    Thread revoker =
+        new Thread(
+            () -> manager.revokeToken("https://auth.example.com/revoke", Map.of(), Map.of()));
+    revoker.start();
+    assertTrue(entered.await(10, TimeUnit.SECONDS), "the revocation is in flight");
+
+    /* The params hold the refresh token as it was before the revocation. */
+    AtomicReference<Throwable> failure = new AtomicReference<>();
+    Thread caller =
+        new Thread(
+            () -> {
+              try {
+                manager.getAccessToken(
+                    TOKEN_URL, Map.of("grant_type", "refresh_token", "refresh_token", "revoked"));
+              } catch (RuntimeException refused) {
+                failure.set(refused);
+              }
+            });
+    caller.start();
+    release.countDown();
+    revoker.join();
+    caller.join();
+
+    assertInstanceOf(OAuth2TokenException.class, failure.get());
+    assertEquals(java.util.List.of("token=revoked&token_type_hint=refresh_token"), bodies);
   }
 }

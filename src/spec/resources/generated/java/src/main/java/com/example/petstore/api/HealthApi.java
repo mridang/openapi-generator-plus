@@ -119,7 +119,7 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    *
    * <p>Response 200 example: Example {@code pong}
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code String}
    * @throws ApiException if fails to make API call
    */
@@ -129,11 +129,12 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
   }
 
   /**
-   * Reports that the service is up, with a body that names no model
+   * Reports that the service is up, with a body that names no model, with its status code, headers
+   * and body.
    *
    * <p>Response 200 example: Example {@code pong}
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code String}
    * @throws ApiException if fails to make API call
    */
@@ -227,7 +228,7 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * <p>Response 200 example: Example {@code ok}
    *
    * @param probe (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code String}
    * @throws ApiException if fails to make API call
    */
@@ -237,12 +238,13 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
   }
 
   /**
-   * Probes one component, whose path parameter is an inline union with no schema name
+   * Probes one component, whose path parameter is an inline union with no schema name, with its
+   * status code, headers and body.
    *
    * <p>Response 200 example: Example {@code ok}
    *
    * @param probe (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code String}
    * @throws ApiException if fails to make API call
    */

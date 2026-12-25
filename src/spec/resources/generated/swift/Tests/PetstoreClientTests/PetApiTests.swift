@@ -92,7 +92,8 @@ final class PetApiTests {
   func testDeprecationMarkersSitOnEveryVariantOfADeprecatedOperation() throws {
     let block = try leadingDocBlock(before: "public func getPetById(", in: "PetApi.swift")
     #expect(block.contains(where: { $0.hasPrefix("///   - petId: ID of pet to return") }))
-    #expect(block.contains("///   - server: Optional per-operation server override."))
+    #expect(
+      block.contains("///   - server: The server to send the request to, or nil for the default."))
     #expect(block.last == "@available(*, deprecated, message: \"This operation is deprecated.\")")
   }
 
@@ -117,7 +118,7 @@ final class PetApiTests {
     let block = try leadingDocBlock(before: "public func \(operation)(", in: "PetApi.swift")
     #expect(
       block.contains(
-        "///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters."
+        "///   - options: The per-call timeout, retry count, headers and raw query."
       ))
   }
 
@@ -848,6 +849,20 @@ final class PetApiTests {
   }
 
   // MARK: - Mock Tests
+
+  // bhv: serialization860
+  @Test(
+    "a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64",
+    arguments: ["\"dGVzdA==\"", "[1,2,3]", "5", "true", "null"])
+  func testABinaryResultKeepsTheBytesOfAJSONBodyAndOnlyAJSONStringIsDecodedAsBase64(body: String)
+    async throws
+  {
+    let mockApi = petApiForMock(statusCode: 200, body: body, contentType: "application/json")
+    let stream = try await mockApi.getPetAvatar(petId: 1)
+    #expect(try await stream.readAll() == Data(body.utf8))
+    let bytes = try await mockApi.getPetAvatarThumbnail(petId: 1)
+    #expect(String(decoding: bytes, as: UTF8.self) == (body.hasPrefix("\"") ? "test" : body))
+  }
 
   // bhv: operations034
   @Test("downloading a binary mock returns the bytes")
@@ -2953,326 +2968,6 @@ final class PetApiTests {
     }
     #expect(error?.statusCode == status)
   }
-
-  // MARK: - Request controls
-
-  /// Answers each request with the next status, the last one from then on, and a pet as the body.
-  private func petServer(_ statuses: [Int] = [200]) throws -> LoopbackServer {
-    return try LoopbackServer { _, position in
-      LoopbackResponse(
-        status: statuses[min(position, statuses.count) - 1],
-        headers: ["Content-Type": "application/json", "Retry-After-Ms": "0"],
-        body: Data("{\"id\":7,\"name\":\"rex\",\"photoUrls\":[]}".utf8))
-    }
-  }
-
-  /// Counts the calls that a hook sees.
-  private final class StartCounter: CallHook, @unchecked Sendable {
-    let started = LockedValue(0)
-
-    func start(info: CallInfo, headers: inout [String: String]) throws -> (any CallObserver)? {
-      started.update { $0 += 1 }
-      return nil
-    }
-  }
-
-  /// A pet API over the SDK's own transport with a bearer credential, a default header in the
-  /// transport options and the given ones in the configuration.
-  private func controlledApi(
-    _ server: LoopbackServer, defaults: [String: String] = [:], hook: (any CallHook)? = nil
-  ) throws -> PetApi {
-    let options = try TransportOptionsBuilder().defaultHeader(name: "X-Transport", value: "t")
-      .build()
-    var config = ConfigurationBuilder().baseURL(server.origin + "/v1").callHook(hook)
-    for (name, value) in defaults { config = config.defaultHeader(name: name, value: value) }
-    return PetApi(
-      apiClient: try DefaultApiClient(transportOptions: options), config: config.build(),
-      authenticator: SchemeCredentialAuthenticator())
-  }
-
-  private func sent(_ server: LoopbackServer, _ name: String) -> [String] {
-    return server.requests.compactMap { $0.header(name) }
-  }
-
-  // bhv: options960
-  @Test("a default header named in omitHeaders is left out of that call and all its retries")
-  func testADefaultHeaderNamedInOmitHeadersIsLeftOutOfThatCallAndAllItsRetries() async throws {
-    let server = try petServer([503, 200])
-    defer { server.stop() }
-    let api = try controlledApi(server, defaults: ["X-Config": "c", "X-Kept": "k"])
-    _ = try await api.getPetById(
-      petId: 7, options: GetPetByIdOptions(omitHeaders: ["x-CONFIG", "x-transport", "X-Unknown"]))
-    #expect(server.requests.count == 2)
-    #expect(sent(server, "X-Config") == [])
-    #expect(sent(server, "X-Transport") == [])
-    #expect(sent(server, "X-Kept") == ["k", "k"])
-    _ = try await api.getPetById(petId: 7)
-    #expect(sent(server, "X-Config") == ["c"], "the next call sends it again")
-    #expect(sent(server, "X-Transport") == ["t"])
-  }
-
-  // bhv: options961
-  @Test("omitHeaders keeps a header of the call itself and the credential")
-  func testOmitHeadersKeepsAHeaderOfTheCallItselfAndTheCredential() async throws {
-    let server = try petServer()
-    defer { server.stop() }
-    let api = try controlledApi(server, defaults: ["X-Config": "c", "Authorization": "default"])
-    _ = try await api.getPetById(
-      petId: 7,
-      options: GetPetByIdOptions(
-        headers: ["X-Config": "mine"],
-        omitHeaders: ["X-Config", "Authorization", "Accept", "User-Agent"]))
-    let request = try #require(server.requests.first)
-    #expect(request.header("X-Config") == "mine")
-    #expect(request.header("Authorization") == "Bearer scheme-token")
-    #expect(request.header("Accept") == "application/json")
-    #expect(request.header("User-Agent")?.isEmpty == false)
-  }
-
-  // bhv: options962
-  @Test("a call with a requestUrl is sent there and returns the typed model")
-  func testACallWithARequestUrlIsSentThereAndReturnsTheTypedModel() async throws {
-    let server = try petServer()
-    defer { server.stop() }
-    let api = try controlledApi(server)
-    let pet = try await api.getPetById(
-      petId: 1,
-      options: GetPetByIdOptions(
-        rawQuery: "extra=1", requestUrl: server.origin + "/saved/link?token=a%2Fb#part"))
-    #expect(pet.name == "rex")
-    #expect(server.requests[0].method == "GET")
-    #expect(server.requests[0].target == "/saved/link?token=a%2Fb&extra=1")
-    #expect(
-      server.requests[0].header("Authorization") == "Bearer scheme-token",
-      "the origin of the base URL")
-    _ = try await api.findPetsByStatusWithStreamingResponse(
-      options: FindPetsByStatusOptions(status: "sold", requestUrl: server.origin + "/saved")
-    ).readAll()
-    #expect(server.requests[1].target == "/saved", "the documented query is not sent")
-    _ = try await api.addPet(
-      pet: Pet(name: "tom", photoUrls: []),
-      options: AddPetOptions(requestUrl: server.origin + "/saved"))
-    #expect(server.requests[2].method == "POST")
-    #expect(String(decoding: server.requests[2].body, as: UTF8.self).contains("\"name\":\"tom\""))
-  }
-
-  // bhv: options963
-  @Test("a call with a requestUrl on another origin goes out without the credential")
-  func testACallWithARequestUrlOnAnotherOriginGoesOutWithoutTheCredential() async throws {
-    let home = try petServer()
-    defer { home.stop() }
-    let other = try petServer()
-    defer { other.stop() }
-    _ = try await controlledApi(home).getPetById(
-      petId: 7, options: GetPetByIdOptions(requestUrl: other.origin + "/pet/7"))
-    #expect(other.requests.count == 1)
-    #expect(sent(other, "Authorization") == [])
-    #expect(
-      sent(other, "X-Transport") == ["t"], "the default headers are sent wherever the call goes")
-
-    let withUser =
-      home.origin.replacingOccurrences(of: "http://", with: "http://user:pass@") + "/pet/7"
-    _ = try await controlledApi(home).getPetById(
-      petId: 7, options: GetPetByIdOptions(requestUrl: withUser))
-    #expect(home.requests.count == 1)
-    #expect(!sent(home, "Authorization").contains { $0.hasPrefix("Bearer ") })
-
-    let base = "https://api.example.com/v1"
-    for allowed in ["/pet", "https://api.example.com/x", "HTTPS://API.example.com:443/x?y=a@b"] {
-      #expect(BaseApi.credentialAllowed(path: allowed, baseURL: base, origins: []), "\(allowed)")
-    }
-    for refused in [
-      "http://api.example.com/x", "https://api.example.com:8443/x",
-      "https://api.example.com@evil.test/x",
-      "https://evil.test\\@api.example.com/x", "https://api.example.com\\.evil.test/x",
-      "https://evil.test?/x",
-    ] {
-      #expect(!BaseApi.credentialAllowed(path: refused, baseURL: base, origins: []), "\(refused)")
-    }
-    #expect(
-      BaseApi.credentialAllowed(
-        path: "https://b.test/x", baseURL: base, origins: ["https://b.test"]))
-  }
-
-  // bhv: options964
-  @Test("a requestUrl that is not an absolute http or https URL is refused before any request")
-  func testARequestUrlThatIsNotAnAbsoluteHttpOrHttpsURLIsRefusedBeforeAnyRequest() async throws {
-    let server = try petServer()
-    defer { server.stop() }
-    let api = try controlledApi(server)
-    for text in [
-      "", "/pet/7", "pet/7", "ftp://example.test/a", "https://", "//example.test/a",
-      "http://example.test/a\nb",
-    ] {
-      let error = await #expect(throws: ConfigurationException.self) {
-        _ = try await api.getPetById(petId: 7, options: GetPetByIdOptions(requestUrl: text))
-      }
-      #expect(
-        error == .invalidRequest("requestUrl must be an absolute http or https URL"), "\(text)")
-      #expect(error?.errorDescription == "requestUrl must be an absolute http or https URL")
-    }
-    #expect(server.requests.isEmpty)
-  }
-
-  // bhv: operations960
-  @Test("a file part takes its filename and media type from its BodySource")
-  func testAFilePartTakesItsFilenameAndMediaTypeFromItsBodySource() async throws {
-    let server = try petServer()
-    defer { server.stop() }
-    let api = try controlledApi(server)
-    let source = BodySource.of(Data("data".utf8))
-    let binary = "application/octet-stream"
-    let cases: [(file: BodySource, filename: String, mediaType: String)] = [
-      (source, "file", binary),
-      (source.withFilename("invoice.pdf"), "invoice.pdf", "application/pdf"),
-      (source.withFilename("scan.bin").withContentType("image/x-scan"), "scan.bin", "image/x-scan"),
-      (source.withContentType("image/x-scan").withFilename("scan.bin"), "scan.bin", "image/x-scan"),
-      (source.withContentType("image/x-scan"), "file", "image/x-scan"),
-      (source.withFilename("").withContentType(""), "file", binary),
-    ]
-    for (index, expected) in cases.enumerated() {
-      _ = try? await api.attachPetFiles(
-        petId: 1, options: AttachPetFilesOptions(file: expected.file))
-      let body = String(decoding: server.requests[index].body, as: UTF8.self)
-      #expect(
-        body.contains(
-          "name=\"file\"; filename=\"\(expected.filename)\"\r\nContent-Type: \(expected.mediaType)\r\n"
-        ),
-        "\(body)")
-    }
-    #expect(source.filename == nil && source.contentType == nil, "the first source is unchanged")
-    #expect(cases[2].file.filename == "scan.bin" && cases[2].file.contentType == "image/x-scan")
-
-    /* The copies of a single-use source are one source: it is read once. */
-    let once = BodySource.once(InputStream(data: Data("data".utf8)))
-    _ = try sentBytes(once.withFilename("a.bin"))
-    #expect(throws: ConfigurationException.self) { _ = try sentBytes(once) }
-  }
-
-  // bhv: operations961
-  @Test("a filename or a media type with a line break or NUL is refused before any request")
-  func testAFilenameOrAMediaTypeWithALineBreakOrNULIsRefusedBeforeAnyRequest() async throws {
-    let server = try petServer()
-    defer { server.stop() }
-    let api = try controlledApi(server)
-    let source = BodySource.of(Data("data".utf8))
-    for bad in ["a\rb", "a\nb", "a\r\nb", "a\u{0}b"] {
-      for file in [source.withFilename(bad), source.withContentType(bad)] {
-        let error = await #expect(throws: ConfigurationException.self) {
-          _ = try await api.attachPetFiles(petId: 1, options: AttachPetFilesOptions(file: file))
-        }
-        #expect(error == .invalidArgument("value contains CR, LF, or NUL characters"))
-      }
-    }
-    #expect(server.requests.isEmpty)
-  }
-
-  // bhv: operations962
-  @Test("the AsRequest method returns the request of the call and sends nothing")
-  func testTheAsRequestMethodReturnsTheRequestOfTheCallAndSendsNothing() async throws {
-    let server = try petServer()
-    defer { server.stop() }
-    let hook = StartCounter()
-    let api = try controlledApi(server, defaults: ["X-Config": "c"], hook: hook)
-    let pet = Pet(name: "tom", photoUrls: [])
-    let built = try await api.addPetAsRequest(pet: pet)
-    #expect(server.requests.isEmpty)
-    #expect(hook.started.get() == 0)
-    #expect(built.method == "POST")
-    #expect(built.url == server.origin + "/v1/pet")
-    #expect(built.headers["Authorization"] == "Bearer scheme-token")
-    #expect(built.headers["X-Config"] == "c")
-
-    /* The transport makes the same request of it as the operation does. */
-    let client = DefaultApiClient()
-    defer { client.close() }
-    _ = try await client.sendRequest(
-      method: built.method, url: built.url, headers: built.headers, body: built.body)
-    _ = try await api.addPet(pet: pet)
-    let requests = server.requests
-    try #require(requests.count == 2)
-    #expect(requests[0].method + requests[0].target == requests[1].method + requests[1].target)
-    #expect(requests[0].body == requests[1].body && !requests[0].body.isEmpty)
-    #expect(requests[0].header("Content-Type") == requests[1].header("Content-Type"))
-
-    #expect(try await api.getPetByIdAsRequest(petId: 7).body == nil)
-    let upload = try await api.attachPetFilesAsRequest(
-      petId: 1, options: AttachPetFilesOptions(file: BodySource.of(Data("x".utf8))))
-    #expect(upload.body is BodySource)
-    await #expect(throws: ConfigurationException.invalidTimeout(0)) {
-      _ = try await api.getPetByIdAsRequest(petId: 7, options: GetPetByIdOptions(timeout: 0))
-    }
-
-    /* An event stream has the headers its first request goes out with. */
-    let store = StoreApi(
-      apiClient: client, config: ConfigurationBuilder().baseURL(server.origin).build())
-    let events = try await store.watchNoticesStreamAsRequest(
-      streamOptions: StreamOptions(lastEventId: "e7"))
-    #expect(events.headers["Accept"] == "text/event-stream")
-    #expect(events.headers["Cache-Control"] == "no-cache")
-    #expect(events.headers["Accept-Encoding"] == "identity")
-    #expect(events.headers["Last-Event-ID"] == "e7")
-    #expect(server.requests.count == 2)
-  }
-
-  // bhv: operations963
-  @Test("the printed form of a built request shows no query no header and no body")
-  func testThePrintedFormOfABuiltRequestShowsNoQueryNoHeaderAndNoBody() async throws {
-    let server = try petServer()
-    defer { server.stop() }
-    let built = try await controlledApi(server).addPetAsRequest(
-      pet: Pet(name: "tom", photoUrls: []), options: AddPetOptions(rawQuery: "key=secret"))
-    #expect(built.url.hasSuffix("?key=secret"))
-    let shown = "BuiltRequest(method: POST, url: \(server.origin)/v1/pet)"
-    #expect(built.description == shown)
-    #expect(built.debugDescription == shown)
-    #expect("\(built)" == shown)
-    #expect(String(reflecting: [built]) == "[\(shown)]")
-    var dumped = ""
-    dump(built, to: &dumped)
-    #expect(dumped.contains("POST"))
-    for hidden in ["secret", "Bearer", "tom", "Authorization"] {
-      #expect(!dumped.contains(hidden), "\(dumped)")
-    }
-    #expect(Set(Mirror(reflecting: built).children.compactMap { $0.label }) == ["method", "url"])
-  }
-
-  // bhv: streaming960
-  @Test("the WithStreamingResponse method returns when the headers arrive with the body unread")
-  func testTheWithStreamingResponseMethodReturnsWhenTheHeadersArriveWithTheBodyUnread() async throws
-  {
-    let server = try RawServer { connection, _, _ in
-      connection.head(
-        200, "Content-Type: application/json", "X-Rate: 9", "Transfer-Encoding: chunked")
-      connection.chunk("{\"id\":7,")
-      /* A call that waits for the whole body gets a broken one. */
-      guard connection.server.awaitRelease() else { return }
-      connection.chunk("\"name\":\"rex\",\"photoUrls\":[]}")
-      connection.end()
-    }
-    defer { server.stop() }
-    let api = PetApi(config: ConfigurationBuilder().baseURL(server.origin).build())
-    let stream = try await api.getPetByIdWithStreamingResponse(petId: 7)
-    defer { stream.close() }
-    /* The rest of the body is written only now, so the call did not wait for it. */
-    server.release()
-    #expect(stream.statusCode == 200)
-    #expect(stream.headers.value(forName: "X-Rate") == "9")
-    let body = try await stream.readAll()
-    #expect(String(decoding: body, as: UTF8.self) == "{\"id\":7,\"name\":\"rex\",\"photoUrls\":[]}")
-  }
-
-  // bhv: streaming961
-  @Test("the WithStreamingResponse method raises the typed error of a status outside 2xx")
-  func testTheWithStreamingResponseMethodRaisesTheTypedErrorOfAStatusOutside2xx() async throws {
-    let server = try petServer([404])
-    defer { server.stop() }
-    let error = await #expect(throws: NotFoundException.self) {
-      _ = try await controlledApi(server).getPetByIdWithStreamingResponse(petId: 7)
-    }
-    #expect(error?.statusCode == 404)
-    #expect(error?.responseBody?.contains("rex") == true)
-  }
 }
 
 /// Test authenticator for integration tests.
@@ -3430,18 +3125,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func addPetAsRequest(pet: Pet, options: AddPetOptions?) async throws -> BuiltRequest {
-    record("addPetAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func addPetWithStreamingResponse(pet: Pet, options: AddPetOptions?) async throws
-    -> ByteStream
-  {
-    record("addPetWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func addPetLabel(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions?)
     async throws
   {
@@ -3463,13 +3146,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPetLabelWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func addPetLabelAsRequest(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions?)
-    async throws -> BuiltRequest
-  {
-    record("addPetLabelAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -3495,13 +3171,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func addPetLabelFormAsRequest(petId: Int64, options: AddPetLabelFormOptions) async throws
-    -> BuiltRequest
-  {
-    record("addPetLabelFormAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
   public func addPetPhotos(petId: Int64, options: AddPetPhotosOptions) async throws -> [Photo] {
     let parts: [String] = [
       String(describing: petId)
@@ -3521,20 +3190,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPetPhotosWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func addPetPhotosAsRequest(petId: Int64, options: AddPetPhotosOptions) async throws
-    -> BuiltRequest
-  {
-    record("addPetPhotosAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func addPetPhotosWithStreamingResponse(petId: Int64, options: AddPetPhotosOptions)
-    async throws -> ByteStream
-  {
-    record("addPetPhotosWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -3562,20 +3217,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func addPetTreatmentAsRequest(
-    petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions?
-  ) async throws -> BuiltRequest {
-    record("addPetTreatmentAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func addPetTreatmentWithStreamingResponse(
-    petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions?
-  ) async throws -> ByteStream {
-    record("addPetTreatmentWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func appendPetNote(petId: Int64, options: AppendPetNoteOptions?) async throws {
     let parts: [String] = [
       String(describing: petId)
@@ -3595,13 +3236,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "appendPetNoteWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func appendPetNoteAsRequest(petId: Int64, options: AppendPetNoteOptions?) async throws
-    -> BuiltRequest
-  {
-    record("appendPetNoteAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -3629,20 +3263,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func attachPetFilesAsRequest(petId: Int64, options: AttachPetFilesOptions) async throws
-    -> BuiltRequest
-  {
-    record("attachPetFilesAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func attachPetFilesWithStreamingResponse(petId: Int64, options: AttachPetFilesOptions)
-    async throws -> ByteStream
-  {
-    record("attachPetFilesWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func attachPetImage(petId: Int64, options: AttachPetImageOptions) async throws
     -> ApiResponse
   {
@@ -3667,20 +3287,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func attachPetImageAsRequest(petId: Int64, options: AttachPetImageOptions) async throws
-    -> BuiltRequest
-  {
-    record("attachPetImageAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func attachPetImageWithStreamingResponse(petId: Int64, options: AttachPetImageOptions)
-    async throws -> ByteStream
-  {
-    record("attachPetImageWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws
     -> Adoption
   {
@@ -3698,20 +3304,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "createAdoptionWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func createAdoptionAsRequest(adoption: Adoption, options: CreateAdoptionOptions?)
-    async throws -> BuiltRequest
-  {
-    record("createAdoptionAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func createAdoptionWithStreamingResponse(
-    adoption: Adoption, options: CreateAdoptionOptions?
-  ) async throws -> ByteStream {
-    record("createAdoptionWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -3734,13 +3326,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "deletePetWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func deletePetAsRequest(petId: Int64, options: DeletePetOptions?) async throws
-    -> BuiltRequest
-  {
-    record("deletePetAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -3770,13 +3355,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func downloadPetDocumentAsRequest(
-    petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions?
-  ) async throws -> BuiltRequest {
-    record("downloadPetDocumentAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
   public func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions?) async throws
     -> [Pet]
   {
@@ -3801,20 +3379,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func findPetsBornOnAsRequest(bornOn: DateComponents, options: FindPetsBornOnOptions?)
-    async throws -> BuiltRequest
-  {
-    record("findPetsBornOnAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func findPetsBornOnWithStreamingResponse(
-    bornOn: DateComponents, options: FindPetsBornOnOptions?
-  ) async throws -> ByteStream {
-    record("findPetsBornOnWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   @available(*, deprecated, message: "This operation is deprecated.")
   public func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet] {
     let parts: [String] = []
@@ -3832,22 +3396,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "findPetsByStatusWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  @available(*, deprecated, message: "This operation is deprecated.")
-  public func findPetsByStatusAsRequest(options: FindPetsByStatusOptions?) async throws
-    -> BuiltRequest
-  {
-    record("findPetsByStatusAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  @available(*, deprecated, message: "This operation is deprecated.")
-  public func findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions?) async throws
-    -> ByteStream
-  {
-    record("findPetsByStatusWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -3875,20 +3423,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func getExternalPetInfoAsRequest(
-    petId: Int64, server: (any GetExternalPetInfoServer)?, options: GetExternalPetInfoOptions?
-  ) async throws -> BuiltRequest {
-    record("getExternalPetInfoAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getExternalPetInfoWithStreamingResponse(
-    petId: Int64, server: (any GetExternalPetInfoServer)?, options: GetExternalPetInfoOptions?
-  ) async throws -> ByteStream {
-    record("getExternalPetInfoWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func getMultiServerPetInfo(
     petId: Int64, server: (any GetMultiServerPetInfoServer)?, options: GetMultiServerPetInfoOptions?
   ) async throws -> Pet {
@@ -3910,20 +3444,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getMultiServerPetInfoWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getMultiServerPetInfoAsRequest(
-    petId: Int64, server: (any GetMultiServerPetInfoServer)?, options: GetMultiServerPetInfoOptions?
-  ) async throws -> BuiltRequest {
-    record("getMultiServerPetInfoAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getMultiServerPetInfoWithStreamingResponse(
-    petId: Int64, server: (any GetMultiServerPetInfoServer)?, options: GetMultiServerPetInfoOptions?
-  ) async throws -> ByteStream {
-    record("getMultiServerPetInfoWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -3949,13 +3469,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func getPetAvatarAsRequest(petId: Int64, options: GetPetAvatarOptions?) async throws
-    -> BuiltRequest
-  {
-    record("getPetAvatarAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
   public func getPetAvatarThumbnail(petId: Int64, options: GetPetAvatarThumbnailOptions?)
     async throws -> Data
   {
@@ -3977,20 +3490,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetAvatarThumbnailWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getPetAvatarThumbnailAsRequest(petId: Int64, options: GetPetAvatarThumbnailOptions?)
-    async throws -> BuiltRequest
-  {
-    record("getPetAvatarThumbnailAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getPetAvatarThumbnailWithStreamingResponse(
-    petId: Int64, options: GetPetAvatarThumbnailOptions?
-  ) async throws -> ByteStream {
-    record("getPetAvatarThumbnailWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4020,22 +3519,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  @available(*, deprecated, message: "This operation is deprecated.")
-  public func getPetByIdAsRequest(
-    petId: Int64, server: (any GetPetByIdServer)?, options: GetPetByIdOptions?
-  ) async throws -> BuiltRequest {
-    record("getPetByIdAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  @available(*, deprecated, message: "This operation is deprecated.")
-  public func getPetByIdWithStreamingResponse(
-    petId: Int64, server: (any GetPetByIdServer)?, options: GetPetByIdOptions?
-  ) async throws -> ByteStream {
-    record("getPetByIdWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func getPetByName(name: String, options: GetPetByNameOptions) async throws -> Pet {
     let parts: [String] = [
       String(describing: name)
@@ -4058,20 +3541,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func getPetByNameAsRequest(name: String, options: GetPetByNameOptions) async throws
-    -> BuiltRequest
-  {
-    record("getPetByNameAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getPetByNameWithStreamingResponse(name: String, options: GetPetByNameOptions)
-    async throws -> ByteStream
-  {
-    record("getPetByNameWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func getPetByNote(options: GetPetByNoteOptions) async throws -> Pet {
     let parts: [String] = []
     var call = "getPetByNote(" + parts.joined(separator: ",") + ")"
@@ -4086,18 +3555,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetByNoteWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getPetByNoteAsRequest(options: GetPetByNoteOptions) async throws -> BuiltRequest {
-    record("getPetByNoteAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getPetByNoteWithStreamingResponse(options: GetPetByNoteOptions) async throws
-    -> ByteStream
-  {
-    record("getPetByNoteWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4122,20 +3579,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetPassportWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getPetPassportAsRequest(petId: Int64, options: GetPetPassportOptions?) async throws
-    -> BuiltRequest
-  {
-    record("getPetPassportAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getPetPassportWithStreamingResponse(petId: Int64, options: GetPetPassportOptions?)
-    async throws -> ByteStream
-  {
-    record("getPetPassportWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4165,13 +3608,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func getPetPhotoAsRequest(petId: Int64, photoId: Int64, options: GetPetPhotoOptions?)
-    async throws -> BuiltRequest
-  {
-    record("getPetPhotoAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
   public func getPetPhotoJpeg(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?)
     async throws -> ByteStream
   {
@@ -4195,13 +3631,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetPhotoJpegWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getPetPhotoJpegAsRequest(
-    petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?
-  ) async throws -> BuiltRequest {
-    record("getPetPhotoJpegAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -4231,13 +3660,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func getPetPhotoPngAsRequest(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions?)
-    async throws -> BuiltRequest
-  {
-    record("getPetPhotoPngAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
   public func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions)
     async throws -> String
   {
@@ -4261,20 +3683,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetSummaryWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getPetSummaryAsRequest(
-    petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
-  ) async throws -> BuiltRequest {
-    record("getPetSummaryAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getPetSummaryWithStreamingResponse(
-    petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
-  ) async throws -> ByteStream {
-    record("getPetSummaryWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4304,20 +3712,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func getPetTagAsRequest(petId: Int64, tagName: String, options: GetPetTagOptions?)
-    async throws -> BuiltRequest
-  {
-    record("getPetTagAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getPetTagWithStreamingResponse(
-    petId: Int64, tagName: String, options: GetPetTagOptions?
-  ) async throws -> ByteStream {
-    record("getPetTagWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func getStagingPetInfo(
     petId: Int64, server: (any GetStagingPetInfoServer)?, options: GetStagingPetInfoOptions?
   ) async throws -> Pet {
@@ -4342,20 +3736,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func getStagingPetInfoAsRequest(
-    petId: Int64, server: (any GetStagingPetInfoServer)?, options: GetStagingPetInfoOptions?
-  ) async throws -> BuiltRequest {
-    record("getStagingPetInfoAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func getStagingPetInfoWithStreamingResponse(
-    petId: Int64, server: (any GetStagingPetInfoServer)?, options: GetStagingPetInfoOptions?
-  ) async throws -> ByteStream {
-    record("getStagingPetInfoWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func listPetArchive(options: ListPetArchiveOptions?) async throws -> PetArchivePage {
     let parts: [String] = []
     var call = "listPetArchive(" + parts.joined(separator: ",") + ")"
@@ -4371,19 +3751,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetArchiveWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func listPetArchiveAsRequest(options: ListPetArchiveOptions?) async throws -> BuiltRequest
-  {
-    record("listPetArchiveAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func listPetArchiveWithStreamingResponse(options: ListPetArchiveOptions?) async throws
-    -> ByteStream
-  {
-    record("listPetArchiveWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4415,19 +3782,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil }, next: { _ in nil })
   }
 
-  public func listPetCatalogAsRequest(options: ListPetCatalogOptions?) async throws -> BuiltRequest
-  {
-    record("listPetCatalogAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func listPetCatalogWithStreamingResponse(options: ListPetCatalogOptions?) async throws
-    -> ByteStream
-  {
-    record("listPetCatalogWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func listPetEvents(options: ListPetEventsOptions?) async throws -> PetEventPage {
     let parts: [String] = []
     var call = "listPetEvents(" + parts.joined(separator: ",") + ")"
@@ -4454,18 +3808,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
         throw NotFoundException(message: "missing")
       },
       items: { _ in nil }, next: { _ in nil })
-  }
-
-  public func listPetEventsAsRequest(options: ListPetEventsOptions?) async throws -> BuiltRequest {
-    record("listPetEventsAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func listPetEventsWithStreamingResponse(options: ListPetEventsOptions?) async throws
-    -> ByteStream
-  {
-    record("listPetEventsWithStreamingResponse")
-    throw NotFoundException(message: "missing")
   }
 
   public func listPetFeed(options: ListPetFeedOptions?) async throws -> [Pet] {
@@ -4495,18 +3837,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil })
   }
 
-  public func listPetFeedAsRequest(options: ListPetFeedOptions?) async throws -> BuiltRequest {
-    record("listPetFeedAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func listPetFeedWithStreamingResponse(options: ListPetFeedOptions?) async throws
-    -> ByteStream
-  {
-    record("listPetFeedWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func listPetMatches(options: ListPetMatchesOptions?) async throws -> PetMatchPage {
     let parts: [String] = []
     var call = "listPetMatches(" + parts.joined(separator: ",") + ")"
@@ -4522,19 +3852,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetMatchesWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func listPetMatchesAsRequest(options: ListPetMatchesOptions?) async throws -> BuiltRequest
-  {
-    record("listPetMatchesAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func listPetMatchesWithStreamingResponse(options: ListPetMatchesOptions?) async throws
-    -> ByteStream
-  {
-    record("listPetMatchesWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4566,19 +3883,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil }, next: { _ in nil })
   }
 
-  public func listPetNextUrlAsRequest(options: ListPetNextUrlOptions?) async throws -> BuiltRequest
-  {
-    record("listPetNextUrlAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func listPetNextUrlWithStreamingResponse(options: ListPetNextUrlOptions?) async throws
-    -> ByteStream
-  {
-    record("listPetNextUrlWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func listPetNotes(options: ListPetNotesOptions?) async throws -> PetNotePage {
     let parts: [String] = []
     var call = "listPetNotes(" + parts.joined(separator: ",") + ")"
@@ -4607,18 +3911,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil }, next: { _ in nil })
   }
 
-  public func listPetNotesAsRequest(options: ListPetNotesOptions?) async throws -> BuiltRequest {
-    record("listPetNotesAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func listPetNotesWithStreamingResponse(options: ListPetNotesOptions?) async throws
-    -> ByteStream
-  {
-    record("listPetNotesWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func listPetOffsets(options: ListPetOffsetsOptions?) async throws -> PetOffsetPage {
     let parts: [String] = []
     var call = "listPetOffsets(" + parts.joined(separator: ",") + ")"
@@ -4645,19 +3937,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
         throw NotFoundException(message: "missing")
       },
       items: { _ in nil })
-  }
-
-  public func listPetOffsetsAsRequest(options: ListPetOffsetsOptions?) async throws -> BuiltRequest
-  {
-    record("listPetOffsetsAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func listPetOffsetsWithStreamingResponse(options: ListPetOffsetsOptions?) async throws
-    -> ByteStream
-  {
-    record("listPetOffsetsWithStreamingResponse")
-    throw NotFoundException(message: "missing")
   }
 
   public func listPetPageNumbers(options: ListPetPageNumbersOptions?) async throws
@@ -4690,20 +3969,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil })
   }
 
-  public func listPetPageNumbersAsRequest(options: ListPetPageNumbersOptions?) async throws
-    -> BuiltRequest
-  {
-    record("listPetPageNumbersAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func listPetPageNumbersWithStreamingResponse(options: ListPetPageNumbersOptions?)
-    async throws -> ByteStream
-  {
-    record("listPetPageNumbersWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func listPetsAfter(options: ListPetsAfterOptions?) async throws -> PetAfterPage {
     let parts: [String] = []
     var call = "listPetsAfter(" + parts.joined(separator: ",") + ")"
@@ -4732,18 +3997,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil }, next: { _ in nil }, hasMore: { _ in nil })
   }
 
-  public func listPetsAfterAsRequest(options: ListPetsAfterOptions?) async throws -> BuiltRequest {
-    record("listPetsAfterAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func listPetsAfterWithStreamingResponse(options: ListPetsAfterOptions?) async throws
-    -> ByteStream
-  {
-    record("listPetsAfterWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func postNote(postNoteRequest: PostNoteRequest, options: PostNoteOptions?) async throws {
     let parts: [String] = []
     var call = "postNote(" + parts.joined(separator: ",") + ")"
@@ -4759,13 +4012,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "postNoteWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func postNoteAsRequest(postNoteRequest: PostNoteRequest, options: PostNoteOptions?)
-    async throws -> BuiltRequest
-  {
-    record("postNoteAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -4789,13 +4035,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func postNoteXmlAsRequest(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions?)
-    async throws -> BuiltRequest
-  {
-    record("postNoteXmlAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
   public func readPetAsMachine(petId: Int64, options: ReadPetAsMachineOptions?) async throws -> Pet
   {
     let parts: [String] = [
@@ -4816,20 +4055,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "readPetAsMachineWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func readPetAsMachineAsRequest(petId: Int64, options: ReadPetAsMachineOptions?)
-    async throws -> BuiltRequest
-  {
-    record("readPetAsMachineAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func readPetAsMachineWithStreamingResponse(petId: Int64, options: ReadPetAsMachineOptions?)
-    async throws -> ByteStream
-  {
-    record("readPetAsMachineWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4863,16 +4088,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func recordPetCatalogEntryAsRequest(
-    petId: Int64,
-    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
-      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-    options: RecordPetCatalogEntryOptions?
-  ) async throws -> BuiltRequest {
-    record("recordPetCatalogEntryAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
   public func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws {
     let parts: [String] = [
       String(describing: petId)
@@ -4892,13 +4107,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "registerPetWebhookWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func registerPetWebhookAsRequest(petId: Int64, options: RegisterPetWebhookOptions)
-    async throws -> BuiltRequest
-  {
-    record("registerPetWebhookAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -4923,13 +4131,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "schedulePetReminderWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func schedulePetReminderAsRequest(
-    petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?
-  ) async throws -> BuiltRequest {
-    record("schedulePetReminderAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -4962,20 +4163,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil }, next: { _ in nil })
   }
 
-  public func searchPetsByOwnerAsRequest(options: SearchPetsByOwnerOptions) async throws
-    -> BuiltRequest
-  {
-    record("searchPetsByOwnerAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func searchPetsByOwnerWithStreamingResponse(options: SearchPetsByOwnerOptions) async throws
-    -> ByteStream
-  {
-    record("searchPetsByOwnerWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func setPetAvatar(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?
   ) async throws {
@@ -4997,13 +4184,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetAvatarWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func setPetAvatarAsRequest(
-    petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?
-  ) async throws -> BuiltRequest {
-    record("setPetAvatarAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -5031,13 +4211,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func setPetAvatarJpegAsRequest(
-    petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions?
-  ) async throws -> BuiltRequest {
-    record("setPetAvatarJpegAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
   public func setPetAvatarPng(petId: Int64, body: BodySource, options: SetPetAvatarPngOptions?)
     async throws
   {
@@ -5059,13 +4232,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetAvatarPngWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func setPetAvatarPngAsRequest(
-    petId: Int64, body: BodySource, options: SetPetAvatarPngOptions?
-  ) async throws -> BuiltRequest {
-    record("setPetAvatarPngAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -5095,14 +4261,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func setPetAvatarThumbnailAsRequest(
-    petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
-    options: SetPetAvatarThumbnailOptions?
-  ) async throws -> BuiltRequest {
-    record("setPetAvatarThumbnailAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
   public func setPetPreferences(petId: Int64, options: SetPetPreferencesOptions) async throws
     -> ApiResponse
   {
@@ -5127,20 +4285,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func setPetPreferencesAsRequest(petId: Int64, options: SetPetPreferencesOptions)
-    async throws -> BuiltRequest
-  {
-    record("setPetPreferencesAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func setPetPreferencesWithStreamingResponse(
-    petId: Int64, options: SetPetPreferencesOptions
-  ) async throws -> ByteStream {
-    record("setPetPreferencesWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func updatePet(petId: Int64, pet: Pet, options: UpdatePetOptions?) async throws -> Pet {
     let parts: [String] = [
       String(describing: petId)
@@ -5160,20 +4304,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "updatePetWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func updatePetAsRequest(petId: Int64, pet: Pet, options: UpdatePetOptions?) async throws
-    -> BuiltRequest
-  {
-    record("updatePetAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func updatePetWithStreamingResponse(petId: Int64, pet: Pet, options: UpdatePetOptions?)
-    async throws -> ByteStream
-  {
-    record("updatePetWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -5201,13 +4331,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func updatePetProfileAsRequest(
-    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions?
-  ) async throws -> BuiltRequest {
-    record("updatePetProfileAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
   public func uploadPetCertificate(petId: Int64, options: UploadPetCertificateOptions) async throws
     -> ApiResponse
   {
@@ -5229,20 +4352,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "uploadPetCertificateWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func uploadPetCertificateAsRequest(petId: Int64, options: UploadPetCertificateOptions)
-    async throws -> BuiltRequest
-  {
-    record("uploadPetCertificateAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func uploadPetCertificateWithStreamingResponse(
-    petId: Int64, options: UploadPetCertificateOptions
-  ) async throws -> ByteStream {
-    record("uploadPetCertificateWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -5270,20 +4379,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func uploadPetDocumentAsRequest(petId: Int64, options: UploadPetDocumentOptions)
-    async throws -> BuiltRequest
-  {
-    record("uploadPetDocumentAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func uploadPetDocumentWithStreamingResponse(
-    petId: Int64, options: UploadPetDocumentOptions
-  ) async throws -> ByteStream {
-    record("uploadPetDocumentWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func uploadPetDocumentOctet(
     petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions?
   ) async throws -> ApiResponse {
@@ -5308,20 +4403,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func uploadPetDocumentOctetAsRequest(
-    petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions?
-  ) async throws -> BuiltRequest {
-    record("uploadPetDocumentOctetAsRequest")
-    throw NotFoundException(message: "missing")
-  }
-
-  public func uploadPetDocumentOctetWithStreamingResponse(
-    petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions?
-  ) async throws -> ByteStream {
-    record("uploadPetDocumentOctetWithStreamingResponse")
-    throw NotFoundException(message: "missing")
-  }
-
   public func uploadPetScan(
     petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
   ) async throws -> ByteStream {
@@ -5343,13 +4424,6 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "uploadPetScanWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundException(message: "missing")
-  }
-
-  public func uploadPetScanAsRequest(
-    petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
-  ) async throws -> BuiltRequest {
-    record("uploadPetScanAsRequest")
     throw NotFoundException(message: "missing")
   }
 }

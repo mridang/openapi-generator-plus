@@ -22,7 +22,7 @@ public final class RequestOptions {
 
   @Nullable private Integer timeout;
   @Nullable private Integer maxRetries;
-  @Nullable private List<String> omitHeaders;
+  private List<String> credentialOrigins = List.of();
 
   /** Creates options that keep the settings of the client. */
   public RequestOptions() {}
@@ -83,25 +83,24 @@ public final class RequestOptions {
   }
 
   /**
-   * Leaves default headers out of this call: it is sent as if neither the configuration nor the
-   * transport options held a header of these names, in any case. A header the call sets itself, and
-   * the credential of the client, are still sent. A name that no default header has does nothing.
+   * Names the origins, such as {@code https://files.example.com}, that a call with an absolute URL
+   * may send the credential of the client to, besides the origin of the base URL. An origin is the
+   * scheme, the host and the port. A call to any other origin is sent without it.
    *
-   * @param omitHeaders the names of the headers, or {@code null} for none
+   * @param credentialOrigins the allowed origins
    * @return this options instance for chaining
    */
-  public RequestOptions omitHeaders(@Nullable List<String> omitHeaders) {
-    this.omitHeaders = omitHeaders == null ? null : List.copyOf(omitHeaders);
+  public RequestOptions credentialOrigins(List<String> credentialOrigins) {
+    this.credentialOrigins = List.copyOf(credentialOrigins);
     return this;
   }
 
   /**
-   * Returns the names of the default headers this call leaves out.
+   * Returns the origins that may receive the credential besides that of the base URL.
    *
-   * @return the names, or {@code null} when none were set
+   * @return the allowed origins, empty for none
    */
-  @Nullable
-  public List<String> omitHeaders() {
-    return omitHeaders;
+  public List<String> credentialOrigins() {
+    return credentialOrigins;
   }
 }

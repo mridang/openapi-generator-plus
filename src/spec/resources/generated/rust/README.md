@@ -95,6 +95,10 @@ Name an idempotency header in the transport options and the SDK adds one generat
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
+### Saving and revoking a token
+
+An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `set_token_listener` hands you after every grant and refresh, and give it to `restore_token` before the first call. `set_token_params` adds parameters such as `audience` to every token request. `revoke_token` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
 ### Request id
 
 The SDK sends no request id by default. `TransportOptions::builder().inject_request_id(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
@@ -255,7 +259,7 @@ parameters, `raw_query(&str)` sets query text for the call, `raw_body(Vec<(Strin
 
 ### Undocumented fields and endpoints
 
-Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response. An absolute URL gets the credential of the client only when its scheme, host and port are those of the base URL; `credential_origins` allows other origins for one call.
 
 ```rust statements
 use petstore::api::options::*;
@@ -439,6 +443,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `export_order_parts` | `GET /store/orders/parts` | none |
 | `export_orders` | `GET /store/orders/export` | none |
 | `export_orders_sequence` | `GET /store/orders/sequence` | none |
+| `export_shelves` | `GET /store/shelf-export` | none |
 | `follow_orders` | `GET /store/orders/feed` | none |
 | `follow_orders` | `GET /store/orders/feed` | none |
 | `get_audit_trail` | `GET /store/audit` | none |

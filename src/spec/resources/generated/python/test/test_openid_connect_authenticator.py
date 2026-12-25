@@ -17,6 +17,7 @@ import pytest
 from typing import Any, Dict, List, NamedTuple, Optional, cast
 from urllib.parse import urlparse, parse_qs
 
+from petstore_client.auth.oauth.oauth2_token import OAuth2Token
 from petstore_client.auth.oauth.openid_connect_authenticator import (
     OpenIdConnectAuthenticator,
 )
@@ -29,6 +30,7 @@ from petstore_client.errors.oauth2_token_exception import OAuth2TokenException
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.clock import Clock
 from petstore_client.default_api_client import DefaultApiClient, RequestHandle
+from petstore_client.secret_string import SecretString
 
 
 class _SentRequest(NamedTuple):
@@ -1317,3 +1319,25 @@ class TestOidcIdTokenValidation:
 
         with pytest.raises(RuntimeError):
             auth.get_auth_headers()
+
+
+class TestSavedTokens:
+    @pytest.mark.bhv("authoidc950")
+    def test_a_token_restored_before_the_first_discovery_lets_the_open_id_connect_authenticator_authenticate_without_a_code_exchange_and_a_revoked_one_needs_a_new_exchange(
+        self,
+    ) -> None:
+        auth, api_client = _create_authenticator_with_discovery()
+        api_client.replies.append(ApiHttpResponse(200, "", ResponseHeaders()))
+        auth.restore_token(OAuth2Token(SecretString("saved")))
+
+        assert auth.get_auth_headers() == {"Authorization": "Bearer saved"}
+        auth.revoke_token("https://auth.example.com/revoke")
+
+        assert api_client.requests[1].body == (
+            "client_id=oidc_client&client_secret=oidc_secret&token=saved&token_type_hint=access_token"
+        )
+        with pytest.raises(RuntimeError) as raised:
+            auth.get_auth_headers()
+        assert (
+            str(raised.value) == "Must call exchange_code() before making API requests"
+        )

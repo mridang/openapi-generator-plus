@@ -106,7 +106,7 @@ class NoticesApi(BaseApi):
         options: Optional[AcknowledgeNoticeOptions] = None,
     ) -> NoticeAcknowledgement:
         """Acknowledge a notice
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: NoticeAcknowledgement
         :raises ApiException: if fails to make API call
 
@@ -134,8 +134,8 @@ class NoticesApi(BaseApi):
         self,
         options: Optional[AcknowledgeNoticeOptions] = None,
     ) -> "ApiResult[NoticeAcknowledgement]":
-        """Acknowledge a notice (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Acknowledge a notice, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -213,7 +213,7 @@ class NoticesApi(BaseApi):
     ) -> None:
         """Attach an image to the notice board
         :param body:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/*``); defaults to the first declared type when omitted.
         :raises ApiException: if fails to make API call
         """
@@ -231,9 +231,9 @@ class NoticesApi(BaseApi):
         options: Optional[AttachNoticeImageOptions] = None,
         request_content_type: Optional[str] = None,
     ) -> "ApiResult[None]":
-        """Attach an image to the notice board (with HTTP info)
+        """Attach an image to the notice board, with its status code, headers and body.
         :param body:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/*``); defaults to the first declared type when omitted.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call

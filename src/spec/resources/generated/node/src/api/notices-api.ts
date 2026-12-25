@@ -10,13 +10,10 @@
 import type { ApiClient, RequestOptions } from "../api-client.js";
 import { ApiException } from "../errors/api-exception.js";
 import type { ApiResult } from "../api-result.js";
-import type { BuiltRequest } from "../built-request.js";
 import type { BodySource } from "../body-source.js";
-import type { ByteStream } from "../byte-stream.js";
 import type { Authenticator } from "../auth/authenticator.js";
 import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
-import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import { NoticeAcknowledgement } from "../models/index.js";
@@ -24,41 +21,40 @@ import type { AcknowledgeNoticeOptions } from "./options/acknowledge-notice-opti
 
 /**
  * The contract of {@link NoticesApi}: every operation of the Notices API group and its
- * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
+ * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface NoticesApiInterface {
+  /**
+   * The `acknowledgeNotice` operation.
+   */
   acknowledgeNotice(
     options?: AcknowledgeNoticeOptions,
     requestOptions?: RequestOptions,
   ): Promise<NoticeAcknowledgement>;
+  /**
+   * The `acknowledgeNotice` operation with its status code, headers and body.
+   */
   acknowledgeNoticeWithHttpInfo(
     options?: AcknowledgeNoticeOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<NoticeAcknowledgement>>;
-  acknowledgeNoticeAsRequest(
-    options?: AcknowledgeNoticeOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  acknowledgeNoticeWithStreamingResponse(
-    options?: AcknowledgeNoticeOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
+  /**
+   * The `attachNoticeImage` operation.
+   */
   attachNoticeImage(
     body: BodySource,
     requestContentType?: string,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `attachNoticeImage` operation with its status code, headers and body.
+   */
   attachNoticeImageWithHttpInfo(
     body: BodySource,
     requestContentType?: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
-  attachNoticeImageAsRequest(
-    body: BodySource,
-    requestContentType?: string,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
 }
 
 /**
@@ -79,9 +75,9 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
    *
    * Response 200 example: Example
    * {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.reference  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return NoticeAcknowledgement
    * @throws {ApiException} if fails to make API call
    */
@@ -109,43 +105,14 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
   }
 
   /**
-   * Acknowledge a notice (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Acknowledge a notice, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async acknowledgeNoticeWithHttpInfo(
     options?: AcknowledgeNoticeOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<NoticeAcknowledgement>> {
-    return await this.invokeForResult(
-      this.#acknowledgeNoticeCall(options, requestOptions),
-      (json: unknown) =>
-        ObjectSerializer.deserialize(json, NoticeAcknowledgement)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `acknowledgeNotice` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async acknowledgeNoticeAsRequest(
-    options?: AcknowledgeNoticeOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#acknowledgeNoticeCall(options, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of acknowledgeNotice and describes its call. */
-  #acknowledgeNoticeCall(
-    options?: AcknowledgeNoticeOptions,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     const path = "/notices/acknowledgement";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
@@ -154,46 +121,32 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
       formBody["reference"] = options.reference;
     }
 
-    return this.atRequestUrl({
-      method: "POST",
+    return await this.invokeApiForResult(
+      "POST",
       path,
       queryParams,
       headerParams,
-      body: formBody,
-      accepts: ["application/json"],
-      contentType: "application/x-www-form-urlencoded",
-      auth: NO_AUTH,
-      rawBody: false,
-      operationName: "acknowledgeNotice",
+      formBody,
+      ["application/json"],
+      "application/x-www-form-urlencoded",
+      (json: unknown) =>
+        ObjectSerializer.deserialize(json, NoticeAcknowledgement)!,
+      NO_AUTH,
+      false,
+      "model",
+      "acknowledgeNotice",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "acknowledgeNotice",
-      urlTemplate: "/notices/acknowledgement",
-    });
-  }
-
-  /**
-   * Performs `acknowledgeNotice` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async acknowledgeNoticeWithStreamingResponse(
-    options?: AcknowledgeNoticeOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#acknowledgeNoticeCall(options, requestOptions),
+      undefined,
+      "acknowledgeNotice",
+      "/notices/acknowledgement",
     );
-    return result.data as ByteStream;
   }
 
   /**
    * Attach an image to the notice board
    * @param body  (required)
    * @param requestContentType optional request Content-Type; one of image/*. Defaults to the first declared type (application/octet-stream) when omitted.
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async attachNoticeImage(
@@ -209,8 +162,8 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
   }
 
   /**
-   * Attach an image to the notice board (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * Attach an image to the notice board, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async attachNoticeImageWithHttpInfo(
@@ -218,36 +171,6 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
     requestContentType?: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    return await this.invokeForResult(
-      this.#attachNoticeImageCall(body, requestContentType, requestOptions),
-      null,
-      undefined,
-    );
-  }
-
-  /**
-   * Builds the request of `attachNoticeImage` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async attachNoticeImageAsRequest(
-    body: BodySource,
-    requestContentType?: string,
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#attachNoticeImageCall(body, requestContentType, requestOptions),
-    );
-  }
-
-  /* Checks the arguments of attachNoticeImage and describes its call. */
-  #attachNoticeImageCall(
-    body: BodySource,
-    requestContentType?: string,
-    requestOptions?: RequestOptions,
-  ): OperationCall {
     if (body == null) {
       throw new TypeError(
         "Missing the required parameter 'body' when calling NoticesApi.attachNoticeImage",
@@ -288,21 +211,23 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
         `Unsupported request content-type '${requestContentType}' for attachNoticeImage; declared types are [${declaredContentTypes.join(", ")}]`,
       );
     }
-    return this.atRequestUrl({
-      method: "PUT",
+    return await this.invokeApiForResult(
+      "PUT",
       path,
       queryParams,
       headerParams,
-      body: body,
-      accepts: [],
-      contentType: requestContentType ?? "application/octet-stream",
-      auth: NO_AUTH,
-      rawBody: true,
-      operationName: "attachNoticeImage",
+      body,
+      [],
+      requestContentType ?? "application/octet-stream",
+      null,
+      NO_AUTH,
+      true,
+      undefined,
+      "attachNoticeImage",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "attachNoticeImage",
-      urlTemplate: "/notices/attachment",
-    });
+      undefined,
+      "attachNoticeImage",
+      "/notices/attachment",
+    );
   }
 }

@@ -96,6 +96,10 @@ transport = TransportOptions.builder().idempotency_header("{{idempotency.example
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
+### Saving and revoking a token
+
+An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `set_token_listener` hands you after every grant and refresh, and give it to `restore_token` before the first call. `set_token_params` adds parameters such as `audience` to every token request. `revoke_token` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
 ### Request id
 
 The SDK sends no request id by default. `TransportOptions.builder().inject_request_id(True)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
@@ -267,7 +271,7 @@ A custom `ApiClient` owns its own timeout, so only the headers, the retry budget
 
 ### Undocumented fields and endpoints
 
-Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response. An absolute URL gets the credential of the client only when its scheme, host and port are those of the base URL; `credential_origins` allows other origins for one call.
 
 {{#decided.clientWhen.hasExampleOperation}}
 ```python file
@@ -461,7 +465,7 @@ The SDK writes no log lines. To log requests, pass your own `urllib3.PoolManager
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
 
-`TransportOptions.builder()` sets `timeout` (milliseconds, one end-to-end budget across redirects and retries; `None` or at least 1), `proxy`, `verify_ssl`, `ca_cert_path`, `follow_redirects`, `max_redirects`, `user_agent`, `default_headers`, `inject_request_id`, `max_retries`, `idle_timeout` and `max_response_bytes`. The proxy is exactly what you configure: `HTTP_PROXY` and `NO_PROXY` are ignored.
+`TransportOptions.builder()` sets `timeout` (milliseconds, one end-to-end budget across redirects and retries; `None` or at least 1), `proxy`, `verify_ssl`, `ca_cert_path`, `follow_redirects`, `max_redirects`, `user_agent`, `default_headers`, `inject_request_id`, `max_retries`, `idle_timeout`, `max_response_bytes` and `async_transport`. The proxy is exactly what you configure: `HTTP_PROXY` and `NO_PROXY` are ignored.
 
 ### Versioning
 
@@ -557,6 +561,24 @@ Fails when a dependency has a known vulnerability (`pip-audit --skip-editable`, 
 matching the strict-type-coercion contract of the other SDKs.
 `AwareDatetime` rejects naive datetimes — RFC 3339 mandates a timezone
 offset.
+
+**Async transport.** By default a call is sent with urllib3 on a worker thread, so the thread
+pool of the event loop bounds how many calls run at once. For many calls at the same time,
+install the `httpx` extra (`pip install "{{projectName}}[httpx]"`) and turn on `async_transport`,
+which sends on the event loop itself. Everything else of the SDK stays the same.
+
+```python statements
+from {{packageName}}.client import {{clientClassName}}
+from {{packageName}}.transport_options import TransportOptions
+
+options = TransportOptions.builder().async_transport(True).build()
+client = {{clientClassName}}.with_token("https://api.example.com", "my-token", options)
+```
+
+A connection belongs to the event loop that opened it, so open and close the client inside that
+loop: `with` goes inside the coroutine you pass to `asyncio.run`, not around the call.
+`async_transport` cannot be combined with your own `pool_manager`. Token requests of an OAuth
+authenticator still use urllib3 on a worker thread.
 
 ## Caveats
 

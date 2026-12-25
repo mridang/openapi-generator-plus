@@ -140,7 +140,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a fallback, declaring a default response
    *
    * @param fallbackId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a {@code
@@ -152,10 +152,10 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read a fallback, declaring a default response
+   * Read a fallback, declaring a default response, with its status code, headers and body.
    *
    * @param fallbackId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a {@code
@@ -272,7 +272,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a member, declaring a 404 with a different schema
    *
    * @param memberId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a {@code
@@ -284,10 +284,10 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read a member, declaring a 404 with a different schema
+   * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
    *
    * @param memberId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a {@code
@@ -402,7 +402,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a project, declaring a 404 with its own schema
    *
    * @param projectId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a {@code
@@ -414,10 +414,10 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read a project, declaring a 404 with its own schema
+   * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
    *
    * @param projectId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a {@code
@@ -532,7 +532,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a range, declaring one schema for every 4XX status
    *
    * @param rangeId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a {@code
@@ -544,10 +544,11 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read a range, declaring one schema for every 4XX status
+   * Read a range, declaring one schema for every 4XX status, with its status code, headers and
+   * body.
    *
    * @param rangeId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a {@code
@@ -661,7 +662,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read an upstream, declaring one schema for every 5XX status
    *
    * @param upstreamId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a {@code
@@ -673,10 +674,11 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read an upstream, declaring one schema for every 5XX status
+   * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and
+   * body.
    *
    * @param upstreamId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a {@code
@@ -797,7 +799,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Take a lock, declaring one schema under two statuses
    *
    * @param lockId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.StateConflictException on HTTP 409 with a {@code
@@ -811,10 +813,10 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Take a lock, declaring one schema under two statuses
+   * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
    *
    * @param lockId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.StateConflictException on HTTP 409 with a {@code

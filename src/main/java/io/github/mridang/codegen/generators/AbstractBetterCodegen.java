@@ -26,6 +26,7 @@ import io.github.mridang.codegen.generators.operation.ErrorResponses;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.files.GenerationThreads;
 import io.github.mridang.codegen.generators.files.LineLengthGuard;
+import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.files.ProjectMetadata;
 import io.github.mridang.codegen.generators.files.RequestControls;
 import io.github.mridang.codegen.generators.model.EnumKinds;
@@ -389,6 +390,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         reservedWords = new HashSet<>(descriptor.reserved());
         applyTypeVocabulary(descriptor);
 
+        PackageOptions.register(cliOptions);
         cliOptions.add(CliOption.newString("clientClassName",
                 "Name of the generated API client class (default: Client).")
                 .defaultValue("Client"));
@@ -783,45 +785,42 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return false;
     }
 
-    protected static final String OPTION_REPOSITORY_URL = "repositoryUrl";
-    protected static final String OPTION_HOMEPAGE_URL = "homepageUrl";
-    protected static final String OPTION_AUTHORS = "authors";
-    protected static final String OPTION_DOCUMENTATION_URL = "documentationUrl";
-    protected static final String OPTION_ISSUE_TRACKER_URL = "issueTrackerUrl";
+    /** @deprecated Use {@link PackageOptions#REPOSITORY_URL}. */
+    @Deprecated
+    protected static final String OPTION_REPOSITORY_URL = PackageOptions.REPOSITORY_URL;
+
+    /** @deprecated Use {@link PackageOptions#HOMEPAGE_URL}. */
+    @Deprecated
+    protected static final String OPTION_HOMEPAGE_URL = PackageOptions.HOMEPAGE_URL;
+
+    /** @deprecated Use {@link PackageOptions#AUTHORS}. */
+    @Deprecated
+    protected static final String OPTION_AUTHORS = PackageOptions.AUTHORS;
+
+    /** @deprecated Use {@link PackageOptions#DOCUMENTATION_URL}. */
+    @Deprecated
+    protected static final String OPTION_DOCUMENTATION_URL = PackageOptions.DOCUMENTATION_URL;
+
+    /** @deprecated Use {@link PackageOptions#ISSUE_TRACKER_URL}. */
+    @Deprecated
+    protected static final String OPTION_ISSUE_TRACKER_URL = PackageOptions.ISSUE_TRACKER_URL;
 
     /**
      * Reads the package metadata options into the context the manifest and the README print: the
-     * authors as {@code authorsList} and {@code hasAuthors}, and {@code hasProjectUrls}. A URL option
-     * that was not given, or is blank, is removed, so a template shows only what was given.
+     * authors as {@code authorsList} and {@code hasAuthors}, and {@code hasProjectUrls}.
      *
      * @param escapeAuthors whether an author name is written inside a double-quoted manifest string,
      *     so a backslash and a double quote are escaped
      */
     protected final void putPackageMetadata(final boolean escapeAuthors) {
         final List<Map<String, String>> authorsList = new ArrayList<>();
-        final Object authorsOption = additionalProperties.get(OPTION_AUTHORS);
-        if (authorsOption != null) {
-            for (final String author : Splitter.on(',').split(String.valueOf(authorsOption))) {
-                if (!author.trim().isEmpty()) {
-                    final String name = author.trim();
-                    authorsList.add(Map.of(
-                            "name", escapeAuthors ? jsonStringBody(name) : name));
-                }
-            }
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
+            authorsList.add(Map.of("name", escapeAuthors ? jsonStringBody(name) : name));
         }
         additionalProperties.put("authorsList", authorsList);
         additionalProperties.put("hasAuthors", !authorsList.isEmpty());
-        boolean hasProjectUrls = false;
-        for (final String urlOption : new String[] {
-            OPTION_REPOSITORY_URL, OPTION_HOMEPAGE_URL, OPTION_DOCUMENTATION_URL, OPTION_ISSUE_TRACKER_URL}) {
-            final Object value = additionalProperties.get(urlOption);
-            if (value != null && !String.valueOf(value).trim().isEmpty()) {
-                hasProjectUrls = true;
-            } else {
-                additionalProperties.remove(urlOption);
-            }
-        }
-        additionalProperties.put("hasProjectUrls", hasProjectUrls);
+        additionalProperties.put("hasProjectUrls",
+                PackageOptions.URLS.stream().anyMatch(additionalProperties::containsKey));
     }
 
     /**
@@ -966,6 +965,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
            gemspec saying MIT alongside an Apache-2.0 LICENSE file. The value is
            an SPDX identifier, and licenseUrl is derived from it for the manifests
            that want a link rather than an identifier. */
+        PackageOptions.read(additionalProperties);
         licenseIdExplicit = additionalProperties.get("licenseId") != null;
         licenseUrlExplicit = additionalProperties.get("licenseUrl") != null;
         final String licenseId = getPropertyOrDefault("licenseId", "MIT");
@@ -1684,6 +1684,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         m.put("oauth2_device_authorization_authenticator", "OAuth2DeviceAuthorizationAuthenticator");
         m.put("openid_connect_authenticator", "OpenIdConnectAuthenticator");
         m.put("client_auth_method", "ClientAuthMethod");
+        m.put("oauth2_token", "OAuth2Token");
         return Collections.unmodifiableMap(m);
     }
 
@@ -1797,6 +1798,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     "auth/oauth/oauth2_token_manager.mustache",
                     getOAuthDir(),
                     toAuthFilename("oauth2_token_manager"));
+            filePlan.add(
+                    "auth/oauth/oauth2_token.mustache",
+                    getOAuthDir(),
+                    toAuthFilename("oauth2_token"));
         });
         filePlan.when(FileCondition.CLIENT_AUTHENTICATED_FLOW, () -> {
             filePlan.add(
@@ -5273,9 +5278,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return toEnumVarName(wire, datatype);
     }
 
-    /** The declared {@code enumVars} entry (name, wire, description) for a wire value. */
-    @SuppressWarnings("unchecked")
+    /**
+     * The declared {@code enumVars} entry (name, wire, description) for a wire value.
+     *
+     * @deprecated No generator reads it since Go declares no enum type for a parameter (D1062).
+     */
+    @Deprecated
     @Nullable
+    @SuppressWarnings("unchecked")
     protected static Map<String, Object> declaredEnumVar(
             @Nullable Map<String, Object> allowableValues, String wire) {
         if (allowableValues != null && allowableValues.get("enumVars") instanceof List) {
@@ -7593,8 +7603,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Puts the default User-Agent of the client, {@code <name>/<version> (<language>)}, where the templates
-     * read it.
+     * Puts the default User-Agent of the client, {@code <name>/<version> (<language>)}, and its product
+     * name alone, where the templates read them. The runtime joins the product name with the public version
+     * constant of the SDK, so the version is written once (D409).
      *
      * @param name the name of the package as its registry knows it
      * @param version the version of the package
@@ -7604,6 +7615,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String language = generator.endsWith("-plus")
                 ? generator.substring(0, generator.length() - "-plus".length())
                 : generator;
+        additionalProperties.put("userAgentProduct", name);
         additionalProperties.put("userAgentDefault", name + "/" + version + " (" + language + ")");
     }
 

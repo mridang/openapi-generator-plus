@@ -18,7 +18,7 @@
             )
 {{#vendorExtensions.py.when.tokenPaged}}
 
-        return Paginator.of_cursor(
+        return Paginator._of_cursor(
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
             fetch,
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
@@ -28,7 +28,7 @@
 {{/vendorExtensions.py.when.tokenPaged}}
 {{#vendorExtensions.py.when.idPaged}}
 
-        return Paginator.of_cursor(
+        return Paginator._of_cursor(
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
             fetch,
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
@@ -39,7 +39,7 @@
 {{/vendorExtensions.py.when.idPaged}}
 {{#vendorExtensions.py.when.offsetPaged}}
 
-        return Paginator.of_offset(
+        return Paginator._of_offset(
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
             fetch,
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
@@ -54,7 +54,7 @@
 {{/vendorExtensions.py.when.offsetPaged}}
 {{#vendorExtensions.py.when.pagePaged}}
 
-        return Paginator.of_page(
+        return Paginator._of_page(
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
             fetch,
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},

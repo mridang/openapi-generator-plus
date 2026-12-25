@@ -580,7 +580,7 @@ class BetterCSharpCodegenTest {
     assertEquals("Thing", stream.plainReturnType());
     assertEquals("PullStreamAsync", stream.plainMethodName());
     assertEquals("StreamOptions? streamOptions = null, ", stream.streamOptionsParam());
-    assertEquals("", stream.httpInfoSummarySuffix());
+    org.junit.jupiter.api.Assertions.assertFalse(String.valueOf(stream.plainSummaryTexts()).contains("status code"));
     assertEquals("The open stream; dispose it (<c>await using</c>) when you stop early.",
         stream.returnsDoc());
   }
@@ -593,7 +593,7 @@ class BetterCSharpCodegenTest {
     assertTrue(result.plainReturnType().startsWith("ApiResult<"));
     assertEquals("PullWithHttpInfoAsync", result.plainMethodName());
     assertEquals("", result.streamOptionsParam());
-    assertEquals(" (with HTTP info)", result.httpInfoSummarySuffix());
+    assertEquals(1, result.plainSummaryTexts().size());
     assertEquals("ApiResult containing the response data, status code, raw body, and headers.",
         result.returnsDoc());
   }
@@ -649,8 +649,8 @@ class BetterCSharpCodegenTest {
     deprecated.isDeprecated = true;
     final CodegenParameter live = new CodegenParameter();
 
-    assertEquals(" (deprecated)", new BetterCSharpCodegen.ParameterText(deprecated).deprecatedSuffix());
-    assertEquals("", new BetterCSharpCodegen.ParameterText(live).deprecatedSuffix());
+    assertEquals(" (optional) (deprecated)", new BetterCSharpCodegen.ParameterText(deprecated).deprecatedSuffix());
+    assertEquals(" (optional)", new BetterCSharpCodegen.ParameterText(live).deprecatedSuffix());
   }
 
   @Test
@@ -979,10 +979,10 @@ class BetterCSharpCodegenTest {
     assertEquals(List.of(), plain.exampleMarkerLines());
     assertEquals(List.of(), plain.extensionMarkerLines());
     assertEquals(List.of(), plain.fieldOptionsDocLines());
-    assertEquals(List.of("/// <param name=\"options\">Options carrying the per-call settings."
+    assertEquals(List.of("/// <param name=\"options\">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL."
         + "</param>"), plain.settingsOptionsDocLines());
-    assertEquals(List.of("/// <param name=\"options\">Options for query, header, form, and cookie parameters; they are"
-        + " sent on every page.</param>"), plain.optionsArgumentLines());
+    assertEquals(List.of("/// <param name=\"options\">The per-call timeout, retry count, headers, raw query, raw body and omitted headers,"
+        + " sent with every page, and the request URL of the first page.</param>"), plain.optionsArgumentLines());
     assertEquals(List.of(), plain.optionNullGuardLines());
     assertEquals(List.of("ArgumentNullException.ThrowIfNull(options);"),
         operationText(false, true).optionNullGuardLines());
@@ -1422,7 +1422,9 @@ class BetterCSharpCodegenTest {
       final io.github.mridang.codegen.generators.model.DecidedModel decided = required
           ? decide(schemas("Holder", object(schemas("value", schema), "value")), "Holder")
           : decide(schemas("Holder", object(schemas("value", schema))), "Holder");
-      property.vendorExtensions.put("decided", decided.fields().get(0));
+      final var field = decided.fields().get(0);
+      field.note(field.deprecated(), field.readOnly(), field.writeOnly());
+      property.vendorExtensions.put("decided", field);
       final CodegenModel model = new CodegenModel();
       model.classname = "Holder";
       model.vars.add(property);
@@ -1701,7 +1703,7 @@ class BetterCSharpCodegenTest {
       property.name = "name";
       property.baseName = "name";
       final BetterCSharpCodegen.PropertyText text = property(marked, true, property);
-      assertEquals(List.of("/// <remarks>This property is read-only.</remarks>"), text.readOnlyLines());
+      assertEquals(List.of("/// <remarks>Read-only: set by the server, and still sent and received like any other property.</remarks>"), text.readOnlyLines());
       assertEquals(List.of("/// <remarks>Deprecated.</remarks>"), text.deprecationLines());
       assertEquals(List.of("[JsonRequired]"), text.jsonRequiredLines());
     }

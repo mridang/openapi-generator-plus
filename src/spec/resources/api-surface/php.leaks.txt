@@ -572,6 +572,7 @@ class PetstoreClient\Models\AuditShelvesResponse implements Ds\Hashable, Stringa
 class PetstoreClient\Models\CatalogEntry implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\ConstUnion implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\CountShelvesResponse implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\ExportShelvesResponse implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\DefaultsMeasure implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\DossierEither implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\DossierEnvelope implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections

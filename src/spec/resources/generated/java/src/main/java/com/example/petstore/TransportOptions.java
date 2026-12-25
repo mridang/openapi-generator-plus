@@ -526,7 +526,7 @@ public final class TransportOptions {
     @Nullable private Integer timeout = 60000;
     private boolean followRedirects = true;
     @Nullable private Integer maxRedirects = null;
-    @Nullable private String userAgent = "petstore-client/2.4.1 (java)";
+    @Nullable private String userAgent = "petstore-client/" + Client.VERSION + " (java)";
     private final Map<String, String> defaultHeaders = new HashMap<>();
     private boolean injectRequestId = false;
     @Nullable private java.net.http.HttpClient httpClient = null;

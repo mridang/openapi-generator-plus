@@ -16,7 +16,7 @@ class RequestOptions {
   const RequestOptions({
     this.timeout,
     this.maxRetries,
-    this.omitHeaders,
+    this.credentialOrigins = const [],
     this.cancellationToken,
   });
 
@@ -29,11 +29,11 @@ class RequestOptions {
   /// the transport's value.
   final int? maxRetries;
 
-  /// Default headers to leave out of this call: it is sent as if neither the
-  /// configuration nor the transport options held a header of these names, in
-  /// any case. A header the call sets itself, and the credential of the client,
-  /// are still sent. A name that no default header has does nothing.
-  final List<String>? omitHeaders;
+  /// The origins, such as `https://files.example.com`, that a call with an
+  /// absolute URL may send the credential of the client to, besides the origin
+  /// of the base URL. An origin is the scheme, the host and the port. A request
+  /// to any other origin goes out without the credential.
+  final List<String> credentialOrigins;
 
   /// Cancels this call: a token that is already cancelled sends nothing, and
   /// one cancelled while the call runs aborts its request (and the token

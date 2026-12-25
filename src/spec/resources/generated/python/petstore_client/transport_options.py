@@ -11,8 +11,9 @@ import math
 import re
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Mapping, Optional
 
+from petstore_client import __version__
 from petstore_client.cancellation_token import CancellationToken
 from urllib.parse import urlparse, urlsplit
 
@@ -175,23 +176,6 @@ def _assert_valid_idempotency_header(idempotency_header: Optional[str]) -> None:
         )
 
 
-def _assert_valid_attempt_header(attempt_header: Optional[str]) -> None:
-    """Reject an attempt number header name that is not ``None`` or an HTTP token (D962).
-
-    Shared by the constructor and the builder so a ``TransportOptions`` built
-    directly cannot carry a name the builder would have refused.
-
-    Raises:
-        ValueError: If the name is not a valid header name.
-    """
-    if attempt_header is None:
-        return
-    if not isinstance(attempt_header, str) or _TOKEN.fullmatch(attempt_header) is None:
-        raise ValueError(
-            f"Invalid attemptHeader: must be a valid HTTP header name (got '{attempt_header}')"
-        )
-
-
 def _assert_valid_max_redirects(max_redirects: Optional[int]) -> None:
     """Reject a redirect budget that is not ``None`` or a whole number of at least zero.
 
@@ -212,8 +196,6 @@ def _assert_valid_max_redirects(max_redirects: Optional[int]) -> None:
             f"Invalid maxRedirects: must be a non-negative integer (got {max_redirects})"
         )
 
-
-_CONTROL_CHARACTER = re.compile(r"[\x00-\x1f\x7f]")
 
 _RAW_QUERY = re.compile(r"(?:[A-Za-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*")
 
@@ -253,76 +235,30 @@ def _assert_valid_raw_body(raw_body: Optional[Mapping[str, Any]]) -> None:
         raise ValueError("Invalid raw body: must be a mapping with string keys")
 
 
-def _assert_valid_request_url(request_url: Optional[str]) -> None:
-    """Reject a per-call request URL that is not an absolute ``http`` or ``https`` URL (D966).
-
-    The value is never echoed, because it can hold a secret.
-
-    Raises:
-        ValueError: If the URL has another scheme, no host or a control character.
-    """
-    if request_url is None:
-        return
-    valid = isinstance(request_url, str) and request_url.startswith(
-        ("http://", "https://")
-    )
-    if valid:
-        try:
-            parsed = urlsplit(request_url)
-            # Reading the port checks it.
-            valid = bool(parsed.hostname) and (parsed.port is None or parsed.port >= 0)
-        except ValueError:
-            valid = False
-    if not valid or _CONTROL_CHARACTER.search(request_url) is not None:
-        raise ValueError("requestUrl must be an absolute http or https URL")
-
-
-def _validated_omit_headers(
-    omit_headers: Optional[Sequence[str]],
-) -> Optional[Tuple[str, ...]]:
-    """A read-only copy of the names of the default headers that a call leaves out (D961).
-
-    Raises:
-        ValueError: If the value is not a list of names. A single string is refused too,
-            because it would be read as a list of its characters.
-    """
-    if omit_headers is None:
-        return None
-    if isinstance(omit_headers, str) or not all(
-        isinstance(name, str) for name in omit_headers
-    ):
-        raise ValueError("Invalid omit headers: must be a list of header names")
-    return tuple(omit_headers)
-
-
 def _validated_call_headers(
     timeout: Optional[int],
     headers: Optional[Mapping[str, str]],
     max_retries: Optional[int],
     raw_query: Optional[str] = None,
     raw_body: Optional[Mapping[str, Any]] = None,
-    request_url: Optional[str] = None,
 ) -> Optional[Mapping[str, str]]:
     """Validate the per-call settings of an Options object and freeze its headers.
 
     The rules are the transport's own: the timeout is ``None`` or at least one
     millisecond, the retry budget a whole number of at least zero. The raw query
     holds only URL query characters and complete percent-encodings. The raw body
-    is a mapping with string keys. The request URL is an absolute ``http`` or
-    ``https`` URL.
+    is a mapping with string keys.
 
     Raises:
         ValueError: If the timeout or the retry budget is out of range, the
-            raw query holds a character that is not allowed in a URL query,
-            the raw body is not a mapping with string keys, or the request URL
-            is not an absolute URL.
+            raw query holds a character that is not allowed in a URL query, or
+            the raw body is not a mapping with string keys.
     """
     _assert_valid_timeout(timeout)
     if max_retries is not None:
         _assert_valid_max_retries(max_retries)
     _assert_valid_raw_query(raw_query)
     _assert_valid_raw_body(raw_body)
-    _assert_valid_request_url(request_url)
     return None if headers is None else MappingProxyType(dict(headers))
 
 
@@ -433,7 +369,7 @@ class TransportOptions:
     uses the HTTP client's built-in default.
     """
 
-    user_agent: Optional[str] = "petstore-client/2.4.1 (python)"
+    user_agent: Optional[str] = f"petstore-client/{__version__} (python)"
     """Custom ``User-Agent`` header value.
 
     When set, this value is sent as the ``User-Agent`` header on every
@@ -532,25 +468,18 @@ class TransportOptions:
     headers, is kept.
     """
 
-    attempt_header: Optional[str] = None
-    """The name of the header that carries the attempt number, or ``None`` for none (the default).
+    async_transport: bool = False
+    """Whether calls are sent on the event loop with httpx instead of with urllib3 on worker threads.
 
-    When set, such as to ``X-Attempt-Number``, every send carries the number of its
-    attempt: ``1`` for the first and one more for each retry. It is the ``attempt`` of the
-    :class:`RetryInfo` a call hook is told of. A header of that name you send yourself, in
-    the default or the per-call headers, is kept.
-    """
-
-    compress_requests: bool = False
-    """Whether the bodies the SDK serialises (JSON, forms and text) are sent gzipped with ``Content-Encoding: gzip``.
-
-    A :class:`BodySource`, a multipart body and a call that carries its own
-    ``Content-Encoding`` header are never compressed. When the server answers 415,
-    the body is sent once more as it is, whatever the method; that is not a retry.
+    With ``False`` (the default) a call occupies a worker thread until its response is read, so
+    the thread pool of the event loop bounds how many calls run at once. With ``True`` a call
+    waits on the event loop, and only the connections bound it. It needs httpx, which
+    ``pip install petstore-client[httpx]`` adds. A call behaves the same with both. It is
+    read by :class:`Client` and cannot be combined with its ``pool_manager``.
     """
 
     def __post_init__(self) -> None:
-        """Validate the proxy, the timeout, the retry count, the redirect budget, the body limit, the names of the idempotency and attempt headers and the content decoder names, and make default_headers and content_decoders immutable MappingProxyTypes."""
+        """Validate the proxy, the timeout, the retry count, the redirect budget, the body limit, the idempotency header name and the content decoder names, and make default_headers and content_decoders immutable MappingProxyTypes."""
         _assert_valid_proxy(self.proxy)
         _assert_valid_timeout(self.timeout)
         _assert_valid_max_retries(self.max_retries)
@@ -560,7 +489,6 @@ class TransportOptions:
         _assert_valid_max_redirects(self.max_redirects)
         _assert_valid_max_response_bytes(self.max_response_bytes)
         _assert_valid_idempotency_header(self.idempotency_header)
-        _assert_valid_attempt_header(self.attempt_header)
         if not isinstance(self.default_headers, MappingProxyType):
             object.__setattr__(
                 self, "default_headers", MappingProxyType(dict(self.default_headers))
@@ -589,7 +517,7 @@ class TransportOptions:
             f"max_response_bytes={self.max_response_bytes!r}, "
             f"content_decoders={list(self.content_decoders)!r}, "
             f"idempotency_header={self.idempotency_header!r}, "
-            f"attempt_header={self.attempt_header!r}, compress_requests={self.compress_requests!r})"
+            f"async_transport={self.async_transport!r})"
         )
 
     @classmethod
@@ -617,8 +545,6 @@ class TransportOptionsBuilder:
     - ``max_response_bytes`` -- ``None`` (no limit)
     - ``content_decoders`` -- none
     - ``idempotency_header`` -- ``None`` (no key is added)
-    - ``attempt_header`` -- ``None`` (no attempt number is sent)
-    - ``compress_requests`` -- ``False``
     - ``user_agent`` -- a package-specific default string
     - All other fields -- ``None`` or empty
 
@@ -638,7 +564,7 @@ class TransportOptionsBuilder:
         self._timeout: Optional[int] = 60000
         self._follow_redirects: bool = True
         self._max_redirects: Optional[int] = None
-        self._user_agent: Optional[str] = "petstore-client/2.4.1 (python)"
+        self._user_agent: Optional[str] = f"petstore-client/{__version__} (python)"
         self._default_headers: Dict[str, str] = {}
         self._inject_request_id: bool = False
         self._max_retries: int = 2
@@ -646,10 +572,9 @@ class TransportOptionsBuilder:
         self._idle_timeout: Optional[int] = 60000
         self._max_response_bytes: Optional[int] = None
         self._content_decoders: Dict[str, Callable[[bytes], bytes]] = {}
+        self._async_transport: bool = False
         self._cancellation_token: Optional[CancellationToken] = None
         self._idempotency_header: Optional[str] = None
-        self._attempt_header: Optional[str] = None
-        self._compress_requests: bool = False
 
     def verify_ssl(self, verify_ssl: bool) -> "TransportOptionsBuilder":
         """Enable or disable TLS certificate verification.
@@ -900,37 +825,18 @@ class TransportOptionsBuilder:
         self._idempotency_header = idempotency_header
         return self
 
-    def attempt_header(
-        self, attempt_header: Optional[str]
-    ) -> "TransportOptionsBuilder":
-        """Name the header that carries the number of the attempt.
-
-        See :attr:`TransportOptions.attempt_header` for the numbers it carries.
+    def async_transport(self, async_transport: bool) -> "TransportOptionsBuilder":
+        """Set whether calls are sent on the event loop with httpx.
 
         Args:
-            attempt_header: The header name, such as ``X-Attempt-Number``, or
-                ``None`` to send no attempt number (the default).
-
-        Raises:
-            ValueError: If the name is not a valid header name.
+            async_transport: ``True`` sends with httpx, which
+                ``pip install petstore-client[httpx]`` adds; ``False`` (the default)
+                sends with urllib3 on worker threads.
 
         Returns:
             This builder.
         """
-        _assert_valid_attempt_header(attempt_header)
-        self._attempt_header = attempt_header
-        return self
-
-    def compress_requests(self, compress_requests: bool) -> "TransportOptionsBuilder":
-        """Send the bodies the SDK serialises gzipped (see :attr:`TransportOptions.compress_requests`).
-
-        Args:
-            compress_requests: ``True`` to compress, ``False`` (the default) to send them as they are.
-
-        Returns:
-            This builder.
-        """
-        self._compress_requests = compress_requests
+        self._async_transport = async_transport
         return self
 
     def build(self) -> TransportOptions:
@@ -956,6 +862,5 @@ class TransportOptionsBuilder:
             content_decoders=self._content_decoders,
             cancellation_token=self._cancellation_token,
             idempotency_header=self._idempotency_header,
-            attempt_header=self._attempt_header,
-            compress_requests=self._compress_requests,
+            async_transport=self._async_transport,
         )

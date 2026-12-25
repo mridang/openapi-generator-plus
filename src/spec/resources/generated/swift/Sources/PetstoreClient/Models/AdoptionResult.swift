@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// AdoptionResult The decision on an adoption, discriminated by outcome
+/// The decision on an adoption, discriminated by outcome
 public struct AdoptionResult: Codable, @unchecked Sendable {
   private let _value: Any
 

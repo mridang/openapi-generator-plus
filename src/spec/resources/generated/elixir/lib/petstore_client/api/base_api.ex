@@ -135,8 +135,6 @@ defmodule PetstoreClient.Api.BaseApi do
     :idle_timeout,
     :raw_query,
     :raw_body,
-    :omit_headers,
-    :request_url,
     :cancellation_token
   ]
 
@@ -145,8 +143,7 @@ defmodule PetstoreClient.Api.BaseApi do
 
   @doc false
   # The per-call settings of one operation call: `:timeout` (milliseconds),
-  # `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:omit_headers`, `:request_url` and
-  # `:cancellation_token` (a `CancellationToken`),
+  # `:headers`, `:max_retries`, `:raw_query`, `:raw_body` and `:cancellation_token` (a `CancellationToken`),
   # read from the operation's options struct and then from its `opts` keyword
   # list, which wins. A setting that is nil is left out. An invalid one raises
   # `ArgumentError` before any request is built.
@@ -167,10 +164,7 @@ defmodule PetstoreClient.Api.BaseApi do
 
     from_options
     |> Keyword.merge(per_call)
-    # `:none` takes back the `request_url` of the options struct (see `page_settings/2`).
-    |> Enum.reject(fn {key, value} ->
-      is_nil(value) or (key == :request_url and value == :none)
-    end)
+    |> Enum.reject(fn {_key, value} -> is_nil(value) end)
     |> Enum.map(&validate_call_setting/1)
   end
 
@@ -225,25 +219,6 @@ defmodule PetstoreClient.Api.BaseApi do
     raise ArgumentError, "Invalid rawBody: must be a map with string keys"
   end
 
-  defp validate_call_setting({:omit_headers, names}) do
-    if is_list(names) and Enum.all?(names, &is_binary/1) do
-      {:omit_headers, names}
-    else
-      raise ArgumentError,
-            "Invalid omitHeaders: must be a list of header names (got #{inspect(names)})"
-    end
-  end
-
-  # The value is never repeated in the error, because a URL may hold a credential.
-  defp validate_call_setting({:request_url, url}) do
-    with true <- is_binary(url) and String.starts_with?(url, ["http://", "https://"]),
-         {:ok, %URI{host: host}} when host not in [nil, ""] <- URI.new(url) do
-      {:request_url, url}
-    else
-      _ -> raise ArgumentError, "requestUrl must be an absolute http or https URL"
-    end
-  end
-
   defp validate_call_setting({:idle_timeout, idle}) when is_integer(idle) and idle >= 0,
     do: {:idle_timeout, idle}
 
@@ -285,154 +260,6 @@ defmodule PetstoreClient.Api.BaseApi do
     |> Map.put(name, value)
   end
 
-  @doc false
-  # The settings of one page of a cursor, offset or page number list: a `request_url` is the first
-  # page only, so every later page goes to the documented URL.
-  @spec page_settings(keyword(), boolean()) :: keyword()
-  def page_settings(opts, true), do: opts
-  def page_settings(opts, false), do: Keyword.put(opts, :request_url, :none)
-
-  @doc false
-  # The settings of the page that a next link named; `nil` is the first page. The link already holds
-  # the whole query, so the raw query is not appended again, and the paginator has checked its origin.
-  @spec follow_page(keyword(), String.t() | nil) :: keyword()
-  def follow_page(opts, nil), do: opts
-  def follow_page(opts, page_url), do: Keyword.merge(opts, request_url: page_url, raw_query: "")
-
-  # One call as its operation describes it: the arguments of `invoke_api_for_result/12` by name.
-  @typep call_params :: %{
-           method: atom(),
-           path: String.t(),
-           query_params: map() | [{String.t(), term()}],
-           header_params: map(),
-           body: term(),
-           accepts: [String.t()] | nil,
-           content_type: String.t() | nil,
-           return_type: return_type(),
-           auth: map() | :"$openapi_generator_plus_no_auth$" | nil,
-           call: keyword(),
-           errors: %{optional(String.t()) => module()}
-         }
-
-  @doc false
-  # Applies the `request_url` of a call: the URL takes the place of the path and the query, and the
-  # credential stays at home when the URL has another origin than the base URL. A fragment is never
-  # sent, and a query appended after it would be lost.
-  @spec at_request_url(state(), call_params()) :: call_params()
-  def at_request_url(state, params) do
-    case Keyword.get(params.call, :request_url) do
-      nil ->
-        params
-
-      url ->
-        # A base URL with user information gives it to the next links that a paginator resolves
-        # against it, and those stay at home.
-        home = authority_of(url) == authority_of(state.config.base_url)
-
-        auth =
-          if home or credential_allowed?(url, state.config.base_url, []),
-            do: params.auth,
-            else: @no_auth
-
-        %{params | path: url |> String.split("#", parts: 2) |> hd(), query_params: [], auth: auth}
-    end
-  end
-
-  # The text of a URL before its path, from the scheme on.
-  defp authority_of(url),
-    do: ~r{\A[^:]*://[^/?#]*} |> Regex.run(url) |> List.wrap() |> List.first()
-
-  # Whether a call may send the credential of the client to `path`: always for a path under the base
-  # URL, and for an absolute URL only when its origin is that of the base URL or one of `origins`. A
-  # URL that holds user information or a backslash before its path is refused, because two URL
-  # parsers can read a different host from it.
-  defp credential_allowed?(path, base_url, origins) do
-    case String.split(path, "://", parts: 2) do
-      ["/" <> _ | _] ->
-        true
-
-      [_relative] ->
-        true
-
-      [_scheme, rest] ->
-        authority = rest |> String.split(["/", "?", "#"], parts: 2) |> hd()
-
-        not String.contains?(authority, ["@", "\\"]) and
-          Enum.any?([base_url | origins], &PetstoreClient.DefaultApiClient.same_origin?(&1, path))
-    end
-  end
-
-  @doc false
-  # Sends a described call and returns its full result.
-  @spec invoke(state(), call_params()) ::
-          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
-  def invoke(state, params) do
-    invoke_api_for_result(
-      state,
-      params.method,
-      params.path,
-      params.query_params,
-      params.header_params,
-      params.body,
-      params.accepts,
-      params.content_type,
-      params.return_type,
-      params.auth,
-      params.call,
-      params.errors
-    )
-  end
-
-  @doc false
-  # Sends a described call and returns its response as soon as the headers arrive, with the body
-  # unread and undecoded.
-  @spec invoke_streaming(state(), call_params()) ::
-          {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
-  def invoke_streaming(state, params) do
-    case invoke(state, %{params | call: Keyword.put(params.call, :stream, true)}) do
-      {:ok, result} -> {:ok, result.data}
-      {:error, _} = error -> error
-    end
-  end
-
-  @doc false
-  # The request that a described call would send first, without sending it and without calling the
-  # call hook (D964). A multipart body is encoded here, so any sender can use it.
-  @spec as_request(state(), call_params()) ::
-          {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
-  def as_request(state, params) do
-    admitted(state, params.body, params.content_type, params.call, fn ->
-      method = method_atom(params.method)
-      target = {method, request_url(state, params.path)}
-      payload = {params.query_params, params.header_params, params.body}
-
-      {_auth, build_request} =
-        prepare_call(
-          state,
-          target,
-          payload,
-          {params.accepts, params.content_type},
-          {params.auth, params.call},
-          nil
-        )
-
-      ctx = call_context(state, params.call, nil)
-      :ok = PetstoreClient.CancellationToken.check!(ctx.tokens)
-      {request, _ctx} = next_request(build_request, ctx)
-      built_request(method, request)
-    end)
-  rescue
-    error in [PetstoreClient.Errors.CancelledException] -> {:error, error}
-  end
-
-  # A body that cannot be encoded is an error of the call, as it is when the transport encodes it.
-  defp built_request(method, {url, headers, body}) do
-    {body, headers} = PetstoreClient.DefaultApiClient.encode_body(body, headers)
-    {:ok, %PetstoreClient.BuiltRequest{method: method, url: url, headers: headers, body: body}}
-  rescue
-    error -> {:error, error}
-  end
-
   # The HTTP methods the `request` call of the client accepts.
   @request_methods String.split("GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE", ", ")
 
@@ -452,7 +279,14 @@ defmodule PetstoreClient.Api.BaseApi do
     method = request_method(method)
     path = checked_request_path(path)
     query_params = request_query(query)
-    call = call_settings(nil, [{:headers, headers} | request_settings(options)])
+    {origins, settings} = Keyword.pop(request_settings(options), :credential_origins)
+    call = call_settings(nil, [{:headers, headers} | settings])
+    # A nil authenticator is the credential of the client, the sentinel is none.
+    auth =
+      if credential_allowed?(path, state.config.base_url, credential_origins(origins)),
+        do: nil,
+        else: @no_auth
+
     operation = {"request", path}
 
     invoke_api_for_result(
@@ -465,7 +299,7 @@ defmodule PetstoreClient.Api.BaseApi do
       ["application/json"],
       "application/json",
       @untyped_json,
-      nil,
+      auth,
       Keyword.put(call, :operation, operation),
       %{}
     )
@@ -495,6 +329,34 @@ defmodule PetstoreClient.Api.BaseApi do
 
   defp checked_request_path(_path) do
     raise ArgumentError, "The path must start with '/' or be an absolute URL"
+  end
+
+  # Whether a `request` call may send the credential of the client to `path`: always for a path
+  # under the base URL, and for an absolute URL only when its origin is that of the base URL or
+  # one of `origins`. A URL that holds user information or a backslash before its path is refused,
+  # because two URL parsers can read a different host from it.
+  defp credential_allowed?("/" <> _path, _base_url, _origins), do: true
+
+  defp credential_allowed?(url, base_url, origins) do
+    [_scheme, rest] = String.split(url, "://", parts: 2)
+    [authority | _path] = String.split(rest, ["/", "?", "#"], parts: 2)
+
+    not String.contains?(authority, ["@", "\\"]) and match?({:ok, _uri}, URI.new(url)) and
+      Enum.any?([base_url | origins], fn origin ->
+        match?({:ok, _uri}, URI.new(origin)) and
+          PetstoreClient.DefaultApiClient.same_origin?(origin, url)
+      end)
+  end
+
+  defp credential_origins(nil), do: []
+
+  defp credential_origins(origins) do
+    if is_list(origins) and Enum.all?(origins, &is_binary/1) do
+      origins
+    else
+      raise ArgumentError,
+            "Invalid credential_origins: must be a list of strings (got #{inspect(origins)})"
+    end
   end
 
   # The query of a `request` call as the list of `{name, value}` pairs that is sent, in order: a
@@ -548,12 +410,12 @@ defmodule PetstoreClient.Api.BaseApi do
 
   defp request_settings(%PetstoreClient.RequestOptions{} = options) do
     options
-    |> Map.take([:timeout, :max_retries, :omit_headers, :cancellation_token])
+    |> Map.take([:timeout, :max_retries, :cancellation_token, :credential_origins])
     |> Map.to_list()
   end
 
   defp request_settings(options) when is_list(options) do
-    Keyword.validate!(options, [:timeout, :max_retries, :omit_headers, :cancellation_token])
+    Keyword.validate!(options, [:timeout, :max_retries, :cancellation_token, :credential_origins])
   end
 
   defp request_settings(_options) do
@@ -586,7 +448,7 @@ defmodule PetstoreClient.Api.BaseApi do
       security schemes, the no-auth sentinel for `security: []`, or `nil` to use
       the client-level authenticator.
     * `call` - Per-call settings (`:timeout`, `:headers`, `:max_retries`, `:raw_query`,
-      `:raw_body`, `:omit_headers`, `:cancellation_token`), as built by `call_settings/2`. Defaults to none.
+      `:raw_body`, `:cancellation_token`), as built by `call_settings/2`. Defaults to none.
     * `errors` - The error module of each error schema the operation declares, by
       declared status (`"404"`, `"4XX"`, `"5XX"` or `"default"`); see
       `PetstoreClient.Errors.ApiException.from_response/4`. Defaults to none.
@@ -681,26 +543,6 @@ defmodule PetstoreClient.Api.BaseApi do
         call \\ [],
         errors \\ %{}
       ) do
-    admitted(state, body, content_type, call, fn ->
-      run_api_call(
-        state,
-        method,
-        path,
-        query_params,
-        header_params,
-        body,
-        accepts,
-        content_type,
-        return_type,
-        auth,
-        call,
-        errors
-      )
-    end)
-  end
-
-  # Runs `fun` for one call that is checked and counted by the client.
-  defp admitted(state, body, content_type, call, fun) do
     # With validate_constraints on, a body that breaks a validation keyword of
     # its schema is refused before anything is built, hooked or sent.
     if Map.get(state.config, :validate_constraints) && body != nil do
@@ -719,7 +561,20 @@ defmodule PetstoreClient.Api.BaseApi do
     :ok = PetstoreClient.DefaultApiClient.begin_request(api_client)
 
     try do
-      fun.()
+      run_api_call(
+        state,
+        method,
+        path,
+        query_params,
+        header_params,
+        body,
+        accepts,
+        content_type,
+        return_type,
+        auth,
+        call,
+        errors
+      )
     after
       leave(state, api_client)
     end
@@ -776,7 +631,11 @@ defmodule PetstoreClient.Api.BaseApi do
          call,
          errors
        ) do
-    method = method_atom(method)
+    method =
+      if is_atom(method),
+        do: method |> Atom.to_string() |> String.downcase() |> String.to_atom(),
+        else: method
+
     url = request_url(state, path)
     hook = call_hook_context(state, method, url, call)
 
@@ -808,11 +667,6 @@ defmodule PetstoreClient.Api.BaseApi do
     end
   end
 
-  defp method_atom(method) when is_atom(method),
-    do: method |> Atom.to_string() |> String.downcase() |> String.to_atom()
-
-  defp method_atom(method), do: method
-
   defp request_url(state, path) do
     if String.starts_with?(path, "http://") or String.starts_with?(path, "https://") do
       path
@@ -839,15 +693,32 @@ defmodule PetstoreClient.Api.BaseApi do
          {auth, call, errors},
          hook
        ) do
-    {effective_auth, build_request} =
-      prepare_call(
+    header_params = with_idempotency_key(header_params, state, method, call)
+
+    # Three-state auth resolution (see @no_auth). The sentinel suppresses the
+    # client authenticator; a nil auth falls back to it (the client holds no
+    # credential of the scheme the operation names); any other value is the
+    # credential of that scheme.
+    effective_auth =
+      case auth do
+        @no_auth -> nil
+        nil -> Map.get(state, :authenticator)
+        explicit -> inject_api_client(explicit, Map.get(state, :api_client))
+      end
+
+    # The request is rebuilt for every attempt (a replay after a 401, a retry), so
+    # authentication headers are re-applied and never reused from the last try.
+    build_request = fn mode ->
+      build_request(
         state,
-        {method, url},
-        {query_params, header_params, body},
+        effective_auth,
+        {method, url, query_params, header_params},
+        body,
         {accepts, content_type},
-        {auth, call},
-        hook
+        call,
+        {hook, mode}
       )
+    end
 
     result = send_with_retries(state, method, effective_auth, build_request, call, hook)
 
@@ -890,46 +761,6 @@ defmodule PetstoreClient.Api.BaseApi do
     end
   end
 
-  # What a call is made of before its first attempt: the authenticator that applies to it and the
-  # function that builds the request of one attempt.
-  defp prepare_call(
-         state,
-         {method, url},
-         {query_params, header_params, body},
-         {accepts, content_type},
-         {auth, call},
-         hook
-       ) do
-    header_params = with_idempotency_key(header_params, state, method, call)
-
-    # Three-state auth resolution (see @no_auth). The sentinel suppresses the
-    # client authenticator; a nil auth falls back to it (the client holds no
-    # credential of the scheme the operation names); any other value is the
-    # credential of that scheme.
-    effective_auth =
-      case auth do
-        @no_auth -> nil
-        nil -> Map.get(state, :authenticator)
-        explicit -> inject_api_client(explicit, Map.get(state, :api_client))
-      end
-
-    # The request is rebuilt for every attempt (a replay after a 401, a retry), so
-    # authentication headers are re-applied and never reused from the last try.
-    build_request = fn step ->
-      build_request(
-        state,
-        effective_auth,
-        {method, url, query_params, header_params},
-        body,
-        {accepts, content_type},
-        call,
-        {hook, step}
-      )
-    end
-
-    {effective_auth, build_request}
-  end
-
   # The upper-case methods that never get an idempotency key, because they are
   # safe to repeat.
   @safe_methods ~w(GET HEAD OPTIONS TRACE )
@@ -941,10 +772,9 @@ defmodule PetstoreClient.Api.BaseApi do
   defp with_idempotency_key(header_params, state, method, call) do
     case transport_options(state.api_client) do
       %{idempotency_header: name} = transport when is_binary(name) ->
-        # A default header that the call leaves out holds no key back.
         given = [
-          without_omitted(transport.default_headers, call),
-          without_omitted(state.config.default_headers, call),
+          transport.default_headers,
+          state.config.default_headers,
           header_params,
           call_headers(call)
         ]
@@ -958,28 +788,6 @@ defmodule PetstoreClient.Api.BaseApi do
         header_params
     end
   end
-
-  # Gives an attempt its number when the transport options name a header for it and neither the
-  # caller nor a default header of the transport that the call sends has that name.
-  defp with_attempt_number(headers, state, call, attempt) do
-    case transport_options(state.api_client) do
-      %{attempt_header: name} = transport when is_binary(name) ->
-        given = [headers, without_omitted(transport.default_headers, call)]
-
-        if Enum.any?(given, &names_header?(&1, name)),
-          do: headers,
-          else: Map.put(headers, name, Integer.to_string(attempt))
-
-      _no_header ->
-        headers
-    end
-  end
-
-  # The default headers that a call sends: those its `:omit_headers` do not name, in any case.
-  defp without_omitted(headers, call),
-    do: PetstoreClient.DefaultApiClient.without_headers(headers, omitted_headers(call))
-
-  defp omitted_headers(call), do: Keyword.get(call, :omit_headers, [])
 
   # Whether `headers` hold a header of that name, in any case.
   defp names_header?(headers, name) do
@@ -1048,7 +856,7 @@ defmodule PetstoreClient.Api.BaseApi do
          body,
          {accepts, content_type},
          call,
-         {hook, step}
+         hook_mode
        ) do
     query_params =
       case auth_credentials(effective_auth, :query_params) do
@@ -1080,7 +888,7 @@ defmodule PetstoreClient.Api.BaseApi do
         do: Map.put(headers, "Content-Type", selected["Content-Type"]),
         else: headers
 
-    headers = Map.merge(headers, without_omitted(state.config.default_headers, call))
+    headers = Map.merge(headers, state.config.default_headers)
     headers = Map.merge(headers, header_params)
 
     headers =
@@ -1101,8 +909,6 @@ defmodule PetstoreClient.Api.BaseApi do
       Enum.reduce(call_headers(call), headers, fn {name, value}, acc ->
         put_header(acc, name, value)
       end)
-
-    headers = with_attempt_number(headers, state, call, step.attempt)
 
     headers =
       case auth_credentials(effective_auth, :cookie_params) do
@@ -1162,10 +968,7 @@ defmodule PetstoreClient.Api.BaseApi do
       end
 
     headers = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
-
-    headers =
-      apply_call_hook({hook, step.mode}, headers, {effective_auth, auth_context(state, call)})
-
+    headers = apply_call_hook(hook_mode, headers, {effective_auth, auth_context(state, call)})
     raw_body = Keyword.get(call, :raw_body, [])
     serialized_body = serialize_body(body, content_type, raw_body)
 
@@ -1408,12 +1211,6 @@ defmodule PetstoreClient.Api.BaseApi do
   # Methods a dropped connection may retry: the RFC 9110 idempotent methods and QUERY.
   @idempotent_methods [:get, :head, :options, :trace, :put, :delete, :query]
 
-  # The URL, the headers and the body of one send.
-  @typep wire_request :: {String.t(), map(), term()}
-
-  # Builds the request of one attempt, given its number and whether it is the replay after a 401.
-  @typep build_request :: (%{mode: :attempt | :replay, attempt: pos_integer()} -> wire_request())
-
   # The hook of one call as `call_hook_context/4` builds it.
   @typep hook_context :: %{
            ref: reference(),
@@ -1426,10 +1223,7 @@ defmodule PetstoreClient.Api.BaseApi do
   # again for the replay after a 401), the transport timeout, the monotonic deadline of the
   # whole call (:unset until the first request is built, so the time spent
   # fetching a token is not charged to the call; nil when there is no timeout),
-  # whether the one 401 replay was spent, and the hook context told of each retry. `ready` is a
-  # request that is already built (the replay after a 401). `compress` says whether the bodies of the
-  # call are gzipped, `gzipped` holds the body of the attempt under way and its gzipped bytes, and
-  # `omitted` names the default headers the call leaves out.
+  # whether the one 401 replay was spent, and the hook context told of each retry.
   @typep attempt_state :: %{
            max_retries: non_neg_integer(),
            retries: non_neg_integer(),
@@ -1440,10 +1234,6 @@ defmodule PetstoreClient.Api.BaseApi do
            deadline: integer() | nil | :unset,
            own_authorization: boolean(),
            replayed: boolean(),
-           ready: wire_request() | nil,
-           compress: boolean(),
-           gzipped: {binary(), binary()} | nil,
-           omitted: [String.t()],
            stream: boolean(),
            idle_timeout: non_neg_integer() | nil,
            cancellation_token: PetstoreClient.CancellationToken.t() | nil,
@@ -1482,21 +1272,15 @@ defmodule PetstoreClient.Api.BaseApi do
           state(),
           atom(),
           term(),
-          build_request(),
+          (:attempt | :replay -> {String.t(), map(), term()}),
           keyword(),
           hook_context() | nil
         ) ::
           {:ok, term()} | {:error, Exception.t()}
   defp send_with_retries(state, method, effective_auth, build_request, call, hook) do
-    attempt(state, method, effective_auth, build_request, call_context(state, call, hook))
-  end
-
-  # The state of a call before its first attempt.
-  @spec call_context(state(), keyword(), hook_context() | nil) :: attempt_state()
-  defp call_context(state, call, hook) do
     transport = transport_options(state.api_client)
 
-    %{
+    attempt(state, method, effective_auth, build_request, %{
       own_authorization: own_authorization?(call),
       max_retries:
         Keyword.get_lazy(call, :max_retries, fn ->
@@ -1511,10 +1295,6 @@ defmodule PetstoreClient.Api.BaseApi do
       timeout: Keyword.get(call, :timeout) || timeout(transport),
       deadline: :unset,
       replayed: false,
-      ready: nil,
-      compress: compresses?(transport, call),
-      gzipped: nil,
-      omitted: omitted_headers(call),
       stream: Keyword.get(call, :stream, false),
       idle_timeout: Keyword.get(call, :idle_timeout),
       cancellation_token: Keyword.get(call, :cancellation_token),
@@ -1523,50 +1303,21 @@ defmodule PetstoreClient.Api.BaseApi do
           [Keyword.get(call, :cancellation_token), transport && transport.cancellation_token],
           &is_nil/1
         )
-    }
+    })
   end
 
-  # Whether the bodies of a call are gzipped. A default Content-Encoding header says that the caller
-  # encodes them already.
-  defp compresses?(%{compress_requests: true} = transport, call) do
-    not names_header?(without_omitted(transport.default_headers, call), "Content-Encoding")
-  end
-
-  defp compresses?(_transport, _call), do: false
-
-  # The request of the next attempt: the one that is ready, else a new one, with its body gzipped
-  # when the call compresses (D963). Only a body that the SDK serialised is bytes here, and the
-  # same body is compressed once, so every attempt sends the same bytes.
-  @spec next_request(build_request(), attempt_state()) :: {wire_request(), attempt_state()}
-  defp next_request(build_request, ctx) do
-    {url, headers, body} =
-      ctx.ready ||
-        build_request.(%{
-          mode: if(ctx.replayed, do: :replay, else: :attempt),
-          attempt: ctx.attempt
-        })
-
-    if ctx.compress and is_binary(body) and body != "" and
-         not names_header?(headers, "Content-Encoding") do
-      {_plain, bytes} = gzipped = gzip_once(ctx.gzipped, body)
-      request = {url, Map.put(headers, "Content-Encoding", "gzip"), bytes}
-      {request, %{ctx | ready: nil, gzipped: gzipped}}
-    else
-      request = {url, headers, body}
-      {request, %{ctx | ready: nil, gzipped: nil}}
-    end
-  end
-
-  defp gzip_once({body, _bytes} = gzipped, body), do: gzipped
-  defp gzip_once(_other, body), do: {body, :zlib.gzip(body)}
-
-  @spec attempt(state(), atom(), term(), build_request(), attempt_state()) ::
+  @spec attempt(
+          state(),
+          atom(),
+          term(),
+          (:attempt | :replay -> {String.t(), map(), term()}),
+          attempt_state()
+        ) ::
           {:ok, term()} | {:error, Exception.t()}
   defp attempt(state, method, effective_auth, build_request, ctx) do
     # A cancelled call sends nothing more: no token request, no request.
     :ok = PetstoreClient.CancellationToken.check!(ctx.tokens)
-    {request, ctx} = next_request(build_request, ctx)
-    {url, headers, serialized_body} = request
+    {url, headers, serialized_body} = build_request.(:attempt)
 
     ctx =
       if ctx.deadline == :unset,
@@ -1581,21 +1332,22 @@ defmodule PetstoreClient.Api.BaseApi do
           url,
           headers,
           serialized_body,
-          request_opts(ctx, idle_timeout: ctx.idle_timeout)
+          {ctx.deadline, ctx.call_timeout, ctx.idle_timeout, ctx.cancellation_token}
         )
       else
-        send_once(state.api_client, method, url, headers, serialized_body, request_opts(ctx, []))
+        send_once(
+          state.api_client,
+          method,
+          url,
+          headers,
+          serialized_body,
+          {ctx.deadline, ctx.call_timeout, ctx.cancellation_token}
+        )
       end
 
     credential = Process.get({__MODULE__, :credential}, %{})
 
     cond do
-      # The server does not take a compressed body. It has not acted on the request, so the body
-      # goes out once more as it is, whatever the method; this is no retry.
-      ctx.gzipped != nil and compression_refused?(result) ->
-        discard(result)
-        attempt(state, method, effective_auth, build_request, %{ctx | compress: false})
-
       not replayable?(serialized_body) ->
         result
 
@@ -1608,11 +1360,10 @@ defmodule PetstoreClient.Api.BaseApi do
           {:ok, request} ->
             discard(result)
 
-            attempt(state, method, effective_auth, build_request, %{
+            attempt(state, method, effective_auth, fn _mode -> request end, %{
               ctx
               | replayed: true,
-                attempt: 1,
-                ready: request
+                attempt: 1
             })
 
           :error ->
@@ -1642,7 +1393,7 @@ defmodule PetstoreClient.Api.BaseApi do
   # error of the SDK says so, counts as a failure here and the 401 stays; a cancellation and an
   # error that is not the SDK's are raised as before.
   defp build_for_replay(build_request) do
-    {:ok, build_request.(%{mode: :replay, attempt: 1})}
+    {:ok, build_request.(:replay)}
   rescue
     exception ->
       if PetstoreClient.error?(exception) and
@@ -1670,26 +1421,22 @@ defmodule PetstoreClient.Api.BaseApi do
     end
   end
 
-  # The per-request options of one send, without those that are not set.
-  defp request_opts(ctx, extra) do
-    omitted = if ctx.omitted != [], do: ctx.omitted
-
-    [
-      deadline: ctx.deadline,
-      timeout: ctx.call_timeout,
-      cancellation_token: ctx.cancellation_token,
-      omit_default_headers: omitted
-    ]
-    |> Keyword.merge(extra)
-    |> Enum.reject(fn {_key, value} -> is_nil(value) end)
-  end
-
-  defp send_once(api_client, method, url, headers, body, request_opts) do
+  defp send_once(api_client, method, url, headers, body, {deadline, call_timeout, cancel}) do
     {:ok,
      case api_client do
        %{__struct__: mod} = client ->
-         if request_opts != [] and function_exported?(mod, :send_request, 6) do
-           mod.send_request(client, method, url, headers, body, request_opts)
+         if (deadline != nil or cancel != nil) and function_exported?(mod, :send_request, 6) do
+           mod.send_request(
+             client,
+             method,
+             url,
+             headers,
+             body,
+             Enum.reject(
+               [deadline: deadline, timeout: call_timeout, cancellation_token: cancel],
+               fn {_key, value} -> is_nil(value) end
+             )
+           )
          else
            mod.send_request(client, method, url, headers, body)
          end
@@ -1705,14 +1452,36 @@ defmodule PetstoreClient.Api.BaseApi do
   # before streaming does not have: such a transport fails the call by name and
   # never falls back to buffering (a buffered fallback would never end on an
   # endless body).
-  defp send_stream_once(api_client, method, url, headers, body, request_opts) do
+  defp send_stream_once(
+         api_client,
+         method,
+         url,
+         headers,
+         body,
+         {deadline, call_timeout, idle_timeout, cancel}
+       ) do
     ensure_streaming!(api_client)
 
     try do
       {:ok,
        case api_client do
          %{__struct__: mod} = client ->
-           mod.send_streaming(client, method, url, headers, body, request_opts)
+           mod.send_streaming(
+             client,
+             method,
+             url,
+             headers,
+             body,
+             Enum.reject(
+               [
+                 deadline: deadline,
+                 timeout: call_timeout,
+                 idle_timeout: idle_timeout,
+                 cancellation_token: cancel
+               ],
+               fn {_key, value} -> is_nil(value) end
+             )
+           )
 
          mod when is_atom(mod) ->
            mod.send_streaming(method, url, headers, body)
@@ -1791,12 +1560,6 @@ defmodule PetstoreClient.Api.BaseApi do
       String.downcase(to_string(name)) == "authorization"
     end)
   end
-
-  # The status that says the server does not take a compressed body.
-  @plain_body_status 415
-
-  defp compression_refused?({:ok, %{status_code: @plain_body_status}}), do: true
-  defp compression_refused?(_result), do: false
 
   defp unauthorized?({:ok, %{status_code: 401}}), do: true
   defp unauthorized?(_result), do: false
@@ -2085,6 +1848,8 @@ defmodule PetstoreClient.Api.BaseApi do
   # `{:error, _}` from the send try/rescue above. The success path returns
   # `{:ok, ApiResult}`.
   defp decode_success_body(response, return_type, operation_id) do
+    # An operation with several success types decodes a body as the type of its status.
+    by_status = is_tuple(return_type)
     return_type = return_type_for_status(return_type, response.status_code)
 
     data =
@@ -2101,10 +1866,19 @@ defmodule PetstoreClient.Api.BaseApi do
             PetstoreClient.HeaderSelector.json_mime?(resp_content_type)
 
         cond do
-          is_json and return_type == "binary()" and json_document?(response.body) ->
+          by_status and not is_json and not text_content_type?(resp_content_type) ->
+            # The transport carries a binary body as base64 text: it is handed over as
+            # the JSON string of a format: byte value, which decodes to the bytes.
+            PetstoreClient.ObjectSerializer.deserialize(
+              "\"" <> response.body <> "\"",
+              return_type
+            )
+
+          is_json and return_type == "binary()" and not by_status and
+              not json_string?(response.body) ->
             # A binary operation that also declares application/json (content
-            # negotiation) answered with a JSON document: the caller gets its raw
-            # bytes, never a decode error. A JSON string literal (format: byte)
+            # negotiation) answered with any other JSON document: the caller gets
+            # its raw bytes, never a decode error. A JSON string literal (format: byte)
             # still goes through the base64 path below.
             response.body
 
@@ -2120,7 +1894,7 @@ defmodule PetstoreClient.Api.BaseApi do
             # the quoted literal is never base64-decoded directly.
             PetstoreClient.ObjectSerializer.deserialize(response.body, return_type)
 
-          return_type == "binary()" ->
+          return_type == "binary()" and not by_status ->
             # Binary operations declare `return_type = "binary()"`. The
             # transport base64-encodes non-text response bodies into the
             # `response.body` string, so decode it back to raw bytes
@@ -2217,13 +1991,7 @@ defmodule PetstoreClient.Api.BaseApi do
          String.first(code) == String.first(Integer.to_string(status)))
   end
 
-  defp json_document?(body) do
-    case String.trim_leading(body) do
-      "{" <> _ -> true
-      "[" <> _ -> true
-      _ -> false
-    end
-  end
+  defp json_string?(body), do: String.starts_with?(String.trim_leading(body), "\"")
 
   @doc """
   Build a collection parameter string.

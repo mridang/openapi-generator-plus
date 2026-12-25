@@ -127,6 +127,12 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      */
     private ?float $retryDeadline = null;
 
+    /** The end of the time budget of the call that was sent last, or null without a timeout. */
+    private ?float $lastBudgetEnd = null;
+
+    /** The retries the call that was sent last has not used. */
+    private int $lastRetriesLeft = 0;
+
     /**
      * Request timeout in milliseconds that one {@see sendWithRetries()} call
      * asks for, replacing {@see TransportOptions::$timeout} for that call, or
@@ -181,62 +187,20 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      *
      * @internal {@see \PetstoreClient\Api\BaseApi} calls it once per call and sends the same map on every attempt.
      *
-     * @param list<string> $omitted the default headers that the call leaves out
-     *
      * @return array<string, string>
      */
-    public function idempotencyHeaders(string $method, array $omitted = []): array
+    public function idempotencyHeaders(string $method): array
     {
         $name = $this->transportOptions->idempotencyHeader;
         if (
             $name === null
             || in_array(strtoupper($method), self::SAFE_METHODS, true)
-            || $this->hasDefaultHeader($name, $omitted)
+            || isset(array_change_key_case($this->transportOptions->defaultHeaders)[strtolower($name)])
         ) {
             return [];
         }
 
         return [$name => $this->generateUuid()];
-    }
-
-    /**
-     * The name of the header that carries the attempt number of a call (D962), or null when the option
-     * is off or a default header already has that name.
-     *
-     * @internal {@see \PetstoreClient\Api\BaseApi} reads it once per call.
-     *
-     * @param list<string> $omitted the default headers that the call leaves out
-     */
-    public function attemptHeader(array $omitted = []): ?string
-    {
-        $name = $this->transportOptions->attemptHeader;
-
-        return $name === null || $this->hasDefaultHeader($name, $omitted) ? null : $name;
-    }
-
-    /**
-     * Whether the bodies of a call are gzipped (D963). A default Content-Encoding header says that the
-     * caller encodes them already.
-     *
-     * @internal {@see \PetstoreClient\Api\BaseApi} reads it once per call.
-     *
-     * @param list<string> $omitted the default headers that the call leaves out
-     */
-    public function compressesRequests(array $omitted = []): bool
-    {
-        return $this->transportOptions->compressRequests && !$this->hasDefaultHeader('Content-Encoding', $omitted);
-    }
-
-    /**
-     * Whether a default header of the transport that the call does not leave out has this name, in any case.
-     *
-     * @param list<string> $omitted
-     */
-    private function hasDefaultHeader(string $name, array $omitted): bool
-    {
-        $defaults = array_change_key_case(self::withoutHeaders($this->transportOptions->defaultHeaders, $omitted));
-
-        return isset($defaults[strtolower($name)]);
     }
 
     /**
@@ -311,8 +275,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      *                                          (identity provider) and OpenID Connect discovery
      *                                          set it so an Authorization or API key default
      *                                          header never reaches another host.
-     * @param list<string>          $omitDefaultHeaders names, in any case, of the transport default headers
-     *                                          to leave off this one request
      *
      * @return ApiHttpResponse the HTTP response
      *
@@ -325,7 +287,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         mixed $body,
         bool $noRedirect = false,
         bool $noDefaultHeaders = false,
-        array $omitDefaultHeaders = [],
     ): ApiHttpResponse {
         if (is_array($body) || $body instanceof OrderedParts) {
             [$boundary, $body] = $this->multipartSource($body);
@@ -337,7 +298,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             $headers,
             $body,
             $noDefaultHeaders,
-            $omitDefaultHeaders,
             $this->getSupportedEncodings()
         );
         $timeoutMs = $this->armDeadline();
@@ -419,7 +379,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * explicit empty body. The header rules every call shares, buffered or streamed.
      *
      * @param array<string, string> $headers          HTTP headers of the caller
-     * @param list<string>          $omitDefaultHeaders the transport default headers to leave out
      * @param string                $encodings        the Accept-Encoding value to offer when the caller set none
      *
      * @return array<string, string> the headers to send
@@ -430,7 +389,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         array $headers,
         mixed $body,
         bool $noDefaultHeaders,
-        array $omitDefaultHeaders,
         string $encodings,
     ): array {
         /* Gap T-D4: refuse to send on a closed client. Using a client after
@@ -456,8 +414,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
          * API) must not ride along. */
         $mergedHeaders = $noDefaultHeaders
             ? $headers
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            : $this->mergeHeaders(self::withoutHeaders($this->transportOptions->defaultHeaders, $omitDefaultHeaders), $headers);
+            : $this->mergeHeaders($this->transportOptions->defaultHeaders, $headers);
         /* Field names are case-insensitive (RFC 9110 section 5.1): a caller's
          * user-agent or x-request-id in any casing wins and is left as written. */
         $presentHeaders = array_change_key_case($mergedHeaders, CASE_LOWER);
@@ -677,17 +634,13 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     if ($crossOrigin) {
                         /* Besides the fixed list, a header is a credential when
                          * its name says so: the rule that redacts string forms.
-                         * The idempotency key and the attempt number belong to the
-                         * call and follow it. */
-                        $ofTheCall = [
-                            strtolower($this->transportOptions->idempotencyHeader ?? ''),
-                            strtolower($this->transportOptions->attemptHeader ?? ''),
-                        ];
+                         * The idempotency key belongs to the call and follows it. */
+                        $idempotencyHeader = strtolower($this->transportOptions->idempotencyHeader ?? '');
                         foreach (array_keys($redirectHeaders) as $hname) {
                             $lower = strtolower((string) $hname);
                             if (
                                 in_array($lower, static::SENSITIVE_HEADER_NAMES, true)
-                                || (!in_array($lower, $ofTheCall, true)
+                                || ($lower !== $idempotencyHeader
                                     && preg_match('/key|secret|token/', $lower) === 1)
                             ) {
                                 unset($redirectHeaders[$hname]);
@@ -695,10 +648,12 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                         }
                     }
                     if ($dropBody) {
-                        $redirectHeaders = self::withoutHeaders(
-                            $redirectHeaders,
-                            ['Content-Type', 'Content-Length', 'Content-Encoding']
-                        );
+                        foreach (array_keys($redirectHeaders) as $hname) {
+                            $lower = strtolower((string) $hname);
+                            if ($lower === 'content-type' || $lower === 'content-length') {
+                                unset($redirectHeaders[$hname]);
+                            }
+                        }
                     }
 
                     $redirectBody = $dropBody ? null : $currentBody;
@@ -760,18 +715,13 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      *
      * @param string                          $method  HTTP method
      * @param string                          $url     fully qualified URL
-     * @param callable(int): array<string, string> $headers builds the request headers for one attempt, from its number
+     * @param callable(): array<string, string> $headers builds the request headers for one attempt
      * @param mixed                           $body    request body (string, multipart array, stream, or null)
      * @param int|null                        $timeoutMs  request timeout in milliseconds for this call, replacing
      *                                                    {@see TransportOptions::$timeout}; null keeps it
      * @param int|null                        $maxRetries retries for this call, replacing
      *                                                    {@see TransportOptions::$maxRetries}; null keeps it
      * @param CallObserver|null               $observer   told of each retry when it is a {@see RetryObserver}
-     * @param list<string>                    $omitDefaultHeaders names, in any case, of the transport default
-     *                                                    headers to leave off every attempt
-     * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param bool                            $compress   true to send a string body gzipped (D963); set to false when the
-     *                                                    server answers 415 and the body goes out as it is
      *
      * @return ApiHttpResponse the response of the last attempt
      *
@@ -785,14 +735,12 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         ?int $timeoutMs = null,
         ?int $maxRetries = null,
         ?CallObserver $observer = null,
-        array $omitDefaultHeaders = [],
-        bool &$compress = false,
     ): ApiHttpResponse {
         if (is_array($body)) {
             /* Encoded once, so every attempt sends the same parts behind the same boundary. */
             [$boundary, $body] = $this->multipartSource($body);
             $attemptHeaders = $headers;
-            $headers = static fn (int $attempt): array => self::multipartHeaders($attemptHeaders($attempt), $boundary);
+            $headers = static fn (): array => self::multipartHeaders($attemptHeaders(), $boundary);
         }
         $this->callTimeoutMs = $timeoutMs;
         try {
@@ -802,15 +750,9 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 $body,
                 $timeoutMs ?? $this->transportOptions->timeout,
                 $maxRetries ?? $this->transportOptions->maxRetries,
-                fn (array $attemptHeaders, mixed $attemptBody): ApiHttpResponse => $this->sendRequest(
-                    $method,
-                    $url,
-                    $attemptHeaders,
-                    $attemptBody,
-                    omitDefaultHeaders: $omitDefaultHeaders
-                ),
-                $observer,
-                $compress
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                fn (array $attemptHeaders): ApiHttpResponse => $this->sendRequest($method, $url, $attemptHeaders, $body),
+                $observer
             );
             assert($response instanceof ApiHttpResponse);
 
@@ -847,7 +789,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         try {
             $response = $this->attemptLoop(
                 'GET',
-                static fn (int $attempt): array => $headers,
+                static fn (): array => $headers,
                 null,
                 $timeout,
                 $this->transportOptions->maxRetries,
@@ -878,8 +820,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * @param int|null              $maxRetries    retries for this call, or null for the transport's
      * @param int|null              $idleTimeoutMs the longest silence in the body in milliseconds, 0 to disable,
      *                                             or null for the transport's
-     * @param list<string>          $omitDefaultHeaders names, in any case, of the transport default headers to
-     *                                             leave off this one request
      *
      * @throws ApiException if the request fails before the headers arrive
      */
@@ -891,17 +831,15 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         ?int $timeoutMs = null,
         ?int $maxRetries = null,
         ?int $idleTimeoutMs = null,
-        array $omitDefaultHeaders = [],
     ): ByteStream {
         return $this->sendStreamingWithRetries(
             $method,
             $url,
-            static fn (int $attempt): array => $headers,
+            static fn (): array => $headers,
             $body,
             $timeoutMs,
             $maxRetries,
-            $idleTimeoutMs,
-            omitDefaultHeaders: $omitDefaultHeaders
+            $idleTimeoutMs
         );
     }
 
@@ -909,10 +847,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * {@see sendStreaming()} for a caller that builds the headers of every attempt afresh (a retry
      * carries the authenticator's current headers), as {@see sendWithRetries()} does.
      *
-     * @param callable(int): array<string, string> $headers builds the request headers for one attempt, from its number
+     * @param callable(): array<string, string> $headers builds the request headers for one attempt
      * @param CallObserver|null $observer told of each retry when it is a {@see RetryObserver}
-     * @param list<string> $omitDefaultHeaders names of the transport default headers to leave off every attempt
-     * @param bool $compress true to send a string body gzipped, as in {@see sendWithRetries()}
      *
      * @throws ApiException if the request fails before the headers arrive
      */
@@ -925,13 +861,11 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         ?int $maxRetries = null,
         ?int $idleTimeoutMs = null,
         ?CallObserver $observer = null,
-        array $omitDefaultHeaders = [],
-        bool &$compress = false,
     ): ByteStream {
         if (is_array($body) || $body instanceof OrderedParts) {
             [$boundary, $body] = $this->multipartSource($body);
             $attemptHeaders = $headers;
-            $headers = static fn (int $attempt): array => self::multipartHeaders($attemptHeaders($attempt), $boundary);
+            $headers = static fn (): array => self::multipartHeaders($attemptHeaders(), $boundary);
         }
         $idle = $idleTimeoutMs ?? $this->transportOptions->idleTimeout;
         $this->callTimeoutMs = $timeoutMs;
@@ -942,16 +876,14 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 $body,
                 $timeoutMs ?? $this->transportOptions->timeout,
                 $maxRetries ?? $this->transportOptions->maxRetries,
-                fn (array $attemptHeaders, mixed $attemptBody): ByteStream => $this->openStream(
+                fn (array $attemptHeaders): ByteStream => $this->openStream(
                     $method,
                     $url,
                     $attemptHeaders,
-                    $attemptBody,
-                    $idle === null || $idle === 0 ? null : $idle / 1000.0,
-                    $omitDefaultHeaders
+                    $body,
+                    $idle === null || $idle === 0 ? null : $idle / 1000.0
                 ),
-                $observer,
-                $compress
+                $observer
             );
             assert($response instanceof ByteStream);
 
@@ -967,25 +899,11 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      *
      * @param array<string, string> $headers     the headers of this attempt
      * @param float|null            $idleSeconds the longest silence in the body, or null when disabled
-     * @param list<string>          $omitDefaultHeaders the transport default headers to leave out
      */
-    private function openStream(
-        string $method,
-        string $url,
-        array $headers,
-        mixed $body,
-        ?float $idleSeconds,
-        array $omitDefaultHeaders,
-    ): ByteStream {
-        $mergedHeaders = $this->prepareRequest(
-            $method,
-            $url,
-            $headers,
-            $body,
-            false,
-            $omitDefaultHeaders,
-            self::STREAMING_ENCODINGS
-        );
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    private function openStream(string $method, string $url, array $headers, mixed $body, ?float $idleSeconds): ByteStream
+    {
+        $mergedHeaders = $this->prepareRequest($method, $url, $headers, $body, false, self::STREAMING_ENCODINGS);
         $timeoutMs = $this->armDeadline();
         try {
             $raw = $this->sendAndFollow(
@@ -1143,11 +1061,9 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     /**
      * Runs the attempts of one admitted call, the buffered and the streaming one alike.
      *
-     * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param callable(int): array<string, string>                   $headers builds the request headers for one attempt, from its number
-     * @param \Closure(array<string, string>, mixed): (ApiHttpResponse|ByteStream) $send performs one attempt
+     * @param callable(): array<string, string>                      $headers builds the request headers for one attempt
+     * @param \Closure(array<string, string>): (ApiHttpResponse|ByteStream) $send    performs one attempt
      * @param CallObserver|null $observer told of each retry when it is a {@see RetryObserver}
-     * @param bool $compress true to send a string body gzipped; set to false when the server refuses it
      */
     private function sendAndRetry(
         string $method,
@@ -1157,7 +1073,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         int $retries,
         \Closure $send,
         ?CallObserver $observer = null,
-        bool &$compress = false,
     ): ApiHttpResponse|ByteStream {
         if ($this->closed) {
             throw new \LogicException(ClientLifecycle::CLOSED_MESSAGE);
@@ -1165,7 +1080,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         /* A call admitted before close() finishes, including its retries. */
         $this->inCall = true;
         try {
-            return $this->attemptLoop($method, $headers, $body, $timeout, $retries, $send, $observer, $compress);
+            return $this->attemptLoop($method, $headers, $body, $timeout, $retries, $send, $observer);
         } finally {
             $this->inCall = false;
         }
@@ -1174,11 +1089,9 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     /**
      * Runs the attempts of one admitted call.
      *
-     * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param callable(int): array<string, string>                   $headers builds the request headers for one attempt, from its number
-     * @param \Closure(array<string, string>, mixed): (ApiHttpResponse|ByteStream) $send performs one attempt
+     * @param callable(): array<string, string>                      $headers builds the request headers for one attempt
+     * @param \Closure(array<string, string>): (ApiHttpResponse|ByteStream) $send    performs one attempt
      * @param CallObserver|null $observer told of each retry when it is a {@see RetryObserver}
-     * @param bool $compress true to send a string body gzipped; set to false when the server refuses it
      */
     private function attemptLoop(
         string $method,
@@ -1188,7 +1101,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         int $retries,
         \Closure $send,
         ?CallObserver $observer = null,
-        bool &$compress = false,
     ): ApiHttpResponse|ByteStream {
         /* A body source, a multipart body among them, can be sent again unless it is single use. */
         $maxRetries = ($body === null || is_string($body) || ($body instanceof BodySource && $body->isReplayable()))
@@ -1196,22 +1108,12 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             : 0;
         $budgetEnd = $timeout === null ? null : $this->monotonic() + $timeout / 1000.0;
         $attempt = 0;
-        /* The body is compressed once, so every attempt sends the same bytes. */
-        $gzipped = null;
+        $this->lastBudgetEnd = $budgetEnd;
+        $this->lastRetriesLeft = $maxRetries;
         while (true) {
             $this->retryDeadline = $budgetEnd;
-            $compressed = null;
             try {
-                $attemptHeaders = $headers($attempt + 1);
-                if ($compress) {
-                    $compressed = self::compressed($attemptHeaders, $body, $gzipped);
-                }
-                if ($compressed === null) {
-                    $response = $send($attemptHeaders, $body);
-                } else {
-                    [$attemptHeaders, $gzipped] = $compressed;
-                    $response = $send($attemptHeaders, $gzipped);
-                }
+                $response = $send($headers());
                 $failure = null;
             } catch (NetworkTimeoutException $e) {
                 /* A timeout is not retried: the call's time budget is already spent,
@@ -1228,20 +1130,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 $failure = $e;
             } finally {
                 $this->retryDeadline = null;
-            }
-            if (
-                $compressed !== null
-                && !$failure instanceof \PetstoreClient\Errors\NetworkException
-                && $response->statusCode === 415
-                && ($budgetEnd === null || $this->monotonic() < $budgetEnd)
-            ) {
-                /* The server does not take a compressed body. It has not acted on the request, so
-                 * the body goes out once more as it is; this is no retry (D963). */
-                $compress = false;
-                if ($response instanceof ByteStream) {
-                    $response->close();
-                }
-                continue;
             }
             if (!$failure instanceof \PetstoreClient\Errors\NetworkException && !$this->shouldRetry($response)) {
                 return $response;
@@ -1265,6 +1153,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             }
             $this->pause($delay);
             $attempt++;
+            $this->lastBudgetEnd = $budgetEnd;
+            $this->lastRetriesLeft = $maxRetries - $attempt;
         }
         if ($failure instanceof \PetstoreClient\Errors\NetworkException) {
             throw $failure;
@@ -1274,31 +1164,36 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
-     * A request with its body gzipped (D963): the headers that say so and the compressed bytes, or null
-     * when the body stays as it is, because it is empty or not one the SDK serialised, or because the
-     * call carries a Content-Encoding of its own. The gzip header holds no time, so the same body
-     * always gives the same bytes.
+     * What the call that was sent last leaves for its replay after a 401, which is part of the same
+     * call (D137, D1061). Read it before anything else is sent through this client.
      *
-     * @internal Shared with {@see \PetstoreClient\Api\BaseApi}; not part of the public API.
+     * @internal Not part of the public API; the operations use it.
      *
-     * @param array<string, string> $headers the headers of the attempt
-     * @param string|null           $gzipped the compressed bytes of an earlier attempt, or null
-     *
-     * @return array{0: array<string, string>, 1: string}|null
+     * @return \Closure(string, string): array{int|null, int} given the method and the URL, the milliseconds
+     *                                                       (null without a timeout) and the retries that are left;
+     *                                                       it throws when the time is spent
      */
-    public static function compressed(array $headers, mixed $body, ?string $gzipped = null): ?array
+    public function callBudget(): \Closure
     {
-        if (!is_string($body) || $body === '' || isset(array_change_key_case($headers)['content-encoding'])) {
-            return null;
-        }
-        $bytes = $gzipped ?? gzencode($body);
-        if ($bytes === false) {
-            return null;
-        }
-        $headers = self::withoutHeaders($headers, ['Content-Length']);
-        $headers['Content-Encoding'] = 'gzip';
+        $budgetEnd = $this->lastBudgetEnd;
+        $retriesLeft = $this->lastRetriesLeft;
 
-        return [$headers, $bytes];
+        return function (string $method, string $url) use ($budgetEnd, $retriesLeft): array {
+            if ($budgetEnd === null) {
+                return [null, $retriesLeft];
+            }
+            $left = (int) floor(($budgetEnd - $this->monotonic()) * 1000);
+            if ($left <= 0) {
+                throw new NetworkTimeoutException(
+                    'API Request timed out: the timeout of the call was spent before the replay after a 401',
+                    null,
+                    $method,
+                    $url
+                );
+            }
+
+            return [$left, $retriesLeft];
+        };
     }
 
     /**
@@ -1897,38 +1792,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
-     * The headers without those that $names lists, in any case (D961).
-     *
-     * @internal Shared with {@see \PetstoreClient\Api\BaseApi}; not part of the public API.
-     *
-     * @param array<string, string> $headers
-     * @param list<string>          $names
-     * @return array<string, string>
-     */
-    public static function withoutHeaders(array $headers, array $names): array
-    {
-        $left = array_map(strtolower(...), $names);
-
-        return array_filter(
-            $headers,
-            static fn (int|string $name): bool => !in_array(strtolower((string) $name), $left, true),
-            ARRAY_FILTER_USE_KEY
-        );
-    }
-
-    /**
-     * Whether a text is an absolute http or https URL that a call can be sent to (D966).
-     *
-     * @internal Shared with {@see \PetstoreClient\Api\BaseApi} and the options of an operation; not part of
-     *           the public API.
-     */
-    public static function isRequestUrl(string $url): bool
-    {
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        return preg_match('~\Ahttps?://[^\x00-\x20\x7F/?#]+[^\x00-\x1F\x7F]*\z~', $url) === 1 && self::isUsableWebUrl($url);
-    }
-
-    /**
      * Compare two URLs by scheme + host + effective port.
      *
      * @internal Shared with {@see Paginator}; not part of the public API.
@@ -2213,8 +2076,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     /**
      * Encodes a multipart body as a {@see BodySource} that is read as it is sent: each text or JSON
      * part is framed in memory and each file part is read from its own source in chunks, never held
-     * whole. A {@see BodySource} file part takes the filename and the media type it carries (D960), and the
-     * field name as its filename when it carries none; an
+     * whole. A {@see BodySource} file part takes the field name as its filename; an
      * {@see \SplFileObject} is read from its file again for every send and keeps its own filename;
      * a stream resource or a PSR-7 stream is read once. The body is replayable only when every file
      * part is, and its length is known only when every file part's length is.
@@ -2226,35 +2088,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * @throws \InvalidArgumentException if a name or filename holds CR, LF or NUL, or a file cannot be read
      */
     protected function multipartSource(array|OrderedParts $body): array
-    {
-        return self::multipartParts($body);
-    }
-
-    /**
-     * A multipart request as another sender can take it: the headers with the boundary, and the encoded body.
-     *
-     * @internal Shared with {@see \PetstoreClient\Api\BaseApi}; not part of the public API.
-     *
-     * @param array<string, string>                 $headers
-     * @param array<string|int, mixed>|OrderedParts $body
-     *
-     * @return array{0: array<string, string>, 1: BodySource}
-     */
-    public static function encodeMultipart(array $headers, array|OrderedParts $body): array
-    {
-        [$boundary, $source] = self::multipartParts($body);
-
-        return [self::multipartHeaders($headers, $boundary), $source];
-    }
-
-    /**
-     * The work of {@see multipartSource()}.
-     *
-     * @param array<string|int, mixed>|OrderedParts $body
-     *
-     * @return array{0: string, 1: BodySource} the boundary and the body
-     */
-    private static function multipartParts(array|OrderedParts $body): array
     {
         /* A lower-case UUID with dashes, the boundary every SDK writes. */
         $bytes = random_bytes(16);
@@ -2295,10 +2128,10 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 }
                 /* A part whose nested encoding applies (#69) is a multipart body of its own: its head carries the
                  * body's boundary, then the body, which is built by this same function. */
-                if ($encoding instanceof \PetstoreClient\EncodedPart && self::isNestedMultipart($encoding)) {
+                if ($encoding instanceof \PetstoreClient\EncodedPart && $this->isNestedMultipart($encoding)) {
                     $nestedDisposition = $name === null ? 'form-data' : 'form-data; name="' . $quotedName . '"';
                     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-                    [$innerBoundary, $innerSource] = self::multipartParts(self::nestedBody($v, $encoding->nested ?? []));
+                    [$innerBoundary, $innerSource] = $this->multipartSource($this->nestedBody($v, $encoding->nested ?? []));
                     $text .= '--' . $boundary . $crlf;
                     $text .= 'Content-Disposition: ' . $nestedDisposition . $crlf;
                     $text .= 'Content-Type: ' . $encoding->contentType . '; boundary=' . $innerBoundary . $crlf;
@@ -2321,17 +2154,17 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 if (ObjectSerializer::isPrimitiveValue($v)) {
                     $content = ObjectSerializer::stringify($v);
                 } elseif ($v instanceof BodySource) {
-                    /* The filename is the one the source carries, else the field name, which an
-                     * unnamed part does not have; the Content-Type is guessed from its extension. */
+                    /* A file part has no filename of its own, so the field name is the filename and
+                     * the Content-Type is guessed from its extension. */
                     $file = $v;
-                    $filename = $v->filename() ?? ($name === null ? null : (string) $name);
-                    $partType = 'application/octet-stream';
-                    if ($filename !== null) {
+                    $filename = (string) $name;
+                    if ($name !== null) {
                         self::validateMultipartFilename($filename);
-                        $partType = self::mimeTypeForFilename($filename);
+                    }
+                    $partType = $name === null ? 'application/octet-stream' : self::mimeTypeForFilename($filename);
+                    if ($name !== null) {
                         $disposition .= '; ' . self::buildFilenameDirective($filename);
                     }
-                    self::validatePartContentType($v->contentType());
                 } elseif ($v instanceof \SplFileObject) {
                     $path = $v->getRealPath();
                     $filename = $v->getFilename();
@@ -2372,10 +2205,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 if ($encoding instanceof \PetstoreClient\EncodedPart && $encoding->contentType !== null) {
                     $partType = $encoding->contentType;
                 }
-                /* The media type a source carries wins over both (D960). */
-                if ($v instanceof BodySource) {
-                    $partType = $v->contentType() ?? $partType;
-                }
                 $text .= '--' . $boundary . $crlf;
                 $text .= 'Content-Disposition: ' . $disposition . $crlf;
                 if ($partType !== null) {
@@ -2402,7 +2231,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /** Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (#69). */
-    private static function isNestedMultipart(EncodedPart $encoding): bool
+    private function isNestedMultipart(EncodedPart $encoding): bool
     {
         return $encoding->nested !== null && $encoding->contentType !== null
             && str_starts_with(strtolower($encoding->contentType), 'multipart/');
@@ -2417,7 +2246,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * @param array<string, mixed> $nested the nested encoding
      * @return array<int|string, mixed>|OrderedParts the body
      */
-    private static function nestedBody(mixed $value, array $nested): array|OrderedParts
+    private function nestedBody(mixed $value, array $nested): array|OrderedParts
     {
         /** @var array<string, array{contentType: ?string, headers: array<string, string>}> $named */
         $named = $nested['named'];
@@ -2509,20 +2338,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         if (preg_match("/[\r\n\0]/", $filename) === 1) {
             throw new \InvalidArgumentException(
                 'multipart filename must not contain CR, LF, or NUL characters'
-            );
-        }
-    }
-
-    /**
-     * Rejects a media type of a body source that would end the header line of its part early.
-     *
-     * @throws \InvalidArgumentException when the media type contains CR/LF/NUL
-     */
-    private static function validatePartContentType(?string $contentType): void
-    {
-        if ($contentType !== null && preg_match("/[\r\n\0]/", $contentType) === 1) {
-            throw new \InvalidArgumentException(
-                "multipart part header 'Content-Type' must not contain CR, LF, or NUL characters"
             );
         }
     }

@@ -13,7 +13,6 @@ from typing import Optional, Sequence
 from petstore_client.transport_options import (
     _assert_valid_max_retries,
     _assert_valid_timeout,
-    _validated_omit_headers,
 )
 
 
@@ -31,19 +30,24 @@ class RequestOptions:
     max_retries: Optional[int] = None
     """How many times the call is retried, at least 0; ``0`` turns retrying off."""
 
-    omit_headers: Optional[Sequence[str]] = None
-    """The names, in any case, of the default headers that are left out of the call."""
+    credential_origins: Optional[Sequence[str]] = None
+    """The origins an absolute URL may send the credential of the client to.
+
+    They come besides the origin of the base URL. An origin is the scheme, the host and
+    the port, such as ``https://files.example.com``. A request to any other origin goes
+    out without the credential.
+    """
 
     def __post_init__(self) -> None:
         """Reject a setting that is out of range, before any request is built.
 
         Raises:
-            ValueError: If ``timeout`` or ``max_retries`` is out of range, or ``omit_headers``
-                is not a list of names.
+            ValueError: If ``timeout`` or ``max_retries`` is out of range.
         """
         _assert_valid_timeout(self.timeout)
         if self.max_retries is not None:
             _assert_valid_max_retries(self.max_retries)
-        object.__setattr__(
-            self, "omit_headers", _validated_omit_headers(self.omit_headers)
-        )
+        if self.credential_origins is not None:
+            object.__setattr__(
+                self, "credential_origins", tuple(self.credential_origins)
+            )

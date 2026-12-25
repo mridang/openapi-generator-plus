@@ -10,14 +10,14 @@ defmodule PetstoreClient.CallHookRecipeTest do
     call. It needs `opentelemetry_api` and `opentelemetry_api_experimental` in
     your own `mix.exs`, and records nothing until an OpenTelemetry SDK runs.
 
-    Pass it as `{TelemetryCallHook, tracer: tracer, meter: meter}` to use a
-    tracer and a meter other than the global ones.
+    Pass it as `{TelemetryCallHook, tracer: tracer, meter: meter, propagator: propagator}`
+    to use a tracer, a meter and a propagator other than the global ones.
     """
 
     @behaviour PetstoreClient.CallHook
 
     @scope_name :petstore_client
-    @scope_version "2.4.1"
+    @scope_version PetstoreClient.version()
 
     @impl true
     def start(info, headers), do: start(info, headers, [])
@@ -48,11 +48,14 @@ defmodule PetstoreClient.CallHookRecipeTest do
           attributes: attributes
         })
 
-      # The hook writes the traceparent itself, so the request names the client span.
+      propagator =
+        Keyword.get_lazy(opts, :propagator, fn -> :opentelemetry.get_text_map_injector() end)
+
+      # The hook writes the trace headers itself, so the request names the client span.
       headers =
         :otel_propagator_text_map.inject_from(
           :otel_tracer.set_current_span(:otel_ctx.get_current(), span),
-          :opentelemetry.get_text_map_injector(),
+          propagator,
           headers,
           fn key, value, carrier -> Map.put(carrier, key, value) end
         )
@@ -171,6 +174,23 @@ defmodule PetstoreClient.CallHookRecipeTest do
     end
 
     def requests(%__MODULE__{agent: agent}), do: Agent.get(agent, & &1)
+  end
+
+  # Writes one header of its own instead of the W3C ones.
+  defmodule MarkerPropagator do
+    @moduledoc false
+    @behaviour :otel_propagator_text_map
+
+    @impl true
+    def fields(_opts), do: ["x-marker"]
+
+    @impl true
+    def inject(context, carrier, set, _opts) do
+      set.("x-marker", :otel_span.hex_span_id(:otel_tracer.current_span_ctx(context)), carrier)
+    end
+
+    @impl true
+    def extract(context, _carrier, _keys, _get, _opts), do: context
   end
 
   defmodule ExitingApiClient do
@@ -327,14 +347,14 @@ defmodule PetstoreClient.CallHookRecipeTest do
 
   defp point_for(name, template) do
     metric = name |> metrics_named(template) |> List.last()
-    {:metric, _name, scope, _description, unit, _data} = metric
+    {:metric, _name, scope, description, unit, _data} = metric
 
     [{attributes, value}] =
       Enum.filter(datapoints(metric), fn {attributes, _} ->
         attributes["url.template"] == template
       end)
 
-    %{attributes: attributes, value: value, scope: scope, unit: unit}
+    %{attributes: attributes, value: value, scope: scope, unit: unit, description: description}
   end
 
   @tag bhv: "telemetry001"
@@ -497,6 +517,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
     assert point.value == 1
     assert point.attributes == span.attributes
     assert point.unit == :"{request}"
+    assert point.description in [:undefined, nil, ""]
   end
 
   @tag bhv: "telemetry009"
@@ -509,6 +530,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
     assert sum >= 0 and sum < 5
     assert point.attributes == span.attributes
     assert point.unit == :s
+    assert point.description in [:undefined, nil, ""]
   end
 
   @tag bhv: "clock001"
@@ -581,6 +603,17 @@ defmodule PetstoreClient.CallHookRecipeTest do
 
     refute_receive {:span, _span}, 100
     assert metrics_named(:"http.client.request.count", template("t011b")) == []
+  end
+
+  @tag bhv: "telemetry040"
+  test "a propagator handed to the adapter writes the trace headers instead of the global one" do
+    client = ok_client()
+
+    assert {:ok, _} = call(client, template("t015"), [], propagator: MarkerPropagator)
+
+    [{_url, headers}] = AnsweringApiClient.requests(client)
+    assert headers["x-marker"] == hex_span_id(next_span().span_id)
+    refute Enum.any?(headers, fn {name, _} -> String.downcase(name) == "traceparent" end)
   end
 
   @tag bhv: "telemetry012"

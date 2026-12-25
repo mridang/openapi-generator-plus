@@ -34,7 +34,10 @@
         {{{valueLine}}}
 {{/vendorExtensions.py.examples}}
 {{/vendorExtensions.py.bodies}}
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+{{#vendorExtensions.py.serverDocLines}}
+        {{{.}}}
+{{/vendorExtensions.py.serverDocLines}}
+        :param options: {{{vendorExtensions.decided.opOptionsDoc}}}
 {{#vendorExtensions.py.contentTypeDocLines}}
         {{{.}}}
 {{/vendorExtensions.py.contentTypeDocLines}}
@@ -80,7 +83,7 @@
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.py.contentTypeParameter}}
     ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
-        """{{{vendorExtensions.decided.opSummaryDoc}}} (with HTTP info)
+        """{{{vendorExtensions.decided.opHttpInfoSummaryDoc}}}
 {{#vendorExtensions.py.notes}}
         {{{.}}}
 {{/vendorExtensions.py.notes}}
@@ -96,7 +99,10 @@
 {{#vendorExtensions.py.bodies}}
         :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}
 {{/vendorExtensions.py.bodies}}
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+{{#vendorExtensions.py.serverDocLines}}
+        {{{.}}}
+{{/vendorExtensions.py.serverDocLines}}
+        :param options: {{{vendorExtensions.decided.opOptionsDoc}}}
 {{#vendorExtensions.py.contentTypeDocLines}}
         {{{.}}}
 {{/vendorExtensions.py.contentTypeDocLines}}
@@ -107,6 +113,11 @@
         .. deprecated::
             This operation is deprecated.
 {{/vendorExtensions.py.when.deprecations}}
+{{#vendorExtensions.py.seeAlso}}
+
+        .. seealso::
+            `{{{description}}} <{{{url}}}>`_
+{{/vendorExtensions.py.seeAlso}}
         """
         call = self._{{vendorExtensions.op.helperName}}_call(
 {{>api/operation_forward}}        )

@@ -17,13 +17,16 @@
 {{#vendorExtensions.rust.parameterDocs}}
     /// * `{{paramName}}`: {{{descriptionDoc}}}
 {{/vendorExtensions.rust.parameterDocs}}
+{{#vendorExtensions.rust.serverDocs}}
+    /// * `server`: {{{.}}}
+{{/vendorExtensions.rust.serverDocs}}
 {{#vendorExtensions.rust.when.multipleConsumes}}
     /// * `request_content_type`: the request Content-Type to send, one of
     ///   {{#vendorExtensions.rust.consumes}}`{{{mediaType}}}`{{{separator}}}{{/vendorExtensions.rust.consumes}}; `None` sends the first declared one. Only the header changes:
     ///   the caller supplies a body the server accepts for the chosen type.
 {{/vendorExtensions.rust.when.multipleConsumes}}
 {{#vendorExtensions.rust.optionsSlots}}
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: {{{vendorExtensions.decided.opOptionsDoc}}}
 {{/vendorExtensions.rust.optionsSlots}}
 {{#vendorExtensions.rust.when.opHasErrorResponses}}
     /// # Errors
@@ -127,7 +130,10 @@
 {{/vendorExtensions.rust.when.returnsNothing}}
     }
 
-    /// Performs the {{operationId}} operation and returns the full API result.
+    /// {{{vendorExtensions.decided.opHttpInfoSummaryDoc}}}
+{{#vendorExtensions.rust.externalDocs}}
+    /// See <{{{url}}}> {{{descriptionLine}}}
+{{/vendorExtensions.rust.externalDocs}}
 {{#vendorExtensions.rust.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.rust.deprecationLines}}

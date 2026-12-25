@@ -7,6 +7,7 @@ import 'dart:io' as io;
 import 'package:test/test.dart';
 import 'package:{{packageName}}/{{packageName}}.dart';
 import 'package:{{packageName}}/src/link_header.dart';
+import 'package:{{packageName}}/src/paginator.dart' show PaginatorFactory;
 
 /// One request a paged-list server saw: the path, the decoded query and the
 /// headers (lower-cased names).
@@ -771,7 +772,7 @@ void main() {
 
     test('a Link header on several lines is read whole and a rel next on the second line is followed', tags: ['pagination033'], () async {
       final asked = <String?>[];
-      final pages = Paginator.ofLink<String, List<String>>(
+      final pages = PaginatorFactory.ofLink<String, List<String>>(
         baseUrl: 'http://localhost/items',
         fetch: (url) async {
           asked.add(url);
@@ -810,7 +811,7 @@ void main() {
     test('an empty or blank next URL in the body ends the list after one request', tags: ['pagination034'], () async {
       for (final next in ['', '  ']) {
         var requests = 0;
-        final pages = Paginator.ofNextUrl<String, List<String>>(
+        final pages = PaginatorFactory.ofNextUrl<String, List<String>>(
           baseUrl: 'http://localhost/items',
           fetch: (_) async {
             requests++;
@@ -828,7 +829,7 @@ void main() {
 
     test('white space around a next link is trimmed, line breaks included', tags: ['pagination035'], () async {
       final urls = <String?>[];
-      final pages = Paginator.ofNextUrl<String, List<String>>(
+      final pages = PaginatorFactory.ofNextUrl<String, List<String>>(
         baseUrl: 'http://localhost/items',
         fetch: (url) async {
           urls.add(url);

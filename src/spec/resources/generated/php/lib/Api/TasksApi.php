@@ -34,7 +34,7 @@ class TasksApi extends BaseApi implements TasksApiInterface
 {
     /**
      *
-     * @param GetCurrentTaskOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -62,7 +62,9 @@ class TasksApi extends BaseApi implements TasksApiInterface
     }
 
     /**
-     * @param GetCurrentTaskOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * The getCurrentTask operation, with its status code, headers and body.
+     *
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\PetstoreClient\Models\Task>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong

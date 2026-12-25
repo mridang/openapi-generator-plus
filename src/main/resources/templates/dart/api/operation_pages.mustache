@@ -46,7 +46,7 @@
     final pageOptions = {{{.}}};
 {{/vendorExtensions.dartOp.pageOptionsExpressions}}
 {{#vendorExtensions.dartOp.when.pagingToken}}
-    return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
+    return PaginatorFactory.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
       start: pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
       fetch: (cursor) => {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.dartOp.fetchArguments}}{{separator}}{{#pageOptions}}cursor == pageOptions.{{vendorExtensions.op.pagination.requestParamName}} ? pageOptions : pageOptions.withCursor(cursor!){{/pageOptions}}{{#plainNames}}{{{.}}}{{/plainNames}}{{/vendorExtensions.dartOp.fetchArguments}}),
       items: (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
@@ -55,7 +55,7 @@
     );
 {{/vendorExtensions.dartOp.when.pagingToken}}
 {{#vendorExtensions.dartOp.when.pagingId}}
-    return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
+    return PaginatorFactory.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
       start: pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
       fetch: (cursor) => {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.dartOp.fetchArguments}}{{separator}}{{#pageOptions}}cursor == pageOptions.{{vendorExtensions.op.pagination.requestParamName}} ? pageOptions : pageOptions.withCursor(cursor!){{/pageOptions}}{{#plainNames}}{{{.}}}{{/plainNames}}{{/vendorExtensions.dartOp.fetchArguments}}),
       items: (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
@@ -65,7 +65,7 @@
     );
 {{/vendorExtensions.dartOp.when.pagingId}}
 {{#vendorExtensions.dartOp.when.pagingOffset}}
-    return Paginator.ofOffset<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+    return PaginatorFactory.ofOffset<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       start: pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
       fetch: (cursor) => {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.dartOp.fetchArguments}}{{separator}}{{#pageOptions}}cursor == pageOptions.{{vendorExtensions.op.pagination.requestParamName}} ? pageOptions : pageOptions.withCursor(cursor!){{/pageOptions}}{{#plainNames}}{{{.}}}{{/plainNames}}{{/vendorExtensions.dartOp.fetchArguments}}),
       items: (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
@@ -76,7 +76,7 @@
     );
 {{/vendorExtensions.dartOp.when.pagingOffset}}
 {{#vendorExtensions.dartOp.when.pagingPage}}
-    return Paginator.ofPage<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+    return PaginatorFactory.ofPage<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       start: pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
       fetch: (cursor) => {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.dartOp.fetchArguments}}{{separator}}{{#pageOptions}}cursor == pageOptions.{{vendorExtensions.op.pagination.requestParamName}} ? pageOptions : pageOptions.withCursor(cursor!){{/pageOptions}}{{#plainNames}}{{{.}}}{{/plainNames}}{{/vendorExtensions.dartOp.fetchArguments}}),
       items: (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
@@ -87,7 +87,7 @@
     );
 {{/vendorExtensions.dartOp.when.pagingPage}}
 {{#vendorExtensions.dartOp.when.pagingLink}}
-    return Paginator.ofLink<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+    return PaginatorFactory.ofLink<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       baseUrl: config.baseUrl,
       fetch: (pageUrl) => {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.dartOp.leadingPageArguments}}{{{.}}}, {{/vendorExtensions.dartOp.leadingPageArguments}}pageUrl),
       items: (page) => {{vendorExtensions.dartOp.pageItems}},
@@ -95,7 +95,7 @@
     );
 {{/vendorExtensions.dartOp.when.pagingLink}}
 {{#vendorExtensions.dartOp.when.pagingBody}}
-    return Paginator.ofNextUrl<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+    return PaginatorFactory.ofNextUrl<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       baseUrl: config.baseUrl,
       fetch: (pageUrl) => {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.dartOp.leadingPageArguments}}{{{.}}}, {{/vendorExtensions.dartOp.leadingPageArguments}}pageUrl),
       items: (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},

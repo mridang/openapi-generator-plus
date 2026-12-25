@@ -161,6 +161,18 @@ public final class DefaultApiClient implements ApiClient {
 
   @Override
   @Nullable
+  public Integer timeoutMillis() {
+    return transportOptions.getTimeout();
+  }
+
+  @Override
+  @Nullable
+  public Integer maxRetries() {
+    return transportOptions.getMaxRetries();
+  }
+
+  @Override
+  @Nullable
   public String idempotencyHeader() {
     return idempotencyHeader(List.of());
   }
@@ -2159,7 +2171,8 @@ public final class DefaultApiClient implements ApiClient {
    * again then, because the supplier may itself have made a request. The listener is told of the
    * retry before the wait, and only when the budget covers it.
    *
-   * @return the next attempt, or {@code null} when the budget cannot cover the wait
+   * @return the next attempt, or {@code null} when the budget cannot cover the wait or the SDK
+   *     failed to renew the credential
    */
   @Nullable
   private Attempt nextAttempt(
@@ -2182,7 +2195,15 @@ public final class DefaultApiClient implements ApiClient {
       headers.put("X-Request-ID", UUID.randomUUID().toString());
     }
     if (retryHeaders != null) {
-      for (Map.Entry<String, String> renewed : retryHeaders.get().entrySet()) {
+      Map<String, String> authentication;
+      try {
+        authentication = retryHeaders.get();
+      } catch (com.example.petstore.errors.OpenAPIException failedRenewal) {
+        /* The failure that asked for the retry stays the answer. Any other error is the
+         * caller's own, of a token listener or a token provider, and is thrown unchanged. */
+        return null;
+      }
+      for (Map.Entry<String, String> renewed : authentication.entrySet()) {
         if (isKeptOnRetry(call, renewed.getKey())) {
           continue;
         }

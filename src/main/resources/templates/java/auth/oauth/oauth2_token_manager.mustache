@@ -5,6 +5,7 @@ package {{invokerPackage}}.auth.oauth;
 import {{invokerPackage}}.ApiClient;
 import {{invokerPackage}}.ApiHttpResponse;
 import {{invokerPackage}}.Clock;
+import {{invokerPackage}}.{{secretTypeName}};
 import {{invokerPackage}}.SystemClock;
 import {{invokerPackage}}.errors.OAuth2ServerException;
 import {{invokerPackage}}.errors.OAuth2TokenException;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 /**
@@ -55,10 +57,19 @@ public class OAuth2TokenManager {
     @Nullable private Instant   tokenExpiry;
     @Nullable private String    refreshToken;
     private boolean             exchanged;
+    /** Whether revokeToken ended the session and none has replaced it. */
+    private boolean revoked;
     private boolean             stopped;
     /* Held across the token POST: a ReentrantLock parks a virtual thread, where a monitor pins it. */
     private final ReentrantLock lock = new ReentrantLock();
-    /* One manager per scope set an operation asks for, sharing this one's client. */
+    /** The fields added to every token request. */
+    private Map<String, String> tokenParams = Map.of();
+    /** Told of every token this manager obtains, or null when nobody listens. */
+    @Nullable private Consumer<OAuth2Token> tokenListener;
+    /** The scope set this manager caches the token of, empty for the configured scopes. */
+    private final List<String> scopes;
+    /* One manager per scope set an operation asks for, sharing this one's client, token
+     * parameters and listener. */
     private final java.util.Map<String, OAuth2TokenManager> scoped = new java.util.HashMap<>();
     /** The id_token of the last token response: null when it carried none, an
      * empty string when its value was not a JSON string. */
@@ -71,7 +82,119 @@ public class OAuth2TokenManager {
      * before any token requests are made.
      */
     public OAuth2TokenManager() {
+        this(List.of());
+    }
+
+    private OAuth2TokenManager(List<String> scopes) {
         this.objectMapper = new ObjectMapper();
+        this.scopes = scopes;
+    }
+
+    /**
+     * Set fields to add to every token request, refreshes included, such as the {@code audience}
+     * some servers require. A field the grant itself sends keeps its value.
+     *
+     * @param tokenParams the fields by name
+     */
+    public void setTokenParams(Map<String, String> tokenParams) {
+        lock.lock();
+        try {
+            this.tokenParams = Map.copyOf(tokenParams);
+            scoped.values().forEach(manager -> manager.setTokenParams(tokenParams));
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Set the function told of every token this manager obtains. An error it throws fails the call
+     * that obtained the token; the token is kept.
+     *
+     * @param tokenListener the listener, or {@code null} to remove it
+     */
+    public void setTokenListener(@Nullable Consumer<OAuth2Token> tokenListener) {
+        lock.lock();
+        try {
+            this.tokenListener = tokenListener;
+            scoped.values().forEach(manager -> manager.setTokenListener(tokenListener));
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Replace the session with a token saved earlier. A token with scopes becomes the token of that
+     * scope set. The listener is not told.
+     *
+     * @param token the saved token
+     */
+    public void restoreToken(OAuth2Token token) {
+        lock.lock();
+        try {
+            if (!token.scopes().isEmpty()) {
+                forScopes(token.scopes()).restoreToken(new OAuth2Token(
+                        token.accessToken(), token.refreshToken(), token.expiresAt(), List.of()));
+                return;
+            }
+            {{secretTypeName}} refresh = token.refreshToken();
+            String access = token.accessToken().expose();
+            accessToken = access.isEmpty() ? null : access;
+            refreshToken = refresh == null ? null : refresh.expose();
+            tokenExpiry = token.expiresAt();
+            exchanged = true;
+            revoked = false;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Revoke the tokens of this manager and of its scope sets (RFC 7009) and forget them. For each
+     * it sends the refresh token, which ends the access tokens of the same grant with it, or the
+     * access token when no refresh token is held; a manager that holds neither sends nothing.
+     *
+     * @param revocationUrl the revocation endpoint URL
+     * @param params        the client authentication fields (client_id, client_secret)
+     * @param extraHeaders  additional headers to include on the request
+     * @throws OAuth2ServerException if the server refuses; that token is kept, so the call can be
+     *     repeated
+     */
+    public void revokeToken(
+            String revocationUrl, Map<String, String> params, Map<String, String> extraHeaders) {
+        lock.lock();
+        try {
+            requireRunning();
+            boolean refresh = refreshToken != null && !refreshToken.isEmpty();
+            String token = refresh ? refreshToken : accessToken;
+            if (token != null) {
+                Map<String, String> form = new HashMap<>(params);
+                form.put("token", token);
+                form.put("token_type_hint", refresh ? "refresh_token" : "access_token");
+                postForm(revocationUrl, form, extraHeaders);
+            }
+            accessToken = null;
+            refreshToken = null;
+            tokenExpiry = null;
+            exchanged = false;
+            revoked = true;
+            scoped.values().forEach(
+                    manager -> manager.revokeToken(revocationUrl, params, extraHeaders));
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /** Hands the session to the listener; the caller holds the lock and the token is already kept. */
+    private void notifyListener() {
+        Consumer<OAuth2Token> listener = tokenListener;
+        String access = accessToken;
+        if (listener != null && access != null) {
+            listener.accept(new OAuth2Token(
+                    new {{secretTypeName}}(access),
+                    refreshToken == null ? null : new {{secretTypeName}}(refreshToken),
+                    tokenExpiry,
+                    scopes));
+        }
     }
 
     /**
@@ -84,6 +207,7 @@ public class OAuth2TokenManager {
         try {
             this.apiClient = apiClient;
             this.clock = apiClient == null ? new SystemClock() : apiClient.clock();
+            scoped.values().forEach(manager -> manager.setApiClient(apiClient));
         } finally {
             lock.unlock();
         }
@@ -115,8 +239,11 @@ public class OAuth2TokenManager {
     public OAuth2TokenManager forScopes(java.util.Collection<String> scopes) {
         lock.lock();
         try {
+            List<String> unique = List.copyOf(new java.util.TreeSet<>(scopes));
             OAuth2TokenManager manager = scoped.computeIfAbsent(
-                    String.join(" ", new java.util.TreeSet<>(scopes)), key -> new OAuth2TokenManager());
+                    String.join(" ", unique), key -> new OAuth2TokenManager(unique));
+            manager.setTokenParams(tokenParams);
+            manager.setTokenListener(tokenListener);
             ApiClient client = apiClient;
             if (client != null) {
                 manager.setApiClient(client);
@@ -204,39 +331,66 @@ public class OAuth2TokenManager {
                             || clock.instant().isBefore(tokenExpiry))) {
                 return accessToken;
             }
-            boolean refreshGrant = "refresh_token".equals(params.get("grant_type"));
-            if (!refreshGrant && refreshToken != null && !refreshToken.isEmpty()) {
-                Map<String, String> refreshParams = new LinkedHashMap<>();
-                refreshParams.put("grant_type", "refresh_token");
-                refreshParams.put("refresh_token", refreshToken);
-                if (params.containsKey("client_id")) {
-                    refreshParams.put("client_id", params.get("client_id"));
-                }
-                if (params.containsKey("client_secret")) {
-                    refreshParams.put("client_secret", params.get("client_secret"));
-                }
-                try {
-                    fetchToken(refreshUrl != null ? refreshUrl : tokenUrl, refreshParams, extraHeaders);
-                    if (accessToken != null) {
-                        return accessToken;
-                    }
-                } catch (java.util.concurrent.CancellationException cancelled) {
-                    /* Cancellation is not a refresh failure: let it through
-                     * untouched instead of falling back to the original grant. */
-                    throw cancelled;
-                } catch (RuntimeException ignored) {
-                    /* Refresh failed (e.g. refresh token revoked or expired). Fall
-                     * back to re-running the original grant below. */
-                }
-            }
-            fetchToken(tokenUrl, params, extraHeaders);
-            if (accessToken == null) {
+            requestToken(tokenUrl, withHeldRefreshToken(params), extraHeaders, refreshUrl);
+            String token = accessToken;
+            if (token == null) {
                 throw new OAuth2TokenException("Token fetch did not return an access token");
             }
-            return accessToken;
+            revoked = false;
+            notifyListener();
+            return token;
         } finally {
             lock.unlock();
         }
+    }
+
+    /**
+     * The params of a refresh grant with the refresh token held now. The caller read its own before
+     * it waited for the lock, and a refresh, a restore or a revocation may have ended it.
+     */
+    private Map<String, String> withHeldRefreshToken(Map<String, String> params) {
+        boolean held = refreshToken != null && !refreshToken.isEmpty();
+        boolean given = !params.getOrDefault("refresh_token", "").isEmpty();
+        if (!"refresh_token".equals(params.get("grant_type")) || (!held && given && !revoked)) {
+            return params;
+        }
+        if (!held) {
+            throw new OAuth2TokenException("The access token has expired and no refresh token is held");
+        }
+        Map<String, String> current = new LinkedHashMap<>(params);
+        current.put("refresh_token", refreshToken);
+        return current;
+    }
+
+    /** Runs the refresh grant when a refresh token is held, else the grant of {@code params}. */
+    private void requestToken(String tokenUrl, Map<String, String> params,
+            Map<String, String> extraHeaders, @Nullable String refreshUrl) {
+        boolean refreshGrant = "refresh_token".equals(params.get("grant_type"));
+        if (!refreshGrant && refreshToken != null && !refreshToken.isEmpty()) {
+            Map<String, String> refreshParams = new LinkedHashMap<>();
+            refreshParams.put("grant_type", "refresh_token");
+            refreshParams.put("refresh_token", refreshToken);
+            if (params.containsKey("client_id")) {
+                refreshParams.put("client_id", params.get("client_id"));
+            }
+            if (params.containsKey("client_secret")) {
+                refreshParams.put("client_secret", params.get("client_secret"));
+            }
+            try {
+                fetchToken(refreshUrl != null ? refreshUrl : tokenUrl, refreshParams, extraHeaders);
+                if (accessToken != null) {
+                    return;
+                }
+            } catch (java.util.concurrent.CancellationException cancelled) {
+                /* Cancellation is not a refresh failure: let it through
+                 * untouched instead of falling back to the original grant. */
+                throw cancelled;
+            } catch (RuntimeException ignored) {
+                /* Refresh failed (e.g. refresh token revoked or expired). Fall
+                 * back to re-running the original grant below. */
+            }
+        }
+        fetchToken(tokenUrl, params, extraHeaders);
     }
 
     /**
@@ -293,9 +447,10 @@ public class OAuth2TokenManager {
             tokenExpiry = null;
             refreshToken = null;
             boolean succeeded = false;
+            String token;
             try {
                 fetchToken(tokenUrl, params, extraHeaders);
-                String token = accessToken;
+                token = accessToken;
                 if (token == null) {
                     throw new OAuth2TokenException("Token fetch did not return an access token");
                 }
@@ -303,8 +458,8 @@ public class OAuth2TokenManager {
                     idTokenCheck.accept(lastIdToken);
                 }
                 exchanged = true;
+                revoked = false;
                 succeeded = true;
-                return token;
             } finally {
                 if (!succeeded) {
                     /* Restore the previous session; the failure propagates as is. */
@@ -314,6 +469,8 @@ public class OAuth2TokenManager {
                     exchanged = previousExchanged;
                 }
             }
+            notifyListener();
+            return token;
         } finally {
             lock.unlock();
         }
@@ -399,7 +556,9 @@ public class OAuth2TokenManager {
 
     private void fetchToken(String tokenUrl, Map<String, String> params,
             Map<String, String> extraHeaders) {
-        String responseBody = postForm(tokenUrl, params, extraHeaders);
+        Map<String, String> form = new HashMap<>(tokenParams);
+        form.putAll(params);
+        String responseBody = postForm(tokenUrl, form, extraHeaders);
         try {
             JsonNode json = objectMapper.readTree(responseBody);
             if (json == null || !json.isObject()) {
@@ -555,7 +714,7 @@ public class OAuth2TokenManager {
      * ({@code A-Za-z0-9-._~}) — so normalise both ('*' -> %2A, %7E -> '~') to
      * emit byte-identical output across every SDK.
      */
-    private static String formEncode(String value) {
+    static String formEncode(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8)
                 .replace("*", "%2A")
                 .replace("%7E", "~");

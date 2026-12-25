@@ -10,6 +10,7 @@ import {{invokerPackage}}.ApiStreamResponse
 import {{invokerPackage}}.BodySource
 import {{invokerPackage}}.BuiltRequest
 import {{invokerPackage}}.ByteStream
+import {{invokerPackage}}.CallBudget
 import {{invokerPackage}}.CallInfo
 import {{invokerPackage}}.CallSettings
 import {{invokerPackage}}.CallTracker
@@ -936,12 +937,15 @@ abstract class BaseApi {
         val headers = request.headers
         val effectiveAuth = request.auth
         val requestPath = requestPathOf(request.url)
+        /* The replay after a 401 is part of the call, so every send draws from one budget (D137, D1061). */
+        val callBudget = CallBudget()
         suspend fun send(sentHeaders: Map<String, String>): R =
             try {
                 val settings =
                     CallSettings(
                         call.timeout, call.maxRetries, idleTimeout, retryHeadersOf(request, beforeHook), retryListener,
                         call.omitHeaders.orEmpty(), request.attemptHeader, request.plainBody?.let { { request.sendPlainBody() } },
+                        callBudget,
                     )
                 val answer = withContext(settings) { transport.send(method, request.url, sentHeaders, request.body) }
                 /* D963: the transport of the SDK has answered a refused compressed body itself, inside its
@@ -1246,7 +1250,7 @@ abstract class BaseApi {
      * @param query query values: a string, number or boolean, or a list of those; null is left out
      * @param headers headers of this call; they win over the default headers
      * @param body any JSON value, sent as JSON; null sends no body
-     * @param options the timeout, the retries and the omitted default headers of this call
+     * @param options the timeout, the retries, the credential origins and the omitted default headers of this call
      * @return the status code, headers and raw body, and the decoded JSON as `data`
      * @throws IllegalArgumentException if the method or the path is not accepted
      * @throws ApiException if the call fails
@@ -1285,7 +1289,7 @@ abstract class BaseApi {
                     body,
                     listOf("application/json"),
                     "application/json",
-                    null,
+                    if (credentialAllowed(path, config.baseUrl, options?.credentialOrigins.orEmpty())) null else NoAuth,
                     timeout = options?.timeout,
                     maxRetries = options?.maxRetries,
                     headers = headers,
@@ -1415,7 +1419,12 @@ abstract class BaseApi {
                     if (response.body.isNotEmpty() && decodeSuccess != null) {
                         // Several 2xx responses with different schemas: the status code, not the
                         // shape of the body, says which variant this body is.
-                        decodeSuccess(response.statusCode, response.body)
+                        // The transport carries a binary body as base64 text: it is handed over as the
+                        // JSON string of a format: byte value, which decodes to the bytes.
+                        decodeSuccess(
+                            response.statusCode,
+                            if (isTextResponseContentType(responseContentType)) response.body else "\"${response.body}\"",
+                        )
                     } else if (response.body.isNotEmpty() && T::class != Unit::class) {
                         if (T::class == ByteArray::class) {
                             // Binary return types must never be JSON-deserialized, even
@@ -1434,10 +1443,10 @@ abstract class BaseApi {
                             //   * binary content types: base64-encoded by the transport.
                             if (headerSelector.isJsonMime(responseContentType)) {
                                 val document = response.body.trimStart()
-                                if (document.startsWith("{") || document.startsWith("[")) {
-                                    // A JSON document (content negotiation answered the
-                                    // binary operation with its application/json variant):
-                                    // the caller gets its raw bytes.
+                                if (!document.startsWith("\"")) {
+                                    // Any JSON document but a string (content negotiation
+                                    // answered the binary operation with its application/json
+                                    // variant): the caller gets its raw bytes.
                                     response.body.toByteArray(Charsets.UTF_8) as T
                                 } else {
                                     val inner = objectSerializer.deserialize<String>(response.body) ?: ""
@@ -1884,11 +1893,12 @@ abstract class BaseApi {
      * form, and a model, map or nested array as compact JSON, the default
      * contentType of the specification for such a value.
      */
+    @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
     private fun formText(value: Any): String {
         val scalar =
             value is String || value is Number || value is Boolean || value is Char ||
                 value is Enum<*> || value is java.time.temporal.TemporalAccessor ||
-                value is java.time.Duration || value::class.qualifiedName == "kotlin.uuid.Uuid" ||
+                value is java.time.Duration || value is kotlin.uuid.Uuid ||
                 value is java.net.URI || value is ByteArray
         return if (scalar) objectSerializer.stringify(value) else objectSerializer.serialize(value)
     }

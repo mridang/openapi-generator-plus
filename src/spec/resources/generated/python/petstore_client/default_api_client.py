@@ -12,14 +12,17 @@ from typing import (
     Callable,
     Dict,
     FrozenSet,
+    Generator,
     Iterator,
     List,
     Mapping,
+    NamedTuple,
     Optional,
-    Sequence,
+    Protocol,
     Tuple,
     Union,
 )
+import asyncio
 import base64
 import contextlib
 import contextvars
@@ -85,6 +88,38 @@ _WATCHDOG_TICK_SECONDS = 0.05
 
 _DECODE_INPUT_CHUNK = 256
 """Compressed bytes fed to a decoder at a time when it has no output limit of its own."""
+
+
+class _Exchange(NamedTuple):
+    """One request for a transport to send; the answer is its response with the body unread."""
+
+    method: str
+    url: str
+    headers: Dict[str, str]
+    body: Any
+    timeout: Optional[float]
+    opened: List[OpenedBody]
+
+
+class _Drain(NamedTuple):
+    """A redirect response for a transport to read to its end, before the deadline, and let go of."""
+
+    response: Any
+    deadline: Optional[float]
+
+
+_Steps = Generator[Union[_Exchange, _Drain], Any, Any]
+"""The header phase of a call as the steps it needs a transport for.
+
+The rules of a call (its headers, its redirects, its errors) are written once, and a transport
+only performs the steps: urllib3 on the calling thread, or httpx on the event loop.
+"""
+
+
+class _OpenStream(Protocol):
+    """An open streamed body that the client can cancel."""
+
+    def cancel(self) -> None: ...
 
 
 class _BodyTooLarge(Exception):
@@ -419,20 +454,10 @@ def _refuse_line_breaks(headers: Mapping[str, str]) -> None:
             )
 
 
-def _has_header(headers: Mapping[str, str], name: str) -> bool:
+def _has_header(headers: Dict[str, str], name: str) -> bool:
     """Whether ``headers`` holds ``name`` under ASCII case-folding."""
     wanted = name.lower()
     return any(key.lower() == wanted for key in headers)
-
-
-def _without_headers(
-    headers: Mapping[str, str], names: Sequence[str]
-) -> Dict[str, str]:
-    """A copy of ``headers`` without those that ``names`` lists, in any case (D961)."""
-    left_out = {name.lower() for name in names}
-    return {
-        name: value for name, value in headers.items() if name.lower() not in left_out
-    }
 
 
 def _pool_manager_follows_redirects(pool_manager: Any) -> bool:
@@ -1001,7 +1026,7 @@ class DefaultApiClient:
         self._active = 0
         self._lock = threading.Lock()
         self._inflight: set[RequestHandle] = set()
-        self._streams: set[_StreamBody] = set()
+        self._streams: set[_OpenStream] = set()
         self._owns_pool = pool_manager is None
 
         if pool_manager is not None:
@@ -1101,9 +1126,7 @@ class DefaultApiClient:
                 "https": _CancellableHTTPSConnectionPool,
             }
 
-    def _idempotency_headers(
-        self, method: str, omitted: Sequence[str]
-    ) -> Dict[str, str]:
+    def _idempotency_headers(self, method: str) -> Dict[str, str]:
         """The generated idempotency key of one new call, as a header map (D450).
 
         Empty when the options name no idempotency header, the method is safe to
@@ -1112,44 +1135,13 @@ class DefaultApiClient:
         :class:`BaseApi` asks for it once and sends it on every attempt.
         """
         name = self._transport_options.idempotency_header
-        if (
-            name is None
-            or method.upper() in _SAFE_METHODS
-            or self._has_default(name, omitted)
-        ):
+        if name is None or method.upper() in _SAFE_METHODS:
             return {}
-        return {name: str(uuid.uuid4())}
-
-    def _attempt_header(self, omitted: Sequence[str]) -> Optional[str]:
-        """The name of the header that carries the attempt number (D962), or ``None``.
-
-        ``None`` when the option is off or a default header already has that name.
-        """
-        name = self._transport_options.attempt_header
-        return None if name is None or self._has_default(name, omitted) else name
-
-    def _compresses_requests(self, omitted: Sequence[str]) -> bool:
-        """Whether the bodies of a call are gzipped (D963).
-
-        A default ``Content-Encoding`` header says that the caller encodes them already.
-        """
-        return self._transport_options.compress_requests and not self._has_default(
-            "Content-Encoding", omitted
-        )
-
-    def _default_headers(self, omitted: Sequence[str]) -> Dict[str, str]:
-        """The default headers of the pool manager and of the transport, without the ``omitted`` ones."""
-        return _without_headers(
-            {
-                **dict(self._pool_manager.headers or {}),
-                **self._transport_options.default_headers,
-            },
-            omitted,
-        )
-
-    def _has_default(self, name: str, omitted: Sequence[str]) -> bool:
-        """Whether a default header that the call does not leave out has this name."""
-        return _has_header(self._default_headers(omitted), name)
+        defaults = {
+            **dict(self._pool_manager.headers or {}),
+            **self._transport_options.default_headers,
+        }
+        return {} if _has_header(defaults, name) else {name: str(uuid.uuid4())}
 
     @property
     def transport_options(self) -> TransportOptions:
@@ -1182,7 +1174,7 @@ class DefaultApiClient:
         if release:
             self._release()
 
-    def _forget(self, stream: "_StreamBody") -> None:
+    def _forget(self, stream: _OpenStream) -> None:
         """Stop tracking a stream that ended or was aborted."""
         with self._lock:
             self._streams.discard(stream)
@@ -1245,7 +1237,6 @@ class DefaultApiClient:
         deadline: Optional[float] = None,
         *,
         no_default_headers: bool = False,
-        omit_default_headers: Sequence[str] = (),
     ) -> ApiHttpResponse:
         """Send an HTTP request and return the response.
 
@@ -1269,8 +1260,6 @@ class DefaultApiClient:
                 caller that retries keeps one end-to-end budget.
             no_default_headers: When ``True``, the transport default headers
                 are left off this request. Redirects are not affected.
-            omit_default_headers: The names, compared without case, of the
-                default headers that are left off this request.
 
         Returns:
             :class:`ApiHttpResponse` containing status code, body, and headers.
@@ -1305,7 +1294,6 @@ class DefaultApiClient:
                     handle,
                     deadline,
                     no_default_headers,
-                    omit_default_headers,
                 )
                 if attempt >= retries or not _is_retryable_status(response.status_code):
                     return response
@@ -1342,7 +1330,6 @@ class DefaultApiClient:
         handle: RequestHandle,
         deadline: Optional[float],
         no_default_headers: bool,
-        omit_default_headers: Sequence[str],
     ) -> ApiHttpResponse:
         """One attempt of :meth:`send_request`: the request is sent and its response is read."""
         with self._in_flight():
@@ -1359,7 +1346,6 @@ class DefaultApiClient:
                     no_redirect,
                     deadline,
                     no_default_headers,
-                    omit_default_headers,
                 )
             except Exception as error:
                 if handle.cancelled:
@@ -1384,8 +1370,6 @@ class DefaultApiClient:
         idle_timeout: Optional[int] = None,
         handle: Optional[RequestHandle] = None,
         deadline: Optional[float] = None,
-        *,
-        omit_default_headers: Sequence[str] = (),
     ) -> ApiStreamResponse:
         """Send an HTTP request and return as soon as the response headers are accepted.
 
@@ -1405,8 +1389,6 @@ class DefaultApiClient:
                 to disable it, or ``None`` for ``TransportOptions.idle_timeout``.
             handle: Optional handle another thread can cancel.
             deadline: Optional ``time.monotonic()`` instant the header phase must end by.
-            omit_default_headers: The names, compared without case, of the
-                default headers that are left off this request.
 
         Returns:
             :class:`ApiStreamResponse` with the status code, the response headers and
@@ -1433,14 +1415,7 @@ class DefaultApiClient:
             response: Any = None
             try:
                 response = self._open(
-                    method,
-                    url,
-                    headers,
-                    body,
-                    False,
-                    deadline,
-                    streamed=True,
-                    omit_default_headers=omit_default_headers,
+                    method, url, headers, body, False, deadline, streamed=True
                 )
                 content_encoding = (
                     response.headers.get("content-encoding") or ""
@@ -1485,6 +1460,63 @@ class DefaultApiClient:
                     self._inflight.discard(handle)
                 if opened is None:
                     handle.detach()
+
+    async def _send_async(
+        self,
+        method: str,
+        url: str,
+        headers: Dict[str, str],
+        body: Any,
+        deadline: Optional[float],
+    ) -> ApiHttpResponse:
+        """One attempt of a call for the async API: :meth:`send_request` on a worker thread.
+
+        Cancelling the awaiting task aborts the request itself: the socket the
+        worker thread is using is shut down, so the thread ends and its
+        connection is dropped instead of the call running on in the background.
+        ``deadline`` is the ``time.monotonic()`` instant the call must end by.
+        """
+        handle = RequestHandle()
+        handle._single_attempt = True
+        pending = asyncio.ensure_future(
+            asyncio.to_thread(
+                self.send_request, method, url, headers, body, False, handle, deadline
+            )
+        )
+        try:
+            return await pending
+        except asyncio.CancelledError:
+            handle.cancel()
+            raise
+
+    async def _send_streaming_async(
+        self,
+        method: str,
+        url: str,
+        headers: Dict[str, str],
+        body: Any,
+        idle_timeout: Optional[int],
+        deadline: Optional[float],
+    ) -> ApiStreamResponse:
+        """:meth:`_send_async` for a stream: returns at the response headers, with the body unread."""
+        handle = RequestHandle()
+        pending = asyncio.ensure_future(
+            asyncio.to_thread(
+                self.send_streaming,
+                method,
+                url,
+                headers,
+                body,
+                idle_timeout,
+                handle,
+                deadline,
+            )
+        )
+        try:
+            return await pending
+        except asyncio.CancelledError:
+            handle.cancel()
+            raise
 
     def _bind_client_token(self, handle: RequestHandle) -> Callable[[], None]:
         """Let the client-level cancellation token cancel ``handle``; returns the unbinding.
@@ -1542,9 +1574,72 @@ class DefaultApiClient:
         deadline_at: Optional[float] = None,
         streamed: bool = False,
         no_default_headers: bool = False,
-        omit_default_headers: Sequence[str] = (),
     ) -> Any:
-        """Run the header phase of one request and return the response with its body unread.
+        """Run the header phase of one request with urllib3; see :meth:`_opening`."""
+        steps = self._opening(
+            method,
+            url,
+            headers,
+            body,
+            no_redirect,
+            deadline_at,
+            streamed,
+            no_default_headers,
+        )
+        try:
+            step = next(steps)
+            while True:
+                try:
+                    result = self._perform(step)
+                except BaseException as error:
+                    step = steps.throw(error)
+                else:
+                    step = steps.send(result)
+        except StopIteration as done:
+            return done.value
+
+    def _perform(self, step: Union[_Exchange, _Drain]) -> Any:
+        """Do one step of a call with urllib3."""
+        if isinstance(step, _Drain):
+            self._release_response(
+                step.response, self._transport_options.max_response_bytes
+            )
+            return None
+        request_kwargs: Dict[str, Any] = {}
+        if step.timeout is not None:
+            request_kwargs["timeout"] = urllib3.Timeout(total=step.timeout)
+        # urllib3's own redirect handling is off; see _redirecting.
+        request_kwargs["redirect"] = False
+        request_kwargs["retries"] = urllib3.Retry(
+            total=0,
+            redirect=0,
+            status=0,
+            read=0,
+            other=0,
+            connect=0,
+        )
+        return self._pool_manager.request(
+            step.method,
+            step.url,
+            headers=step.headers,
+            body=self._wire_body(step.body, step.opened),
+            preload_content=False,
+            decode_content=False,
+            **request_kwargs,
+        )
+
+    def _opening(
+        self,
+        method: str,
+        url: str,
+        headers: Dict[str, str],
+        body: Any = None,
+        no_redirect: bool = False,
+        deadline_at: Optional[float] = None,
+        streamed: bool = False,
+        no_default_headers: bool = False,
+    ) -> _Steps:
+        """The steps of the header phase of one request; returns the response with its body unread.
 
         Applies transport-level header injection (default headers, User-Agent,
         X-Request-ID) before sending. The merge order ensures transport
@@ -1569,10 +1664,9 @@ class DefaultApiClient:
             no_default_headers: ``True`` leaves the transport default headers off
                 the request, so a credential meant for the API never reaches an
                 auth endpoint.
-            omit_default_headers: The names of the default headers left off the request.
 
         Returns:
-            The urllib3 response: the headers have arrived and the body is not read.
+            The transport's response: the headers have arrived and the body is not read.
         """
         # --- Merge headers: transport defaults < caller headers < injected ---
         # A no_default_headers request is a credential-bearing auth call (the
@@ -1580,9 +1674,10 @@ class DefaultApiClient:
         # for the API, such as an Authorization or API-key header, must never
         # reach the identity provider. A caller-supplied pool manager's own
         # default headers are left off too, because they are defaults as well.
-        merged_headers: Dict[str, str] = (
-            {} if no_default_headers else self._default_headers(omit_default_headers)
-        )
+        merged_headers: Dict[str, str] = {}
+        if not no_default_headers:
+            merged_headers.update(dict(self._pool_manager.headers or {}))
+            merged_headers.update(self._transport_options.default_headers)
         _merge_headers(merged_headers, headers)
 
         # Header names are case-insensitive (RFC 9110 section 5.1): any case
@@ -1618,7 +1713,20 @@ class DefaultApiClient:
         from petstore_client.value_serializer import OrderedParts
 
         if isinstance(body, (dict, OrderedParts)):
-            encoded_body = self._encode_multipart(merged_headers, body)
+            boundary = str(uuid.uuid4())
+            multipart_type = "multipart/form-data"
+            for header_name, header_value in merged_headers.items():
+                if header_name.lower() == "content-type":
+                    declared = header_value.split(";", 1)[0].strip().lower()
+                    if re.fullmatch(r"multipart/[a-z0-9!#$&^_.+-]+", declared):
+                        multipart_type = declared
+            _remove_header(merged_headers, "Content-Type")
+            merged_headers["Content-Type"] = f"{multipart_type}; boundary={boundary}"
+            encoded_body = (
+                self._build_ordered_multipart_body(body.parts, boundary)
+                if isinstance(body, OrderedParts)
+                else self._build_multipart_body(body, boundary)
+            )
         elif isinstance(body, (bytes, bytearray, memoryview)):
             # Every byte-like binary body goes out verbatim; anything else
             # would fall through to the empty-body branch and upload nothing.
@@ -1655,19 +1763,17 @@ class DefaultApiClient:
         # --- Timeout ---
         # The timeout is one end-to-end budget: every redirect hop draws from
         # the same deadline, measured from the start of the call.
-        request_kwargs: Dict[str, Any] = {}
+        timeout_seconds: Optional[float] = None
         deadline: Optional[float] = None
         if deadline_at is not None:
-            remaining_seconds = deadline_at - self._clock.monotonic()
-            if remaining_seconds <= 0:
+            timeout_seconds = deadline_at - self._clock.monotonic()
+            if timeout_seconds <= 0:
                 raise NetworkTimeoutException(
                     message="The call timed out before it was sent"
                 )
-            request_kwargs["timeout"] = urllib3.Timeout(total=remaining_seconds)
             deadline = deadline_at
         elif self._transport_options.timeout is not None:
             timeout_seconds = self._transport_options.timeout / 1000.0
-            request_kwargs["timeout"] = urllib3.Timeout(total=timeout_seconds)
             deadline = self._clock.monotonic() + timeout_seconds
 
         # --- Redirects ---
@@ -1688,26 +1794,10 @@ class DefaultApiClient:
         # We disable urllib3's redirect handling entirely and run the
         # loop manually, mirroring the canonical Rust / Java / Kotlin
         # implementations.
-        request_kwargs["redirect"] = False
-        request_kwargs["retries"] = urllib3.Retry(
-            total=0,
-            redirect=0,
-            status=0,
-            read=0,
-            other=0,
-            connect=0,
-        )
-
         opened: List[OpenedBody] = []
         try:
-            response = self._pool_manager.request(
-                method,
-                url,
-                headers=merged_headers,
-                body=self._wire_body(encoded_body, opened),
-                preload_content=False,
-                decode_content=False,
-                **request_kwargs,
+            response = yield _Exchange(
+                method, url, merged_headers, encoded_body, timeout_seconds, opened
             )
 
             # no_redirect means "do not follow redirects; return the 3xx
@@ -1716,13 +1806,13 @@ class DefaultApiClient:
             # is skipped and the first 3xx surfaces to the caller verbatim,
             # matching java/csharp/go/php/node/dart/elixir.
             if self._transport_options.follow_redirects and not no_redirect:
-                response = self._follow_redirects(
+                response = yield from self._redirecting(
                     response=response,
                     initial_url=url,
                     initial_method=method,
                     initial_body=encoded_body,
                     initial_headers=merged_headers,
-                    request_kwargs=request_kwargs,
+                    timeout=timeout_seconds,
                     deadline=deadline,
                     opened=opened,
                 )
@@ -1820,7 +1910,6 @@ class DefaultApiClient:
         no_redirect: bool = False,
         deadline_at: Optional[float] = None,
         no_default_headers: bool = False,
-        omit_default_headers: Sequence[str] = (),
     ) -> ApiHttpResponse:
         """Send an HTTP request and read the whole response.
 
@@ -1849,7 +1938,6 @@ class DefaultApiClient:
             no_redirect,
             deadline,
             no_default_headers=no_default_headers,
-            omit_default_headers=omit_default_headers,
         )
         try:
             # The body read happens INSIDE the transport try/catch so a
@@ -1859,53 +1947,58 @@ class DefaultApiClient:
             # preserved as the cause) rather than leaking a raw urllib3
             # exception. This gives callers one error type for the whole
             # transport phase, matching Java/Swift/Ruby/PHP/Elixir.
-            limit = self._transport_options.max_response_bytes
-            raw_data = self._read_within(response, deadline, limit)
-
-            # A malformed Content-Encoding body (e.g. a server that
-            # advertises `gzip` but sends truncated / non-gzip bytes) arrived
-            # with a real response, so it surfaces as an ApiException
-            # carrying that response's status -- never a NetworkException and
-            # never a raw gzip.BadGzipFile / zlib.error / OSError.
-            content_encoding = (response.headers.get("content-encoding") or "").lower()
-            decoders = self._transport_options.content_decoders
-            # Refused before any decode, so an empty body with an unknown
-            # encoding is not passed through as if it were identity.
-            if content_encoding.strip() not in decoders and content_encoding not in (
-                "",
-                "identity",
-                "gzip",
-                "x-gzip",
-                "deflate",
-                "br",
-                "zstd",
-            ):
-                raise ApiException(
-                    status_code=response.status,
-                    message=f"Unsupported Content-Encoding '{content_encoding}'",
-                    response_headers=_response_headers(response.headers),
-                )
-            try:
-                decompressed = self._decompress_body(
-                    raw_data, content_encoding, limit, decoders
-                )
-            except _BodyTooLarge:
-                assert limit is not None
-                raise _too_large(response, limit) from None
-            except ApiException:
-                raise
-            except Exception as e:
-                # gzip.BadGzipFile (OSError), zlib.error, brotli.error, and
-                # zstandard.ZstdError are all direct/indirect subclasses of
-                # Exception with no shared codec base, so they are caught here
-                # as a group and re-raised as the SDK's uniform ApiException.
-                raise ApiException(
-                    status_code=response.status,
-                    message=f"Failed to decompress {content_encoding} response body: {e}",
-                    response_headers=_response_headers(response.headers),
-                ) from e
+            raw_data = self._read_within(
+                response, deadline, self._transport_options.max_response_bytes
+            )
         except urllib3.exceptions.HTTPError as e:
             raise _network_exception(e) from e
+        return self._buffered(response, raw_data)
+
+    def _buffered(self, response: Any, raw_data: bytes) -> ApiHttpResponse:
+        """The buffered response of a call, from the transport's response and its whole body."""
+        limit = self._transport_options.max_response_bytes
+        # A malformed Content-Encoding body (e.g. a server that
+        # advertises `gzip` but sends truncated / non-gzip bytes) arrived
+        # with a real response, so it surfaces as an ApiException
+        # carrying that response's status -- never a NetworkException and
+        # never a raw gzip.BadGzipFile / zlib.error / OSError.
+        content_encoding = (response.headers.get("content-encoding") or "").lower()
+        decoders = self._transport_options.content_decoders
+        # Refused before any decode, so an empty body with an unknown
+        # encoding is not passed through as if it were identity.
+        if content_encoding.strip() not in decoders and content_encoding not in (
+            "",
+            "identity",
+            "gzip",
+            "x-gzip",
+            "deflate",
+            "br",
+            "zstd",
+        ):
+            raise ApiException(
+                status_code=response.status,
+                message=f"Unsupported Content-Encoding '{content_encoding}'",
+                response_headers=_response_headers(response.headers),
+            )
+        try:
+            decompressed = self._decompress_body(
+                raw_data, content_encoding, limit, decoders
+            )
+        except _BodyTooLarge:
+            assert limit is not None
+            raise _too_large(response, limit) from None
+        except ApiException:
+            raise
+        except Exception as e:
+            # gzip.BadGzipFile (OSError), zlib.error, brotli.error, and
+            # zstandard.ZstdError are all direct/indirect subclasses of
+            # Exception with no shared codec base, so they are caught here
+            # as a group and re-raised as the SDK's uniform ApiException.
+            raise ApiException(
+                status_code=response.status,
+                message=f"Failed to decompress {content_encoding} response body: {e}",
+                response_headers=_response_headers(response.headers),
+            ) from e
 
         content_type = response.headers.get("content-type") or ""
         # Empty bodies flow through the same content-type decode path as the
@@ -1961,26 +2054,24 @@ class DefaultApiClient:
 
     # Body-related headers that must be cleared when the follow-up has
     # no body (303 coercion, or 301/302 demotion of POST -> GET).
-    _BODY_HEADERS: FrozenSet[str] = frozenset(
-        ["content-type", "content-length", "content-encoding"]
-    )
+    _BODY_HEADERS: FrozenSet[str] = frozenset(["content-type", "content-length"])
 
     _REDIRECT_STATUSES: FrozenSet[int] = frozenset([301, 302, 303, 307, 308])
 
-    def _follow_redirects(
+    def _redirecting(
         self,
         response: Any,
         initial_url: str,
         initial_method: str,
         initial_body: Any,
         initial_headers: Dict[str, str],
-        request_kwargs: Dict[str, Any],
-        deadline: Optional[float] = None,
-        opened: Optional[List[OpenedBody]] = None,
-    ) -> Any:
-        """Drive the redirect loop manually with security guards.
+        timeout: Optional[float],
+        deadline: Optional[float],
+        opened: List[OpenedBody],
+    ) -> _Steps:
+        """The steps of the redirect loop, driven manually with security guards.
 
-        urllib3's built-in redirect handling is disabled by the caller;
+        The transport's built-in redirect handling is disabled;
         this method walks ``Location`` headers up to the configured
         ``max_redirects`` budget, applying:
 
@@ -2004,7 +2095,6 @@ class DefaultApiClient:
         A body source is opened again for every hop that keeps its body; a single-use one has
         been read to its end by the first request, so such a hop is refused.
         """
-        opened = opened if opened is not None else []
         max_redirects = (
             self._transport_options.max_redirects
             if self._transport_options.max_redirects is not None
@@ -2032,9 +2122,7 @@ class DefaultApiClient:
             parsed_next = urlsplit(next_url)
             scheme = (parsed_next.scheme or "").lower()
             if scheme not in ("http", "https"):
-                self._release_response(
-                    response, self._transport_options.max_response_bytes
-                )
+                yield _Drain(response, deadline)
                 raise ApiException(
                     status_code=response.status,
                     message=f"Refusing to follow redirect to non-HTTP(S) URL: {_redact_url(next_url)}",
@@ -2057,9 +2145,7 @@ class DefaultApiClient:
                 and self._is_https_to_http_downgrade(current_url, next_url)
                 and response.status in (301, 302, 307, 308)
             ):
-                self._release_response(
-                    response, self._transport_options.max_response_bytes
-                )
+                yield _Drain(response, deadline)
                 raise ApiException(
                     status_code=response.status,
                     message=(
@@ -2090,9 +2176,7 @@ class DefaultApiClient:
                     # The one stream was read to its end by the request that was just sent, so
                     # there is nothing to send again, and it is never buffered to make that
                     # possible.
-                    self._release_response(
-                        response, self._transport_options.max_response_bytes
-                    )
+                    yield _Drain(response, deadline)
                     raise ApiException(
                         status_code=response.status,
                         message="Refusing to replay a streamed request body",
@@ -2101,13 +2185,9 @@ class DefaultApiClient:
 
             next_headers: Dict[str, str] = dict(current_headers)
             if not same_origin:
-                call_names = {
-                    (name or "").lower()
-                    for name in (
-                        self._transport_options.idempotency_header,
-                        self._transport_options.attempt_header,
-                    )
-                }
+                idempotency_name = (
+                    self._transport_options.idempotency_header or ""
+                ).lower()
                 # Guard 2: strip Authorization / Cookie /
                 # Proxy-Authorization on cross-origin hops, including
                 # the HTTPS -> HTTP downgrade case.
@@ -2115,10 +2195,10 @@ class DefaultApiClient:
                     # Besides the fixed list, any header whose name looks like a
                     # credential (key, token, secret: the S15 rule) is dropped, so
                     # a default header or a custom authenticator header cannot leak.
-                    # The idempotency key and the attempt number belong to the call, so every hop sends them.
+                    # The idempotency key belongs to the call, so every hop sends it.
                     lowered = key.lower()
                     if lowered in self._SENSITIVE_HEADERS or (
-                        lowered not in call_names and _is_sensitive_header(key)
+                        lowered != idempotency_name and _is_sensitive_header(key)
                     ):
                         del next_headers[key]
 
@@ -2135,26 +2215,18 @@ class DefaultApiClient:
                         del next_headers[key]
 
             # Read and release the prior response before issuing the
-            # follow-up so urllib3 returns the connection to the pool.
-            self._release_response(response, self._transport_options.max_response_bytes)
+            # follow-up so its connection goes back to the pool.
+            yield _Drain(response, deadline)
 
-            hop_kwargs = dict(request_kwargs)
             if deadline is not None:
-                remaining = deadline - self._clock.monotonic()
-                if remaining <= 0:
+                timeout = deadline - self._clock.monotonic()
+                if timeout <= 0:
                     raise NetworkTimeoutException(
                         message="Request timed out: the timeout budget was used up before the redirect was followed"
                     )
-                hop_kwargs["timeout"] = urllib3.Timeout(total=remaining)
 
-            response = self._pool_manager.request(
-                next_method,
-                next_url,
-                headers=next_headers,
-                body=self._wire_body(next_body, opened),
-                preload_content=False,
-                decode_content=False,
-                **hop_kwargs,
+            response = yield _Exchange(
+                next_method, next_url, next_headers, next_body, timeout, opened
             )
 
             current_url = next_url
@@ -2174,7 +2246,7 @@ class DefaultApiClient:
             and response.headers
             and response.headers.get("location")
         ):
-            self._release_response(response, self._transport_options.max_response_bytes)
+            yield _Drain(response, deadline)
             raise ApiException(
                 status_code=response.status,
                 message=f"Too many redirects (exceeded {max_redirects})",
@@ -2286,30 +2358,8 @@ class DefaultApiClient:
             original.scheme, original.port
         ) == cls._effective_port(redirect.scheme, redirect.port)
 
-    @classmethod
-    def _encode_multipart(
-        cls, headers: Dict[str, str], body: Any
-    ) -> Union[bytes, BodySource]:
-        """Encode the parts of a multipart body and write its ``Content-Type``, boundary included, in ``headers``."""
-        # Imported lazily: value_serializer imports the models, which import this module's package.
-        from petstore_client.value_serializer import OrderedParts
-
-        boundary = str(uuid.uuid4())
-        multipart_type = "multipart/form-data"
-        for header_name, header_value in headers.items():
-            if header_name.lower() == "content-type":
-                declared = header_value.split(";", 1)[0].strip().lower()
-                if re.fullmatch(r"multipart/[a-z0-9!#$&^_.+-]+", declared):
-                    multipart_type = declared
-        _remove_header(headers, "Content-Type")
-        headers["Content-Type"] = f"{multipart_type}; boundary={boundary}"
-        if isinstance(body, OrderedParts):
-            return cls._build_ordered_multipart_body(body.parts, boundary)
-        return cls._build_multipart_body(body, boundary)
-
-    @classmethod
     def _build_multipart_body(
-        cls, form_parts: Dict[str, Any], boundary: str
+        self, form_parts: Dict[str, Any], boundary: str
     ) -> Union[bytes, BodySource]:
         """Build a multipart/form-data body from a dict of form parts.
 
@@ -2332,17 +2382,16 @@ class DefaultApiClient:
                 for item in value:
                     if item is None:
                         continue
-                    pieces.extend(cls._multipart_pieces(name, item, boundary))
+                    pieces.extend(self._multipart_pieces(name, item, boundary))
             else:
-                pieces.extend(cls._multipart_pieces(name, value, boundary))
+                pieces.extend(self._multipart_pieces(name, value, boundary))
         pieces.append(f"--{boundary}--\r\n".encode("utf-8"))
         if any(isinstance(piece, BodySource) for piece in pieces):
             return BodySource._composed(pieces)
         return b"".join(piece for piece in pieces if isinstance(piece, bytes))
 
-    @classmethod
     def _build_ordered_multipart_body(
-        cls, parts: List[Any], boundary: str
+        self, parts: List[Any], boundary: str
     ) -> Union[bytes, BodySource]:
         """Build a multipart/form-data body from an ordered list of unnamed parts (OpenAPI 3.2, D287).
 
@@ -2360,7 +2409,7 @@ class DefaultApiClient:
         for part in parts:
             if part is None:
                 continue
-            pieces.extend(cls._unnamed_pieces(part, boundary))
+            pieces.extend(self._unnamed_pieces(part, boundary))
         pieces.append(f"--{boundary}--\r\n".encode("utf-8"))
         if any(isinstance(piece, BodySource) for piece in pieces):
             return BodySource._composed(pieces)
@@ -2370,8 +2419,8 @@ class DefaultApiClient:
     def _unnamed_pieces(
         cls, value: Any, boundary: str
     ) -> List[Union[bytes, BodySource]]:
-        """The pieces of one unnamed part: no name, and a filename only when its source carries one, so a file part
-        is application/octet-stream unless its source or its encoding has a Content-Type (D287, D960)."""
+        """The pieces of one unnamed part: no name and no filename, so a file part is application/octet-stream
+        unless its encoding declares a Content-Type (D287)."""
         # Imported lazily for the same cycle as the model branch in _multipart_pieces.
         from petstore_client.value_serializer import EncodedPart
 
@@ -2382,18 +2431,20 @@ class DefaultApiClient:
             head = inner[0]
             if isinstance(head, bytes):
                 inner[0] = cls._apply_part_encoding(
-                    head, cls._part_type(value.value, value.content_type), value.headers
+                    head, value.content_type, value.headers
                 )
             return inner
         if isinstance(value, tuple) and len(value) == 2:
             value = value[1]
         if isinstance(value, (BodySource, bytes)):
-            return cls._file_pieces(
-                None,
-                value.filename if isinstance(value, BodySource) else None,
-                value,
-                boundary,
-            )
+            head = (
+                f"--{boundary}\r\n"
+                f"Content-Disposition: form-data\r\n"
+                f"Content-Type: application/octet-stream\r\n\r\n"
+            ).encode("utf-8")
+            if isinstance(value, BodySource):
+                return [head, value, b"\r\n"]
+            return [head + value + b"\r\n"]
         pieces = cls._multipart_pieces("", value, boundary)
         head = pieces[0]
         if isinstance(head, bytes):
@@ -2401,14 +2452,13 @@ class DefaultApiClient:
         return pieces
 
     @staticmethod
-    def _build_disposition(name: Optional[str], filename: Optional[str]) -> str:
+    def _build_disposition(name: str, filename: Optional[str]) -> str:
         """Build a sanitized Content-Disposition header value for a multipart part."""
         # The field NAME is preserved as raw UTF-8 (only quote/backslash
         # escaped) -- it must NOT be ASCII-folded to '?', which is what
         # _sanitize_multipart_filename does for the filename fallback.
-        disposition = "form-data"
-        if name is not None:
-            disposition += f'; name="{_sanitize_multipart_field_name(name)}"'
+        safe_name = _sanitize_multipart_field_name(name)
+        disposition = f'form-data; name="{safe_name}"'
         if filename is not None:
             ascii_fallback, rfc5987 = _sanitize_multipart_filename(filename)
             disposition += f'; filename="{ascii_fallback}"'
@@ -2448,23 +2498,10 @@ class DefaultApiClient:
         )
         return "\r\n".join(kept).encode("utf-8") + separator + payload
 
-    @staticmethod
-    def _part_type(value: Any, declared: Optional[str]) -> Optional[str]:
-        """The media type of a part: the one its body source carries, else the declared one (D960)."""
-        content = value[1] if isinstance(value, tuple) and len(value) == 2 else value
-        chosen = content.content_type if isinstance(content, BodySource) else None
-        if chosen is None:
-            return declared
-        if any(ch in chosen for ch in ("\r", "\n", "\x00")):
-            raise ValueError(
-                "multipart part content type must not contain CR, LF, or NUL characters"
-            )
-        return chosen
-
     @classmethod
     def _file_pieces(
         cls,
-        name: Optional[str],
+        name: str,
         filename: Optional[str],
         content: Union[bytes, BodySource],
         boundary: str,
@@ -2474,9 +2511,7 @@ class DefaultApiClient:
         Bytes stay in memory. A :class:`BodySource` is read as the body is sent.
         """
         disposition = cls._build_disposition(name, filename)
-        content_type = cls._part_type(content, None) or _guess_content_type(
-            filename if filename is not None else name
-        )
+        content_type = _guess_content_type(filename if filename is not None else name)
         head = (
             f"--{boundary}\r\n"
             f"Content-Disposition: {disposition}\r\n"
@@ -2510,7 +2545,9 @@ class DefaultApiClient:
         from petstore_client.value_serializer import EncodedPart
 
         inner_boundary = str(uuid.uuid4())
-        disposition = cls._build_disposition(name, None)
+        disposition = (
+            "form-data" if name is None else cls._build_disposition(name, None)
+        )
         head = (
             f"--{boundary}\r\n"
             f"Content-Disposition: {disposition}\r\n"
@@ -2605,7 +2642,7 @@ class DefaultApiClient:
             head = inner[0]
             if isinstance(head, bytes):
                 inner[0] = cls._apply_part_encoding(
-                    head, cls._part_type(value.value, value.content_type), value.headers
+                    head, value.content_type, value.headers
                 )
             return inner
         # (filename, content) tuples explicitly carry a filename
@@ -2624,8 +2661,8 @@ class DefaultApiClient:
             return cls._file_pieces(name, filename, content, boundary)
 
         if isinstance(value, BodySource):
-            # A file part sent as it is read; its filename is its own, else the field name.
-            return cls._file_pieces(name, value.filename or name, value, boundary)
+            # A file part sent as it is read; its filename is the field name.
+            return cls._file_pieces(name, name, value, boundary)
         elif isinstance(value, bytes):
             # Raw bytes carry no explicit filename, so reuse the field name as
             # the filename and guess the Content-Type from its extension,

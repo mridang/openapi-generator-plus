@@ -54,8 +54,8 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// Create an adoption request
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
-    /// <param name="adoption"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="adoption"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Adoption]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -93,11 +93,11 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     }
 
     /// <summary>
-    /// Create an adoption request (with HTTP info)
+    /// Create an adoption request, with its status code, headers and body.
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
-    /// <param name="adoption"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="adoption"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -109,93 +109,40 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
         CancellationToken cancellationToken = default
     )
     {
-        return await InvokeForResultAsync<Adoption>(
-                CreateAdoptionCall(adoption, options),
-                typeof(Adoption),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of CreateAdoption and describes its call. */
-    private ApiOperationCall CreateAdoptionCall(Adoption adoption, CreateAdoptionOptions? options)
-    {
         string path = "/adoptions";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = adoption,
-                Accepts = CreateAdoptionAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth(
+        return await InvokeApiForResultAsync<Adoption>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                adoption,
+                CreateAdoptionAccepts,
+                "application/json",
+                typeof(Adoption),
+                ResolveSchemeAuth(
                     new Dictionary<string, string[]> { ["adoptionAuth"] = ["adoptions:write"] },
                     "adoptionAuth"
                 ),
-                OperationName = "AdoptionsApi.CreateAdoption",
-                OperationId = "createAdoption",
-                UrlTemplate = "/adoptions",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>CreateAdoption</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> CreateAdoptionAsRequestAsync(
-        Adoption adoption,
-        CreateAdoptionOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                CreateAdoptionCall(adoption, options),
-                null,
-                cancellationToken
+                cancellationToken: cancellationToken,
+                operationName: "AdoptionsApi.CreateAdoption",
+                operationId: "createAdoption",
+                urlTemplate: "/adoptions",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>CreateAdoption</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> CreateAdoptionWithStreamingResponseAsync(
-        Adoption adoption,
-        CreateAdoptionOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                CreateAdoptionCall(adoption, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Finds Pets by status
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Pet>]]></returns>
     /// <seealso href="https://example.com/docs/filtering">Find out more about filtering</seealso>
@@ -235,11 +182,12 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     }
 
     /// <summary>
-    /// Finds Pets by status (with HTTP info)
+    /// Finds Pets by status, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <seealso href="https://example.com/docs/filtering">Find out more about filtering</seealso>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     [Obsolete("This operation is deprecated.")]
@@ -249,17 +197,6 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
         FindPetsByStatusOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<List<Pet>>(
-                FindPetsByStatusCall(options),
-                typeof(List<Pet>),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of FindPetsByStatus and describes its call. */
-    private ApiOperationCall FindPetsByStatusCall(FindPetsByStatusOptions? options)
     {
         string path = "/pet/findByStatus";
 
@@ -334,73 +271,35 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                     false
                 )!;
         }
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = FindPetsByStatusAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "AdoptionsApi.FindPetsByStatus",
-                OperationId = "findPetsByStatus",
-                UrlTemplate = "/pet/findByStatus",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>FindPetsByStatus</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    [Obsolete("This operation is deprecated.")]
-    public async global::System.Threading.Tasks.Task<BuiltRequest> FindPetsByStatusAsRequestAsync(
-        FindPetsByStatusOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(FindPetsByStatusCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>FindPetsByStatus</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    [Obsolete("This operation is deprecated.")]
-    public async global::System.Threading.Tasks.Task<ByteStream> FindPetsByStatusWithStreamingResponseAsync(
-        FindPetsByStatusOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                FindPetsByStatusCall(options),
-                cancellationToken
+        return await InvokeApiForResultAsync<List<Pet>>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                FindPetsByStatusAccepts,
+                "application/json",
+                typeof(List<Pet>),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "AdoptionsApi.FindPetsByStatus",
+                operationId: "findPetsByStatus",
+                urlTemplate: "/pet/findByStatus",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Fetch the decision on an adoption
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.</para>
-    /// <param name="adoptionId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="adoptionId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[AdoptionResult]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -439,11 +338,11 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     }
 
     /// <summary>
-    /// Fetch the decision on an adoption (with HTTP info)
+    /// Fetch the decision on an adoption, with its status code, headers and body.
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.</para>
-    /// <param name="adoptionId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="adoptionId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -455,17 +354,6 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
         GetAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<AdoptionResult>(
-                GetAdoptionCall(adoptionId, options),
-                typeof(AdoptionResult),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetAdoption and describes its call. */
-    private ApiOperationCall GetAdoptionCall(Guid adoptionId, GetAdoptionOptions? options)
     {
         string path = "/adoptions/{adoptionId}";
         path = path.Replace(
@@ -515,83 +403,41 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetAdoptionAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth(
+        return await InvokeApiForResultAsync<AdoptionResult>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                GetAdoptionAccepts,
+                "application/json",
+                typeof(AdoptionResult),
+                ResolveSchemeAuth(
                     new Dictionary<string, string[]>
                     {
                         ["adoptionClientAuth"] = ["adoptions:read"],
                     },
                     "adoptionClientAuth"
                 ),
-                OperationName = "AdoptionsApi.GetAdoption",
-                OperationId = "getAdoption",
-                UrlTemplate = "/adoptions/{adoptionId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetAdoption</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetAdoptionAsRequestAsync(
-        Guid adoptionId,
-        GetAdoptionOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                GetAdoptionCall(adoptionId, options),
-                null,
-                cancellationToken
+                cancellationToken: cancellationToken,
+                operationName: "AdoptionsApi.GetAdoption",
+                operationId: "getAdoption",
+                urlTemplate: "/adoptions/{adoptionId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetAdoption</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetAdoptionWithStreamingResponseAsync(
-        Guid adoptionId,
-        GetAdoptionOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetAdoptionCall(adoptionId, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Upload the signed adoption contract
     /// </summary>
-    /// <param name="adoptionId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="adoptionId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -608,11 +454,11 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     }
 
     /// <summary>
-    /// Upload the signed adoption contract (with HTTP info)
+    /// Upload the signed adoption contract, with its status code, headers and body.
     /// </summary>
-    /// <param name="adoptionId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="adoptionId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -624,21 +470,6 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
         BodySource body,
         UploadAdoptionContractOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<object?>(
-                UploadAdoptionContractCall(adoptionId, body, options),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of UploadAdoptionContract and describes its call. */
-    private ApiOperationCall UploadAdoptionContractCall(
-        Guid adoptionId,
-        BodySource body,
-        UploadAdoptionContractOptions? options
     )
     {
         string path = "/adoptions/{adoptionId}/contract";
@@ -659,49 +490,26 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "PUT",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = body,
-                Accepts = [],
-                ContentType = "application/octet-stream",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                RawBody = true,
-                OperationName = "AdoptionsApi.UploadAdoptionContract",
-                OperationId = "uploadAdoptionContract",
-                UrlTemplate = "/adoptions/{adoptionId}/contract",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>UploadAdoptionContract</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> UploadAdoptionContractAsRequestAsync(
-        Guid adoptionId,
-        BodySource body,
-        UploadAdoptionContractOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                UploadAdoptionContractCall(adoptionId, body, options),
+        return await InvokeApiForResultAsync<object?>(
+                "PUT",
+                path,
+                queryParams,
+                headerParams,
+                body,
+                [],
+                "application/octet-stream",
                 null,
-                cancellationToken
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                rawBody: true,
+                cancellationToken: cancellationToken,
+                operationName: "AdoptionsApi.UploadAdoptionContract",
+                operationId: "uploadAdoptionContract",
+                urlTemplate: "/adoptions/{adoptionId}/contract",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }

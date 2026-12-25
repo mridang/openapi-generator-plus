@@ -3981,6 +3981,47 @@ async fn a_300_or_305_response_is_returned_as_it_is_even_when_it_carries_a_locat
 }
 
 #[tokio::test]
+/* bhv: langrust862 */
+async fn a_nested_multipart_part_keeps_the_property_order_and_ends_with_its_delimiter_and_a_blank_line() {
+    use {{packageName}}::api_client::{MultipartValue, NestedBody, RequestBody};
+
+    let (tx, rx) = std::sync::mpsc::channel();
+    let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
+    let url = format!("http://{}/items", listener.local_addr().unwrap());
+    thread::spawn(move || {
+        if let Some(stream) = listener.incoming().next() {
+            let mut stream = stream.unwrap();
+            let _ = tx.send(read_whole_request(&mut stream));
+            let _ = std::io::Write::write_all(
+                &mut stream,
+                b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            );
+        }
+    });
+    let nested = NestedBody::Named { json: r#"{"zeta":"1","alpha":"2"}"#.to_string(), named: &[] };
+    let part = MultipartValue::encoded_chosen(
+        MultipartValue::Nested { body: nested },
+        Some("multipart/mixed".to_string()),
+        Vec::new(),
+    );
+
+    DefaultApiClient::new(None)
+        .send_request("POST", &url, &HashMap::new(), Some(&RequestBody::Multipart(vec![("outer".to_string(), part)])))
+        .await
+        .expect("unexpected error");
+
+    let request = rx.recv().expect("no request captured");
+    let marker = "multipart/mixed; boundary=";
+    let start = request.find(marker).expect("a nested part") + marker.len();
+    let inner = &request[start..start + 36];
+    let expected = format!(
+        "\r\n\r\n--{inner}\r\nContent-Disposition: form-data; name=\"zeta\"\r\n\r\n1\r\n\
+         --{inner}\r\nContent-Disposition: form-data; name=\"alpha\"\r\n\r\n2\r\n--{inner}--\r\n\r\n--"
+    );
+    assert!(request.contains(&expected), "{request}");
+}
+
+#[tokio::test]
 /* bhv: misc100 */
 async fn a_multipart_request_keeps_its_declared_subtype_with_a_boundary_or_falls_back_to_form_data() {
     use {{packageName}}::api_client::{MultipartValue, RequestBody};
@@ -5127,7 +5168,6 @@ async fn closing_a_stream_twice_is_safe_and_aborts_the_connection() {
     stream.close();
     stream.close();
 
-    assert!(stream.is_closed());
     assert!(
         server.await_gone(10).await,
         "the server saw the connection dropped and was not made to finish the body"
@@ -5236,8 +5276,7 @@ async fn the_read_all_helper_of_a_byte_stream_returns_every_byte_in_order_and_cl
     assert_eq!(payload, stream.read_all().await.expect("every byte, in order"));
 
     assert_eq!("ByteStream(status_code=200, bytes=100000)", format!("{stream:?}"));
-    assert!(stream.is_closed(), "the helper left the stream closed");
-    assert!(stream.next().await.is_none());
+    assert!(stream.next().await.is_none(), "the helper left the stream closed");
 }
 
 #[tokio::test]

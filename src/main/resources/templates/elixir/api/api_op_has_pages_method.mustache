@@ -57,11 +57,12 @@
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} end,
+      nil,
       "{{{vendorExtensions.decided.opUrlTemplate}}}"
     )
 {{/vendorExtensions.ex.when.pagingToken}}
 {{#vendorExtensions.ex.when.pagingId}}
-    {{moduleName}}.Paginator.of_id(
+    {{moduleName}}.Paginator.of_cursor(
       page_options.{{vendorExtensions.op.pagination.requestParamName}},
       fn cursor ->
         page_opts = {{moduleName}}.Api.BaseApi.page_settings(opts, cursor == page_options.{{vendorExtensions.op.pagination.requestParamName}})

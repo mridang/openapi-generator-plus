@@ -125,14 +125,11 @@ final class JsonLinesStream<T> extends Stream<T> {
   int _partNumber = 0;
   bool _listened = false;
 
-  /// How many lines have been read so far, blank lines included; the records of
-  /// a JSON text sequence and the parts of a multipart body count as lines.
-  int get linesRead => _recordSeparated
+  /* The lines read so far, blank lines included; the records of a JSON text
+     sequence and the parts of a multipart body count as lines. */
+  int get _linesRead => _recordSeparated
       ? _recordNumber
       : (_boundary == null ? _lineNumber : _partNumber);
-
-  /// Whether the stream was closed, by [close] or by the end of the body.
-  bool get isClosed => _source.isClosed;
 
   /// The HTTP status code of the response.
   int get statusCode => _source.statusCode;
@@ -432,5 +429,5 @@ final class JsonLinesStream<T> extends Stream<T> {
   @override
   String toString() =>
       'JsonLinesStream(statusCode: ${_source.statusCode}, linesRead: '
-      '$linesRead)';
+      '$_linesRead)';
 }

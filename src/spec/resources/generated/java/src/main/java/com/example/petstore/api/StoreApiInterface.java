@@ -11,8 +11,6 @@
 package com.example.petstore.api;
 
 import com.example.petstore.ApiResult;
-import com.example.petstore.BuiltRequest;
-import com.example.petstore.ByteStream;
 import com.example.petstore.JsonLinesStream;
 import com.example.petstore.SseStream;
 import com.example.petstore.StreamOptions;
@@ -25,6 +23,7 @@ import com.example.petstore.api.options.ExportOrderLinesOptions;
 import com.example.petstore.api.options.ExportOrderPartsOptions;
 import com.example.petstore.api.options.ExportOrdersOptions;
 import com.example.petstore.api.options.ExportOrdersSequenceOptions;
+import com.example.petstore.api.options.ExportShelvesOptions;
 import com.example.petstore.api.options.FollowOrdersOptions;
 import com.example.petstore.api.options.GetAuditTrailOptions;
 import com.example.petstore.api.options.GetBySwatchOptions;
@@ -71,6 +70,7 @@ import com.example.petstore.models.Category;
 import com.example.petstore.models.CountShelvesResponse;
 import com.example.petstore.models.Defaults;
 import com.example.petstore.models.Department;
+import com.example.petstore.models.ExportShelvesResponse;
 import com.example.petstore.models.File2;
 import com.example.petstore.models.Memo;
 import com.example.petstore.models.NativeValues;
@@ -128,69 +128,21 @@ public interface StoreApiInterface {
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
    */
   AuditShelvesResponse auditShelves(@Nullable AuditShelvesOptions options);
 
   /**
-   * Audit the shelves, answering with the slots or with a task that was accepted
+   * Audit the shelves, answering with the slots or with a task that was accepted, with its status
+   * code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
    */
   ApiResult<AuditShelvesResponse> auditShelvesWithHttpInfo(@Nullable AuditShelvesOptions options);
-
-  /**
-   * Audit the shelves, answering with the slots or with a task that was accepted
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest auditShelvesAsRequest(@Nullable AuditShelvesOptions options);
-
-  /**
-   * Audit the shelves, answering with the slots or with a task that was accepted
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest auditShelvesAsRequest() {
-    return auditShelvesAsRequest(null);
-  }
-
-  /**
-   * Audit the shelves, answering with the slots or with a task that was accepted
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream auditShelvesWithStreamingResponse(@Nullable AuditShelvesOptions options);
-
-  /**
-   * Audit the shelves, answering with the slots or with a task that was accepted
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream auditShelvesWithStreamingResponse() {
-    return auditShelvesWithStreamingResponse(null);
-  }
 
   /**
    * Checks the ticket audit log
@@ -222,44 +174,19 @@ public interface StoreApiInterface {
   /**
    * Checks the ticket audit log
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void auditr153(@Nullable AUDITR153Options options);
 
   /**
-   * Checks the ticket audit log
+   * Checks the ticket audit log, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   ApiResult<Void> auditr153WithHttpInfo(@Nullable AUDITR153Options options);
-
-  /**
-   * Checks the ticket audit log
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest auditr153AsRequest(@Nullable AUDITR153Options options);
-
-  /**
-   * Checks the ticket audit log
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest auditr153AsRequest() {
-    return auditr153AsRequest(null);
-  }
 
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
@@ -292,69 +219,21 @@ public interface StoreApiInterface {
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
    */
   CountShelvesResponse countShelves(@Nullable CountShelvesOptions options);
 
   /**
-   * Count the shelves, answering with the counts or with a task that was accepted
+   * Count the shelves, answering with the counts or with a task that was accepted, with its status
+   * code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
    */
   ApiResult<CountShelvesResponse> countShelvesWithHttpInfo(@Nullable CountShelvesOptions options);
-
-  /**
-   * Count the shelves, answering with the counts or with a task that was accepted
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest countShelvesAsRequest(@Nullable CountShelvesOptions options);
-
-  /**
-   * Count the shelves, answering with the counts or with a task that was accepted
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest countShelvesAsRequest() {
-    return countShelvesAsRequest(null);
-  }
-
-  /**
-   * Count the shelves, answering with the counts or with a task that was accepted
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream countShelvesWithStreamingResponse(@Nullable CountShelvesOptions options);
-
-  /**
-   * Count the shelves, answering with the counts or with a task that was accepted
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream countShelvesWithStreamingResponse() {
-    return countShelvesWithStreamingResponse(null);
-  }
 
   /**
    * Create an account
@@ -390,76 +269,22 @@ public interface StoreApiInterface {
    * Create an account
    *
    * @param account (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Account}
    * @throws ApiException if fails to make API call
    */
   Account createAccount(Account account, @Nullable CreateAccountOptions options);
 
   /**
-   * Create an account
+   * Create an account, with its status code, headers and body.
    *
    * @param account (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Account}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Account> createAccountWithHttpInfo(
       Account account, @Nullable CreateAccountOptions options);
-
-  /**
-   * Create an account
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param account (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest createAccountAsRequest(Account account, @Nullable CreateAccountOptions options);
-
-  /**
-   * Create an account
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param account (required)
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest createAccountAsRequest(Account account) {
-    return createAccountAsRequest(account, null);
-  }
-
-  /**
-   * Create an account
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param account (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream createAccountWithStreamingResponse(
-      Account account, @Nullable CreateAccountOptions options);
-
-  /**
-   * Create an account
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param account (required)
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream createAccountWithStreamingResponse(Account account) {
-    return createAccountWithStreamingResponse(account, null);
-  }
 
   /**
    * Delete purchase order by ID
@@ -498,7 +323,7 @@ public interface StoreApiInterface {
    * Delete purchase order by ID
    *
    * @param orderId ID of the order to delete (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -506,10 +331,10 @@ public interface StoreApiInterface {
   void deleteOrder(Long orderId, @Nullable DeleteOrderOptions options);
 
   /**
-   * Delete purchase order by ID
+   * Delete purchase order by ID, with its status code, headers and body.
    *
    * @param orderId ID of the order to delete (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -518,36 +343,9 @@ public interface StoreApiInterface {
   ApiResult<Void> deleteOrderWithHttpInfo(Long orderId, @Nullable DeleteOrderOptions options);
 
   /**
-   * Delete purchase order by ID
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param orderId ID of the order to delete (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest deleteOrderAsRequest(Long orderId, @Nullable DeleteOrderOptions options);
-
-  /**
-   * Delete purchase order by ID
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param orderId ID of the order to delete (required)
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest deleteOrderAsRequest(Long orderId) {
-    return deleteOrderAsRequest(orderId, null);
-  }
-
-  /**
    * Exports every order as JSON Lines, with an item schema beside the array schema
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -560,7 +358,7 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
@@ -569,38 +367,9 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Exports every order as JSON Lines, with an item schema beside the array schema
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
-   *     is sent
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest exportOrderLinesStreamAsRequest(
-      @Nullable ExportOrderLinesOptions options, @Nullable StreamOptions streamOptions);
-
-  /**
-   * Exports every order as JSON Lines, with an item schema beside the array schema
-   *
-   * <p>Convenience overload that keeps every stream setting at its default.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest exportOrderLinesStreamAsRequest(@Nullable ExportOrderLinesOptions options) {
-    return exportOrderLinesStreamAsRequest(options, null);
-  }
-
-  /**
    * Exports every order as a multipart/mixed body, one order per part
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -613,7 +382,7 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
@@ -622,38 +391,9 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Exports every order as a multipart/mixed body, one order per part
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
-   *     is sent
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest exportOrderPartsStreamAsRequest(
-      @Nullable ExportOrderPartsOptions options, @Nullable StreamOptions streamOptions);
-
-  /**
-   * Exports every order as a multipart/mixed body, one order per part
-   *
-   * <p>Convenience overload that keeps every stream setting at its default.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest exportOrderPartsStreamAsRequest(@Nullable ExportOrderPartsOptions options) {
-    return exportOrderPartsStreamAsRequest(options, null);
-  }
-
-  /**
    * Exports every order as JSON Lines
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -666,7 +406,7 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
@@ -675,38 +415,9 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Exports every order as JSON Lines
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
-   *     is sent
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest exportOrdersStreamAsRequest(
-      @Nullable ExportOrdersOptions options, @Nullable StreamOptions streamOptions);
-
-  /**
-   * Exports every order as JSON Lines
-   *
-   * <p>Convenience overload that keeps every stream setting at its default.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest exportOrdersStreamAsRequest(@Nullable ExportOrdersOptions options) {
-    return exportOrdersStreamAsRequest(options, null);
-  }
-
-  /**
    * Exports every order as a JSON text sequence
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -719,7 +430,7 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
@@ -729,34 +440,52 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Exports every order as a JSON text sequence
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted
    *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
-   *     is sent
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
+   * @return {@code ExportShelvesResponse}
+   * @throws ApiException if fails to make API call
    */
-  BuiltRequest exportOrdersSequenceStreamAsRequest(
-      @Nullable ExportOrdersSequenceOptions options, @Nullable StreamOptions streamOptions);
+  default ExportShelvesResponse exportShelves() {
+    return exportShelves(null);
+  }
 
   /**
-   * Exports every order as a JSON text sequence
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted
    *
-   * <p>Convenience overload that keeps every stream setting at its default.
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
+   * @return the API result wrapping {@code ExportShelvesResponse}
+   * @throws ApiException if fails to make API call
    */
-  default BuiltRequest exportOrdersSequenceStreamAsRequest(
-      @Nullable ExportOrdersSequenceOptions options) {
-    return exportOrdersSequenceStreamAsRequest(options, null);
+  default ApiResult<ExportShelvesResponse> exportShelvesWithHttpInfo() {
+    return exportShelvesWithHttpInfo(null);
   }
+
+  /**
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted
+   *
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @return {@code ExportShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  ExportShelvesResponse exportShelves(@Nullable ExportShelvesOptions options);
+
+  /**
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted,
+   * with its status code, headers and body.
+   *
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @return the API result wrapping {@code ExportShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<ExportShelvesResponse> exportShelvesWithHttpInfo(
+      @Nullable ExportShelvesOptions options);
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events
@@ -789,16 +518,17 @@ public interface StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    */
   Order followOrders(@Nullable FollowOrdersOptions options);
 
   /**
-   * Returns the latest order change, or streams the changes as server-sent events
+   * Returns the latest order change, or streams the changes as server-sent events, with its status
+   * code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    */
@@ -807,56 +537,7 @@ public interface StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest followOrdersAsRequest(@Nullable FollowOrdersOptions options);
-
-  /**
-   * Returns the latest order change, or streams the changes as server-sent events
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest followOrdersAsRequest() {
-    return followOrdersAsRequest(null);
-  }
-
-  /**
-   * Returns the latest order change, or streams the changes as server-sent events
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream followOrdersWithStreamingResponse(@Nullable FollowOrdersOptions options);
-
-  /**
-   * Returns the latest order change, or streams the changes as server-sent events
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream followOrdersWithStreamingResponse() {
-    return followOrdersWithStreamingResponse(null);
-  }
-
-  /**
-   * Returns the latest order change, or streams the changes as server-sent events
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -869,41 +550,12 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
   default SseStream<Order> followOrdersStream(@Nullable FollowOrdersOptions options) {
     return followOrdersStream(options, null);
-  }
-
-  /**
-   * Returns the latest order change, or streams the changes as server-sent events
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
-   *     is sent
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest followOrdersStreamAsRequest(
-      @Nullable FollowOrdersOptions options, @Nullable StreamOptions streamOptions);
-
-  /**
-   * Returns the latest order change, or streams the changes as server-sent events
-   *
-   * <p>Convenience overload that keeps every stream setting at its default.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest followOrdersStreamAsRequest(@Nullable FollowOrdersOptions options) {
-    return followOrdersStreamAsRequest(options, null);
   }
 
   /**
@@ -938,70 +590,22 @@ public interface StoreApiInterface {
    * Read the audit trail, which needs a bearer token and an API key together One security
    * requirement that names two schemes, so a request carries both credentials.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
   ApiResponse getAuditTrail(@Nullable GetAuditTrailOptions options);
 
   /**
-   * Read the audit trail, which needs a bearer token and an API key together One security
-   * requirement that names two schemes, so a request carries both credentials.
+   * Read the audit trail, which needs a bearer token and an API key together, with its status code,
+   * headers and body. One security requirement that names two schemes, so a request carries both
+   * credentials.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
   ApiResult<ApiResponse> getAuditTrailWithHttpInfo(@Nullable GetAuditTrailOptions options);
-
-  /**
-   * Read the audit trail, which needs a bearer token and an API key together
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getAuditTrailAsRequest(@Nullable GetAuditTrailOptions options);
-
-  /**
-   * Read the audit trail, which needs a bearer token and an API key together
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getAuditTrailAsRequest() {
-    return getAuditTrailAsRequest(null);
-  }
-
-  /**
-   * Read the audit trail, which needs a bearer token and an API key together
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getAuditTrailWithStreamingResponse(@Nullable GetAuditTrailOptions options);
-
-  /**
-   * Read the audit trail, which needs a bearer token and an API key together
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getAuditTrailWithStreamingResponse() {
-    return getAuditTrailWithStreamingResponse(null);
-  }
 
   /**
    * Echoes a swatch supplied via path, query and header parameters.
@@ -1037,76 +641,25 @@ public interface StoreApiInterface {
    * Echoes a swatch supplied via path, query and header parameters.
    *
    * @param pathSwatch (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code Category}
    * @throws ApiException if fails to make API call
    */
   Category getBySwatch(Swatch pathSwatch, @Nullable GetBySwatchOptions options);
 
   /**
-   * Echoes a swatch supplied via path, query and header parameters.
+   * Echoes a swatch supplied via path, query and header parameters, with its status code, headers
+   * and body.
    *
    * @param pathSwatch (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code Category}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Category> getBySwatchWithHttpInfo(
       Swatch pathSwatch, @Nullable GetBySwatchOptions options);
-
-  /**
-   * Echoes a swatch supplied via path, query and header parameters.
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param pathSwatch (required)
-   * @param options options for query, header, form, and cookie parameters
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getBySwatchAsRequest(Swatch pathSwatch, @Nullable GetBySwatchOptions options);
-
-  /**
-   * Echoes a swatch supplied via path, query and header parameters.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param pathSwatch (required)
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getBySwatchAsRequest(Swatch pathSwatch) {
-    return getBySwatchAsRequest(pathSwatch, null);
-  }
-
-  /**
-   * Echoes a swatch supplied via path, query and header parameters.
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param pathSwatch (required)
-   * @param options options for query, header, form, and cookie parameters
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getBySwatchWithStreamingResponse(
-      Swatch pathSwatch, @Nullable GetBySwatchOptions options);
-
-  /**
-   * Echoes a swatch supplied via path, query and header parameters.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param pathSwatch (required)
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getBySwatchWithStreamingResponse(Swatch pathSwatch) {
-    return getBySwatchWithStreamingResponse(pathSwatch, null);
-  }
 
   /**
    * Returns a model exercising schema defaults on deserialize.
@@ -1139,69 +692,21 @@ public interface StoreApiInterface {
   /**
    * Returns a model exercising schema defaults on deserialize.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Defaults}
    * @throws ApiException if fails to make API call
    */
   Defaults getDefaults(@Nullable GetDefaultsOptions options);
 
   /**
-   * Returns a model exercising schema defaults on deserialize.
+   * Returns a model exercising schema defaults on deserialize, with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Defaults}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Defaults> getDefaultsWithHttpInfo(@Nullable GetDefaultsOptions options);
-
-  /**
-   * Returns a model exercising schema defaults on deserialize.
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getDefaultsAsRequest(@Nullable GetDefaultsOptions options);
-
-  /**
-   * Returns a model exercising schema defaults on deserialize.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getDefaultsAsRequest() {
-    return getDefaultsAsRequest(null);
-  }
-
-  /**
-   * Returns a model exercising schema defaults on deserialize.
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getDefaultsWithStreamingResponse(@Nullable GetDefaultsOptions options);
-
-  /**
-   * Returns a model exercising schema defaults on deserialize.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getDefaultsWithStreamingResponse() {
-    return getDefaultsWithStreamingResponse(null);
-  }
 
   /**
    * Returns a department (mutual-recursion codegen fixture).
@@ -1234,69 +739,21 @@ public interface StoreApiInterface {
   /**
    * Returns a department (mutual-recursion codegen fixture).
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Department}
    * @throws ApiException if fails to make API call
    */
   Department getDepartment(@Nullable GetDepartmentOptions options);
 
   /**
-   * Returns a department (mutual-recursion codegen fixture).
+   * Returns a department (mutual-recursion codegen fixture), with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Department}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Department> getDepartmentWithHttpInfo(@Nullable GetDepartmentOptions options);
-
-  /**
-   * Returns a department (mutual-recursion codegen fixture).
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getDepartmentAsRequest(@Nullable GetDepartmentOptions options);
-
-  /**
-   * Returns a department (mutual-recursion codegen fixture).
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getDepartmentAsRequest() {
-    return getDepartmentAsRequest(null);
-  }
-
-  /**
-   * Returns a department (mutual-recursion codegen fixture).
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getDepartmentWithStreamingResponse(@Nullable GetDepartmentOptions options);
-
-  /**
-   * Returns a department (mutual-recursion codegen fixture).
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getDepartmentWithStreamingResponse() {
-    return getDepartmentWithStreamingResponse(null);
-  }
 
   /**
    * Returns categories grouped into an array of string-keyed maps.
@@ -1329,71 +786,22 @@ public interface StoreApiInterface {
   /**
    * Returns categories grouped into an array of string-keyed maps.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
    */
   List<Map<String, Category>> getGroupedCategories(@Nullable GetGroupedCategoriesOptions options);
 
   /**
-   * Returns categories grouped into an array of string-keyed maps.
+   * Returns categories grouped into an array of string-keyed maps, with its status code, headers
+   * and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
    */
   ApiResult<List<Map<String, Category>>> getGroupedCategoriesWithHttpInfo(
       @Nullable GetGroupedCategoriesOptions options);
-
-  /**
-   * Returns categories grouped into an array of string-keyed maps.
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getGroupedCategoriesAsRequest(@Nullable GetGroupedCategoriesOptions options);
-
-  /**
-   * Returns categories grouped into an array of string-keyed maps.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getGroupedCategoriesAsRequest() {
-    return getGroupedCategoriesAsRequest(null);
-  }
-
-  /**
-   * Returns categories grouped into an array of string-keyed maps.
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getGroupedCategoriesWithStreamingResponse(
-      @Nullable GetGroupedCategoriesOptions options);
-
-  /**
-   * Returns categories grouped into an array of string-keyed maps.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getGroupedCategoriesWithStreamingResponse() {
-    return getGroupedCategoriesWithStreamingResponse(null);
-  }
 
   /**
    * Returns pet inventories by status
@@ -1426,69 +834,20 @@ public interface StoreApiInterface {
   /**
    * Returns pet inventories by status
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
    */
   Map<String, Integer> getInventory(@Nullable GetInventoryOptions options);
 
   /**
-   * Returns pet inventories by status
+   * Returns pet inventories by status, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Map<String, Integer>> getInventoryWithHttpInfo(@Nullable GetInventoryOptions options);
-
-  /**
-   * Returns pet inventories by status
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getInventoryAsRequest(@Nullable GetInventoryOptions options);
-
-  /**
-   * Returns pet inventories by status
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getInventoryAsRequest() {
-    return getInventoryAsRequest(null);
-  }
-
-  /**
-   * Returns pet inventories by status
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getInventoryWithStreamingResponse(@Nullable GetInventoryOptions options);
-
-  /**
-   * Returns pet inventories by status
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getInventoryWithStreamingResponse() {
-    return getInventoryWithStreamingResponse(null);
-  }
 
   /**
    * Read a ledger entry, whose path parameter is named like a local of the generated method
@@ -1528,7 +887,8 @@ public interface StoreApiInterface {
    *
    * @param accountId (required)
    * @param pathParam (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -1536,76 +896,19 @@ public interface StoreApiInterface {
       String accountId, String pathParam, @Nullable GetLedgerEntryOptions options);
 
   /**
-   * Read a ledger entry, whose path parameter is named like a local of the generated method The
-   * query parameter has the wire name of a path parameter, and the path parameter is named path.
+   * Read a ledger entry, whose path parameter is named like a local of the generated method, with
+   * its status code, headers and body. The query parameter has the wire name of a path parameter,
+   * and the path parameter is named path.
    *
    * @param accountId (required)
    * @param pathParam (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
   ApiResult<ApiResponse> getLedgerEntryWithHttpInfo(
       String accountId, String pathParam, @Nullable GetLedgerEntryOptions options);
-
-  /**
-   * Read a ledger entry, whose path parameter is named like a local of the generated method
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param accountId (required)
-   * @param pathParam (required)
-   * @param options options for query, header, form, and cookie parameters
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getLedgerEntryAsRequest(
-      String accountId, String pathParam, @Nullable GetLedgerEntryOptions options);
-
-  /**
-   * Read a ledger entry, whose path parameter is named like a local of the generated method
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param accountId (required)
-   * @param pathParam (required)
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getLedgerEntryAsRequest(String accountId, String pathParam) {
-    return getLedgerEntryAsRequest(accountId, pathParam, null);
-  }
-
-  /**
-   * Read a ledger entry, whose path parameter is named like a local of the generated method
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param accountId (required)
-   * @param pathParam (required)
-   * @param options options for query, header, form, and cookie parameters
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getLedgerEntryWithStreamingResponse(
-      String accountId, String pathParam, @Nullable GetLedgerEntryOptions options);
-
-  /**
-   * Read a ledger entry, whose path parameter is named like a local of the generated method
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param accountId (required)
-   * @param pathParam (required)
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getLedgerEntryWithStreamingResponse(String accountId, String pathParam) {
-    return getLedgerEntryWithStreamingResponse(accountId, pathParam, null);
-  }
 
   /**
    * Returns a matrix as an array of integer arrays.
@@ -1638,69 +941,20 @@ public interface StoreApiInterface {
   /**
    * Returns a matrix as an array of integer arrays.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
    */
   List<List<Integer>> getMatrix(@Nullable GetMatrixOptions options);
 
   /**
-   * Returns a matrix as an array of integer arrays.
+   * Returns a matrix as an array of integer arrays, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
    */
   ApiResult<List<List<Integer>>> getMatrixWithHttpInfo(@Nullable GetMatrixOptions options);
-
-  /**
-   * Returns a matrix as an array of integer arrays.
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getMatrixAsRequest(@Nullable GetMatrixOptions options);
-
-  /**
-   * Returns a matrix as an array of integer arrays.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getMatrixAsRequest() {
-    return getMatrixAsRequest(null);
-  }
-
-  /**
-   * Returns a matrix as an array of integer arrays.
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getMatrixWithStreamingResponse(@Nullable GetMatrixOptions options);
-
-  /**
-   * Returns a matrix as an array of integer arrays.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getMatrixWithStreamingResponse() {
-    return getMatrixWithStreamingResponse(null);
-  }
 
   /**
    * Reads a memo from the server its path declares
@@ -1710,7 +964,7 @@ public interface StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1721,14 +975,14 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Reads a memo from the server its path declares
+   * Reads a memo from the server its path declares, with its status code, headers and body.
    *
    * <p>Response 200 example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    *
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1780,8 +1034,8 @@ public interface StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1791,15 +1045,15 @@ public interface StoreApiInterface {
       String memoId, @Nullable StoreApi.GetMemoServer server, @Nullable GetMemoOptions options);
 
   /**
-   * Reads a memo from the server its path declares
+   * Reads a memo from the server its path declares, with its status code, headers and body.
    *
    * <p>Response 200 example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    *
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1807,91 +1061,6 @@ public interface StoreApiInterface {
    */
   ApiResult<Memo> getMemoWithHttpInfo(
       String memoId, @Nullable StoreApi.GetMemoServer server, @Nullable GetMemoOptions options);
-
-  /**
-   * Reads a memo from the server its path declares
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getMemoAsRequest(
-      String memoId, @Nullable StoreApi.GetMemoServer server, @Nullable GetMemoOptions options);
-
-  /**
-   * Reads a memo from the server its path declares
-   *
-   * <p>Convenience overload that uses the default server.
-   *
-   * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getMemoAsRequest(String memoId, @Nullable GetMemoOptions options) {
-    return getMemoAsRequest(memoId, null, options);
-  }
-
-  /**
-   * Reads a memo from the server its path declares
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getMemoAsRequest(String memoId) {
-    return getMemoAsRequest(memoId, null);
-  }
-
-  /**
-   * Reads a memo from the server its path declares
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getMemoWithStreamingResponse(
-      String memoId, @Nullable StoreApi.GetMemoServer server, @Nullable GetMemoOptions options);
-
-  /**
-   * Reads a memo from the server its path declares
-   *
-   * <p>Convenience overload that uses the default server.
-   *
-   * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getMemoWithStreamingResponse(String memoId, @Nullable GetMemoOptions options) {
-    return getMemoWithStreamingResponse(memoId, null, options);
-  }
-
-  /**
-   * Reads a memo from the server its path declares
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getMemoWithStreamingResponse(String memoId) {
-    return getMemoWithStreamingResponse(memoId, null);
-  }
 
   /**
    * Reads one exact decimal as the whole response body.
@@ -1924,69 +1093,20 @@ public interface StoreApiInterface {
   /**
    * Reads one exact decimal as the whole response body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code BigDecimal}
    * @throws ApiException if fails to make API call
    */
   BigDecimal getNativeAmount(@Nullable GetNativeAmountOptions options);
 
   /**
-   * Reads one exact decimal as the whole response body.
+   * Reads one exact decimal as the whole response body, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code BigDecimal}
    * @throws ApiException if fails to make API call
    */
   ApiResult<BigDecimal> getNativeAmountWithHttpInfo(@Nullable GetNativeAmountOptions options);
-
-  /**
-   * Reads one exact decimal as the whole response body.
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getNativeAmountAsRequest(@Nullable GetNativeAmountOptions options);
-
-  /**
-   * Reads one exact decimal as the whole response body.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getNativeAmountAsRequest() {
-    return getNativeAmountAsRequest(null);
-  }
-
-  /**
-   * Reads one exact decimal as the whole response body.
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getNativeAmountWithStreamingResponse(@Nullable GetNativeAmountOptions options);
-
-  /**
-   * Reads one exact decimal as the whole response body.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getNativeAmountWithStreamingResponse() {
-    return getNativeAmountWithStreamingResponse(null);
-  }
 
   /**
    * Reads values of the formats the SDKs type natively.
@@ -2019,69 +1139,22 @@ public interface StoreApiInterface {
   /**
    * Reads values of the formats the SDKs type natively.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code NativeValues}
    * @throws ApiException if fails to make API call
    */
   NativeValues getNativeValues(@Nullable GetNativeValuesOptions options);
 
   /**
-   * Reads values of the formats the SDKs type natively.
+   * Reads values of the formats the SDKs type natively, with its status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code NativeValues}
    * @throws ApiException if fails to make API call
    */
   ApiResult<NativeValues> getNativeValuesWithHttpInfo(@Nullable GetNativeValuesOptions options);
-
-  /**
-   * Reads values of the formats the SDKs type natively.
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getNativeValuesAsRequest(@Nullable GetNativeValuesOptions options);
-
-  /**
-   * Reads values of the formats the SDKs type natively.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getNativeValuesAsRequest() {
-    return getNativeValuesAsRequest(null);
-  }
-
-  /**
-   * Reads values of the formats the SDKs type natively.
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getNativeValuesWithStreamingResponse(@Nullable GetNativeValuesOptions options);
-
-  /**
-   * Reads values of the formats the SDKs type natively.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getNativeValuesWithStreamingResponse() {
-    return getNativeValuesWithStreamingResponse(null);
-  }
 
   /**
    * Find purchase order by ID
@@ -2121,7 +1194,7 @@ public interface StoreApiInterface {
    * Find purchase order by ID
    *
    * @param orderId ID of order to return (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2130,10 +1203,10 @@ public interface StoreApiInterface {
   Order getOrderById(Long orderId, @Nullable GetOrderByIdOptions options);
 
   /**
-   * Find purchase order by ID
+   * Find purchase order by ID, with its status code, headers and body.
    *
    * @param orderId ID of order to return (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2142,105 +1215,26 @@ public interface StoreApiInterface {
   ApiResult<Order> getOrderByIdWithHttpInfo(Long orderId, @Nullable GetOrderByIdOptions options);
 
   /**
-   * Find purchase order by ID
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param orderId ID of order to return (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getOrderByIdAsRequest(Long orderId, @Nullable GetOrderByIdOptions options);
-
-  /**
-   * Find purchase order by ID
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param orderId ID of order to return (required)
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getOrderByIdAsRequest(Long orderId) {
-    return getOrderByIdAsRequest(orderId, null);
-  }
-
-  /**
-   * Find purchase order by ID
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param orderId ID of order to return (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getOrderByIdWithStreamingResponse(Long orderId, @Nullable GetOrderByIdOptions options);
-
-  /**
-   * Find purchase order by ID
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param orderId ID of order to return (required)
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getOrderByIdWithStreamingResponse(Long orderId) {
-    return getOrderByIdWithStreamingResponse(orderId, null);
-  }
-
-  /**
    * Find purchase order by tracking id
    *
    * @param trackingId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    */
   Order getOrderByTrackingId(UUID trackingId, GetOrderByTrackingIdOptions options);
 
   /**
-   * Find purchase order by tracking id
+   * Find purchase order by tracking id, with its status code, headers and body.
    *
    * @param trackingId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Order> getOrderByTrackingIdWithHttpInfo(
-      UUID trackingId, GetOrderByTrackingIdOptions options);
-
-  /**
-   * Find purchase order by tracking id
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param trackingId (required)
-   * @param options options for query, header, form, and cookie parameters
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getOrderByTrackingIdAsRequest(UUID trackingId, GetOrderByTrackingIdOptions options);
-
-  /**
-   * Find purchase order by tracking id
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param trackingId (required)
-   * @param options options for query, header, form, and cookie parameters
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getOrderByTrackingIdWithStreamingResponse(
       UUID trackingId, GetOrderByTrackingIdOptions options);
 
   /**
@@ -2274,69 +1268,23 @@ public interface StoreApiInterface {
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code StockItem}
    * @throws ApiException if fails to make API call
    */
   StockItem getStockItem(@Nullable GetStockItemOptions options);
 
   /**
-   * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
+   * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with
+   * its status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code StockItem}
    * @throws ApiException if fails to make API call
    */
   ApiResult<StockItem> getStockItemWithHttpInfo(@Nullable GetStockItemOptions options);
-
-  /**
-   * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getStockItemAsRequest(@Nullable GetStockItemOptions options);
-
-  /**
-   * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getStockItemAsRequest() {
-    return getStockItemAsRequest(null);
-  }
-
-  /**
-   * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getStockItemWithStreamingResponse(@Nullable GetStockItemOptions options);
-
-  /**
-   * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getStockItemWithStreamingResponse() {
-    return getStockItemWithStreamingResponse(null);
-  }
 
   /**
    * Returns a bare enum (value-type response codegen fixture).
@@ -2369,69 +1317,21 @@ public interface StoreApiInterface {
   /**
    * Returns a bare enum (value-type response codegen fixture).
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Swatch}
    * @throws ApiException if fails to make API call
    */
   Swatch getSwatch(@Nullable GetSwatchOptions options);
 
   /**
-   * Returns a bare enum (value-type response codegen fixture).
+   * Returns a bare enum (value-type response codegen fixture), with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Swatch}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Swatch> getSwatchWithHttpInfo(@Nullable GetSwatchOptions options);
-
-  /**
-   * Returns a bare enum (value-type response codegen fixture).
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getSwatchAsRequest(@Nullable GetSwatchOptions options);
-
-  /**
-   * Returns a bare enum (value-type response codegen fixture).
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getSwatchAsRequest() {
-    return getSwatchAsRequest(null);
-  }
-
-  /**
-   * Returns a bare enum (value-type response codegen fixture).
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getSwatchWithStreamingResponse(@Nullable GetSwatchOptions options);
-
-  /**
-   * Returns a bare enum (value-type response codegen fixture).
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getSwatchWithStreamingResponse() {
-    return getSwatchWithStreamingResponse(null);
-  }
 
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
@@ -2464,70 +1364,22 @@ public interface StoreApiInterface {
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
    */
   List<Map<String, Swatch>> getSwatchGroups(@Nullable GetSwatchGroupsOptions options);
 
   /**
-   * Returns swatches grouped as an array of string-keyed enum maps.
+   * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers
+   * and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
    */
   ApiResult<List<Map<String, Swatch>>> getSwatchGroupsWithHttpInfo(
       @Nullable GetSwatchGroupsOptions options);
-
-  /**
-   * Returns swatches grouped as an array of string-keyed enum maps.
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getSwatchGroupsAsRequest(@Nullable GetSwatchGroupsOptions options);
-
-  /**
-   * Returns swatches grouped as an array of string-keyed enum maps.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getSwatchGroupsAsRequest() {
-    return getSwatchGroupsAsRequest(null);
-  }
-
-  /**
-   * Returns swatches grouped as an array of string-keyed enum maps.
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getSwatchGroupsWithStreamingResponse(@Nullable GetSwatchGroupsOptions options);
-
-  /**
-   * Returns swatches grouped as an array of string-keyed enum maps.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getSwatchGroupsWithStreamingResponse() {
-    return getSwatchGroupsWithStreamingResponse(null);
-  }
 
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
@@ -2560,70 +1412,22 @@ public interface StoreApiInterface {
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
    */
   List<Map<String, OffsetDateTime>> getTimestampGroups(@Nullable GetTimestampGroupsOptions options);
 
   /**
-   * Returns timestamps grouped as an array of string-keyed maps.
+   * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
    */
   ApiResult<List<Map<String, OffsetDateTime>>> getTimestampGroupsWithHttpInfo(
       @Nullable GetTimestampGroupsOptions options);
-
-  /**
-   * Returns timestamps grouped as an array of string-keyed maps.
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getTimestampGroupsAsRequest(@Nullable GetTimestampGroupsOptions options);
-
-  /**
-   * Returns timestamps grouped as an array of string-keyed maps.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getTimestampGroupsAsRequest() {
-    return getTimestampGroupsAsRequest(null);
-  }
-
-  /**
-   * Returns timestamps grouped as an array of string-keyed maps.
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getTimestampGroupsWithStreamingResponse(@Nullable GetTimestampGroupsOptions options);
-
-  /**
-   * Returns timestamps grouped as an array of string-keyed maps.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getTimestampGroupsWithStreamingResponse() {
-    return getTimestampGroupsWithStreamingResponse(null);
-  }
 
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
@@ -2656,120 +1460,47 @@ public interface StoreApiInterface {
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code TreeNode}
    * @throws ApiException if fails to make API call
    */
   TreeNode getTree(@Nullable GetTreeOptions options);
 
   /**
-   * Returns a self-referential tree (recursive-type codegen fixture)
+   * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers
+   * and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code TreeNode}
    * @throws ApiException if fails to make API call
    */
   ApiResult<TreeNode> getTreeWithHttpInfo(@Nullable GetTreeOptions options);
 
   /**
-   * Returns a self-referential tree (recursive-type codegen fixture)
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getTreeAsRequest(@Nullable GetTreeOptions options);
-
-  /**
-   * Returns a self-referential tree (recursive-type codegen fixture)
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest getTreeAsRequest() {
-    return getTreeAsRequest(null);
-  }
-
-  /**
-   * Returns a self-referential tree (recursive-type codegen fixture)
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getTreeWithStreamingResponse(@Nullable GetTreeOptions options);
-
-  /**
-   * Returns a self-referential tree (recursive-type codegen fixture)
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream getTreeWithStreamingResponse() {
-    return getTreeWithStreamingResponse(null);
-  }
-
-  /**
    * Reads a workspace
    *
    * <p>Response 200 example: Example {"accept":"*{@literal /}*"}
    *
    * @param quote (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code Workspace}
    * @throws ApiException if fails to make API call
    */
   Workspace getWorkspace(String quote, GetWorkspaceOptions options);
 
   /**
-   * Reads a workspace
+   * Reads a workspace, with its status code, headers and body.
    *
    * <p>Response 200 example: Example {"accept":"*{@literal /}*"}
    *
    * @param quote (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code Workspace}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Workspace> getWorkspaceWithHttpInfo(String quote, GetWorkspaceOptions options);
-
-  /**
-   * Reads a workspace
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param quote (required)
-   * @param options options for query, header, form, and cookie parameters
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest getWorkspaceAsRequest(String quote, GetWorkspaceOptions options);
-
-  /**
-   * Reads a workspace
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param quote (required)
-   * @param options options for query, header, form, and cookie parameters
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream getWorkspaceWithStreamingResponse(String quote, GetWorkspaceOptions options);
 
   /**
    * Checks that a memo exists with a HEAD request
@@ -2808,51 +1539,22 @@ public interface StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void headMemo(String memoId, @Nullable HeadMemoOptions options);
 
   /**
-   * Checks that a memo exists with a HEAD request Revisions of one memo, read and changed with the
-   * less common HTTP methods.
+   * Checks that a memo exists with a HEAD request, with its status code, headers and body.
+   * Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   ApiResult<Void> headMemoWithHttpInfo(String memoId, @Nullable HeadMemoOptions options);
-
-  /**
-   * Checks that a memo exists with a HEAD request
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
-   *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest headMemoAsRequest(String memoId, @Nullable HeadMemoOptions options);
-
-  /**
-   * Checks that a memo exists with a HEAD request
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
-   *     m1}
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest headMemoAsRequest(String memoId) {
-    return headMemoAsRequest(memoId, null);
-  }
 
   /**
    * Reads a list of exact decimals as the whole response body.
@@ -2885,16 +1587,17 @@ public interface StoreApiInterface {
   /**
    * Reads a list of exact decimals as the whole response body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
    */
   List<BigDecimal> listNativeAmounts(@Nullable ListNativeAmountsOptions options);
 
   /**
-   * Reads a list of exact decimals as the whole response body.
+   * Reads a list of exact decimals as the whole response body, with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
    */
@@ -2902,96 +1605,25 @@ public interface StoreApiInterface {
       @Nullable ListNativeAmountsOptions options);
 
   /**
-   * Reads a list of exact decimals as the whole response body.
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest listNativeAmountsAsRequest(@Nullable ListNativeAmountsOptions options);
-
-  /**
-   * Reads a list of exact decimals as the whole response body.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest listNativeAmountsAsRequest() {
-    return listNativeAmountsAsRequest(null);
-  }
-
-  /**
-   * Reads a list of exact decimals as the whole response body.
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream listNativeAmountsWithStreamingResponse(@Nullable ListNativeAmountsOptions options);
-
-  /**
-   * Reads a list of exact decimals as the whole response body.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream listNativeAmountsWithStreamingResponse() {
-    return listNativeAmountsWithStreamingResponse(null);
-  }
-
-  /**
    * Looks an account up by a password-formatted query and header value
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code Account}
    * @throws ApiException if fails to make API call
    */
   Account lookupAccount(LookupAccountOptions options);
 
   /**
-   * Looks an account up by a password-formatted query and header value
+   * Looks an account up by a password-formatted query and header value, with its status code,
+   * headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code Account}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Account> lookupAccountWithHttpInfo(LookupAccountOptions options);
-
-  /**
-   * Looks an account up by a password-formatted query and header value
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest lookupAccountAsRequest(LookupAccountOptions options);
-
-  /**
-   * Looks an account up by a password-formatted query and header value
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream lookupAccountWithStreamingResponse(LookupAccountOptions options);
 
   /**
    * Lists the methods a memo accepts with an OPTIONS request
@@ -3030,51 +1662,22 @@ public interface StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void optionsMemo(String memoId, @Nullable OptionsMemoOptions options);
 
   /**
-   * Lists the methods a memo accepts with an OPTIONS request Revisions of one memo, read and
-   * changed with the less common HTTP methods.
+   * Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and
+   * body. Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   ApiResult<Void> optionsMemoWithHttpInfo(String memoId, @Nullable OptionsMemoOptions options);
-
-  /**
-   * Lists the methods a memo accepts with an OPTIONS request
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
-   *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest optionsMemoAsRequest(String memoId, @Nullable OptionsMemoOptions options);
-
-  /**
-   * Lists the methods a memo accepts with an OPTIONS request
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
-   *     m1}
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest optionsMemoAsRequest(String memoId) {
-    return optionsMemoAsRequest(memoId, null);
-  }
 
   /**
    * Changes a memo with a PATCH request
@@ -3123,15 +1726,15 @@ public interface StoreApiInterface {
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
    * @param memo The fields of the memo to change (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
    */
   Memo patchMemo(String memoId, Memo memo, @Nullable PatchMemoOptions options);
 
   /**
-   * Changes a memo with a PATCH request Revisions of one memo, read and changed with the less
-   * common HTTP methods.
+   * Changes a memo with a PATCH request, with its status code, headers and body. Revisions of one
+   * memo, read and changed with the less common HTTP methods.
    *
    * <p>Request body example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    * Request body example: A memo kept as a file {@code https://example.com/memos/m1.json} Request
@@ -3142,74 +1745,12 @@ public interface StoreApiInterface {
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
    * @param memo The fields of the memo to change (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Memo> patchMemoWithHttpInfo(
       String memoId, Memo memo, @Nullable PatchMemoOptions options);
-
-  /**
-   * Changes a memo with a PATCH request
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
-   *     m1}
-   * @param memo The fields of the memo to change (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest patchMemoAsRequest(String memoId, Memo memo, @Nullable PatchMemoOptions options);
-
-  /**
-   * Changes a memo with a PATCH request
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
-   *     m1}
-   * @param memo The fields of the memo to change (required)
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest patchMemoAsRequest(String memoId, Memo memo) {
-    return patchMemoAsRequest(memoId, memo, null);
-  }
-
-  /**
-   * Changes a memo with a PATCH request
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
-   *     m1}
-   * @param memo The fields of the memo to change (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream patchMemoWithStreamingResponse(
-      String memoId, Memo memo, @Nullable PatchMemoOptions options);
-
-  /**
-   * Changes a memo with a PATCH request
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
-   *     m1}
-   * @param memo The fields of the memo to change (required)
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream patchMemoWithStreamingResponse(String memoId, Memo memo) {
-    return patchMemoWithStreamingResponse(memoId, memo, null);
-  }
 
   /**
    * Place an order for a pet
@@ -3273,7 +1814,7 @@ public interface StoreApiInterface {
    * Place an order for a pet
    *
    * @param order (optional)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -3281,10 +1822,10 @@ public interface StoreApiInterface {
   Order placeOrder(@Nullable Order order, @Nullable PlaceOrderOptions options);
 
   /**
-   * Place an order for a pet
+   * Place an order for a pet, with its status code, headers and body.
    *
    * @param order (optional)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -3293,125 +1834,24 @@ public interface StoreApiInterface {
       @Nullable Order order, @Nullable PlaceOrderOptions options);
 
   /**
-   * Place an order for a pet
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param order (optional)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest placeOrderAsRequest(@Nullable Order order, @Nullable PlaceOrderOptions options);
-
-  /**
-   * Place an order for a pet
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param order (optional)
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest placeOrderAsRequest(@Nullable Order order) {
-    return placeOrderAsRequest(order, null);
-  }
-
-  /**
-   * Place an order for a pet
-   *
-   * <p>Convenience overload that omits the optional request body.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest placeOrderAsRequest() {
-    return placeOrderAsRequest(null);
-  }
-
-  /**
-   * Place an order for a pet
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param order (optional)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream placeOrderWithStreamingResponse(
-      @Nullable Order order, @Nullable PlaceOrderOptions options);
-
-  /**
-   * Place an order for a pet
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param order (optional)
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream placeOrderWithStreamingResponse(@Nullable Order order) {
-    return placeOrderWithStreamingResponse(order, null);
-  }
-
-  /**
-   * Place an order for a pet
-   *
-   * <p>Convenience overload that omits the optional request body.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream placeOrderWithStreamingResponse() {
-    return placeOrderWithStreamingResponse(null);
-  }
-
-  /**
    * Plan the shelves
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code File2}
    * @throws ApiException if fails to make API call
    */
   File2 planShelves(PlanShelvesOptions options);
 
   /**
-   * Plan the shelves
+   * Plan the shelves, with its status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code File2}
    * @throws ApiException if fails to make API call
    */
   ApiResult<File2> planShelvesWithHttpInfo(PlanShelvesOptions options);
-
-  /**
-   * Plan the shelves
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest planShelvesAsRequest(PlanShelvesOptions options);
-
-  /**
-   * Plan the shelves
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream planShelvesWithStreamingResponse(PlanShelvesOptions options);
 
   /**
    * Reserve stock, answering with the existing or a new reservation
@@ -3448,7 +1888,7 @@ public interface StoreApiInterface {
    * Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies
    * have different schemas.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -3456,65 +1896,16 @@ public interface StoreApiInterface {
   ReserveStockResponse reserveStock(@Nullable ReserveStockOptions options);
 
   /**
-   * Reserve stock, answering with the existing or a new reservation Answers 200 with the existing
-   * Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies
-   * have different schemas.
+   * Reserve stock, answering with the existing or a new reservation, with its status code, headers
+   * and body. Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a
+   * newly created one; the two success bodies have different schemas.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
   ApiResult<ReserveStockResponse> reserveStockWithHttpInfo(@Nullable ReserveStockOptions options);
-
-  /**
-   * Reserve stock, answering with the existing or a new reservation
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest reserveStockAsRequest(@Nullable ReserveStockOptions options);
-
-  /**
-   * Reserve stock, answering with the existing or a new reservation
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest reserveStockAsRequest() {
-    return reserveStockAsRequest(null);
-  }
-
-  /**
-   * Reserve stock, answering with the existing or a new reservation
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream reserveStockWithStreamingResponse(@Nullable ReserveStockOptions options);
-
-  /**
-   * Reserve stock, answering with the existing or a new reservation
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream reserveStockWithStreamingResponse() {
-    return reserveStockWithStreamingResponse(null);
-  }
 
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
@@ -3547,69 +1938,23 @@ public interface StoreApiInterface {
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code List<Order>}
    * @throws ApiException if fails to make API call
    */
   List<Order> searchStore(@Nullable SearchStoreOptions options);
 
   /**
-   * Searches the store; exercises content-encoded, Set and time-of-day parameters.
+   * Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status
+   * code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code List<Order>}
    * @throws ApiException if fails to make API call
    */
   ApiResult<List<Order>> searchStoreWithHttpInfo(@Nullable SearchStoreOptions options);
-
-  /**
-   * Searches the store; exercises content-encoded, Set and time-of-day parameters.
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest searchStoreAsRequest(@Nullable SearchStoreOptions options);
-
-  /**
-   * Searches the store; exercises content-encoded, Set and time-of-day parameters.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest searchStoreAsRequest() {
-    return searchStoreAsRequest(null);
-  }
-
-  /**
-   * Searches the store; exercises content-encoded, Set and time-of-day parameters.
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream searchStoreWithStreamingResponse(@Nullable SearchStoreOptions options);
-
-  /**
-   * Searches the store; exercises content-encoded, Set and time-of-day parameters.
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream searchStoreWithStreamingResponse() {
-    return searchStoreWithStreamingResponse(null);
-  }
 
   /**
    * Submit an allowance whose schema uses every validation keyword
@@ -3644,49 +1989,22 @@ public interface StoreApiInterface {
    * Submit an allowance whose schema uses every validation keyword
    *
    * @param allowance (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void submitAllowance(Allowance allowance, @Nullable SubmitAllowanceOptions options);
 
   /**
-   * Submit an allowance whose schema uses every validation keyword
+   * Submit an allowance whose schema uses every validation keyword, with its status code, headers
+   * and body.
    *
    * @param allowance (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   ApiResult<Void> submitAllowanceWithHttpInfo(
       Allowance allowance, @Nullable SubmitAllowanceOptions options);
-
-  /**
-   * Submit an allowance whose schema uses every validation keyword
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param allowance (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest submitAllowanceAsRequest(
-      Allowance allowance, @Nullable SubmitAllowanceOptions options);
-
-  /**
-   * Submit an allowance whose schema uses every validation keyword
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param allowance (required)
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest submitAllowanceAsRequest(Allowance allowance) {
-    return submitAllowanceAsRequest(allowance, null);
-  }
 
   /**
    * Submits a support ticket
@@ -3737,7 +2055,8 @@ public interface StoreApiInterface {
    * description and its second line. {@code {}}
    *
    * @param submitTicket (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code SubmitTicket}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
@@ -3750,13 +2069,14 @@ public interface StoreApiInterface {
   SubmitTicket submitTicket(SubmitTicket submitTicket, @Nullable SubmitTicketOptions options);
 
   /**
-   * Submits a support ticket
+   * Submits a support ticket, with its status code, headers and body.
    *
    * <p>Request body example: A ticket that refers to an external schema URL. The first line of the
    * description and its second line. {@code {}}
    *
    * @param submitTicket (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code SubmitTicket}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
@@ -3768,61 +2088,6 @@ public interface StoreApiInterface {
    */
   ApiResult<SubmitTicket> submitTicketWithHttpInfo(
       SubmitTicket submitTicket, @Nullable SubmitTicketOptions options);
-
-  /**
-   * Submits a support ticket
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param submitTicket (required)
-   * @param options options for query, header, form, and cookie parameters
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest submitTicketAsRequest(
-      SubmitTicket submitTicket, @Nullable SubmitTicketOptions options);
-
-  /**
-   * Submits a support ticket
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param submitTicket (required)
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest submitTicketAsRequest(SubmitTicket submitTicket) {
-    return submitTicketAsRequest(submitTicket, null);
-  }
-
-  /**
-   * Submits a support ticket
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param submitTicket (required)
-   * @param options options for query, header, form, and cookie parameters
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream submitTicketWithStreamingResponse(
-      SubmitTicket submitTicket, @Nullable SubmitTicketOptions options);
-
-  /**
-   * Submits a support ticket
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param submitTicket (required)
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream submitTicketWithStreamingResponse(SubmitTicket submitTicket) {
-    return submitTicketWithStreamingResponse(submitTicket, null);
-  }
 
   /**
    * Submits the last ticket again
@@ -3854,44 +2119,19 @@ public interface StoreApiInterface {
   /**
    * Submits the last ticket again
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void submitTicket_0(@Nullable SubmitTicket0Options options);
 
   /**
-   * Submits the last ticket again
+   * Submits the last ticket again, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   ApiResult<Void> submitTicket_0WithHttpInfo(@Nullable SubmitTicket0Options options);
-
-  /**
-   * Submits the last ticket again
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest submitTicket_0AsRequest(@Nullable SubmitTicket0Options options);
-
-  /**
-   * Submits the last ticket again
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest submitTicket_0AsRequest() {
-    return submitTicket_0AsRequest(null);
-  }
 
   /**
    * Reads the settings of a ticket
@@ -3927,77 +2167,22 @@ public interface StoreApiInterface {
    * Reads the settings of a ticket
    *
    * @param ticketCode (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code TicketSettings}
    * @throws ApiException if fails to make API call
    */
   TicketSettings ticketsSettings(String ticketCode, @Nullable TicketsSettingsOptions options);
 
   /**
-   * Reads the settings of a ticket
+   * Reads the settings of a ticket, with its status code, headers and body.
    *
    * @param ticketCode (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code TicketSettings}
    * @throws ApiException if fails to make API call
    */
   ApiResult<TicketSettings> ticketsSettingsWithHttpInfo(
       String ticketCode, @Nullable TicketsSettingsOptions options);
-
-  /**
-   * Reads the settings of a ticket
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param ticketCode (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest ticketsSettingsAsRequest(
-      String ticketCode, @Nullable TicketsSettingsOptions options);
-
-  /**
-   * Reads the settings of a ticket
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param ticketCode (required)
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest ticketsSettingsAsRequest(String ticketCode) {
-    return ticketsSettingsAsRequest(ticketCode, null);
-  }
-
-  /**
-   * Reads the settings of a ticket
-   *
-   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
-   * unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @param ticketCode (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  ByteStream ticketsSettingsWithStreamingResponse(
-      String ticketCode, @Nullable TicketsSettingsOptions options);
-
-  /**
-   * Reads the settings of a ticket
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param ticketCode (required)
-   * @return the open response body; close it when you are done
-   * @throws ApiException if fails to make API call
-   */
-  default ByteStream ticketsSettingsWithStreamingResponse(String ticketCode) {
-    return ticketsSettingsWithStreamingResponse(ticketCode, null);
-  }
 
   /**
    * Echoes a memo request with a TRACE request
@@ -4036,56 +2221,27 @@ public interface StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void traceMemo(String memoId, @Nullable TraceMemoOptions options);
 
   /**
-   * Echoes a memo request with a TRACE request Revisions of one memo, read and changed with the
-   * less common HTTP methods.
+   * Echoes a memo request with a TRACE request, with its status code, headers and body. Revisions
+   * of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   ApiResult<Void> traceMemoWithHttpInfo(String memoId, @Nullable TraceMemoOptions options);
 
   /**
-   * Echoes a memo request with a TRACE request
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
-   *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest traceMemoAsRequest(String memoId, @Nullable TraceMemoOptions options);
-
-  /**
-   * Echoes a memo request with a TRACE request
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument.
-   *
-   * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
-   *     m1}
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest traceMemoAsRequest(String memoId) {
-    return traceMemoAsRequest(memoId, null);
-  }
-
-  /**
    * Streams plain text notices as server-sent events
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -4098,7 +2254,7 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
@@ -4107,38 +2263,9 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Streams plain text notices as server-sent events
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
-   *     is sent
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest watchNoticesStreamAsRequest(
-      @Nullable WatchNoticesOptions options, @Nullable StreamOptions streamOptions);
-
-  /**
-   * Streams plain text notices as server-sent events
-   *
-   * <p>Convenience overload that keeps every stream setting at its default.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest watchNoticesStreamAsRequest(@Nullable WatchNoticesOptions options) {
-    return watchNoticesStreamAsRequest(options, null);
-  }
-
-  /**
    * Streams order changes as server-sent events whose data is JSON
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -4151,7 +2278,7 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
@@ -4160,39 +2287,10 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Streams order changes as server-sent events whose data is JSON
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
-   *     is sent
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest watchOrderEnvelopesStreamAsRequest(
-      @Nullable WatchOrderEnvelopesOptions options, @Nullable StreamOptions streamOptions);
-
-  /**
-   * Streams order changes as server-sent events whose data is JSON
-   *
-   * <p>Convenience overload that keeps every stream setting at its default.
-   *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest watchOrderEnvelopesStreamAsRequest(
-      @Nullable WatchOrderEnvelopesOptions options) {
-    return watchOrderEnvelopesStreamAsRequest(options, null);
-  }
-
-  /**
    * Streams order changes as server-sent events
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -4205,40 +2303,12 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
   default SseStream<Order> watchOrdersStream(@Nullable WatchOrdersOptions options) {
     return watchOrdersStream(options, null);
-  }
-
-  /**
-   * Streams order changes as server-sent events
-   *
-   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
-   * the headers with the credential, and the body. The arguments are those of the operation, and
-   * the call hook is not called.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
-   *     is sent
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  BuiltRequest watchOrdersStreamAsRequest(
-      @Nullable WatchOrdersOptions options, @Nullable StreamOptions streamOptions);
-
-  /**
-   * Streams order changes as server-sent events
-   *
-   * <p>Convenience overload that keeps every stream setting at its default.
-   *
-   * @param options options for query, header, form, and cookie parameters
-   * @return the request that the operation would send first
-   * @throws ApiException if the credential cannot be obtained
-   */
-  default BuiltRequest watchOrdersStreamAsRequest(@Nullable WatchOrdersOptions options) {
-    return watchOrdersStreamAsRequest(options, null);
   }
 }

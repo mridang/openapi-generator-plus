@@ -496,6 +496,38 @@ module Petstore::Client
       left.merge(timeout: remaining.ceil)
     end
 
+    # Safely parse a URL, returning nil on invalid input.
+    #
+    # @api private
+    def self.safe_parse_uri(url)
+      URI.parse(url)
+    rescue StandardError
+      nil
+    end
+
+    # Compare two URLs by scheme + host + effective port. Use to_s to coerce
+    # nil components to "" — keeps cyclomatic complexity below rubocop's
+    # default threshold (avoids relying on the global Metrics/CyclomaticComplexity
+    # disable, which has proven unreliable inside the CI rubocop docker image).
+    #
+    # @api private
+    def self.same_origin?(url_a, url_b)
+      uri_a = safe_parse_uri(url_a)
+      uri_b = safe_parse_uri(url_b)
+      return false if uri_a.nil? || uri_b.nil?
+      return false unless uri_a.scheme.to_s.downcase == uri_b.scheme.to_s.downcase
+      return false unless uri_a.host.to_s.downcase == uri_b.host.to_s.downcase
+
+      effective_port(uri_a) == effective_port(uri_b)
+    end
+
+    # Return the URI's explicit port or the default port for its scheme.
+    #
+    # @api private
+    def self.effective_port(uri)
+      uri.port || (uri.scheme == 'https' ? 443 : 80)
+    end
+
     # Returns the list of supported content encodings.
     # @return [String]
     def self.supported_encodings
@@ -837,7 +869,7 @@ module Petstore::Client
             next_url = resolve_url(url, location)
             break if next_url.nil?
 
-            next_uri = safe_parse_uri(next_url)
+            next_uri = self.class.safe_parse_uri(next_url)
             # Bucket 3: a Location header pointing at a non-http(s) scheme
             # (file:, javascript:, data:, ...) is an SSRF / local-file
             # exfiltration vector. Refuse loudly with an ApiException carrying the
@@ -845,7 +877,7 @@ module Petstore::Client
             # matching the other SDKs.
             raise unusable_response(response, "Refusing to follow redirect to non-HTTP(S) URL: #{redact_url_text(next_url)}") if next_uri.nil? || !%w[http https].include?(next_uri.scheme)
 
-            cross_origin = !same_origin?(original_url, next_url)
+            cross_origin = !self.class.same_origin?(original_url, next_url)
 
             # Gap T3: pick follow-up method+body per RFC 9110 section 15.4.
             #   307 + 308: preserve original method and body.
@@ -980,7 +1012,7 @@ module Petstore::Client
         return give_up(failure, response) if out_of_time
 
         if retry_headers
-          renewed = renewed_headers(retry_headers)
+          renewed = renewed_headers(retry_headers, response)
           return give_up(failure, response) if renewed.nil?
 
           current_headers = renewed
@@ -1051,11 +1083,15 @@ module Petstore::Client
     end
 
     # The headers of a retry, or +nil+ when they cannot be built (a failed
-    # re-authentication), which ends the retrying.
-    def renewed_headers(retry_headers)
+    # re-authentication), which ends the retrying. The caller's own error, such as
+    # one of a token listener, is raised unchanged and lets go of +response+.
+    def renewed_headers(retry_headers, response)
       retry_headers.call
     rescue ::Petstore::Client::Errors::OpenAPIException
       nil
+    rescue StandardError
+      abort_hop(response)
+      raise
     end
 
     # Whether a request body can be sent a second time: none, a string, or a
@@ -1581,38 +1617,12 @@ module Petstore::Client
       nil
     end
 
-    # Safely parse a URL, returning nil on invalid input.
-    def safe_parse_uri(url)
-      URI.parse(url)
-    rescue StandardError
-      nil
-    end
-
-    # Compare two URLs by scheme + host + effective port. Use to_s to coerce
-    # nil components to "" — keeps cyclomatic complexity below rubocop's
-    # default threshold (avoids relying on the global Metrics/CyclomaticComplexity
-    # disable, which has proven unreliable inside the CI rubocop docker image).
-    def same_origin?(url_a, url_b)
-      uri_a = safe_parse_uri(url_a)
-      uri_b = safe_parse_uri(url_b)
-      return false if uri_a.nil? || uri_b.nil?
-      return false unless uri_a.scheme.to_s.downcase == uri_b.scheme.to_s.downcase
-      return false unless uri_a.host.to_s.downcase == uri_b.host.to_s.downcase
-
-      effective_port(uri_a) == effective_port(uri_b)
-    end
-
-    # Return the URI's explicit port or the default port for its scheme.
-    def effective_port(uri)
-      uri.port || (uri.scheme == 'https' ? 443 : 80)
-    end
-
     # Bucket 3.3: returns true when +url_a+ is an https URL and +url_b+ is
     # a plain http URL — i.e. a TLS downgrade. Used by the redirect loop
     # to refuse replaying a non-nil request body across the downgrade.
     def https_to_http_downgrade?(url_a, url_b)
-      uri_a = safe_parse_uri(url_a)
-      uri_b = safe_parse_uri(url_b)
+      uri_a = self.class.safe_parse_uri(url_a)
+      uri_b = self.class.safe_parse_uri(url_b)
       return false if uri_a.nil? || uri_b.nil?
 
       uri_a.scheme.to_s.downcase == 'https' && uri_b.scheme.to_s.downcase == 'http'

@@ -43,25 +43,26 @@ func NewAdoptionsApi(apiClient ApiClient, config *Configuration, authenticator A
 // AdoptionsApiInterface is the set of operations AdoptionsApi provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
 type AdoptionsApiInterface interface {
+	// The CreateAdoption operation.
 	CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error)
+	// The CreateAdoption operation with its status code, headers and body.
 	CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*ApiResult[Adoption], error)
-	CreateAdoptionAsRequest(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	CreateAdoptionWithStreamingResponse(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The FindPetsByStatus operation.
+	//
 	// Deprecated: This operation is deprecated.
 	FindPetsByStatus(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) ([]Pet, error)
+	// The FindPetsByStatus operation with its status code, headers and body.
+	//
 	// Deprecated: This operation is deprecated.
 	FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*ApiResult[[]Pet], error)
-	// Deprecated: This operation is deprecated.
-	FindPetsByStatusAsRequest(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	// Deprecated: This operation is deprecated.
-	FindPetsByStatusWithStreamingResponse(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The GetAdoption operation.
 	GetAdoption(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*AdoptionResult, error)
+	// The GetAdoption operation with its status code, headers and body.
 	GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*ApiResult[AdoptionResult], error)
-	GetAdoptionAsRequest(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*BuiltRequest, error)
-	GetAdoptionWithStreamingResponse(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*ByteStream, error)
+	// The UploadAdoptionContract operation.
 	UploadAdoptionContract(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) error
+	// The UploadAdoptionContract operation with its status code, headers and body.
 	UploadAdoptionContractWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) (*ApiResult[any], error)
-	UploadAdoptionContractAsRequest(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error)
 }
 
 var _ AdoptionsApiInterface = (*AdoptionsApi)(nil)
@@ -70,8 +71,8 @@ var _ AdoptionsApiInterface = (*AdoptionsApi)(nil)
 // Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for this operation; it has no parameters of its own, so pass nil.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The operation has no query, header, form or cookie parameters, so pass nil.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // POST /adoptions
 func (a *AdoptionsApi) CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error) {
@@ -88,91 +89,12 @@ func (a *AdoptionsApi) CreateAdoption(ctx context.Context, adoption Adoption, op
 	return result.Data, nil
 }
 
-// CreateAdoptionWithHTTPInfo performs the CreateAdoption operation and returns the full API result.
+// CreateAdoptionWithHTTPInfo Create an adoption request, with its status code, headers and body.
 func (a *AdoptionsApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (_ *ApiResult[Adoption], callErr error) {
-	params, err := a.createAdoptionParams(ctx, adoption, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data Adoption
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Adoption
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Adoption]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for AdoptionsApi.CreateAdoption: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[Adoption]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* createAdoptionParams checks the arguments of CreateAdoption and describes its call. */
-func (a *AdoptionsApi) createAdoptionParams(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -186,11 +108,12 @@ func (a *AdoptionsApi) createAdoptionParams(ctx context.Context, adoption Adopti
 
 	var requestBody any = adoption
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "createAdoption",
 		urlTemplate:  "/adoptions",
+		call:         call,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -204,46 +127,83 @@ func (a *AdoptionsApi) createAdoptionParams(ctx context.Context, adoption Adopti
 		schemes:      []string{"adoptionAuth"},
 		schemeGroups: [][]string{{"adoptionAuth"}},
 		scopes:       map[string][]string{"adoptionAuth": {"adoptions:write"}},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// CreateAdoptionAsRequest builds the request of CreateAdoption and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *AdoptionsApi) CreateAdoptionAsRequest(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.createAdoptionParams(ctx, adoption, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data Adoption
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Adoption
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Adoption]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "POST", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for AdoptionsApi.CreateAdoption: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// CreateAdoptionWithStreamingResponse performs the CreateAdoption operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *AdoptionsApi) CreateAdoptionWithStreamingResponse(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.createAdoptionParams(ctx, adoption, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[Adoption]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // FindPetsByStatus Finds Pets by status
 // See https://example.com/docs/filtering Find out more about filtering
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
-// Example for `status` — Available only: available
-// Example for `status` — Sold pets: sold
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -266,93 +226,15 @@ func (a *AdoptionsApi) FindPetsByStatus(ctx context.Context, options *opts.FindP
 	return *result.Data, nil
 }
 
-// FindPetsByStatusWithHTTPInfo performs the FindPetsByStatus operation and returns the full API result.
+// FindPetsByStatusWithHTTPInfo Finds Pets by status, with its status code, headers and body.
+// See https://example.com/docs/filtering Find out more about filtering
 //
 // Deprecated: This operation is deprecated.
 func (a *AdoptionsApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (_ *ApiResult[[]Pet], callErr error) {
-	params, err := a.findPetsByStatusParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data []Pet
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *[]Pet
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[[]Pet]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for AdoptionsApi.FindPetsByStatus: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[[]Pet]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* findPetsByStatusParams checks the arguments of FindPetsByStatus and describes its call. */
-func (a *AdoptionsApi) findPetsByStatusParams(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -416,11 +298,12 @@ func (a *AdoptionsApi) findPetsByStatusParams(ctx context.Context, options *opts
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "findPetsByStatus",
 		urlTemplate:  "/pet/findByStatus",
+		call:         call,
 		order:        []string{"status", "filter", "bornAfter", "2ndPage"},
 		method:       "GET",
 		path:         path,
@@ -433,48 +316,83 @@ func (a *AdoptionsApi) findPetsByStatusParams(ctx context.Context, options *opts
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// FindPetsByStatusAsRequest builds the request of FindPetsByStatus and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-//
-// Deprecated: This operation is deprecated.
-func (a *AdoptionsApi) FindPetsByStatusAsRequest(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.findPetsByStatusParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data []Pet
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *[]Pet
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[[]Pet]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for AdoptionsApi.FindPetsByStatus: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// FindPetsByStatusWithStreamingResponse performs the FindPetsByStatus operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-//
-// Deprecated: This operation is deprecated.
-func (a *AdoptionsApi) FindPetsByStatusWithStreamingResponse(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.findPetsByStatusParams(ctx, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[[]Pet]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // GetAdoption Fetch the decision on an adoption
 // Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -494,91 +412,12 @@ func (a *AdoptionsApi) GetAdoption(ctx context.Context, adoptionId uuid.UUID, op
 	return result.Data, nil
 }
 
-// GetAdoptionWithHTTPInfo performs the GetAdoption operation and returns the full API result.
+// GetAdoptionWithHTTPInfo Fetch the decision on an adoption, with its status code, headers and body.
 func (a *AdoptionsApi) GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (_ *ApiResult[AdoptionResult], callErr error) {
-	params, err := a.getAdoptionParams(ctx, adoptionId, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	var data AdoptionResult
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *AdoptionResult
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[AdoptionResult]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", params.path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", params.path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for AdoptionsApi.GetAdoption: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
-		}
-		dataPtr = &data
-	}
-
-	return &ApiResult[AdoptionResult]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* getAdoptionParams checks the arguments of GetAdoption and describes its call. */
-func (a *AdoptionsApi) getAdoptionParams(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -624,11 +463,12 @@ func (a *AdoptionsApi) getAdoptionParams(ctx context.Context, adoptionId uuid.UU
 
 	var requestBody any
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getAdoption",
 		urlTemplate:  "/adoptions/{adoptionId}",
+		call:         call,
 		order:        []string{"maxFee", "minFee"},
 		method:       "GET",
 		path:         path,
@@ -642,42 +482,81 @@ func (a *AdoptionsApi) getAdoptionParams(ctx context.Context, adoptionId uuid.UU
 		schemes:      []string{"adoptionClientAuth"},
 		schemeGroups: [][]string{{"adoptionClientAuth"}},
 		scopes:       map[string][]string{"adoptionClientAuth": {"adoptions:read"}},
-	}), nil
-}
+	})
+	if err != nil {
+		return nil, err
+	}
 
-// GetAdoptionAsRequest builds the request of GetAdoption and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *AdoptionsApi) GetAdoptionAsRequest(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.getAdoptionParams(ctx, adoptionId, options, callOptions)
-	if err != nil {
-		return nil, err
+	var data AdoptionResult
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *AdoptionResult
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[AdoptionResult]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for AdoptionsApi.GetAdoption: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
 	}
-	return a.buildRequest(params)
-}
 
-// GetAdoptionWithStreamingResponse performs the GetAdoption operation and returns
-// once the response headers arrive, with the body unread and undecoded, so a very
-// large response can be read as a stream. Read the *ByteStream and Close it.
-func (a *AdoptionsApi) GetAdoptionWithStreamingResponse(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
-	params, err := a.getAdoptionParams(ctx, adoptionId, options, callOptions)
-	if err != nil {
-		return nil, err
-	}
-	call := &callState{}
-	defer call.end(&callErr)
-	params.call = call
-	streamed, err := a.invokeApiForStream(*params)
-	if err != nil {
-		return nil, err
-	}
-	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+	return &ApiResult[AdoptionResult]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }
 
 // UploadAdoptionContract Upload the signed adoption contract
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -692,32 +571,12 @@ func (a *AdoptionsApi) UploadAdoptionContract(ctx context.Context, adoptionId uu
 	return nil
 }
 
-// UploadAdoptionContractWithHTTPInfo performs the UploadAdoptionContract operation and returns the full API result.
+// UploadAdoptionContractWithHTTPInfo Upload the signed adoption contract, with its status code, headers and body.
 func (a *AdoptionsApi) UploadAdoptionContractWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
-	params, err := a.uploadAdoptionContractParams(ctx, adoptionId, body, callOptions)
-	if err != nil {
-		return nil, err
-	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	params.call = call
-	response, err := a.invokeApi(*params)
-	if err != nil {
-		return nil, err
-	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
-}
-
-/* uploadAdoptionContractParams checks the arguments of UploadAdoptionContract and describes its call. */
-func (a *AdoptionsApi) uploadAdoptionContractParams(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -745,11 +604,12 @@ func (a *AdoptionsApi) uploadAdoptionContractParams(ctx context.Context, adoptio
 
 	var requestBody any = body
 
-	return a.atRequestURL(&invokeApiParams{
+	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "uploadAdoptionContract",
 		urlTemplate:  "/adoptions/{adoptionId}/contract",
+		call:         call,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -763,16 +623,15 @@ func (a *AdoptionsApi) uploadAdoptionContractParams(ctx context.Context, adoptio
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	}), nil
-}
-
-// UploadAdoptionContractAsRequest builds the request of UploadAdoptionContract and returns it without
-// sending it: the method, the URL, the headers with the credential, and the body.
-// The arguments are those of the operation, and the call hook is not called.
-func (a *AdoptionsApi) UploadAdoptionContractAsRequest(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error) {
-	params, err := a.uploadAdoptionContractParams(ctx, adoptionId, body, callOptions)
+	})
 	if err != nil {
 		return nil, err
 	}
-	return a.buildRequest(params)
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
 }

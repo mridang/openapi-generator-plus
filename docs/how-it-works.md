@@ -24,6 +24,17 @@ A run validates the document by default, and any message of the parser ends it. 
 
 swagger-parser shares one OpenAPI 3.1 dereferencer between every parse in the JVM, and that object holds the document it is working on, so two documents read at the same time could be swapped. The generator jar registers `PerParseDereferencer31`, which gives each parse a dereferencer of its own, so one JVM can generate several SDKs in parallel.
 
+### Limiting external references
+
+A `$ref` can name a document at any URL, and the parser fetches it. For a specification from someone else that means the specification decides which hosts the generator connects to. `--allowed-ref-origins` takes the origins that may be fetched, separated by commas, each one a scheme, a host and an optional port:
+
+```shell
+openapi-generator-plus generate --input-spec spec.yaml --output sdk --generator-name go-plus,java-plus \
+  --allowed-ref-origins "https://schemas.example.com,https://specs.example.com:8443"
+```
+
+Before the parser runs, `ReferenceOrigins` reads the document and everything it refers to, and stops at the first reference, or redirect, to an origin that is not in the list. No request goes to that origin, no language is generated and the exit status is 2. The origin of the input itself never needs naming: a file may refer to other files, and a document read from a URL may refer to its own scheme, host and port, but not to a file. An empty value (`--allowed-ref-origins ""`) allows nothing else. A document that cannot be read is refused too, because its references are not known. A reference in an example or in an extension counts like any other. Without the option every origin is allowed, as before ([D980](decisions.md#d980-an-allow-list-of-origins-for-external-references)).
+
 ### Normalising the specification
 
 The normaliser is `AdvancedOpenAPINormalizer`. It first runs the stock OpenAPI Generator normalisation and then applies any of these rules whose key you passed in `--openapi-normalizer "RULE=VALUE,..."`, in this order:

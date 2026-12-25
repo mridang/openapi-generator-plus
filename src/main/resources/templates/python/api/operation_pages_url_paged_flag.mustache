@@ -14,7 +14,7 @@
             )
 {{#vendorExtensions.py.when.linkPaged}}
 
-        return Paginator.of_link(
+        return Paginator._of_link(
             self._config.base_url,
             fetch,
 {{#vendorExtensions.py.itemsFromBodyArgument}}
@@ -28,7 +28,7 @@
 {{/vendorExtensions.py.when.linkPaged}}
 {{#vendorExtensions.py.when.bodyPaged}}
 
-        return Paginator.of_next_url(
+        return Paginator._of_next_url(
             self._config.base_url,
             fetch,
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},

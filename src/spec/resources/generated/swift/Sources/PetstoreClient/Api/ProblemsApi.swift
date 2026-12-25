@@ -26,7 +26,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - fallbackId: The fallbackId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UnexpectedFailureException`` on HTTP default with a ``UnexpectedFailure`` body
@@ -45,21 +45,12 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     return data
   }
 
-  /// Performs the getFallback operation and returns the full API result.
+  /// Read a fallback, declaring a default response, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UnexpectedFailureException`` on HTTP default with a ``UnexpectedFailure`` body
   public func getFallbackWithHTTPInfo(fallbackId: String, options: GetFallbackOptions? = nil)
     async throws -> ApiResult<ModelResult>
-  {
-    let params = try getFallbackParams(fallbackId: fallbackId, options: options)
-
-    return try await invokeAPIForResult(params, as: ModelResult.self)
-  }
-
-  /* Checks the arguments of getFallback and describes its call. */
-  private func getFallbackParams(fallbackId: String, options: GetFallbackOptions?) throws
-    -> InvokeAPIParams
   {
     try ValueSerializer.requirePathParam(
       "fallbackId", fallbackId, operation: "ProblemsApi.getFallback")
@@ -78,59 +69,37 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "ModelResult",
-        auth: BaseApi.noAuthSentinel,
-        operation: "ProblemsApi.getFallback",
-        operationId: "getFallback",
-        urlTemplate: "/fallbacks/{fallbackId}",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        errorSchemas: [
-          "default": UnexpectedFailureException.fromErrorResponse
-        ]
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "ModelResult",
+      auth: BaseApi.noAuthSentinel,
+      operation: "ProblemsApi.getFallback",
+      operationId: "getFallback",
+      urlTemplate: "/fallbacks/{fallbackId}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody,
+      errorSchemas: [
+        "default": UnexpectedFailureException.fromErrorResponse
+      ]
+    )
 
-  /// Builds the request of getFallback and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getFallbackAsRequest(fallbackId: String, options: GetFallbackOptions? = nil)
-    async throws -> BuiltRequest
-  {
-    return try await buildRequest(getFallbackParams(fallbackId: fallbackId, options: options))
-  }
-
-  /// Performs the getFallback operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  ///
-  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
-  ///   - ``UnexpectedFailureException`` on HTTP default with a ``UnexpectedFailure`` body
-  public func getFallbackWithStreamingResponse(
-    fallbackId: String, options: GetFallbackOptions? = nil
-  ) async throws -> ByteStream {
-    return try await openedStream(getFallbackParams(fallbackId: fallbackId, options: options))
+    return try await invokeAPIForResult(params, as: ModelResult.self)
   }
 
   /// Read a member, declaring a 404 with a different schema
   ///
   /// - Parameters:
   ///   - memberId: The memberId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``MemberNotFoundException`` on HTTP 404 with a ``MemberNotFound`` body
@@ -149,21 +118,12 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     return data
   }
 
-  /// Performs the getMember operation and returns the full API result.
+  /// Read a member, declaring a 404 with a different schema, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``MemberNotFoundException`` on HTTP 404 with a ``MemberNotFound`` body
   public func getMemberWithHTTPInfo(memberId: String, options: GetMemberOptions? = nil) async throws
     -> ApiResult<ModelResult>
-  {
-    let params = try getMemberParams(memberId: memberId, options: options)
-
-    return try await invokeAPIForResult(params, as: ModelResult.self)
-  }
-
-  /* Checks the arguments of getMember and describes its call. */
-  private func getMemberParams(memberId: String, options: GetMemberOptions?) throws
-    -> InvokeAPIParams
   {
     try ValueSerializer.requirePathParam("memberId", memberId, operation: "ProblemsApi.getMember")
 
@@ -181,59 +141,37 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "ModelResult",
-        auth: BaseApi.noAuthSentinel,
-        operation: "ProblemsApi.getMember",
-        operationId: "getMember",
-        urlTemplate: "/members/{memberId}",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        errorSchemas: [
-          "404": MemberNotFoundException.fromErrorResponse
-        ]
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "ModelResult",
+      auth: BaseApi.noAuthSentinel,
+      operation: "ProblemsApi.getMember",
+      operationId: "getMember",
+      urlTemplate: "/members/{memberId}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody,
+      errorSchemas: [
+        "404": MemberNotFoundException.fromErrorResponse
+      ]
+    )
 
-  /// Builds the request of getMember and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getMemberAsRequest(memberId: String, options: GetMemberOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(getMemberParams(memberId: memberId, options: options))
-  }
-
-  /// Performs the getMember operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  ///
-  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
-  ///   - ``MemberNotFoundException`` on HTTP 404 with a ``MemberNotFound`` body
-  public func getMemberWithStreamingResponse(memberId: String, options: GetMemberOptions? = nil)
-    async throws -> ByteStream
-  {
-    return try await openedStream(getMemberParams(memberId: memberId, options: options))
+    return try await invokeAPIForResult(params, as: ModelResult.self)
   }
 
   /// Read a project, declaring a 404 with its own schema
   ///
   /// - Parameters:
   ///   - projectId: The projectId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``ProjectNotFoundException`` on HTTP 404 with a ``ProjectNotFound`` body
@@ -252,21 +190,12 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     return data
   }
 
-  /// Performs the getProject operation and returns the full API result.
+  /// Read a project, declaring a 404 with its own schema, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``ProjectNotFoundException`` on HTTP 404 with a ``ProjectNotFound`` body
   public func getProjectWithHTTPInfo(projectId: String, options: GetProjectOptions? = nil)
     async throws -> ApiResult<ModelResult>
-  {
-    let params = try getProjectParams(projectId: projectId, options: options)
-
-    return try await invokeAPIForResult(params, as: ModelResult.self)
-  }
-
-  /* Checks the arguments of getProject and describes its call. */
-  private func getProjectParams(projectId: String, options: GetProjectOptions?) throws
-    -> InvokeAPIParams
   {
     try ValueSerializer.requirePathParam(
       "projectId", projectId, operation: "ProblemsApi.getProject")
@@ -285,59 +214,37 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "ModelResult",
-        auth: BaseApi.noAuthSentinel,
-        operation: "ProblemsApi.getProject",
-        operationId: "getProject",
-        urlTemplate: "/projects/{projectId}",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        errorSchemas: [
-          "404": ProjectNotFoundException.fromErrorResponse
-        ]
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "ModelResult",
+      auth: BaseApi.noAuthSentinel,
+      operation: "ProblemsApi.getProject",
+      operationId: "getProject",
+      urlTemplate: "/projects/{projectId}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody,
+      errorSchemas: [
+        "404": ProjectNotFoundException.fromErrorResponse
+      ]
+    )
 
-  /// Builds the request of getProject and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getProjectAsRequest(projectId: String, options: GetProjectOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(getProjectParams(projectId: projectId, options: options))
-  }
-
-  /// Performs the getProject operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  ///
-  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
-  ///   - ``ProjectNotFoundException`` on HTTP 404 with a ``ProjectNotFound`` body
-  public func getProjectWithStreamingResponse(projectId: String, options: GetProjectOptions? = nil)
-    async throws -> ByteStream
-  {
-    return try await openedStream(getProjectParams(projectId: projectId, options: options))
+    return try await invokeAPIForResult(params, as: ModelResult.self)
   }
 
   /// Read a range, declaring one schema for every 4XX status
   ///
   /// - Parameters:
   ///   - rangeId: The rangeId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``RejectedRequestException`` on HTTP 4XX with a ``RejectedRequest`` body
@@ -355,20 +262,12 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     return data
   }
 
-  /// Performs the getRange operation and returns the full API result.
+  /// Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``RejectedRequestException`` on HTTP 4XX with a ``RejectedRequest`` body
   public func getRangeWithHTTPInfo(rangeId: String, options: GetRangeOptions? = nil) async throws
     -> ApiResult<ModelResult>
-  {
-    let params = try getRangeParams(rangeId: rangeId, options: options)
-
-    return try await invokeAPIForResult(params, as: ModelResult.self)
-  }
-
-  /* Checks the arguments of getRange and describes its call. */
-  private func getRangeParams(rangeId: String, options: GetRangeOptions?) throws -> InvokeAPIParams
   {
     try ValueSerializer.requirePathParam("rangeId", rangeId, operation: "ProblemsApi.getRange")
 
@@ -386,59 +285,37 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "ModelResult",
-        auth: BaseApi.noAuthSentinel,
-        operation: "ProblemsApi.getRange",
-        operationId: "getRange",
-        urlTemplate: "/ranges/{rangeId}",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        errorSchemas: [
-          "4XX": RejectedRequestException.fromErrorResponse
-        ]
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "ModelResult",
+      auth: BaseApi.noAuthSentinel,
+      operation: "ProblemsApi.getRange",
+      operationId: "getRange",
+      urlTemplate: "/ranges/{rangeId}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody,
+      errorSchemas: [
+        "4XX": RejectedRequestException.fromErrorResponse
+      ]
+    )
 
-  /// Builds the request of getRange and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getRangeAsRequest(rangeId: String, options: GetRangeOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(getRangeParams(rangeId: rangeId, options: options))
-  }
-
-  /// Performs the getRange operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  ///
-  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
-  ///   - ``RejectedRequestException`` on HTTP 4XX with a ``RejectedRequest`` body
-  public func getRangeWithStreamingResponse(rangeId: String, options: GetRangeOptions? = nil)
-    async throws -> ByteStream
-  {
-    return try await openedStream(getRangeParams(rangeId: rangeId, options: options))
+    return try await invokeAPIForResult(params, as: ModelResult.self)
   }
 
   /// Read an upstream, declaring one schema for every 5XX status
   ///
   /// - Parameters:
   ///   - upstreamId: The upstreamId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UpstreamFailureException`` on HTTP 5XX with a ``UpstreamFailure`` body
@@ -457,21 +334,12 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     return data
   }
 
-  /// Performs the getUpstream operation and returns the full API result.
+  /// Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UpstreamFailureException`` on HTTP 5XX with a ``UpstreamFailure`` body
   public func getUpstreamWithHTTPInfo(upstreamId: String, options: GetUpstreamOptions? = nil)
     async throws -> ApiResult<ModelResult>
-  {
-    let params = try getUpstreamParams(upstreamId: upstreamId, options: options)
-
-    return try await invokeAPIForResult(params, as: ModelResult.self)
-  }
-
-  /* Checks the arguments of getUpstream and describes its call. */
-  private func getUpstreamParams(upstreamId: String, options: GetUpstreamOptions?) throws
-    -> InvokeAPIParams
   {
     try ValueSerializer.requirePathParam(
       "upstreamId", upstreamId, operation: "ProblemsApi.getUpstream")
@@ -490,59 +358,37 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "ModelResult",
-        auth: BaseApi.noAuthSentinel,
-        operation: "ProblemsApi.getUpstream",
-        operationId: "getUpstream",
-        urlTemplate: "/upstreams/{upstreamId}",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        errorSchemas: [
-          "5XX": UpstreamFailureException.fromErrorResponse
-        ]
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "ModelResult",
+      auth: BaseApi.noAuthSentinel,
+      operation: "ProblemsApi.getUpstream",
+      operationId: "getUpstream",
+      urlTemplate: "/upstreams/{upstreamId}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody,
+      errorSchemas: [
+        "5XX": UpstreamFailureException.fromErrorResponse
+      ]
+    )
 
-  /// Builds the request of getUpstream and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func getUpstreamAsRequest(upstreamId: String, options: GetUpstreamOptions? = nil)
-    async throws -> BuiltRequest
-  {
-    return try await buildRequest(getUpstreamParams(upstreamId: upstreamId, options: options))
-  }
-
-  /// Performs the getUpstream operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  ///
-  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
-  ///   - ``UpstreamFailureException`` on HTTP 5XX with a ``UpstreamFailure`` body
-  public func getUpstreamWithStreamingResponse(
-    upstreamId: String, options: GetUpstreamOptions? = nil
-  ) async throws -> ByteStream {
-    return try await openedStream(getUpstreamParams(upstreamId: upstreamId, options: options))
+    return try await invokeAPIForResult(params, as: ModelResult.self)
   }
 
   /// Take a lock, declaring one schema under two statuses
   ///
   /// - Parameters:
   ///   - lockId: The lockId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``StateConflictException`` on HTTP 409 with a ``StateConflict`` body
@@ -561,7 +407,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     return data
   }
 
-  /// Performs the takeLock operation and returns the full API result.
+  /// Take a lock, declaring one schema under two statuses, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``StateConflictException`` on HTTP 409 with a ``StateConflict`` body
@@ -569,13 +415,6 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   public func takeLockWithHTTPInfo(lockId: String, options: TakeLockOptions? = nil) async throws
     -> ApiResult<ModelResult>
   {
-    let params = try takeLockParams(lockId: lockId, options: options)
-
-    return try await invokeAPIForResult(params, as: ModelResult.self)
-  }
-
-  /* Checks the arguments of takeLock and describes its call. */
-  private func takeLockParams(lockId: String, options: TakeLockOptions?) throws -> InvokeAPIParams {
     try ValueSerializer.requirePathParam("lockId", lockId, operation: "ProblemsApi.takeLock")
 
     var path = "/locks/{lockId}"
@@ -592,53 +431,30 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "PUT",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["application/json"],
-        contentType: "application/json",
-        returnType: "ModelResult",
-        auth: BaseApi.noAuthSentinel,
-        operation: "ProblemsApi.takeLock",
-        operationId: "takeLock",
-        urlTemplate: "/locks/{lockId}",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        errorSchemas: [
-          "409": StateConflictException.fromErrorResponse,
-          "423": StateConflictException.fromErrorResponse,
-        ]
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "PUT",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "ModelResult",
+      auth: BaseApi.noAuthSentinel,
+      operation: "ProblemsApi.takeLock",
+      operationId: "takeLock",
+      urlTemplate: "/locks/{lockId}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody,
+      errorSchemas: [
+        "409": StateConflictException.fromErrorResponse,
+        "423": StateConflictException.fromErrorResponse,
+      ]
+    )
 
-  /// Builds the request of takeLock and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func takeLockAsRequest(lockId: String, options: TakeLockOptions? = nil) async throws
-    -> BuiltRequest
-  {
-    return try await buildRequest(takeLockParams(lockId: lockId, options: options))
-  }
-
-  /// Performs the takeLock operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  ///
-  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
-  ///   - ``StateConflictException`` on HTTP 409 with a ``StateConflict`` body
-  ///   - ``StateConflictException`` on HTTP 423 with a ``StateConflict`` body
-  public func takeLockWithStreamingResponse(lockId: String, options: TakeLockOptions? = nil)
-    async throws -> ByteStream
-  {
-    return try await openedStream(takeLockParams(lockId: lockId, options: options))
+    return try await invokeAPIForResult(params, as: ModelResult.self)
   }
 }

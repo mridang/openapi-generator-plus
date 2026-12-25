@@ -958,6 +958,28 @@ describe("PetApi", () => {
     }
   });
 
+  // bhv: serialization860
+  test.each(['"dGVzdA=="', "[1,2,3]", "5", "true", "null"])(
+    "a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64: %s",
+    async (body) => {
+      const { api: mockApi, close } = await createMockServer(
+        200,
+        "application/json",
+        body,
+      );
+      try {
+        const streamed = await mockApi.getPetAvatar(1n);
+        expect(new TextDecoder().decode(await streamed.readAll())).toBe(body);
+        const bytes = await mockApi.getPetAvatarThumbnail(1n);
+        expect(new TextDecoder().decode(bytes)).toBe(
+          body.startsWith('"') ? "test" : body,
+        );
+      } finally {
+        close();
+      }
+    },
+  );
+
   // A top-level `type: string, format: byte` value carried as application/json
   // arrives as a JSON string literal (quotes included). The SDK must JSON-parse
   // it and then base64-decode the inner string to the raw bytes.
@@ -1882,11 +1904,11 @@ describe("PetApi doc comments", () => {
     for (const [operation, line] of [
       [
         "deletePet",
-        "* @param options options for query, header, form, and cookie parameters\n",
+        "* @param options The query, header, form and cookie parameters.\n",
       ],
       [
         "getPetSummary",
-        "* @param options options for query, header, form, and cookie parameters\n",
+        "* @param options The query, header, form and cookie parameters.\n",
       ],
     ] as const) {
       const start = source.lastIndexOf(

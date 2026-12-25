@@ -3,6 +3,8 @@ import Foundation
 /// Options for the findPetsByStatus operation.
 public struct FindPetsByStatusOptions: Sendable {
   /// Status values that need to be considered for filter
+  /// Example — Available only (Show only pets currently in stock): available
+  /// Example — Sold pets (Show pets that have been sold): sold
   @available(*, deprecated, message: "This parameter is deprecated.")
   public let status: String?
   /// Filter criteria as key-value pairs

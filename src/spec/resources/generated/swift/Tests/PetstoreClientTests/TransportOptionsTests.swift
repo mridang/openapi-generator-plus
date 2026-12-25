@@ -130,6 +130,14 @@ import Testing
     #expect(opts.userAgent == "PetstoreClient/2.4.1 (swift)")
   }
 
+  // bhv: options940
+  @Test("the version constant is the version the default user agent names")
+  func testTheVersionConstantIsTheVersionTheDefaultUserAgentNames() throws {
+    #expect(Client.version == "2.4.1")
+    let opts = try TransportOptionsBuilder().build()
+    #expect(opts.userAgent == "PetstoreClient/\(Client.version) (swift)")
+  }
+
   // bhv: options019
   @Test("default headers defaults to empty map")
   func testDefaultHeadersDefaultsToEmptyMap() throws {

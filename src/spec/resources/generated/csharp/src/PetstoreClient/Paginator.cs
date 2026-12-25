@@ -45,14 +45,16 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     }
 
     /// <summary>
-    /// Creates a paginator that follows a token cursor. Used by the generated
+    /// Creates a paginator that follows a token cursor or an id cursor: the next cursor is read from
+    /// the page, and the list also ends when the page's has_more flag is false. Used by the generated
     /// <c>...PagesAsync</c> methods.
     /// </summary>
     /// <typeparam name="TBody">The decoded page type.</typeparam>
     /// <param name="start">The cursor of the first request, or null to start at the beginning.</param>
-    /// <param name="fetch">Sends the request for a cursor, told whether it is the first page, and returns its result.</param>
+    /// <param name="fetch">Sends the request for a cursor and returns its result.</param>
     /// <param name="items">Reads the items of a decoded page.</param>
     /// <param name="next">Reads the cursor of the next page from a decoded page; absent, null or empty ends the list.</param>
+    /// <param name="hasMore">Reads the has_more flag of a decoded page, or null when the list has none.</param>
     /// <param name="requestPath">The path of the operation, for errors.</param>
     /// <param name="cancellationToken">Token that cancels every page request.</param>
     /// <returns>The paginator.</returns>
@@ -60,45 +62,12 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
         TCursor start,
         Func<
             TCursor,
-            bool,
             CancellationToken,
             global::System.Threading.Tasks.Task<ApiResult<TBody>>
         > fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, TCursor> next,
-        string requestPath,
-        CancellationToken cancellationToken
-    )
-    {
-        return new Paginator<T, TCursor>(() =>
-            CursorPagesAsync(start, fetch, items, next, null, null, requestPath, cancellationToken)
-        );
-    }
-
-    /// <summary>
-    /// Creates a paginator that follows an id cursor: the list ends when the page's has_more flag is
-    /// false. Used by the generated <c>...PagesAsync</c> methods.
-    /// </summary>
-    /// <typeparam name="TBody">The decoded page type.</typeparam>
-    /// <param name="start">The cursor of the first request, or null to start at the beginning.</param>
-    /// <param name="fetch">Sends the request for a cursor, told whether it is the first page, and returns its result.</param>
-    /// <param name="items">Reads the items of a decoded page.</param>
-    /// <param name="next">Reads the id of the last item of a decoded page, sent as the next cursor.</param>
-    /// <param name="hasMore">Reads the has_more flag of a decoded page; false ends the list.</param>
-    /// <param name="requestPath">The path of the operation, for errors.</param>
-    /// <param name="cancellationToken">Token that cancels every page request.</param>
-    /// <returns>The paginator.</returns>
-    internal static Paginator<T, TCursor> OfId<TBody>(
-        TCursor start,
-        Func<
-            TCursor,
-            bool,
-            CancellationToken,
-            global::System.Threading.Tasks.Task<ApiResult<TBody>>
-        > fetch,
-        Func<TBody, IEnumerable<T>?> items,
-        Func<TBody, TCursor> next,
-        Func<TBody, bool> hasMore,
+        Func<TBody, bool>? hasMore,
         string requestPath,
         CancellationToken cancellationToken
     )
@@ -135,7 +104,6 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
         TCursor start,
         Func<
             TCursor,
-            bool,
             CancellationToken,
             global::System.Threading.Tasks.Task<ApiResult<TBody>>
         > fetch,
@@ -178,7 +146,6 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
         TCursor start,
         Func<
             TCursor,
-            bool,
             CancellationToken,
             global::System.Threading.Tasks.Task<ApiResult<TBody>>
         > fetch,
@@ -331,7 +298,6 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
         TCursor start,
         Func<
             TCursor,
-            bool,
             CancellationToken,
             global::System.Threading.Tasks.Task<ApiResult<TBody>>
         > fetch,
@@ -349,11 +315,9 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
             cancellationToken
         );
         TCursor sent = start;
-        bool first = true;
         while (true)
         {
-            ApiResult<TBody> result = await fetch(sent, first, linked.Token).ConfigureAwait(false);
-            first = false;
+            ApiResult<TBody> result = await fetch(sent, linked.Token).ConfigureAwait(false);
             TBody? body = result.Data;
             List<T> list = body is null ? [] : Delivered(items(body));
             TCursor following = default!;

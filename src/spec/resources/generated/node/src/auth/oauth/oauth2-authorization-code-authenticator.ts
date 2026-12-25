@@ -10,6 +10,7 @@
 import type { ApiClient } from "../../api-client.js";
 import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
 import { OAuth2TokenManager } from "./oauth2-token-manager.js";
+import type { OAuth2Token, TokenListener } from "./oauth2-token.js";
 import { base64UrlEncode, utf8Bytes } from "../../bytes.js";
 
 /** SHA-256 round constants (FIPS 180-4, section 4.2.2). */
@@ -330,6 +331,63 @@ export class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
       params,
     );
     return { Authorization: `Bearer ${token}` };
+  }
+
+  /**
+   * Set fields to add to every token request, refreshes included, such as the
+   * audience some servers require. A field the grant itself sends keeps its
+   * value. The object is copied.
+   *
+   * @param params the names and values to add
+   */
+  setTokenParams(params: Readonly<Record<string, string>>): void {
+    this.tokenManager.setTokenParams(params);
+  }
+
+  /**
+   * Set the function told of every token this authenticator obtains, by a
+   * grant or a refresh, so that it can be saved for a later process.
+   *
+   * @param listener the function, or null to remove it
+   */
+  setTokenListener(listener: TokenListener | null): void {
+    this.tokenManager.setTokenListener(listener);
+  }
+
+  /**
+   * Use a token saved earlier, as if this authenticator had obtained it
+   * itself. No code exchange is needed then.
+   *
+   * @param token the saved token
+   */
+  restoreToken(token: OAuth2Token): void {
+    this.tokenManager.restoreToken(token);
+  }
+
+  /**
+   * Revoke the held tokens (RFC 7009) and forget them, for a sign-out: a
+   * new code must be exchanged before the next request.
+   * It sends the refresh token, which ends its access tokens too, or the access
+   * token when there is no refresh token.
+   *
+   * @param revocationUrl the revocation endpoint URL
+   * @param options its `signal` cancels the request
+   * @throws OAuth2ServerException if the server refuses; the token is then kept
+   */
+  async revokeToken(
+    revocationUrl: string,
+    options?: { readonly signal?: AbortSignal },
+  ): Promise<void> {
+    const params = {
+      client_id: this.clientId,
+      client_secret: this.clientSecret,
+    };
+    await this.tokenManager.revokeToken(
+      revocationUrl,
+      params,
+      {},
+      options?.signal,
+    );
   }
 
   /**

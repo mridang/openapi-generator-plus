@@ -552,6 +552,17 @@ import Testing
     }
   }
 
+  // bhv: metadata040
+  @Test("the Makefile has the target names that every SDK shares")
+  func testTheMakefileHasTheTargetNamesThatEverySDKShares() throws {
+    let file = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+      .appendingPathComponent("Makefile")
+    let makefile = try String(contentsOf: file, encoding: .utf8)
+    for target in ["install", "build", "test", "lint", "format", "analyze", "docs", "clean"] {
+      #expect(makefile.contains("\n\(target):"))
+    }
+  }
+
   // MARK: - Compiled examples
 
   private func rootFile(_ name: String) throws -> String {
@@ -656,19 +667,20 @@ import Testing
       "DossierMode", "DossierOrigin", "DossierParcel", "DossierRecord", "DossierRemainder",
       "DossierSeconds", "DossierSigner", "DossierStanding", "DossierStep", "DossierStepGate",
       "DossierStepKind", "DossierTag", "DossierVerdict", "DryFood", "EdgeCases", "Employee",
-      "EnumFlags", "Environment", "EpisodeEntry", "File", "File2", "FormatDefaults", "Freeform",
-      "FulfilmentState", "GeoPoint", "GetStagingPetInfoServerModel", "GetWorkspaceWindowParameter",
-      "IPAM", "IdOrCode", "JournalEntry", "Label", "LabelFilter", "LabelMatch", "LabelNot",
-      "LabelOrNote", "Ledger", "Letter", "LetterRoute", "LinesEntry", "LooseListing", "Measurement",
-      "Medication", "MemberNotFound", "Memo", "Metadata", "Model2faSettingsValueValue",
-      "ModelDefault", "ModelError", "ModelResult", "Moments", "NativeValues", "NestedMapHolder",
-      "Network", "NotImplemented", "Note", "NoticeAcknowledgement", "NullableBalance",
-      "NullableContainers", "NumberChoice", "Order", "PackageRoots", "Packet", "Parcel",
-      "ParcelList", "ParcelListParcelsItem", "ParcelSeal", "ParcelSealKeyed", "Pet", "PetAfterPage",
-      "PetArchivePage", "PetCatalogPage", "PetCriteria", "PetEventPage", "PetFood", "PetFoodType",
-      "PetHousingUpdate", "PetKeeperUpdate", "PetKennelUpdate", "PetLabel", "PetMatchPage",
-      "PetNextUrlPage", "PetNotePage", "PetOffsetPage", "PetPageNumberPage", "PetPassport",
-      "PetProfileUpdate", "PetStoreCatalogEntryBatchOfRevisionHistoryEntries",
+      "EnumFlags", "Environment", "EpisodeEntry", "ExportShelvesResponse", "File", "File2",
+      "FormatDefaults", "Freeform", "FulfilmentState", "GeoPoint", "GetStagingPetInfoServerModel",
+      "GetWorkspaceWindowParameter", "IPAM", "IdOrCode", "JournalEntry", "Label", "LabelFilter",
+      "LabelMatch", "LabelNot", "LabelOrNote", "Ledger", "Letter", "LetterRoute", "LinesEntry",
+      "LooseListing", "Measurement", "Medication", "MemberNotFound", "Memo", "Metadata",
+      "Model2faSettingsValueValue", "ModelDefault", "ModelError", "ModelResult", "Moments",
+      "NativeValues", "NestedMapHolder", "Network", "NotImplemented", "Note",
+      "NoticeAcknowledgement", "NullableBalance", "NullableContainers", "NumberChoice", "Order",
+      "PackageRoots", "Packet", "Parcel", "ParcelList", "ParcelListParcelsItem", "ParcelSeal",
+      "ParcelSealKeyed", "Pet", "PetAfterPage", "PetArchivePage", "PetCatalogPage", "PetCriteria",
+      "PetEventPage", "PetFood", "PetFoodType", "PetHousingUpdate", "PetKeeperUpdate",
+      "PetKennelUpdate", "PetLabel", "PetMatchPage", "PetNextUrlPage", "PetNotePage",
+      "PetOffsetPage", "PetPageNumberPage", "PetPassport", "PetProfileUpdate",
+      "PetStoreCatalogEntryBatchOfRevisionHistoryEntries",
       "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields",
       "PetTreatUpdate", "PetTreatment", "PetWithOwner", "Phase2", "PhaseHolder", "Photo",
       "PhotoMetadata", "PhotoMetadataLocation", "PlanShelvesRequest", "Platform", "PortExposure",

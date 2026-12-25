@@ -11,8 +11,8 @@
 defmodule PetstoreClient.Api.DocumentsApiBehaviour do
   @moduledoc """
   The contract of `PetstoreClient.Api.DocumentsApi`: every operation of the Documents API group
-  with its bang, `_with_http_info`, `_as_request` and `_with_streaming_response` forms, at the full
-  arity (the lower arities come from the default arguments of the real module). Depend on it instead of the module to substitute a
+  with its bang and `_with_http_info` forms, at the full arity (the lower arities come from the
+  default arguments of the real module). Depend on it instead of the module to substitute a
   hand-written fake module in your own tests.
   """
 
@@ -36,34 +36,6 @@ defmodule PetstoreClient.Api.DocumentsApiBehaviour do
               keyword()
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
-
-  @callback search_documents_as_request(
-              PetstoreClient.Api.DocumentsApi.t(),
-              PetstoreClient.Api.Options.SearchDocumentsOptions.t() | nil,
-              keyword()
-            ) ::
-              {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
-
-  @callback search_documents_as_request!(
-              PetstoreClient.Api.DocumentsApi.t(),
-              PetstoreClient.Api.Options.SearchDocumentsOptions.t() | nil,
-              keyword()
-            ) ::
-              PetstoreClient.BuiltRequest.t()
-
-  @callback search_documents_with_streaming_response(
-              PetstoreClient.Api.DocumentsApi.t(),
-              PetstoreClient.Api.Options.SearchDocumentsOptions.t() | nil,
-              keyword()
-            ) ::
-              {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
-
-  @callback search_documents_with_streaming_response!(
-              PetstoreClient.Api.DocumentsApi.t(),
-              PetstoreClient.Api.Options.SearchDocumentsOptions.t() | nil,
-              keyword()
-            ) ::
-              PetstoreClient.ByteStream.t()
 end
 
 defmodule PetstoreClient.Api.DocumentsApi do
@@ -118,11 +90,11 @@ defmodule PetstoreClient.Api.DocumentsApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none) and `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written) and `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -178,7 +150,7 @@ defmodule PetstoreClient.Api.DocumentsApi do
   end
 
   @doc """
-  Same as `search_documents` but returns the full `ApiResult`.
+  The search_documents operation, with its status code, headers and body.
   """
   @spec search_documents_with_http_info(
           t(),
@@ -188,14 +160,9 @@ defmodule PetstoreClient.Api.DocumentsApi do
           {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
   @impl true
   def search_documents_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
-    PetstoreClient.Api.BaseApi.invoke(api, search_documents_call_params(api, options, opts))
-  end
-
-  # Checks the arguments of `search_documents` and describes its call.
-  defp search_documents_call_params(%__MODULE__{} = api, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`,
-    # `:request_url`, `:cancellation_token`, `:server` when it declares
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
@@ -203,17 +170,14 @@ defmodule PetstoreClient.Api.DocumentsApi do
       Keyword.validate!(opts, [
         :timeout,
         :headers,
-        :omit_headers,
         :max_retries,
         :raw_query,
         :raw_body,
-        :request_url,
         :cancellation_token
       ])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `omit_headers`, `max_retries`, `raw_query`, `raw_body` and `request_url`,
-    # overridden by the same keys of `opts`.
+    # `max_retries`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # Operation declared `security: []` — no auth applied even if the client
@@ -251,83 +215,19 @@ defmodule PetstoreClient.Api.DocumentsApi do
     header_params = %{}
     request_body = nil
 
-    PetstoreClient.Api.BaseApi.at_request_url(api, %{
-      method: :GET,
-      path: path,
-      query_params: query_params,
-      header_params: header_params,
-      body: request_body,
-      accepts: ["application/json"],
-      content_type: "application/json",
-      return_type: "DocumentShapes",
-      auth: auth,
-      call: Keyword.put(call, :operation, {"searchDocuments", "/search/documents"}),
-      errors: %{}
-    })
-  end
-
-  @doc """
-  Builds the request of `search_documents` and returns it without sending it: the method, the URL,
-  the headers with the credential, and the body.
-
-  The arguments are those of the operation, and the call hook is not called.
-  """
-  @spec search_documents_as_request(
-          t(),
-          PetstoreClient.Api.Options.SearchDocumentsOptions.t() | nil,
-          keyword()
-        ) :: {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
-  @impl true
-  def search_documents_as_request(%__MODULE__{} = api, options \\ nil, opts \\ []) do
-    PetstoreClient.Api.BaseApi.as_request(api, search_documents_call_params(api, options, opts))
-  end
-
-  @doc """
-  Bang version of `search_documents_as_request`. Raises on error.
-  """
-  @spec search_documents_as_request!(
-          t(),
-          PetstoreClient.Api.Options.SearchDocumentsOptions.t() | nil,
-          keyword()
-        ) :: PetstoreClient.BuiltRequest.t()
-  @impl true
-  def search_documents_as_request!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
-    case search_documents_as_request(api, options, opts) do
-      {:ok, request} -> request
-      {:error, error} -> raise error
-    end
-  end
-
-  @doc """
-  Performs `search_documents` and returns once the response headers arrive, with the body unread and
-  undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
-  """
-  @spec search_documents_with_streaming_response(
-          t(),
-          PetstoreClient.Api.Options.SearchDocumentsOptions.t() | nil,
-          keyword()
-        ) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
-  @impl true
-  def search_documents_with_streaming_response(%__MODULE__{} = api, options \\ nil, opts \\ []) do
-    PetstoreClient.Api.BaseApi.invoke_streaming(
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
       api,
-      search_documents_call_params(api, options, opts)
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/json",
+      "DocumentShapes",
+      auth,
+      Keyword.put(call, :operation, {"searchDocuments", "/search/documents"}),
+      %{}
     )
-  end
-
-  @doc """
-  Bang version of `search_documents_with_streaming_response`. Raises on error.
-  """
-  @spec search_documents_with_streaming_response!(
-          t(),
-          PetstoreClient.Api.Options.SearchDocumentsOptions.t() | nil,
-          keyword()
-        ) :: PetstoreClient.ByteStream.t()
-  @impl true
-  def search_documents_with_streaming_response!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
-    case search_documents_with_streaming_response(api, options, opts) do
-      {:ok, stream} -> stream
-      {:error, error} -> raise error
-    end
   end
 end

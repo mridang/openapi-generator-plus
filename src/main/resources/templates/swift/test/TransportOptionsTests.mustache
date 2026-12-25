@@ -118,6 +118,14 @@ import FoundationNetworking
         #expect(opts.userAgent == "{{userAgentDefault}}")
     }
 
+    // bhv: options940
+    @Test("the version constant is the version the default user agent names")
+    func testTheVersionConstantIsTheVersionTheDefaultUserAgentNames() throws {
+        #expect({{clientClassName}}.version == "{{packageVersion}}")
+        let opts = try TransportOptionsBuilder().build()
+        #expect(opts.userAgent == "{{userAgentProduct}}/\({{clientClassName}}.version) (swift)")
+    }
+
     // bhv: options019
     @Test("default headers defaults to empty map")
     func testDefaultHeadersDefaultsToEmptyMap() throws {

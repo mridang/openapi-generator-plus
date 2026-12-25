@@ -97,11 +97,13 @@ export interface SendStreamingOptions extends SendRequestOptions {
  * - `headers` -- extra headers sent with this call. They replace a header of
  *   the same name from the client defaults or the operation, but never the
  *   authentication headers.
- * - `omitHeaders` -- the names of the default headers to leave out of this call.
  * - `rawQuery` -- query text appended after the encoded query parameters
  *   exactly as written.
  * - `rawBody` -- fields the specification does not declare, merged into the
  *   top level of a JSON object body after the documented properties.
+ * - `credentialOrigins` -- the origins `request` may send the credential of the
+ *   client to, besides the origin of the base URL.
+ * - `omitHeaders` -- the names of the default headers to leave out of this call.
  * - `requestUrl` -- an absolute URL that takes the place of the base URL, the
  *   path and the documented query.
  */
@@ -110,12 +112,6 @@ export interface RequestOptions {
   readonly timeout?: number | null;
   readonly maxRetries?: number;
   readonly headers?: Readonly<Record<string, string>>;
-  /**
-   * Default headers to leave out of this call: it is sent as if neither the configuration nor the
-   * transport options held a header of these names, in any case. A header the call sets itself, and
-   * the credential of the client, are still sent. A name that no default header has does nothing.
-   */
-  readonly omitHeaders?: readonly string[];
   /**
    * Query text appended after the encoded query parameters exactly as written, for a parameter the
    * specification does not declare. It may hold only URL query characters and complete
@@ -129,6 +125,19 @@ export interface RequestOptions {
    * the whole body. Any other kind of body is refused before anything is sent.
    */
   readonly rawBody?: Record<string, unknown>;
+  /**
+   * The origins, such as `https://files.example.com`, that `request` with an absolute URL may
+   * send the credential of the client to, besides the origin of the base URL. An origin is the
+   * scheme, the host and the port. A request to any other origin goes out without the credential.
+   * An operation of the specification ignores it.
+   */
+  readonly credentialOrigins?: readonly string[];
+  /**
+   * Default headers to leave out of this call: it is sent as if neither the configuration nor the
+   * transport options held a header of these names, in any case. A header the call sets itself, and
+   * the credential of the client, are still sent. A name that no default header has does nothing.
+   */
+  readonly omitHeaders?: readonly string[];
   /**
    * An absolute http or https URL that the server returned, such as a saved link or a delta link,
    * to send this call to; the result is still the typed one of the operation. It takes the place of

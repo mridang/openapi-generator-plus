@@ -61,7 +61,12 @@
 {{/vendorExtensions.dartOp.discardedCallLines}}
   }
 
-  /// Performs the {{operationId}} operation and returns the full API result.
+{{#vendorExtensions.dartOp.httpInfoSummaryDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.httpInfoSummaryDocs}}
+{{#vendorExtensions.dartOp.externalDocs}}
+  /// See <{{{url}}}> {{{text}}}
+{{/vendorExtensions.dartOp.externalDocs}}
 {{#vendorExtensions.dartOp.when.opStreamsBinary}}
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.

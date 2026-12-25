@@ -25,7 +25,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   /// Reports that the service is up, with a body that names no model
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -44,17 +44,10 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the pingHealth operation and returns the full API result.
+  /// Reports that the service is up, with a body that names no model, with its status code, headers and body.
   public func pingHealthWithHTTPInfo(options: PingHealthOptions? = nil) async throws -> ApiResult<
     String
   > {
-    let params = try pingHealthParams(options: options)
-
-    return try await invokeAPIForResult(params, as: String.self)
-  }
-
-  /* Checks the arguments of pingHealth and describes its call. */
-  private func pingHealthParams(options: PingHealthOptions?) throws -> InvokeAPIParams {
 
     let path = "/health/ping"
 
@@ -63,51 +56,34 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["text/plain"],
-        contentType: "application/json",
-        returnType: "String",
-        auth: BaseApi.noAuthSentinel,
-        operation: "HealthApi.pingHealth",
-        operationId: "pingHealth",
-        urlTemplate: "/health/ping",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["text/plain"],
+      contentType: "application/json",
+      returnType: "String",
+      auth: BaseApi.noAuthSentinel,
+      operation: "HealthApi.pingHealth",
+      operationId: "pingHealth",
+      urlTemplate: "/health/ping",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of pingHealth and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func pingHealthAsRequest(options: PingHealthOptions? = nil) async throws -> BuiltRequest {
-    return try await buildRequest(pingHealthParams(options: options))
-  }
-
-  /// Performs the pingHealth operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func pingHealthWithStreamingResponse(options: PingHealthOptions? = nil) async throws
-    -> ByteStream
-  {
-    return try await openedStream(pingHealthParams(options: options))
+    return try await invokeAPIForResult(params, as: String.self)
   }
 
   /// Probes one component, whose path parameter is an inline union with no schema name
   ///
   /// - Parameters:
   ///   - probe: The probe path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -128,19 +104,10 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the probeHealth operation and returns the full API result.
+  /// Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
   public func probeHealthWithHTTPInfo(
     probe: ProbeHealthProbeParameter, options: ProbeHealthOptions? = nil
   ) async throws -> ApiResult<String> {
-    let params = try probeHealthParams(probe: probe, options: options)
-
-    return try await invokeAPIForResult(params, as: String.self)
-  }
-
-  /* Checks the arguments of probeHealth and describes its call. */
-  private func probeHealthParams(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?)
-    throws -> InvokeAPIParams
-  {
 
     var path = "/health/probe/{probe}"
     path = path.replacingOccurrences(
@@ -156,45 +123,26 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    return try atRequestUrl(
-      InvokeAPIParams(
-        method: "GET",
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ["text/plain"],
-        contentType: "application/json",
-        returnType: "String",
-        auth: BaseApi.noAuthSentinel,
-        operation: "HealthApi.probeHealth",
-        operationId: "probeHealth",
-        urlTemplate: "/health/probe/{probe}",
-        timeout: options?.timeout,
-        requestHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
-      ))
-  }
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["text/plain"],
+      contentType: "application/json",
+      returnType: "String",
+      auth: BaseApi.noAuthSentinel,
+      operation: "HealthApi.probeHealth",
+      operationId: "probeHealth",
+      urlTemplate: "/health/probe/{probe}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
 
-  /// Builds the request of probeHealth and returns it without sending it: the method, the URL,
-  /// the headers with the credential, and the body. The arguments are those of the operation, and the
-  /// call hook is not called.
-  public func probeHealthAsRequest(
-    probe: ProbeHealthProbeParameter, options: ProbeHealthOptions? = nil
-  ) async throws -> BuiltRequest {
-    return try await buildRequest(probeHealthParams(probe: probe, options: options))
-  }
-
-  /// Performs the probeHealth operation and returns once the response headers arrive, with the body
-  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
-  /// close it.
-  public func probeHealthWithStreamingResponse(
-    probe: ProbeHealthProbeParameter, options: ProbeHealthOptions? = nil
-  ) async throws -> ByteStream {
-    return try await openedStream(probeHealthParams(probe: probe, options: options))
+    return try await invokeAPIForResult(params, as: String.self)
   }
 }

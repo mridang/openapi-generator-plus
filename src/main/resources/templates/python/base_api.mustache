@@ -43,7 +43,6 @@ from ..sse_stream import SseStream
 from ..stream_options import StreamOptions
 from ..default_api_client import (
     DefaultApiClient,
-    RequestHandle,
     _IDEMPOTENT_METHODS,
     _has_header,
     _is_tls_failure,
@@ -268,7 +267,7 @@ def _authority_of(url: str) -> str:
 
 
 def _credential_allowed(path: str, base_url: str, origins: Sequence[str] = ()) -> bool:
-    """Whether a request to ``path`` may carry the credential of the client (D966).
+    """Whether a request to ``path`` may carry the credential of the client (D950, D966).
 
     Always for a path under the base URL, and for an absolute URL only when its
     origin is that of the base URL or one of ``origins``. A URL that holds user
@@ -280,7 +279,15 @@ def _credential_allowed(path: str, base_url: str, origins: Sequence[str] = ()) -
         return True
     if re.search(r'[@\\]', re.split(r'[/?#]', rest, maxsplit=1)[0]):
         return False
-    return any(DefaultApiClient._same_origin(origin, path) for origin in (base_url, *origins))
+    return any(_is_origin_of(origin, path) for origin in (base_url, *origins))
+
+
+def _is_origin_of(origin: str, url: str) -> bool:
+    """Whether two URLs share one origin; a text that is not a URL shares none."""
+    try:
+        return DefaultApiClient._same_origin(origin, url)
+    except ValueError:
+        return False
 
 
 class _Attempts:
@@ -1125,7 +1132,11 @@ class BaseApi:
                 if call.return_type is not None and response.body:
                     resp_content_type = (response.headers.get('content-type') or '').split(';')[0].strip()
                     if resp_content_type and not self._header_selector.is_json_mime(resp_content_type):
-                        if call.return_type == 'bytes':
+                        if call.decode_success is not None and not self._is_text_media_type(resp_content_type):
+                            # The transport carries a binary body as base64 text: it is handed over as
+                            # the JSON string of a format: byte value, which decodes to the bytes.
+                            data = call.decode_success(response.status_code, f'"{response.body}"')
+                        elif call.return_type == 'bytes':
                             data = base64.b64decode(response.body) if response.body else b''
                         elif call.return_type in ('str', 'StrictStr') and self._is_text_media_type(resp_content_type):
                             data = response.body
@@ -1200,12 +1211,14 @@ class BaseApi:
             method: One of {{{undocumented.methodList}}}, in any case.
             path: A path that starts with ``/`` (joined to the base URL) or an absolute
                 ``http://`` or ``https://`` URL (used as it is). It is sent as written.
+                An absolute URL gets the credential of the client only when its scheme,
+                host and port are those of the base URL or of one of ``credential_origins``.
             query: Query values, each a string, number, boolean or a list of those; a
                 ``None`` value is left out and a list repeats its key.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON with ``Content-Type: application/json``
                 unless ``headers`` names its own content type; ``None`` sends no body.
-            options: The ``timeout``, ``max_retries`` and ``omit_headers`` of this call.
+            options: The ``timeout``, ``max_retries``, ``credential_origins`` and ``omit_headers`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON
@@ -1238,6 +1251,7 @@ class BaseApi:
         text: Optional[str] = None
         if body is not None:
             text = self._object_serializer.serialize(body) if isinstance(body, BaseModel) else _raw_json(body)
+        allowed = _credential_allowed(path, self._config.base_url, settings.credential_origins or ())
         result = await self._invoke_api_for_result(
             _ApiCall(
                 verb,
@@ -1247,6 +1261,7 @@ class BaseApi:
                 text,
                 ['application/json'],
                 'application/json' if text is not None else None,
+                auth=None if allowed else NO_AUTH,
                 raw_body=True,
                 operation_name='{{{undocumented.hookOperationId}}}',
                 operation_id='{{{undocumented.hookOperationId}}}',
@@ -1389,6 +1404,9 @@ class BaseApi:
                 fresh_headers = await prepared.build_headers(True)
             except {{rootErrorClassName}}:
                 return response
+            except BaseException:
+                self._discard(response)
+                raise
             self._discard(response)
             return await self._send_with_retries(
                 prepared, fresh_headers, max_retries, attempts, deadline, send, observer
@@ -1469,8 +1487,14 @@ class BaseApi:
                 failure = error
             if response is not None and response.status_code == _PLAIN_BODY_STATUS and payload.gzipped is not None:
                 payload.gzipped = None
+                try:
+                    current = await prepared.build_headers(attempt=number)
+                except {{rootErrorClassName}}:
+                    return response
+                except BaseException:
+                    self._discard(response)
+                    raise
                 self._discard(response)
-                current = await prepared.build_headers(attempt=number)
                 continue
             if response is not None:
                 if (
@@ -1494,8 +1518,6 @@ class BaseApi:
                     return response
                 assert failure is not None
                 raise failure
-            if response is not None:
-                self._discard(response)
             if isinstance(observer, RetryObserver):
                 try:
                     observer.retry(
@@ -1508,10 +1530,25 @@ class BaseApi:
                     )
                 except Exception:
                     pass
-            await clock.asleep(delay)
-            attempts.used += 1
-            number += 1
-            current = await prepared.build_headers(attempt=number)
+            # A failed re-authentication leaves the outcome that made the retry
+            # necessary as the answer. An error that is not one of the SDK, such as
+            # one of a token listener, reaches the caller unchanged.
+            try:
+                await clock.asleep(delay)
+                attempts.used += 1
+                number += 1
+                current = await prepared.build_headers(attempt=number)
+            except {{rootErrorClassName}}:
+                if response is not None:
+                    return response
+                assert failure is not None
+                raise failure
+            except BaseException:
+                if response is not None:
+                    self._discard(response)
+                raise
+            if response is not None:
+                self._discard(response)
 
     async def _send(
         self,
@@ -1519,29 +1556,16 @@ class BaseApi:
         headers: Dict[str, str],
         deadline: Optional[float] = None,
     ) -> ApiHttpResponse:
-        """Send the request on a worker thread without stranding it.
+        """Send the request without blocking the event loop.
 
-        Cancelling the awaiting task aborts the request itself: the socket the
-        worker thread is using is shut down, so the thread ends and its
-        connection is dropped instead of the call running on in the background.
+        Cancelling the awaiting task aborts the request itself.
         ``deadline`` is the ``time.monotonic()`` instant the call must end by.
         """
         client = self._api_client
         method, url, body, extra = prepared.method, prepared.url, prepared.payload.wire, prepared.transport_options
         if not isinstance(client, DefaultApiClient):
             return await asyncio.to_thread(client.send_request, method, url, headers, body, **extra)
-        handle = RequestHandle()
-        handle._single_attempt = True
-        pending = asyncio.ensure_future(
-            asyncio.to_thread(
-                client.send_request, method, url, headers, body, False, handle, deadline, **extra
-            )
-        )
-        try:
-            return await pending
-        except asyncio.CancelledError:
-            handle.cancel()
-            raise
+        return await client._send_async(method, url, headers, body, deadline, **extra)
 
     async def _send_stream(
         self,
@@ -1561,17 +1585,7 @@ class BaseApi:
             raise NotImplementedError(f'{type(client).__qualname__} cannot stream')
         if not isinstance(client, DefaultApiClient):
             return await asyncio.to_thread(client.send_streaming, method, url, headers, body, idle_timeout, **extra)
-        handle = RequestHandle()
-        pending = asyncio.ensure_future(
-            asyncio.to_thread(
-                client.send_streaming, method, url, headers, body, idle_timeout, handle, deadline, **extra
-            )
-        )
-        try:
-            return await pending
-        except asyncio.CancelledError:
-            handle.cancel()
-            raise
+        return await client._send_streaming_async(method, url, headers, body, idle_timeout, deadline, **extra)
 
     @staticmethod
     async def _read_bounded(response: ApiStreamResponse, limit: int) -> ApiHttpResponse:
@@ -1582,7 +1596,7 @@ class BaseApi:
         """
 
         try:
-            return await asyncio.to_thread(response.read_bounded, limit)
+            return await response._read_bounded_async(limit)
         except asyncio.CancelledError:
             response.body.close()
             raise

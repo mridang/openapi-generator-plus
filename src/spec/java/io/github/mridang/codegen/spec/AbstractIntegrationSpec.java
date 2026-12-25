@@ -6,6 +6,7 @@ import org.junit.jupiter.api.TestInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.utility.MountableFile;
 
 /**
  * Base class for integration specs. Each generated SDK lives in
@@ -40,6 +41,15 @@ public abstract class AbstractIntegrationSpec implements LanguageSpec {
   protected ExecResult executeInRuntimeContainer(String[] commands) {
     GenericContainer<?> container = SharedRuntimeContainer.getOrCreate(this, tempOutputDir);
     return SharedRuntimeContainer.execInContainer(container, tempOutputDir, commands);
+  }
+
+  /**
+   * Copies a folder of the spec resources into the runtime container. The target lies outside
+   * {@code /work}, which is restored before every run.
+   */
+  protected void copyToRuntimeContainer(String resource, String target) {
+    SharedRuntimeContainer.getOrCreate(this, tempOutputDir)
+        .copyFileToContainer(MountableFile.forClasspathResource(resource), target);
   }
 
   public static class ExecResult {

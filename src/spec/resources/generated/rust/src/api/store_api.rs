@@ -14,8 +14,7 @@ use std::future::Future;
 use std::sync::Arc;
 
 use crate::api::base_api::BaseApi;
-use crate::api::base_api::CallAuth;
-use crate::api::base_api::OperationCall;
+use crate::api::base_api::InvokeApiParams;
 use crate::api::options::*;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
@@ -95,7 +94,7 @@ impl StoreApi {
     }
 
     /// Audit the shelves, answering with the slots or with a task that was accepted
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn audit_shelves(
         &self,
         options: Option<&AuditShelvesOptions>,
@@ -118,7 +117,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the audit_shelves operation and returns the full API result.
+    /// Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
     pub async fn audit_shelves_with_http_info(
         &self,
         options: Option<&AuditShelvesOptions>,
@@ -127,45 +126,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.audit_shelves_prepared_call(options, None)?;
-        Ok(self.audit_shelves_invoke(call).await?)
+        self.audit_shelves_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of audit_shelves and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn audit_shelves_as_request(
-        &self,
-        options: Option<&AuditShelvesOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.audit_shelves_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the audit_shelves operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn audit_shelves_with_streaming_response(
-        &self,
-        options: Option<&AuditShelvesOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.audit_shelves_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the audit_shelves operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn audit_shelves_prepared_call(
+    /// Shared implementation for the audit_shelves operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn audit_shelves_invoke(
         &self,
         options: Option<&AuditShelvesOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<AuditShelvesResponse>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/shelf-audit".to_string();
@@ -178,10 +153,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.audit_shelves",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "auditShelves",
             url_template: "/store/shelf-audit",
             query_params,
@@ -191,31 +166,24 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "AuditShelvesResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the audit_shelves operation and reads its response.
-    async fn audit_shelves_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<AuditShelvesResponse>, Box<dyn std::error::Error + Send + Sync>> {
         /* Several 2xx responses with different schemas: the body is decoded as
          * the variant the ACTUAL status code declares. A 2xx status the
          * operation does not declare falls back to the union's own decoding. */
         self.base
-            .invoke_api_for_status_union::<AuditShelvesResponse, _>(
-                call.params(),
-                |status, body| match status {
+            .invoke_api_for_status_union::<AuditShelvesResponse, _>(params, |status, body| {
+                match status {
                     200 => Ok(object_serializer::deserialize::<Vec<ShelfSlot>>(body)?
                         .map(AuditShelvesResponse::VecShelfSlot)),
                     202 => Ok(object_serializer::deserialize::<
@@ -223,20 +191,20 @@ impl StoreApi {
                     >(body)?
                     .map(AuditShelvesResponse::StdCollectionsHashMapStringCrateJsonValueJsonValue)),
                     _ => object_serializer::deserialize::<AuditShelvesResponse>(body),
-                },
-            )
+                }
+            })
             .await
     }
 
     /// Checks the ticket audit log
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn auditr153(&self, options: Option<&Auditr153Options>) -> Result<(), crate::Error> {
         let result = self.auditr153_with_http_info(options).await?;
         let _ = result;
         Ok(())
     }
 
-    /// Performs the auditr153 operation and returns the full API result.
+    /// Checks the ticket audit log, with its status code, headers and body.
     pub async fn auditr153_with_http_info(
         &self,
         options: Option<&Auditr153Options>,
@@ -245,31 +213,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.auditr153_prepared_call(options, None)?;
-        Ok(self.auditr153_invoke(call).await?)
+        self.auditr153_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of auditr153 and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn auditr153_as_request(
-        &self,
-        options: Option<&Auditr153Options>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.auditr153_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Checks the arguments of the auditr153 operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn auditr153_prepared_call(
+    /// Shared implementation for the auditr153 operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn auditr153_invoke(
         &self,
         options: Option<&Auditr153Options>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/tickets/audits".to_string();
@@ -282,10 +240,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.auditr153",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "AUDIT_r153",
             url_template: "/store/tickets/audits",
             query_params,
@@ -295,29 +253,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the auditr153 operation and reads its response.
-    async fn auditr153_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base.invoke_api_for_empty_result(call.params()).await
+        self.base.invoke_api_for_empty_result(params).await
     }
 
     /// Count the shelves, answering with the counts or with a task that was accepted
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn count_shelves(
         &self,
         options: Option<&CountShelvesOptions>,
@@ -340,7 +292,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the count_shelves operation and returns the full API result.
+    /// Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
     pub async fn count_shelves_with_http_info(
         &self,
         options: Option<&CountShelvesOptions>,
@@ -349,45 +301,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.count_shelves_prepared_call(options, None)?;
-        Ok(self.count_shelves_invoke(call).await?)
+        self.count_shelves_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of count_shelves and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn count_shelves_as_request(
-        &self,
-        options: Option<&CountShelvesOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.count_shelves_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the count_shelves operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn count_shelves_with_streaming_response(
-        &self,
-        options: Option<&CountShelvesOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.count_shelves_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the count_shelves operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn count_shelves_prepared_call(
+    /// Shared implementation for the count_shelves operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn count_shelves_invoke(
         &self,
         options: Option<&CountShelvesOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<CountShelvesResponse>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/shelf-count".to_string();
@@ -400,10 +328,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.count_shelves",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "countShelves",
             url_template: "/store/shelf-count",
             query_params,
@@ -413,31 +341,24 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "CountShelvesResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the count_shelves operation and reads its response.
-    async fn count_shelves_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<CountShelvesResponse>, Box<dyn std::error::Error + Send + Sync>> {
         /* Several 2xx responses with different schemas: the body is decoded as
          * the variant the ACTUAL status code declares. A 2xx status the
          * operation does not declare falls back to the union's own decoding. */
         self.base
-            .invoke_api_for_status_union::<CountShelvesResponse, _>(
-                call.params(),
-                |status, body| match status {
+            .invoke_api_for_status_union::<CountShelvesResponse, _>(params, |status, body| {
+                match status {
                     200 => Ok(object_serializer::deserialize::<ShelfCounts>(body)?
                         .map(CountShelvesResponse::ShelfCounts)),
                     203 => Ok(object_serializer::deserialize::<
@@ -445,13 +366,13 @@ impl StoreApi {
                     >(body)?
                     .map(CountShelvesResponse::StdCollectionsHashMapStringShelfSlot)),
                     _ => object_serializer::deserialize::<CountShelvesResponse>(body),
-                },
-            )
+                }
+            })
             .await
     }
 
     /// Create an account
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn create_account(
         &self,
         account: Account,
@@ -475,7 +396,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the create_account operation and returns the full API result.
+    /// Create an account, with its status code, headers and body.
     pub async fn create_account_with_http_info(
         &self,
         account: Account,
@@ -485,48 +406,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.create_account_prepared_call(account, options, None)?;
-        Ok(self.create_account_invoke(call).await?)
+        self.create_account_invoke(account, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of create_account and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn create_account_as_request(
-        &self,
-        account: Account,
-        options: Option<&CreateAccountOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.create_account_prepared_call(account, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the create_account operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn create_account_with_streaming_response(
-        &self,
-        account: Account,
-        options: Option<&CreateAccountOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.create_account_prepared_call(account, options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the create_account operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn create_account_prepared_call(
+    /// Shared implementation for the create_account operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn create_account_invoke(
         &self,
         account: Account,
         options: Option<&CreateAccountOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Account>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/account".to_string();
@@ -540,10 +435,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.create_account",
             method: "POST",
-            path,
+            path: &path,
             operation_id: "createAccount",
             url_template: "/store/account",
             query_params,
@@ -553,32 +448,24 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Account",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the create_account operation and reads its response.
-    async fn create_account_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Account>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<Account>(call.params())
-            .await
+        self.base.invoke_api_for_result::<Account>(params).await
     }
 
     /// Delete purchase order by ID
-    /// * `order_id`: ID of the order to delete
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `order_id`: ID of the order to delete (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -594,7 +481,7 @@ impl StoreApi {
         Ok(())
     }
 
-    /// Performs the delete_order operation and returns the full API result.
+    /// Delete purchase order by ID, with its status code, headers and body.
     pub async fn delete_order_with_http_info(
         &self,
         order_id: i64,
@@ -604,33 +491,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.delete_order_prepared_call(order_id, options, None)?;
-        Ok(self.delete_order_invoke(call).await?)
+        self.delete_order_invoke(order_id, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of delete_order and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn delete_order_as_request(
-        &self,
-        order_id: i64,
-        options: Option<&DeleteOrderOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.delete_order_prepared_call(order_id, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Checks the arguments of the delete_order operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn delete_order_prepared_call(
+    /// Shared implementation for the delete_order operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn delete_order_invoke(
         &self,
         order_id: i64,
         options: Option<&DeleteOrderOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -639,6 +515,7 @@ impl StoreApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/store/order/{orderId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -669,10 +546,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.delete_order",
             method: "DELETE",
-            path,
+            path: &path,
             operation_id: "deleteOrder",
             url_template: "/store/order/{orderId}",
             query_params,
@@ -682,22 +559,17 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved credential; without one
-             * BaseApi falls back to the client-level authenticator. */
-            auth: CallAuth::held(credential),
-        })
-    }
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
+        };
 
-    /// Sends a prepared call of the delete_order operation and reads its response.
-    async fn delete_order_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base.invoke_api_for_empty_result(call.params()).await
+        self.base.invoke_api_for_empty_result(params).await
     }
 
     /// Exports every order as JSON Lines, with an item schema beside the array schema
@@ -714,33 +586,22 @@ impl StoreApi {
 
         stream_options: Option<&StreamOptions>,
     ) -> Result<JsonLinesStream<Order>, crate::Error> {
-        let call = self.export_order_lines_prepared_call(options, None)?;
-        Ok(self.export_order_lines_invoke(call, stream_options).await?)
+        self.export_order_lines_invoke(options, None, stream_options)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of export_order_lines and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn export_order_lines_stream_as_request(
-        &self,
-        options: Option<&ExportOrderLinesOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.export_order_lines_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, stream_options).await?)
-    }
-
-    /// Checks the arguments of the export_order_lines operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn export_order_lines_prepared_call(
+    /// Shared implementation for the export_order_lines operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn export_order_lines_invoke(
         &self,
         options: Option<&ExportOrderLinesOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<JsonLinesStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/orders/lines".to_string();
@@ -753,10 +614,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.export_order_lines",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "exportOrderLines",
             url_template: "/store/orders/lines",
             query_params,
@@ -766,29 +627,22 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/x-ndjson"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "JsonLinesStream<Order>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the export_order_lines operation and reads its response.
-    async fn export_order_lines_invoke(
-        &self,
-        mut call: OperationCall,
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<JsonLinesStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<Order>(call.params(), stream_options, false, false)
+            .invoke_api_for_json_lines::<Order>(params, stream_options, false, false)
             .await
     }
 
@@ -806,33 +660,22 @@ impl StoreApi {
 
         stream_options: Option<&StreamOptions>,
     ) -> Result<JsonLinesStream<Order>, crate::Error> {
-        let call = self.export_order_parts_prepared_call(options, None)?;
-        Ok(self.export_order_parts_invoke(call, stream_options).await?)
+        self.export_order_parts_invoke(options, None, stream_options)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of export_order_parts and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn export_order_parts_stream_as_request(
-        &self,
-        options: Option<&ExportOrderPartsOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.export_order_parts_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, stream_options).await?)
-    }
-
-    /// Checks the arguments of the export_order_parts operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn export_order_parts_prepared_call(
+    /// Shared implementation for the export_order_parts operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn export_order_parts_invoke(
         &self,
         options: Option<&ExportOrderPartsOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<JsonLinesStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/orders/parts".to_string();
@@ -845,10 +688,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.export_order_parts",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "exportOrderParts",
             url_template: "/store/orders/parts",
             query_params,
@@ -858,29 +701,22 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["multipart/mixed"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "JsonLinesStream<Order>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the export_order_parts operation and reads its response.
-    async fn export_order_parts_invoke(
-        &self,
-        mut call: OperationCall,
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<JsonLinesStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<Order>(call.params(), stream_options, false, false)
+            .invoke_api_for_json_lines::<Order>(params, stream_options, false, false)
             .await
     }
 
@@ -898,33 +734,22 @@ impl StoreApi {
 
         stream_options: Option<&StreamOptions>,
     ) -> Result<JsonLinesStream<Order>, crate::Error> {
-        let call = self.export_orders_prepared_call(options, None)?;
-        Ok(self.export_orders_invoke(call, stream_options).await?)
+        self.export_orders_invoke(options, None, stream_options)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of export_orders and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn export_orders_stream_as_request(
-        &self,
-        options: Option<&ExportOrdersOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.export_orders_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, stream_options).await?)
-    }
-
-    /// Checks the arguments of the export_orders operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn export_orders_prepared_call(
+    /// Shared implementation for the export_orders operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn export_orders_invoke(
         &self,
         options: Option<&ExportOrdersOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<JsonLinesStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/orders/export".to_string();
@@ -937,10 +762,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.export_orders",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "exportOrders",
             url_template: "/store/orders/export",
             query_params,
@@ -950,29 +775,22 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/x-ndjson"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "JsonLinesStream<Order>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the export_orders operation and reads its response.
-    async fn export_orders_invoke(
-        &self,
-        mut call: OperationCall,
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<JsonLinesStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<Order>(call.params(), stream_options, false, false)
+            .invoke_api_for_json_lines::<Order>(params, stream_options, false, false)
             .await
     }
 
@@ -990,35 +808,22 @@ impl StoreApi {
 
         stream_options: Option<&StreamOptions>,
     ) -> Result<JsonLinesStream<Order>, crate::Error> {
-        let call = self.export_orders_sequence_prepared_call(options, None)?;
-        Ok(self
-            .export_orders_sequence_invoke(call, stream_options)
-            .await?)
+        self.export_orders_sequence_invoke(options, None, stream_options)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of export_orders_sequence and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn export_orders_sequence_stream_as_request(
-        &self,
-        options: Option<&ExportOrdersSequenceOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.export_orders_sequence_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, stream_options).await?)
-    }
-
-    /// Checks the arguments of the export_orders_sequence operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn export_orders_sequence_prepared_call(
+    /// Shared implementation for the export_orders_sequence operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn export_orders_sequence_invoke(
         &self,
         options: Option<&ExportOrdersSequenceOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<JsonLinesStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/orders/sequence".to_string();
@@ -1031,10 +836,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.export_orders_sequence",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "exportOrdersSequence",
             url_template: "/store/orders/sequence",
             query_params,
@@ -1044,34 +849,128 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json-seq"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "JsonLinesStream<Order>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the export_orders_sequence operation and reads its response.
-    async fn export_orders_sequence_invoke(
-        &self,
-        mut call: OperationCall,
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<JsonLinesStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<Order>(call.params(), stream_options, false, true)
+            .invoke_api_for_json_lines::<Order>(params, stream_options, false, true)
+            .await
+    }
+
+    /// Export the shelves, answering with the file or with the receipt of an export that was accepted
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    pub async fn export_shelves(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+    ) -> Result<ExportShelvesResponse, crate::Error> {
+        let result = self.export_shelves_with_http_info(options).await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for export_shelves but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+    pub async fn export_shelves_with_http_info(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+    ) -> Result<ApiResult<ExportShelvesResponse>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.export_shelves_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the export_shelves operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn export_shelves_invoke(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<ExportShelvesResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/store/shelf-export".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let ordered_multipart = None;
+        let params = InvokeApiParams {
+            operation: "StoreApi.export_shelves",
+            method: "GET",
+            path: &path,
+            operation_id: "exportShelves",
+            url_template: "/store/shelf-export",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            ordered_multipart,
+            accepts: vec!["application/octet-stream", "application/json"],
+            content_type: request_content_type,
+            return_type: "ExportShelvesResponse",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        /* Several 2xx responses with different schemas: the body is decoded as
+         * the variant the ACTUAL status code declares. A 2xx status the
+         * operation does not declare falls back to the union's own decoding. */
+        self.base
+            .invoke_api_for_status_union::<ExportShelvesResponse, _>(params, |status, body| {
+                match status {
+                    200 => Ok(object_serializer::deserialize_bytes(body)?
+                        .map(ExportShelvesResponse::VecU8)),
+                    202 => Ok(object_serializer::deserialize::<ReservationReceipt>(body)?
+                        .map(ExportShelvesResponse::ReservationReceipt)),
+                    _ => object_serializer::deserialize::<ExportShelvesResponse>(body),
+                }
+            })
             .await
     }
 
     /// Returns the latest order change, or streams the changes as server-sent events
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn follow_orders(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -1094,7 +993,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the follow_orders operation and returns the full API result.
+    /// Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
     pub async fn follow_orders_with_http_info(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -1103,45 +1002,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.follow_orders_prepared_call(options, None)?;
-        Ok(self.follow_orders_invoke(call).await?)
+        self.follow_orders_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of follow_orders and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn follow_orders_as_request(
-        &self,
-        options: Option<&FollowOrdersOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.follow_orders_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the follow_orders operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn follow_orders_with_streaming_response(
-        &self,
-        options: Option<&FollowOrdersOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.follow_orders_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the follow_orders operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn follow_orders_prepared_call(
+    /// Shared implementation for the follow_orders operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn follow_orders_invoke(
         &self,
         options: Option<&FollowOrdersOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/orders/feed".to_string();
@@ -1154,10 +1029,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.follow_orders",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "followOrders",
             url_template: "/store/orders/feed",
             query_params,
@@ -1167,27 +1042,19 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Order",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the follow_orders operation and reads its response.
-    async fn follow_orders_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<Order>(call.params())
-            .await
+        self.base.invoke_api_for_result::<Order>(params).await
     }
 
     /// Returns the latest order change, or streams the changes as server-sent events
@@ -1204,35 +1071,22 @@ impl StoreApi {
 
         stream_options: Option<&StreamOptions>,
     ) -> Result<SseStream<Order>, crate::Error> {
-        let call = self.follow_orders_stream_prepared_call(options, None)?;
-        Ok(self
-            .follow_orders_stream_invoke(call, stream_options)
-            .await?)
+        self.follow_orders_stream_invoke(options, None, stream_options)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of follow_orders and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn follow_orders_stream_as_request(
-        &self,
-        options: Option<&FollowOrdersOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.follow_orders_stream_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, stream_options).await?)
-    }
-
-    /// Checks the arguments of the follow_orders operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn follow_orders_stream_prepared_call(
+    /// Shared implementation for the follow_orders operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn follow_orders_stream_invoke(
         &self,
         options: Option<&FollowOrdersOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<SseStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/orders/feed".to_string();
@@ -1245,10 +1099,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.follow_orders",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "followOrders",
             url_template: "/store/orders/feed",
             query_params,
@@ -1258,36 +1112,29 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["text/event-stream"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "SseStream<Order>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the follow_orders operation and reads its response.
-    async fn follow_orders_stream_invoke(
-        &self,
-        mut call: OperationCall,
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<SseStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         /* An event stream is returned as a stream of events that reconnects when
          * the connection is lost; the call returns once the response headers of
          * the first connection have arrived. */
         self.base
-            .invoke_api_for_sse::<Order>(call, stream_options, None, false)
+            .invoke_api_for_sse::<Order>(params, None, stream_options, None, false)
             .await
     }
 
     /// Read the audit trail, which needs a bearer token and an API key together
     /// One security requirement that names two schemes, so a request carries both credentials.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_audit_trail(
         &self,
         options: Option<&GetAuditTrailOptions>,
@@ -1310,7 +1157,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_audit_trail operation and returns the full API result.
+    /// Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
     pub async fn get_audit_trail_with_http_info(
         &self,
         options: Option<&GetAuditTrailOptions>,
@@ -1319,45 +1166,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_audit_trail_prepared_call(options, None)?;
-        Ok(self.get_audit_trail_invoke(call).await?)
+        self.get_audit_trail_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_audit_trail and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_audit_trail_as_request(
-        &self,
-        options: Option<&GetAuditTrailOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_audit_trail_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_audit_trail operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_audit_trail_with_streaming_response(
-        &self,
-        options: Option<&GetAuditTrailOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_audit_trail_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_audit_trail operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_audit_trail_prepared_call(
+    /// Shared implementation for the get_audit_trail operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_audit_trail_invoke(
         &self,
         options: Option<&GetAuditTrailOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -1366,6 +1189,7 @@ impl StoreApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBearer", "apiKeyHeader"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/store/audit".to_string();
 
@@ -1377,10 +1201,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_audit_trail",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getAuditTrail",
             url_template: "/store/audit",
             query_params,
@@ -1390,28 +1214,21 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved credential; without one
-             * BaseApi falls back to the client-level authenticator. */
-            auth: CallAuth::held(credential),
-        })
-    }
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
+        };
 
-    /// Sends a prepared call of the get_audit_trail operation and reads its response.
-    async fn get_audit_trail_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<ApiResponse>(call.params())
-            .await
+        self.base.invoke_api_for_result::<ApiResponse>(params).await
     }
 
     /// Echoes a swatch supplied via path, query and header parameters.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn get_by_swatch(
         &self,
         path_swatch: Swatch,
@@ -1437,7 +1254,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_by_swatch operation and returns the full API result.
+    /// Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
     pub async fn get_by_swatch_with_http_info(
         &self,
         path_swatch: Swatch,
@@ -1447,48 +1264,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_by_swatch_prepared_call(path_swatch, options, None)?;
-        Ok(self.get_by_swatch_invoke(call).await?)
+        self.get_by_swatch_invoke(path_swatch, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_by_swatch and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_by_swatch_as_request(
-        &self,
-        path_swatch: Swatch,
-        options: Option<&GetBySwatchOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_by_swatch_prepared_call(path_swatch, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_by_swatch operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_by_swatch_with_streaming_response(
-        &self,
-        path_swatch: Swatch,
-        options: Option<&GetBySwatchOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_by_swatch_prepared_call(path_swatch, options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_by_swatch operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_by_swatch_prepared_call(
+    /// Shared implementation for the get_by_swatch operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_by_swatch_invoke(
         &self,
         path_swatch: Swatch,
         options: Option<&GetBySwatchOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Category>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/by-swatch/{pathSwatch}".to_string();
@@ -1571,10 +1362,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_by_swatch",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getBySwatch",
             url_template: "/store/by-swatch/{pathSwatch}",
             query_params,
@@ -1584,31 +1375,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Category",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_by_swatch operation and reads its response.
-    async fn get_by_swatch_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Category>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<Category>(call.params())
-            .await
+        self.base.invoke_api_for_result::<Category>(params).await
     }
 
     /// Returns a model exercising schema defaults on deserialize.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_defaults(
         &self,
         options: Option<&GetDefaultsOptions>,
@@ -1631,7 +1414,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_defaults operation and returns the full API result.
+    /// Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
     pub async fn get_defaults_with_http_info(
         &self,
         options: Option<&GetDefaultsOptions>,
@@ -1640,45 +1423,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_defaults_prepared_call(options, None)?;
-        Ok(self.get_defaults_invoke(call).await?)
+        self.get_defaults_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_defaults and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_defaults_as_request(
-        &self,
-        options: Option<&GetDefaultsOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_defaults_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_defaults operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_defaults_with_streaming_response(
-        &self,
-        options: Option<&GetDefaultsOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_defaults_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_defaults operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_defaults_prepared_call(
+    /// Shared implementation for the get_defaults operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_defaults_invoke(
         &self,
         options: Option<&GetDefaultsOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Defaults>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/defaults".to_string();
@@ -1691,10 +1450,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_defaults",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getDefaults",
             url_template: "/store/defaults",
             query_params,
@@ -1704,31 +1463,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Defaults",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_defaults operation and reads its response.
-    async fn get_defaults_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Defaults>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<Defaults>(call.params())
-            .await
+        self.base.invoke_api_for_result::<Defaults>(params).await
     }
 
     /// Returns a department (mutual-recursion codegen fixture).
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_department(
         &self,
         options: Option<&GetDepartmentOptions>,
@@ -1751,7 +1502,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_department operation and returns the full API result.
+    /// Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
     pub async fn get_department_with_http_info(
         &self,
         options: Option<&GetDepartmentOptions>,
@@ -1760,45 +1511,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_department_prepared_call(options, None)?;
-        Ok(self.get_department_invoke(call).await?)
+        self.get_department_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_department and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_department_as_request(
-        &self,
-        options: Option<&GetDepartmentOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_department_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_department operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_department_with_streaming_response(
-        &self,
-        options: Option<&GetDepartmentOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_department_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_department operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_department_prepared_call(
+    /// Shared implementation for the get_department operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_department_invoke(
         &self,
         options: Option<&GetDepartmentOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Department>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/department".to_string();
@@ -1811,10 +1538,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_department",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getDepartment",
             url_template: "/store/department",
             query_params,
@@ -1824,31 +1551,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Department",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_department operation and reads its response.
-    async fn get_department_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Department>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<Department>(call.params())
-            .await
+        self.base.invoke_api_for_result::<Department>(params).await
     }
 
     /// Returns categories grouped into an array of string-keyed maps.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_grouped_categories(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
@@ -1871,7 +1590,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_grouped_categories operation and returns the full API result.
+    /// Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
     pub async fn get_grouped_categories_with_http_info(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
@@ -1880,45 +1599,24 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_grouped_categories_prepared_call(options, None)?;
-        Ok(self.get_grouped_categories_invoke(call).await?)
+        self.get_grouped_categories_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_grouped_categories and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_grouped_categories_as_request(
-        &self,
-        options: Option<&GetGroupedCategoriesOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_grouped_categories_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_grouped_categories operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_grouped_categories_with_streaming_response(
-        &self,
-        options: Option<&GetGroupedCategoriesOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_grouped_categories_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_grouped_categories operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_grouped_categories_prepared_call(
+    /// Shared implementation for the get_grouped_categories operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_grouped_categories_invoke(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<
+        ApiResult<Vec<std::collections::HashMap<String, Category>>>,
+        Box<dyn std::error::Error + Send + Sync>,
+    > {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/grouped-categories".to_string();
@@ -1931,10 +1629,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_grouped_categories",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getGroupedCategories",
             url_template: "/store/grouped-categories",
             query_params,
@@ -1944,36 +1642,25 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Vec<std::collections::HashMap<String, Category>>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_grouped_categories operation and reads its response.
-    async fn get_grouped_categories_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<
-        ApiResult<Vec<std::collections::HashMap<String, Category>>>,
-        Box<dyn std::error::Error + Send + Sync>,
-    > {
         self.base
-            .invoke_api_for_result::<Vec<std::collections::HashMap<String, Category>>>(
-                call.params(),
-            )
+            .invoke_api_for_result::<Vec<std::collections::HashMap<String, Category>>>(params)
             .await
     }
 
     /// Returns pet inventories by status
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_inventory(
         &self,
         options: Option<&GetInventoryOptions>,
@@ -1996,7 +1683,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_inventory operation and returns the full API result.
+    /// Returns pet inventories by status, with its status code, headers and body.
     pub async fn get_inventory_with_http_info(
         &self,
         options: Option<&GetInventoryOptions>,
@@ -2005,45 +1692,24 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_inventory_prepared_call(options, None)?;
-        Ok(self.get_inventory_invoke(call).await?)
+        self.get_inventory_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_inventory and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_inventory_as_request(
-        &self,
-        options: Option<&GetInventoryOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_inventory_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_inventory operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_inventory_with_streaming_response(
-        &self,
-        options: Option<&GetInventoryOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_inventory_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_inventory operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_inventory_prepared_call(
+    /// Shared implementation for the get_inventory operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_inventory_invoke(
         &self,
         options: Option<&GetInventoryOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<
+        ApiResult<std::collections::HashMap<String, i32>>,
+        Box<dyn std::error::Error + Send + Sync>,
+    > {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/inventory".to_string();
@@ -2056,10 +1722,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_inventory",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getInventory",
             url_template: "/store/inventory",
             query_params,
@@ -2069,35 +1735,26 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "std::collections::HashMap<String, i32>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_inventory operation and reads its response.
-    async fn get_inventory_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<
-        ApiResult<std::collections::HashMap<String, i32>>,
-        Box<dyn std::error::Error + Send + Sync>,
-    > {
         self.base
-            .invoke_api_for_result::<std::collections::HashMap<String, i32>>(call.params())
+            .invoke_api_for_result::<std::collections::HashMap<String, i32>>(params)
             .await
     }
 
     /// Read a ledger entry, whose path parameter is named like a local of the generated method
     /// The query parameter has the wire name of a path parameter, and the path parameter is named path.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn get_ledger_entry(
         &self,
         account_id: String,
@@ -2124,7 +1781,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_ledger_entry operation and returns the full API result.
+    /// Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
     pub async fn get_ledger_entry_with_http_info(
         &self,
         account_id: String,
@@ -2135,52 +1792,23 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_ledger_entry_prepared_call(account_id, path_param, options, None)?;
-        Ok(self.get_ledger_entry_invoke(call).await?)
+        self.get_ledger_entry_invoke(account_id, path_param, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_ledger_entry and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_ledger_entry_as_request(
-        &self,
-        account_id: String,
-        path_param: String,
-        options: Option<&GetLedgerEntryOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_ledger_entry_prepared_call(account_id, path_param, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_ledger_entry operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_ledger_entry_with_streaming_response(
-        &self,
-        account_id: String,
-        path_param: String,
-        options: Option<&GetLedgerEntryOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call =
-            self.get_ledger_entry_prepared_call(account_id, path_param, options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_ledger_entry operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_ledger_entry_prepared_call(
+    /// Shared implementation for the get_ledger_entry operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_ledger_entry_invoke(
         &self,
         account_id: String,
         path_param: String,
         options: Option<&GetLedgerEntryOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -2189,6 +1817,7 @@ impl StoreApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
         if account_id.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_ledger_entry", "accountId"))));
         }
@@ -2277,10 +1906,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_ledger_entry",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getLedgerEntry",
             url_template: "/store/ledgers/{accountId}/{path}",
             query_params,
@@ -2290,28 +1919,21 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved credential; without one
-             * BaseApi falls back to the client-level authenticator. */
-            auth: CallAuth::held(credential),
-        })
-    }
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
+        };
 
-    /// Sends a prepared call of the get_ledger_entry operation and reads its response.
-    async fn get_ledger_entry_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<ApiResponse>(call.params())
-            .await
+        self.base.invoke_api_for_result::<ApiResponse>(params).await
     }
 
     /// Returns a matrix as an array of integer arrays.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_matrix(
         &self,
         options: Option<&GetMatrixOptions>,
@@ -2334,7 +1956,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_matrix operation and returns the full API result.
+    /// Returns a matrix as an array of integer arrays, with its status code, headers and body.
     pub async fn get_matrix_with_http_info(
         &self,
         options: Option<&GetMatrixOptions>,
@@ -2343,45 +1965,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_matrix_prepared_call(options, None)?;
-        Ok(self.get_matrix_invoke(call).await?)
+        self.get_matrix_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_matrix and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_matrix_as_request(
-        &self,
-        options: Option<&GetMatrixOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_matrix_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_matrix operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_matrix_with_streaming_response(
-        &self,
-        options: Option<&GetMatrixOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_matrix_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_matrix operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_matrix_prepared_call(
+    /// Shared implementation for the get_matrix operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_matrix_invoke(
         &self,
         options: Option<&GetMatrixOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Vec<Vec<i32>>>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/matrix".to_string();
@@ -2394,10 +1992,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_matrix",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getMatrix",
             url_template: "/store/matrix",
             query_params,
@@ -2407,32 +2005,27 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Vec<Vec<i32>>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_matrix operation and reads its response.
-    async fn get_matrix_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Vec<Vec<i32>>>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<Vec<Vec<i32>>>(call.params())
+            .invoke_api_for_result::<Vec<Vec<i32>>>(params)
             .await
     }
 
     /// Reads a memo from the server its path declares
-    /// * `memo_id`: The memo to address
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `memo_id`: The memo to address (required)
+    /// * `server`: The server to send the request to, or `None` for the default.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2476,7 +2069,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_memo operation and returns the full API result.
+    /// Reads a memo from the server its path declares, with its status code, headers and body.
     pub async fn get_memo_with_http_info(
         &self,
         memo_id: String,
@@ -2487,51 +2080,23 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_memo_prepared_call(memo_id, server, options, None)?;
-        Ok(self.get_memo_invoke(call).await?)
+        self.get_memo_invoke(memo_id, server, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_memo and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_memo_as_request(
-        &self,
-        memo_id: String,
-        server: Option<&dyn GetMemoServer>,
-        options: Option<&GetMemoOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_memo_prepared_call(memo_id, server, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_memo operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_memo_with_streaming_response(
-        &self,
-        memo_id: String,
-        server: Option<&dyn GetMemoServer>,
-        options: Option<&GetMemoOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_memo_prepared_call(memo_id, server, options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_memo operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_memo_prepared_call(
+    /// Shared implementation for the get_memo operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_memo_invoke(
         &self,
         memo_id: String,
         server: Option<&dyn GetMemoServer>,
         options: Option<&GetMemoOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Memo>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
@@ -2579,10 +2144,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_memo",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getMemo",
             url_template: "/store/memos/{memoId}",
             query_params,
@@ -2592,29 +2157,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Memo",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_memo operation and reads its response.
-    async fn get_memo_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Memo>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base.invoke_api_for_result::<Memo>(call.params()).await
+        self.base.invoke_api_for_result::<Memo>(params).await
     }
 
     /// Reads one exact decimal as the whole response body.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_native_amount(
         &self,
         options: Option<&GetNativeAmountOptions>,
@@ -2637,7 +2196,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_native_amount operation and returns the full API result.
+    /// Reads one exact decimal as the whole response body, with its status code, headers and body.
     pub async fn get_native_amount_with_http_info(
         &self,
         options: Option<&GetNativeAmountOptions>,
@@ -2646,45 +2205,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_native_amount_prepared_call(options, None)?;
-        Ok(self.get_native_amount_invoke(call).await?)
+        self.get_native_amount_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_native_amount and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_native_amount_as_request(
-        &self,
-        options: Option<&GetNativeAmountOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_native_amount_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_native_amount operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_native_amount_with_streaming_response(
-        &self,
-        options: Option<&GetNativeAmountOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_native_amount_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_native_amount operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_native_amount_prepared_call(
+    /// Shared implementation for the get_native_amount operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_native_amount_invoke(
         &self,
         options: Option<&GetNativeAmountOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<rust_decimal::Decimal>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/native-values/amount".to_string();
@@ -2697,10 +2232,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_native_amount",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getNativeAmount",
             url_template: "/store/native-values/amount",
             query_params,
@@ -2710,31 +2245,25 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "rust_decimal::Decimal",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_native_amount operation and reads its response.
-    async fn get_native_amount_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<rust_decimal::Decimal>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<rust_decimal::Decimal>(call.params())
+            .invoke_api_for_result::<rust_decimal::Decimal>(params)
             .await
     }
 
     /// Reads values of the formats the SDKs type natively.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn get_native_values(
         &self,
         options: Option<&GetNativeValuesOptions>,
@@ -2757,7 +2286,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_native_values operation and returns the full API result.
+    /// Reads values of the formats the SDKs type natively, with its status code, headers and body.
     pub async fn get_native_values_with_http_info(
         &self,
         options: Option<&GetNativeValuesOptions>,
@@ -2766,45 +2295,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_native_values_prepared_call(options, None)?;
-        Ok(self.get_native_values_invoke(call).await?)
+        self.get_native_values_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_native_values and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_native_values_as_request(
-        &self,
-        options: Option<&GetNativeValuesOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_native_values_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_native_values operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_native_values_with_streaming_response(
-        &self,
-        options: Option<&GetNativeValuesOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_native_values_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_native_values operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_native_values_prepared_call(
+    /// Shared implementation for the get_native_values operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_native_values_invoke(
         &self,
         options: Option<&GetNativeValuesOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<NativeValues>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/native-values".to_string();
@@ -2958,10 +2463,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_native_values",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getNativeValues",
             url_template: "/store/native-values",
             query_params,
@@ -2971,32 +2476,26 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "NativeValues",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_native_values operation and reads its response.
-    async fn get_native_values_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<NativeValues>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<NativeValues>(call.params())
+            .invoke_api_for_result::<NativeValues>(params)
             .await
     }
 
     /// Find purchase order by ID
-    /// * `order_id`: ID of order to return
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `order_id`: ID of order to return (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3027,7 +2526,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_order_by_id operation and returns the full API result.
+    /// Find purchase order by ID, with its status code, headers and body.
     pub async fn get_order_by_id_with_http_info(
         &self,
         order_id: i64,
@@ -3037,48 +2536,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_order_by_id_prepared_call(order_id, options, None)?;
-        Ok(self.get_order_by_id_invoke(call).await?)
+        self.get_order_by_id_invoke(order_id, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_order_by_id and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_order_by_id_as_request(
-        &self,
-        order_id: i64,
-        options: Option<&GetOrderByIdOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_order_by_id_prepared_call(order_id, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_order_by_id operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_order_by_id_with_streaming_response(
-        &self,
-        order_id: i64,
-        options: Option<&GetOrderByIdOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_order_by_id_prepared_call(order_id, options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_order_by_id operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_order_by_id_prepared_call(
+    /// Shared implementation for the get_order_by_id operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_order_by_id_invoke(
         &self,
         order_id: i64,
         options: Option<&GetOrderByIdOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -3087,6 +2560,7 @@ impl StoreApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/store/order/{orderId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3117,10 +2591,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_order_by_id",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getOrderById",
             url_template: "/store/order/{orderId}",
             query_params,
@@ -3130,28 +2604,21 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Order",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved credential; without one
-             * BaseApi falls back to the client-level authenticator. */
-            auth: CallAuth::held(credential),
-        })
-    }
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
+        };
 
-    /// Sends a prepared call of the get_order_by_id operation and reads its response.
-    async fn get_order_by_id_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<Order>(call.params())
-            .await
+        self.base.invoke_api_for_result::<Order>(params).await
     }
 
     /// Find purchase order by tracking id
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn get_order_by_tracking_id(
         &self,
         tracking_id: uuid::Uuid,
@@ -3178,7 +2645,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_order_by_tracking_id operation and returns the full API result.
+    /// Find purchase order by tracking id, with its status code, headers and body.
     pub async fn get_order_by_tracking_id_with_http_info(
         &self,
         tracking_id: uuid::Uuid,
@@ -3188,48 +2655,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_order_by_tracking_id_prepared_call(tracking_id, options, None)?;
-        Ok(self.get_order_by_tracking_id_invoke(call).await?)
+        self.get_order_by_tracking_id_invoke(tracking_id, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_order_by_tracking_id and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_order_by_tracking_id_as_request(
-        &self,
-        tracking_id: uuid::Uuid,
-        options: Option<&GetOrderByTrackingIdOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_order_by_tracking_id_prepared_call(tracking_id, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_order_by_tracking_id operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_order_by_tracking_id_with_streaming_response(
-        &self,
-        tracking_id: uuid::Uuid,
-        options: Option<&GetOrderByTrackingIdOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_order_by_tracking_id_prepared_call(tracking_id, options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_order_by_tracking_id operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_order_by_tracking_id_prepared_call(
+    /// Shared implementation for the get_order_by_tracking_id operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_order_by_tracking_id_invoke(
         &self,
         tracking_id: uuid::Uuid,
         options: Option<&GetOrderByTrackingIdOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/order/by-tracking/{trackingId}".to_string();
@@ -3326,10 +2767,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_order_by_tracking_id",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getOrderByTrackingId",
             url_template: "/store/order/by-tracking/{trackingId}",
             query_params,
@@ -3339,32 +2780,24 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Order",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_order_by_tracking_id operation and reads its response.
-    async fn get_order_by_tracking_id_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<Order>(call.params())
-            .await
+        self.base.invoke_api_for_result::<Order>(params).await
     }
 
     /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-    /// * `as_of`: Only consider stock as of this instant
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `as_of`: Only consider stock as of this instant (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn get_stock_item(
         &self,
         options: Option<&GetStockItemOptions>,
@@ -3387,7 +2820,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_stock_item operation and returns the full API result.
+    /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
     pub async fn get_stock_item_with_http_info(
         &self,
         options: Option<&GetStockItemOptions>,
@@ -3396,45 +2829,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_stock_item_prepared_call(options, None)?;
-        Ok(self.get_stock_item_invoke(call).await?)
+        self.get_stock_item_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_stock_item and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_stock_item_as_request(
-        &self,
-        options: Option<&GetStockItemOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_stock_item_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_stock_item operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_stock_item_with_streaming_response(
-        &self,
-        options: Option<&GetStockItemOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_stock_item_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_stock_item operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_stock_item_prepared_call(
+    /// Shared implementation for the get_stock_item operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_stock_item_invoke(
         &self,
         options: Option<&GetStockItemOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<StockItem>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/stock-item".to_string();
@@ -3471,10 +2880,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_stock_item",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getStockItem",
             url_template: "/store/stock-item",
             query_params,
@@ -3484,31 +2893,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "StockItem",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_stock_item operation and reads its response.
-    async fn get_stock_item_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<StockItem>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<StockItem>(call.params())
-            .await
+        self.base.invoke_api_for_result::<StockItem>(params).await
     }
 
     /// Returns a bare enum (value-type response codegen fixture).
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_swatch(
         &self,
         options: Option<&GetSwatchOptions>,
@@ -3531,7 +2932,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_swatch operation and returns the full API result.
+    /// Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
     pub async fn get_swatch_with_http_info(
         &self,
         options: Option<&GetSwatchOptions>,
@@ -3540,45 +2941,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_swatch_prepared_call(options, None)?;
-        Ok(self.get_swatch_invoke(call).await?)
+        self.get_swatch_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_swatch and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_swatch_as_request(
-        &self,
-        options: Option<&GetSwatchOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_swatch_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_swatch operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_swatch_with_streaming_response(
-        &self,
-        options: Option<&GetSwatchOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_swatch_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_swatch operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_swatch_prepared_call(
+    /// Shared implementation for the get_swatch operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_swatch_invoke(
         &self,
         options: Option<&GetSwatchOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Swatch>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/swatch".to_string();
@@ -3591,10 +2968,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_swatch",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getSwatch",
             url_template: "/store/swatch",
             query_params,
@@ -3604,31 +2981,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Swatch",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_swatch operation and reads its response.
-    async fn get_swatch_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Swatch>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<Swatch>(call.params())
-            .await
+        self.base.invoke_api_for_result::<Swatch>(params).await
     }
 
     /// Returns swatches grouped as an array of string-keyed enum maps.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_swatch_groups(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
@@ -3651,7 +3020,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_swatch_groups operation and returns the full API result.
+    /// Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
     pub async fn get_swatch_groups_with_http_info(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
@@ -3660,45 +3029,24 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_swatch_groups_prepared_call(options, None)?;
-        Ok(self.get_swatch_groups_invoke(call).await?)
+        self.get_swatch_groups_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_swatch_groups and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_swatch_groups_as_request(
-        &self,
-        options: Option<&GetSwatchGroupsOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_swatch_groups_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_swatch_groups operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_swatch_groups_with_streaming_response(
-        &self,
-        options: Option<&GetSwatchGroupsOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_swatch_groups_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_swatch_groups operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_swatch_groups_prepared_call(
+    /// Shared implementation for the get_swatch_groups operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_swatch_groups_invoke(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<
+        ApiResult<Vec<std::collections::HashMap<String, Swatch>>>,
+        Box<dyn std::error::Error + Send + Sync>,
+    > {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/swatch-groups".to_string();
@@ -3711,10 +3059,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_swatch_groups",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getSwatchGroups",
             url_template: "/store/swatch-groups",
             query_params,
@@ -3724,34 +3072,25 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Vec<std::collections::HashMap<String, Swatch>>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_swatch_groups operation and reads its response.
-    async fn get_swatch_groups_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<
-        ApiResult<Vec<std::collections::HashMap<String, Swatch>>>,
-        Box<dyn std::error::Error + Send + Sync>,
-    > {
         self.base
-            .invoke_api_for_result::<Vec<std::collections::HashMap<String, Swatch>>>(call.params())
+            .invoke_api_for_result::<Vec<std::collections::HashMap<String, Swatch>>>(params)
             .await
     }
 
     /// Returns timestamps grouped as an array of string-keyed maps.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_timestamp_groups(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -3775,7 +3114,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_timestamp_groups operation and returns the full API result.
+    /// Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
     pub async fn get_timestamp_groups_with_http_info(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -3787,45 +3126,24 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_timestamp_groups_prepared_call(options, None)?;
-        Ok(self.get_timestamp_groups_invoke(call).await?)
+        self.get_timestamp_groups_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_timestamp_groups and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_timestamp_groups_as_request(
-        &self,
-        options: Option<&GetTimestampGroupsOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_timestamp_groups_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_timestamp_groups operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_timestamp_groups_with_streaming_response(
-        &self,
-        options: Option<&GetTimestampGroupsOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_timestamp_groups_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_timestamp_groups operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_timestamp_groups_prepared_call(
+    /// Shared implementation for the get_timestamp_groups operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_timestamp_groups_invoke(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<
+        ApiResult<Vec<std::collections::HashMap<String, crate::date_time::DateTime>>>,
+        Box<dyn std::error::Error + Send + Sync>,
+    > {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/timestamp-groups".to_string();
@@ -3838,10 +3156,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_timestamp_groups",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getTimestampGroups",
             url_template: "/store/timestamp-groups",
             query_params,
@@ -3851,32 +3169,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Vec<std::collections::HashMap<String, crate::date_time::DateTime>>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_timestamp_groups operation and reads its response.
-    async fn get_timestamp_groups_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<
-        ApiResult<Vec<std::collections::HashMap<String, crate::date_time::DateTime>>>,
-        Box<dyn std::error::Error + Send + Sync>,
-    > {
-        self.base.invoke_api_for_result::<Vec<std::collections::HashMap<String, crate::date_time::DateTime>>>(call.params()).await
+        self.base.invoke_api_for_result::<Vec<std::collections::HashMap<String, crate::date_time::DateTime>>>(params).await
     }
 
     /// Returns a self-referential tree (recursive-type codegen fixture)
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_tree(
         &self,
         options: Option<&GetTreeOptions>,
@@ -3899,7 +3208,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_tree operation and returns the full API result.
+    /// Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
     pub async fn get_tree_with_http_info(
         &self,
         options: Option<&GetTreeOptions>,
@@ -3908,45 +3217,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_tree_prepared_call(options, None)?;
-        Ok(self.get_tree_invoke(call).await?)
+        self.get_tree_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_tree and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_tree_as_request(
-        &self,
-        options: Option<&GetTreeOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_tree_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_tree operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_tree_with_streaming_response(
-        &self,
-        options: Option<&GetTreeOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_tree_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_tree operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_tree_prepared_call(
+    /// Shared implementation for the get_tree operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_tree_invoke(
         &self,
         options: Option<&GetTreeOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<TreeNode>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/tree".to_string();
@@ -3959,10 +3244,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_tree",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getTree",
             url_template: "/store/tree",
             query_params,
@@ -3972,31 +3257,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "TreeNode",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_tree operation and reads its response.
-    async fn get_tree_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<TreeNode>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<TreeNode>(call.params())
-            .await
+        self.base.invoke_api_for_result::<TreeNode>(params).await
     }
 
     /// Reads a workspace
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     ///
     /// Response 200 example: Example
     /// ```json
@@ -4025,7 +3302,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_workspace operation and returns the full API result.
+    /// Reads a workspace, with its status code, headers and body.
     pub async fn get_workspace_with_http_info(
         &self,
         quote: String,
@@ -4035,48 +3312,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.get_workspace_prepared_call(quote, options, None)?;
-        Ok(self.get_workspace_invoke(call).await?)
+        self.get_workspace_invoke(quote, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of get_workspace and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn get_workspace_as_request(
-        &self,
-        quote: String,
-        options: Option<&GetWorkspaceOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.get_workspace_prepared_call(quote, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the get_workspace operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn get_workspace_with_streaming_response(
-        &self,
-        quote: String,
-        options: Option<&GetWorkspaceOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.get_workspace_prepared_call(quote, options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the get_workspace operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn get_workspace_prepared_call(
+    /// Shared implementation for the get_workspace operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_workspace_invoke(
         &self,
         quote: String,
         options: Option<&GetWorkspaceOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Workspace>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if quote.is_empty() {
             return Err(Box::new(
@@ -4139,10 +3390,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.get_workspace",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "getWorkspace",
             url_template: "/store/workspaces/{quote}",
             query_params,
@@ -4152,33 +3403,25 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Workspace",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the get_workspace operation and reads its response.
-    async fn get_workspace_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Workspace>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<Workspace>(call.params())
-            .await
+        self.base.invoke_api_for_result::<Workspace>(params).await
     }
 
     /// Checks that a memo exists with a HEAD request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
-    /// * `memo_id`: The memo whose revisions are read or changed
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `memo_id`: The memo whose revisions are read or changed (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -4194,7 +3437,7 @@ impl StoreApi {
         Ok(())
     }
 
-    /// Performs the head_memo operation and returns the full API result.
+    /// Checks that a memo exists with a HEAD request, with its status code, headers and body.
     pub async fn head_memo_with_http_info(
         &self,
         memo_id: String,
@@ -4204,33 +3447,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.head_memo_prepared_call(memo_id, options, None)?;
-        Ok(self.head_memo_invoke(call).await?)
+        self.head_memo_invoke(memo_id, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of head_memo and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn head_memo_as_request(
-        &self,
-        memo_id: String,
-        options: Option<&HeadMemoOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.head_memo_prepared_call(memo_id, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Checks the arguments of the head_memo operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn head_memo_prepared_call(
+    /// Shared implementation for the head_memo operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn head_memo_invoke(
         &self,
         memo_id: String,
         options: Option<&HeadMemoOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
@@ -4272,10 +3504,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.head_memo",
             method: "HEAD",
-            path,
+            path: &path,
             operation_id: "headMemo",
             url_template: "/store/memos/{memoId}/revisions",
             query_params,
@@ -4285,29 +3517,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the head_memo operation and reads its response.
-    async fn head_memo_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base.invoke_api_for_empty_result(call.params()).await
+        self.base.invoke_api_for_empty_result(params).await
     }
 
     /// Reads a list of exact decimals as the whole response body.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn list_native_amounts(
         &self,
         options: Option<&ListNativeAmountsOptions>,
@@ -4330,7 +3556,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the list_native_amounts operation and returns the full API result.
+    /// Reads a list of exact decimals as the whole response body, with its status code, headers and body.
     pub async fn list_native_amounts_with_http_info(
         &self,
         options: Option<&ListNativeAmountsOptions>,
@@ -4339,45 +3565,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.list_native_amounts_prepared_call(options, None)?;
-        Ok(self.list_native_amounts_invoke(call).await?)
+        self.list_native_amounts_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of list_native_amounts and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn list_native_amounts_as_request(
-        &self,
-        options: Option<&ListNativeAmountsOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.list_native_amounts_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the list_native_amounts operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn list_native_amounts_with_streaming_response(
-        &self,
-        options: Option<&ListNativeAmountsOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.list_native_amounts_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the list_native_amounts operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn list_native_amounts_prepared_call(
+    /// Shared implementation for the list_native_amounts operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn list_native_amounts_invoke(
         &self,
         options: Option<&ListNativeAmountsOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Vec<rust_decimal::Decimal>>, Box<dyn std::error::Error + Send + Sync>>
+    {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/native-values/amounts".to_string();
@@ -4390,10 +3593,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.list_native_amounts",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "listNativeAmounts",
             url_template: "/store/native-values/amounts",
             query_params,
@@ -4403,32 +3606,25 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Vec<rust_decimal::Decimal>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the list_native_amounts operation and reads its response.
-    async fn list_native_amounts_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Vec<rust_decimal::Decimal>>, Box<dyn std::error::Error + Send + Sync>>
-    {
         self.base
-            .invoke_api_for_result::<Vec<rust_decimal::Decimal>>(call.params())
+            .invoke_api_for_result::<Vec<rust_decimal::Decimal>>(params)
             .await
     }
 
     /// Looks an account up by a password-formatted query and header value
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn lookup_account(
         &self,
         options: Option<&LookupAccountOptions>,
@@ -4451,7 +3647,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the lookup_account operation and returns the full API result.
+    /// Looks an account up by a password-formatted query and header value, with its status code, headers and body.
     pub async fn lookup_account_with_http_info(
         &self,
         options: Option<&LookupAccountOptions>,
@@ -4460,45 +3656,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.lookup_account_prepared_call(options, None)?;
-        Ok(self.lookup_account_invoke(call).await?)
+        self.lookup_account_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of lookup_account and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn lookup_account_as_request(
-        &self,
-        options: Option<&LookupAccountOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.lookup_account_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the lookup_account operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn lookup_account_with_streaming_response(
-        &self,
-        options: Option<&LookupAccountOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.lookup_account_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the lookup_account operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn lookup_account_prepared_call(
+    /// Shared implementation for the lookup_account operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn lookup_account_invoke(
         &self,
         options: Option<&LookupAccountOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Account>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/account/lookup".to_string();
@@ -4570,10 +3742,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.lookup_account",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "lookupAccount",
             url_template: "/store/account/lookup",
             query_params,
@@ -4583,33 +3755,25 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Account",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the lookup_account operation and reads its response.
-    async fn lookup_account_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Account>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<Account>(call.params())
-            .await
+        self.base.invoke_api_for_result::<Account>(params).await
     }
 
     /// Lists the methods a memo accepts with an OPTIONS request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
-    /// * `memo_id`: The memo whose revisions are read or changed
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `memo_id`: The memo whose revisions are read or changed (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -4625,7 +3789,7 @@ impl StoreApi {
         Ok(())
     }
 
-    /// Performs the options_memo operation and returns the full API result.
+    /// Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
     pub async fn options_memo_with_http_info(
         &self,
         memo_id: String,
@@ -4635,33 +3799,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.options_memo_prepared_call(memo_id, options, None)?;
-        Ok(self.options_memo_invoke(call).await?)
+        self.options_memo_invoke(memo_id, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of options_memo and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn options_memo_as_request(
-        &self,
-        memo_id: String,
-        options: Option<&OptionsMemoOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.options_memo_prepared_call(memo_id, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Checks the arguments of the options_memo operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn options_memo_prepared_call(
+    /// Shared implementation for the options_memo operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn options_memo_invoke(
         &self,
         memo_id: String,
         options: Option<&OptionsMemoOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
@@ -4703,10 +3856,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.options_memo",
             method: "OPTIONS",
-            path,
+            path: &path,
             operation_id: "optionsMemo",
             url_template: "/store/memos/{memoId}/revisions",
             query_params,
@@ -4716,32 +3869,26 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the options_memo operation and reads its response.
-    async fn options_memo_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base.invoke_api_for_empty_result(call.params()).await
+        self.base.invoke_api_for_empty_result(params).await
     }
 
     /// Changes a memo with a PATCH request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
-    /// * `memo_id`: The memo whose revisions are read or changed
-    /// * `memo`: The fields of the memo to change
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `memo_id`: The memo whose revisions are read or changed (required)
+    /// * `memo`: The fields of the memo to change (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -4790,7 +3937,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the patch_memo operation and returns the full API result.
+    /// Changes a memo with a PATCH request, with its status code, headers and body.
     pub async fn patch_memo_with_http_info(
         &self,
         memo_id: String,
@@ -4801,51 +3948,23 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.patch_memo_prepared_call(memo_id, memo, options, None)?;
-        Ok(self.patch_memo_invoke(call).await?)
+        self.patch_memo_invoke(memo_id, memo, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of patch_memo and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn patch_memo_as_request(
-        &self,
-        memo_id: String,
-        memo: Memo,
-        options: Option<&PatchMemoOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.patch_memo_prepared_call(memo_id, memo, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the patch_memo operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn patch_memo_with_streaming_response(
-        &self,
-        memo_id: String,
-        memo: Memo,
-        options: Option<&PatchMemoOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.patch_memo_prepared_call(memo_id, memo, options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the patch_memo operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn patch_memo_prepared_call(
+    /// Shared implementation for the patch_memo operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn patch_memo_invoke(
         &self,
         memo_id: String,
         memo: Memo,
         options: Option<&PatchMemoOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Memo>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
@@ -4888,10 +4007,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.patch_memo",
             method: "PATCH",
-            path,
+            path: &path,
             operation_id: "patchMemo",
             url_template: "/store/memos/{memoId}/revisions",
             query_params,
@@ -4901,29 +4020,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Memo",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the patch_memo operation and reads its response.
-    async fn patch_memo_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Memo>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base.invoke_api_for_result::<Memo>(call.params()).await
+        self.base.invoke_api_for_result::<Memo>(params).await
     }
 
     /// Place an order for a pet
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -4951,7 +4064,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the place_order operation and returns the full API result.
+    /// Place an order for a pet, with its status code, headers and body.
     pub async fn place_order_with_http_info(
         &self,
         order: Option<Order>,
@@ -4961,48 +4074,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.place_order_prepared_call(order, options, None)?;
-        Ok(self.place_order_invoke(call).await?)
+        self.place_order_invoke(order, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of place_order and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn place_order_as_request(
-        &self,
-        order: Option<Order>,
-        options: Option<&PlaceOrderOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.place_order_prepared_call(order, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the place_order operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn place_order_with_streaming_response(
-        &self,
-        order: Option<Order>,
-        options: Option<&PlaceOrderOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.place_order_prepared_call(order, options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the place_order operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn place_order_prepared_call(
+    /// Shared implementation for the place_order operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn place_order_invoke(
         &self,
         order: Option<Order>,
         options: Option<&PlaceOrderOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -5011,6 +4098,7 @@ impl StoreApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/store/order".to_string();
 
@@ -5031,10 +4119,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.place_order",
             method: "POST",
-            path,
+            path: &path,
             operation_id: "placeOrder",
             url_template: "/store/order",
             query_params,
@@ -5044,28 +4132,21 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Order",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved credential; without one
-             * BaseApi falls back to the client-level authenticator. */
-            auth: CallAuth::held(credential),
-        })
-    }
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
+        };
 
-    /// Sends a prepared call of the place_order operation and reads its response.
-    async fn place_order_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<Order>(call.params())
-            .await
+        self.base.invoke_api_for_result::<Order>(params).await
     }
 
     /// Plan the shelves
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn plan_shelves(
         &self,
         options: Option<&PlanShelvesOptions>,
@@ -5088,7 +4169,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the plan_shelves operation and returns the full API result.
+    /// Plan the shelves, with its status code, headers and body.
     pub async fn plan_shelves_with_http_info(
         &self,
         options: Option<&PlanShelvesOptions>,
@@ -5097,45 +4178,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/x-www-form-urlencoded, is the default
          * and this operation declares no alternative to select. */
-        let call = self.plan_shelves_prepared_call(options, None)?;
-        Ok(self.plan_shelves_invoke(call).await?)
+        self.plan_shelves_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of plan_shelves and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn plan_shelves_as_request(
-        &self,
-        options: Option<&PlanShelvesOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.plan_shelves_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the plan_shelves operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn plan_shelves_with_streaming_response(
-        &self,
-        options: Option<&PlanShelvesOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.plan_shelves_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the plan_shelves operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn plan_shelves_prepared_call(
+    /// Shared implementation for the plan_shelves operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn plan_shelves_invoke(
         &self,
         options: Option<&PlanShelvesOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<File2>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type =
             request_content_type.unwrap_or("application/x-www-form-urlencoded");
 
@@ -5172,10 +4229,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.plan_shelves",
             method: "POST",
-            path,
+            path: &path,
             operation_id: "planShelves",
             url_template: "/store/shelf-plan",
             query_params,
@@ -5185,32 +4242,24 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "File2",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the plan_shelves operation and reads its response.
-    async fn plan_shelves_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<File2>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<File2>(call.params())
-            .await
+        self.base.invoke_api_for_result::<File2>(params).await
     }
 
     /// Reserve stock, answering with the existing or a new reservation
     /// Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -5237,7 +4286,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the reserve_stock operation and returns the full API result.
+    /// Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
     pub async fn reserve_stock_with_http_info(
         &self,
         options: Option<&ReserveStockOptions>,
@@ -5246,45 +4295,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.reserve_stock_prepared_call(options, None)?;
-        Ok(self.reserve_stock_invoke(call).await?)
+        self.reserve_stock_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of reserve_stock and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn reserve_stock_as_request(
-        &self,
-        options: Option<&ReserveStockOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.reserve_stock_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the reserve_stock operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn reserve_stock_with_streaming_response(
-        &self,
-        options: Option<&ReserveStockOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.reserve_stock_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the reserve_stock operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn reserve_stock_prepared_call(
+    /// Shared implementation for the reserve_stock operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn reserve_stock_invoke(
         &self,
         options: Option<&ReserveStockOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<ReserveStockResponse>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/reservation".to_string();
@@ -5297,10 +4322,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.reserve_stock",
             method: "POST",
-            path,
+            path: &path,
             operation_id: "reserveStock",
             url_template: "/store/reservation",
             query_params,
@@ -5310,44 +4335,37 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "ReserveStockResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the reserve_stock operation and reads its response.
-    async fn reserve_stock_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<ReserveStockResponse>, Box<dyn std::error::Error + Send + Sync>> {
         /* Several 2xx responses with different schemas: the body is decoded as
          * the variant the ACTUAL status code declares. A 2xx status the
          * operation does not declare falls back to the union's own decoding. */
         self.base
-            .invoke_api_for_status_union::<ReserveStockResponse, _>(
-                call.params(),
-                |status, body| match status {
+            .invoke_api_for_status_union::<ReserveStockResponse, _>(params, |status, body| {
+                match status {
                     200 => Ok(object_serializer::deserialize::<Reservation>(body)?
                         .map(ReserveStockResponse::Reservation)),
                     201 => Ok(object_serializer::deserialize::<ReservationReceipt>(body)?
                         .map(ReserveStockResponse::ReservationReceipt)),
                     _ => object_serializer::deserialize::<ReserveStockResponse>(body),
-                },
-            )
+                }
+            })
             .await
     }
 
     /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
-    /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`)
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`) (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn search_store(
         &self,
         options: Option<&SearchStoreOptions>,
@@ -5370,7 +4388,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the search_store operation and returns the full API result.
+    /// Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
     pub async fn search_store_with_http_info(
         &self,
         options: Option<&SearchStoreOptions>,
@@ -5379,45 +4397,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.search_store_prepared_call(options, None)?;
-        Ok(self.search_store_invoke(call).await?)
+        self.search_store_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of search_store and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn search_store_as_request(
-        &self,
-        options: Option<&SearchStoreOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.search_store_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the search_store operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn search_store_with_streaming_response(
-        &self,
-        options: Option<&SearchStoreOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.search_store_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the search_store operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn search_store_prepared_call(
+    /// Shared implementation for the search_store operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn search_store_invoke(
         &self,
         options: Option<&SearchStoreOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<Vec<Order>>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/search".to_string();
@@ -5482,10 +4476,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.search_store",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "searchStore",
             url_template: "/store/search",
             query_params,
@@ -5495,31 +4489,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "Vec<Order>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the search_store operation and reads its response.
-    async fn search_store_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<Vec<Order>>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base
-            .invoke_api_for_result::<Vec<Order>>(call.params())
-            .await
+        self.base.invoke_api_for_result::<Vec<Order>>(params).await
     }
 
     /// Submit an allowance whose schema uses every validation keyword
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn submit_allowance(
         &self,
         allowance: Allowance,
@@ -5532,7 +4518,7 @@ impl StoreApi {
         Ok(())
     }
 
-    /// Performs the submit_allowance operation and returns the full API result.
+    /// Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
     pub async fn submit_allowance_with_http_info(
         &self,
         allowance: Allowance,
@@ -5542,33 +4528,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.submit_allowance_prepared_call(allowance, options, None)?;
-        Ok(self.submit_allowance_invoke(call).await?)
+        self.submit_allowance_invoke(allowance, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of submit_allowance and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn submit_allowance_as_request(
-        &self,
-        allowance: Allowance,
-        options: Option<&SubmitAllowanceOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.submit_allowance_prepared_call(allowance, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Checks the arguments of the submit_allowance operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn submit_allowance_prepared_call(
+    /// Shared implementation for the submit_allowance operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn submit_allowance_invoke(
         &self,
         allowance: Allowance,
         options: Option<&SubmitAllowanceOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -5577,6 +4552,7 @@ impl StoreApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/store/allowance".to_string();
 
@@ -5589,10 +4565,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.submit_allowance",
             method: "POST",
-            path,
+            path: &path,
             operation_id: "submitAllowance",
             url_template: "/store/allowance",
             query_params,
@@ -5602,26 +4578,21 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved credential; without one
-             * BaseApi falls back to the client-level authenticator. */
-            auth: CallAuth::held(credential),
-        })
-    }
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
+        };
 
-    /// Sends a prepared call of the submit_allowance operation and reads its response.
-    async fn submit_allowance_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base.invoke_api_for_empty_result(call.params()).await
+        self.base.invoke_api_for_empty_result(params).await
     }
 
     /// Submits a support ticket
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -5659,7 +4630,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the submit_ticket operation and returns the full API result.
+    /// Submits a support ticket, with its status code, headers and body.
     pub async fn submit_ticket_with_http_info(
         &self,
         submit_ticket: SubmitTicket,
@@ -5669,48 +4640,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.submit_ticket_prepared_call(submit_ticket, options, None)?;
-        Ok(self.submit_ticket_invoke(call).await?)
+        self.submit_ticket_invoke(submit_ticket, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of submit_ticket and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn submit_ticket_as_request(
-        &self,
-        submit_ticket: SubmitTicket,
-        options: Option<&SubmitTicketOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.submit_ticket_prepared_call(submit_ticket, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the submit_ticket operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn submit_ticket_with_streaming_response(
-        &self,
-        submit_ticket: SubmitTicket,
-        options: Option<&SubmitTicketOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.submit_ticket_prepared_call(submit_ticket, options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the submit_ticket operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn submit_ticket_prepared_call(
+    /// Shared implementation for the submit_ticket operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn submit_ticket_invoke(
         &self,
         submit_ticket: SubmitTicket,
         options: Option<&SubmitTicketOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<SubmitTicket>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/tickets".to_string();
@@ -5745,10 +4690,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.submit_ticket",
             method: "POST",
-            path,
+            path: &path,
             operation_id: "submitTicket",
             url_template: "/store/tickets",
             query_params,
@@ -5758,7 +4703,7 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "SubmitTicket",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[
@@ -5779,26 +4724,20 @@ impl StoreApi {
                 ),
             ],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the submit_ticket operation and reads its response.
-    async fn submit_ticket_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<SubmitTicket>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<SubmitTicket>(call.params())
+            .invoke_api_for_result::<SubmitTicket>(params)
             .await
     }
 
     /// Submits the last ticket again
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn submit_ticket_0(
         &self,
         options: Option<&SubmitTicket0Options>,
@@ -5808,7 +4747,7 @@ impl StoreApi {
         Ok(())
     }
 
-    /// Performs the submit_ticket_0 operation and returns the full API result.
+    /// Submits the last ticket again, with its status code, headers and body.
     pub async fn submit_ticket_0_with_http_info(
         &self,
         options: Option<&SubmitTicket0Options>,
@@ -5817,31 +4756,21 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.submit_ticket_0_prepared_call(options, None)?;
-        Ok(self.submit_ticket_0_invoke(call).await?)
+        self.submit_ticket_0_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of submit_ticket_0 and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn submit_ticket_0_as_request(
-        &self,
-        options: Option<&SubmitTicket0Options>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.submit_ticket_0_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Checks the arguments of the submit_ticket_0 operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn submit_ticket_0_prepared_call(
+    /// Shared implementation for the submit_ticket_0 operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn submit_ticket_0_invoke(
         &self,
         options: Option<&SubmitTicket0Options>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/tickets/resubmissions".to_string();
@@ -5854,10 +4783,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.submit_ticket_0",
             method: "POST",
-            path,
+            path: &path,
             operation_id: "SubmitTicket",
             url_template: "/store/tickets/resubmissions",
             query_params,
@@ -5867,29 +4796,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the submit_ticket_0 operation and reads its response.
-    async fn submit_ticket_0_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base.invoke_api_for_empty_result(call.params()).await
+        self.base.invoke_api_for_empty_result(params).await
     }
 
     /// Reads the settings of a ticket
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn tickets_settings(
         &self,
         ticket_code: String,
@@ -5915,7 +4838,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the tickets_settings operation and returns the full API result.
+    /// Reads the settings of a ticket, with its status code, headers and body.
     pub async fn tickets_settings_with_http_info(
         &self,
         ticket_code: String,
@@ -5925,48 +4848,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.tickets_settings_prepared_call(ticket_code, options, None)?;
-        Ok(self.tickets_settings_invoke(call).await?)
+        self.tickets_settings_invoke(ticket_code, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of tickets_settings and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn tickets_settings_as_request(
-        &self,
-        ticket_code: String,
-        options: Option<&TicketsSettingsOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.tickets_settings_prepared_call(ticket_code, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the tickets_settings operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn tickets_settings_with_streaming_response(
-        &self,
-        ticket_code: String,
-        options: Option<&TicketsSettingsOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.tickets_settings_prepared_call(ticket_code, options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the tickets_settings operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn tickets_settings_prepared_call(
+    /// Shared implementation for the tickets_settings operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn tickets_settings_invoke(
         &self,
         ticket_code: String,
         options: Option<&TicketsSettingsOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<TicketSettings>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if ticket_code.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.tickets_settings", "ticketCode"))));
@@ -6004,10 +4901,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.tickets_settings",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "tickets/settings",
             url_template: "/store/tickets/settings/{ticketCode}",
             query_params,
@@ -6017,33 +4914,27 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "TicketSettings",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the tickets_settings operation and reads its response.
-    async fn tickets_settings_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<TicketSettings>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<TicketSettings>(call.params())
+            .invoke_api_for_result::<TicketSettings>(params)
             .await
     }
 
     /// Echoes a memo request with a TRACE request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
-    /// * `memo_id`: The memo whose revisions are read or changed
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `memo_id`: The memo whose revisions are read or changed (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -6059,7 +4950,7 @@ impl StoreApi {
         Ok(())
     }
 
-    /// Performs the trace_memo operation and returns the full API result.
+    /// Echoes a memo request with a TRACE request, with its status code, headers and body.
     pub async fn trace_memo_with_http_info(
         &self,
         memo_id: String,
@@ -6069,33 +4960,22 @@ impl StoreApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        let call = self.trace_memo_prepared_call(memo_id, options, None)?;
-        Ok(self.trace_memo_invoke(call).await?)
+        self.trace_memo_invoke(memo_id, options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of trace_memo and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn trace_memo_as_request(
-        &self,
-        memo_id: String,
-        options: Option<&TraceMemoOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.trace_memo_prepared_call(memo_id, options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Checks the arguments of the trace_memo operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn trace_memo_prepared_call(
+    /// Shared implementation for the trace_memo operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn trace_memo_invoke(
         &self,
         memo_id: String,
         options: Option<&TraceMemoOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
@@ -6137,10 +5017,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.trace_memo",
             method: "TRACE",
-            path,
+            path: &path,
             operation_id: "traceMemo",
             url_template: "/store/memos/{memoId}/revisions",
             query_params,
@@ -6150,25 +5030,19 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the trace_memo operation and reads its response.
-    async fn trace_memo_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base.invoke_api_for_empty_result(call.params()).await
+        self.base.invoke_api_for_empty_result(params).await
     }
 
     /// Streams plain text notices as server-sent events
@@ -6185,33 +5059,22 @@ impl StoreApi {
 
         stream_options: Option<&StreamOptions>,
     ) -> Result<SseStream<String>, crate::Error> {
-        let call = self.watch_notices_prepared_call(options, None)?;
-        Ok(self.watch_notices_invoke(call, stream_options).await?)
+        self.watch_notices_invoke(options, None, stream_options)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of watch_notices and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn watch_notices_stream_as_request(
-        &self,
-        options: Option<&WatchNoticesOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.watch_notices_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, stream_options).await?)
-    }
-
-    /// Checks the arguments of the watch_notices operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn watch_notices_prepared_call(
+    /// Shared implementation for the watch_notices operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn watch_notices_invoke(
         &self,
         options: Option<&WatchNoticesOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<SseStream<String>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/notices".to_string();
@@ -6224,10 +5087,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.watch_notices",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "watchNotices",
             url_template: "/store/notices",
             query_params,
@@ -6237,30 +5100,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["text/event-stream"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "SseStream<String>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the watch_notices operation and reads its response.
-    async fn watch_notices_invoke(
-        &self,
-        mut call: OperationCall,
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<SseStream<String>, Box<dyn std::error::Error + Send + Sync>> {
         /* An event stream is returned as a stream of events that reconnects when
          * the connection is lost; the call returns once the response headers of
          * the first connection have arrived. */
         self.base
-            .invoke_api_for_sse::<String>(call, stream_options, None, true)
+            .invoke_api_for_sse::<String>(params, None, stream_options, None, true)
             .await
     }
 
@@ -6278,35 +5134,22 @@ impl StoreApi {
 
         stream_options: Option<&StreamOptions>,
     ) -> Result<SseStream<Order>, crate::Error> {
-        let call = self.watch_order_envelopes_prepared_call(options, None)?;
-        Ok(self
-            .watch_order_envelopes_invoke(call, stream_options)
-            .await?)
+        self.watch_order_envelopes_invoke(options, None, stream_options)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of watch_order_envelopes and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn watch_order_envelopes_stream_as_request(
-        &self,
-        options: Option<&WatchOrderEnvelopesOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.watch_order_envelopes_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, stream_options).await?)
-    }
-
-    /// Checks the arguments of the watch_order_envelopes operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn watch_order_envelopes_prepared_call(
+    /// Shared implementation for the watch_order_envelopes operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn watch_order_envelopes_invoke(
         &self,
         options: Option<&WatchOrderEnvelopesOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<SseStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/orders/envelopes".to_string();
@@ -6319,10 +5162,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.watch_order_envelopes",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "watchOrderEnvelopes",
             url_template: "/store/orders/envelopes",
             query_params,
@@ -6332,30 +5175,23 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["text/event-stream"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "SseStream<Order>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the watch_order_envelopes operation and reads its response.
-    async fn watch_order_envelopes_invoke(
-        &self,
-        mut call: OperationCall,
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<SseStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         /* An event stream is returned as a stream of events that reconnects when
          * the connection is lost; the call returns once the response headers of
          * the first connection have arrived. */
         self.base
-            .invoke_api_for_sse::<Order>(call, stream_options, None, false)
+            .invoke_api_for_sse::<Order>(params, None, stream_options, None, false)
             .await
     }
 
@@ -6373,33 +5209,22 @@ impl StoreApi {
 
         stream_options: Option<&StreamOptions>,
     ) -> Result<SseStream<Order>, crate::Error> {
-        let call = self.watch_orders_prepared_call(options, None)?;
-        Ok(self.watch_orders_invoke(call, stream_options).await?)
+        self.watch_orders_invoke(options, None, stream_options)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of watch_orders and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn watch_orders_stream_as_request(
-        &self,
-        options: Option<&WatchOrdersOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.watch_orders_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, stream_options).await?)
-    }
-
-    /// Checks the arguments of the watch_orders operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn watch_orders_prepared_call(
+    /// Shared implementation for the watch_orders operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn watch_orders_invoke(
         &self,
         options: Option<&WatchOrdersOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<SseStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/store/orders/events".to_string();
@@ -6436,10 +5261,10 @@ impl StoreApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "StoreApi.watch_orders",
             method: "GET",
-            path,
+            path: &path,
             operation_id: "watchOrders",
             url_template: "/store/orders/events",
             query_params,
@@ -6449,482 +5274,320 @@ impl StoreApi {
             multipart,
             ordered_multipart,
             accepts: vec!["text/event-stream"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "SseStream<Order>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the watch_orders operation and reads its response.
-    async fn watch_orders_invoke(
-        &self,
-        mut call: OperationCall,
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<SseStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
         /* An event stream is returned as a stream of events that reconnects when
          * the connection is lost; the call returns once the response headers of
          * the first connection have arrived. */
         self.base
-            .invoke_api_for_sse::<Order>(call, stream_options, None, false)
+            .invoke_api_for_sse::<Order>(params, None, stream_options, None, false)
             .await
     }
 }
 
 /// The contract of [`StoreApi`]: every operation of the Store API group and its
-/// variants. Depend on it (`fn f<A: StoreApiTrait>(api: &A)`) to substitute a
+/// `_with_http_info` variant. Depend on it (`fn f<A: StoreApiTrait>(api: &A)`) to substitute a
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait StoreApiTrait {
+    /// The `audit_shelves` operation.
     fn audit_shelves(
         &self,
         options: Option<&AuditShelvesOptions>,
     ) -> impl Future<Output = Result<AuditShelvesResponse, crate::Error>>;
+    /// The `audit_shelves` operation with its status code, headers and body.
     fn audit_shelves_with_http_info(
         &self,
         options: Option<&AuditShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<AuditShelvesResponse>, crate::Error>>;
-    fn audit_shelves_as_request(
-        &self,
-        options: Option<&AuditShelvesOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn audit_shelves_with_streaming_response(
-        &self,
-        options: Option<&AuditShelvesOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `auditr153` operation.
     fn auditr153(
         &self,
         options: Option<&Auditr153Options>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `auditr153` operation with its status code, headers and body.
     fn auditr153_with_http_info(
         &self,
         options: Option<&Auditr153Options>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
-    fn auditr153_as_request(
-        &self,
-        options: Option<&Auditr153Options>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `count_shelves` operation.
     fn count_shelves(
         &self,
         options: Option<&CountShelvesOptions>,
     ) -> impl Future<Output = Result<CountShelvesResponse, crate::Error>>;
+    /// The `count_shelves` operation with its status code, headers and body.
     fn count_shelves_with_http_info(
         &self,
         options: Option<&CountShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<CountShelvesResponse>, crate::Error>>;
-    fn count_shelves_as_request(
-        &self,
-        options: Option<&CountShelvesOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn count_shelves_with_streaming_response(
-        &self,
-        options: Option<&CountShelvesOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `create_account` operation.
     fn create_account(
         &self,
         account: Account,
         options: Option<&CreateAccountOptions>,
     ) -> impl Future<Output = Result<Account, crate::Error>>;
+    /// The `create_account` operation with its status code, headers and body.
     fn create_account_with_http_info(
         &self,
         account: Account,
         options: Option<&CreateAccountOptions>,
     ) -> impl Future<Output = Result<ApiResult<Account>, crate::Error>>;
-    fn create_account_as_request(
-        &self,
-        account: Account,
-        options: Option<&CreateAccountOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn create_account_with_streaming_response(
-        &self,
-        account: Account,
-        options: Option<&CreateAccountOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `delete_order` operation.
     fn delete_order(
         &self,
         order_id: i64,
         options: Option<&DeleteOrderOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `delete_order` operation with its status code, headers and body.
     fn delete_order_with_http_info(
         &self,
         order_id: i64,
         options: Option<&DeleteOrderOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
-    fn delete_order_as_request(
-        &self,
-        order_id: i64,
-        options: Option<&DeleteOrderOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `export_order_lines` operation as a stream; it has no buffered form.
     fn export_order_lines_stream(
         &self,
         options: Option<&ExportOrderLinesOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
-    fn export_order_lines_stream_as_request(
-        &self,
-        options: Option<&ExportOrderLinesOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `export_order_parts` operation as a stream; it has no buffered form.
     fn export_order_parts_stream(
         &self,
         options: Option<&ExportOrderPartsOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
-    fn export_order_parts_stream_as_request(
-        &self,
-        options: Option<&ExportOrderPartsOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `export_orders` operation as a stream; it has no buffered form.
     fn export_orders_stream(
         &self,
         options: Option<&ExportOrdersOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
-    fn export_orders_stream_as_request(
-        &self,
-        options: Option<&ExportOrdersOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `export_orders_sequence` operation as a stream; it has no buffered form.
     fn export_orders_sequence_stream(
         &self,
         options: Option<&ExportOrdersSequenceOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
-    fn export_orders_sequence_stream_as_request(
+    /// The `export_shelves` operation.
+    fn export_shelves(
         &self,
-        options: Option<&ExportOrdersSequenceOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+        options: Option<&ExportShelvesOptions>,
+    ) -> impl Future<Output = Result<ExportShelvesResponse, crate::Error>>;
+    /// The `export_shelves` operation with its status code, headers and body.
+    fn export_shelves_with_http_info(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ExportShelvesResponse>, crate::Error>>;
+    /// The `follow_orders` operation.
     fn follow_orders(
         &self,
         options: Option<&FollowOrdersOptions>,
     ) -> impl Future<Output = Result<Order, crate::Error>>;
+    /// The `follow_orders` operation with its status code, headers and body.
     fn follow_orders_with_http_info(
         &self,
         options: Option<&FollowOrdersOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
-    fn follow_orders_as_request(
-        &self,
-        options: Option<&FollowOrdersOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn follow_orders_with_streaming_response(
-        &self,
-        options: Option<&FollowOrdersOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `follow_orders` operation as a stream; it has no buffered form.
     fn follow_orders_stream(
         &self,
         options: Option<&FollowOrdersOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>>;
-    fn follow_orders_stream_as_request(
-        &self,
-        options: Option<&FollowOrdersOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_audit_trail` operation.
     fn get_audit_trail(
         &self,
         options: Option<&GetAuditTrailOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
+    /// The `get_audit_trail` operation with its status code, headers and body.
     fn get_audit_trail_with_http_info(
         &self,
         options: Option<&GetAuditTrailOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
-    fn get_audit_trail_as_request(
-        &self,
-        options: Option<&GetAuditTrailOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_audit_trail_with_streaming_response(
-        &self,
-        options: Option<&GetAuditTrailOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_by_swatch` operation.
     fn get_by_swatch(
         &self,
         path_swatch: Swatch,
         options: Option<&GetBySwatchOptions>,
     ) -> impl Future<Output = Result<Category, crate::Error>>;
+    /// The `get_by_swatch` operation with its status code, headers and body.
     fn get_by_swatch_with_http_info(
         &self,
         path_swatch: Swatch,
         options: Option<&GetBySwatchOptions>,
     ) -> impl Future<Output = Result<ApiResult<Category>, crate::Error>>;
-    fn get_by_swatch_as_request(
-        &self,
-        path_swatch: Swatch,
-        options: Option<&GetBySwatchOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_by_swatch_with_streaming_response(
-        &self,
-        path_swatch: Swatch,
-        options: Option<&GetBySwatchOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_defaults` operation.
     fn get_defaults(
         &self,
         options: Option<&GetDefaultsOptions>,
     ) -> impl Future<Output = Result<Defaults, crate::Error>>;
+    /// The `get_defaults` operation with its status code, headers and body.
     fn get_defaults_with_http_info(
         &self,
         options: Option<&GetDefaultsOptions>,
     ) -> impl Future<Output = Result<ApiResult<Defaults>, crate::Error>>;
-    fn get_defaults_as_request(
-        &self,
-        options: Option<&GetDefaultsOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_defaults_with_streaming_response(
-        &self,
-        options: Option<&GetDefaultsOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_department` operation.
     fn get_department(
         &self,
         options: Option<&GetDepartmentOptions>,
     ) -> impl Future<Output = Result<Department, crate::Error>>;
+    /// The `get_department` operation with its status code, headers and body.
     fn get_department_with_http_info(
         &self,
         options: Option<&GetDepartmentOptions>,
     ) -> impl Future<Output = Result<ApiResult<Department>, crate::Error>>;
-    fn get_department_as_request(
-        &self,
-        options: Option<&GetDepartmentOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_department_with_streaming_response(
-        &self,
-        options: Option<&GetDepartmentOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_grouped_categories` operation.
     fn get_grouped_categories(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
     ) -> impl Future<Output = Result<Vec<std::collections::HashMap<String, Category>>, crate::Error>>;
+    /// The `get_grouped_categories` operation with its status code, headers and body.
     fn get_grouped_categories_with_http_info(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
     ) -> impl Future<
         Output = Result<ApiResult<Vec<std::collections::HashMap<String, Category>>>, crate::Error>,
     >;
-    fn get_grouped_categories_as_request(
-        &self,
-        options: Option<&GetGroupedCategoriesOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_grouped_categories_with_streaming_response(
-        &self,
-        options: Option<&GetGroupedCategoriesOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_inventory` operation.
     fn get_inventory(
         &self,
         options: Option<&GetInventoryOptions>,
     ) -> impl Future<Output = Result<std::collections::HashMap<String, i32>, crate::Error>>;
+    /// The `get_inventory` operation with its status code, headers and body.
     fn get_inventory_with_http_info(
         &self,
         options: Option<&GetInventoryOptions>,
     ) -> impl Future<Output = Result<ApiResult<std::collections::HashMap<String, i32>>, crate::Error>>;
-    fn get_inventory_as_request(
-        &self,
-        options: Option<&GetInventoryOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_inventory_with_streaming_response(
-        &self,
-        options: Option<&GetInventoryOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_ledger_entry` operation.
     fn get_ledger_entry(
         &self,
         account_id: String,
         path_param: String,
         options: Option<&GetLedgerEntryOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
+    /// The `get_ledger_entry` operation with its status code, headers and body.
     fn get_ledger_entry_with_http_info(
         &self,
         account_id: String,
         path_param: String,
         options: Option<&GetLedgerEntryOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
-    fn get_ledger_entry_as_request(
-        &self,
-        account_id: String,
-        path_param: String,
-        options: Option<&GetLedgerEntryOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_ledger_entry_with_streaming_response(
-        &self,
-        account_id: String,
-        path_param: String,
-        options: Option<&GetLedgerEntryOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_matrix` operation.
     fn get_matrix(
         &self,
         options: Option<&GetMatrixOptions>,
     ) -> impl Future<Output = Result<Vec<Vec<i32>>, crate::Error>>;
+    /// The `get_matrix` operation with its status code, headers and body.
     fn get_matrix_with_http_info(
         &self,
         options: Option<&GetMatrixOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Vec<i32>>>, crate::Error>>;
-    fn get_matrix_as_request(
-        &self,
-        options: Option<&GetMatrixOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_matrix_with_streaming_response(
-        &self,
-        options: Option<&GetMatrixOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_memo` operation.
     fn get_memo(
         &self,
         memo_id: String,
         server: Option<&dyn GetMemoServer>,
         options: Option<&GetMemoOptions>,
     ) -> impl Future<Output = Result<Memo, crate::Error>>;
+    /// The `get_memo` operation with its status code, headers and body.
     fn get_memo_with_http_info(
         &self,
         memo_id: String,
         server: Option<&dyn GetMemoServer>,
         options: Option<&GetMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Memo>, crate::Error>>;
-    fn get_memo_as_request(
-        &self,
-        memo_id: String,
-        server: Option<&dyn GetMemoServer>,
-        options: Option<&GetMemoOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_memo_with_streaming_response(
-        &self,
-        memo_id: String,
-        server: Option<&dyn GetMemoServer>,
-        options: Option<&GetMemoOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_native_amount` operation.
     fn get_native_amount(
         &self,
         options: Option<&GetNativeAmountOptions>,
     ) -> impl Future<Output = Result<rust_decimal::Decimal, crate::Error>>;
+    /// The `get_native_amount` operation with its status code, headers and body.
     fn get_native_amount_with_http_info(
         &self,
         options: Option<&GetNativeAmountOptions>,
     ) -> impl Future<Output = Result<ApiResult<rust_decimal::Decimal>, crate::Error>>;
-    fn get_native_amount_as_request(
-        &self,
-        options: Option<&GetNativeAmountOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_native_amount_with_streaming_response(
-        &self,
-        options: Option<&GetNativeAmountOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_native_values` operation.
     fn get_native_values(
         &self,
         options: Option<&GetNativeValuesOptions>,
     ) -> impl Future<Output = Result<NativeValues, crate::Error>>;
+    /// The `get_native_values` operation with its status code, headers and body.
     fn get_native_values_with_http_info(
         &self,
         options: Option<&GetNativeValuesOptions>,
     ) -> impl Future<Output = Result<ApiResult<NativeValues>, crate::Error>>;
-    fn get_native_values_as_request(
-        &self,
-        options: Option<&GetNativeValuesOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_native_values_with_streaming_response(
-        &self,
-        options: Option<&GetNativeValuesOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_order_by_id` operation.
     fn get_order_by_id(
         &self,
         order_id: i64,
         options: Option<&GetOrderByIdOptions>,
     ) -> impl Future<Output = Result<Order, crate::Error>>;
+    /// The `get_order_by_id` operation with its status code, headers and body.
     fn get_order_by_id_with_http_info(
         &self,
         order_id: i64,
         options: Option<&GetOrderByIdOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
-    fn get_order_by_id_as_request(
-        &self,
-        order_id: i64,
-        options: Option<&GetOrderByIdOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_order_by_id_with_streaming_response(
-        &self,
-        order_id: i64,
-        options: Option<&GetOrderByIdOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_order_by_tracking_id` operation.
     fn get_order_by_tracking_id(
         &self,
         tracking_id: uuid::Uuid,
         options: Option<&GetOrderByTrackingIdOptions>,
     ) -> impl Future<Output = Result<Order, crate::Error>>;
+    /// The `get_order_by_tracking_id` operation with its status code, headers and body.
     fn get_order_by_tracking_id_with_http_info(
         &self,
         tracking_id: uuid::Uuid,
         options: Option<&GetOrderByTrackingIdOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
-    fn get_order_by_tracking_id_as_request(
-        &self,
-        tracking_id: uuid::Uuid,
-        options: Option<&GetOrderByTrackingIdOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_order_by_tracking_id_with_streaming_response(
-        &self,
-        tracking_id: uuid::Uuid,
-        options: Option<&GetOrderByTrackingIdOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_stock_item` operation.
     fn get_stock_item(
         &self,
         options: Option<&GetStockItemOptions>,
     ) -> impl Future<Output = Result<StockItem, crate::Error>>;
+    /// The `get_stock_item` operation with its status code, headers and body.
     fn get_stock_item_with_http_info(
         &self,
         options: Option<&GetStockItemOptions>,
     ) -> impl Future<Output = Result<ApiResult<StockItem>, crate::Error>>;
-    fn get_stock_item_as_request(
-        &self,
-        options: Option<&GetStockItemOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_stock_item_with_streaming_response(
-        &self,
-        options: Option<&GetStockItemOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_swatch` operation.
     fn get_swatch(
         &self,
         options: Option<&GetSwatchOptions>,
     ) -> impl Future<Output = Result<Swatch, crate::Error>>;
+    /// The `get_swatch` operation with its status code, headers and body.
     fn get_swatch_with_http_info(
         &self,
         options: Option<&GetSwatchOptions>,
     ) -> impl Future<Output = Result<ApiResult<Swatch>, crate::Error>>;
-    fn get_swatch_as_request(
-        &self,
-        options: Option<&GetSwatchOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_swatch_with_streaming_response(
-        &self,
-        options: Option<&GetSwatchOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_swatch_groups` operation.
     fn get_swatch_groups(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
     ) -> impl Future<Output = Result<Vec<std::collections::HashMap<String, Swatch>>, crate::Error>>;
+    /// The `get_swatch_groups` operation with its status code, headers and body.
     fn get_swatch_groups_with_http_info(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
     ) -> impl Future<
         Output = Result<ApiResult<Vec<std::collections::HashMap<String, Swatch>>>, crate::Error>,
     >;
-    fn get_swatch_groups_as_request(
-        &self,
-        options: Option<&GetSwatchGroupsOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_swatch_groups_with_streaming_response(
-        &self,
-        options: Option<&GetSwatchGroupsOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_timestamp_groups` operation.
     fn get_timestamp_groups(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -6934,6 +5597,7 @@ pub trait StoreApiTrait {
             crate::Error,
         >,
     >;
+    /// The `get_timestamp_groups` operation with its status code, headers and body.
     fn get_timestamp_groups_with_http_info(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -6943,322 +5607,207 @@ pub trait StoreApiTrait {
             crate::Error,
         >,
     >;
-    fn get_timestamp_groups_as_request(
-        &self,
-        options: Option<&GetTimestampGroupsOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_timestamp_groups_with_streaming_response(
-        &self,
-        options: Option<&GetTimestampGroupsOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_tree` operation.
     fn get_tree(
         &self,
         options: Option<&GetTreeOptions>,
     ) -> impl Future<Output = Result<TreeNode, crate::Error>>;
+    /// The `get_tree` operation with its status code, headers and body.
     fn get_tree_with_http_info(
         &self,
         options: Option<&GetTreeOptions>,
     ) -> impl Future<Output = Result<ApiResult<TreeNode>, crate::Error>>;
-    fn get_tree_as_request(
-        &self,
-        options: Option<&GetTreeOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_tree_with_streaming_response(
-        &self,
-        options: Option<&GetTreeOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_workspace` operation.
     fn get_workspace(
         &self,
         quote: String,
         options: Option<&GetWorkspaceOptions>,
     ) -> impl Future<Output = Result<Workspace, crate::Error>>;
+    /// The `get_workspace` operation with its status code, headers and body.
     fn get_workspace_with_http_info(
         &self,
         quote: String,
         options: Option<&GetWorkspaceOptions>,
     ) -> impl Future<Output = Result<ApiResult<Workspace>, crate::Error>>;
-    fn get_workspace_as_request(
-        &self,
-        quote: String,
-        options: Option<&GetWorkspaceOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn get_workspace_with_streaming_response(
-        &self,
-        quote: String,
-        options: Option<&GetWorkspaceOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `head_memo` operation.
     fn head_memo(
         &self,
         memo_id: String,
         options: Option<&HeadMemoOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `head_memo` operation with its status code, headers and body.
     fn head_memo_with_http_info(
         &self,
         memo_id: String,
         options: Option<&HeadMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
-    fn head_memo_as_request(
-        &self,
-        memo_id: String,
-        options: Option<&HeadMemoOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `list_native_amounts` operation.
     fn list_native_amounts(
         &self,
         options: Option<&ListNativeAmountsOptions>,
     ) -> impl Future<Output = Result<Vec<rust_decimal::Decimal>, crate::Error>>;
+    /// The `list_native_amounts` operation with its status code, headers and body.
     fn list_native_amounts_with_http_info(
         &self,
         options: Option<&ListNativeAmountsOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<rust_decimal::Decimal>>, crate::Error>>;
-    fn list_native_amounts_as_request(
-        &self,
-        options: Option<&ListNativeAmountsOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn list_native_amounts_with_streaming_response(
-        &self,
-        options: Option<&ListNativeAmountsOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `lookup_account` operation.
     fn lookup_account(
         &self,
         options: Option<&LookupAccountOptions>,
     ) -> impl Future<Output = Result<Account, crate::Error>>;
+    /// The `lookup_account` operation with its status code, headers and body.
     fn lookup_account_with_http_info(
         &self,
         options: Option<&LookupAccountOptions>,
     ) -> impl Future<Output = Result<ApiResult<Account>, crate::Error>>;
-    fn lookup_account_as_request(
-        &self,
-        options: Option<&LookupAccountOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn lookup_account_with_streaming_response(
-        &self,
-        options: Option<&LookupAccountOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `options_memo` operation.
     fn options_memo(
         &self,
         memo_id: String,
         options: Option<&OptionsMemoOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `options_memo` operation with its status code, headers and body.
     fn options_memo_with_http_info(
         &self,
         memo_id: String,
         options: Option<&OptionsMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
-    fn options_memo_as_request(
-        &self,
-        memo_id: String,
-        options: Option<&OptionsMemoOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `patch_memo` operation.
     fn patch_memo(
         &self,
         memo_id: String,
         memo: Memo,
         options: Option<&PatchMemoOptions>,
     ) -> impl Future<Output = Result<Memo, crate::Error>>;
+    /// The `patch_memo` operation with its status code, headers and body.
     fn patch_memo_with_http_info(
         &self,
         memo_id: String,
         memo: Memo,
         options: Option<&PatchMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Memo>, crate::Error>>;
-    fn patch_memo_as_request(
-        &self,
-        memo_id: String,
-        memo: Memo,
-        options: Option<&PatchMemoOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn patch_memo_with_streaming_response(
-        &self,
-        memo_id: String,
-        memo: Memo,
-        options: Option<&PatchMemoOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `place_order` operation.
     fn place_order(
         &self,
         order: Option<Order>,
         options: Option<&PlaceOrderOptions>,
     ) -> impl Future<Output = Result<Order, crate::Error>>;
+    /// The `place_order` operation with its status code, headers and body.
     fn place_order_with_http_info(
         &self,
         order: Option<Order>,
         options: Option<&PlaceOrderOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
-    fn place_order_as_request(
-        &self,
-        order: Option<Order>,
-        options: Option<&PlaceOrderOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn place_order_with_streaming_response(
-        &self,
-        order: Option<Order>,
-        options: Option<&PlaceOrderOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `plan_shelves` operation.
     fn plan_shelves(
         &self,
         options: Option<&PlanShelvesOptions>,
     ) -> impl Future<Output = Result<File2, crate::Error>>;
+    /// The `plan_shelves` operation with its status code, headers and body.
     fn plan_shelves_with_http_info(
         &self,
         options: Option<&PlanShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<File2>, crate::Error>>;
-    fn plan_shelves_as_request(
-        &self,
-        options: Option<&PlanShelvesOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn plan_shelves_with_streaming_response(
-        &self,
-        options: Option<&PlanShelvesOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `reserve_stock` operation.
     fn reserve_stock(
         &self,
         options: Option<&ReserveStockOptions>,
     ) -> impl Future<Output = Result<ReserveStockResponse, crate::Error>>;
+    /// The `reserve_stock` operation with its status code, headers and body.
     fn reserve_stock_with_http_info(
         &self,
         options: Option<&ReserveStockOptions>,
     ) -> impl Future<Output = Result<ApiResult<ReserveStockResponse>, crate::Error>>;
-    fn reserve_stock_as_request(
-        &self,
-        options: Option<&ReserveStockOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn reserve_stock_with_streaming_response(
-        &self,
-        options: Option<&ReserveStockOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `search_store` operation.
     fn search_store(
         &self,
         options: Option<&SearchStoreOptions>,
     ) -> impl Future<Output = Result<Vec<Order>, crate::Error>>;
+    /// The `search_store` operation with its status code, headers and body.
     fn search_store_with_http_info(
         &self,
         options: Option<&SearchStoreOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Order>>, crate::Error>>;
-    fn search_store_as_request(
-        &self,
-        options: Option<&SearchStoreOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn search_store_with_streaming_response(
-        &self,
-        options: Option<&SearchStoreOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `submit_allowance` operation.
     fn submit_allowance(
         &self,
         allowance: Allowance,
         options: Option<&SubmitAllowanceOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `submit_allowance` operation with its status code, headers and body.
     fn submit_allowance_with_http_info(
         &self,
         allowance: Allowance,
         options: Option<&SubmitAllowanceOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
-    fn submit_allowance_as_request(
-        &self,
-        allowance: Allowance,
-        options: Option<&SubmitAllowanceOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `submit_ticket` operation.
     fn submit_ticket(
         &self,
         submit_ticket: SubmitTicket,
         options: Option<&SubmitTicketOptions>,
     ) -> impl Future<Output = Result<SubmitTicket, crate::Error>>;
+    /// The `submit_ticket` operation with its status code, headers and body.
     fn submit_ticket_with_http_info(
         &self,
         submit_ticket: SubmitTicket,
         options: Option<&SubmitTicketOptions>,
     ) -> impl Future<Output = Result<ApiResult<SubmitTicket>, crate::Error>>;
-    fn submit_ticket_as_request(
-        &self,
-        submit_ticket: SubmitTicket,
-        options: Option<&SubmitTicketOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn submit_ticket_with_streaming_response(
-        &self,
-        submit_ticket: SubmitTicket,
-        options: Option<&SubmitTicketOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `submit_ticket_0` operation.
     fn submit_ticket_0(
         &self,
         options: Option<&SubmitTicket0Options>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `submit_ticket_0` operation with its status code, headers and body.
     fn submit_ticket_0_with_http_info(
         &self,
         options: Option<&SubmitTicket0Options>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
-    fn submit_ticket_0_as_request(
-        &self,
-        options: Option<&SubmitTicket0Options>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `tickets_settings` operation.
     fn tickets_settings(
         &self,
         ticket_code: String,
         options: Option<&TicketsSettingsOptions>,
     ) -> impl Future<Output = Result<TicketSettings, crate::Error>>;
+    /// The `tickets_settings` operation with its status code, headers and body.
     fn tickets_settings_with_http_info(
         &self,
         ticket_code: String,
         options: Option<&TicketsSettingsOptions>,
     ) -> impl Future<Output = Result<ApiResult<TicketSettings>, crate::Error>>;
-    fn tickets_settings_as_request(
-        &self,
-        ticket_code: String,
-        options: Option<&TicketsSettingsOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn tickets_settings_with_streaming_response(
-        &self,
-        ticket_code: String,
-        options: Option<&TicketsSettingsOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `trace_memo` operation.
     fn trace_memo(
         &self,
         memo_id: String,
         options: Option<&TraceMemoOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `trace_memo` operation with its status code, headers and body.
     fn trace_memo_with_http_info(
         &self,
         memo_id: String,
         options: Option<&TraceMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
-    fn trace_memo_as_request(
-        &self,
-        memo_id: String,
-        options: Option<&TraceMemoOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `watch_notices` operation as a stream; it has no buffered form.
     fn watch_notices_stream(
         &self,
         options: Option<&WatchNoticesOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<String>, crate::Error>>;
-    fn watch_notices_stream_as_request(
-        &self,
-        options: Option<&WatchNoticesOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `watch_order_envelopes` operation as a stream; it has no buffered form.
     fn watch_order_envelopes_stream(
         &self,
         options: Option<&WatchOrderEnvelopesOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>>;
-    fn watch_order_envelopes_stream_as_request(
-        &self,
-        options: Option<&WatchOrderEnvelopesOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `watch_orders` operation as a stream; it has no buffered form.
     fn watch_orders_stream(
         &self,
         options: Option<&WatchOrdersOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>>;
-    fn watch_orders_stream_as_request(
-        &self,
-        options: Option<&WatchOrdersOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
 }
 
 impl StoreApiTrait for StoreApi {
@@ -7275,20 +5824,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<AuditShelvesResponse>, crate::Error>> {
         StoreApi::audit_shelves_with_http_info(self, options)
     }
-
-    fn audit_shelves_as_request(
-        &self,
-        options: Option<&AuditShelvesOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::audit_shelves_as_request(self, options)
-    }
-
-    fn audit_shelves_with_streaming_response(
-        &self,
-        options: Option<&AuditShelvesOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::audit_shelves_with_streaming_response(self, options)
-    }
     fn auditr153(
         &self,
         options: Option<&Auditr153Options>,
@@ -7302,13 +5837,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         StoreApi::auditr153_with_http_info(self, options)
     }
-
-    fn auditr153_as_request(
-        &self,
-        options: Option<&Auditr153Options>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::auditr153_as_request(self, options)
-    }
     fn count_shelves(
         &self,
         options: Option<&CountShelvesOptions>,
@@ -7321,20 +5849,6 @@ impl StoreApiTrait for StoreApi {
         options: Option<&CountShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<CountShelvesResponse>, crate::Error>> {
         StoreApi::count_shelves_with_http_info(self, options)
-    }
-
-    fn count_shelves_as_request(
-        &self,
-        options: Option<&CountShelvesOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::count_shelves_as_request(self, options)
-    }
-
-    fn count_shelves_with_streaming_response(
-        &self,
-        options: Option<&CountShelvesOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::count_shelves_with_streaming_response(self, options)
     }
     fn create_account(
         &self,
@@ -7351,22 +5865,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<Account>, crate::Error>> {
         StoreApi::create_account_with_http_info(self, account, options)
     }
-
-    fn create_account_as_request(
-        &self,
-        account: Account,
-        options: Option<&CreateAccountOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::create_account_as_request(self, account, options)
-    }
-
-    fn create_account_with_streaming_response(
-        &self,
-        account: Account,
-        options: Option<&CreateAccountOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::create_account_with_streaming_response(self, account, options)
-    }
     fn delete_order(
         &self,
         order_id: i64,
@@ -7382,14 +5880,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         StoreApi::delete_order_with_http_info(self, order_id, options)
     }
-
-    fn delete_order_as_request(
-        &self,
-        order_id: i64,
-        options: Option<&DeleteOrderOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::delete_order_as_request(self, order_id, options)
-    }
     fn export_order_lines_stream(
         &self,
         options: Option<&ExportOrderLinesOptions>,
@@ -7397,15 +5887,6 @@ impl StoreApiTrait for StoreApi {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>> {
         StoreApi::export_order_lines_stream(self, options, stream_options)
-    }
-
-    fn export_order_lines_stream_as_request(
-        &self,
-        options: Option<&ExportOrderLinesOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::export_order_lines_stream_as_request(self, options, stream_options)
     }
     fn export_order_parts_stream(
         &self,
@@ -7415,15 +5896,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>> {
         StoreApi::export_order_parts_stream(self, options, stream_options)
     }
-
-    fn export_order_parts_stream_as_request(
-        &self,
-        options: Option<&ExportOrderPartsOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::export_order_parts_stream_as_request(self, options, stream_options)
-    }
     fn export_orders_stream(
         &self,
         options: Option<&ExportOrdersOptions>,
@@ -7431,15 +5903,6 @@ impl StoreApiTrait for StoreApi {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>> {
         StoreApi::export_orders_stream(self, options, stream_options)
-    }
-
-    fn export_orders_stream_as_request(
-        &self,
-        options: Option<&ExportOrdersOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::export_orders_stream_as_request(self, options, stream_options)
     }
     fn export_orders_sequence_stream(
         &self,
@@ -7449,14 +5912,18 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>> {
         StoreApi::export_orders_sequence_stream(self, options, stream_options)
     }
-
-    fn export_orders_sequence_stream_as_request(
+    fn export_shelves(
         &self,
-        options: Option<&ExportOrdersSequenceOptions>,
+        options: Option<&ExportShelvesOptions>,
+    ) -> impl Future<Output = Result<ExportShelvesResponse, crate::Error>> {
+        StoreApi::export_shelves(self, options)
+    }
 
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::export_orders_sequence_stream_as_request(self, options, stream_options)
+    fn export_shelves_with_http_info(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ExportShelvesResponse>, crate::Error>> {
+        StoreApi::export_shelves_with_http_info(self, options)
     }
     fn follow_orders(
         &self,
@@ -7471,20 +5938,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>> {
         StoreApi::follow_orders_with_http_info(self, options)
     }
-
-    fn follow_orders_as_request(
-        &self,
-        options: Option<&FollowOrdersOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::follow_orders_as_request(self, options)
-    }
-
-    fn follow_orders_with_streaming_response(
-        &self,
-        options: Option<&FollowOrdersOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::follow_orders_with_streaming_response(self, options)
-    }
     fn follow_orders_stream(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -7492,15 +5945,6 @@ impl StoreApiTrait for StoreApi {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>> {
         StoreApi::follow_orders_stream(self, options, stream_options)
-    }
-
-    fn follow_orders_stream_as_request(
-        &self,
-        options: Option<&FollowOrdersOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::follow_orders_stream_as_request(self, options, stream_options)
     }
     fn get_audit_trail(
         &self,
@@ -7514,20 +5958,6 @@ impl StoreApiTrait for StoreApi {
         options: Option<&GetAuditTrailOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
         StoreApi::get_audit_trail_with_http_info(self, options)
-    }
-
-    fn get_audit_trail_as_request(
-        &self,
-        options: Option<&GetAuditTrailOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_audit_trail_as_request(self, options)
-    }
-
-    fn get_audit_trail_with_streaming_response(
-        &self,
-        options: Option<&GetAuditTrailOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_audit_trail_with_streaming_response(self, options)
     }
     fn get_by_swatch(
         &self,
@@ -7544,22 +5974,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<Category>, crate::Error>> {
         StoreApi::get_by_swatch_with_http_info(self, path_swatch, options)
     }
-
-    fn get_by_swatch_as_request(
-        &self,
-        path_swatch: Swatch,
-        options: Option<&GetBySwatchOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_by_swatch_as_request(self, path_swatch, options)
-    }
-
-    fn get_by_swatch_with_streaming_response(
-        &self,
-        path_swatch: Swatch,
-        options: Option<&GetBySwatchOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_by_swatch_with_streaming_response(self, path_swatch, options)
-    }
     fn get_defaults(
         &self,
         options: Option<&GetDefaultsOptions>,
@@ -7573,20 +5987,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<Defaults>, crate::Error>> {
         StoreApi::get_defaults_with_http_info(self, options)
     }
-
-    fn get_defaults_as_request(
-        &self,
-        options: Option<&GetDefaultsOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_defaults_as_request(self, options)
-    }
-
-    fn get_defaults_with_streaming_response(
-        &self,
-        options: Option<&GetDefaultsOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_defaults_with_streaming_response(self, options)
-    }
     fn get_department(
         &self,
         options: Option<&GetDepartmentOptions>,
@@ -7599,20 +5999,6 @@ impl StoreApiTrait for StoreApi {
         options: Option<&GetDepartmentOptions>,
     ) -> impl Future<Output = Result<ApiResult<Department>, crate::Error>> {
         StoreApi::get_department_with_http_info(self, options)
-    }
-
-    fn get_department_as_request(
-        &self,
-        options: Option<&GetDepartmentOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_department_as_request(self, options)
-    }
-
-    fn get_department_with_streaming_response(
-        &self,
-        options: Option<&GetDepartmentOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_department_with_streaming_response(self, options)
     }
     fn get_grouped_categories(
         &self,
@@ -7630,20 +6016,6 @@ impl StoreApiTrait for StoreApi {
     > {
         StoreApi::get_grouped_categories_with_http_info(self, options)
     }
-
-    fn get_grouped_categories_as_request(
-        &self,
-        options: Option<&GetGroupedCategoriesOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_grouped_categories_as_request(self, options)
-    }
-
-    fn get_grouped_categories_with_streaming_response(
-        &self,
-        options: Option<&GetGroupedCategoriesOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_grouped_categories_with_streaming_response(self, options)
-    }
     fn get_inventory(
         &self,
         options: Option<&GetInventoryOptions>,
@@ -7657,20 +6029,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<std::collections::HashMap<String, i32>>, crate::Error>>
     {
         StoreApi::get_inventory_with_http_info(self, options)
-    }
-
-    fn get_inventory_as_request(
-        &self,
-        options: Option<&GetInventoryOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_inventory_as_request(self, options)
-    }
-
-    fn get_inventory_with_streaming_response(
-        &self,
-        options: Option<&GetInventoryOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_inventory_with_streaming_response(self, options)
     }
     fn get_ledger_entry(
         &self,
@@ -7689,24 +6047,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
         StoreApi::get_ledger_entry_with_http_info(self, account_id, path_param, options)
     }
-
-    fn get_ledger_entry_as_request(
-        &self,
-        account_id: String,
-        path_param: String,
-        options: Option<&GetLedgerEntryOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_ledger_entry_as_request(self, account_id, path_param, options)
-    }
-
-    fn get_ledger_entry_with_streaming_response(
-        &self,
-        account_id: String,
-        path_param: String,
-        options: Option<&GetLedgerEntryOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_ledger_entry_with_streaming_response(self, account_id, path_param, options)
-    }
     fn get_matrix(
         &self,
         options: Option<&GetMatrixOptions>,
@@ -7719,20 +6059,6 @@ impl StoreApiTrait for StoreApi {
         options: Option<&GetMatrixOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Vec<i32>>>, crate::Error>> {
         StoreApi::get_matrix_with_http_info(self, options)
-    }
-
-    fn get_matrix_as_request(
-        &self,
-        options: Option<&GetMatrixOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_matrix_as_request(self, options)
-    }
-
-    fn get_matrix_with_streaming_response(
-        &self,
-        options: Option<&GetMatrixOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_matrix_with_streaming_response(self, options)
     }
     fn get_memo(
         &self,
@@ -7751,24 +6077,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<Memo>, crate::Error>> {
         StoreApi::get_memo_with_http_info(self, memo_id, server, options)
     }
-
-    fn get_memo_as_request(
-        &self,
-        memo_id: String,
-        server: Option<&dyn GetMemoServer>,
-        options: Option<&GetMemoOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_memo_as_request(self, memo_id, server, options)
-    }
-
-    fn get_memo_with_streaming_response(
-        &self,
-        memo_id: String,
-        server: Option<&dyn GetMemoServer>,
-        options: Option<&GetMemoOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_memo_with_streaming_response(self, memo_id, server, options)
-    }
     fn get_native_amount(
         &self,
         options: Option<&GetNativeAmountOptions>,
@@ -7782,20 +6090,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<rust_decimal::Decimal>, crate::Error>> {
         StoreApi::get_native_amount_with_http_info(self, options)
     }
-
-    fn get_native_amount_as_request(
-        &self,
-        options: Option<&GetNativeAmountOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_native_amount_as_request(self, options)
-    }
-
-    fn get_native_amount_with_streaming_response(
-        &self,
-        options: Option<&GetNativeAmountOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_native_amount_with_streaming_response(self, options)
-    }
     fn get_native_values(
         &self,
         options: Option<&GetNativeValuesOptions>,
@@ -7808,20 +6102,6 @@ impl StoreApiTrait for StoreApi {
         options: Option<&GetNativeValuesOptions>,
     ) -> impl Future<Output = Result<ApiResult<NativeValues>, crate::Error>> {
         StoreApi::get_native_values_with_http_info(self, options)
-    }
-
-    fn get_native_values_as_request(
-        &self,
-        options: Option<&GetNativeValuesOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_native_values_as_request(self, options)
-    }
-
-    fn get_native_values_with_streaming_response(
-        &self,
-        options: Option<&GetNativeValuesOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_native_values_with_streaming_response(self, options)
     }
     fn get_order_by_id(
         &self,
@@ -7838,22 +6118,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>> {
         StoreApi::get_order_by_id_with_http_info(self, order_id, options)
     }
-
-    fn get_order_by_id_as_request(
-        &self,
-        order_id: i64,
-        options: Option<&GetOrderByIdOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_order_by_id_as_request(self, order_id, options)
-    }
-
-    fn get_order_by_id_with_streaming_response(
-        &self,
-        order_id: i64,
-        options: Option<&GetOrderByIdOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_order_by_id_with_streaming_response(self, order_id, options)
-    }
     fn get_order_by_tracking_id(
         &self,
         tracking_id: uuid::Uuid,
@@ -7869,22 +6133,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>> {
         StoreApi::get_order_by_tracking_id_with_http_info(self, tracking_id, options)
     }
-
-    fn get_order_by_tracking_id_as_request(
-        &self,
-        tracking_id: uuid::Uuid,
-        options: Option<&GetOrderByTrackingIdOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_order_by_tracking_id_as_request(self, tracking_id, options)
-    }
-
-    fn get_order_by_tracking_id_with_streaming_response(
-        &self,
-        tracking_id: uuid::Uuid,
-        options: Option<&GetOrderByTrackingIdOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_order_by_tracking_id_with_streaming_response(self, tracking_id, options)
-    }
     fn get_stock_item(
         &self,
         options: Option<&GetStockItemOptions>,
@@ -7898,20 +6146,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<StockItem>, crate::Error>> {
         StoreApi::get_stock_item_with_http_info(self, options)
     }
-
-    fn get_stock_item_as_request(
-        &self,
-        options: Option<&GetStockItemOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_stock_item_as_request(self, options)
-    }
-
-    fn get_stock_item_with_streaming_response(
-        &self,
-        options: Option<&GetStockItemOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_stock_item_with_streaming_response(self, options)
-    }
     fn get_swatch(
         &self,
         options: Option<&GetSwatchOptions>,
@@ -7924,20 +6158,6 @@ impl StoreApiTrait for StoreApi {
         options: Option<&GetSwatchOptions>,
     ) -> impl Future<Output = Result<ApiResult<Swatch>, crate::Error>> {
         StoreApi::get_swatch_with_http_info(self, options)
-    }
-
-    fn get_swatch_as_request(
-        &self,
-        options: Option<&GetSwatchOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_swatch_as_request(self, options)
-    }
-
-    fn get_swatch_with_streaming_response(
-        &self,
-        options: Option<&GetSwatchOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_swatch_with_streaming_response(self, options)
     }
     fn get_swatch_groups(
         &self,
@@ -7954,20 +6174,6 @@ impl StoreApiTrait for StoreApi {
         Output = Result<ApiResult<Vec<std::collections::HashMap<String, Swatch>>>, crate::Error>,
     > {
         StoreApi::get_swatch_groups_with_http_info(self, options)
-    }
-
-    fn get_swatch_groups_as_request(
-        &self,
-        options: Option<&GetSwatchGroupsOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_swatch_groups_as_request(self, options)
-    }
-
-    fn get_swatch_groups_with_streaming_response(
-        &self,
-        options: Option<&GetSwatchGroupsOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_swatch_groups_with_streaming_response(self, options)
     }
     fn get_timestamp_groups(
         &self,
@@ -7992,20 +6198,6 @@ impl StoreApiTrait for StoreApi {
     > {
         StoreApi::get_timestamp_groups_with_http_info(self, options)
     }
-
-    fn get_timestamp_groups_as_request(
-        &self,
-        options: Option<&GetTimestampGroupsOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_timestamp_groups_as_request(self, options)
-    }
-
-    fn get_timestamp_groups_with_streaming_response(
-        &self,
-        options: Option<&GetTimestampGroupsOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_timestamp_groups_with_streaming_response(self, options)
-    }
     fn get_tree(
         &self,
         options: Option<&GetTreeOptions>,
@@ -8018,20 +6210,6 @@ impl StoreApiTrait for StoreApi {
         options: Option<&GetTreeOptions>,
     ) -> impl Future<Output = Result<ApiResult<TreeNode>, crate::Error>> {
         StoreApi::get_tree_with_http_info(self, options)
-    }
-
-    fn get_tree_as_request(
-        &self,
-        options: Option<&GetTreeOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_tree_as_request(self, options)
-    }
-
-    fn get_tree_with_streaming_response(
-        &self,
-        options: Option<&GetTreeOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_tree_with_streaming_response(self, options)
     }
     fn get_workspace(
         &self,
@@ -8048,22 +6226,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<Workspace>, crate::Error>> {
         StoreApi::get_workspace_with_http_info(self, quote, options)
     }
-
-    fn get_workspace_as_request(
-        &self,
-        quote: String,
-        options: Option<&GetWorkspaceOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::get_workspace_as_request(self, quote, options)
-    }
-
-    fn get_workspace_with_streaming_response(
-        &self,
-        quote: String,
-        options: Option<&GetWorkspaceOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::get_workspace_with_streaming_response(self, quote, options)
-    }
     fn head_memo(
         &self,
         memo_id: String,
@@ -8079,14 +6241,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         StoreApi::head_memo_with_http_info(self, memo_id, options)
     }
-
-    fn head_memo_as_request(
-        &self,
-        memo_id: String,
-        options: Option<&HeadMemoOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::head_memo_as_request(self, memo_id, options)
-    }
     fn list_native_amounts(
         &self,
         options: Option<&ListNativeAmountsOptions>,
@@ -8100,20 +6254,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<Vec<rust_decimal::Decimal>>, crate::Error>> {
         StoreApi::list_native_amounts_with_http_info(self, options)
     }
-
-    fn list_native_amounts_as_request(
-        &self,
-        options: Option<&ListNativeAmountsOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::list_native_amounts_as_request(self, options)
-    }
-
-    fn list_native_amounts_with_streaming_response(
-        &self,
-        options: Option<&ListNativeAmountsOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::list_native_amounts_with_streaming_response(self, options)
-    }
     fn lookup_account(
         &self,
         options: Option<&LookupAccountOptions>,
@@ -8126,20 +6266,6 @@ impl StoreApiTrait for StoreApi {
         options: Option<&LookupAccountOptions>,
     ) -> impl Future<Output = Result<ApiResult<Account>, crate::Error>> {
         StoreApi::lookup_account_with_http_info(self, options)
-    }
-
-    fn lookup_account_as_request(
-        &self,
-        options: Option<&LookupAccountOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::lookup_account_as_request(self, options)
-    }
-
-    fn lookup_account_with_streaming_response(
-        &self,
-        options: Option<&LookupAccountOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::lookup_account_with_streaming_response(self, options)
     }
     fn options_memo(
         &self,
@@ -8155,14 +6281,6 @@ impl StoreApiTrait for StoreApi {
         options: Option<&OptionsMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         StoreApi::options_memo_with_http_info(self, memo_id, options)
-    }
-
-    fn options_memo_as_request(
-        &self,
-        memo_id: String,
-        options: Option<&OptionsMemoOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::options_memo_as_request(self, memo_id, options)
     }
     fn patch_memo(
         &self,
@@ -8181,24 +6299,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<Memo>, crate::Error>> {
         StoreApi::patch_memo_with_http_info(self, memo_id, memo, options)
     }
-
-    fn patch_memo_as_request(
-        &self,
-        memo_id: String,
-        memo: Memo,
-        options: Option<&PatchMemoOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::patch_memo_as_request(self, memo_id, memo, options)
-    }
-
-    fn patch_memo_with_streaming_response(
-        &self,
-        memo_id: String,
-        memo: Memo,
-        options: Option<&PatchMemoOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::patch_memo_with_streaming_response(self, memo_id, memo, options)
-    }
     fn place_order(
         &self,
         order: Option<Order>,
@@ -8214,22 +6314,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>> {
         StoreApi::place_order_with_http_info(self, order, options)
     }
-
-    fn place_order_as_request(
-        &self,
-        order: Option<Order>,
-        options: Option<&PlaceOrderOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::place_order_as_request(self, order, options)
-    }
-
-    fn place_order_with_streaming_response(
-        &self,
-        order: Option<Order>,
-        options: Option<&PlaceOrderOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::place_order_with_streaming_response(self, order, options)
-    }
     fn plan_shelves(
         &self,
         options: Option<&PlanShelvesOptions>,
@@ -8242,20 +6326,6 @@ impl StoreApiTrait for StoreApi {
         options: Option<&PlanShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<File2>, crate::Error>> {
         StoreApi::plan_shelves_with_http_info(self, options)
-    }
-
-    fn plan_shelves_as_request(
-        &self,
-        options: Option<&PlanShelvesOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::plan_shelves_as_request(self, options)
-    }
-
-    fn plan_shelves_with_streaming_response(
-        &self,
-        options: Option<&PlanShelvesOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::plan_shelves_with_streaming_response(self, options)
     }
     fn reserve_stock(
         &self,
@@ -8270,20 +6340,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<ReserveStockResponse>, crate::Error>> {
         StoreApi::reserve_stock_with_http_info(self, options)
     }
-
-    fn reserve_stock_as_request(
-        &self,
-        options: Option<&ReserveStockOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::reserve_stock_as_request(self, options)
-    }
-
-    fn reserve_stock_with_streaming_response(
-        &self,
-        options: Option<&ReserveStockOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::reserve_stock_with_streaming_response(self, options)
-    }
     fn search_store(
         &self,
         options: Option<&SearchStoreOptions>,
@@ -8296,20 +6352,6 @@ impl StoreApiTrait for StoreApi {
         options: Option<&SearchStoreOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Order>>, crate::Error>> {
         StoreApi::search_store_with_http_info(self, options)
-    }
-
-    fn search_store_as_request(
-        &self,
-        options: Option<&SearchStoreOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::search_store_as_request(self, options)
-    }
-
-    fn search_store_with_streaming_response(
-        &self,
-        options: Option<&SearchStoreOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::search_store_with_streaming_response(self, options)
     }
     fn submit_allowance(
         &self,
@@ -8326,14 +6368,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         StoreApi::submit_allowance_with_http_info(self, allowance, options)
     }
-
-    fn submit_allowance_as_request(
-        &self,
-        allowance: Allowance,
-        options: Option<&SubmitAllowanceOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::submit_allowance_as_request(self, allowance, options)
-    }
     fn submit_ticket(
         &self,
         submit_ticket: SubmitTicket,
@@ -8349,22 +6383,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<SubmitTicket>, crate::Error>> {
         StoreApi::submit_ticket_with_http_info(self, submit_ticket, options)
     }
-
-    fn submit_ticket_as_request(
-        &self,
-        submit_ticket: SubmitTicket,
-        options: Option<&SubmitTicketOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::submit_ticket_as_request(self, submit_ticket, options)
-    }
-
-    fn submit_ticket_with_streaming_response(
-        &self,
-        submit_ticket: SubmitTicket,
-        options: Option<&SubmitTicketOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::submit_ticket_with_streaming_response(self, submit_ticket, options)
-    }
     fn submit_ticket_0(
         &self,
         options: Option<&SubmitTicket0Options>,
@@ -8377,13 +6395,6 @@ impl StoreApiTrait for StoreApi {
         options: Option<&SubmitTicket0Options>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         StoreApi::submit_ticket_0_with_http_info(self, options)
-    }
-
-    fn submit_ticket_0_as_request(
-        &self,
-        options: Option<&SubmitTicket0Options>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::submit_ticket_0_as_request(self, options)
     }
     fn tickets_settings(
         &self,
@@ -8400,22 +6411,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<TicketSettings>, crate::Error>> {
         StoreApi::tickets_settings_with_http_info(self, ticket_code, options)
     }
-
-    fn tickets_settings_as_request(
-        &self,
-        ticket_code: String,
-        options: Option<&TicketsSettingsOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::tickets_settings_as_request(self, ticket_code, options)
-    }
-
-    fn tickets_settings_with_streaming_response(
-        &self,
-        ticket_code: String,
-        options: Option<&TicketsSettingsOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        StoreApi::tickets_settings_with_streaming_response(self, ticket_code, options)
-    }
     fn trace_memo(
         &self,
         memo_id: String,
@@ -8431,14 +6426,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         StoreApi::trace_memo_with_http_info(self, memo_id, options)
     }
-
-    fn trace_memo_as_request(
-        &self,
-        memo_id: String,
-        options: Option<&TraceMemoOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::trace_memo_as_request(self, memo_id, options)
-    }
     fn watch_notices_stream(
         &self,
         options: Option<&WatchNoticesOptions>,
@@ -8446,15 +6433,6 @@ impl StoreApiTrait for StoreApi {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<String>, crate::Error>> {
         StoreApi::watch_notices_stream(self, options, stream_options)
-    }
-
-    fn watch_notices_stream_as_request(
-        &self,
-        options: Option<&WatchNoticesOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::watch_notices_stream_as_request(self, options, stream_options)
     }
     fn watch_order_envelopes_stream(
         &self,
@@ -8464,15 +6442,6 @@ impl StoreApiTrait for StoreApi {
     ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>> {
         StoreApi::watch_order_envelopes_stream(self, options, stream_options)
     }
-
-    fn watch_order_envelopes_stream_as_request(
-        &self,
-        options: Option<&WatchOrderEnvelopesOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::watch_order_envelopes_stream_as_request(self, options, stream_options)
-    }
     fn watch_orders_stream(
         &self,
         options: Option<&WatchOrdersOptions>,
@@ -8480,14 +6449,5 @@ impl StoreApiTrait for StoreApi {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>> {
         StoreApi::watch_orders_stream(self, options, stream_options)
-    }
-
-    fn watch_orders_stream_as_request(
-        &self,
-        options: Option<&WatchOrdersOptions>,
-
-        stream_options: Option<&StreamOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        StoreApi::watch_orders_stream_as_request(self, options, stream_options)
     }
 }

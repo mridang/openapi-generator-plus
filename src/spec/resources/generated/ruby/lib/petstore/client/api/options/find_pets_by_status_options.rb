@@ -40,8 +40,8 @@ module Petstore::Client
       # credential of the client is sent only when the URL has the origin (scheme,
       # host and port) of the base URL. On a +_pages+ method it is the first page.
       # @param status [String] Status values that need to be considered for filter (deprecated)
-      # Example for +status+ — Available only: available
-      # Example for +status+ — Sold pets: sold
+      # Example for +status+ — Available only (Show only pets currently in stock): available
+      # Example for +status+ — Sold pets (Show pets that have been sold): sold
       # @deprecated This parameter is deprecated.
       # @param filter [Hash<String, String>] Filter criteria as key-value pairs
       # @param born_after [Date] Only return pets born on or after this date

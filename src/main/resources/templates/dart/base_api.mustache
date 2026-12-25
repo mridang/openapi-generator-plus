@@ -38,6 +38,7 @@ import '../sse_stream.dart';
 import '../stream_options.dart';
 import '../value_serializer.dart';
 import '../trace_context_util.dart';
+import '../errors/{{errorPrefixSnake}}_exception.dart';
 import '../errors/api_exception.dart';
 import '../errors/cancelled_exception.dart';
 import '../errors/network_exception.dart';
@@ -683,8 +684,21 @@ class BaseApi {
     var compressed = false;
     /* The number of the attempt being made; the replay after a 401 counts from 1 again. */
     var attempt = 1;
+    /* The failure that led to a retry or a replay, null for the first attempt. */
+    ApiException? earlier;
     Future<ApiHttpResponse> sendOnce() async {
-      final built = await _buildAttempt(prepared, attempt);
+      final _Attempt built;
+      try {
+        built = await _buildAttempt(prepared, attempt);
+      } on {{rootErrorClassName}} {
+        /* A failed re-authentication before a retry leaves the failure that
+         * led to it as the answer. An error that is not one of the SDK is
+         * the caller's own and is thrown unchanged. */
+        if (earlier == null) {
+          rethrow;
+        }
+        throw const _RenewalFailure();
+      }
       final headers = built.headers;
       run.beforeSend(method, prepared.targetUrl, headers, built.authNames);
       sentHeaders = headers;
@@ -773,6 +787,8 @@ class BaseApi {
         } on _HookStartFailure catch (e) {
           /* An error of the hook's start reaches the caller unchanged. */
           Error.throwWithStackTrace(e.error, e.stackTrace);
+        } on _RenewalFailure {
+          throw earlier!;
         } on RequestAbortedException catch (e) {
           /* A transport that aborted the request reports the cancellation;
            * it is the SDK's cancellation, never a network error or a retry. */
@@ -788,11 +804,20 @@ class BaseApi {
           if (response.statusCode >= 200 && response.statusCode < 300) {
             return response;
           }
+          final refused = ApiException.fromResponse(
+            response.statusCode,
+            response.headers,
+            response.body,
+            requestMethod: method,
+            requestPath: requestPath,
+            errorSchemas: call.errorSchemas,
+          );
           /* The server refused the compressed body without acting on it, so the
            * plain one is sent at once, whatever the method. That is not a
            * retry, and the call stays plain from here on (D963). */
           if (response.statusCode == {{{requestControls.plainBodyStatus}}} && compressed) {
             prepared.compresses = false;
+            earlier = refused;
             continue;
           }
           /* A revoked or rotated token keeps failing while it is cached. On a
@@ -806,6 +831,7 @@ class BaseApi {
               invalidating != null) {
             reauthenticated = true;
             attempt = 1;
+            earlier = refused;
             _dropRefusedToken(invalidating, sentHeaders);
             try {
               await raceCancellation(
@@ -813,11 +839,10 @@ class BaseApi {
                       .authHeadersAsync(cancellationToken: cancellationToken),
                   tokens);
               continue;
-            } on CancelledException {
-              /* A cancelled re-authentication is the caller's cancellation. */
-              rethrow;
-            } catch (_) {
-              /* Fall through to the 401. */
+            } on {{rootErrorClassName}} {
+              /* Fall through to the 401. A cancellation and an error of the
+               * caller's own, of a token listener for example, are not errors of
+               * this kind, so they reach the caller unchanged. */
             }
 {{#dartDigest}}
           } else if (response.statusCode == 401 &&
@@ -842,19 +867,13 @@ class BaseApi {
             final delay = retryDelay(retries, response.headers, timeSource.now(), jitter);
             if (_withinBudget(delay, budgetMs, elapsedMs)) {
               retries++;
+              earlier = refused;
               run.beforeRetry(attempt++, delay, response.statusCode, null);
               await raceCancellation(sleepBeforeRetry(delay), tokens);
               continue;
             }
           }
-          throw ApiException.fromResponse(
-            response.statusCode,
-            response.headers,
-            response.body,
-            requestMethod: method,
-            requestPath: requestPath,
-            errorSchemas: call.errorSchemas,
-          );
+          throw refused;
         }
 
         /* No response arrived: a network error. A timeout is not retried, since
@@ -870,6 +889,7 @@ class BaseApi {
           final delay = retryDelay(retries, ResponseHeaders.empty, timeSource.now(), jitter);
           if (_withinBudget(delay, budgetMs, elapsedMs)) {
             retries++;
+            earlier = failure;
             run.beforeRetry(attempt++, delay, 0, failure);
             await raceCancellation(sleepBeforeRetry(delay), tokens);
             continue;
@@ -1074,20 +1094,12 @@ class BaseApi {
     if (authority.contains('@') || authority.contains(r'\')) {
       return false;
     }
-    final origin = _originOf(path);
-    return origin != null &&
-        [baseUrl, ...origins].any((allowed) => _originOf(allowed) == origin);
-  }
-
-  /// The scheme, host and port of an http or https URL, or null.
-  static String? _originOf(String url) {
-    final parsed = Uri.tryParse(url);
-    if (parsed == null ||
-        parsed.host.isEmpty ||
-        !(parsed.isScheme('http') || parsed.isScheme('https'))) {
-      return null;
-    }
-    return parsed.origin;
+    final target = Uri.tryParse(path);
+    return target != null &&
+        [baseUrl, ...origins]
+            .map(Uri.tryParse)
+            .nonNulls
+            .any((origin) => sameOrigin(origin, target));
   }
 
   /// Invoke an operation whose success response is a JSON Lines body and return
@@ -1442,7 +1454,8 @@ class BaseApi {
   ///
   /// [method] is one of {{{undocumented.methodList}}}, in
   /// any case. [path] starts with `/` (it is joined to the base URL) or is an absolute http or https URL,
-  /// and is sent as written. A value of [query] is a string, a number, a
+  /// and is sent as written; to an origin that is not allowed it goes out
+  /// without the credential. A value of [query] is a string, a number, a
   /// boolean or a list of those (the key repeats); a null value is left out. [headers]
   /// win over the default headers. [body] is any JSON value, sent as JSON with
   /// `Content-Type: application/json` unless [headers] names its own; a null
@@ -1486,6 +1499,10 @@ class BaseApi {
         body: body == null ? null : _JsonText(_encodeJsonValue(body)),
         accepts: const ['application/json'],
         contentType: 'application/json',
+        auth: _credentialAllowed(path, config.baseUrl,
+                options?.credentialOrigins ?? const [])
+            ? null
+            : noAuth,
         timeout: options?.timeout,
         callHeaders: headers,
         omitHeaders: options?.omitHeaders,
@@ -1657,7 +1674,7 @@ class BaseApi {
         final returnsBytes = returnType == 'List<int>' || returnType == 'Uint8List';
         final isJsonBody = _headerSelector.isJsonMime(responseContentType) ||
             (responseContentType.isEmpty && !returnsBytes);
-        if (isJsonBody && response.body.trim() == 'null') {
+        if (isJsonBody && !returnsBytes && response.body.trim() == 'null') {
           /* A bare JSON `null` is an absent body, not a value: leave data null
            * so the convenience method raises its uniform empty-body
            * ApiException, instead of the generated deserializer casting null
@@ -1674,8 +1691,7 @@ class BaseApi {
           if (inner is String) {
             data = decodeBase64(inner) as T?;
           } else {
-            /* Not a string literal (shouldn't happen for format:byte); fall
-             * back to the binary decode path below by treating it as raw. */
+            /* Any other JSON document is handed over as the bytes that arrived. */
             data = Uint8List.fromList(utf8.encode(response.body)) as T?;
           }
         } else if (returnsBytes) {
@@ -1696,6 +1712,10 @@ class BaseApi {
            * content-type defaults to JSON deserialization rather than dropping
            * the body, matching swift/node and the other SDKs. */
           data = decode(response.body);
+        } else if (deserializeByStatus != null && !_isTextContentType(responseContentType)) {
+          /* The transport carries a binary body as base64 text: it is handed over as the
+           * JSON string of a format: byte value, which decodes to the bytes. */
+          data = deserializeByStatus('"${response.body}"', response.statusCode);
         } else if (returnType == 'String' && _isTextContentType(responseContentType)) {
           data = response.body as T?;
         } else if (returnType == 'String') {
@@ -2298,6 +2318,12 @@ class _StreamReply extends ApiHttpResponse {
       : super(statusCode: stream.statusCode, body: '', headers: stream.headers);
 
   final ApiStreamResponse stream;
+}
+
+/// A re-authentication that failed with an error of the SDK, carried out of one
+/// attempt so that the send loop reports the failure that led to it.
+class _RenewalFailure implements Exception {
+  const _RenewalFailure();
 }
 
 /// An error thrown by [CallHook.start], carried out of the send loop so that it

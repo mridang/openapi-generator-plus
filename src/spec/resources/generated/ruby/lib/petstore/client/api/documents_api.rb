@@ -20,7 +20,7 @@ module Petstore::Client
       end
 
       #
-      # @param options [SearchDocumentsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
+      # @param options [SearchDocumentsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       # @return [DocumentShapes]
       # @raise [ApiException] if fails to make API call
       def search_documents(options = nil)
@@ -41,40 +41,10 @@ module Petstore::Client
         result.data
       end
 
+      # The search_documents operation, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def search_documents_with_http_info(options = nil)
-        call = search_documents_call_description(options)
-        invoke_api_for_result(*call.arguments, 'DocumentShapes', call.auth, **call.settings)
-      end
-
-      # Performs the search_documents operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [SearchDocumentsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def search_documents_with_streaming_response(options = nil)
-        call = search_documents_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of search_documents and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [SearchDocumentsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def search_documents_as_request(options = nil)
-        build_request(search_documents_call_description(options))
-      end
-
-      # Checks the arguments of search_documents and describes its call.
-      #
-      # @api private
-      def search_documents_call_description(options = nil)
         path = '/search/documents'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -89,24 +59,18 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'DocumentsApi.search_documents',
-              spec_operation_id: 'searchDocuments',
-              url_template: '/search/documents',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'DocumentShapes',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'DocumentsApi.search_documents',
+          spec_operation_id: 'searchDocuments',
+          url_template: '/search/documents',
+          request_options: options
         )
       end
-      private :search_documents_call_description
     end
   end
 end

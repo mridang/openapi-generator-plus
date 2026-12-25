@@ -234,11 +234,13 @@ class Client : ClientInterface {
      * ```
      *
      * @param method one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
-     * @param path a path that starts with `/` or an absolute http or https URL
+     * @param path a path that starts with `/` or an absolute http or https URL; an absolute URL
+     *   gets the credential of the client only when its scheme, host and port are those of the base
+     *   URL or of an origin given with [RequestOptions.credentialOrigins]
      * @param query query values: a string, number or boolean, or a list of those; null is left out
      * @param headers headers of this call; they win over the default headers
      * @param body any JSON value, sent as JSON; null sends no body
-     * @param options the timeout, the retries and the omitted default headers of this call, or null for the client's own
+     * @param options the timeout, retries and credential origins of this call, or null for the client's own
      * @return the status code, headers, raw body and, for a JSON response, the decoded `data`
      * @throws IllegalArgumentException if the method or the path is not accepted
      * @throws com.example.petstore.errors.ApiException if the call fails
@@ -271,6 +273,9 @@ class Client : ClientInterface {
     }
 
     companion object {
+        /** The version of this SDK, which the default User-Agent and the telemetry scope carry. */
+        const val VERSION: String = "2.4.1"
+
         /** The credentials that were passed, keyed by scheme; a scheme given `null` is left out. */
         private fun mapOfNotNull(vararg entries: Pair<String, Authenticator?>): Map<String, Authenticator> {
             val held = LinkedHashMap<String, Authenticator>()

@@ -73,8 +73,8 @@ impl DocumentsApi {
         self
     }
 
-    /// * `content_types`: The content types to match.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `content_types`: The content types to match. (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn search_documents(
         &self,
         options: Option<&SearchDocumentsOptions>,
@@ -97,7 +97,7 @@ impl DocumentsApi {
         }
     }
 
-    /// Performs the search_documents operation and returns the full API result.
+    /// The search_documents operation, with its status code, headers and body.
     pub async fn search_documents_with_http_info(
         &self,
         options: Option<&SearchDocumentsOptions>,
@@ -214,10 +214,12 @@ impl DocumentsApi {
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait DocumentsApiTrait {
+    /// The `search_documents` operation.
     fn search_documents(
         &self,
         options: Option<&SearchDocumentsOptions>,
     ) -> impl Future<Output = Result<DocumentShapes, crate::Error>>;
+    /// The `search_documents` operation with its status code, headers and body.
     fn search_documents_with_http_info(
         &self,
         options: Option<&SearchDocumentsOptions>,

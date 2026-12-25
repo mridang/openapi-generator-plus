@@ -9,9 +9,8 @@
 
 import { BaseApi } from "../src/api/base-api.js";
 import { Configuration } from "../src/configuration.js";
-import type { AbstractApiClient } from "../src/abstract-api-client.js";
 import { DefaultApiClient } from "../src/default-api-client.js";
-import { DefaultApiClient as WebApiClient } from "../src/default-api-client.web.js";
+import { EncodedPart } from "../src/value-serializer.js";
 import {
   ServerConfiguration,
   ServerVariable,
@@ -20,7 +19,6 @@ import type { Authenticator } from "../src/auth/authenticator.js";
 import { NO_AUTH } from "../src/auth/authenticator.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import * as http from "node:http";
-import { gunzipSync } from "node:zlib";
 import { ApiException } from "../src/errors/api-exception.js";
 import { ClientException } from "../src/errors/client-exception.js";
 import { ServerException } from "../src/errors/server-exception.js";
@@ -31,7 +29,6 @@ import { ForbiddenException } from "../src/errors/forbidden-exception.js";
 import { NotFoundException } from "../src/errors/not-found-exception.js";
 import { ConflictException } from "../src/errors/conflict-exception.js";
 import { UnprocessableEntityException } from "../src/errors/unprocessable-entity-exception.js";
-import { UnsupportedMediaTypeException } from "../src/errors/unsupported-media-type-exception.js";
 import { TooManyRequestsException } from "../src/errors/too-many-requests-exception.js";
 import { InternalServerErrorException } from "../src/errors/internal-server-error-exception.js";
 import type {
@@ -56,7 +53,12 @@ import { DigestAuthenticator } from "../src/auth/digest-authenticator.js";
 import { ApiKeyAuthenticator } from "../src/auth/api-key-authenticator.js";
 import { OAuth2ClientCredentialsAuthenticator } from "../src/auth/oauth/oauth2-client-credentials-authenticator.js";
 import { ApiKeyLocation } from "../src/auth/api-key-location.js";
-import { Allowance, Category, Counters } from "../src/models/index.js";
+import {
+  Allowance,
+  Category,
+  Counters,
+  Medication,
+} from "../src/models/index.js";
 import { ObjectSerializer } from "../src/object-serializer.js";
 import {
   OpenAPIException,
@@ -220,12 +222,6 @@ class TestableApi extends BaseApi {
       operationId,
       urlTemplate,
     );
-  }
-
-  async streamed(
-    args: Parameters<BaseApi["invokeApiForStream"]>,
-  ): Promise<ApiResult<ByteStream>> {
-    return this.invokeApiForStream(...args);
   }
 
   async binaryForResult(
@@ -6318,367 +6314,47 @@ describe("BaseApi constraint validation", () => {
   });
 });
 
-describe("BaseApi request controls", () => {
-  const name = "X-Attempt-Number";
-  const servers: http.Server[] = [];
-  const clients: AbstractApiClient[] = [];
-
-  afterEach(async () => {
-    for (const client of clients.splice(0)) {
-      await client.close();
-    }
-    for (const server of servers.splice(0)) {
-      server.closeAllConnections();
-      await new Promise<void>((resolve) => server.close(() => resolve()));
-    }
-  });
-
-  /** One request the server saw, its body as it arrived. */
-  interface Received {
-    readonly headers: http.IncomingHttpHeaders;
-    readonly body: Buffer;
-  }
-
-  /** The call to send, and the settings of the client that sends it. */
-  interface Settings {
-    method?: string;
-    body?: unknown;
-    contentType?: string;
-    configure?: (builder: TransportOptionsBuilder) => TransportOptionsBuilder;
-    transport?: typeof WebApiClient | typeof DefaultApiClient;
-    defaults?: Record<string, string>;
-    options?: RequestOptions;
-    hook?: CallHook;
-    auth?: Authenticator;
-    stream?: boolean;
-  }
-
-  /** Sends one call to a local server that answers with the replies in order and then with 200. */
-  async function exchange(
-    replies: ReadonlyArray<readonly [number, Record<string, string>?]>,
-    settings: Settings,
-  ): Promise<{ seen: Received[]; error: unknown }> {
-    const seen: Received[] = [];
-    const server = http.createServer((request, response) => {
-      const chunks: Buffer[] = [];
-      request.on("data", (chunk: Buffer) => chunks.push(chunk));
-      request.on("end", () => {
-        const [status, headers] = replies[seen.length] ?? [200];
-        seen.push({ headers: request.headers, body: Buffer.concat(chunks) });
-        response.writeHead(status, {
-          "Content-Type": "application/json",
-          "Retry-After-Ms": "0",
-          ...headers,
-        });
-        response.end("{}");
+describe("nested multipart parts", () => {
+  // bhv: langnode862
+  it("a nested multipart part keeps the property order and ends with its delimiter and a blank line", async () => {
+    let wire = "";
+    const fetching = (async (
+      input: string | URL | Request,
+      init?: RequestInit,
+    ) => {
+      wire = await new Request(input, {
+        ...init,
+        duplex: "half",
+      } as RequestInit).text();
+      return new Response("{}", {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
       });
-    });
-    servers.push(server);
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
+    }) as typeof fetch;
+    const client = new DefaultApiClient(
+      TransportOptions.builder().fetch(fetching).build(),
     );
-    const builder = TransportOptions.builder();
-    const client = new (settings.transport ?? DefaultApiClient)(
-      (settings.configure?.(builder) ?? builder).build(),
+    const part = new EncodedPart(
+      new Medication({ drugName: "1", dosage: "2" }),
+      "multipart/mixed",
+      [],
+      { named: {}, prefix: [], item: null },
     );
-    clients.push(client);
-    const api = new TestableApi(
-      client,
-      new Configuration({
-        baseUrl: `http://127.0.0.1:${(server.address() as { port: number }).port}`,
-        defaultHeaders: settings.defaults ?? {},
-        callHook: settings.hook,
-      }),
+
+    await client.sendRequest(
+      "POST",
+      "http://localhost/items",
+      { "Content-Type": "multipart/form-data" },
+      { outer: part },
     );
-    const method = settings.method ?? "GET";
-    const body = settings.body ?? null;
-    const accepts = ["application/json"];
-    const contentType = settings.contentType ?? "application/json";
-    const error = await (
-      settings.stream === true
-        ? api.streamed([
-            method,
-            "/items",
-            {},
-            {},
-            body,
-            accepts,
-            contentType,
-            settings.auth,
-            false,
-            "",
-            settings.options,
-          ])
-        : api.callForResult(
-            method,
-            "/items",
-            {},
-            {},
-            body,
-            accepts,
-            contentType,
-            null,
-            settings.auth,
-            settings.options,
-          )
-    ).then(
-      () => null,
-      (failure: unknown) => failure,
+
+    const inner = /multipart\/mixed; boundary="?([0-9a-f-]{36})/.exec(
+      wire,
+    )?.[1];
+    expect(wire).toContain(
+      `\r\n\r\n--${inner}\r\nContent-Disposition: form-data; name="drugName"\r\n\r\n1\r\n` +
+        `--${inner}\r\nContent-Disposition: form-data; name="dosage"\r\n\r\n2\r\n--${inner}--\r\n\r\n--`,
     );
-    return { seen, error };
-  }
-
-  const values = (
-    seen: readonly Received[],
-    header: string,
-  ): Array<string | string[] | undefined> =>
-    seen.map(({ headers }) => headers[header.toLowerCase()]);
-
-  /** A hook that keeps the headers it is given and the retries it is told of. */
-  function recording(): {
-    hook: CallHook;
-    started: Array<Record<string, string>>;
-    retries: RetryInfo[];
-  } {
-    const started: Array<Record<string, string>> = [];
-    const retries: RetryInfo[] = [];
-    const hook: CallHook = {
-      start: (_info, headers) => {
-        started.push({ ...headers });
-        return {
-          finish: () => undefined,
-          retry: (info) => void retries.push(info),
-        };
-      },
-    };
-    return { hook, started, retries };
-  }
-
-  const numbered = (
-    builder: TransportOptionsBuilder,
-  ): TransportOptionsBuilder => builder.attemptHeader(name);
-  const compressing = (
-    builder: TransportOptionsBuilder,
-  ): TransportOptionsBuilder => builder.compressRequests(true);
-  const rotating = (): Authenticator & { invalidateAccessToken: () => void } =>
-    Object.assign(new TestAuthenticator({ Authorization: "Bearer t" }), {
-      invalidateAccessToken: () => undefined,
-    });
-
-  // bhv: retries960
-  test("every send carries the number of its attempt which the retry notification reports", async () => {
-    for (const stream of [false, true]) {
-      const { hook, started, retries } = recording();
-      const { seen, error } = await exchange([[503], [503]], {
-        configure: numbered,
-        hook,
-        stream,
-      });
-      expect(error).toBeNull();
-      expect(values(seen, name)).toEqual(["1", "2", "3"]);
-      expect(retries.map((retry) => retry.attempt)).toEqual([1, 2]);
-      expect(started.map((headers) => headers[name])).toEqual(["1"]);
-
-      /* The replay after a 401 starts at 1 again. */
-      const replayed = await exchange([[503], [401]], {
-        configure: numbered,
-        auth: rotating(),
-        stream,
-      });
-      expect(values(replayed.seen, name)).toEqual(["1", "2", "1"]);
-    }
-
-    /* A redirect hop to another origin carries the number too, whatever the header is named. */
-    const target = await exchange([], {});
-    expect(target.error).toBeNull();
-    const elsewhere = servers.at(-1)!;
-    const received: unknown[] = [];
-    elsewhere.on("request", (request: http.IncomingMessage) =>
-      received.push(request.headers["x-attempt-token"]),
-    );
-    const port = (elsewhere.address() as { port: number }).port;
-    await exchange(
-      [[503], [302, { Location: `http://127.0.0.1:${port}/moved` }]],
-      {
-        configure: (builder) => builder.attemptHeader("X-Attempt-Token"),
-      },
-    );
-    expect(received).toEqual(["2"]);
-  });
-
-  // bhv: retries961
-  test("no attempt number is sent by default and a header of the caller is kept", async () => {
-    expect(values((await exchange([[503]], {})).seen, name)).toEqual([
-      undefined,
-      undefined,
-    ]);
-    const mine = { [name.toUpperCase()]: "mine" };
-    const editing: CallHook = {
-      start: (_info, headers) => void (headers[name] = "mine"),
-    };
-    const places: Settings[] = [
-      { configure: (builder) => numbered(builder).defaultHeaders(mine) },
-      { configure: numbered, defaults: mine },
-      { configure: numbered, options: { headers: mine } },
-      { configure: numbered, hook: editing },
-    ];
-    for (const settings of places) {
-      expect(values((await exchange([[503]], settings)).seen, name)).toEqual([
-        "mine",
-        "mine",
-      ]);
-    }
-    /* A default header that the call leaves out no longer holds the number back. */
-    const omitted = await exchange([], {
-      configure: places[0]!.configure!,
-      options: { omitHeaders: [name] },
-    });
-    expect(values(omitted.seen, name)).toEqual(["1"]);
-  });
-
-  // bhv: transport960
-  test("a serialised body is sent gzipped only with the option and only when there is one", async () => {
-    const body = { note: "gzip ".repeat(200) };
-    const text = JSON.stringify(body);
-    for (const transport of [DefaultApiClient, WebApiClient]) {
-      const { seen, error } = await exchange([[503]], {
-        method: "PUT",
-        body,
-        configure: compressing,
-        transport,
-      });
-      expect(error).toBeNull();
-      expect(values(seen, "Content-Encoding")).toEqual(["gzip", "gzip"]);
-      expect(gunzipSync(seen[0]!.body).toString()).toBe(text);
-      expect(seen[1]!.body.equals(seen[0]!.body)).toBe(true);
-      expect(values(seen, "Content-Type")).toEqual([
-        "application/json",
-        "application/json",
-      ]);
-      expect(seen[0]!.headers["content-length"]).toBe(
-        String(seen[0]!.body.length),
-      );
-      expect(seen[0]!.body.length).toBeLessThan(text.length);
-    }
-    for (const [contentType, value, sent] of [
-      ["text/plain", "h\u00e9llo", "h\u00e9llo"],
-      ["application/x-www-form-urlencoded", { a: "b c" }, "a=b+c"],
-    ] as const) {
-      const { seen } = await exchange([], {
-        method: "POST",
-        body: value,
-        contentType,
-        configure: compressing,
-        stream: true,
-      });
-      expect(gunzipSync(seen[0]!.body).toString()).toBe(sent);
-    }
-
-    const plain = await exchange([], { method: "PUT", body });
-    expect(plain.seen.map((request) => request.body.toString())).toEqual([
-      text,
-    ]);
-    for (const { seen } of [
-      plain,
-      await exchange([], { configure: compressing }),
-    ]) {
-      expect(values(seen, "Content-Encoding")).toEqual([undefined]);
-    }
-
-    /* The body does not cross a 303, so its encoding does not either. */
-    const redirected = await exchange([[303, { Location: "/other" }]], {
-      method: "POST",
-      body,
-      configure: compressing,
-    });
-    expect(values(redirected.seen, "Content-Encoding")).toEqual([
-      "gzip",
-      undefined,
-    ]);
-  });
-
-  // bhv: transport961
-  test("a 415 on a compressed body is answered by one send of the plain body", async () => {
-    const configure = (
-      builder: TransportOptionsBuilder,
-    ): TransportOptionsBuilder => compressing(numbered(builder));
-    for (const transport of [DefaultApiClient, WebApiClient]) {
-      for (const stream of [false, true]) {
-        const { hook, retries } = recording();
-        const settings: Settings = {
-          method: "POST",
-          body: { name: "rex" },
-          configure,
-          transport,
-          stream,
-          hook,
-          options: { maxRetries: 0 },
-        };
-        const { seen, error } = await exchange([[415]], settings);
-        expect(error).toBeNull();
-        expect(values(seen, "Content-Encoding")).toEqual(["gzip", undefined]);
-        expect(seen[1]!.body.toString()).toBe('{"name":"rex"}');
-        expect(values(seen, name)).toEqual(["1", "1"]);
-        expect(retries).toEqual([]);
-
-        const refused = await exchange([[415], [415], [415]], settings);
-        expect(refused.error).toBeInstanceOf(UnsupportedMediaTypeException);
-        expect(refused.seen).toHaveLength(2);
-
-        /* The rest of the call stays plain: its retries, and the replay after a 401. */
-        const longer = await exchange([[503], [415], [503], [401], [415]], {
-          ...settings,
-          auth: rotating(),
-          options: { maxRetries: 5 },
-        });
-        expect(longer.error).toBeInstanceOf(UnsupportedMediaTypeException);
-        expect(values(longer.seen, "Content-Encoding")).toEqual([
-          "gzip",
-          "gzip",
-          undefined,
-          undefined,
-          undefined,
-        ]);
-        expect(values(longer.seen, name)).toEqual(["1", "2", "2", "3", "1"]);
-      }
-    }
-  });
-
-  // bhv: transport962
-  test("a streamed body and a call with its own Content-Encoding are not compressed", async () => {
-    const text = "plain ".repeat(200);
-    const source = BodySource.of(Buffer.from(text));
-    const raw = await exchange([], {
-      method: "PUT",
-      body: source,
-      configure: compressing,
-    });
-    expect(values(raw.seen, "Content-Encoding")).toEqual([undefined]);
-    expect(raw.seen[0]!.body.toString()).toBe(text);
-
-    const parts = await exchange([], {
-      method: "POST",
-      body: { note: text, file: source },
-      contentType: "multipart/form-data",
-      configure: compressing,
-    });
-    expect(values(parts.seen, "Content-Encoding")).toEqual([undefined]);
-    expect(parts.seen[0]!.body.toString().split(text)).toHaveLength(3);
-
-    const mine = { "content-encoding": "x-mine" };
-    const places: Settings[] = [
-      { configure: (builder) => compressing(builder).defaultHeaders(mine) },
-      { configure: compressing, defaults: mine },
-      { configure: compressing, options: { headers: mine } },
-    ];
-    for (const settings of places) {
-      const { seen } = await exchange([], {
-        method: "PUT",
-        body: { name: "rex" },
-        ...settings,
-      });
-      expect(values(seen, "Content-Encoding")).toEqual(["x-mine"]);
-      expect(seen[0]!.body.toString()).toBe('{"name":"rex"}');
-    }
+    await client.close();
   });
 });

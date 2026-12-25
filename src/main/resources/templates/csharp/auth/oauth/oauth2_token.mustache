@@ -1,0 +1,29 @@
+{{>api_info}}
+
+namespace {{packageName}}.Auth.OAuth;
+
+/// <summary>
+/// One token an OAuth2 or OpenID Connect authenticator holds, in a form that can be saved and
+/// handed to <c>RestoreToken</c> in a later process. Read the two secrets with
+/// <see cref="{{secretTypeName}}.{{secretAccessor}}()"/>; every other form of them is redacted.
+/// </summary>
+public sealed record OAuth2Token
+{
+    /// <summary>The access token. An empty one makes the next call refresh.</summary>
+    public required {{secretTypeName}} AccessToken { get; init; }
+
+    /// <summary>The refresh token, or null when the server sent none.</summary>
+    public {{secretTypeName}}? RefreshToken { get; init; }
+
+    /// <summary>
+    /// When the SDK asks for a new token, a little before the server ends this one. Null means
+    /// the server gave no lifetime.
+    /// </summary>
+    public DateTimeOffset? ExpiresAt { get; init; }
+
+    /// <summary>
+    /// The scope set of an operation the token was requested for, empty for a token of the scopes
+    /// the authenticator was configured with.
+    /// </summary>
+    public IReadOnlyList<string> Scopes { get; init; } = [];
+}

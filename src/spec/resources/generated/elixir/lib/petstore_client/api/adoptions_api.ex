@@ -11,8 +11,8 @@
 defmodule PetstoreClient.Api.AdoptionsApiBehaviour do
   @moduledoc """
   The contract of `PetstoreClient.Api.AdoptionsApi`: every operation of the Adoptions API group
-  with its bang, `_with_http_info`, `_as_request` and `_with_streaming_response` forms, at the full
-  arity (the lower arities come from the default arguments of the real module). Depend on it instead of the module to substitute a
+  with its bang and `_with_http_info` forms, at the full arity (the lower arities come from the
+  default arguments of the real module). Depend on it instead of the module to substitute a
   hand-written fake module in your own tests.
   """
 
@@ -40,38 +40,6 @@ defmodule PetstoreClient.Api.AdoptionsApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
-  @callback create_adoption_as_request(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              PetstoreClient.Models.Adoption.t(),
-              PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
-              keyword()
-            ) ::
-              {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
-
-  @callback create_adoption_as_request!(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              PetstoreClient.Models.Adoption.t(),
-              PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
-              keyword()
-            ) ::
-              PetstoreClient.BuiltRequest.t()
-
-  @callback create_adoption_with_streaming_response(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              PetstoreClient.Models.Adoption.t(),
-              PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
-              keyword()
-            ) ::
-              {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
-
-  @callback create_adoption_with_streaming_response!(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              PetstoreClient.Models.Adoption.t(),
-              PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
-              keyword()
-            ) ::
-              PetstoreClient.ByteStream.t()
-
   @callback find_pets_by_status(
               PetstoreClient.Api.AdoptionsApi.t(),
               PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
@@ -92,34 +60,6 @@ defmodule PetstoreClient.Api.AdoptionsApiBehaviour do
               keyword()
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
-
-  @callback find_pets_by_status_as_request(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
-              keyword()
-            ) ::
-              {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
-
-  @callback find_pets_by_status_as_request!(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
-              keyword()
-            ) ::
-              PetstoreClient.BuiltRequest.t()
-
-  @callback find_pets_by_status_with_streaming_response(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
-              keyword()
-            ) ::
-              {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
-
-  @callback find_pets_by_status_with_streaming_response!(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
-              keyword()
-            ) ::
-              PetstoreClient.ByteStream.t()
 
   @callback get_adoption(
               PetstoreClient.Api.AdoptionsApi.t(),
@@ -144,38 +84,6 @@ defmodule PetstoreClient.Api.AdoptionsApiBehaviour do
               keyword()
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
-
-  @callback get_adoption_as_request(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              String.t(),
-              PetstoreClient.Api.Options.GetAdoptionOptions.t() | nil,
-              keyword()
-            ) ::
-              {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
-
-  @callback get_adoption_as_request!(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              String.t(),
-              PetstoreClient.Api.Options.GetAdoptionOptions.t() | nil,
-              keyword()
-            ) ::
-              PetstoreClient.BuiltRequest.t()
-
-  @callback get_adoption_with_streaming_response(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              String.t(),
-              PetstoreClient.Api.Options.GetAdoptionOptions.t() | nil,
-              keyword()
-            ) ::
-              {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
-
-  @callback get_adoption_with_streaming_response!(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              String.t(),
-              PetstoreClient.Api.Options.GetAdoptionOptions.t() | nil,
-              keyword()
-            ) ::
-              PetstoreClient.ByteStream.t()
 
   @callback upload_adoption_contract(
               PetstoreClient.Api.AdoptionsApi.t(),
@@ -203,24 +111,6 @@ defmodule PetstoreClient.Api.AdoptionsApiBehaviour do
               keyword()
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
-
-  @callback upload_adoption_contract_as_request(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              String.t(),
-              PetstoreClient.BodySource.t(),
-              PetstoreClient.Api.Options.UploadAdoptionContractOptions.t() | nil,
-              keyword()
-            ) ::
-              {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
-
-  @callback upload_adoption_contract_as_request!(
-              PetstoreClient.Api.AdoptionsApi.t(),
-              String.t(),
-              PetstoreClient.BodySource.t(),
-              PetstoreClient.Api.Options.UploadAdoptionContractOptions.t() | nil,
-              keyword()
-            ) ::
-              PetstoreClient.BuiltRequest.t()
 end
 
 defmodule PetstoreClient.Api.AdoptionsApi do
@@ -281,11 +171,11 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   ## Parameters
     * `adoption` - Adoption
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none) and `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written) and `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -343,7 +233,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   end
 
   @doc """
-  Same as `create_adoption` but returns the full `ApiResult`.
+  Create an adoption request, with its status code, headers and body.
   """
   @spec create_adoption_with_http_info(
           t(),
@@ -354,17 +244,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
           {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
   @impl true
   def create_adoption_with_http_info(%__MODULE__{} = api, adoption, options \\ nil, opts \\ []) do
-    PetstoreClient.Api.BaseApi.invoke(
-      api,
-      create_adoption_call_params(api, adoption, options, opts)
-    )
-  end
-
-  # Checks the arguments of `create_adoption` and describes its call.
-  defp create_adoption_call_params(%__MODULE__{} = api, adoption, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`,
-    # `:request_url`, `:cancellation_token`, `:server` when it declares
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
@@ -372,17 +254,14 @@ defmodule PetstoreClient.Api.AdoptionsApi do
       Keyword.validate!(opts, [
         :timeout,
         :headers,
-        :omit_headers,
         :max_retries,
         :raw_query,
         :raw_body,
-        :request_url,
         :cancellation_token
       ])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `omit_headers`, `max_retries`, `raw_query`, `raw_body` and `request_url`,
-    # overridden by the same keys of `opts`.
+    # `max_retries`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -406,101 +285,20 @@ defmodule PetstoreClient.Api.AdoptionsApi do
     request_body =
       PetstoreClient.ObjectSerializer.prepare_body(adoption, PetstoreClient.Models.Adoption)
 
-    PetstoreClient.Api.BaseApi.at_request_url(api, %{
-      method: :POST,
-      path: path,
-      query_params: query_params,
-      header_params: header_params,
-      body: request_body,
-      accepts: ["application/json"],
-      content_type: "application/json",
-      return_type: "Adoption",
-      auth: auth,
-      call: Keyword.put(call, :operation, {"createAdoption", "/adoptions"}),
-      errors: %{}
-    })
-  end
-
-  @doc """
-  Builds the request of `create_adoption` and returns it without sending it: the method, the URL,
-  the headers with the credential, and the body.
-
-  The arguments are those of the operation, and the call hook is not called.
-  """
-  @spec create_adoption_as_request(
-          t(),
-          PetstoreClient.Models.Adoption.t(),
-          PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
-          keyword()
-        ) :: {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
-  @impl true
-  def create_adoption_as_request(%__MODULE__{} = api, adoption, options \\ nil, opts \\ []) do
-    PetstoreClient.Api.BaseApi.as_request(
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
       api,
-      create_adoption_call_params(api, adoption, options, opts)
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/json",
+      "Adoption",
+      auth,
+      Keyword.put(call, :operation, {"createAdoption", "/adoptions"}),
+      %{}
     )
-  end
-
-  @doc """
-  Bang version of `create_adoption_as_request`. Raises on error.
-  """
-  @spec create_adoption_as_request!(
-          t(),
-          PetstoreClient.Models.Adoption.t(),
-          PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
-          keyword()
-        ) :: PetstoreClient.BuiltRequest.t()
-  @impl true
-  def create_adoption_as_request!(%__MODULE__{} = api, adoption, options \\ nil, opts \\ []) do
-    case create_adoption_as_request(api, adoption, options, opts) do
-      {:ok, request} -> request
-      {:error, error} -> raise error
-    end
-  end
-
-  @doc """
-  Performs `create_adoption` and returns once the response headers arrive, with the body unread and
-  undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
-  """
-  @spec create_adoption_with_streaming_response(
-          t(),
-          PetstoreClient.Models.Adoption.t(),
-          PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
-          keyword()
-        ) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
-  @impl true
-  def create_adoption_with_streaming_response(
-        %__MODULE__{} = api,
-        adoption,
-        options \\ nil,
-        opts \\ []
-      ) do
-    PetstoreClient.Api.BaseApi.invoke_streaming(
-      api,
-      create_adoption_call_params(api, adoption, options, opts)
-    )
-  end
-
-  @doc """
-  Bang version of `create_adoption_with_streaming_response`. Raises on error.
-  """
-  @spec create_adoption_with_streaming_response!(
-          t(),
-          PetstoreClient.Models.Adoption.t(),
-          PetstoreClient.Api.Options.CreateAdoptionOptions.t() | nil,
-          keyword()
-        ) :: PetstoreClient.ByteStream.t()
-  @impl true
-  def create_adoption_with_streaming_response!(
-        %__MODULE__{} = api,
-        adoption,
-        options \\ nil,
-        opts \\ []
-      ) do
-    case create_adoption_with_streaming_response(api, adoption, options, opts) do
-      {:ok, stream} -> stream
-      {:error, error} -> raise error
-    end
   end
 
   @doc """
@@ -510,11 +308,11 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none) and `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written) and `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -583,7 +381,11 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   end
 
   @doc """
-  Same as `find_pets_by_status` but returns the full `ApiResult`.
+  Finds Pets by status, with its status code, headers and body.
+
+  ## See also
+
+    * [Find out more about filtering](https://example.com/docs/filtering)
   """
   @deprecated "This operation is deprecated."
   @spec find_pets_by_status_with_http_info(
@@ -594,14 +396,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
           {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
   @impl true
   def find_pets_by_status_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
-    PetstoreClient.Api.BaseApi.invoke(api, find_pets_by_status_call_params(api, options, opts))
-  end
-
-  # Checks the arguments of `find_pets_by_status` and describes its call.
-  defp find_pets_by_status_call_params(%__MODULE__{} = api, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`,
-    # `:request_url`, `:cancellation_token`, `:server` when it declares
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
@@ -609,17 +406,14 @@ defmodule PetstoreClient.Api.AdoptionsApi do
       Keyword.validate!(opts, [
         :timeout,
         :headers,
-        :omit_headers,
         :max_retries,
         :raw_query,
         :raw_body,
-        :request_url,
         :cancellation_token
       ])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `omit_headers`, `max_retries`, `raw_query`, `raw_body` and `request_url`,
-    # overridden by the same keys of `opts`.
+    # `max_retries`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -732,95 +526,20 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
     request_body = nil
 
-    PetstoreClient.Api.BaseApi.at_request_url(api, %{
-      method: :GET,
-      path: path,
-      query_params: query_params,
-      header_params: header_params,
-      body: request_body,
-      accepts: ["application/json"],
-      content_type: "application/json",
-      return_type: "[Pet]",
-      auth: auth,
-      call: Keyword.put(call, :operation, {"findPetsByStatus", "/pet/findByStatus"}),
-      errors: %{}
-    })
-  end
-
-  @doc """
-  Builds the request of `find_pets_by_status` and returns it without sending it: the method, the URL,
-  the headers with the credential, and the body.
-
-  The arguments are those of the operation, and the call hook is not called.
-  """
-  @deprecated "This operation is deprecated."
-  @spec find_pets_by_status_as_request(
-          t(),
-          PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
-          keyword()
-        ) :: {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
-  @impl true
-  def find_pets_by_status_as_request(%__MODULE__{} = api, options \\ nil, opts \\ []) do
-    PetstoreClient.Api.BaseApi.as_request(
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
       api,
-      find_pets_by_status_call_params(api, options, opts)
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/json",
+      "[Pet]",
+      auth,
+      Keyword.put(call, :operation, {"findPetsByStatus", "/pet/findByStatus"}),
+      %{}
     )
-  end
-
-  @doc """
-  Bang version of `find_pets_by_status_as_request`. Raises on error.
-  """
-  @deprecated "This operation is deprecated."
-  @spec find_pets_by_status_as_request!(
-          t(),
-          PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
-          keyword()
-        ) :: PetstoreClient.BuiltRequest.t()
-  @impl true
-  def find_pets_by_status_as_request!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
-    case find_pets_by_status_as_request(api, options, opts) do
-      {:ok, request} -> request
-      {:error, error} -> raise error
-    end
-  end
-
-  @doc """
-  Performs `find_pets_by_status` and returns once the response headers arrive, with the body unread and
-  undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
-  """
-  @deprecated "This operation is deprecated."
-  @spec find_pets_by_status_with_streaming_response(
-          t(),
-          PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
-          keyword()
-        ) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
-  @impl true
-  def find_pets_by_status_with_streaming_response(%__MODULE__{} = api, options \\ nil, opts \\ []) do
-    PetstoreClient.Api.BaseApi.invoke_streaming(
-      api,
-      find_pets_by_status_call_params(api, options, opts)
-    )
-  end
-
-  @doc """
-  Bang version of `find_pets_by_status_with_streaming_response`. Raises on error.
-  """
-  @deprecated "This operation is deprecated."
-  @spec find_pets_by_status_with_streaming_response!(
-          t(),
-          PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
-          keyword()
-        ) :: PetstoreClient.ByteStream.t()
-  @impl true
-  def find_pets_by_status_with_streaming_response!(
-        %__MODULE__{} = api,
-        options \\ nil,
-        opts \\ []
-      ) do
-    case find_pets_by_status_with_streaming_response(api, options, opts) do
-      {:ok, stream} -> stream
-      {:error, error} -> raise error
-    end
   end
 
   @doc """
@@ -831,11 +550,11 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   ## Parameters
     * `adoption_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none) and `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written) and `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -900,7 +619,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   end
 
   @doc """
-  Same as `get_adoption` but returns the full `ApiResult`.
+  Fetch the decision on an adoption, with its status code, headers and body.
   """
   @spec get_adoption_with_http_info(
           t(),
@@ -911,17 +630,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
           {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
   @impl true
   def get_adoption_with_http_info(%__MODULE__{} = api, adoption_id, options \\ nil, opts \\ []) do
-    PetstoreClient.Api.BaseApi.invoke(
-      api,
-      get_adoption_call_params(api, adoption_id, options, opts)
-    )
-  end
-
-  # Checks the arguments of `get_adoption` and describes its call.
-  defp get_adoption_call_params(%__MODULE__{} = api, adoption_id, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`,
-    # `:request_url`, `:cancellation_token`, `:server` when it declares
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
@@ -929,17 +640,14 @@ defmodule PetstoreClient.Api.AdoptionsApi do
       Keyword.validate!(opts, [
         :timeout,
         :headers,
-        :omit_headers,
         :max_retries,
         :raw_query,
         :raw_body,
-        :request_url,
         :cancellation_token
       ])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `omit_headers`, `max_retries`, `raw_query`, `raw_body` and `request_url`,
-    # overridden by the same keys of `opts`.
+    # `max_retries`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -1023,101 +731,20 @@ defmodule PetstoreClient.Api.AdoptionsApi do
     header_params = %{}
     request_body = nil
 
-    PetstoreClient.Api.BaseApi.at_request_url(api, %{
-      method: :GET,
-      path: path,
-      query_params: query_params,
-      header_params: header_params,
-      body: request_body,
-      accepts: ["application/json"],
-      content_type: "application/json",
-      return_type: "AdoptionResult",
-      auth: auth,
-      call: Keyword.put(call, :operation, {"getAdoption", "/adoptions/{adoptionId}"}),
-      errors: %{}
-    })
-  end
-
-  @doc """
-  Builds the request of `get_adoption` and returns it without sending it: the method, the URL,
-  the headers with the credential, and the body.
-
-  The arguments are those of the operation, and the call hook is not called.
-  """
-  @spec get_adoption_as_request(
-          t(),
-          String.t(),
-          PetstoreClient.Api.Options.GetAdoptionOptions.t() | nil,
-          keyword()
-        ) :: {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
-  @impl true
-  def get_adoption_as_request(%__MODULE__{} = api, adoption_id, options \\ nil, opts \\ []) do
-    PetstoreClient.Api.BaseApi.as_request(
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
       api,
-      get_adoption_call_params(api, adoption_id, options, opts)
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/json",
+      "AdoptionResult",
+      auth,
+      Keyword.put(call, :operation, {"getAdoption", "/adoptions/{adoptionId}"}),
+      %{}
     )
-  end
-
-  @doc """
-  Bang version of `get_adoption_as_request`. Raises on error.
-  """
-  @spec get_adoption_as_request!(
-          t(),
-          String.t(),
-          PetstoreClient.Api.Options.GetAdoptionOptions.t() | nil,
-          keyword()
-        ) :: PetstoreClient.BuiltRequest.t()
-  @impl true
-  def get_adoption_as_request!(%__MODULE__{} = api, adoption_id, options \\ nil, opts \\ []) do
-    case get_adoption_as_request(api, adoption_id, options, opts) do
-      {:ok, request} -> request
-      {:error, error} -> raise error
-    end
-  end
-
-  @doc """
-  Performs `get_adoption` and returns once the response headers arrive, with the body unread and
-  undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
-  """
-  @spec get_adoption_with_streaming_response(
-          t(),
-          String.t(),
-          PetstoreClient.Api.Options.GetAdoptionOptions.t() | nil,
-          keyword()
-        ) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
-  @impl true
-  def get_adoption_with_streaming_response(
-        %__MODULE__{} = api,
-        adoption_id,
-        options \\ nil,
-        opts \\ []
-      ) do
-    PetstoreClient.Api.BaseApi.invoke_streaming(
-      api,
-      get_adoption_call_params(api, adoption_id, options, opts)
-    )
-  end
-
-  @doc """
-  Bang version of `get_adoption_with_streaming_response`. Raises on error.
-  """
-  @spec get_adoption_with_streaming_response!(
-          t(),
-          String.t(),
-          PetstoreClient.Api.Options.GetAdoptionOptions.t() | nil,
-          keyword()
-        ) :: PetstoreClient.ByteStream.t()
-  @impl true
-  def get_adoption_with_streaming_response!(
-        %__MODULE__{} = api,
-        adoption_id,
-        options \\ nil,
-        opts \\ []
-      ) do
-    case get_adoption_with_streaming_response(api, adoption_id, options, opts) do
-      {:ok, stream} -> stream
-      {:error, error} -> raise error
-    end
   end
 
   @doc """
@@ -1127,11 +754,11 @@ defmodule PetstoreClient.Api.AdoptionsApi do
     * `adoption_id` - String.t()
     * `body` - PetstoreClient.BodySource.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none) and `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written) and `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -1188,7 +815,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   end
 
   @doc """
-  Same as `upload_adoption_contract` but returns the full `ApiResult`.
+  Upload the signed adoption contract, with its status code, headers and body.
   """
   @spec upload_adoption_contract_with_http_info(
           t(),
@@ -1206,17 +833,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
         options \\ nil,
         opts \\ []
       ) do
-    PetstoreClient.Api.BaseApi.invoke(
-      api,
-      upload_adoption_contract_call_params(api, adoption_id, body, options, opts)
-    )
-  end
-
-  # Checks the arguments of `upload_adoption_contract` and describes its call.
-  defp upload_adoption_contract_call_params(%__MODULE__{} = api, adoption_id, body, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`,
-    # `:request_url`, `:cancellation_token`, `:server` when it declares
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
@@ -1224,17 +843,14 @@ defmodule PetstoreClient.Api.AdoptionsApi do
       Keyword.validate!(opts, [
         :timeout,
         :headers,
-        :omit_headers,
         :max_retries,
         :raw_query,
         :raw_body,
-        :request_url,
         :cancellation_token
       ])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `omit_headers`, `max_retries`, `raw_query`, `raw_body` and `request_url`,
-    # overridden by the same keys of `opts`.
+    # `max_retries`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -1277,74 +893,23 @@ defmodule PetstoreClient.Api.AdoptionsApi do
     # content-type is selected; the tag keeps it out of the serializer.
     request_body = {:raw_body, PetstoreClient.BodySource.validate!(body)}
 
-    PetstoreClient.Api.BaseApi.at_request_url(api, %{
-      method: :PUT,
-      path: path,
-      query_params: query_params,
-      header_params: header_params,
-      body: request_body,
-      accepts: [],
-      content_type: "application/octet-stream",
-      return_type: nil,
-      auth: auth,
-      call:
-        Keyword.put(
-          call,
-          :operation,
-          {"uploadAdoptionContract", "/adoptions/{adoptionId}/contract"}
-        ),
-      errors: %{}
-    })
-  end
-
-  @doc """
-  Builds the request of `upload_adoption_contract` and returns it without sending it: the method, the URL,
-  the headers with the credential, and the body.
-
-  The arguments are those of the operation, and the call hook is not called.
-  """
-  @spec upload_adoption_contract_as_request(
-          t(),
-          String.t(),
-          PetstoreClient.BodySource.t(),
-          PetstoreClient.Api.Options.UploadAdoptionContractOptions.t() | nil,
-          keyword()
-        ) :: {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
-  @impl true
-  def upload_adoption_contract_as_request(
-        %__MODULE__{} = api,
-        adoption_id,
-        body,
-        options \\ nil,
-        opts \\ []
-      ) do
-    PetstoreClient.Api.BaseApi.as_request(
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
       api,
-      upload_adoption_contract_call_params(api, adoption_id, body, options, opts)
+      :PUT,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      [],
+      "application/octet-stream",
+      nil,
+      auth,
+      Keyword.put(
+        call,
+        :operation,
+        {"uploadAdoptionContract", "/adoptions/{adoptionId}/contract"}
+      ),
+      %{}
     )
-  end
-
-  @doc """
-  Bang version of `upload_adoption_contract_as_request`. Raises on error.
-  """
-  @spec upload_adoption_contract_as_request!(
-          t(),
-          String.t(),
-          PetstoreClient.BodySource.t(),
-          PetstoreClient.Api.Options.UploadAdoptionContractOptions.t() | nil,
-          keyword()
-        ) :: PetstoreClient.BuiltRequest.t()
-  @impl true
-  def upload_adoption_contract_as_request!(
-        %__MODULE__{} = api,
-        adoption_id,
-        body,
-        options \\ nil,
-        opts \\ []
-      ) do
-    case upload_adoption_contract_as_request(api, adoption_id, body, options, opts) do
-      {:ok, request} -> request
-      {:error, error} -> raise error
-    end
   end
 end

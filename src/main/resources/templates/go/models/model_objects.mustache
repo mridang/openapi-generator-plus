@@ -91,14 +91,12 @@ type {{classname}} struct {
 	//
 	// Deprecated: This property is deprecated.
 {{/vendorExtensions.go.when.deprecations}}
-{{#vendorExtensions.go.when.readOnly}}
-	// Read-only: the server sets this property. It is still sent and received
-	// like any other property.
-{{/vendorExtensions.go.when.readOnly}}
-{{#vendorExtensions.go.when.writeOnly}}
-	// Write-only: the server never returns this property. It is still sent
-	// and received like any other property.
-{{/vendorExtensions.go.when.writeOnly}}
+{{#vendorExtensions.go.readOnlyNotes}}
+	// {{{.}}}
+{{/vendorExtensions.go.readOnlyNotes}}
+{{#vendorExtensions.go.writeOnlyNotes}}
+	// {{{.}}}
+{{/vendorExtensions.go.writeOnlyNotes}}
 	{{! A required key is always written. A nullable optional with a schema default writes a nil
 	    as null (D222); any other optional field is omitted when unset. }}
 	{{name}} {{{typeText}}} `json:"{{{wireLiteral}}}{{{vendorExtensions.go.omitEmpty}}}"`

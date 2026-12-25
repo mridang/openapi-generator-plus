@@ -72,6 +72,13 @@ describe Petstore::Client::TransportOptions do
     _(opts.user_agent).must_match(%r{\A[A-Za-z0-9_.-]+/\d+\.\d+\.\d+\S* \(ruby\)\z})
   end
 
+  # bhv: options940
+  it 'the version constant is the version the default user agent names' do
+    version = Petstore::Client::VERSION
+    _(version).must_equal '2.4.1'
+    _(Petstore::Client::TransportOptions.builder.build.user_agent).must_equal "petstore_client/#{version} (ruby)"
+  end
+
   # bhv: options019
   it 'default Headers defaults to empty map' do
     opts = Petstore::Client::TransportOptions.builder.build

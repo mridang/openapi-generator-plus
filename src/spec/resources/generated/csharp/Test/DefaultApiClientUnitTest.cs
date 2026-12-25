@@ -6272,6 +6272,40 @@ public class DefaultApiClientUnitTest
         Assert.Equal(new[] { "Bearer t1", "Bearer t2" }, handler.Authorizations);
     }
 
+    [Theory(
+        DisplayName = "a retry the authenticator of the SDK fails for reports the failure that asked for it"
+    )]
+    [Trait("bhv", "retries062")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async global::System.Threading.Tasks.Task ARetryTheAuthenticatorFailsForReportsTheFailureThatAskedForIt(
+        bool own
+    )
+    {
+        var handler = new SequenceHandler(_ => Respond(503));
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().MaxRetries(1).Build()
+        );
+        Exception failure = own
+            ? new System.IO.IOException("the disk is full")
+            : new OAuth2TokenException("no token");
+        global::System.Threading.Tasks.Task<ApiHttpResponse> SendAsync()
+        {
+            return SendGet(client, refresh: () => throw failure);
+        }
+
+        if (own)
+        {
+            Assert.Same(failure, await Assert.ThrowsAsync<System.IO.IOException>(SendAsync));
+        }
+        else
+        {
+            Assert.Equal(503, (await SendAsync()).StatusCode);
+        }
+        Assert.Single(handler.Requests);
+    }
+
     private sealed class DropThenAnswerHandler : HttpMessageHandler
     {
         public int Attempts { get; private set; }

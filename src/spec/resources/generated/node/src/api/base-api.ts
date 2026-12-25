@@ -13,11 +13,10 @@ import type {
   SendStreamingOptions,
 } from "../api-client.js";
 import type { ApiResult } from "../api-result.js";
-import { BuiltRequest } from "../built-request.js";
 import type { ResponseHeaders } from "../response-headers.js";
 import type { Authenticator } from "../auth/authenticator.js";
 import type { CallHook, CallObserver, RetryInfo } from "../call-hook.js";
-import { NO_AUTH, isNoAuth } from "../auth/authenticator.js";
+import { isNoAuth } from "../auth/authenticator.js";
 import { isHttpAwareAuthenticator } from "../auth/http-aware-authenticator.js";
 import { isChallengeAuthenticator } from "../auth/digest-authenticator.js";
 import type { ChallengeAuthenticator } from "../auth/digest-authenticator.js";
@@ -33,7 +32,7 @@ import type { ErrorSchemas } from "../errors/index.js";
 import { AbstractApiClient, requestTimedOut } from "../abstract-api-client.js";
 import type { ApiStreamResponse } from "../api-stream-response.js";
 import { BodySource } from "../body-source.js";
-import { base64Decode, gzipBytes, utf8Bytes, utf8Text } from "../bytes.js";
+import { base64Decode, utf8Bytes, utf8Text } from "../bytes.js";
 import { ByteStream } from "../byte-stream.js";
 import { systemClock, type Clock } from "../clock.js";
 import { JsonLinesStream } from "../json-lines-stream.js";
@@ -54,71 +53,6 @@ import {
   ValueSerializer,
 } from "../value-serializer.js";
 import { injectTraceContext } from "../trace-context-util.js";
-
-/**
- * One call of an operation, as the private method of the operation that checks its arguments
- * describes it. Every way to make the call (the result, a stream, one page of a list, the request
- * that is not sent) starts from it.
- *
- * @internal
- */
-export interface OperationCall {
-  /** The HTTP method. */
-  readonly method: string;
-  /** The path with its parameters substituted, or an absolute http or https URL. */
-  readonly path: string;
-  /** The query parameters. */
-  readonly queryParams: Readonly<Record<string, unknown>>;
-  /** The header parameters of the operation. */
-  readonly headerParams: Record<string, string>;
-  /** The request body, not serialized yet, or null for none. */
-  readonly body: unknown;
-  /** The response content types the operation accepts. */
-  readonly accepts: string[];
-  /** The request content type. */
-  readonly contentType: string;
-  /** The authenticator of the operation, `NO_AUTH` for none, or undefined for the client-level one. */
-  readonly auth: Authenticator | null | undefined;
-  /** Whether the body is `format: binary` bytes sent unchanged. */
-  readonly rawBody: boolean;
-  /** The operation name, used in error messages. */
-  readonly operationName: string;
-  /** The per-call options; only a stream call uses the settings of a stream. */
-  readonly requestOptions: StreamOptions | undefined;
-  /** The typed error schemas of the operation, by status. */
-  readonly errorSchemas: ErrorSchemas | undefined;
-  /** The operation id exactly as written in the spec, given to the call hook. */
-  readonly operationId: string;
-  /** The spec path template of the operation, given to the call hook. */
-  readonly urlTemplate: string;
-  /** The model name of the body, checked against its schema when `validateConstraints` is on. */
-  readonly bodyType?: string | undefined;
-}
-
-/** A request body as the base API hands it to the transport. */
-type RequestBody =
-  string | Uint8Array | Record<string, unknown> | BodySource | null;
-
-/** The URL, the headers and the credential of a call, before its hook runs and its body is written. */
-interface PreparedCall {
-  readonly url: string;
-  readonly headers: Record<string, string>;
-  /** The request body with the defaults of its schema, not serialized yet. */
-  readonly body: unknown;
-  readonly signal: AbortSignal | undefined;
-  /** The authenticator of the call, or null for none. */
-  readonly effectiveAuth: Authenticator | null;
-  /** The authenticator that a 401 may renew, or null when the caller sent its own Authorization. */
-  readonly renewableAuth: Authenticator | null;
-  /** The credential headers in the request. */
-  readonly sentHeaders: Record<string, string>;
-  /** The credential headers without those a per-call header replaces. */
-  readonly withoutCallHeaders: (
-    credentials: Record<string, string>,
-  ) => Record<string, string>;
-  /** The header that carries the attempt number, or null when the SDK sends none. */
-  readonly attemptHeader: string | null;
-}
 
 /**
  * Base class for all API classes. Provides the invokeApi method that
@@ -321,7 +255,9 @@ export abstract class BaseApi {
    *   undefined to use the client-level authenticator
    * @param rawBody whether the body is `format: binary` bytes sent unchanged
    * @param returnKind how a non-JSON success body is read: `string` for a plain
-   *   string return, `binary` for a `format: binary` return, `model` otherwise
+   *   string return, `binary` for a `format: binary` return, `byte` for a
+   *   `format: byte` return, `union` for the success bodies
+   *   of several statuses, `model` otherwise
    * @param operationName the operation name, used in error messages
    * @param requestOptions per-call options: its `signal` cancels this call and is
    *   merged with the client-level `cancellationToken` of the transport options; its
@@ -347,7 +283,7 @@ export abstract class BaseApi {
     returnType: ((json: unknown, statusCode: number) => T) | null,
     auth?: Authenticator | null,
     rawBody = false,
-    returnKind?: "model" | "string" | "binary",
+    returnKind?: "model" | "string" | "binary" | "byte" | "union",
     operationName = "",
     requestOptions?: RequestOptions,
     errorSchemas?: ErrorSchemas,
@@ -355,26 +291,25 @@ export abstract class BaseApi {
     urlTemplate = "",
     bodyType?: string,
   ): Promise<ApiResult<T>> {
-    return this.invokeForResult(
-      this.atRequestUrl({
-        method,
-        path,
-        queryParams,
-        headerParams,
-        body,
-        accepts,
-        contentType,
-        auth,
-        rawBody,
-        operationName,
-        requestOptions,
-        errorSchemas,
-        operationId,
-        urlTemplate,
-        bodyType,
-      }),
+    return this.invokeCall(
+      false,
+      method,
+      path,
+      queryParams,
+      headerParams,
+      body,
+      accepts,
+      contentType,
       returnType,
+      auth,
+      rawBody,
       returnKind,
+      operationName,
+      requestOptions,
+      errorSchemas,
+      operationId,
+      urlTemplate,
+      bodyType,
     );
   }
 
@@ -429,24 +364,25 @@ export abstract class BaseApi {
     urlTemplate = "",
     bodyType?: string,
   ): Promise<ApiResult<ByteStream>> {
-    return this.invokeForStream(
-      this.atRequestUrl({
-        method,
-        path,
-        queryParams,
-        headerParams,
-        body,
-        accepts,
-        contentType,
-        auth,
-        rawBody,
-        operationName,
-        requestOptions,
-        errorSchemas,
-        operationId,
-        urlTemplate,
-        bodyType,
-      }),
+    return this.invokeCall<ByteStream>(
+      true,
+      method,
+      path,
+      queryParams,
+      headerParams,
+      body,
+      accepts,
+      contentType,
+      null,
+      auth,
+      rawBody,
+      undefined,
+      operationName,
+      requestOptions,
+      errorSchemas,
+      operationId,
+      urlTemplate,
+      bodyType,
     );
   }
 
@@ -493,25 +429,37 @@ export abstract class BaseApi {
     urlTemplate = "",
     bodyType?: string,
   ): Promise<JsonLinesStream<T>> {
-    return this.invokeForJsonLines(
-      this.atRequestUrl({
-        method,
-        path,
-        queryParams,
-        headerParams,
-        body,
-        accepts,
-        contentType,
-        auth,
-        rawBody,
-        operationName,
-        requestOptions: streamOptions,
-        errorSchemas,
-        operationId,
-        urlTemplate,
-        bodyType,
-      }),
-      decode,
+    assertValidStreamOptions(streamOptions);
+    const result = await this.invokeCall<ByteStream>(
+      true,
+      method,
+      path,
+      queryParams,
+      headerParams,
+      body,
+      accepts,
+      contentType,
+      null,
+      auth,
+      rawBody,
+      undefined,
+      operationName,
+      streamOptions,
+      errorSchemas,
+      operationId,
+      urlTemplate,
+      bodyType,
+    );
+    const decoder = (line: string): T => {
+      const json = ObjectSerializer.parseJson(line);
+      return decode === null ? (json as T) : decode(json);
+    };
+    return new JsonLinesStream<T>(
+      result.data as ByteStream,
+      decoder,
+      streamOptions?.maxEventBytes ?? 1024 * 1024,
+      method,
+      BaseApi.pathOf(path),
       recordSeparated,
     );
   }
@@ -562,112 +510,52 @@ export abstract class BaseApi {
     urlTemplate = "",
     bodyType?: string,
   ): Promise<SseStream<T>> {
-    return this.invokeForSse(
-      this.atRequestUrl({
+    const sseHeaders: Record<string, string> = { ...headerParams };
+    const has = (
+      headers: Readonly<Record<string, string>> | undefined,
+      name: string,
+    ): boolean =>
+      Object.keys(headers ?? {}).some(
+        (key) => key.toLowerCase() === name.toLowerCase(),
+      );
+    for (const [name, value] of [
+      ["Cache-Control", "no-cache"],
+      ["Accept-Encoding", "identity"],
+    ] as const) {
+      if (
+        !has(sseHeaders, name) &&
+        !has(this.config.defaultHeaders, name) &&
+        !has(streamOptions?.headers, name)
+      ) {
+        sseHeaders[name] = value;
+      }
+    }
+    const opener = async (lastEventId: string): Promise<ByteStream> => {
+      const headers = { ...sseHeaders };
+      if (lastEventId !== "") {
+        headers["Last-Event-ID"] = lastEventId;
+      }
+      const result = await this.invokeCall<ByteStream>(
+        true,
         method,
         path,
-        queryParams,
-        headerParams,
+        { ...queryParams },
+        headers,
         body,
         accepts,
         contentType,
+        null,
         auth,
         rawBody,
+        undefined,
         operationName,
-        requestOptions: streamOptions,
+        streamOptions,
         errorSchemas,
         operationId,
         urlTemplate,
         bodyType,
-      }),
-      decode,
-      terminator,
-    );
-  }
-
-  /**
-   * Make a call and return its status, headers, raw body and decoded data.
-   *
-   * @internal
-   * @param call the call
-   * @param returnType deserialization function (or null for void)
-   * @param returnKind how a non-JSON success body is read: `string` for a plain
-   *   string return, `binary` for a `format: binary` return, `model` otherwise
-   * @returns the result of the call
-   */
-  protected async invokeForResult<T>(
-    call: OperationCall,
-    returnType: ((json: unknown, statusCode: number) => T) | null,
-    returnKind?: "model" | "string" | "binary",
-  ): Promise<ApiResult<T>> {
-    return this.invokeCall<T>(false, call, returnType, returnKind);
-  }
-
-  /**
-   * Make a call and return as soon as the response headers arrive, with the body unread.
-   *
-   * @internal
-   * @param call the call
-   * @returns the result whose data is the open {@link ByteStream}; its raw body is empty
-   * @throws TypeError if the transport cannot stream
-   */
-  protected async invokeForStream(
-    call: OperationCall,
-  ): Promise<ApiResult<ByteStream>> {
-    return this.invokeCall<ByteStream>(true, call, null, undefined);
-  }
-
-  /**
-   * Make a call whose response is JSON Lines and return its items as a lazy stream.
-   *
-   * @internal
-   * @param call the call, whose options hold the stream settings
-   * @param decode decodes the parsed JSON of one line, or null to hand each line over as the parsed value
-   * @param recordSeparated whether each record starts with the RFC 7464 record separator
-   * @returns the open stream of items
-   */
-  protected async invokeForJsonLines<T>(
-    call: OperationCall,
-    decode: ((json: unknown) => T) | null,
-    recordSeparated: boolean,
-  ): Promise<JsonLinesStream<T>> {
-    const streamOptions = call.requestOptions;
-    assertValidStreamOptions(streamOptions);
-    const result = await this.invokeForStream(call);
-    const decoder = (line: string): T => {
-      const json = ObjectSerializer.parseJson(line);
-      return decode === null ? (json as T) : decode(json);
-    };
-    return new JsonLinesStream<T>(
-      result.data as ByteStream,
-      decoder,
-      streamOptions?.maxEventBytes ?? 1024 * 1024,
-      call.method,
-      BaseApi.pathOf(call.path),
-      recordSeparated,
-    );
-  }
-
-  /**
-   * Make a call whose response is server-sent events and return its events as a lazy stream that
-   * reconnects.
-   *
-   * @internal
-   * @param call the call, whose options hold the stream settings
-   * @param decode decodes the parsed JSON of the `data` field, or null to hand it over as a string
-   * @param terminator a `data` value that ends the stream and is not delivered, or null
-   * @returns the open stream of events
-   */
-  protected async invokeForSse<T>(
-    call: OperationCall,
-    decode: ((json: unknown) => T) | null,
-    terminator: string | null,
-  ): Promise<SseStream<T>> {
-    const streamOptions = call.requestOptions;
-    const opener = async (lastEventId: string): Promise<ByteStream> => {
-      const headerParams = this.eventStreamHeaders(call, lastEventId);
-      return (await this.invokeForStream({ ...call, headerParams }))
-        .data as ByteStream;
+      );
+      return result.data as ByteStream;
     };
     const decoder =
       decode === null
@@ -682,10 +570,10 @@ export abstract class BaseApi {
       decoder,
       terminator,
       streamOptions,
-      call.body != null,
-      !AbstractApiClient.isReplayableRequestBody(call.body),
-      call.method,
-      BaseApi.pathOf(call.path),
+      body != null,
+      !AbstractApiClient.isReplayableRequestBody(body),
+      method,
+      BaseApi.pathOf(path),
       signal,
       this.clockOf(),
       this.apiClient instanceof AbstractApiClient
@@ -695,204 +583,51 @@ export abstract class BaseApi {
   }
 
   /**
-   * The header parameters of a call that opens an event stream: those of the operation, the ones
-   * every event stream sends unless the caller set them, and the id to resume from.
+   * The call shared by {@link invokeApiForResult} and {@link invokeApiForStream}:
+   * URL, headers, authentication, the call hook and the send; `stream` selects
+   * what the send hands back.
    */
-  private eventStreamHeaders(
-    call: OperationCall,
-    lastEventId: string,
-  ): Record<string, string> {
-    const headers: Record<string, string> = { ...call.headerParams };
-    const defaults = AbstractApiClient.withoutHeaders(
-      this.config.defaultHeaders,
-      call.requestOptions?.omitHeaders,
-    );
-    for (const [name, value] of [
-      ["Cache-Control", "no-cache"],
-      ["Accept-Encoding", "identity"],
-    ] as const) {
-      if (
-        ![headers, defaults, call.requestOptions?.headers].some((layer) =>
-          BaseApi.hasHeader(layer, name),
-        )
-      ) {
-        headers[name] = value;
-      }
-    }
-    if (lastEventId !== "") {
-      headers["Last-Event-ID"] = lastEventId;
-    }
-    return headers;
-  }
-
-  /** Whether a header map holds a header of this name, in any case. */
-  private static hasHeader(
-    headers: Readonly<Record<string, string>> | undefined,
-    name: string,
-  ): boolean {
-    return Object.keys(headers ?? {}).some(
-      (key) => key.toLowerCase() === name.toLowerCase(),
-    );
-  }
-
-  /**
-   * Build the request that a call would send first, without sending it and without calling the
-   * call hook (D964).
-   *
-   * @internal
-   * @param call the call
-   * @returns the finished request
-   */
-  protected async invokeForRequest(call: OperationCall): Promise<BuiltRequest> {
-    assertValidStreamOptions(call.requestOptions);
-    const described = call.accepts.includes("text/event-stream")
-      ? {
-          ...call,
-          headerParams: this.eventStreamHeaders(
-            call,
-            call.requestOptions?.lastEventId ?? "",
-          ),
-        }
-      : call;
-    const prepared = await this.prepareCall(described);
-    const { url, headers } = prepared;
-    const { body } = await this.prepareBody(described, prepared);
-    return new BuiltRequest(
-      call.method,
-      url,
-      headers,
-      body instanceof Blob
-        ? BodySource.fromFactory(() => body.stream(), body.size)
-        : AbstractApiClient.asSingleBody(body, headers),
-    );
-  }
-
-  /**
-   * Apply the per-call `requestUrl`: the URL takes the place of the path and the query, and the
-   * credential stays at home when the URL has another origin than the base URL (D966).
-   *
-   * @internal
-   * @param call the call as the operation describes it
-   * @returns the call to make
-   * @throws TypeError if the URL is not an absolute http or https URL
-   */
-  protected atRequestUrl(call: OperationCall): OperationCall {
-    const requestUrl = call.requestOptions?.requestUrl;
-    if (requestUrl == null) {
-      return call;
-    }
-    if (!BaseApi.isAbsoluteHttpUrl(requestUrl)) {
-      throw new TypeError("requestUrl must be an absolute http or https URL");
-    }
-    return {
-      ...call,
-      /* A fragment is never sent, and a query appended after it would not be either. */
-      path: requestUrl.split("#")[0]!,
-      queryParams: {},
-      auth: BaseApi.credentialAllowed(requestUrl, this.config.baseUrl, [])
-        ? call.auth
-        : NO_AUTH,
-    };
-  }
-
-  /** Whether a text is an http or https URL with a host. */
-  private static isAbsoluteHttpUrl(text: unknown): boolean {
-    return (
-      typeof text === "string" &&
-      /^https?:\/\/[^/?#]/.test(text) &&
-      URL.canParse(text)
-    );
-  }
-
-  /**
-   * Whether a request may carry the credential of the client to a path: always for a path under the
-   * base URL, and for an absolute URL only when its origin is that of the base URL or one of
-   * `origins`. A URL that holds user information or a backslash before its path is refused, because
-   * two URL parsers can read a different host from it.
-   *
-   * @param path the path or the absolute URL of the request
-   * @param baseUrl the base URL of the client
-   * @param origins further origins that may get the credential
-   * @returns true when the credential may be sent
-   */
-  private static credentialAllowed(
+  private async invokeCall<T>(
+    stream: boolean,
+    method: string,
     path: string,
-    baseUrl: string,
-    origins: readonly string[],
-  ): boolean {
-    const mark = path.indexOf("://");
-    if (path.startsWith("/") || mark < 0) {
-      return true;
-    }
-    const authority = path.slice(mark + 3).split(/[/?#]/)[0]!;
-    if (/[@\\]/.test(authority) || !URL.canParse(path)) {
-      return false;
-    }
-    const { origin } = new URL(path);
-    return [baseUrl, ...origins].some(
-      (allowed) => URL.canParse(allowed) && new URL(allowed).origin === origin,
-    );
-  }
-
-  /**
-   * The options of one page of a `...Pages` method: a `requestUrl` names the first page only.
-   *
-   * @internal
-   * @param requestOptions the per-call options, if any
-   * @param first whether this is the first page
-   * @returns the options of the page
-   */
-  protected static pageOptions(
+    queryParams: Record<string, unknown>,
+    headerParams: Record<string, string>,
+    body: unknown,
+    accepts: string[],
+    contentType: string,
+    returnType: ((json: unknown, statusCode: number) => T) | null,
+    auth: Authenticator | null | undefined,
+    rawBody: boolean,
+    returnKind: "model" | "string" | "binary" | "byte" | "union" | undefined,
+    operationName: string,
     requestOptions: RequestOptions | undefined,
-    first: boolean,
-  ): RequestOptions | undefined {
-    return first
-      ? requestOptions
-      : { ...requestOptions, requestUrl: undefined };
-  }
-
-  /**
-   * The options that fetch the page a next link named. The link holds the whole query, and the
-   * paginator has checked its origin.
-   *
-   * @internal
-   * @param requestOptions the per-call options, if any
-   * @param pageUrl the URL of the page, or undefined for the first one
-   * @returns the options of the page
-   */
-  protected static followPage(
-    requestOptions: RequestOptions | undefined,
-    pageUrl: string | undefined,
-  ): RequestOptions | undefined {
-    return pageUrl === undefined
-      ? requestOptions
-      : { ...requestOptions, requestUrl: pageUrl, rawQuery: undefined };
-  }
-
-  /**
-   * Check a call and build its URL, its headers and its credential: everything of the first attempt
-   * but the body. Nothing is sent, except by a credential that asks for a token.
-   */
-  private async prepareCall(call: OperationCall): Promise<PreparedCall> {
-    const { method, path, accepts, contentType, auth, requestOptions } = call;
-    let { body } = call;
-    const queryParams: Record<string, unknown> = { ...call.queryParams };
+    errorSchemas: ErrorSchemas | undefined,
+    operationId: string,
+    urlTemplate: string,
+    bodyType: string | undefined,
+  ): Promise<ApiResult<T>> {
     BaseApi.checkCallLimits(requestOptions);
-    this.checkRawBody(body, contentType, call.rawBody, requestOptions?.rawBody);
+    this.checkRawBody(body, contentType, rawBody, requestOptions?.rawBody);
     /* The opt-in constraint check runs before anything is built or sent, so a
      * refused body never reaches the call hook or the transport. */
     if (
       this.config.validateConstraints &&
       body != null &&
-      call.bodyType !== undefined
+      bodyType !== undefined
     ) {
-      ConstraintValidator.validate(body, call.bodyType);
+      ConstraintValidator.validate(body, bodyType);
     }
-    if (!call.rawBody) {
-      body = ObjectSerializer.withSchemaDefaults(body, call.bodyType);
+    if (!rawBody) {
+      body = ObjectSerializer.withSchemaDefaults(body, bodyType);
     }
     const callStart = this.clockOf().monotonic();
     const callTimeout = requestOptions?.timeout;
+    const callMaxRetries = requestOptions?.maxRetries;
+    /* Only a stream call carries an idle timeout, in its StreamOptions. */
+    const callIdleTimeout = (
+      requestOptions as { readonly idleTimeout?: number | null } | undefined
+    )?.idleTimeout;
     let url: string;
     if (path.startsWith("http://") || path.startsWith("https://")) {
       url = path;
@@ -1003,11 +738,8 @@ export abstract class BaseApi {
       }
       Object.assign(headers, layer);
     };
-    const omitted = requestOptions?.omitHeaders;
-    overlay(
-      AbstractApiClient.withoutHeaders(this.config.defaultHeaders, omitted),
-    );
-    overlay(call.headerParams);
+    overlay(this.config.defaultHeaders);
+    overlay(headerParams);
     /* Per-call headers replace a header of the same name set by the client
      * defaults, the operation or the authenticator (D21). */
     overlay(callHeaders);
@@ -1027,9 +759,14 @@ export abstract class BaseApi {
     const renewableAuth = callHeaderNames.has("authorization")
       ? null
       : effectiveAuth;
-    const sentHeaders = withoutCallHeaders(credentialHeaders);
+    /* The credential of the last attempt, as the authenticator produced it: a hook may
+     * replace a header, which says nothing about the token to drop. A retry of the
+     * transport asks for the headers again, so it may carry a newer token than the first one. */
+    let sentHeaders: Record<string, string> = {};
     if (effectiveAuth) {
-      overlay(sentHeaders);
+      const authHeaders = withoutCallHeaders(credentialHeaders);
+      sentHeaders = authHeaders;
+      overlay(authHeaders);
       /* A Cookie header carries several independent cookies, so the credential is joined to the
        * one of the call, after it, and does not give way to it as another header does (D404). */
       const cookieEntries = Object.entries(effectiveAuth.getCookieParams());
@@ -1084,112 +821,17 @@ export abstract class BaseApi {
     }
     /* The idempotency key belongs to the call: it is made once, so the hook sees it and every
      * retry, redirect and replay sends the same value (D450). A key of the caller is kept. */
-    let attemptHeader: string | null = null;
     if (this.apiClient instanceof AbstractApiClient) {
+      const present = new Set(
+        Object.keys(headers).map((name) => name.toLowerCase()),
+      );
       for (const [name, key] of Object.entries(
-        this.apiClient.idempotencyHeaders(method, omitted),
+        this.apiClient.idempotencyHeaders(method),
       )) {
-        if (!BaseApi.hasHeader(headers, name)) headers[name] = key;
-      }
-      /* The number of the first attempt; the transport counts on from it at each retry (D962). */
-      attemptHeader = this.apiClient.attemptHeader(omitted);
-      if (attemptHeader !== null && BaseApi.hasHeader(headers, attemptHeader)) {
-        attemptHeader = null;
-      }
-      if (attemptHeader !== null) {
-        headers[attemptHeader] = "1";
+        if (!present.has(name.toLowerCase())) headers[name] = key;
       }
     }
     injectTraceContext(headers);
-    return {
-      url,
-      headers,
-      body,
-      signal,
-      effectiveAuth,
-      renewableAuth,
-      sentHeaders,
-      withoutCallHeaders,
-      attemptHeader,
-    };
-  }
-
-  /**
-   * Write the body of a call, and put the headers that describe it on the call.
-   *
-   * @param call the call
-   * @param prepared the call with its headers, which this method changes
-   * @returns the body to send, and the text it holds when it was compressed
-   */
-  private async prepareBody(
-    call: OperationCall,
-    { headers, body: value }: PreparedCall,
-  ): Promise<{
-    readonly body: RequestBody;
-    readonly plainBody: string | null;
-  }> {
-    const { contentType, rawBody, requestOptions } = call;
-    let body = this.serializeBody(value, contentType, rawBody);
-    if (requestOptions?.rawBody !== undefined) {
-      body = BaseApi.withRawBody(body, requestOptions.rawBody);
-    }
-    if (body === null) {
-      for (const key of Object.keys(headers)) {
-        if (key.toLowerCase() === "content-type") delete headers[key];
-      }
-    }
-    /* Only a body the SDK serialized is a text here: a source, bytes and a multipart body are sent
-     * as they are (D963). The bytes are made once, so every attempt sends the same ones. */
-    if (
-      typeof body !== "string" ||
-      body === "" ||
-      !(
-        this.apiClient instanceof AbstractApiClient &&
-        this.apiClient.compressesRequests(requestOptions?.omitHeaders)
-      ) ||
-      BaseApi.hasHeader(headers, "Content-Encoding")
-    ) {
-      return { body, plainBody: null };
-    }
-    headers["Content-Encoding"] = "gzip";
-    return { body: await gzipBytes(body), plainBody: body };
-  }
-
-  /**
-   * The call shared by {@link invokeForResult} and {@link invokeForStream}: the call hook, the send and
-   * the decoding; `stream` selects what the send hands back.
-   */
-  private async invokeCall<T>(
-    stream: boolean,
-    call: OperationCall,
-    returnType: ((json: unknown, statusCode: number) => T) | null,
-    returnKind: "model" | "string" | "binary" | undefined,
-  ): Promise<ApiResult<T>> {
-    const {
-      method,
-      requestOptions,
-      errorSchemas,
-      operationName,
-      operationId,
-      urlTemplate,
-    } = call;
-    const prepared = await this.prepareCall(call);
-    const {
-      url,
-      headers,
-      signal,
-      effectiveAuth,
-      renewableAuth,
-      withoutCallHeaders,
-      attemptHeader,
-    } = prepared;
-    /* The credential of the last attempt, as the authenticator produced it: a hook may
-     * replace a header, which says nothing about the token to drop. A retry of the
-     * transport asks for the headers again, so it may carry a newer token than the first one. */
-    let sentHeaders = prepared.sentHeaders;
-    const callTimeout = requestOptions?.timeout;
-    const callMaxRetries = requestOptions?.maxRetries;
-    const callIdleTimeout = requestOptions?.idleTimeout;
 
     const callHook = this.config.callHook;
     const observer =
@@ -1212,9 +854,18 @@ export abstract class BaseApi {
     let responseHeaders: ResponseHeaders | null = null;
     let failure: unknown = null;
     try {
-      const written = await this.prepareBody(call, prepared);
-      const { plainBody } = written;
-      let sentBody = written.body;
+      let serializedBody = this.serializeBody(body, contentType, rawBody);
+      if (requestOptions?.rawBody !== undefined) {
+        serializedBody = BaseApi.withRawBody(
+          serializedBody,
+          requestOptions.rawBody,
+        );
+      }
+      if (serializedBody === null) {
+        for (const key of Object.keys(headers)) {
+          if (key.toLowerCase() === "content-type") delete headers[key];
+        }
+      }
 
       let retriesUsed = 0;
       const sendOptions = {
@@ -1228,23 +879,6 @@ export abstract class BaseApi {
           ? {
               onRetry: (info: RetryInfo): void =>
                 BaseApi.notifyRetry(observer, info),
-            }
-          : {}),
-        ...(requestOptions?.omitHeaders != null
-          ? { omitDefaultHeaders: requestOptions.omitHeaders }
-          : {}),
-        /* A number that the hook replaced is the caller's, and is kept. */
-        ...(attemptHeader !== null && headers[attemptHeader] === "1"
-          ? { attemptHeader }
-          : {}),
-        ...(plainBody !== null
-          ? {
-              plainBody: (): string => {
-                /* What the call sends from here on, a replay after a 401 included. */
-                delete headers["Content-Encoding"];
-                sentBody = plainBody;
-                return plainBody;
-              },
             }
           : {}),
         ...(effectiveAuth
@@ -1281,8 +915,6 @@ export abstract class BaseApi {
         }
         return {
           ...sendOptions,
-          /* A call whose compressed body was refused sends the plain one from then on. */
-          ...(sentBody === plainBody ? { plainBody: undefined } : {}),
           ...(left === null ? {} : { timeout: left }),
           ...(retryLimit === undefined
             ? {}
@@ -1294,7 +926,7 @@ export abstract class BaseApi {
           method,
           url,
           headers,
-          () => sentBody,
+          serializedBody,
           renewableAuth,
           () => sentHeaders,
           signal,
@@ -1329,7 +961,7 @@ export abstract class BaseApi {
         method,
         url,
         headers,
-        sentBody,
+        serializedBody,
         sendOptions,
       );
       statusCode = response.statusCode;
@@ -1346,7 +978,7 @@ export abstract class BaseApi {
         response.statusCode === 401 &&
         renewableAuth != null &&
         typeof renewable?.invalidateAccessToken === "function" &&
-        BaseApi.isReplayableBody(sentBody)
+        BaseApi.isReplayableBody(serializedBody)
       ) {
         BaseApi.dropRefusedToken(renewable, sentHeaders);
         let freshAuthHeaders: Record<string, string> | null;
@@ -1376,7 +1008,7 @@ export abstract class BaseApi {
             method,
             url,
             replayHeaders,
-            sentBody,
+            serializedBody,
             replayOptions(),
           );
           statusCode = response.statusCode;
@@ -1389,7 +1021,7 @@ export abstract class BaseApi {
       if (
         response.statusCode === 401 &&
         isChallengeAuthenticator(renewableAuth) &&
-        BaseApi.isReplayableBody(sentBody)
+        BaseApi.isReplayableBody(serializedBody)
       ) {
         const answer = BaseApi.answerChallenge(
           renewableAuth,
@@ -1402,7 +1034,7 @@ export abstract class BaseApi {
             method,
             url,
             BaseApi.withAuthorization(headers, answer),
-            sentBody,
+            serializedBody,
             replayOptions(),
           );
           statusCode = response.statusCode;
@@ -1478,7 +1110,9 @@ export abstract class BaseApi {
    *   undefined to use the client-level authenticator
    * @param rawBody whether the body is `format: binary` bytes sent unchanged
    * @param returnKind how a non-JSON success body is read: `string` for a plain
-   *   string return, `binary` for a `format: binary` return, `model` otherwise
+   *   string return, `binary` for a `format: binary` return, `byte` for a
+   *   `format: byte` return, `union` for the success bodies
+   *   of several statuses, `model` otherwise
    * @param operationName the operation name, used in error messages
    * @param requestOptions per-call options: its `signal` cancels this call and is
    *   merged with the client-level `cancellationToken` of the transport options; its
@@ -1504,7 +1138,7 @@ export abstract class BaseApi {
     returnType: ((json: unknown, statusCode: number) => T) | null,
     auth?: Authenticator | null,
     rawBody = false,
-    returnKind?: "model" | "string" | "binary",
+    returnKind?: "model" | "string" | "binary" | "byte" | "union",
     operationName = "",
     requestOptions?: RequestOptions,
     errorSchemas?: ErrorSchemas,
@@ -1538,7 +1172,9 @@ export abstract class BaseApi {
    * Whether a request can be sent again with the same body, which is what a 401
    * replay needs: no body, text, bytes, or a replayable {@link BodySource}.
    */
-  private static isReplayableBody(body: RequestBody): boolean {
+  private static isReplayableBody(
+    body: string | Uint8Array | Record<string, unknown> | BodySource | null,
+  ): boolean {
     return AbstractApiClient.isReplayableRequestBody(body);
   }
 
@@ -1580,7 +1216,8 @@ export abstract class BaseApi {
     method: string,
     url: string,
     headers: Record<string, string>,
-    sentBody: () => RequestBody,
+    serializedBody:
+      string | Uint8Array | Record<string, unknown> | BodySource | null,
     effectiveAuth: Authenticator | null,
     sentHeaders: () => Record<string, string>,
     signal: AbortSignal | undefined,
@@ -1599,7 +1236,7 @@ export abstract class BaseApi {
       method,
       url,
       headers,
-      sentBody(),
+      serializedBody,
       sendOptions,
     );
     const renewable = effectiveAuth as RenewableAuthenticator | null;
@@ -1607,7 +1244,7 @@ export abstract class BaseApi {
       response.statusCode === 401 &&
       effectiveAuth != null &&
       typeof renewable?.invalidateAccessToken === "function" &&
-      BaseApi.isReplayableBody(sentBody())
+      BaseApi.isReplayableBody(serializedBody)
     ) {
       BaseApi.dropRefusedToken(renewable, sentHeaders());
       let freshAuthHeaders: Record<string, string> | null;
@@ -1636,7 +1273,7 @@ export abstract class BaseApi {
           method,
           url,
           replayHeaders,
-          sentBody(),
+          serializedBody,
           replayOptions(),
         );
       }
@@ -1644,7 +1281,7 @@ export abstract class BaseApi {
     if (
       response.statusCode === 401 &&
       isChallengeAuthenticator(effectiveAuth) &&
-      BaseApi.isReplayableBody(sentBody())
+      BaseApi.isReplayableBody(serializedBody)
     ) {
       const answer = BaseApi.answerChallenge(
         effectiveAuth,
@@ -1658,7 +1295,7 @@ export abstract class BaseApi {
           method,
           url,
           BaseApi.withAuthorization(headers, answer),
-          sentBody(),
+          serializedBody,
           replayOptions(),
         );
       }
@@ -1833,7 +1470,7 @@ export abstract class BaseApi {
     headers: ResponseHeaders,
     body: string,
     returnType: (json: unknown, statusCode: number) => T,
-    returnKind: "model" | "string" | "binary" | undefined,
+    returnKind: "model" | "string" | "binary" | "byte" | "union" | undefined,
     operationName: string,
   ): T {
     const respContentType =
@@ -1854,10 +1491,15 @@ export abstract class BaseApi {
       return (carriesText
         ? body
         : utf8Text(base64Decode(body))) as unknown as T;
-    } else if (returnKind === "binary" && isJson) {
+    } else if (
+      isJson &&
+      (returnKind === "binary" ||
+        (returnKind === "byte" && !body.trimStart().startsWith('"')))
+    ) {
       /* A binary return takes the body bytes even when the server answered
        * with a JSON document (content negotiation): the transport keeps JSON
-       * text verbatim, so its UTF-8 bytes are the body, never a parsed value. */
+       * text verbatim, so its UTF-8 bytes are the body, never a parsed value.
+       * A byte return reads only a JSON string as base64. */
       return utf8Bytes(body) as unknown as T;
     } else if (!isJson) {
       /* The transport stores text bodies verbatim but base64-encodes
@@ -1875,9 +1517,18 @@ export abstract class BaseApi {
         mediaType === "application/xml" ||
         mediaType === "application/javascript" ||
         mediaType.endsWith("+xml");
-      if (returnKind !== "model" && returnKind !== "binary" && isText) {
+      if (returnKind === "byte") {
+        return (isText ? utf8Bytes(body) : base64Decode(body)) as unknown as T;
+      } else if (
+        (returnKind === "string" || returnKind === undefined) &&
+        isText
+      ) {
         return body as unknown as T;
-      } else if (returnKind !== "model") {
+      } else if (returnKind === "union" && !isText) {
+        /* The transport carries a binary body as base64 text: it is handed over
+         * as a format: byte value, which decodes to the bytes. */
+        return returnType(body, statusCode);
+      } else if (returnKind !== "model" && returnKind !== "union") {
         return base64Decode(body) as unknown as T;
       } else {
         throw new SerializationException(
@@ -2002,7 +1653,7 @@ export abstract class BaseApi {
    *   percent-encoding
    */
   private static checkCallLimits(
-    requestOptions: StreamOptions | undefined,
+    requestOptions: RequestOptions | undefined,
   ): void {
     const timeout = requestOptions?.timeout;
     if (timeout !== undefined) assertValidTimeout(timeout);
@@ -2015,7 +1666,9 @@ export abstract class BaseApi {
         `Invalid maxRetries: must be a non-negative integer (got ${maxRetries})`,
       );
     }
-    const idleTimeout = requestOptions?.idleTimeout;
+    const idleTimeout = (
+      requestOptions as { readonly idleTimeout?: number | null } | undefined
+    )?.idleTimeout;
     if (
       idleTimeout !== undefined &&
       idleTimeout !== null &&
@@ -2119,9 +1772,10 @@ export abstract class BaseApi {
    * @throws TypeError if the serialized body is not a JSON object
    */
   private static withRawBody(
-    serialized: RequestBody,
+    serialized:
+      string | Uint8Array | Record<string, unknown> | BodySource | null,
     extra: Record<string, unknown>,
-  ): RequestBody {
+  ): string | Uint8Array | Record<string, unknown> | BodySource | null {
     const entries = Object.entries(extra).filter(
       ([, value]) => value !== undefined,
     );
@@ -2248,7 +1902,7 @@ export abstract class BaseApi {
     body: unknown,
     contentType: string,
     rawBody = false,
-  ): RequestBody {
+  ): string | Uint8Array | Record<string, unknown> | BodySource | null {
     if (body == null) {
       return null;
     }

@@ -80,6 +80,11 @@
 {{/vendorExtensions.rust.contentTypeParameterLines}}
     ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{{vendorExtensions.rust.paginatorPageKey}}}, {{{returnType}}}> {
         self.calls.lock().expect("calls lock").push(format!("{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormat}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormatOptions}}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgument}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgumentOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}));
-        Paginator::from_pages(|| futures_util::stream::once(std::future::ready(Err(Fake{{classname}}::fresh_failure()))))
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = {{packageName}}::DefaultApiClient::new(None);
+        transport.close();
+        {{classname}}::new(std::sync::Arc::new(transport), {{packageName}}::ConfigurationBuilder::new().build(), None)
+            .{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}})
     }
 {{/vendorExtensions.rust.when.opHasPagesMethod}}

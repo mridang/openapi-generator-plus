@@ -19,16 +19,16 @@ public struct RequestOptions: Sendable {
   /// Per-call retry limit. Replaces the transport's `maxRetries` for this
   /// call; 0 turns retries off and nil keeps the transport's value.
   public let maxRetries: Int?
-  /// The names, in any case, of default headers to leave out of this call: it
-  /// is sent as if neither the configuration nor the transport options held
-  /// them. A header the call sets itself, and the credential of the client,
-  /// are still sent. A name that no default header has does nothing.
-  public let omitHeaders: [String]?
+  /// The origins, such as `https://files.example.com`, that a call with an
+  /// absolute URL may send the credential of the client to, besides the origin of
+  /// the base URL. An origin is the scheme, the host and the port. A request to
+  /// any other origin goes out without the credential.
+  public let credentialOrigins: [String]
 
   /// Creates options that keep every setting that is not named.
-  public init(timeout: Int? = nil, maxRetries: Int? = nil, omitHeaders: [String]? = nil) {
+  public init(timeout: Int? = nil, maxRetries: Int? = nil, credentialOrigins: [String] = []) {
     self.timeout = timeout
     self.maxRetries = maxRetries
-    self.omitHeaders = omitHeaders
+    self.credentialOrigins = credentialOrigins
   }
 }

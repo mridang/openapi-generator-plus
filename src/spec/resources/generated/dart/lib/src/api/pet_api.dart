@@ -12,7 +12,6 @@ import 'dart:typed_data';
 import '../api_result.dart';
 import '../auth/authenticator.dart';
 import '../body_source.dart';
-import '../built_request.dart';
 import '../byte_stream.dart';
 import '../paginator.dart';
 import 'base_api.dart';
@@ -272,285 +271,195 @@ class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServer {
 }
 
 /// The contract of [PetApi]: every operation of the Pet API group and its
-/// `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the
-/// class to substitute a hand-written fake in your own tests.
+/// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
+/// your own tests.
 abstract interface class PetApiInterface {
+  /// The `addPet` operation.
   Future<Pet> addPet(Pet pet, AddPetOptions? options);
 
+  /// The `addPet` operation with its status code, headers and body.
   Future<ApiResult<Pet>> addPetWithHttpInfo(Pet pet, AddPetOptions? options);
 
-  Future<BuiltRequest> addPetAsRequest(Pet pet, AddPetOptions? options);
-
-  Future<ByteStream> addPetWithStreamingResponse(
-    Pet pet,
-    AddPetOptions? options,
-  );
+  /// The `addPetLabel` operation.
   Future<void> addPetLabel(
     int petId,
     PetLabel petLabel,
     AddPetLabelOptions? options,
   );
 
+  /// The `addPetLabel` operation with its status code, headers and body.
   Future<ApiResult<void>> addPetLabelWithHttpInfo(
     int petId,
     PetLabel petLabel,
     AddPetLabelOptions? options,
   );
 
-  Future<BuiltRequest> addPetLabelAsRequest(
-    int petId,
-    PetLabel petLabel,
-    AddPetLabelOptions? options,
-  );
+  /// The `addPetLabelForm` operation.
   Future<void> addPetLabelForm(int petId, AddPetLabelFormOptions options);
 
+  /// The `addPetLabelForm` operation with its status code, headers and body.
   Future<ApiResult<void>> addPetLabelFormWithHttpInfo(
     int petId,
     AddPetLabelFormOptions options,
   );
 
-  Future<BuiltRequest> addPetLabelFormAsRequest(
-    int petId,
-    AddPetLabelFormOptions options,
-  );
+  /// The `addPetPhotos` operation.
   Future<List<Photo>> addPetPhotos(int petId, AddPetPhotosOptions options);
 
+  /// The `addPetPhotos` operation with its status code, headers and body.
   Future<ApiResult<List<Photo>>> addPetPhotosWithHttpInfo(
     int petId,
     AddPetPhotosOptions options,
   );
 
-  Future<BuiltRequest> addPetPhotosAsRequest(
-    int petId,
-    AddPetPhotosOptions options,
-  );
-
-  Future<ByteStream> addPetPhotosWithStreamingResponse(
-    int petId,
-    AddPetPhotosOptions options,
-  );
+  /// The `addPetTreatment` operation.
   Future<PetTreatment> addPetTreatment(
     int petId,
     PetTreatment petTreatment,
     AddPetTreatmentOptions? options,
   );
 
+  /// The `addPetTreatment` operation with its status code, headers and body.
   Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(
     int petId,
     PetTreatment petTreatment,
     AddPetTreatmentOptions? options,
   );
 
-  Future<BuiltRequest> addPetTreatmentAsRequest(
-    int petId,
-    PetTreatment petTreatment,
-    AddPetTreatmentOptions? options,
-  );
-
-  Future<ByteStream> addPetTreatmentWithStreamingResponse(
-    int petId,
-    PetTreatment petTreatment,
-    AddPetTreatmentOptions? options,
-  );
+  /// The `appendPetNote` operation.
   Future<void> appendPetNote(int petId, AppendPetNoteOptions? options);
 
+  /// The `appendPetNote` operation with its status code, headers and body.
   Future<ApiResult<void>> appendPetNoteWithHttpInfo(
     int petId,
     AppendPetNoteOptions? options,
   );
 
-  Future<BuiltRequest> appendPetNoteAsRequest(
-    int petId,
-    AppendPetNoteOptions? options,
-  );
+  /// The `attachPetFiles` operation.
   Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options);
 
+  /// The `attachPetFiles` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(
     int petId,
     AttachPetFilesOptions options,
   );
 
-  Future<BuiltRequest> attachPetFilesAsRequest(
-    int petId,
-    AttachPetFilesOptions options,
-  );
-
-  Future<ByteStream> attachPetFilesWithStreamingResponse(
-    int petId,
-    AttachPetFilesOptions options,
-  );
+  /// The `attachPetImage` operation.
   Future<ApiResponse> attachPetImage(int petId, AttachPetImageOptions options);
 
+  /// The `attachPetImage` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> attachPetImageWithHttpInfo(
     int petId,
     AttachPetImageOptions options,
   );
 
-  Future<BuiltRequest> attachPetImageAsRequest(
-    int petId,
-    AttachPetImageOptions options,
-  );
-
-  Future<ByteStream> attachPetImageWithStreamingResponse(
-    int petId,
-    AttachPetImageOptions options,
-  );
+  /// The `createAdoption` operation.
   Future<Adoption> createAdoption(
     Adoption adoption,
     CreateAdoptionOptions? options,
   );
 
+  /// The `createAdoption` operation with its status code, headers and body.
   Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(
     Adoption adoption,
     CreateAdoptionOptions? options,
   );
 
-  Future<BuiltRequest> createAdoptionAsRequest(
-    Adoption adoption,
-    CreateAdoptionOptions? options,
-  );
-
-  Future<ByteStream> createAdoptionWithStreamingResponse(
-    Adoption adoption,
-    CreateAdoptionOptions? options,
-  );
+  /// The `deletePet` operation.
   Future<void> deletePet(int petId, DeletePetOptions? options);
 
+  /// The `deletePet` operation with its status code, headers and body.
   Future<ApiResult<void>> deletePetWithHttpInfo(
     int petId,
     DeletePetOptions? options,
   );
 
-  Future<BuiltRequest> deletePetAsRequest(int petId, DeletePetOptions? options);
+  /// The `downloadPetDocument` operation.
   Future<ByteStream> downloadPetDocument(
     int petId,
     int documentId,
     DownloadPetDocumentOptions? options,
   );
 
+  /// The `downloadPetDocument` operation with its status code, headers and body.
   Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(
     int petId,
     int documentId,
     DownloadPetDocumentOptions? options,
   );
 
-  Future<BuiltRequest> downloadPetDocumentAsRequest(
-    int petId,
-    int documentId,
-    DownloadPetDocumentOptions? options,
-  );
+  /// The `findPetsBornOn` operation.
   Future<List<Pet>> findPetsBornOn(
     DateTime bornOn,
     FindPetsBornOnOptions? options,
   );
 
+  /// The `findPetsBornOn` operation with its status code, headers and body.
   Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(
     DateTime bornOn,
     FindPetsBornOnOptions? options,
   );
 
-  Future<BuiltRequest> findPetsBornOnAsRequest(
-    DateTime bornOn,
-    FindPetsBornOnOptions? options,
-  );
-
-  Future<ByteStream> findPetsBornOnWithStreamingResponse(
-    DateTime bornOn,
-    FindPetsBornOnOptions? options,
-  );
+  /// The `findPetsByStatus` operation.
   @Deprecated('This operation is deprecated.')
   Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options);
 
+  /// The `findPetsByStatus` operation with its status code, headers and body.
   @Deprecated('This operation is deprecated.')
   Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
     FindPetsByStatusOptions? options,
   );
 
-  @Deprecated('This operation is deprecated.')
-  Future<BuiltRequest> findPetsByStatusAsRequest(
-    FindPetsByStatusOptions? options,
-  );
-
-  @Deprecated('This operation is deprecated.')
-  Future<ByteStream> findPetsByStatusWithStreamingResponse(
-    FindPetsByStatusOptions? options,
-  );
+  /// The `getExternalPetInfo` operation.
   Future<Pet> getExternalPetInfo(
     int petId,
     GetExternalPetInfoServer? server,
     GetExternalPetInfoOptions? options,
   );
 
+  /// The `getExternalPetInfo` operation with its status code, headers and body.
   Future<ApiResult<Pet>> getExternalPetInfoWithHttpInfo(
     int petId,
     GetExternalPetInfoServer? server,
     GetExternalPetInfoOptions? options,
   );
 
-  Future<BuiltRequest> getExternalPetInfoAsRequest(
-    int petId,
-    GetExternalPetInfoServer? server,
-    GetExternalPetInfoOptions? options,
-  );
-
-  Future<ByteStream> getExternalPetInfoWithStreamingResponse(
-    int petId,
-    GetExternalPetInfoServer? server,
-    GetExternalPetInfoOptions? options,
-  );
+  /// The `getMultiServerPetInfo` operation.
   Future<Pet> getMultiServerPetInfo(
     int petId,
     GetMultiServerPetInfoServer? server,
     GetMultiServerPetInfoOptions? options,
   );
 
+  /// The `getMultiServerPetInfo` operation with its status code, headers and body.
   Future<ApiResult<Pet>> getMultiServerPetInfoWithHttpInfo(
     int petId,
     GetMultiServerPetInfoServer? server,
     GetMultiServerPetInfoOptions? options,
   );
 
-  Future<BuiltRequest> getMultiServerPetInfoAsRequest(
-    int petId,
-    GetMultiServerPetInfoServer? server,
-    GetMultiServerPetInfoOptions? options,
-  );
-
-  Future<ByteStream> getMultiServerPetInfoWithStreamingResponse(
-    int petId,
-    GetMultiServerPetInfoServer? server,
-    GetMultiServerPetInfoOptions? options,
-  );
+  /// The `getPetAvatar` operation.
   Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options);
 
+  /// The `getPetAvatar` operation with its status code, headers and body.
   Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(
     int petId,
     GetPetAvatarOptions? options,
   );
 
-  Future<BuiltRequest> getPetAvatarAsRequest(
-    int petId,
-    GetPetAvatarOptions? options,
-  );
+  /// The `getPetAvatarThumbnail` operation.
   Future<Uint8List> getPetAvatarThumbnail(
     int petId,
     GetPetAvatarThumbnailOptions? options,
   );
 
+  /// The `getPetAvatarThumbnail` operation with its status code, headers and body.
   Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(
     int petId,
     GetPetAvatarThumbnailOptions? options,
   );
 
-  Future<BuiltRequest> getPetAvatarThumbnailAsRequest(
-    int petId,
-    GetPetAvatarThumbnailOptions? options,
-  );
-
-  Future<ByteStream> getPetAvatarThumbnailWithStreamingResponse(
-    int petId,
-    GetPetAvatarThumbnailOptions? options,
-  );
+  /// The `getPetById` operation.
   @Deprecated('This operation is deprecated.')
   Future<Pet> getPetById(
     int petId,
@@ -558,6 +467,7 @@ abstract interface class PetApiInterface {
     GetPetByIdOptions? options,
   );
 
+  /// The `getPetById` operation with its status code, headers and body.
   @Deprecated('This operation is deprecated.')
   Future<ApiResult<Pet>> getPetByIdWithHttpInfo(
     int petId,
@@ -565,189 +475,122 @@ abstract interface class PetApiInterface {
     GetPetByIdOptions? options,
   );
 
-  @Deprecated('This operation is deprecated.')
-  Future<BuiltRequest> getPetByIdAsRequest(
-    int petId,
-    GetPetByIdServer? server,
-    GetPetByIdOptions? options,
-  );
-
-  @Deprecated('This operation is deprecated.')
-  Future<ByteStream> getPetByIdWithStreamingResponse(
-    int petId,
-    GetPetByIdServer? server,
-    GetPetByIdOptions? options,
-  );
+  /// The `getPetByName` operation.
   Future<Pet> getPetByName(String name, GetPetByNameOptions options);
 
+  /// The `getPetByName` operation with its status code, headers and body.
   Future<ApiResult<Pet>> getPetByNameWithHttpInfo(
     String name,
     GetPetByNameOptions options,
   );
 
-  Future<BuiltRequest> getPetByNameAsRequest(
-    String name,
-    GetPetByNameOptions options,
-  );
-
-  Future<ByteStream> getPetByNameWithStreamingResponse(
-    String name,
-    GetPetByNameOptions options,
-  );
+  /// The `getPetByNote` operation.
   Future<Pet> getPetByNote(GetPetByNoteOptions options);
 
+  /// The `getPetByNote` operation with its status code, headers and body.
   Future<ApiResult<Pet>> getPetByNoteWithHttpInfo(GetPetByNoteOptions options);
 
-  Future<BuiltRequest> getPetByNoteAsRequest(GetPetByNoteOptions options);
-
-  Future<ByteStream> getPetByNoteWithStreamingResponse(
-    GetPetByNoteOptions options,
-  );
+  /// The `getPetPassport` operation.
   Future<PetPassport> getPetPassport(int petId, GetPetPassportOptions? options);
 
+  /// The `getPetPassport` operation with its status code, headers and body.
   Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(
     int petId,
     GetPetPassportOptions? options,
   );
 
-  Future<BuiltRequest> getPetPassportAsRequest(
-    int petId,
-    GetPetPassportOptions? options,
-  );
-
-  Future<ByteStream> getPetPassportWithStreamingResponse(
-    int petId,
-    GetPetPassportOptions? options,
-  );
+  /// The `getPetPhoto` operation.
   Future<ByteStream> getPetPhoto(
     int petId,
     int photoId,
     GetPetPhotoOptions? options,
   );
 
+  /// The `getPetPhoto` operation with its status code, headers and body.
   Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(
     int petId,
     int photoId,
     GetPetPhotoOptions? options,
   );
 
-  Future<BuiltRequest> getPetPhotoAsRequest(
-    int petId,
-    int photoId,
-    GetPetPhotoOptions? options,
-  );
+  /// The `getPetPhotoJpeg` operation.
   Future<ByteStream> getPetPhotoJpeg(
     int petId,
     int photoId,
     GetPetPhotoJpegOptions? options,
   );
 
+  /// The `getPetPhotoJpeg` operation with its status code, headers and body.
   Future<ApiResult<ByteStream>> getPetPhotoJpegWithHttpInfo(
     int petId,
     int photoId,
     GetPetPhotoJpegOptions? options,
   );
 
-  Future<BuiltRequest> getPetPhotoJpegAsRequest(
-    int petId,
-    int photoId,
-    GetPetPhotoJpegOptions? options,
-  );
+  /// The `getPetPhotoPng` operation.
   Future<ByteStream> getPetPhotoPng(
     int petId,
     int photoId,
     GetPetPhotoPngOptions? options,
   );
 
+  /// The `getPetPhotoPng` operation with its status code, headers and body.
   Future<ApiResult<ByteStream>> getPetPhotoPngWithHttpInfo(
     int petId,
     int photoId,
     GetPetPhotoPngOptions? options,
   );
 
-  Future<BuiltRequest> getPetPhotoPngAsRequest(
-    int petId,
-    int photoId,
-    GetPetPhotoPngOptions? options,
-  );
+  /// The `getPetSummary` operation.
   Future<String> getPetSummary(
     int petId,
     DateTime asOf,
     GetPetSummaryOptions options,
   );
 
+  /// The `getPetSummary` operation with its status code, headers and body.
   Future<ApiResult<String>> getPetSummaryWithHttpInfo(
     int petId,
     DateTime asOf,
     GetPetSummaryOptions options,
   );
 
-  Future<BuiltRequest> getPetSummaryAsRequest(
-    int petId,
-    DateTime asOf,
-    GetPetSummaryOptions options,
-  );
-
-  Future<ByteStream> getPetSummaryWithStreamingResponse(
-    int petId,
-    DateTime asOf,
-    GetPetSummaryOptions options,
-  );
+  /// The `getPetTag` operation.
   Future<Pet> getPetTag(int petId, String tagName, GetPetTagOptions? options);
 
+  /// The `getPetTag` operation with its status code, headers and body.
   Future<ApiResult<Pet>> getPetTagWithHttpInfo(
     int petId,
     String tagName,
     GetPetTagOptions? options,
   );
 
-  Future<BuiltRequest> getPetTagAsRequest(
-    int petId,
-    String tagName,
-    GetPetTagOptions? options,
-  );
-
-  Future<ByteStream> getPetTagWithStreamingResponse(
-    int petId,
-    String tagName,
-    GetPetTagOptions? options,
-  );
+  /// The `getStagingPetInfo` operation.
   Future<Pet> getStagingPetInfo(
     int petId,
     GetStagingPetInfoServer? server,
     GetStagingPetInfoOptions? options,
   );
 
+  /// The `getStagingPetInfo` operation with its status code, headers and body.
   Future<ApiResult<Pet>> getStagingPetInfoWithHttpInfo(
     int petId,
     GetStagingPetInfoServer? server,
     GetStagingPetInfoOptions? options,
   );
 
-  Future<BuiltRequest> getStagingPetInfoAsRequest(
-    int petId,
-    GetStagingPetInfoServer? server,
-    GetStagingPetInfoOptions? options,
-  );
-
-  Future<ByteStream> getStagingPetInfoWithStreamingResponse(
-    int petId,
-    GetStagingPetInfoServer? server,
-    GetStagingPetInfoOptions? options,
-  );
+  /// The `listPetArchive` operation.
   Future<PetArchivePage> listPetArchive(ListPetArchiveOptions? options);
 
+  /// The `listPetArchive` operation with its status code, headers and body.
   Future<ApiResult<PetArchivePage>> listPetArchiveWithHttpInfo(
     ListPetArchiveOptions? options,
   );
 
-  Future<BuiltRequest> listPetArchiveAsRequest(ListPetArchiveOptions? options);
-
-  Future<ByteStream> listPetArchiveWithStreamingResponse(
-    ListPetArchiveOptions? options,
-  );
+  /// The `listPetCatalog` operation.
   Future<PetCatalogPage> listPetCatalog(ListPetCatalogOptions? options);
 
+  /// The `listPetCatalog` operation with its status code, headers and body.
   Future<ApiResult<PetCatalogPage>> listPetCatalogWithHttpInfo(
     ListPetCatalogOptions? options,
   );
@@ -756,20 +599,16 @@ abstract interface class PetApiInterface {
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetCatalogWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
+  /// call of [listPetCatalogWithHttpInfo], with the same options on each page.
   /// The value of the `cursor` option is where the list starts, and the
   /// page after each one is requested with the `next_cursor` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options);
 
-  Future<BuiltRequest> listPetCatalogAsRequest(ListPetCatalogOptions? options);
-
-  Future<ByteStream> listPetCatalogWithStreamingResponse(
-    ListPetCatalogOptions? options,
-  );
+  /// The `listPetEvents` operation.
   Future<PetEventPage> listPetEvents(ListPetEventsOptions? options);
 
+  /// The `listPetEvents` operation with its status code, headers and body.
   Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(
     ListPetEventsOptions? options,
   );
@@ -778,20 +617,16 @@ abstract interface class PetApiInterface {
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetEventsWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
+  /// call of [listPetEventsWithHttpInfo], with the same options on each page.
   /// The value of the `since` option is where the list starts, and the
   /// page after each one is requested with the `upto` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options);
 
-  Future<BuiltRequest> listPetEventsAsRequest(ListPetEventsOptions? options);
-
-  Future<ByteStream> listPetEventsWithStreamingResponse(
-    ListPetEventsOptions? options,
-  );
+  /// The `listPetFeed` operation.
   Future<List<Pet>> listPetFeed(ListPetFeedOptions? options);
 
+  /// The `listPetFeed` operation with its status code, headers and body.
   Future<ApiResult<List<Pet>>> listPetFeedWithHttpInfo(
     ListPetFeedOptions? options,
   );
@@ -800,31 +635,24 @@ abstract interface class PetApiInterface {
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetFeedWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
+  /// call of [listPetFeedWithHttpInfo], with the same options on each page.
   /// The page after each one is the `rel="next"` link of its `Link` header, followed only within
   /// the origin of the client.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? options);
 
-  Future<BuiltRequest> listPetFeedAsRequest(ListPetFeedOptions? options);
-
-  Future<ByteStream> listPetFeedWithStreamingResponse(
-    ListPetFeedOptions? options,
-  );
+  /// The `listPetMatches` operation.
   Future<PetMatchPage> listPetMatches(ListPetMatchesOptions? options);
 
+  /// The `listPetMatches` operation with its status code, headers and body.
   Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(
     ListPetMatchesOptions? options,
   );
 
-  Future<BuiltRequest> listPetMatchesAsRequest(ListPetMatchesOptions? options);
-
-  Future<ByteStream> listPetMatchesWithStreamingResponse(
-    ListPetMatchesOptions? options,
-  );
+  /// The `listPetNextUrl` operation.
   Future<PetNextUrlPage> listPetNextUrl(ListPetNextUrlOptions? options);
 
+  /// The `listPetNextUrl` operation with its status code, headers and body.
   Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(
     ListPetNextUrlOptions? options,
   );
@@ -833,20 +661,16 @@ abstract interface class PetApiInterface {
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetNextUrlWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
+  /// call of [listPetNextUrlWithHttpInfo], with the same options on each page.
   /// The page after each one is the URL in its `next_url` property,
   /// followed only within the origin of the client.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options);
 
-  Future<BuiltRequest> listPetNextUrlAsRequest(ListPetNextUrlOptions? options);
-
-  Future<ByteStream> listPetNextUrlWithStreamingResponse(
-    ListPetNextUrlOptions? options,
-  );
+  /// The `listPetNotes` operation.
   Future<PetNotePage> listPetNotes(ListPetNotesOptions? options);
 
+  /// The `listPetNotes` operation with its status code, headers and body.
   Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(
     ListPetNotesOptions? options,
   );
@@ -855,20 +679,16 @@ abstract interface class PetApiInterface {
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetNotesWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
+  /// call of [listPetNotesWithHttpInfo], with the same options on each page.
   /// The value of the `pos` option is where the list starts, and the
   /// page after each one is requested with the `following` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options);
 
-  Future<BuiltRequest> listPetNotesAsRequest(ListPetNotesOptions? options);
-
-  Future<ByteStream> listPetNotesWithStreamingResponse(
-    ListPetNotesOptions? options,
-  );
+  /// The `listPetOffsets` operation.
   Future<PetOffsetPage> listPetOffsets(ListPetOffsetsOptions? options);
 
+  /// The `listPetOffsets` operation with its status code, headers and body.
   Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(
     ListPetOffsetsOptions? options,
   );
@@ -877,23 +697,19 @@ abstract interface class PetApiInterface {
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetOffsetsWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
+  /// call of [listPetOffsetsWithHttpInfo], with the same options on each page.
   /// The value of the `offset` option is the offset of the first
   /// item, and each page after one is requested at the offset past the items it received. The list ends on an
   /// empty page or when its `has_more` is false.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<Pet, int> listPetOffsetsPages(ListPetOffsetsOptions? options);
 
-  Future<BuiltRequest> listPetOffsetsAsRequest(ListPetOffsetsOptions? options);
-
-  Future<ByteStream> listPetOffsetsWithStreamingResponse(
-    ListPetOffsetsOptions? options,
-  );
+  /// The `listPetPageNumbers` operation.
   Future<PetPageNumberPage> listPetPageNumbers(
     ListPetPageNumbersOptions? options,
   );
 
+  /// The `listPetPageNumbers` operation with its status code, headers and body.
   Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(
     ListPetPageNumbersOptions? options,
   );
@@ -902,25 +718,19 @@ abstract interface class PetApiInterface {
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetPageNumbersWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
+  /// call of [listPetPageNumbersWithHttpInfo], with the same options on each page.
   /// The value of the `page` option is the page number of the first
   /// request, and each page after one is requested with the next page number. The list ends on an empty
   /// page or when its `has_more` is false.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<Pet, int> listPetPageNumbersPages(
     ListPetPageNumbersOptions? options,
   );
 
-  Future<BuiltRequest> listPetPageNumbersAsRequest(
-    ListPetPageNumbersOptions? options,
-  );
-
-  Future<ByteStream> listPetPageNumbersWithStreamingResponse(
-    ListPetPageNumbersOptions? options,
-  );
+  /// The `listPetsAfter` operation.
   Future<PetAfterPage> listPetsAfter(ListPetsAfterOptions? options);
 
+  /// The `listPetsAfter` operation with its status code, headers and body.
   Future<ApiResult<PetAfterPage>> listPetsAfterWithHttpInfo(
     ListPetsAfterOptions? options,
   );
@@ -929,63 +739,47 @@ abstract interface class PetApiInterface {
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetsAfterWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
+  /// call of [listPetsAfterWithHttpInfo], with the same options on each page.
   /// The value of the `starting_after` option is where the list starts, the
   /// page after each one is requested with the `last_id` it returned,
   /// and the list ends when its `has_more` is false.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options);
 
-  Future<BuiltRequest> listPetsAfterAsRequest(ListPetsAfterOptions? options);
-
-  Future<ByteStream> listPetsAfterWithStreamingResponse(
-    ListPetsAfterOptions? options,
-  );
+  /// The `postNote` operation.
   Future<void> postNote(
     PostNoteRequest postNoteRequest,
     PostNoteOptions? options,
   );
 
+  /// The `postNote` operation with its status code, headers and body.
   Future<ApiResult<void>> postNoteWithHttpInfo(
     PostNoteRequest postNoteRequest,
     PostNoteOptions? options,
   );
 
-  Future<BuiltRequest> postNoteAsRequest(
-    PostNoteRequest postNoteRequest,
-    PostNoteOptions? options,
-  );
+  /// The `postNoteXml` operation.
   Future<void> postNoteXml(
     PostNoteRequest postNoteRequest,
     PostNoteXmlOptions? options,
   );
 
+  /// The `postNoteXml` operation with its status code, headers and body.
   Future<ApiResult<void>> postNoteXmlWithHttpInfo(
     PostNoteRequest postNoteRequest,
     PostNoteXmlOptions? options,
   );
 
-  Future<BuiltRequest> postNoteXmlAsRequest(
-    PostNoteRequest postNoteRequest,
-    PostNoteXmlOptions? options,
-  );
+  /// The `readPetAsMachine` operation.
   Future<Pet> readPetAsMachine(int petId, ReadPetAsMachineOptions? options);
 
+  /// The `readPetAsMachine` operation with its status code, headers and body.
   Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(
     int petId,
     ReadPetAsMachineOptions? options,
   );
 
-  Future<BuiltRequest> readPetAsMachineAsRequest(
-    int petId,
-    ReadPetAsMachineOptions? options,
-  );
-
-  Future<ByteStream> readPetAsMachineWithStreamingResponse(
-    int petId,
-    ReadPetAsMachineOptions? options,
-  );
+  /// The `recordPetCatalogEntry` operation.
   Future<void> recordPetCatalogEntry(
     int petId,
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
@@ -993,6 +787,7 @@ abstract interface class PetApiInterface {
     RecordPetCatalogEntryOptions? options,
   );
 
+  /// The `recordPetCatalogEntry` operation with its status code, headers and body.
   Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(
     int petId,
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
@@ -1000,42 +795,33 @@ abstract interface class PetApiInterface {
     RecordPetCatalogEntryOptions? options,
   );
 
-  Future<BuiltRequest> recordPetCatalogEntryAsRequest(
-    int petId,
-    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
-    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-    RecordPetCatalogEntryOptions? options,
-  );
+  /// The `registerPetWebhook` operation.
   Future<void> registerPetWebhook(int petId, RegisterPetWebhookOptions options);
 
+  /// The `registerPetWebhook` operation with its status code, headers and body.
   Future<ApiResult<void>> registerPetWebhookWithHttpInfo(
     int petId,
     RegisterPetWebhookOptions options,
   );
 
-  Future<BuiltRequest> registerPetWebhookAsRequest(
-    int petId,
-    RegisterPetWebhookOptions options,
-  );
+  /// The `schedulePetReminder` operation.
   Future<void> schedulePetReminder(
     int petId,
     PetLabel? petLabel,
     SchedulePetReminderOptions options,
   );
 
+  /// The `schedulePetReminder` operation with its status code, headers and body.
   Future<ApiResult<void>> schedulePetReminderWithHttpInfo(
     int petId,
     PetLabel? petLabel,
     SchedulePetReminderOptions options,
   );
 
-  Future<BuiltRequest> schedulePetReminderAsRequest(
-    int petId,
-    PetLabel? petLabel,
-    SchedulePetReminderOptions options,
-  );
+  /// The `searchPetsByOwner` operation.
   Future<PetNotePage> searchPetsByOwner(SearchPetsByOwnerOptions options);
 
+  /// The `searchPetsByOwner` operation with its status code, headers and body.
   Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(
     SearchPetsByOwnerOptions options,
   );
@@ -1044,206 +830,145 @@ abstract interface class PetApiInterface {
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [searchPetsByOwnerWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
+  /// call of [searchPetsByOwnerWithHttpInfo], with the same options on each page.
   /// The value of the `cursor` option is where the list starts, and the
   /// page after each one is requested with the `following` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<String, String> searchPetsByOwnerPages(
     SearchPetsByOwnerOptions options,
   );
 
-  Future<BuiltRequest> searchPetsByOwnerAsRequest(
-    SearchPetsByOwnerOptions options,
-  );
-
-  Future<ByteStream> searchPetsByOwnerWithStreamingResponse(
-    SearchPetsByOwnerOptions options,
-  );
+  /// The `setPetAvatar` operation.
   Future<void> setPetAvatar(
     int petId,
     SetPetAvatarRequest setPetAvatarRequest,
     SetPetAvatarOptions? options,
   );
 
+  /// The `setPetAvatar` operation with its status code, headers and body.
   Future<ApiResult<void>> setPetAvatarWithHttpInfo(
     int petId,
     SetPetAvatarRequest setPetAvatarRequest,
     SetPetAvatarOptions? options,
   );
 
-  Future<BuiltRequest> setPetAvatarAsRequest(
-    int petId,
-    SetPetAvatarRequest setPetAvatarRequest,
-    SetPetAvatarOptions? options,
-  );
+  /// The `setPetAvatarJpeg` operation.
   Future<void> setPetAvatarJpeg(
     int petId,
     BodySource body,
     SetPetAvatarJpegOptions? options,
   );
 
+  /// The `setPetAvatarJpeg` operation with its status code, headers and body.
   Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(
     int petId,
     BodySource body,
     SetPetAvatarJpegOptions? options,
   );
 
-  Future<BuiltRequest> setPetAvatarJpegAsRequest(
-    int petId,
-    BodySource body,
-    SetPetAvatarJpegOptions? options,
-  );
+  /// The `setPetAvatarPng` operation.
   Future<void> setPetAvatarPng(
     int petId,
     BodySource body,
     SetPetAvatarPngOptions? options,
   );
 
+  /// The `setPetAvatarPng` operation with its status code, headers and body.
   Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(
     int petId,
     BodySource body,
     SetPetAvatarPngOptions? options,
   );
 
-  Future<BuiltRequest> setPetAvatarPngAsRequest(
-    int petId,
-    BodySource body,
-    SetPetAvatarPngOptions? options,
-  );
+  /// The `setPetAvatarThumbnail` operation.
   Future<void> setPetAvatarThumbnail(
     int petId,
     SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
     SetPetAvatarThumbnailOptions? options,
   );
 
+  /// The `setPetAvatarThumbnail` operation with its status code, headers and body.
   Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(
     int petId,
     SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
     SetPetAvatarThumbnailOptions? options,
   );
 
-  Future<BuiltRequest> setPetAvatarThumbnailAsRequest(
-    int petId,
-    SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
-    SetPetAvatarThumbnailOptions? options,
-  );
+  /// The `setPetPreferences` operation.
   Future<ApiResponse> setPetPreferences(
     int petId,
     SetPetPreferencesOptions options,
   );
 
+  /// The `setPetPreferences` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(
     int petId,
     SetPetPreferencesOptions options,
   );
 
-  Future<BuiltRequest> setPetPreferencesAsRequest(
-    int petId,
-    SetPetPreferencesOptions options,
-  );
-
-  Future<ByteStream> setPetPreferencesWithStreamingResponse(
-    int petId,
-    SetPetPreferencesOptions options,
-  );
+  /// The `updatePet` operation.
   Future<Pet> updatePet(int petId, Pet pet, UpdatePetOptions? options);
 
+  /// The `updatePet` operation with its status code, headers and body.
   Future<ApiResult<Pet>> updatePetWithHttpInfo(
     int petId,
     Pet pet,
     UpdatePetOptions? options,
   );
 
-  Future<BuiltRequest> updatePetAsRequest(
-    int petId,
-    Pet pet,
-    UpdatePetOptions? options,
-  );
-
-  Future<ByteStream> updatePetWithStreamingResponse(
-    int petId,
-    Pet pet,
-    UpdatePetOptions? options,
-  );
+  /// The `updatePetProfile` operation.
   Future<void> updatePetProfile(
     int petId,
     PetProfileUpdate petProfileUpdate,
     UpdatePetProfileOptions? options,
   );
 
+  /// The `updatePetProfile` operation with its status code, headers and body.
   Future<ApiResult<void>> updatePetProfileWithHttpInfo(
     int petId,
     PetProfileUpdate petProfileUpdate,
     UpdatePetProfileOptions? options,
   );
 
-  Future<BuiltRequest> updatePetProfileAsRequest(
-    int petId,
-    PetProfileUpdate petProfileUpdate,
-    UpdatePetProfileOptions? options,
-  );
+  /// The `uploadPetCertificate` operation.
   Future<ApiResponse> uploadPetCertificate(
     int petId,
     UploadPetCertificateOptions options,
   );
 
+  /// The `uploadPetCertificate` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(
     int petId,
     UploadPetCertificateOptions options,
   );
 
-  Future<BuiltRequest> uploadPetCertificateAsRequest(
-    int petId,
-    UploadPetCertificateOptions options,
-  );
-
-  Future<ByteStream> uploadPetCertificateWithStreamingResponse(
-    int petId,
-    UploadPetCertificateOptions options,
-  );
+  /// The `uploadPetDocument` operation.
   Future<ApiResponse> uploadPetDocument(
     int petId,
     UploadPetDocumentOptions options,
   );
 
+  /// The `uploadPetDocument` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(
     int petId,
     UploadPetDocumentOptions options,
   );
 
-  Future<BuiltRequest> uploadPetDocumentAsRequest(
-    int petId,
-    UploadPetDocumentOptions options,
-  );
-
-  Future<ByteStream> uploadPetDocumentWithStreamingResponse(
-    int petId,
-    UploadPetDocumentOptions options,
-  );
+  /// The `uploadPetDocumentOctet` operation.
   Future<ApiResponse> uploadPetDocumentOctet(
     int petId,
     BodySource body,
     UploadPetDocumentOctetOptions? options,
   );
 
+  /// The `uploadPetDocumentOctet` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(
     int petId,
     BodySource body,
     UploadPetDocumentOctetOptions? options,
   );
 
-  Future<BuiltRequest> uploadPetDocumentOctetAsRequest(
-    int petId,
-    BodySource body,
-    UploadPetDocumentOctetOptions? options,
-  );
-
-  Future<ByteStream> uploadPetDocumentOctetWithStreamingResponse(
-    int petId,
-    BodySource body,
-    UploadPetDocumentOctetOptions? options,
-  );
+  /// The `uploadPetScan` operation.
   Future<ByteStream> uploadPetScan(
     int petId,
     BodySource body,
@@ -1251,14 +976,8 @@ abstract interface class PetApiInterface {
     String? requestContentType,
   ]);
 
+  /// The `uploadPetScan` operation with its status code, headers and body.
   Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(
-    int petId,
-    BodySource body,
-    UploadPetScanOptions? options, [
-    String? requestContentType,
-  ]);
-
-  Future<BuiltRequest> uploadPetScanAsRequest(
     int petId,
     BodySource body,
     UploadPetScanOptions? options, [
@@ -1283,8 +1002,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   });
 
   /// Add a new pet to the store
-  /// `pet` Create a new pet in the store
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `pet` Create a new pet in the store (required)
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<Pet> addPet(Pet pet, AddPetOptions? options) async {
@@ -1306,30 +1025,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the addPet operation and returns the full API result.
+  /// Add a new pet to the store, with its status code, headers and body.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<ApiResult<Pet>> addPetWithHttpInfo(
     Pet pet,
     AddPetOptions? options,
   ) async {
-    return invokeForResult<Pet>(
-      _addPetCall(pet, options),
-      returnType: 'Pet',
-      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
-    );
-  }
-
-  /// Builds the request of [addPet] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> addPetAsRequest(Pet pet, AddPetOptions? options) async {
-    return invokeForRequest(_addPetCall(pet, options));
-  }
-
-  /* Checks the arguments of addPet and describes its call. */
-  OperationCall _addPetCall(Pet pet, AddPetOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'apiKeyHeader',
       'petStoreBearer',
@@ -1343,46 +1045,32 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object requestBody = pet;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.addPet',
-        operationId: 'addPet',
-        urlTemplate: '/pet',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<Pet>(
+      method: 'POST',
+      operation: 'PetApi.addPet',
+      operationId: 'addPet',
+      urlTemplate: '/pet',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Pet',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
-  }
-
-  /// Performs [addPet] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  /// Throws `BadRequestException` on HTTP 400.
-  @override
-  Future<ByteStream> addPetWithStreamingResponse(
-    Pet pet,
-    AddPetOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_addPetCall(pet, options));
   }
 
   /// Add a label to a pet
   /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> addPetLabel(
@@ -1393,7 +1081,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await addPetLabelWithHttpInfo(petId, petLabel, options);
   }
 
-  /// Performs the addPetLabel operation and returns the full API result.
+  /// Add a label to a pet, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> addPetLabelWithHttpInfo(
@@ -1401,30 +1089,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     PetLabel petLabel,
     AddPetLabelOptions? options,
   ) async {
-    return invokeForResult<void>(
-      _addPetLabelCall(petId, petLabel, options),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [addPetLabel] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> addPetLabelAsRequest(
-    int petId,
-    PetLabel petLabel,
-    AddPetLabelOptions? options,
-  ) async {
-    return invokeForRequest(_addPetLabelCall(petId, petLabel, options));
-  }
-
-  /* Checks the arguments of addPetLabel and describes its call. */
-  OperationCall _addPetLabelCall(
-    int petId,
-    PetLabel petLabel,
-    AddPetLabelOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -1459,35 +1123,32 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object requestBody = petLabel;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.addPetLabel',
-        operationId: 'addPetLabel',
-        urlTemplate: '/pet/{petId}/label',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.addPetLabel',
+      operationId: 'addPetLabel',
+      urlTemplate: '/pet/{petId}/label',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Add a label to a pet
   /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
-  /// `label` The label text.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `label` The label text. (required)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> addPetLabelForm(
@@ -1497,35 +1158,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     await addPetLabelFormWithHttpInfo(petId, options);
   }
 
-  /// Performs the addPetLabelForm operation and returns the full API result.
+  /// Add a label to a pet, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> addPetLabelFormWithHttpInfo(
     int petId,
     AddPetLabelFormOptions options,
   ) async {
-    return invokeForResult<void>(
-      _addPetLabelFormCall(petId, options),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [addPetLabelForm] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> addPetLabelFormAsRequest(
-    int petId,
-    AddPetLabelFormOptions options,
-  ) async {
-    return invokeForRequest(_addPetLabelFormCall(petId, options));
-  }
-
-  /* Checks the arguments of addPetLabelForm and describes its call. */
-  OperationCall _addPetLabelFormCall(
-    int petId,
-    AddPetLabelFormOptions options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -1583,34 +1222,31 @@ class PetApi extends BaseApi implements PetApiInterface {
     formBody['label'] = options.label;
     final Object requestBody = formBody;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.addPetLabelForm',
-        operationId: 'addPetLabel_form',
-        urlTemplate: '/pet/{petId}/label',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'application/x-www-form-urlencoded',
-        auth: auth,
-        timeout: options.timeout,
-        callHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        extraBody: options.rawBody,
-        requestUrl: options.requestUrl,
-        cancellationToken: options.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.addPetLabelForm',
+      operationId: 'addPetLabel_form',
+      urlTemplate: '/pet/{petId}/label',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/x-www-form-urlencoded',
+      returnType: '',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
+      cancellationToken: options.cancellationToken,
     );
   }
 
   /// Add photos to the pet's gallery
   /// Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<List<Photo>> addPetPhotos(
@@ -1635,34 +1271,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the addPetPhotos operation and returns the full API result.
+  /// Add photos to the pet's gallery, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<List<Photo>>> addPetPhotosWithHttpInfo(
     int petId,
     AddPetPhotosOptions options,
   ) async {
-    return invokeForResult<List<Photo>>(
-      _addPetPhotosCall(petId, options),
-      returnType: 'List<Photo>',
-      deserialize: (body) =>
-          deserializeList(body, Photo.fromJson) as List<Photo>,
-    );
-  }
-
-  /// Builds the request of [addPetPhotos] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> addPetPhotosAsRequest(
-    int petId,
-    AddPetPhotosOptions options,
-  ) async {
-    return invokeForRequest(_addPetPhotosCall(petId, options));
-  }
-
-  /* Checks the arguments of addPetPhotos and describes its call. */
-  OperationCall _addPetPhotosCall(int petId, AddPetPhotosOptions options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -1722,45 +1337,32 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
     final Object requestBody = formBody;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.addPetPhotos',
-        operationId: 'addPetPhotos',
-        urlTemplate: '/pet/{petId}/photos',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'multipart/form-data',
-        auth: auth,
-        timeout: options.timeout,
-        callHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        extraBody: options.rawBody,
-        requestUrl: options.requestUrl,
-        cancellationToken: options.cancellationToken,
-      ),
+    return invokeApiForResult<List<Photo>>(
+      method: 'POST',
+      operation: 'PetApi.addPetPhotos',
+      operationId: 'addPetPhotos',
+      urlTemplate: '/pet/{petId}/photos',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'multipart/form-data',
+      returnType: 'List<Photo>',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) =>
+          deserializeList(body, Photo.fromJson) as List<Photo>,
     );
   }
 
-  /// Performs [addPetPhotos] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  /// Throws `NotFoundException` on HTTP 404.
-  @override
-  Future<ByteStream> addPetPhotosWithStreamingResponse(
-    int petId,
-    AddPetPhotosOptions options,
-  ) async {
-    return invokeForStreamingResponse(_addPetPhotosCall(petId, options));
-  }
-
   /// Record a treatment for a pet
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<PetTreatment> addPetTreatment(
     int petId,
@@ -1790,39 +1392,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the addPetTreatment operation and returns the full API result.
+  /// Record a treatment for a pet, with its status code, headers and body.
   @override
   Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(
     int petId,
     PetTreatment petTreatment,
     AddPetTreatmentOptions? options,
   ) async {
-    return invokeForResult<PetTreatment>(
-      _addPetTreatmentCall(petId, petTreatment, options),
-      returnType: 'PetTreatment',
-      deserialize: (body) =>
-          deserialize(body, PetTreatment.fromJson) as PetTreatment,
-    );
-  }
-
-  /// Builds the request of [addPetTreatment] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> addPetTreatmentAsRequest(
-    int petId,
-    PetTreatment petTreatment,
-    AddPetTreatmentOptions? options,
-  ) async {
-    return invokeForRequest(_addPetTreatmentCall(petId, petTreatment, options));
-  }
-
-  /* Checks the arguments of addPetTreatment and describes its call. */
-  OperationCall _addPetTreatmentCall(
-    int petId,
-    PetTreatment petTreatment,
-    AddPetTreatmentOptions? options,
-  ) {
     var path = '/pet/{petId}/treatment';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1852,77 +1428,43 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object requestBody = petTreatment;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.addPetTreatment',
-        operationId: 'addPetTreatment',
-        urlTemplate: '/pet/{petId}/treatment',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: null,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
-    );
-  }
-
-  /// Performs [addPetTreatment] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  @override
-  Future<ByteStream> addPetTreatmentWithStreamingResponse(
-    int petId,
-    PetTreatment petTreatment,
-    AddPetTreatmentOptions? options,
-  ) async {
-    return invokeForStreamingResponse(
-      _addPetTreatmentCall(petId, petTreatment, options),
+    return invokeApiForResult<PetTreatment>(
+      method: 'POST',
+      operation: 'PetApi.addPetTreatment',
+      operationId: 'addPetTreatment',
+      urlTemplate: '/pet/{petId}/treatment',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'PetTreatment',
+      auth: null,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, PetTreatment.fromJson) as PetTreatment,
     );
   }
 
   /// Appends a note to a pet, where every option is optional and the body is a form
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<void> appendPetNote(int petId, AppendPetNoteOptions? options) async {
     await appendPetNoteWithHttpInfo(petId, options);
   }
 
-  /// Performs the appendPetNote operation and returns the full API result.
+  /// Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
   @override
   Future<ApiResult<void>> appendPetNoteWithHttpInfo(
     int petId,
     AppendPetNoteOptions? options,
   ) async {
-    return invokeForResult<void>(
-      _appendPetNoteCall(petId, options),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [appendPetNote] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> appendPetNoteAsRequest(
-    int petId,
-    AppendPetNoteOptions? options,
-  ) async {
-    return invokeForRequest(_appendPetNoteCall(petId, options));
-  }
-
-  /* Checks the arguments of appendPetNote and describes its call. */
-  OperationCall _appendPetNoteCall(int petId, AppendPetNoteOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -1978,34 +1520,31 @@ class PetApi extends BaseApi implements PetApiInterface {
     }
     final Object requestBody = formBody;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.appendPetNote',
-        operationId: 'appendPetNote',
-        urlTemplate: '/pet/{petId}/notes/append',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'application/x-www-form-urlencoded',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.appendPetNote',
+      operationId: 'appendPetNote',
+      urlTemplate: '/pet/{petId}/notes/append',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/x-www-form-urlencoded',
+      returnType: '',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Attach files in a multipart/mixed request
   /// Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<ApiResponse> attachPetFiles(
     int petId,
@@ -2030,33 +1569,12 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the attachPetFiles operation and returns the full API result.
+  /// Attach files in a multipart/mixed request, with its status code, headers and body.
   @override
   Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(
     int petId,
     AttachPetFilesOptions options,
   ) async {
-    return invokeForResult<ApiResponse>(
-      _attachPetFilesCall(petId, options),
-      returnType: 'ApiResponse',
-      deserialize: (body) =>
-          deserialize(body, ApiResponse.fromJson) as ApiResponse,
-    );
-  }
-
-  /// Builds the request of [attachPetFiles] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> attachPetFilesAsRequest(
-    int petId,
-    AttachPetFilesOptions options,
-  ) async {
-    return invokeForRequest(_attachPetFilesCall(petId, options));
-  }
-
-  /* Checks the arguments of attachPetFiles and describes its call. */
-  OperationCall _attachPetFilesCall(int petId, AttachPetFilesOptions options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -2116,45 +1634,33 @@ class PetApi extends BaseApi implements PetApiInterface {
     }
     final Object requestBody = formBody;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.attachPetFiles',
-        operationId: 'attachPetFiles',
-        urlTemplate: '/pet/{petId}/attachments',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'multipart/mixed',
-        auth: auth,
-        timeout: options.timeout,
-        callHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        extraBody: options.rawBody,
-        requestUrl: options.requestUrl,
-        cancellationToken: options.cancellationToken,
-      ),
+    return invokeApiForResult<ApiResponse>(
+      method: 'POST',
+      operation: 'PetApi.attachPetFiles',
+      operationId: 'attachPetFiles',
+      urlTemplate: '/pet/{petId}/attachments',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'multipart/mixed',
+      returnType: 'ApiResponse',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, ApiResponse.fromJson) as ApiResponse,
     );
-  }
-
-  /// Performs [attachPetFiles] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  @override
-  Future<ByteStream> attachPetFilesWithStreamingResponse(
-    int petId,
-    AttachPetFilesOptions options,
-  ) async {
-    return invokeForStreamingResponse(_attachPetFilesCall(petId, options));
   }
 
   /// Upload an image whose content type the caller chooses
   /// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<ApiResponse> attachPetImage(
     int petId,
@@ -2179,33 +1685,12 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the attachPetImage operation and returns the full API result.
+  /// Upload an image whose content type the caller chooses, with its status code, headers and body.
   @override
   Future<ApiResult<ApiResponse>> attachPetImageWithHttpInfo(
     int petId,
     AttachPetImageOptions options,
   ) async {
-    return invokeForResult<ApiResponse>(
-      _attachPetImageCall(petId, options),
-      returnType: 'ApiResponse',
-      deserialize: (body) =>
-          deserialize(body, ApiResponse.fromJson) as ApiResponse,
-    );
-  }
-
-  /// Builds the request of [attachPetImage] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> attachPetImageAsRequest(
-    int petId,
-    AttachPetImageOptions options,
-  ) async {
-    return invokeForRequest(_attachPetImageCall(petId, options));
-  }
-
-  /* Checks the arguments of attachPetImage and describes its call. */
-  OperationCall _attachPetImageCall(int petId, AttachPetImageOptions options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -2276,45 +1761,33 @@ class PetApi extends BaseApi implements PetApiInterface {
     }
     final Object requestBody = formBody;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.attachPetImage',
-        operationId: 'attachPetImage',
-        urlTemplate: '/pet/{petId}/images',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'multipart/form-data',
-        auth: auth,
-        timeout: options.timeout,
-        callHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        extraBody: options.rawBody,
-        requestUrl: options.requestUrl,
-        cancellationToken: options.cancellationToken,
-      ),
+    return invokeApiForResult<ApiResponse>(
+      method: 'POST',
+      operation: 'PetApi.attachPetImage',
+      operationId: 'attachPetImage',
+      urlTemplate: '/pet/{petId}/images',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'multipart/form-data',
+      returnType: 'ApiResponse',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, ApiResponse.fromJson) as ApiResponse,
     );
-  }
-
-  /// Performs [attachPetImage] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  @override
-  Future<ByteStream> attachPetImageWithStreamingResponse(
-    int petId,
-    AttachPetImageOptions options,
-  ) async {
-    return invokeForStreamingResponse(_attachPetImageCall(petId, options));
   }
 
   /// Create an adoption request
   /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<Adoption> createAdoption(
     Adoption adoption,
@@ -2339,35 +1812,12 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the createAdoption operation and returns the full API result.
+  /// Create an adoption request, with its status code, headers and body.
   @override
   Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(
     Adoption adoption,
     CreateAdoptionOptions? options,
   ) async {
-    return invokeForResult<Adoption>(
-      _createAdoptionCall(adoption, options),
-      returnType: 'Adoption',
-      deserialize: (body) => deserialize(body, Adoption.fromJson) as Adoption,
-    );
-  }
-
-  /// Builds the request of [createAdoption] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> createAdoptionAsRequest(
-    Adoption adoption,
-    CreateAdoptionOptions? options,
-  ) async {
-    return invokeForRequest(_createAdoptionCall(adoption, options));
-  }
-
-  /* Checks the arguments of createAdoption and describes its call. */
-  OperationCall _createAdoptionCall(
-    Adoption adoption,
-    CreateAdoptionOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(
       const ['adoptionAuth'],
       scopes: const {
@@ -2383,79 +1833,47 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object requestBody = adoption;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.createAdoption',
-        operationId: 'createAdoption',
-        urlTemplate: '/adoptions',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<Adoption>(
+      method: 'POST',
+      operation: 'PetApi.createAdoption',
+      operationId: 'createAdoption',
+      urlTemplate: '/adoptions',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Adoption',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserialize(body, Adoption.fromJson) as Adoption,
     );
-  }
-
-  /// Performs [createAdoption] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  @override
-  Future<ByteStream> createAdoptionWithStreamingResponse(
-    Adoption adoption,
-    CreateAdoptionOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_createAdoptionCall(adoption, options));
   }
 
   /// Deletes a pet
   /// Requires the OAuth scopes `pets:write` of `machineAuth`.
-  /// `petId` Pet id to delete
-  /// `apiKey` Session cookie used for authentication
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `petId` Pet id to delete (required)
+  /// `apiKey` Session cookie used for authentication (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<void> deletePet(int petId, DeletePetOptions? options) async {
     await deletePetWithHttpInfo(petId, options);
   }
 
-  /// Performs the deletePet operation and returns the full API result.
+  /// Deletes a pet, with its status code, headers and body.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<ApiResult<void>> deletePetWithHttpInfo(
     int petId,
     DeletePetOptions? options,
   ) async {
-    return invokeForResult<void>(
-      _deletePetCall(petId, options),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [deletePet] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> deletePetAsRequest(
-    int petId,
-    DeletePetOptions? options,
-  ) async {
-    return invokeForRequest(_deletePetCall(petId, options));
-  }
-
-  /* Checks the arguments of deletePet and describes its call. */
-  OperationCall _deletePetCall(int petId, DeletePetOptions? options) {
     final Authenticator? auth = schemeAuthenticator(
       const ['adminBasic', 'machineAuth'],
       scopes: const {
@@ -2512,34 +1930,31 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'DELETE',
-        operation: 'PetApi.deletePet',
-        operationId: 'deletePet',
-        urlTemplate: '/pet/{petId}',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'DELETE',
+      operation: 'PetApi.deletePet',
+      operationId: 'deletePet',
+      urlTemplate: '/pet/{petId}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Download a vet document
   /// Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -2572,7 +1987,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the downloadPetDocument operation and returns the full API result.
+  /// Download a vet document, with its status code, headers and body.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -2582,31 +1997,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     int documentId,
     DownloadPetDocumentOptions? options,
   ) async {
-    return invokeForStream(
-      _downloadPetDocumentCall(petId, documentId, options),
-    );
-  }
-
-  /// Builds the request of [downloadPetDocument] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> downloadPetDocumentAsRequest(
-    int petId,
-    int documentId,
-    DownloadPetDocumentOptions? options,
-  ) async {
-    return invokeForRequest(
-      _downloadPetDocumentCall(petId, documentId, options),
-    );
-  }
-
-  /* Checks the arguments of downloadPetDocument and describes its call. */
-  OperationCall _downloadPetDocumentCall(
-    int petId,
-    int documentId,
-    DownloadPetDocumentOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -2662,34 +2052,30 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.downloadPetDocument',
-        operationId: 'downloadPetDocument',
-        urlTemplate: '/pet/{petId}/documents/{documentId}',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/octet-stream'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForStream(
+      method: 'GET',
+      operation: 'PetApi.downloadPetDocument',
+      operationId: 'downloadPetDocument',
+      urlTemplate: '/pet/{petId}/documents/{documentId}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/octet-stream'],
+      contentType: 'application/json',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// List pets born on a given date
-  /// `bornOn` Date of birth to match
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `bornOn` Date of birth to match (required)
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<List<Pet>> findPetsBornOn(
     DateTime bornOn,
@@ -2714,35 +2100,12 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the findPetsBornOn operation and returns the full API result.
+  /// List pets born on a given date, with its status code, headers and body.
   @override
   Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(
     DateTime bornOn,
     FindPetsBornOnOptions? options,
   ) async {
-    return invokeForResult<List<Pet>>(
-      _findPetsBornOnCall(bornOn, options),
-      returnType: 'List<Pet>',
-      deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
-    );
-  }
-
-  /// Builds the request of [findPetsBornOn] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> findPetsBornOnAsRequest(
-    DateTime bornOn,
-    FindPetsBornOnOptions? options,
-  ) async {
-    return invokeForRequest(_findPetsBornOnCall(bornOn, options));
-  }
-
-  /* Checks the arguments of findPetsBornOn and describes its call. */
-  OperationCall _findPetsBornOnCall(
-    DateTime bornOn,
-    FindPetsBornOnOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -2777,48 +2140,35 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.findPetsBornOn',
-        operationId: 'findPetsBornOn',
-        urlTemplate: '/pet/born-on/{bornOn}',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<List<Pet>>(
+      method: 'GET',
+      operation: 'PetApi.findPetsBornOn',
+      operationId: 'findPetsBornOn',
+      urlTemplate: '/pet/born-on/{bornOn}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'List<Pet>',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
     );
   }
 
-  /// Performs [findPetsBornOn] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  @override
-  Future<ByteStream> findPetsBornOnWithStreamingResponse(
-    DateTime bornOn,
-    FindPetsBornOnOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_findPetsBornOnCall(bornOn, options));
-  }
-
   /// Finds Pets by status
-  /// `status` Status values that need to be considered for filter
-  /// `filter` Filter criteria as key-value pairs
-  /// `bornAfter` Only return pets born on or after this date
-  /// `reportDate` Reference date for the report
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `status` Status values that need to be considered for filter (optional) (deprecated)
+  /// `filter` Filter criteria as key-value pairs (optional)
+  /// `bornAfter` Only return pets born on or after this date (optional)
+  /// `reportDate` Reference date for the report (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
   @Deprecated('This operation is deprecated.')
@@ -2843,33 +2193,14 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the findPetsByStatus operation and returns the full API result.
+  /// Finds Pets by status, with its status code, headers and body.
+  /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
   @Deprecated('This operation is deprecated.')
   @override
   Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
     FindPetsByStatusOptions? options,
   ) async {
-    return invokeForResult<List<Pet>>(
-      _findPetsByStatusCall(options),
-      returnType: 'List<Pet>',
-      deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
-    );
-  }
-
-  /// Builds the request of [findPetsByStatus] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @Deprecated('This operation is deprecated.')
-  @override
-  Future<BuiltRequest> findPetsByStatusAsRequest(
-    FindPetsByStatusOptions? options,
-  ) async {
-    return invokeForRequest(_findPetsByStatusCall(options));
-  }
-
-  /* Checks the arguments of findPetsByStatus and describes its call. */
-  OperationCall _findPetsByStatusCall(FindPetsByStatusOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -2939,46 +2270,32 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.findPetsByStatus',
-        operationId: 'findPetsByStatus',
-        urlTemplate: '/pet/findByStatus',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<List<Pet>>(
+      method: 'GET',
+      operation: 'PetApi.findPetsByStatus',
+      operationId: 'findPetsByStatus',
+      urlTemplate: '/pet/findByStatus',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'List<Pet>',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
     );
   }
 
-  /// Performs [findPetsByStatus] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  /// Throws `BadRequestException` on HTTP 400.
-  @Deprecated('This operation is deprecated.')
-  @override
-  Future<ByteStream> findPetsByStatusWithStreamingResponse(
-    FindPetsByStatusOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_findPetsByStatusCall(options));
-  }
-
   /// Get external pet info
-  /// `server` the server to send the request to, or null for the default
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `server` The server to send the request to, or null for the default.
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<Pet> getExternalPetInfo(
     int petId,
@@ -3004,38 +2321,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getExternalPetInfo operation and returns the full API result.
+  /// Get external pet info, with its status code, headers and body.
   @override
   Future<ApiResult<Pet>> getExternalPetInfoWithHttpInfo(
     int petId,
     GetExternalPetInfoServer? server,
     GetExternalPetInfoOptions? options,
   ) async {
-    return invokeForResult<Pet>(
-      _getExternalPetInfoCall(petId, server, options),
-      returnType: 'Pet',
-      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
-    );
-  }
-
-  /// Builds the request of [getExternalPetInfo] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> getExternalPetInfoAsRequest(
-    int petId,
-    GetExternalPetInfoServer? server,
-    GetExternalPetInfoOptions? options,
-  ) async {
-    return invokeForRequest(_getExternalPetInfoCall(petId, server, options));
-  }
-
-  /* Checks the arguments of getExternalPetInfo and describes its call. */
-  OperationCall _getExternalPetInfoCall(
-    int petId,
-    GetExternalPetInfoServer? server,
-    GetExternalPetInfoOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -3076,48 +2368,32 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getExternalPetInfo',
-        operationId: 'getExternalPetInfo',
-        urlTemplate: '/pet/{petId}/external',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
-    );
-  }
-
-  /// Performs [getExternalPetInfo] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  @override
-  Future<ByteStream> getExternalPetInfoWithStreamingResponse(
-    int petId,
-    GetExternalPetInfoServer? server,
-    GetExternalPetInfoOptions? options,
-  ) async {
-    return invokeForStreamingResponse(
-      _getExternalPetInfoCall(petId, server, options),
+    return invokeApiForResult<Pet>(
+      method: 'GET',
+      operation: 'PetApi.getExternalPetInfo',
+      operationId: 'getExternalPetInfo',
+      urlTemplate: '/pet/{petId}/external',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Pet',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
 
   /// Get multi-server pet info
-  /// `server` the server to send the request to, or null for the default
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `server` The server to send the request to, or null for the default.
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<Pet> getMultiServerPetInfo(
     int petId,
@@ -3147,38 +2423,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getMultiServerPetInfo operation and returns the full API result.
+  /// Get multi-server pet info, with its status code, headers and body.
   @override
   Future<ApiResult<Pet>> getMultiServerPetInfoWithHttpInfo(
     int petId,
     GetMultiServerPetInfoServer? server,
     GetMultiServerPetInfoOptions? options,
   ) async {
-    return invokeForResult<Pet>(
-      _getMultiServerPetInfoCall(petId, server, options),
-      returnType: 'Pet',
-      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
-    );
-  }
-
-  /// Builds the request of [getMultiServerPetInfo] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> getMultiServerPetInfoAsRequest(
-    int petId,
-    GetMultiServerPetInfoServer? server,
-    GetMultiServerPetInfoOptions? options,
-  ) async {
-    return invokeForRequest(_getMultiServerPetInfoCall(petId, server, options));
-  }
-
-  /* Checks the arguments of getMultiServerPetInfo and describes its call. */
-  OperationCall _getMultiServerPetInfoCall(
-    int petId,
-    GetMultiServerPetInfoServer? server,
-    GetMultiServerPetInfoOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -3219,48 +2470,32 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getMultiServerPetInfo',
-        operationId: 'getMultiServerPetInfo',
-        urlTemplate: '/pet/{petId}/multi',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
-    );
-  }
-
-  /// Performs [getMultiServerPetInfo] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  @override
-  Future<ByteStream> getMultiServerPetInfoWithStreamingResponse(
-    int petId,
-    GetMultiServerPetInfoServer? server,
-    GetMultiServerPetInfoOptions? options,
-  ) async {
-    return invokeForStreamingResponse(
-      _getMultiServerPetInfoCall(petId, server, options),
+    return invokeApiForResult<Pet>(
+      method: 'GET',
+      operation: 'PetApi.getMultiServerPetInfo',
+      operationId: 'getMultiServerPetInfo',
+      urlTemplate: '/pet/{petId}/multi',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Pet',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
 
   /// Get the pet's profile photo
   /// Returns the raw image bytes of the pet's current avatar.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -3287,7 +2522,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetAvatar operation and returns the full API result.
+  /// Get the pet's profile photo, with its status code, headers and body.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -3296,22 +2531,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     GetPetAvatarOptions? options,
   ) async {
-    return invokeForStream(_getPetAvatarCall(petId, options));
-  }
-
-  /// Builds the request of [getPetAvatar] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> getPetAvatarAsRequest(
-    int petId,
-    GetPetAvatarOptions? options,
-  ) async {
-    return invokeForRequest(_getPetAvatarCall(petId, options));
-  }
-
-  /* Checks the arguments of getPetAvatar and describes its call. */
-  OperationCall _getPetAvatarCall(int petId, GetPetAvatarOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -3346,34 +2565,30 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getPetAvatar',
-        operationId: 'getPetAvatar',
-        urlTemplate: '/pet/{petId}/avatar',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['image/jpeg', 'image/png'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForStream(
+      method: 'GET',
+      operation: 'PetApi.getPetAvatar',
+      operationId: 'getPetAvatar',
+      urlTemplate: '/pet/{petId}/avatar',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['image/jpeg', 'image/png'],
+      contentType: 'application/json',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Get the pet's avatar thumbnail as base64
   /// Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<Uint8List> getPetAvatarThumbnail(
@@ -3399,36 +2614,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetAvatarThumbnail operation and returns the full API result.
+  /// Get the pet's avatar thumbnail as base64, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(
     int petId,
     GetPetAvatarThumbnailOptions? options,
   ) async {
-    return invokeForResult<Uint8List>(
-      _getPetAvatarThumbnailCall(petId, options),
-      returnType: 'Uint8List',
-      deserialize: (body) => deserializeRaw(body) as Uint8List,
-    );
-  }
-
-  /// Builds the request of [getPetAvatarThumbnail] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> getPetAvatarThumbnailAsRequest(
-    int petId,
-    GetPetAvatarThumbnailOptions? options,
-  ) async {
-    return invokeForRequest(_getPetAvatarThumbnailCall(petId, options));
-  }
-
-  /* Checks the arguments of getPetAvatarThumbnail and describes its call. */
-  OperationCall _getPetAvatarThumbnailCall(
-    int petId,
-    GetPetAvatarThumbnailOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -3463,50 +2655,34 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getPetAvatarThumbnail',
-        operationId: 'getPetAvatarThumbnail',
-        urlTemplate: '/pet/{petId}/avatar/thumbnail',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
-    );
-  }
-
-  /// Performs [getPetAvatarThumbnail] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  /// Throws `NotFoundException` on HTTP 404.
-  @override
-  Future<ByteStream> getPetAvatarThumbnailWithStreamingResponse(
-    int petId,
-    GetPetAvatarThumbnailOptions? options,
-  ) async {
-    return invokeForStreamingResponse(
-      _getPetAvatarThumbnailCall(petId, options),
+    return invokeApiForResult<Uint8List>(
+      method: 'GET',
+      operation: 'PetApi.getPetAvatarThumbnail',
+      operationId: 'getPetAvatarThumbnail',
+      urlTemplate: '/pet/{petId}/avatar/thumbnail',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Uint8List',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserializeRaw(body) as Uint8List,
     );
   }
 
   /// Find pet by ID
   /// Returns a single pet
-  /// `petId` ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-  /// `server` the server to send the request to, or null for the default
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `petId` ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+  /// `server` The server to send the request to, or null for the default.
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// ### `petId` — Small breed ID
   /// A common small-breed pet identifier
   /// ```json
@@ -3549,7 +2725,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetById operation and returns the full API result.
+  /// Find pet by ID, with its status code, headers and body.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @Deprecated('This operation is deprecated.')
@@ -3559,32 +2735,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     GetPetByIdServer? server,
     GetPetByIdOptions? options,
   ) async {
-    return invokeForResult<Pet>(
-      _getPetByIdCall(petId, server, options),
-      returnType: 'Pet',
-      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
-    );
-  }
-
-  /// Builds the request of [getPetById] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @Deprecated('This operation is deprecated.')
-  @override
-  Future<BuiltRequest> getPetByIdAsRequest(
-    int petId,
-    GetPetByIdServer? server,
-    GetPetByIdOptions? options,
-  ) async {
-    return invokeForRequest(_getPetByIdCall(petId, server, options));
-  }
-
-  /* Checks the arguments of getPetById and describes its call. */
-  OperationCall _getPetByIdCall(
-    int petId,
-    GetPetByIdServer? server,
-    GetPetByIdOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -3625,48 +2775,31 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getPetById',
-        operationId: 'getPetById',
-        urlTemplate: '/pet/{petId}',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<Pet>(
+      method: 'GET',
+      operation: 'PetApi.getPetById',
+      operationId: 'getPetById',
+      urlTemplate: '/pet/{petId}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Pet',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
 
-  /// Performs [getPetById] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  /// Throws `BadRequestException` on HTTP 400.
-  /// Throws `NotFoundException` on HTTP 404.
-  @Deprecated('This operation is deprecated.')
-  @override
-  Future<ByteStream> getPetByIdWithStreamingResponse(
-    int petId,
-    GetPetByIdServer? server,
-    GetPetByIdOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_getPetByIdCall(petId, server, options));
-  }
-
   /// Look up a pet by name (simple string path param + required query)
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<Pet> getPetByName(String name, GetPetByNameOptions options) async {
     final result = await getPetByNameWithHttpInfo(name, options);
@@ -3687,32 +2820,12 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetByName operation and returns the full API result.
+  /// Look up a pet by name (simple string path param + required query), with its status code, headers and body.
   @override
   Future<ApiResult<Pet>> getPetByNameWithHttpInfo(
     String name,
     GetPetByNameOptions options,
   ) async {
-    return invokeForResult<Pet>(
-      _getPetByNameCall(name, options),
-      returnType: 'Pet',
-      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
-    );
-  }
-
-  /// Builds the request of [getPetByName] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> getPetByNameAsRequest(
-    String name,
-    GetPetByNameOptions options,
-  ) async {
-    return invokeForRequest(_getPetByNameCall(name, options));
-  }
-
-  /* Checks the arguments of getPetByName and describes its call. */
-  OperationCall _getPetByNameCall(String name, GetPetByNameOptions options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -3782,44 +2895,31 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getPetByName',
-        operationId: 'getPetByName',
-        urlTemplate: '/pet/byName/{name}',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options.timeout,
-        callHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        extraBody: options.rawBody,
-        requestUrl: options.requestUrl,
-        cancellationToken: options.cancellationToken,
-      ),
+    return invokeApiForResult<Pet>(
+      method: 'GET',
+      operation: 'PetApi.getPetByName',
+      operationId: 'getPetByName',
+      urlTemplate: '/pet/byName/{name}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Pet',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
 
-  /// Performs [getPetByName] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  @override
-  Future<ByteStream> getPetByNameWithStreamingResponse(
-    String name,
-    GetPetByNameOptions options,
-  ) async {
-    return invokeForStreamingResponse(_getPetByNameCall(name, options));
-  }
-
   /// Look up a pet by note (required query parameters whose value may be null)
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<Pet> getPetByNote(GetPetByNoteOptions options) async {
     final result = await getPetByNoteWithHttpInfo(options);
@@ -3840,30 +2940,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetByNote operation and returns the full API result.
+  /// Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
   @override
   Future<ApiResult<Pet>> getPetByNoteWithHttpInfo(
     GetPetByNoteOptions options,
   ) async {
-    return invokeForResult<Pet>(
-      _getPetByNoteCall(options),
-      returnType: 'Pet',
-      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
-    );
-  }
-
-  /// Builds the request of [getPetByNote] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> getPetByNoteAsRequest(
-    GetPetByNoteOptions options,
-  ) async {
-    return invokeForRequest(_getPetByNoteCall(options));
-  }
-
-  /* Checks the arguments of getPetByNote and describes its call. */
-  OperationCall _getPetByNoteCall(GetPetByNoteOptions options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -3915,44 +2996,32 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getPetByNote',
-        operationId: 'getPetByNote',
-        urlTemplate: '/pet/byNote',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options.timeout,
-        callHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        extraBody: options.rawBody,
-        requestUrl: options.requestUrl,
-        cancellationToken: options.cancellationToken,
-      ),
+    return invokeApiForResult<Pet>(
+      method: 'GET',
+      operation: 'PetApi.getPetByNote',
+      operationId: 'getPetByNote',
+      urlTemplate: '/pet/byNote',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Pet',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
-  }
-
-  /// Performs [getPetByNote] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  @override
-  Future<ByteStream> getPetByNoteWithStreamingResponse(
-    GetPetByNoteOptions options,
-  ) async {
-    return invokeForStreamingResponse(_getPetByNoteCall(options));
   }
 
   /// Get the pet's passport
   /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<PetPassport> getPetPassport(
@@ -3978,34 +3047,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetPassport operation and returns the full API result.
+  /// Get the pet's passport, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(
     int petId,
     GetPetPassportOptions? options,
   ) async {
-    return invokeForResult<PetPassport>(
-      _getPetPassportCall(petId, options),
-      returnType: 'PetPassport',
-      deserialize: (body) =>
-          deserialize(body, PetPassport.fromJson) as PetPassport,
-    );
-  }
-
-  /// Builds the request of [getPetPassport] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> getPetPassportAsRequest(
-    int petId,
-    GetPetPassportOptions? options,
-  ) async {
-    return invokeForRequest(_getPetPassportCall(petId, options));
-  }
-
-  /* Checks the arguments of getPetPassport and describes its call. */
-  OperationCall _getPetPassportCall(int petId, GetPetPassportOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -4040,46 +3088,33 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getPetPassport',
-        operationId: 'getPetPassport',
-        urlTemplate: '/pet/{petId}/passport',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json', 'application/vnd.petstore.passport+json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<PetPassport>(
+      method: 'GET',
+      operation: 'PetApi.getPetPassport',
+      operationId: 'getPetPassport',
+      urlTemplate: '/pet/{petId}/passport',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json', 'application/vnd.petstore.passport+json'],
+      contentType: 'application/json',
+      returnType: 'PetPassport',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, PetPassport.fromJson) as PetPassport,
     );
-  }
-
-  /// Performs [getPetPassport] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  /// Throws `NotFoundException` on HTTP 404.
-  @override
-  Future<ByteStream> getPetPassportWithStreamingResponse(
-    int petId,
-    GetPetPassportOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_getPetPassportCall(petId, options));
   }
 
   /// Get a photo or its metadata
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -4107,7 +3142,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetPhoto operation and returns the full API result.
+  /// Get a photo or its metadata, with its status code, headers and body.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -4117,27 +3152,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     int photoId,
     GetPetPhotoOptions? options,
   ) async {
-    return invokeForStream(_getPetPhotoCall(petId, photoId, options));
-  }
-
-  /// Builds the request of [getPetPhoto] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> getPetPhotoAsRequest(
-    int petId,
-    int photoId,
-    GetPetPhotoOptions? options,
-  ) async {
-    return invokeForRequest(_getPetPhotoCall(petId, photoId, options));
-  }
-
-  /* Checks the arguments of getPetPhoto and describes its call. */
-  OperationCall _getPetPhotoCall(
-    int petId,
-    int photoId,
-    GetPetPhotoOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -4193,34 +3207,30 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getPetPhoto',
-        operationId: 'getPetPhoto',
-        urlTemplate: '/pet/{petId}/photos/{photoId}',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['image/jpeg', 'image/png', 'application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForStream(
+      method: 'GET',
+      operation: 'PetApi.getPetPhoto',
+      operationId: 'getPetPhoto',
+      urlTemplate: '/pet/{petId}/photos/{photoId}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['image/jpeg', 'image/png', 'application/json'],
+      contentType: 'application/json',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Get a photo or its metadata
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -4249,7 +3259,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetPhotoJpeg operation and returns the full API result.
+  /// Get a photo or its metadata, with its status code, headers and body.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -4259,27 +3269,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     int photoId,
     GetPetPhotoJpegOptions? options,
   ) async {
-    return invokeForStream(_getPetPhotoJpegCall(petId, photoId, options));
-  }
-
-  /// Builds the request of [getPetPhotoJpeg] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> getPetPhotoJpegAsRequest(
-    int petId,
-    int photoId,
-    GetPetPhotoJpegOptions? options,
-  ) async {
-    return invokeForRequest(_getPetPhotoJpegCall(petId, photoId, options));
-  }
-
-  /* Checks the arguments of getPetPhotoJpeg and describes its call. */
-  OperationCall _getPetPhotoJpegCall(
-    int petId,
-    int photoId,
-    GetPetPhotoJpegOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -4335,34 +3324,30 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getPetPhotoJpeg',
-        operationId: 'getPetPhoto_jpeg',
-        urlTemplate: '/pet/{petId}/photos/{photoId}',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['image/jpeg'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForStream(
+      method: 'GET',
+      operation: 'PetApi.getPetPhotoJpeg',
+      operationId: 'getPetPhoto_jpeg',
+      urlTemplate: '/pet/{petId}/photos/{photoId}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['image/jpeg'],
+      contentType: 'application/json',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Get a photo or its metadata
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -4391,7 +3376,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetPhotoPng operation and returns the full API result.
+  /// Get a photo or its metadata, with its status code, headers and body.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -4401,27 +3386,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     int photoId,
     GetPetPhotoPngOptions? options,
   ) async {
-    return invokeForStream(_getPetPhotoPngCall(petId, photoId, options));
-  }
-
-  /// Builds the request of [getPetPhotoPng] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> getPetPhotoPngAsRequest(
-    int petId,
-    int photoId,
-    GetPetPhotoPngOptions? options,
-  ) async {
-    return invokeForRequest(_getPetPhotoPngCall(petId, photoId, options));
-  }
-
-  /* Checks the arguments of getPetPhotoPng and describes its call. */
-  OperationCall _getPetPhotoPngCall(
-    int petId,
-    int photoId,
-    GetPetPhotoPngOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -4477,37 +3441,33 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getPetPhotoPng',
-        operationId: 'getPetPhoto_png',
-        urlTemplate: '/pet/{petId}/photos/{photoId}',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['image/png'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForStream(
+      method: 'GET',
+      operation: 'PetApi.getPetPhotoPng',
+      operationId: 'getPetPhoto_png',
+      urlTemplate: '/pet/{petId}/photos/{photoId}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['image/png'],
+      contentType: 'application/json',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Get a <plain> "text" summary & it's short
   /// Returns '''plain''' text for /pets/#{id} and <b> & "c" it's done
-  /// `asOf` Summary date, sent as a matrix-style path segment
-  /// `session` Session token: "a<b>" & it's required
-  /// `days` Extra dates to summarise
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `asOf` Summary date, sent as a matrix-style path segment (required)
+  /// `session` Session token: "a<b>" & it's required (required)
+  /// `days` Extra dates to summarise (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -4538,7 +3498,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetSummary operation and returns the full API result.
+  /// Get a <plain> "text" summary & it's short, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<String>> getPetSummaryWithHttpInfo(
@@ -4546,31 +3506,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     DateTime asOf,
     GetPetSummaryOptions options,
   ) async {
-    return invokeForResult<String>(
-      _getPetSummaryCall(petId, asOf, options),
-      returnType: 'String',
-      deserialize: (body) => deserializeRaw(body) as String,
-    );
-  }
-
-  /// Builds the request of [getPetSummary] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> getPetSummaryAsRequest(
-    int petId,
-    DateTime asOf,
-    GetPetSummaryOptions options,
-  ) async {
-    return invokeForRequest(_getPetSummaryCall(petId, asOf, options));
-  }
-
-  /* Checks the arguments of getPetSummary and describes its call. */
-  OperationCall _getPetSummaryCall(
-    int petId,
-    DateTime asOf,
-    GetPetSummaryOptions options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -4665,49 +3600,34 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getPetSummary',
-        operationId: 'getPetSummary',
-        urlTemplate: '/pet/{petId}/summary/{asOf}',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['text/plain'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options.timeout,
-        callHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        extraBody: options.rawBody,
-        requestUrl: options.requestUrl,
-        cancellationToken: options.cancellationToken,
-      ),
+    return invokeApiForResult<String>(
+      method: 'GET',
+      operation: 'PetApi.getPetSummary',
+      operationId: 'getPetSummary',
+      urlTemplate: '/pet/{petId}/summary/{asOf}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['text/plain'],
+      contentType: 'application/json',
+      returnType: 'String',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) => deserializeRaw(body) as String,
     );
   }
 
-  /// Performs [getPetSummary] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  /// Throws `NotFoundException` on HTTP 404.
-  @override
-  Future<ByteStream> getPetSummaryWithStreamingResponse(
-    int petId,
-    DateTime asOf,
-    GetPetSummaryOptions options,
-  ) async {
-    return invokeForStreamingResponse(_getPetSummaryCall(petId, asOf, options));
-  }
-
   /// Get a tag for a pet
-  /// `revision` Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon.
-  /// `criteria` Object-valued query parameter, form style exploded (the OAS default for query)
-  /// `fingerprint` Opaque bytes, base64 on the wire (OAS format byte)
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `revision` Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon. (optional)
+  /// `criteria` Object-valued query parameter, form style exploded (the OAS default for query) (optional)
+  /// `fingerprint` Opaque bytes, base64 on the wire (OAS format byte) (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<Pet> getPetTag(
     int petId,
@@ -4732,38 +3652,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetTag operation and returns the full API result.
+  /// Get a tag for a pet, with its status code, headers and body.
   @override
   Future<ApiResult<Pet>> getPetTagWithHttpInfo(
     int petId,
     String tagName,
     GetPetTagOptions? options,
   ) async {
-    return invokeForResult<Pet>(
-      _getPetTagCall(petId, tagName, options),
-      returnType: 'Pet',
-      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
-    );
-  }
-
-  /// Builds the request of [getPetTag] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> getPetTagAsRequest(
-    int petId,
-    String tagName,
-    GetPetTagOptions? options,
-  ) async {
-    return invokeForRequest(_getPetTagCall(petId, tagName, options));
-  }
-
-  /* Checks the arguments of getPetTag and describes its call. */
-  OperationCall _getPetTagCall(
-    int petId,
-    String tagName,
-    GetPetTagOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -4939,46 +3834,32 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getPetTag',
-        operationId: 'getPetTag',
-        urlTemplate: '/pet/{petId}/tag/{tagName}',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<Pet>(
+      method: 'GET',
+      operation: 'PetApi.getPetTag',
+      operationId: 'getPetTag',
+      urlTemplate: '/pet/{petId}/tag/{tagName}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Pet',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
 
-  /// Performs [getPetTag] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  @override
-  Future<ByteStream> getPetTagWithStreamingResponse(
-    int petId,
-    String tagName,
-    GetPetTagOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_getPetTagCall(petId, tagName, options));
-  }
-
   /// Get staging pet info
-  /// `server` the server to send the request to, or null for the default
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `server` The server to send the request to, or null for the default.
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<Pet> getStagingPetInfo(
     int petId,
@@ -5004,38 +3885,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getStagingPetInfo operation and returns the full API result.
+  /// Get staging pet info, with its status code, headers and body.
   @override
   Future<ApiResult<Pet>> getStagingPetInfoWithHttpInfo(
     int petId,
     GetStagingPetInfoServer? server,
     GetStagingPetInfoOptions? options,
   ) async {
-    return invokeForResult<Pet>(
-      _getStagingPetInfoCall(petId, server, options),
-      returnType: 'Pet',
-      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
-    );
-  }
-
-  /// Builds the request of [getStagingPetInfo] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> getStagingPetInfoAsRequest(
-    int petId,
-    GetStagingPetInfoServer? server,
-    GetStagingPetInfoOptions? options,
-  ) async {
-    return invokeForRequest(_getStagingPetInfoCall(petId, server, options));
-  }
-
-  /* Checks the arguments of getStagingPetInfo and describes its call. */
-  OperationCall _getStagingPetInfoCall(
-    int petId,
-    GetStagingPetInfoServer? server,
-    GetStagingPetInfoOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -5076,47 +3932,31 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.getStagingPetInfo',
-        operationId: 'getStagingPetInfo',
-        urlTemplate: '/pet/{petId}/staging',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
-    );
-  }
-
-  /// Performs [getStagingPetInfo] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  @override
-  Future<ByteStream> getStagingPetInfoWithStreamingResponse(
-    int petId,
-    GetStagingPetInfoServer? server,
-    GetStagingPetInfoOptions? options,
-  ) async {
-    return invokeForStreamingResponse(
-      _getStagingPetInfoCall(petId, server, options),
+    return invokeApiForResult<Pet>(
+      method: 'GET',
+      operation: 'PetApi.getStagingPetInfo',
+      operationId: 'getStagingPetInfo',
+      urlTemplate: '/pet/{petId}/staging',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Pet',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
 
   /// Lists archived pets; it looks paged, and the generator option says it is not
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetArchivePage> listPetArchive(ListPetArchiveOptions? options) async {
     final result = await listPetArchiveWithHttpInfo(options);
@@ -5138,31 +3978,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetArchive operation and returns the full API result.
+  /// Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
   @override
   Future<ApiResult<PetArchivePage>> listPetArchiveWithHttpInfo(
     ListPetArchiveOptions? options,
   ) async {
-    return invokeForResult<PetArchivePage>(
-      _listPetArchiveCall(options),
-      returnType: 'PetArchivePage',
-      deserialize: (body) =>
-          deserialize(body, PetArchivePage.fromJson) as PetArchivePage,
-    );
-  }
-
-  /// Builds the request of [listPetArchive] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> listPetArchiveAsRequest(
-    ListPetArchiveOptions? options,
-  ) async {
-    return invokeForRequest(_listPetArchiveCall(options));
-  }
-
-  /* Checks the arguments of listPetArchive and describes its call. */
-  OperationCall _listPetArchiveCall(ListPetArchiveOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/archive';
@@ -5187,46 +4007,35 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.listPetArchive',
-        operationId: 'listPetArchive',
-        urlTemplate: '/pet/archive',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<PetArchivePage>(
+      method: 'GET',
+      operation: 'PetApi.listPetArchive',
+      operationId: 'listPetArchive',
+      urlTemplate: '/pet/archive',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'PetArchivePage',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, PetArchivePage.fromJson) as PetArchivePage,
     );
   }
 
-  /// Performs [listPetArchive] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  @override
-  Future<ByteStream> listPetArchiveWithStreamingResponse(
-    ListPetArchiveOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_listPetArchiveCall(options));
-  }
-
   /// Lists the pet catalog one page at a time with a next-cursor token
-  /// `bucket` Bucket to filter the catalog by, an integer enum with non-contiguous values
-  /// `limit` The number of pets on a page
-  /// `cursor` Where to continue, as returned in next_cursor of the previous page
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `bucket` Bucket to filter the catalog by, an integer enum with non-contiguous values (optional)
+  /// `limit` The number of pets on a page (optional)
+  /// `cursor` Where to continue, as returned in next_cursor of the previous page (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetCatalogPage> listPetCatalog(ListPetCatalogOptions? options) async {
     final result = await listPetCatalogWithHttpInfo(options);
@@ -5248,56 +4057,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetCatalog operation and returns the full API result.
+  /// Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
   @override
   Future<ApiResult<PetCatalogPage>> listPetCatalogWithHttpInfo(
     ListPetCatalogOptions? options,
   ) async {
-    return invokeForResult<PetCatalogPage>(
-      _listPetCatalogCall(options),
-      returnType: 'PetCatalogPage',
-      deserialize: (body) =>
-          deserialize(body, PetCatalogPage.fromJson) as PetCatalogPage,
-    );
-  }
-
-  /// Lists the pet catalog one page at a time with a next-cursor token
-  ///
-  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
-  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetCatalogWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
-  /// The value of the `cursor` option is where the list starts, and the
-  /// page after each one is requested with the `next_cursor` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
-  @override
-  Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options) {
-    final pageOptions = options ?? const ListPetCatalogOptions();
-    return Paginator.ofCursor<Pet, String, PetCatalogPage>(
-      start: pageOptions.cursor,
-      fetch: (cursor) => listPetCatalogWithHttpInfo(
-        cursor == pageOptions.cursor
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
-      items: (page) => page.items,
-      next: (page) => page.nextCursor,
-      requestPath: '/pet/catalog',
-    );
-  }
-
-  /// Builds the request of [listPetCatalog] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> listPetCatalogAsRequest(
-    ListPetCatalogOptions? options,
-  ) async {
-    return invokeForRequest(_listPetCatalogCall(options));
-  }
-
-  /* Checks the arguments of listPetCatalog and describes its call. */
-  OperationCall _listPetCatalogCall(ListPetCatalogOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/catalog';
@@ -5350,43 +4114,56 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.listPetCatalog',
-        operationId: 'listPetCatalog',
-        urlTemplate: '/pet/catalog',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<PetCatalogPage>(
+      method: 'GET',
+      operation: 'PetApi.listPetCatalog',
+      operationId: 'listPetCatalog',
+      urlTemplate: '/pet/catalog',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'PetCatalogPage',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, PetCatalogPage.fromJson) as PetCatalogPage,
     );
   }
 
-  /// Performs [listPetCatalog] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
+  /// Lists the pet catalog one page at a time with a next-cursor token
+  ///
+  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
+  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
+  /// call of [listPetCatalogWithHttpInfo], with the same options on each page.
+  /// The value of the `cursor` option is where the list starts, and the
+  /// page after each one is requested with the `next_cursor` it returned.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
-  Future<ByteStream> listPetCatalogWithStreamingResponse(
-    ListPetCatalogOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_listPetCatalogCall(options));
+  Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options) {
+    final pageOptions = options ?? const ListPetCatalogOptions();
+    return PaginatorFactory.ofCursor<Pet, String, PetCatalogPage>(
+      start: pageOptions.cursor,
+      fetch: (cursor) => listPetCatalogWithHttpInfo(
+        cursor == pageOptions.cursor
+            ? pageOptions
+            : pageOptions.withCursor(cursor!),
+      ),
+      items: (page) => page.items,
+      next: (page) => page.nextCursor,
+      requestPath: '/pet/catalog',
+    );
   }
 
   /// Lists pet events; only the generator option says it is paged
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetEventPage> listPetEvents(ListPetEventsOptions? options) async {
     final result = await listPetEventsWithHttpInfo(options);
@@ -5407,56 +4184,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetEvents operation and returns the full API result.
+  /// Lists pet events; only the generator option says it is paged, with its status code, headers and body.
   @override
   Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(
     ListPetEventsOptions? options,
   ) async {
-    return invokeForResult<PetEventPage>(
-      _listPetEventsCall(options),
-      returnType: 'PetEventPage',
-      deserialize: (body) =>
-          deserialize(body, PetEventPage.fromJson) as PetEventPage,
-    );
-  }
-
-  /// Lists pet events; only the generator option says it is paged
-  ///
-  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
-  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetEventsWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
-  /// The value of the `since` option is where the list starts, and the
-  /// page after each one is requested with the `upto` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
-  @override
-  Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options) {
-    final pageOptions = options ?? const ListPetEventsOptions();
-    return Paginator.ofCursor<String, String, PetEventPage>(
-      start: pageOptions.since,
-      fetch: (cursor) => listPetEventsWithHttpInfo(
-        cursor == pageOptions.since
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
-      items: (page) => page.events,
-      next: (page) => page.upto,
-      requestPath: '/pet/events',
-    );
-  }
-
-  /// Builds the request of [listPetEvents] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> listPetEventsAsRequest(
-    ListPetEventsOptions? options,
-  ) async {
-    return invokeForRequest(_listPetEventsCall(options));
-  }
-
-  /* Checks the arguments of listPetEvents and describes its call. */
-  OperationCall _listPetEventsCall(ListPetEventsOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/events';
@@ -5481,44 +4213,57 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.listPetEvents',
-        operationId: 'listPetEvents',
-        urlTemplate: '/pet/events',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<PetEventPage>(
+      method: 'GET',
+      operation: 'PetApi.listPetEvents',
+      operationId: 'listPetEvents',
+      urlTemplate: '/pet/events',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'PetEventPage',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, PetEventPage.fromJson) as PetEventPage,
     );
   }
 
-  /// Performs [listPetEvents] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
+  /// Lists pet events; only the generator option says it is paged
+  ///
+  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
+  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
+  /// call of [listPetEventsWithHttpInfo], with the same options on each page.
+  /// The value of the `since` option is where the list starts, and the
+  /// page after each one is requested with the `upto` it returned.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
-  Future<ByteStream> listPetEventsWithStreamingResponse(
-    ListPetEventsOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_listPetEventsCall(options));
+  Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options) {
+    final pageOptions = options ?? const ListPetEventsOptions();
+    return PaginatorFactory.ofCursor<String, String, PetEventPage>(
+      start: pageOptions.since,
+      fetch: (cursor) => listPetEventsWithHttpInfo(
+        cursor == pageOptions.since
+            ? pageOptions
+            : pageOptions.withCursor(cursor!),
+      ),
+      items: (page) => page.events,
+      next: (page) => page.upto,
+      requestPath: '/pet/events',
+    );
   }
 
   /// Lists the pet feed one page at a time with a Link header
-  /// `limit` The number of pets on a page
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `limit` The number of pets on a page (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<List<Pet>> listPetFeed(ListPetFeedOptions? options) async {
     final result = await listPetFeedWithHttpInfo(options);
@@ -5539,7 +4284,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetFeed operation and returns the full API result.
+  /// Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
   @override
   Future<ApiResult<List<Pet>>> listPetFeedWithHttpInfo(
     ListPetFeedOptions? options,
@@ -5552,43 +4297,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     ListPetFeedOptions? options,
     String? pageUrl,
   ) async {
-    return invokeForResult<List<Pet>>(
-      _listPetFeedCall(options, pageUrl),
-      returnType: 'List<Pet>',
-      deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
-    );
-  }
-
-  /// Lists the pet feed one page at a time with a Link header
-  ///
-  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
-  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetFeedWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
-  /// The page after each one is the `rel="next"` link of its `Link` header, followed only within
-  /// the origin of the client.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
-  @override
-  Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? options) {
-    final pageOptions = options ?? const ListPetFeedOptions();
-    return Paginator.ofLink<Pet, List<Pet>>(
-      baseUrl: config.baseUrl,
-      fetch: (pageUrl) => _listPetFeedPage(pageOptions, pageUrl),
-      items: (page) => page,
-      requestPath: '/pet/feed',
-    );
-  }
-
-  /// Builds the request of [listPetFeed] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> listPetFeedAsRequest(ListPetFeedOptions? options) async {
-    return invokeForRequest(_listPetFeedCall(options, null));
-  }
-
-  /* Checks the arguments of listPetFeed and describes its call. */
-  OperationCall _listPetFeedCall(ListPetFeedOptions? options, String? pageUrl) {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/feed';
@@ -5612,44 +4320,55 @@ class PetApi extends BaseApi implements PetApiInterface {
     final headerParams = <String, String>{};
 
     final Object? requestBody = null;
+    if (pageUrl != null) {
+      path = pageUrl;
+      queryParams.clear();
+    }
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.listPetFeed',
-        operationId: 'listPetFeed',
-        urlTemplate: '/pet/feed',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: pageUrl != null ? null : options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: pageUrl ?? options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<List<Pet>>(
+      method: 'GET',
+      operation: 'PetApi.listPetFeed',
+      operationId: 'listPetFeed',
+      urlTemplate: '/pet/feed',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'List<Pet>',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: pageUrl != null ? null : options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
     );
   }
 
-  /// Performs [listPetFeed] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
+  /// Lists the pet feed one page at a time with a Link header
+  ///
+  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
+  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
+  /// call of [listPetFeedWithHttpInfo], with the same options on each page.
+  /// The page after each one is the `rel="next"` link of its `Link` header, followed only within
+  /// the origin of the client.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
-  Future<ByteStream> listPetFeedWithStreamingResponse(
-    ListPetFeedOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_listPetFeedCall(options, null));
+  Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? options) {
+    final pageOptions = options ?? const ListPetFeedOptions();
+    return PaginatorFactory.ofLink<Pet, List<Pet>>(
+      baseUrl: config.baseUrl,
+      fetch: (pageUrl) => _listPetFeedPage(pageOptions, pageUrl),
+      items: (page) => page,
+      requestPath: '/pet/feed',
+    );
   }
 
   /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetMatchPage> listPetMatches(ListPetMatchesOptions? options) async {
     final result = await listPetMatchesWithHttpInfo(options);
@@ -5671,31 +4390,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetMatches operation and returns the full API result.
+  /// Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
   @override
   Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(
     ListPetMatchesOptions? options,
   ) async {
-    return invokeForResult<PetMatchPage>(
-      _listPetMatchesCall(options),
-      returnType: 'PetMatchPage',
-      deserialize: (body) =>
-          deserialize(body, PetMatchPage.fromJson) as PetMatchPage,
-    );
-  }
-
-  /// Builds the request of [listPetMatches] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> listPetMatchesAsRequest(
-    ListPetMatchesOptions? options,
-  ) async {
-    return invokeForRequest(_listPetMatchesCall(options));
-  }
-
-  /* Checks the arguments of listPetMatches and describes its call. */
-  OperationCall _listPetMatchesCall(ListPetMatchesOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/matches';
@@ -5720,44 +4419,33 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.listPetMatches',
-        operationId: 'listPetMatches',
-        urlTemplate: '/pet/matches',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<PetMatchPage>(
+      method: 'GET',
+      operation: 'PetApi.listPetMatches',
+      operationId: 'listPetMatches',
+      urlTemplate: '/pet/matches',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'PetMatchPage',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, PetMatchPage.fromJson) as PetMatchPage,
     );
   }
 
-  /// Performs [listPetMatches] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  @override
-  Future<ByteStream> listPetMatchesWithStreamingResponse(
-    ListPetMatchesOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_listPetMatchesCall(options));
-  }
-
   /// Lists pets with the URL of the next page in the body
-  /// `limit` The number of pets on a page
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `limit` The number of pets on a page (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetNextUrlPage> listPetNextUrl(ListPetNextUrlOptions? options) async {
     final result = await listPetNextUrlWithHttpInfo(options);
@@ -5779,7 +4467,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetNextUrl operation and returns the full API result.
+  /// Lists pets with the URL of the next page in the body, with its status code, headers and body.
   @override
   Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(
     ListPetNextUrlOptions? options,
@@ -5792,50 +4480,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     ListPetNextUrlOptions? options,
     String? pageUrl,
   ) async {
-    return invokeForResult<PetNextUrlPage>(
-      _listPetNextUrlCall(options, pageUrl),
-      returnType: 'PetNextUrlPage',
-      deserialize: (body) =>
-          deserialize(body, PetNextUrlPage.fromJson) as PetNextUrlPage,
-    );
-  }
-
-  /// Lists pets with the URL of the next page in the body
-  ///
-  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
-  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetNextUrlWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
-  /// The page after each one is the URL in its `next_url` property,
-  /// followed only within the origin of the client.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
-  @override
-  Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options) {
-    final pageOptions = options ?? const ListPetNextUrlOptions();
-    return Paginator.ofNextUrl<Pet, PetNextUrlPage>(
-      baseUrl: config.baseUrl,
-      fetch: (pageUrl) => _listPetNextUrlPage(pageOptions, pageUrl),
-      items: (page) => page.items,
-      next: (page) => page.nextUrl?.toString(),
-      requestPath: '/pet/next',
-    );
-  }
-
-  /// Builds the request of [listPetNextUrl] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> listPetNextUrlAsRequest(
-    ListPetNextUrlOptions? options,
-  ) async {
-    return invokeForRequest(_listPetNextUrlCall(options, null));
-  }
-
-  /* Checks the arguments of listPetNextUrl and describes its call. */
-  OperationCall _listPetNextUrlCall(
-    ListPetNextUrlOptions? options,
-    String? pageUrl,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/next';
@@ -5859,44 +4503,57 @@ class PetApi extends BaseApi implements PetApiInterface {
     final headerParams = <String, String>{};
 
     final Object? requestBody = null;
+    if (pageUrl != null) {
+      path = pageUrl;
+      queryParams.clear();
+    }
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.listPetNextUrl',
-        operationId: 'listPetNextUrl',
-        urlTemplate: '/pet/next',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: pageUrl != null ? null : options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: pageUrl ?? options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<PetNextUrlPage>(
+      method: 'GET',
+      operation: 'PetApi.listPetNextUrl',
+      operationId: 'listPetNextUrl',
+      urlTemplate: '/pet/next',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'PetNextUrlPage',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: pageUrl != null ? null : options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, PetNextUrlPage.fromJson) as PetNextUrlPage,
     );
   }
 
-  /// Performs [listPetNextUrl] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
+  /// Lists pets with the URL of the next page in the body
+  ///
+  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
+  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
+  /// call of [listPetNextUrlWithHttpInfo], with the same options on each page.
+  /// The page after each one is the URL in its `next_url` property,
+  /// followed only within the origin of the client.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
-  Future<ByteStream> listPetNextUrlWithStreamingResponse(
-    ListPetNextUrlOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_listPetNextUrlCall(options, null));
+  Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options) {
+    final pageOptions = options ?? const ListPetNextUrlOptions();
+    return PaginatorFactory.ofNextUrl<Pet, PetNextUrlPage>(
+      baseUrl: config.baseUrl,
+      fetch: (pageUrl) => _listPetNextUrlPage(pageOptions, pageUrl),
+      items: (page) => page.items,
+      next: (page) => page.nextUrl?.toString(),
+      requestPath: '/pet/next',
+    );
   }
 
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetNotePage> listPetNotes(ListPetNotesOptions? options) async {
     final result = await listPetNotesWithHttpInfo(options);
@@ -5917,56 +4574,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetNotes operation and returns the full API result.
+  /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
   @override
   Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(
     ListPetNotesOptions? options,
   ) async {
-    return invokeForResult<PetNotePage>(
-      _listPetNotesCall(options),
-      returnType: 'PetNotePage',
-      deserialize: (body) =>
-          deserialize(body, PetNotePage.fromJson) as PetNotePage,
-    );
-  }
-
-  /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-  ///
-  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
-  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetNotesWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
-  /// The value of the `pos` option is where the list starts, and the
-  /// page after each one is requested with the `following` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
-  @override
-  Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options) {
-    final pageOptions = options ?? const ListPetNotesOptions();
-    return Paginator.ofCursor<String, String, PetNotePage>(
-      start: pageOptions.pos,
-      fetch: (cursor) => listPetNotesWithHttpInfo(
-        cursor == pageOptions.pos
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
-      items: (page) => page.rows,
-      next: (page) => page.following,
-      requestPath: '/pet/notes',
-    );
-  }
-
-  /// Builds the request of [listPetNotes] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> listPetNotesAsRequest(
-    ListPetNotesOptions? options,
-  ) async {
-    return invokeForRequest(_listPetNotesCall(options));
-  }
-
-  /* Checks the arguments of listPetNotes and describes its call. */
-  OperationCall _listPetNotesCall(ListPetNotesOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/notes';
@@ -5991,45 +4603,58 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.listPetNotes',
-        operationId: 'listPetNotes',
-        urlTemplate: '/pet/notes',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<PetNotePage>(
+      method: 'GET',
+      operation: 'PetApi.listPetNotes',
+      operationId: 'listPetNotes',
+      urlTemplate: '/pet/notes',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'PetNotePage',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, PetNotePage.fromJson) as PetNotePage,
     );
   }
 
-  /// Performs [listPetNotes] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
+  /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+  ///
+  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
+  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
+  /// call of [listPetNotesWithHttpInfo], with the same options on each page.
+  /// The value of the `pos` option is where the list starts, and the
+  /// page after each one is requested with the `following` it returned.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
-  Future<ByteStream> listPetNotesWithStreamingResponse(
-    ListPetNotesOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_listPetNotesCall(options));
+  Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options) {
+    final pageOptions = options ?? const ListPetNotesOptions();
+    return PaginatorFactory.ofCursor<String, String, PetNotePage>(
+      start: pageOptions.pos,
+      fetch: (cursor) => listPetNotesWithHttpInfo(
+        cursor == pageOptions.pos
+            ? pageOptions
+            : pageOptions.withCursor(cursor!),
+      ),
+      items: (page) => page.rows,
+      next: (page) => page.following,
+      requestPath: '/pet/notes',
+    );
   }
 
   /// Lists pets by offset and limit; the list ends on an empty page
-  /// `offset` The offset of the first pet on the page
-  /// `limit` The number of pets on a page
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `offset` The offset of the first pet on the page (optional)
+  /// `limit` The number of pets on a page (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetOffsetPage> listPetOffsets(ListPetOffsetsOptions? options) async {
     final result = await listPetOffsetsWithHttpInfo(options);
@@ -6051,57 +4676,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetOffsets operation and returns the full API result.
+  /// Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
   @override
   Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(
     ListPetOffsetsOptions? options,
   ) async {
-    return invokeForResult<PetOffsetPage>(
-      _listPetOffsetsCall(options),
-      returnType: 'PetOffsetPage',
-      deserialize: (body) =>
-          deserialize(body, PetOffsetPage.fromJson) as PetOffsetPage,
-    );
-  }
-
-  /// Lists pets by offset and limit; the list ends on an empty page
-  ///
-  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
-  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetOffsetsWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
-  /// The value of the `offset` option is the offset of the first
-  /// item, and each page after one is requested at the offset past the items it received. The list ends on an
-  /// empty page or when its `has_more` is false.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
-  @override
-  Paginator<Pet, int> listPetOffsetsPages(ListPetOffsetsOptions? options) {
-    final pageOptions = options ?? const ListPetOffsetsOptions();
-    return Paginator.ofOffset<Pet, PetOffsetPage>(
-      start: pageOptions.offset,
-      fetch: (cursor) => listPetOffsetsWithHttpInfo(
-        cursor == pageOptions.offset
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
-      items: (page) => page.items,
-      hasMore: (page) => page.hasMore,
-      requestPath: '/pet/offsets',
-    );
-  }
-
-  /// Builds the request of [listPetOffsets] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> listPetOffsetsAsRequest(
-    ListPetOffsetsOptions? options,
-  ) async {
-    return invokeForRequest(_listPetOffsetsCall(options));
-  }
-
-  /* Checks the arguments of listPetOffsets and describes its call. */
-  OperationCall _listPetOffsetsCall(ListPetOffsetsOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/offsets';
@@ -6140,45 +4719,59 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.listPetOffsets',
-        operationId: 'listPetOffsets',
-        urlTemplate: '/pet/offsets',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<PetOffsetPage>(
+      method: 'GET',
+      operation: 'PetApi.listPetOffsets',
+      operationId: 'listPetOffsets',
+      urlTemplate: '/pet/offsets',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'PetOffsetPage',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, PetOffsetPage.fromJson) as PetOffsetPage,
     );
   }
 
-  /// Performs [listPetOffsets] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
+  /// Lists pets by offset and limit; the list ends on an empty page
+  ///
+  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
+  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
+  /// call of [listPetOffsetsWithHttpInfo], with the same options on each page.
+  /// The value of the `offset` option is the offset of the first
+  /// item, and each page after one is requested at the offset past the items it received. The list ends on an
+  /// empty page or when its `has_more` is false.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
-  Future<ByteStream> listPetOffsetsWithStreamingResponse(
-    ListPetOffsetsOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_listPetOffsetsCall(options));
+  Paginator<Pet, int> listPetOffsetsPages(ListPetOffsetsOptions? options) {
+    final pageOptions = options ?? const ListPetOffsetsOptions();
+    return PaginatorFactory.ofOffset<Pet, PetOffsetPage>(
+      start: pageOptions.offset,
+      fetch: (cursor) => listPetOffsetsWithHttpInfo(
+        cursor == pageOptions.offset
+            ? pageOptions
+            : pageOptions.withCursor(cursor!),
+      ),
+      items: (page) => page.items,
+      hasMore: (page) => page.hasMore,
+      requestPath: '/pet/offsets',
+    );
   }
 
   /// Lists pets one numbered page at a time; the list ends on an empty page
-  /// `page` The number of the page, from 1
-  /// `perPage` The number of pets on a page
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `page` The number of the page, from 1 (optional)
+  /// `perPage` The number of pets on a page (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetPageNumberPage> listPetPageNumbers(
     ListPetPageNumbersOptions? options,
@@ -6202,59 +4795,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetPageNumbers operation and returns the full API result.
+  /// Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
   @override
   Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(
     ListPetPageNumbersOptions? options,
   ) async {
-    return invokeForResult<PetPageNumberPage>(
-      _listPetPageNumbersCall(options),
-      returnType: 'PetPageNumberPage',
-      deserialize: (body) =>
-          deserialize(body, PetPageNumberPage.fromJson) as PetPageNumberPage,
-    );
-  }
-
-  /// Lists pets one numbered page at a time; the list ends on an empty page
-  ///
-  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
-  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetPageNumbersWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
-  /// The value of the `page` option is the page number of the first
-  /// request, and each page after one is requested with the next page number. The list ends on an empty
-  /// page or when its `has_more` is false.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
-  @override
-  Paginator<Pet, int> listPetPageNumbersPages(
-    ListPetPageNumbersOptions? options,
-  ) {
-    final pageOptions = options ?? const ListPetPageNumbersOptions();
-    return Paginator.ofPage<Pet, PetPageNumberPage>(
-      start: pageOptions.page,
-      fetch: (cursor) => listPetPageNumbersWithHttpInfo(
-        cursor == pageOptions.page
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
-      items: (page) => page.items,
-      hasMore: (page) => page.hasMore,
-      requestPath: '/pet/pages',
-    );
-  }
-
-  /// Builds the request of [listPetPageNumbers] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> listPetPageNumbersAsRequest(
-    ListPetPageNumbersOptions? options,
-  ) async {
-    return invokeForRequest(_listPetPageNumbersCall(options));
-  }
-
-  /* Checks the arguments of listPetPageNumbers and describes its call. */
-  OperationCall _listPetPageNumbersCall(ListPetPageNumbersOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/pages';
@@ -6293,45 +4838,61 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.listPetPageNumbers',
-        operationId: 'listPetPageNumbers',
-        urlTemplate: '/pet/pages',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<PetPageNumberPage>(
+      method: 'GET',
+      operation: 'PetApi.listPetPageNumbers',
+      operationId: 'listPetPageNumbers',
+      urlTemplate: '/pet/pages',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'PetPageNumberPage',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, PetPageNumberPage.fromJson) as PetPageNumberPage,
     );
   }
 
-  /// Performs [listPetPageNumbers] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
+  /// Lists pets one numbered page at a time; the list ends on an empty page
+  ///
+  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
+  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
+  /// call of [listPetPageNumbersWithHttpInfo], with the same options on each page.
+  /// The value of the `page` option is the page number of the first
+  /// request, and each page after one is requested with the next page number. The list ends on an empty
+  /// page or when its `has_more` is false.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
-  Future<ByteStream> listPetPageNumbersWithStreamingResponse(
+  Paginator<Pet, int> listPetPageNumbersPages(
     ListPetPageNumbersOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_listPetPageNumbersCall(options));
+  ) {
+    final pageOptions = options ?? const ListPetPageNumbersOptions();
+    return PaginatorFactory.ofPage<Pet, PetPageNumberPage>(
+      start: pageOptions.page,
+      fetch: (cursor) => listPetPageNumbersWithHttpInfo(
+        cursor == pageOptions.page
+            ? pageOptions
+            : pageOptions.withCursor(cursor!),
+      ),
+      items: (page) => page.items,
+      hasMore: (page) => page.hasMore,
+      requestPath: '/pet/pages',
+    );
   }
 
   /// Lists pets after the id of the last one; the has_more flag says when the list ends
-  /// `startingAfter` The id of the last pet of the previous page
-  /// `limit` The number of pets on a page
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `startingAfter` The id of the last pet of the previous page (optional)
+  /// `limit` The number of pets on a page (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetAfterPage> listPetsAfter(ListPetsAfterOptions? options) async {
     final result = await listPetsAfterWithHttpInfo(options);
@@ -6352,58 +4913,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetsAfter operation and returns the full API result.
+  /// Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
   @override
   Future<ApiResult<PetAfterPage>> listPetsAfterWithHttpInfo(
     ListPetsAfterOptions? options,
   ) async {
-    return invokeForResult<PetAfterPage>(
-      _listPetsAfterCall(options),
-      returnType: 'PetAfterPage',
-      deserialize: (body) =>
-          deserialize(body, PetAfterPage.fromJson) as PetAfterPage,
-    );
-  }
-
-  /// Lists pets after the id of the last one; the has_more flag says when the list ends
-  ///
-  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
-  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [listPetsAfterWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
-  /// The value of the `starting_after` option is where the list starts, the
-  /// page after each one is requested with the `last_id` it returned,
-  /// and the list ends when its `has_more` is false.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
-  @override
-  Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options) {
-    final pageOptions = options ?? const ListPetsAfterOptions();
-    return Paginator.ofCursor<Pet, String, PetAfterPage>(
-      start: pageOptions.startingAfter,
-      fetch: (cursor) => listPetsAfterWithHttpInfo(
-        cursor == pageOptions.startingAfter
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
-      items: (page) => page.data,
-      next: (page) => page.lastId,
-      hasMore: (page) => page.hasMore,
-      requestPath: '/pet/after',
-    );
-  }
-
-  /// Builds the request of [listPetsAfter] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> listPetsAfterAsRequest(
-    ListPetsAfterOptions? options,
-  ) async {
-    return invokeForRequest(_listPetsAfterCall(options));
-  }
-
-  /* Checks the arguments of listPetsAfter and describes its call. */
-  OperationCall _listPetsAfterCall(ListPetsAfterOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/after';
@@ -6442,43 +4956,58 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.listPetsAfter',
-        operationId: 'listPetsAfter',
-        urlTemplate: '/pet/after',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<PetAfterPage>(
+      method: 'GET',
+      operation: 'PetApi.listPetsAfter',
+      operationId: 'listPetsAfter',
+      urlTemplate: '/pet/after',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'PetAfterPage',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, PetAfterPage.fromJson) as PetAfterPage,
     );
   }
 
-  /// Performs [listPetsAfter] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
+  /// Lists pets after the id of the last one; the has_more flag says when the list ends
+  ///
+  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
+  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
+  /// call of [listPetsAfterWithHttpInfo], with the same options on each page.
+  /// The value of the `starting_after` option is where the list starts, the
+  /// page after each one is requested with the `last_id` it returned,
+  /// and the list ends when its `has_more` is false.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
-  Future<ByteStream> listPetsAfterWithStreamingResponse(
-    ListPetsAfterOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_listPetsAfterCall(options));
+  Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options) {
+    final pageOptions = options ?? const ListPetsAfterOptions();
+    return PaginatorFactory.ofCursor<Pet, String, PetAfterPage>(
+      start: pageOptions.startingAfter,
+      fetch: (cursor) => listPetsAfterWithHttpInfo(
+        cursor == pageOptions.startingAfter
+            ? pageOptions
+            : pageOptions.withCursor(cursor!),
+      ),
+      items: (page) => page.data,
+      next: (page) => page.lastId,
+      hasMore: (page) => page.hasMore,
+      requestPath: '/pet/after',
+    );
   }
 
   /// Post a note in either JSON or XML
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<void> postNote(
     PostNoteRequest postNoteRequest,
@@ -6487,34 +5016,12 @@ class PetApi extends BaseApi implements PetApiInterface {
     await postNoteWithHttpInfo(postNoteRequest, options);
   }
 
-  /// Performs the postNote operation and returns the full API result.
+  /// Post a note in either JSON or XML, with its status code, headers and body.
   @override
   Future<ApiResult<void>> postNoteWithHttpInfo(
     PostNoteRequest postNoteRequest,
     PostNoteOptions? options,
   ) async {
-    return invokeForResult<void>(
-      _postNoteCall(postNoteRequest, options),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [postNote] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> postNoteAsRequest(
-    PostNoteRequest postNoteRequest,
-    PostNoteOptions? options,
-  ) async {
-    return invokeForRequest(_postNoteCall(postNoteRequest, options));
-  }
-
-  /* Checks the arguments of postNote and describes its call. */
-  OperationCall _postNoteCall(
-    PostNoteRequest postNoteRequest,
-    PostNoteOptions? options,
-  ) {
     var path = '/notes';
 
     final queryParams = <String, Object?>{};
@@ -6523,33 +5030,30 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object requestBody = postNoteRequest;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.postNote',
-        operationId: 'postNote',
-        urlTemplate: '/notes',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'application/json',
-        auth: noAuth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.postNote',
+      operationId: 'postNote',
+      urlTemplate: '/notes',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Post a note in either JSON or XML
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<void> postNoteXml(
     PostNoteRequest postNoteRequest,
@@ -6558,34 +5062,12 @@ class PetApi extends BaseApi implements PetApiInterface {
     await postNoteXmlWithHttpInfo(postNoteRequest, options);
   }
 
-  /// Performs the postNoteXml operation and returns the full API result.
+  /// Post a note in either JSON or XML, with its status code, headers and body.
   @override
   Future<ApiResult<void>> postNoteXmlWithHttpInfo(
     PostNoteRequest postNoteRequest,
     PostNoteXmlOptions? options,
   ) async {
-    return invokeForResult<void>(
-      _postNoteXmlCall(postNoteRequest, options),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [postNoteXml] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> postNoteXmlAsRequest(
-    PostNoteRequest postNoteRequest,
-    PostNoteXmlOptions? options,
-  ) async {
-    return invokeForRequest(_postNoteXmlCall(postNoteRequest, options));
-  }
-
-  /* Checks the arguments of postNoteXml and describes its call. */
-  OperationCall _postNoteXmlCall(
-    PostNoteRequest postNoteRequest,
-    PostNoteXmlOptions? options,
-  ) {
     var path = '/notes';
 
     final queryParams = <String, Object?>{};
@@ -6594,35 +5076,32 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object requestBody = postNoteRequest;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.postNoteXml',
-        operationId: 'postNote_xml',
-        urlTemplate: '/notes',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'application/xml',
-        auth: noAuth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.postNoteXml',
+      operationId: 'postNote_xml',
+      urlTemplate: '/notes',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/xml',
+      returnType: '',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Reads a pet as a machine client
   /// Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
   /// Requires the OAuth scopes `pets:read` of `machineAuth`.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<Pet> readPetAsMachine(
@@ -6648,36 +5127,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the readPetAsMachine operation and returns the full API result.
+  /// Reads a pet as a machine client, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(
     int petId,
     ReadPetAsMachineOptions? options,
   ) async {
-    return invokeForResult<Pet>(
-      _readPetAsMachineCall(petId, options),
-      returnType: 'Pet',
-      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
-    );
-  }
-
-  /// Builds the request of [readPetAsMachine] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> readPetAsMachineAsRequest(
-    int petId,
-    ReadPetAsMachineOptions? options,
-  ) async {
-    return invokeForRequest(_readPetAsMachineCall(petId, options));
-  }
-
-  /* Checks the arguments of readPetAsMachine and describes its call. */
-  OperationCall _readPetAsMachineCall(
-    int petId,
-    ReadPetAsMachineOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(
       const ['machineAuth'],
       scopes: const {
@@ -6714,45 +5170,31 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.readPetAsMachine',
-        operationId: 'readPetAsMachine',
-        urlTemplate: '/pet/{petId}/machine-read',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<Pet>(
+      method: 'GET',
+      operation: 'PetApi.readPetAsMachine',
+      operationId: 'readPetAsMachine',
+      urlTemplate: '/pet/{petId}/machine-read',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Pet',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
 
-  /// Performs [readPetAsMachine] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  /// Throws `NotFoundException` on HTTP 404.
-  @override
-  Future<ByteStream> readPetAsMachineWithStreamingResponse(
-    int petId,
-    ReadPetAsMachineOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_readPetAsMachineCall(petId, options));
-  }
-
   /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<void> recordPetCatalogEntry(
     int petId,
@@ -6767,7 +5209,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
-  /// Performs the recordPetCatalogEntry operation and returns the full API result.
+  /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
   @override
   Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(
     int petId,
@@ -6775,42 +5217,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
     RecordPetCatalogEntryOptions? options,
   ) async {
-    return invokeForResult<void>(
-      _recordPetCatalogEntryCall(
-        petId,
-        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-        options,
-      ),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [recordPetCatalogEntry] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> recordPetCatalogEntryAsRequest(
-    int petId,
-    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
-    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-    RecordPetCatalogEntryOptions? options,
-  ) async {
-    return invokeForRequest(
-      _recordPetCatalogEntryCall(
-        petId,
-        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-        options,
-      ),
-    );
-  }
-
-  /* Checks the arguments of recordPetCatalogEntry and describes its call. */
-  OperationCall _recordPetCatalogEntryCall(
-    int petId,
-    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
-    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-    RecordPetCatalogEntryOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -6846,33 +5252,30 @@ class PetApi extends BaseApi implements PetApiInterface {
     final Object requestBody =
         petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.recordPetCatalogEntry',
-        operationId: 'recordPetCatalogEntry',
-        urlTemplate: '/pet/{petId}/catalog-entries',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.recordPetCatalogEntry',
+      operationId: 'recordPetCatalogEntry',
+      urlTemplate: '/pet/{petId}/catalog-entries',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Registers a callback for a pet, with a uri query parameter and a required uri form field
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<void> registerPetWebhook(
     int petId,
@@ -6881,34 +5284,12 @@ class PetApi extends BaseApi implements PetApiInterface {
     await registerPetWebhookWithHttpInfo(petId, options);
   }
 
-  /// Performs the registerPetWebhook operation and returns the full API result.
+  /// Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
   @override
   Future<ApiResult<void>> registerPetWebhookWithHttpInfo(
     int petId,
     RegisterPetWebhookOptions options,
   ) async {
-    return invokeForResult<void>(
-      _registerPetWebhookCall(petId, options),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [registerPetWebhook] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> registerPetWebhookAsRequest(
-    int petId,
-    RegisterPetWebhookOptions options,
-  ) async {
-    return invokeForRequest(_registerPetWebhookCall(petId, options));
-  }
-
-  /* Checks the arguments of registerPetWebhook and describes its call. */
-  OperationCall _registerPetWebhookCall(
-    int petId,
-    RegisterPetWebhookOptions options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -7001,33 +5382,30 @@ class PetApi extends BaseApi implements PetApiInterface {
     formBody['Url'] = options.url;
     final Object requestBody = formBody;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.registerPetWebhook',
-        operationId: 'registerPetWebhook',
-        urlTemplate: '/pet/{petId}/webhooks',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'application/x-www-form-urlencoded',
-        auth: auth,
-        timeout: options.timeout,
-        callHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        extraBody: options.rawBody,
-        requestUrl: options.requestUrl,
-        cancellationToken: options.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.registerPetWebhook',
+      operationId: 'registerPetWebhook',
+      urlTemplate: '/pet/{petId}/webhooks',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/x-www-form-urlencoded',
+      returnType: '',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
+      cancellationToken: options.cancellationToken,
     );
   }
 
   /// Schedule a reminder for a pet
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> schedulePetReminder(
@@ -7038,7 +5416,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await schedulePetReminderWithHttpInfo(petId, petLabel, options);
   }
 
-  /// Performs the schedulePetReminder operation and returns the full API result.
+  /// Schedule a reminder for a pet, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> schedulePetReminderWithHttpInfo(
@@ -7046,30 +5424,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     PetLabel? petLabel,
     SchedulePetReminderOptions options,
   ) async {
-    return invokeForResult<void>(
-      _schedulePetReminderCall(petId, petLabel, options),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [schedulePetReminder] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> schedulePetReminderAsRequest(
-    int petId,
-    PetLabel? petLabel,
-    SchedulePetReminderOptions options,
-  ) async {
-    return invokeForRequest(_schedulePetReminderCall(petId, petLabel, options));
-  }
-
-  /* Checks the arguments of schedulePetReminder and describes its call. */
-  OperationCall _schedulePetReminderCall(
-    int petId,
-    PetLabel? petLabel,
-    SchedulePetReminderOptions options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -7138,37 +5492,34 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = petLabel;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.schedulePetReminder',
-        operationId: 'schedulePetReminder',
-        urlTemplate: '/pet/{petId}/reminder',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options.timeout,
-        callHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        extraBody: options.rawBody,
-        requestUrl: options.requestUrl,
-        cancellationToken: options.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.schedulePetReminder',
+      operationId: 'schedulePetReminder',
+      urlTemplate: '/pet/{petId}/reminder',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
+      cancellationToken: options.cancellationToken,
     );
   }
 
   /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
-  /// `owner` The owner of the pets to search for; a manager is written `"the boss"` in the records.
-  /// `tags` Tags the pets must carry.
-  /// `ids` Pet ids to match.
-  /// `owners` Tag objects the pets must match.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `owner` The owner of the pets to search for; a manager is written `"the boss"` in the records. (required)
+  /// `tags` Tags the pets must carry. (optional)
+  /// `ids` Pet ids to match. (optional)
+  /// `owners` Tag objects the pets must match. (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetNotePage> searchPetsByOwner(
     SearchPetsByOwnerOptions options,
@@ -7192,58 +5543,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the searchPetsByOwner operation and returns the full API result.
+  /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
   @override
   Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(
     SearchPetsByOwnerOptions options,
   ) async {
-    return invokeForResult<PetNotePage>(
-      _searchPetsByOwnerCall(options),
-      returnType: 'PetNotePage',
-      deserialize: (body) =>
-          deserialize(body, PetNotePage.fromJson) as PetNotePage,
-    );
-  }
-
-  /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
-  ///
-  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
-  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
-  /// call of [searchPetsByOwnerWithHttpInfo], with the same options on each page but `requestUrl`,
-  /// which is the first page only.
-  /// The value of the `cursor` option is where the list starts, and the
-  /// page after each one is requested with the `following` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
-  @override
-  Paginator<String, String> searchPetsByOwnerPages(
-    SearchPetsByOwnerOptions options,
-  ) {
-    final pageOptions = options;
-    return Paginator.ofCursor<String, String, PetNotePage>(
-      start: pageOptions.cursor,
-      fetch: (cursor) => searchPetsByOwnerWithHttpInfo(
-        cursor == pageOptions.cursor
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
-      items: (page) => page.rows,
-      next: (page) => page.following,
-      requestPath: '/pet/search',
-    );
-  }
-
-  /// Builds the request of [searchPetsByOwner] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> searchPetsByOwnerAsRequest(
-    SearchPetsByOwnerOptions options,
-  ) async {
-    return invokeForRequest(_searchPetsByOwnerCall(options));
-  }
-
-  /* Checks the arguments of searchPetsByOwner and describes its call. */
-  OperationCall _searchPetsByOwnerCall(SearchPetsByOwnerOptions options) {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     ArgumentError.checkNotNull(options.owner, 'owner');
@@ -7331,44 +5635,59 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object? requestBody = null;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'GET',
-        operation: 'PetApi.searchPetsByOwner',
-        operationId: 'searchPetsByOwner',
-        urlTemplate: '/pet/search',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options.timeout,
-        callHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        extraBody: options.rawBody,
-        requestUrl: options.requestUrl,
-        cancellationToken: options.cancellationToken,
-      ),
+    return invokeApiForResult<PetNotePage>(
+      method: 'GET',
+      operation: 'PetApi.searchPetsByOwner',
+      operationId: 'searchPetsByOwner',
+      urlTemplate: '/pet/search',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'PetNotePage',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, PetNotePage.fromJson) as PetNotePage,
     );
   }
 
-  /// Performs [searchPetsByOwner] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
+  /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+  ///
+  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
+  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
+  /// call of [searchPetsByOwnerWithHttpInfo], with the same options on each page.
+  /// The value of the `cursor` option is where the list starts, and the
+  /// page after each one is requested with the `following` it returned.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
-  Future<ByteStream> searchPetsByOwnerWithStreamingResponse(
+  Paginator<String, String> searchPetsByOwnerPages(
     SearchPetsByOwnerOptions options,
-  ) async {
-    return invokeForStreamingResponse(_searchPetsByOwnerCall(options));
+  ) {
+    final pageOptions = options;
+    return PaginatorFactory.ofCursor<String, String, PetNotePage>(
+      start: pageOptions.cursor,
+      fetch: (cursor) => searchPetsByOwnerWithHttpInfo(
+        cursor == pageOptions.cursor
+            ? pageOptions
+            : pageOptions.withCursor(cursor!),
+      ),
+      items: (page) => page.rows,
+      next: (page) => page.following,
+      requestPath: '/pet/search',
+    );
   }
 
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> setPetAvatar(
@@ -7379,7 +5698,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await setPetAvatarWithHttpInfo(petId, setPetAvatarRequest, options);
   }
 
-  /// Performs the setPetAvatar operation and returns the full API result.
+  /// Set the pet's profile photo, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> setPetAvatarWithHttpInfo(
@@ -7387,32 +5706,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     SetPetAvatarRequest setPetAvatarRequest,
     SetPetAvatarOptions? options,
   ) async {
-    return invokeForResult<void>(
-      _setPetAvatarCall(petId, setPetAvatarRequest, options),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [setPetAvatar] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> setPetAvatarAsRequest(
-    int petId,
-    SetPetAvatarRequest setPetAvatarRequest,
-    SetPetAvatarOptions? options,
-  ) async {
-    return invokeForRequest(
-      _setPetAvatarCall(petId, setPetAvatarRequest, options),
-    );
-  }
-
-  /* Checks the arguments of setPetAvatar and describes its call. */
-  OperationCall _setPetAvatarCall(
-    int petId,
-    SetPetAvatarRequest setPetAvatarRequest,
-    SetPetAvatarOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -7447,34 +5740,31 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object requestBody = setPetAvatarRequest;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'PUT',
-        operation: 'PetApi.setPetAvatar',
-        operationId: 'setPetAvatar',
-        urlTemplate: '/pet/{petId}/avatar',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'PUT',
+      operation: 'PetApi.setPetAvatar',
+      operationId: 'setPetAvatar',
+      urlTemplate: '/pet/{petId}/avatar',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> setPetAvatarJpeg(
@@ -7485,7 +5775,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await setPetAvatarJpegWithHttpInfo(petId, body, options);
   }
 
-  /// Performs the setPetAvatarJpeg operation and returns the full API result.
+  /// Set the pet's profile photo, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(
@@ -7493,30 +5783,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     BodySource body,
     SetPetAvatarJpegOptions? options,
   ) async {
-    return invokeForResult<void>(
-      _setPetAvatarJpegCall(petId, body, options),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [setPetAvatarJpeg] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> setPetAvatarJpegAsRequest(
-    int petId,
-    BodySource body,
-    SetPetAvatarJpegOptions? options,
-  ) async {
-    return invokeForRequest(_setPetAvatarJpegCall(petId, body, options));
-  }
-
-  /* Checks the arguments of setPetAvatarJpeg and describes its call. */
-  OperationCall _setPetAvatarJpegCall(
-    int petId,
-    BodySource body,
-    SetPetAvatarJpegOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -7551,35 +5817,32 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object requestBody = body;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'PUT',
-        operation: 'PetApi.setPetAvatarJpeg',
-        operationId: 'setPetAvatar_jpeg',
-        urlTemplate: '/pet/{petId}/avatar',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'image/jpeg',
-        rawBody: true,
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'PUT',
+      operation: 'PetApi.setPetAvatarJpeg',
+      operationId: 'setPetAvatar_jpeg',
+      urlTemplate: '/pet/{petId}/avatar',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'image/jpeg',
+      returnType: '',
+      rawBody: true,
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> setPetAvatarPng(
@@ -7590,7 +5853,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await setPetAvatarPngWithHttpInfo(petId, body, options);
   }
 
-  /// Performs the setPetAvatarPng operation and returns the full API result.
+  /// Set the pet's profile photo, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(
@@ -7598,30 +5861,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     BodySource body,
     SetPetAvatarPngOptions? options,
   ) async {
-    return invokeForResult<void>(
-      _setPetAvatarPngCall(petId, body, options),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [setPetAvatarPng] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> setPetAvatarPngAsRequest(
-    int petId,
-    BodySource body,
-    SetPetAvatarPngOptions? options,
-  ) async {
-    return invokeForRequest(_setPetAvatarPngCall(petId, body, options));
-  }
-
-  /* Checks the arguments of setPetAvatarPng and describes its call. */
-  OperationCall _setPetAvatarPngCall(
-    int petId,
-    BodySource body,
-    SetPetAvatarPngOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -7656,35 +5895,32 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object requestBody = body;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'PUT',
-        operation: 'PetApi.setPetAvatarPng',
-        operationId: 'setPetAvatar_png',
-        urlTemplate: '/pet/{petId}/avatar',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'image/png',
-        rawBody: true,
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'PUT',
+      operation: 'PetApi.setPetAvatarPng',
+      operationId: 'setPetAvatar_png',
+      urlTemplate: '/pet/{petId}/avatar',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'image/png',
+      returnType: '',
+      rawBody: true,
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Set the pet's avatar thumbnail as base64
   /// Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> setPetAvatarThumbnail(
@@ -7699,7 +5935,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
-  /// Performs the setPetAvatarThumbnail operation and returns the full API result.
+  /// Set the pet's avatar thumbnail as base64, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(
@@ -7707,32 +5943,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
     SetPetAvatarThumbnailOptions? options,
   ) async {
-    return invokeForResult<void>(
-      _setPetAvatarThumbnailCall(petId, setPetAvatarThumbnailRequest, options),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [setPetAvatarThumbnail] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> setPetAvatarThumbnailAsRequest(
-    int petId,
-    SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
-    SetPetAvatarThumbnailOptions? options,
-  ) async {
-    return invokeForRequest(
-      _setPetAvatarThumbnailCall(petId, setPetAvatarThumbnailRequest, options),
-    );
-  }
-
-  /* Checks the arguments of setPetAvatarThumbnail and describes its call. */
-  OperationCall _setPetAvatarThumbnailCall(
-    int petId,
-    SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
-    SetPetAvatarThumbnailOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -7767,34 +5977,31 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object requestBody = setPetAvatarThumbnailRequest;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'PUT',
-        operation: 'PetApi.setPetAvatarThumbnail',
-        operationId: 'setPetAvatarThumbnail',
-        urlTemplate: '/pet/{petId}/avatar/thumbnail',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'PUT',
+      operation: 'PetApi.setPetAvatarThumbnail',
+      operationId: 'setPetAvatarThumbnail',
+      urlTemplate: '/pet/{petId}/avatar/thumbnail',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Update a pet's notification preferences
   /// Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResponse> setPetPreferences(
@@ -7820,37 +6027,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the setPetPreferences operation and returns the full API result.
+  /// Update a pet's notification preferences, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(
     int petId,
     SetPetPreferencesOptions options,
   ) async {
-    return invokeForResult<ApiResponse>(
-      _setPetPreferencesCall(petId, options),
-      returnType: 'ApiResponse',
-      deserialize: (body) =>
-          deserialize(body, ApiResponse.fromJson) as ApiResponse,
-    );
-  }
-
-  /// Builds the request of [setPetPreferences] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> setPetPreferencesAsRequest(
-    int petId,
-    SetPetPreferencesOptions options,
-  ) async {
-    return invokeForRequest(_setPetPreferencesCall(petId, options));
-  }
-
-  /* Checks the arguments of setPetPreferences and describes its call. */
-  OperationCall _setPetPreferencesCall(
-    int petId,
-    SetPetPreferencesOptions options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -7959,47 +6142,34 @@ class PetApi extends BaseApi implements PetApiInterface {
     }
     final Object requestBody = formBody;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.setPetPreferences',
-        operationId: 'setPetPreferences',
-        urlTemplate: '/pet/{petId}/preferences',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/x-www-form-urlencoded',
-        auth: auth,
-        timeout: options.timeout,
-        callHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        extraBody: options.rawBody,
-        requestUrl: options.requestUrl,
-        cancellationToken: options.cancellationToken,
-      ),
+    return invokeApiForResult<ApiResponse>(
+      method: 'POST',
+      operation: 'PetApi.setPetPreferences',
+      operationId: 'setPetPreferences',
+      urlTemplate: '/pet/{petId}/preferences',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/x-www-form-urlencoded',
+      returnType: 'ApiResponse',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, ApiResponse.fromJson) as ApiResponse,
     );
   }
 
-  /// Performs [setPetPreferences] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  /// Throws `NotFoundException` on HTTP 404.
-  @override
-  Future<ByteStream> setPetPreferencesWithStreamingResponse(
-    int petId,
-    SetPetPreferencesOptions options,
-  ) async {
-    return invokeForStreamingResponse(_setPetPreferencesCall(petId, options));
-  }
-
   /// Update an existing pet
-  /// `petId` ID of pet to update
-  /// `pet` Pet object that needs to be updated
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `petId` ID of pet to update (required)
+  /// `pet` Pet object that needs to be updated (required)
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @override
@@ -8022,7 +6192,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the updatePet operation and returns the full API result.
+  /// Update an existing pet, with its status code, headers and body.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @override
@@ -8031,27 +6201,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     Pet pet,
     UpdatePetOptions? options,
   ) async {
-    return invokeForResult<Pet>(
-      _updatePetCall(petId, pet, options),
-      returnType: 'Pet',
-      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
-    );
-  }
-
-  /// Builds the request of [updatePet] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> updatePetAsRequest(
-    int petId,
-    Pet pet,
-    UpdatePetOptions? options,
-  ) async {
-    return invokeForRequest(_updatePetCall(petId, pet, options));
-  }
-
-  /* Checks the arguments of updatePet and describes its call. */
-  OperationCall _updatePetCall(int petId, Pet pet, UpdatePetOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -8086,49 +6235,33 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object requestBody = pet;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'PUT',
-        operation: 'PetApi.updatePet',
-        operationId: 'updatePet',
-        urlTemplate: '/pet/{petId}',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<Pet>(
+      method: 'PUT',
+      operation: 'PetApi.updatePet',
+      operationId: 'updatePet',
+      urlTemplate: '/pet/{petId}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Pet',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
-  }
-
-  /// Performs [updatePet] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  /// Throws `BadRequestException` on HTTP 400.
-  /// Throws `NotFoundException` on HTTP 404.
-  @override
-  Future<ByteStream> updatePetWithStreamingResponse(
-    int petId,
-    Pet pet,
-    UpdatePetOptions? options,
-  ) async {
-    return invokeForStreamingResponse(_updatePetCall(petId, pet, options));
   }
 
   /// Update a part of a pet's profile
   /// A property that is left out keeps its value, and a property that is null is cleared.
-  /// `petId` ID of the pet to update
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `petId` ID of the pet to update (required)
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<void> updatePetProfile(
     int petId,
@@ -8138,39 +6271,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     await updatePetProfileWithHttpInfo(petId, petProfileUpdate, options);
   }
 
-  /// Performs the updatePetProfile operation and returns the full API result.
+  /// Update a part of a pet's profile, with its status code, headers and body.
   @override
   Future<ApiResult<void>> updatePetProfileWithHttpInfo(
     int petId,
     PetProfileUpdate petProfileUpdate,
     UpdatePetProfileOptions? options,
   ) async {
-    return invokeForResult<void>(
-      _updatePetProfileCall(petId, petProfileUpdate, options),
-      returnType: '',
-    );
-  }
-
-  /// Builds the request of [updatePetProfile] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> updatePetProfileAsRequest(
-    int petId,
-    PetProfileUpdate petProfileUpdate,
-    UpdatePetProfileOptions? options,
-  ) async {
-    return invokeForRequest(
-      _updatePetProfileCall(petId, petProfileUpdate, options),
-    );
-  }
-
-  /* Checks the arguments of updatePetProfile and describes its call. */
-  OperationCall _updatePetProfileCall(
-    int petId,
-    PetProfileUpdate petProfileUpdate,
-    UpdatePetProfileOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -8205,34 +6312,31 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object requestBody = petProfileUpdate;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'PATCH',
-        operation: 'PetApi.updatePetProfile',
-        operationId: 'updatePetProfile',
-        urlTemplate: '/pet/{petId}/profile',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: [],
-        contentType: 'application/json',
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForResult<void>(
+      method: 'PATCH',
+      operation: 'PetApi.updatePetProfile',
+      operationId: 'updatePetProfile',
+      urlTemplate: '/pet/{petId}/profile',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
   /// Upload the pet's adoption certificate
   /// Attaches a single adoption certificate document. No metadata fields are required alongside the file.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResponse> uploadPetCertificate(
@@ -8258,37 +6362,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the uploadPetCertificate operation and returns the full API result.
+  /// Upload the pet's adoption certificate, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(
     int petId,
     UploadPetCertificateOptions options,
   ) async {
-    return invokeForResult<ApiResponse>(
-      _uploadPetCertificateCall(petId, options),
-      returnType: 'ApiResponse',
-      deserialize: (body) =>
-          deserialize(body, ApiResponse.fromJson) as ApiResponse,
-    );
-  }
-
-  /// Builds the request of [uploadPetCertificate] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> uploadPetCertificateAsRequest(
-    int petId,
-    UploadPetCertificateOptions options,
-  ) async {
-    return invokeForRequest(_uploadPetCertificateCall(petId, options));
-  }
-
-  /* Checks the arguments of uploadPetCertificate and describes its call. */
-  OperationCall _uploadPetCertificateCall(
-    int petId,
-    UploadPetCertificateOptions options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -8341,48 +6421,33 @@ class PetApi extends BaseApi implements PetApiInterface {
     formBody['file'] = options.file;
     final Object requestBody = formBody;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.uploadPetCertificate',
-        operationId: 'uploadPetCertificate',
-        urlTemplate: '/pet/{petId}/certificate',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'multipart/form-data',
-        auth: auth,
-        timeout: options.timeout,
-        callHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        extraBody: options.rawBody,
-        requestUrl: options.requestUrl,
-        cancellationToken: options.cancellationToken,
-      ),
-    );
-  }
-
-  /// Performs [uploadPetCertificate] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  /// Throws `NotFoundException` on HTTP 404.
-  @override
-  Future<ByteStream> uploadPetCertificateWithStreamingResponse(
-    int petId,
-    UploadPetCertificateOptions options,
-  ) async {
-    return invokeForStreamingResponse(
-      _uploadPetCertificateCall(petId, options),
+    return invokeApiForResult<ApiResponse>(
+      method: 'POST',
+      operation: 'PetApi.uploadPetCertificate',
+      operationId: 'uploadPetCertificate',
+      urlTemplate: '/pet/{petId}/certificate',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'multipart/form-data',
+      returnType: 'ApiResponse',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, ApiResponse.fromJson) as ApiResponse,
     );
   }
 
   /// Attach a vet document or health record
   /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResponse> uploadPetDocument(
@@ -8408,37 +6473,13 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the uploadPetDocument operation and returns the full API result.
+  /// Attach a vet document or health record, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(
     int petId,
     UploadPetDocumentOptions options,
   ) async {
-    return invokeForResult<ApiResponse>(
-      _uploadPetDocumentCall(petId, options),
-      returnType: 'ApiResponse',
-      deserialize: (body) =>
-          deserialize(body, ApiResponse.fromJson) as ApiResponse,
-    );
-  }
-
-  /// Builds the request of [uploadPetDocument] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> uploadPetDocumentAsRequest(
-    int petId,
-    UploadPetDocumentOptions options,
-  ) async {
-    return invokeForRequest(_uploadPetDocumentCall(petId, options));
-  }
-
-  /* Checks the arguments of uploadPetDocument and describes its call. */
-  OperationCall _uploadPetDocumentCall(
-    int petId,
-    UploadPetDocumentOptions options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -8509,46 +6550,33 @@ class PetApi extends BaseApi implements PetApiInterface {
     }
     final Object requestBody = formBody;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.uploadPetDocument',
-        operationId: 'uploadPetDocument',
-        urlTemplate: '/pet/{petId}/documents',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'multipart/form-data',
-        auth: auth,
-        timeout: options.timeout,
-        callHeaders: options.headers,
-        omitHeaders: options.omitHeaders,
-        maxRetries: options.maxRetries,
-        rawQuery: options.rawQuery,
-        extraBody: options.rawBody,
-        requestUrl: options.requestUrl,
-        cancellationToken: options.cancellationToken,
-      ),
+    return invokeApiForResult<ApiResponse>(
+      method: 'POST',
+      operation: 'PetApi.uploadPetDocument',
+      operationId: 'uploadPetDocument',
+      urlTemplate: '/pet/{petId}/documents',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'multipart/form-data',
+      returnType: 'ApiResponse',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      extraBody: options.rawBody,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, ApiResponse.fromJson) as ApiResponse,
     );
-  }
-
-  /// Performs [uploadPetDocument] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  /// Throws `NotFoundException` on HTTP 404.
-  @override
-  Future<ByteStream> uploadPetDocumentWithStreamingResponse(
-    int petId,
-    UploadPetDocumentOptions options,
-  ) async {
-    return invokeForStreamingResponse(_uploadPetDocumentCall(petId, options));
   }
 
   /// Attach a vet document or health record
   /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResponse> uploadPetDocumentOctet(
@@ -8579,7 +6607,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the uploadPetDocumentOctet operation and returns the full API result.
+  /// Attach a vet document or health record, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(
@@ -8587,32 +6615,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     BodySource body,
     UploadPetDocumentOctetOptions? options,
   ) async {
-    return invokeForResult<ApiResponse>(
-      _uploadPetDocumentOctetCall(petId, body, options),
-      returnType: 'ApiResponse',
-      deserialize: (body) =>
-          deserialize(body, ApiResponse.fromJson) as ApiResponse,
-    );
-  }
-
-  /// Builds the request of [uploadPetDocumentOctet] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> uploadPetDocumentOctetAsRequest(
-    int petId,
-    BodySource body,
-    UploadPetDocumentOctetOptions? options,
-  ) async {
-    return invokeForRequest(_uploadPetDocumentOctetCall(petId, body, options));
-  }
-
-  /* Checks the arguments of uploadPetDocumentOctet and describes its call. */
-  OperationCall _uploadPetDocumentOctetCall(
-    int petId,
-    BodySource body,
-    UploadPetDocumentOctetOptions? options,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -8647,51 +6649,35 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final Object requestBody = body;
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'POST',
-        operation: 'PetApi.uploadPetDocumentOctet',
-        operationId: 'uploadPetDocument_octet',
-        urlTemplate: '/pet/{petId}/documents',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['application/json'],
-        contentType: 'application/octet-stream',
-        rawBody: true,
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
-    );
-  }
-
-  /// Performs [uploadPetDocumentOctet] and returns once the response headers arrive, with the
-  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
-  /// when you stop early.
-  /// Throws `NotFoundException` on HTTP 404.
-  @override
-  Future<ByteStream> uploadPetDocumentOctetWithStreamingResponse(
-    int petId,
-    BodySource body,
-    UploadPetDocumentOctetOptions? options,
-  ) async {
-    return invokeForStreamingResponse(
-      _uploadPetDocumentOctetCall(petId, body, options),
+    return invokeApiForResult<ApiResponse>(
+      method: 'POST',
+      operation: 'PetApi.uploadPetDocumentOctet',
+      operationId: 'uploadPetDocument_octet',
+      urlTemplate: '/pet/{petId}/documents',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/octet-stream',
+      returnType: 'ApiResponse',
+      rawBody: true,
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, ApiResponse.fromJson) as ApiResponse,
     );
   }
 
   /// Upload a scan of the pet's paperwork
   /// Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
-  /// `body` The scanned paperwork
-  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
+  /// `body` The scanned paperwork (required)
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -8725,7 +6711,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the uploadPetScan operation and returns the full API result.
+  /// Upload a scan of the pet's paperwork, with its status code, headers and body.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -8736,33 +6722,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     UploadPetScanOptions? options, [
     String? requestContentType,
   ]) async {
-    return invokeForStream(
-      _uploadPetScanCall(petId, body, options, requestContentType),
-    );
-  }
-
-  /// Builds the request of [uploadPetScan] and returns it without sending it: the
-  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
-  /// operation, and the call hook is not called.
-  @override
-  Future<BuiltRequest> uploadPetScanAsRequest(
-    int petId,
-    BodySource body,
-    UploadPetScanOptions? options, [
-    String? requestContentType,
-  ]) async {
-    return invokeForRequest(
-      _uploadPetScanCall(petId, body, options, requestContentType),
-    );
-  }
-
-  /* Checks the arguments of uploadPetScan and describes its call. */
-  OperationCall _uploadPetScanCall(
-    int petId,
-    BodySource body,
-    UploadPetScanOptions? options,
-    String? requestContentType,
-  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -8824,29 +6783,25 @@ class PetApi extends BaseApi implements PetApiInterface {
       );
     }
 
-    return atRequestUrl(
-      OperationCall(
-        method: 'PUT',
-        operation: 'PetApi.uploadPetScan',
-        operationId: 'uploadPetScan',
-        urlTemplate: '/pet/{petId}/scan',
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: requestBody,
-        accepts: ['*/*'],
-        contentType: requestContentType ?? 'application/octet-stream',
-        rawBody: true,
-        auth: auth,
-        timeout: options?.timeout,
-        callHeaders: options?.headers,
-        omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
-        rawQuery: options?.rawQuery,
-        extraBody: options?.rawBody,
-        requestUrl: options?.requestUrl,
-        cancellationToken: options?.cancellationToken,
-      ),
+    return invokeApiForStream(
+      method: 'PUT',
+      operation: 'PetApi.uploadPetScan',
+      operationId: 'uploadPetScan',
+      urlTemplate: '/pet/{petId}/scan',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['*/*'],
+      contentType: requestContentType ?? 'application/octet-stream',
+      rawBody: true,
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      extraBody: options?.rawBody,
+      cancellationToken: options?.cancellationToken,
     );
   }
 }

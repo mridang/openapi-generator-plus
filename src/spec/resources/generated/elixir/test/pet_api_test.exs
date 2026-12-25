@@ -258,7 +258,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   end
 
   # A deprecated operation carries @deprecated on every public variant (data,
-  # bang, with_http_info, as_request and with_streaming_response), and each of them has a typespec.
+  # bang and with_http_info), and each of them has a typespec.
   @tag bhv: "operations033"
   test "deprecation markers sit on every variant of a deprecated operation" do
     deprecated =
@@ -272,10 +272,8 @@ defmodule PetstoreClient.Api.PetApiTest do
     for operation <- [:find_pets_by_status, :get_pet_by_id] do
       bang = String.to_atom("#{operation}!")
       with_http_info = String.to_atom("#{operation}_with_http_info")
-      as_request = String.to_atom("#{operation}_as_request")
-      with_streaming_response = String.to_atom("#{operation}_with_streaming_response")
 
-      for variant <- [operation, bang, with_http_info, as_request, with_streaming_response] do
+      for variant <- [operation, bang, with_http_info] do
         assert variant in deprecated, "#{variant} is not marked @deprecated"
 
         assert Enum.any?(spec_text, &String.contains?(&1, ":#{variant},")),
@@ -295,13 +293,12 @@ defmodule PetstoreClient.Api.PetApiTest do
 
   @tag bhv: "operations082"
   test "no operation options object offers a per call authenticator" do
-    settings =
-      "Optional per-call settings (`timeout`, `headers`, `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url`)"
-
     options_plain =
-      "* `options` - " <> settings <> ", the optional parameters (query, header, form, cookie)."
+      "* `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count," <>
+        " headers and raw query."
 
-    options_settings_only = "* `options` - " <> settings <> "."
+    options_settings_only =
+      "* `options` - The per-call timeout, retry count, headers and raw query."
 
     for name <- [:add_pet, :delete_pet, :get_pet_by_name, :get_pet_avatar] do
       [doc] = function_docs(name)
@@ -357,7 +354,7 @@ defmodule PetstoreClient.Api.PetApiTest do
 
     assert_raise ArgumentError,
                  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
-                 ~r/unknown keys \[:server\] in .*, the allowed keys are: \[:timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, :request_url, :cancellation_token\]/,
+                 ~r/unknown keys \[:server\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token\]/,
                  fn -> PetstoreClient.Api.PetApi.update_pet(api, 1, pet, nil, server: server) end
   end
 
@@ -365,7 +362,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   test "a misspelt content type option is rejected rather than ignored", %{api: api} do
     assert_raise ArgumentError,
                  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
-                 ~r/unknown keys \[:contnet_type\] in .*, the allowed keys are: \[:timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, :request_url, :cancellation_token\]/,
+                 ~r/unknown keys \[:contnet_type\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token\]/,
                  fn ->
                    PetstoreClient.Api.PetApi.set_pet_avatar_jpeg(
                      api,
@@ -1235,6 +1232,24 @@ defmodule PetstoreClient.Api.PetApiTest do
              PetstoreClient.Api.PetApi.get_pet_avatar(api, :rand.uniform(1_000_000_000))
 
     assert {:ok, "FAKE_BINARY_DATA"} = PetstoreClient.ByteStream.read_all(result)
+  end
+
+  @tag bhv: "serialization860"
+  test "a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64" do
+    for {body, bytes} <- [
+          {~s("dGVzdA=="), "test"},
+          {"[1,2,3]", "[1,2,3]"},
+          {"5", "5"},
+          {"true", "true"},
+          {"null", "null"}
+        ] do
+      api = new_pet_api_for_mock(200, "application/json", body)
+      assert {:ok, stream} = PetstoreClient.Api.PetApi.get_pet_avatar(api, 1)
+      assert {:ok, ^body} = PetstoreClient.ByteStream.read_all(stream)
+
+      api = new_pet_api_for_mock(200, "application/json", body)
+      assert {:ok, ^bytes} = PetstoreClient.Api.PetApi.get_pet_avatar_thumbnail(api, 1)
+    end
   end
 
   @tag bhv: "operations089"
@@ -2649,30 +2664,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def add_pet_as_request(_api, _pet, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :add_pet_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def add_pet_as_request!(_api, _pet, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :add_pet_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def add_pet_with_streaming_response(_api, _pet, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :add_pet_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def add_pet_with_streaming_response!(_api, _pet, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :add_pet_with_streaming_response!, []})
-      raise failure()
-    end
-
-    @impl true
     def add_pet_label(_api, pet_id, _pet_label, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :add_pet_label, [pet_id]})
       {:error, failure()}
@@ -2688,18 +2679,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def add_pet_label_with_http_info(_api, pet_id, _pet_label, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :add_pet_label_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def add_pet_label_as_request(_api, pet_id, _pet_label, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :add_pet_label_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def add_pet_label_as_request!(_api, pet_id, _pet_label, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :add_pet_label_as_request!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -2721,18 +2700,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def add_pet_label_form_as_request(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :add_pet_label_form_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def add_pet_label_form_as_request!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :add_pet_label_form_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def add_pet_photos(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :add_pet_photos, [pet_id]})
       {:error, failure()}
@@ -2748,30 +2715,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def add_pet_photos_with_http_info(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :add_pet_photos_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def add_pet_photos_as_request(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :add_pet_photos_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def add_pet_photos_as_request!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :add_pet_photos_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def add_pet_photos_with_streaming_response(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :add_pet_photos_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def add_pet_photos_with_streaming_response!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :add_pet_photos_with_streaming_response!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -2799,42 +2742,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def add_pet_treatment_as_request(_api, pet_id, _pet_treatment, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :add_pet_treatment_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def add_pet_treatment_as_request!(_api, pet_id, _pet_treatment, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :add_pet_treatment_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def add_pet_treatment_with_streaming_response(
-          _api,
-          pet_id,
-          _pet_treatment,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :add_pet_treatment_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def add_pet_treatment_with_streaming_response!(
-          _api,
-          pet_id,
-          _pet_treatment,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :add_pet_treatment_with_streaming_response!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def append_pet_note(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :append_pet_note, [pet_id]})
       {:error, failure()}
@@ -2850,18 +2757,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def append_pet_note_with_http_info(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :append_pet_note_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def append_pet_note_as_request(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :append_pet_note_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def append_pet_note_as_request!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :append_pet_note_as_request!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -2883,30 +2778,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def attach_pet_files_as_request(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :attach_pet_files_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def attach_pet_files_as_request!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :attach_pet_files_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def attach_pet_files_with_streaming_response(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :attach_pet_files_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def attach_pet_files_with_streaming_response!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :attach_pet_files_with_streaming_response!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def attach_pet_image(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :attach_pet_image, [pet_id]})
       {:error, failure()}
@@ -2922,30 +2793,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def attach_pet_image_with_http_info(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :attach_pet_image_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def attach_pet_image_as_request(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :attach_pet_image_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def attach_pet_image_as_request!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :attach_pet_image_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def attach_pet_image_with_streaming_response(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :attach_pet_image_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def attach_pet_image_with_streaming_response!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :attach_pet_image_with_streaming_response!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -2967,30 +2814,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def create_adoption_as_request(_api, _adoption, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :create_adoption_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def create_adoption_as_request!(_api, _adoption, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :create_adoption_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def create_adoption_with_streaming_response(_api, _adoption, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :create_adoption_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def create_adoption_with_streaming_response!(_api, _adoption, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :create_adoption_with_streaming_response!, []})
-      raise failure()
-    end
-
-    @impl true
     def delete_pet(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :delete_pet, [pet_id]})
       {:error, failure()}
@@ -3006,18 +2829,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def delete_pet_with_http_info(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :delete_pet_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def delete_pet_as_request(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :delete_pet_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def delete_pet_as_request!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :delete_pet_as_request!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -3045,18 +2856,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def download_pet_document_as_request(_api, pet_id, document_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :download_pet_document_as_request, [pet_id, document_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def download_pet_document_as_request!(_api, pet_id, document_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :download_pet_document_as_request!, [pet_id, document_id]})
-      raise failure()
-    end
-
-    @impl true
     def find_pets_born_on(_api, born_on, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :find_pets_born_on, [born_on]})
       {:error, failure()}
@@ -3072,30 +2871,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def find_pets_born_on_with_http_info(_api, born_on, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :find_pets_born_on_with_http_info, [born_on]})
       {:error, failure()}
-    end
-
-    @impl true
-    def find_pets_born_on_as_request(_api, born_on, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :find_pets_born_on_as_request, [born_on]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def find_pets_born_on_as_request!(_api, born_on, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :find_pets_born_on_as_request!, [born_on]})
-      raise failure()
-    end
-
-    @impl true
-    def find_pets_born_on_with_streaming_response(_api, born_on, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :find_pets_born_on_with_streaming_response, [born_on]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def find_pets_born_on_with_streaming_response!(_api, born_on, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :find_pets_born_on_with_streaming_response!, [born_on]})
-      raise failure()
     end
 
     @impl true
@@ -3117,30 +2892,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def find_pets_by_status_as_request(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :find_pets_by_status_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def find_pets_by_status_as_request!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :find_pets_by_status_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def find_pets_by_status_with_streaming_response(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :find_pets_by_status_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def find_pets_by_status_with_streaming_response!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :find_pets_by_status_with_streaming_response!, []})
-      raise failure()
-    end
-
-    @impl true
     def get_external_pet_info(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :get_external_pet_info, [pet_id]})
       {:error, failure()}
@@ -3156,30 +2907,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def get_external_pet_info_with_http_info(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :get_external_pet_info_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def get_external_pet_info_as_request(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_external_pet_info_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_external_pet_info_as_request!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_external_pet_info_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def get_external_pet_info_with_streaming_response(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_external_pet_info_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_external_pet_info_with_streaming_response!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_external_pet_info_with_streaming_response!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -3201,40 +2928,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def get_multi_server_pet_info_as_request(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_multi_server_pet_info_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_multi_server_pet_info_as_request!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_multi_server_pet_info_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def get_multi_server_pet_info_with_streaming_response(
-          _api,
-          pet_id,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :get_multi_server_pet_info_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_multi_server_pet_info_with_streaming_response!(
-          _api,
-          pet_id,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :get_multi_server_pet_info_with_streaming_response!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def get_pet_avatar(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :get_pet_avatar, [pet_id]})
       {:error, failure()}
@@ -3250,18 +2943,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def get_pet_avatar_with_http_info(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :get_pet_avatar_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_avatar_as_request(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_avatar_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_avatar_as_request!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_avatar_as_request!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -3283,40 +2964,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def get_pet_avatar_thumbnail_as_request(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_avatar_thumbnail_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_avatar_thumbnail_as_request!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_avatar_thumbnail_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def get_pet_avatar_thumbnail_with_streaming_response(
-          _api,
-          pet_id,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :get_pet_avatar_thumbnail_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_avatar_thumbnail_with_streaming_response!(
-          _api,
-          pet_id,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :get_pet_avatar_thumbnail_with_streaming_response!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def get_pet_by_id(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :get_pet_by_id, [pet_id]})
       {:error, failure()}
@@ -3332,30 +2979,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def get_pet_by_id_with_http_info(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :get_pet_by_id_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_by_id_as_request(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_by_id_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_by_id_as_request!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_by_id_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def get_pet_by_id_with_streaming_response(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_by_id_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_by_id_with_streaming_response!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_by_id_with_streaming_response!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -3377,30 +3000,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def get_pet_by_name_as_request(_api, name, _options, _opts \\ []) do
-      send(self(), {:called, :get_pet_by_name_as_request, [name]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_by_name_as_request!(_api, name, _options, _opts \\ []) do
-      send(self(), {:called, :get_pet_by_name_as_request!, [name]})
-      raise failure()
-    end
-
-    @impl true
-    def get_pet_by_name_with_streaming_response(_api, name, _options, _opts \\ []) do
-      send(self(), {:called, :get_pet_by_name_with_streaming_response, [name]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_by_name_with_streaming_response!(_api, name, _options, _opts \\ []) do
-      send(self(), {:called, :get_pet_by_name_with_streaming_response!, [name]})
-      raise failure()
-    end
-
-    @impl true
     def get_pet_by_note(_api, _options, _opts \\ []) do
       send(self(), {:called, :get_pet_by_note, []})
       {:error, failure()}
@@ -3416,30 +3015,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def get_pet_by_note_with_http_info(_api, _options, _opts \\ []) do
       send(self(), {:called, :get_pet_by_note_with_http_info, []})
       {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_by_note_as_request(_api, _options, _opts \\ []) do
-      send(self(), {:called, :get_pet_by_note_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_by_note_as_request!(_api, _options, _opts \\ []) do
-      send(self(), {:called, :get_pet_by_note_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def get_pet_by_note_with_streaming_response(_api, _options, _opts \\ []) do
-      send(self(), {:called, :get_pet_by_note_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_by_note_with_streaming_response!(_api, _options, _opts \\ []) do
-      send(self(), {:called, :get_pet_by_note_with_streaming_response!, []})
-      raise failure()
     end
 
     @impl true
@@ -3461,30 +3036,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def get_pet_passport_as_request(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_passport_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_passport_as_request!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_passport_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def get_pet_passport_with_streaming_response(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_passport_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_passport_with_streaming_response!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_passport_with_streaming_response!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def get_pet_photo(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :get_pet_photo, [pet_id, photo_id]})
       {:error, failure()}
@@ -3500,18 +3051,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def get_pet_photo_with_http_info(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :get_pet_photo_with_http_info, [pet_id, photo_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_photo_as_request(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_photo_as_request, [pet_id, photo_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_photo_as_request!(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_photo_as_request!, [pet_id, photo_id]})
-      raise failure()
     end
 
     @impl true
@@ -3533,18 +3072,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def get_pet_photo_jpeg_as_request(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_photo_jpeg_as_request, [pet_id, photo_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_photo_jpeg_as_request!(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_photo_jpeg_as_request!, [pet_id, photo_id]})
-      raise failure()
-    end
-
-    @impl true
     def get_pet_photo_png(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :get_pet_photo_png, [pet_id, photo_id]})
       {:error, failure()}
@@ -3560,18 +3087,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def get_pet_photo_png_with_http_info(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :get_pet_photo_png_with_http_info, [pet_id, photo_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_photo_png_as_request(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_photo_png_as_request, [pet_id, photo_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_photo_png_as_request!(_api, pet_id, photo_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_photo_png_as_request!, [pet_id, photo_id]})
-      raise failure()
     end
 
     @impl true
@@ -3593,30 +3108,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def get_pet_summary_as_request(_api, pet_id, as_of, _options, _opts \\ []) do
-      send(self(), {:called, :get_pet_summary_as_request, [pet_id, as_of]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_summary_as_request!(_api, pet_id, as_of, _options, _opts \\ []) do
-      send(self(), {:called, :get_pet_summary_as_request!, [pet_id, as_of]})
-      raise failure()
-    end
-
-    @impl true
-    def get_pet_summary_with_streaming_response(_api, pet_id, as_of, _options, _opts \\ []) do
-      send(self(), {:called, :get_pet_summary_with_streaming_response, [pet_id, as_of]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_summary_with_streaming_response!(_api, pet_id, as_of, _options, _opts \\ []) do
-      send(self(), {:called, :get_pet_summary_with_streaming_response!, [pet_id, as_of]})
-      raise failure()
-    end
-
-    @impl true
     def get_pet_tag(_api, pet_id, tag_name, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :get_pet_tag, [pet_id, tag_name]})
       {:error, failure()}
@@ -3632,30 +3123,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def get_pet_tag_with_http_info(_api, pet_id, tag_name, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :get_pet_tag_with_http_info, [pet_id, tag_name]})
       {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_tag_as_request(_api, pet_id, tag_name, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_tag_as_request, [pet_id, tag_name]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_tag_as_request!(_api, pet_id, tag_name, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_tag_as_request!, [pet_id, tag_name]})
-      raise failure()
-    end
-
-    @impl true
-    def get_pet_tag_with_streaming_response(_api, pet_id, tag_name, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_tag_with_streaming_response, [pet_id, tag_name]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_pet_tag_with_streaming_response!(_api, pet_id, tag_name, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_pet_tag_with_streaming_response!, [pet_id, tag_name]})
-      raise failure()
     end
 
     @impl true
@@ -3677,30 +3144,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def get_staging_pet_info_as_request(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_staging_pet_info_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_staging_pet_info_as_request!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_staging_pet_info_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def get_staging_pet_info_with_streaming_response(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_staging_pet_info_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def get_staging_pet_info_with_streaming_response!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :get_staging_pet_info_with_streaming_response!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def list_pet_archive(_api, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :list_pet_archive, []})
       {:error, failure()}
@@ -3716,30 +3159,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def list_pet_archive_with_http_info(_api, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :list_pet_archive_with_http_info, []})
       {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_archive_as_request(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_archive_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_archive_as_request!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_archive_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def list_pet_archive_with_streaming_response(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_archive_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_archive_with_streaming_response!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_archive_with_streaming_response!, []})
-      raise failure()
     end
 
     @impl true
@@ -3769,32 +3188,9 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
-    end
-
-    @impl true
-    def list_pet_catalog_as_request(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_catalog_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_catalog_as_request!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_catalog_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def list_pet_catalog_with_streaming_response(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_catalog_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_catalog_with_streaming_response!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_catalog_with_streaming_response!, []})
-      raise failure()
     end
 
     @impl true
@@ -3824,32 +3220,9 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
-    end
-
-    @impl true
-    def list_pet_events_as_request(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_events_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_events_as_request!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_events_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def list_pet_events_with_streaming_response(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_events_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_events_with_streaming_response!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_events_with_streaming_response!, []})
-      raise failure()
     end
 
     @impl true
@@ -3879,32 +3252,9 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
-    end
-
-    @impl true
-    def list_pet_feed_as_request(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_feed_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_feed_as_request!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_feed_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def list_pet_feed_with_streaming_response(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_feed_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_feed_with_streaming_response!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_feed_with_streaming_response!, []})
-      raise failure()
     end
 
     @impl true
@@ -3923,30 +3273,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def list_pet_matches_with_http_info(_api, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :list_pet_matches_with_http_info, []})
       {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_matches_as_request(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_matches_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_matches_as_request!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_matches_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def list_pet_matches_with_streaming_response(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_matches_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_matches_with_streaming_response!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_matches_with_streaming_response!, []})
-      raise failure()
     end
 
     @impl true
@@ -3976,32 +3302,9 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
-    end
-
-    @impl true
-    def list_pet_next_url_as_request(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_next_url_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_next_url_as_request!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_next_url_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def list_pet_next_url_with_streaming_response(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_next_url_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_next_url_with_streaming_response!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_next_url_with_streaming_response!, []})
-      raise failure()
     end
 
     @impl true
@@ -4031,32 +3334,9 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
-    end
-
-    @impl true
-    def list_pet_notes_as_request(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_notes_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_notes_as_request!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_notes_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def list_pet_notes_with_streaming_response(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_notes_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_notes_with_streaming_response!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_notes_with_streaming_response!, []})
-      raise failure()
     end
 
     @impl true
@@ -4086,32 +3366,9 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
-    end
-
-    @impl true
-    def list_pet_offsets_as_request(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_offsets_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_offsets_as_request!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_offsets_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def list_pet_offsets_with_streaming_response(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_offsets_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_offsets_with_streaming_response!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_offsets_with_streaming_response!, []})
-      raise failure()
     end
 
     @impl true
@@ -4141,32 +3398,9 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
-    end
-
-    @impl true
-    def list_pet_page_numbers_as_request(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_page_numbers_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_page_numbers_as_request!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_page_numbers_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def list_pet_page_numbers_with_streaming_response(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_page_numbers_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pet_page_numbers_with_streaming_response!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pet_page_numbers_with_streaming_response!, []})
-      raise failure()
     end
 
     @impl true
@@ -4196,32 +3430,9 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
-    end
-
-    @impl true
-    def list_pets_after_as_request(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pets_after_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pets_after_as_request!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pets_after_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def list_pets_after_with_streaming_response(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pets_after_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def list_pets_after_with_streaming_response!(_api, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :list_pets_after_with_streaming_response!, []})
-      raise failure()
     end
 
     @impl true
@@ -4243,18 +3454,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def post_note_as_request(_api, _post_note_request, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :post_note_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def post_note_as_request!(_api, _post_note_request, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :post_note_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
     def post_note_xml(_api, _post_note_request, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :post_note_xml, []})
       {:error, failure()}
@@ -4273,18 +3472,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def post_note_xml_as_request(_api, _post_note_request, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :post_note_xml_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def post_note_xml_as_request!(_api, _post_note_request, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :post_note_xml_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
     def read_pet_as_machine(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :read_pet_as_machine, [pet_id]})
       {:error, failure()}
@@ -4300,30 +3487,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def read_pet_as_machine_with_http_info(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :read_pet_as_machine_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def read_pet_as_machine_as_request(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :read_pet_as_machine_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def read_pet_as_machine_as_request!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :read_pet_as_machine_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def read_pet_as_machine_with_streaming_response(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :read_pet_as_machine_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def read_pet_as_machine_with_streaming_response!(_api, pet_id, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :read_pet_as_machine_with_streaming_response!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -4366,32 +3529,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def record_pet_catalog_entry_as_request(
-          _api,
-          pet_id,
-          # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
-          _pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :record_pet_catalog_entry_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def record_pet_catalog_entry_as_request!(
-          _api,
-          pet_id,
-          # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
-          _pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :record_pet_catalog_entry_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def register_pet_webhook(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :register_pet_webhook, [pet_id]})
       {:error, failure()}
@@ -4407,18 +3544,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def register_pet_webhook_with_http_info(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :register_pet_webhook_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def register_pet_webhook_as_request(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :register_pet_webhook_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def register_pet_webhook_as_request!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :register_pet_webhook_as_request!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -4443,18 +3568,6 @@ defmodule PetstoreClient.Api.PetApiTest do
         ) do
       send(self(), {:called, :schedule_pet_reminder_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def schedule_pet_reminder_as_request(_api, pet_id, _options, _pet_label \\ nil, _opts \\ []) do
-      send(self(), {:called, :schedule_pet_reminder_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def schedule_pet_reminder_as_request!(_api, pet_id, _options, _pet_label \\ nil, _opts \\ []) do
-      send(self(), {:called, :schedule_pet_reminder_as_request!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -4484,32 +3597,9 @@ defmodule PetstoreClient.Api.PetApiTest do
         fn _cursor -> {:error, failure()} end,
         fn _page -> [] end,
         fn _page -> nil end,
+        nil,
         "/"
       )
-    end
-
-    @impl true
-    def search_pets_by_owner_as_request(_api, _options, _opts \\ []) do
-      send(self(), {:called, :search_pets_by_owner_as_request, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def search_pets_by_owner_as_request!(_api, _options, _opts \\ []) do
-      send(self(), {:called, :search_pets_by_owner_as_request!, []})
-      raise failure()
-    end
-
-    @impl true
-    def search_pets_by_owner_with_streaming_response(_api, _options, _opts \\ []) do
-      send(self(), {:called, :search_pets_by_owner_with_streaming_response, []})
-      {:error, failure()}
-    end
-
-    @impl true
-    def search_pets_by_owner_with_streaming_response!(_api, _options, _opts \\ []) do
-      send(self(), {:called, :search_pets_by_owner_with_streaming_response!, []})
-      raise failure()
     end
 
     @impl true
@@ -4537,30 +3627,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def set_pet_avatar_as_request(
-          _api,
-          pet_id,
-          _set_pet_avatar_request,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :set_pet_avatar_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def set_pet_avatar_as_request!(
-          _api,
-          pet_id,
-          _set_pet_avatar_request,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :set_pet_avatar_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def set_pet_avatar_jpeg(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :set_pet_avatar_jpeg, [pet_id]})
       {:error, failure()}
@@ -4579,18 +3645,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def set_pet_avatar_jpeg_as_request(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :set_pet_avatar_jpeg_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def set_pet_avatar_jpeg_as_request!(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :set_pet_avatar_jpeg_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def set_pet_avatar_png(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :set_pet_avatar_png, [pet_id]})
       {:error, failure()}
@@ -4606,18 +3660,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def set_pet_avatar_png_with_http_info(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :set_pet_avatar_png_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def set_pet_avatar_png_as_request(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :set_pet_avatar_png_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def set_pet_avatar_png_as_request!(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :set_pet_avatar_png_as_request!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -4657,30 +3699,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def set_pet_avatar_thumbnail_as_request(
-          _api,
-          pet_id,
-          _set_pet_avatar_thumbnail_request,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :set_pet_avatar_thumbnail_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def set_pet_avatar_thumbnail_as_request!(
-          _api,
-          pet_id,
-          _set_pet_avatar_thumbnail_request,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :set_pet_avatar_thumbnail_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def set_pet_preferences(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :set_pet_preferences, [pet_id]})
       {:error, failure()}
@@ -4699,30 +3717,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def set_pet_preferences_as_request(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :set_pet_preferences_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def set_pet_preferences_as_request!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :set_pet_preferences_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def set_pet_preferences_with_streaming_response(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :set_pet_preferences_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def set_pet_preferences_with_streaming_response!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :set_pet_preferences_with_streaming_response!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def update_pet(_api, pet_id, _pet, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :update_pet, [pet_id]})
       {:error, failure()}
@@ -4738,30 +3732,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def update_pet_with_http_info(_api, pet_id, _pet, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :update_pet_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def update_pet_as_request(_api, pet_id, _pet, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :update_pet_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def update_pet_as_request!(_api, pet_id, _pet, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :update_pet_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def update_pet_with_streaming_response(_api, pet_id, _pet, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :update_pet_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def update_pet_with_streaming_response!(_api, pet_id, _pet, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :update_pet_with_streaming_response!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -4789,30 +3759,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def update_pet_profile_as_request(
-          _api,
-          pet_id,
-          _pet_profile_update,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :update_pet_profile_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def update_pet_profile_as_request!(
-          _api,
-          pet_id,
-          _pet_profile_update,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :update_pet_profile_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def upload_pet_certificate(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :upload_pet_certificate, [pet_id]})
       {:error, failure()}
@@ -4831,30 +3777,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def upload_pet_certificate_as_request(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :upload_pet_certificate_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def upload_pet_certificate_as_request!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :upload_pet_certificate_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def upload_pet_certificate_with_streaming_response(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :upload_pet_certificate_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def upload_pet_certificate_with_streaming_response!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :upload_pet_certificate_with_streaming_response!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def upload_pet_document(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :upload_pet_document, [pet_id]})
       {:error, failure()}
@@ -4870,30 +3792,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def upload_pet_document_with_http_info(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :upload_pet_document_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def upload_pet_document_as_request(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :upload_pet_document_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def upload_pet_document_as_request!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :upload_pet_document_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def upload_pet_document_with_streaming_response(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :upload_pet_document_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def upload_pet_document_with_streaming_response!(_api, pet_id, _options, _opts \\ []) do
-      send(self(), {:called, :upload_pet_document_with_streaming_response!, [pet_id]})
-      raise failure()
     end
 
     @impl true
@@ -4921,42 +3819,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def upload_pet_document_octet_as_request(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :upload_pet_document_octet_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def upload_pet_document_octet_as_request!(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :upload_pet_document_octet_as_request!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
-    def upload_pet_document_octet_with_streaming_response(
-          _api,
-          pet_id,
-          _body,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :upload_pet_document_octet_with_streaming_response, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def upload_pet_document_octet_with_streaming_response!(
-          _api,
-          pet_id,
-          _body,
-          _options \\ nil,
-          _opts \\ []
-        ) do
-      send(self(), {:called, :upload_pet_document_octet_with_streaming_response!, [pet_id]})
-      raise failure()
-    end
-
-    @impl true
     def upload_pet_scan(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :upload_pet_scan, [pet_id]})
       {:error, failure()}
@@ -4972,18 +3834,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     def upload_pet_scan_with_http_info(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :upload_pet_scan_with_http_info, [pet_id]})
       {:error, failure()}
-    end
-
-    @impl true
-    def upload_pet_scan_as_request(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :upload_pet_scan_as_request, [pet_id]})
-      {:error, failure()}
-    end
-
-    @impl true
-    def upload_pet_scan_as_request!(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
-      send(self(), {:called, :upload_pet_scan_as_request!, [pet_id]})
-      raise failure()
     end
   end
 
@@ -5236,560 +4086,6 @@ defmodule PetstoreClient.Api.PetApiTest do
   } do
     assert_raise UndefinedFunctionError, fn ->
       apply(PetstoreClient.Api.PetApi, :get_pet_by_note, [api])
-    end
-  end
-
-  # A local HTTP server that sends each request it gets to the test process and answers with a pet,
-  # after the statuses it is given. `answer`, when given, writes the response itself.
-  defmodule PetRecorder do
-    @moduledoc false
-    defstruct [:url, :ref]
-
-    def start(statuses \\ [], answer \\ nil) do
-      {:ok, listen} =
-        :gen_tcp.listen(0, [
-          :binary,
-          packet: :http_bin,
-          active: false,
-          reuseaddr: true,
-          ip: {127, 0, 0, 1}
-        ])
-
-      {:ok, port} = :inet.port(listen)
-      server = %__MODULE__{url: "http://127.0.0.1:#{port}", ref: make_ref()}
-      owner = self()
-      {:ok, pid} = Task.start_link(fn -> accept(listen, server.ref, owner, statuses, answer) end)
-      :ok = :gen_tcp.controlling_process(listen, pid)
-      server
-    end
-
-    # The requests seen so far, each a map with its line, its lower-cased headers and its body.
-    def requests(%__MODULE__{ref: ref} = server, acc \\ []) do
-      receive do
-        {^ref, request} -> requests(server, acc ++ [request])
-      after
-        0 -> acc
-      end
-    end
-
-    defp accept(listen, ref, owner, statuses, answer) do
-      {:ok, socket} = :gen_tcp.accept(listen)
-
-      {:ok, {:http_request, method, {:abs_path, target}, _version}} =
-        :gen_tcp.recv(socket, 0, 5_000)
-
-      headers = read_headers(socket, %{})
-      :ok = :inet.setopts(socket, packet: :raw)
-      length = headers |> Map.get("content-length", "0") |> String.to_integer()
-      body = if length > 0, do: socket |> :gen_tcp.recv(length, 5_000) |> elem(1), else: ""
-      send(owner, {ref, %{line: "#{method} #{target}", headers: headers, body: body}})
-      {status, rest} = List.pop_at(statuses, 0, 200)
-      if answer, do: answer.(socket), else: write(socket, status)
-      :gen_tcp.close(socket)
-      accept(listen, ref, owner, rest, answer)
-    end
-
-    defp read_headers(socket, headers) do
-      case :gen_tcp.recv(socket, 0, 5_000) do
-        {:ok, {:http_header, _, name, _, value}} ->
-          read_headers(socket, Map.put(headers, name |> to_string() |> String.downcase(), value))
-
-        {:ok, :http_eoh} ->
-          headers
-      end
-    end
-
-    defp write(socket, status) do
-      body = ~s({"id":7,"name":"rex","photoUrls":[]})
-
-      head = [
-        "Content-Type: application/json",
-        "Retry-After-Ms: 0",
-        "Content-Length: #{byte_size(body)}",
-        "Connection: close"
-      ]
-
-      :gen_tcp.send(
-        socket,
-        "HTTP/1.1 #{status} Test\r\n" <> Enum.join(head, "\r\n") <> "\r\n\r\n" <> body
-      )
-    end
-  end
-
-  # A transport written by hand against the first form of the behaviour: it has `send_request/5` only,
-  # and adds a default header of its own.
-  defmodule HandWrittenApiClient do
-    @moduledoc false
-    @behaviour PetstoreClient.ApiClient
-
-    defstruct [:pid]
-
-    @impl true
-    def send_request(%__MODULE__{pid: pid}, method, url, headers, body) do
-      send(pid, {:hand_written, method, url, Map.put_new(headers, "X-Own", "own"), body})
-
-      %PetstoreClient.ApiHttpResponse{
-        status_code: 200,
-        headers: %{"content-type" => "application/json"},
-        body: ~s({"id":7,"name":"rex","photoUrls":[]})
-      }
-    end
-  end
-
-  # A transport written by hand with `send_request/6`, which accepts only the options it was written for.
-  defmodule HandWrittenOptionsApiClient do
-    @moduledoc false
-    @behaviour PetstoreClient.ApiClient
-
-    defstruct [:pid]
-
-    @impl true
-    def send_request(client, method, url, headers, body),
-      do: send_request(client, method, url, headers, body, [])
-
-    @impl true
-    def send_request(%__MODULE__{pid: pid}, method, url, headers, body, opts) do
-      send(pid, {:options, opts})
-
-      HandWrittenApiClient.send_request(
-        %HandWrittenApiClient{pid: pid},
-        method,
-        url,
-        headers,
-        body
-      )
-    end
-  end
-
-  # Counts the calls a hook sees.
-  defmodule StartCounter do
-    @moduledoc false
-    @behaviour PetstoreClient.CallHook
-
-    @impl true
-    def start(_info, _headers) do
-      send(self(), :hook_started)
-      nil
-    end
-
-    @impl true
-    def finish(_state, _outcome), do: :ok
-  end
-
-  # A pet API with a bearer credential, a default header in the transport and the given ones in the
-  # configuration.
-  defp controlled_api(server, defaults \\ %{}, hook \\ nil) do
-    base_url = server.url <> "/v1"
-    transport = PetstoreClient.TransportOptions.new(default_headers: %{"X-Transport" => "t"})
-
-    config =
-      PetstoreClient.Configuration.new(
-        base_url: base_url,
-        default_headers: defaults,
-        call_hook: hook
-      )
-
-    PetstoreClient.Api.PetApi.new(
-      PetstoreClient.DefaultApiClient.new(transport),
-      config,
-      PetstoreClient.Auth.BearerAuthenticator.new(base_url, "t0")
-    )
-  end
-
-  defp header_values(requests, name) do
-    for %{headers: %{^name => value}} <- requests, do: value
-  end
-
-  @tag bhv: "options960"
-  test "a default header named in omit headers is left out of that call and all its retries and sent again by the next" do
-    defaults = %{"X-Config" => "c", "X-Kept" => "k"}
-    omitted = ["x-CONFIG", "x-transport", "X-Unknown"]
-
-    for {options, opts} <- [
-          {nil, [omit_headers: omitted]},
-          {%PetstoreClient.Api.Options.GetPetByIdOptions{omit_headers: omitted}, []}
-        ] do
-      server = PetRecorder.start([503])
-      api = controlled_api(server, defaults)
-
-      assert {:ok, _pet} = PetstoreClient.Api.PetApi.get_pet_by_id(api, 7, options, opts)
-      left_out = PetRecorder.requests(server)
-      assert length(left_out) == 2
-      assert header_values(left_out, "x-config") == []
-      assert header_values(left_out, "x-transport") == []
-      assert header_values(left_out, "x-kept") == ["k", "k"]
-
-      assert {:ok, _pet} = PetstoreClient.Api.PetApi.get_pet_by_id(api, 7)
-      next = PetRecorder.requests(server)
-      assert header_values(next, "x-config") == ["c"]
-      assert header_values(next, "x-transport") == ["t"]
-    end
-
-    # An unread response is asked for with the same headers.
-    server = PetRecorder.start()
-
-    assert {:ok, stream} =
-             PetstoreClient.Api.PetApi.get_pet_by_id_with_streaming_response(
-               controlled_api(server, defaults),
-               7,
-               nil,
-               omit_headers: omitted
-             )
-
-    PetstoreClient.ByteStream.close(stream)
-    streamed = PetRecorder.requests(server)
-    assert header_values(streamed, "x-config") ++ header_values(streamed, "x-transport") == []
-
-    # A transport written by hand keeps working: one that takes options is told the names when there are
-    # any, and one that takes none is called as before and keeps a default header of its own.
-    config =
-      PetstoreClient.Configuration.new(base_url: "http://localhost", default_headers: defaults)
-
-    old = PetstoreClient.Api.PetApi.new(%HandWrittenApiClient{pid: self()}, config)
-
-    assert {:ok, %{name: "rex"}} =
-             PetstoreClient.Api.PetApi.get_pet_by_id(old, 7, nil,
-               omit_headers: omitted ++ ["X-Own"]
-             )
-
-    assert_received {:hand_written, :get, "http://localhost/pet/7",
-                     %{"X-Own" => "own", "X-Kept" => "k"} = headers, nil}
-
-    refute Map.has_key?(headers, "X-Config")
-
-    told = PetstoreClient.Api.PetApi.new(%HandWrittenOptionsApiClient{pid: self()}, config)
-
-    assert {:ok, _pet} =
-             PetstoreClient.Api.PetApi.get_pet_by_id(told, 7, nil,
-               omit_headers: omitted,
-               timeout: 5_000
-             )
-
-    assert_received {:options, opts}
-    assert opts[:omit_default_headers] == omitted
-    assert {:ok, _pet} = PetstoreClient.Api.PetApi.get_pet_by_id(told, 7, nil, timeout: 5_000)
-    assert_received {:options, opts}
-    refute Keyword.has_key?(opts, :omit_default_headers)
-
-    assert_raise ArgumentError, ~r/Invalid omitHeaders: must be a list of header names/, fn ->
-      PetstoreClient.Api.PetApi.get_pet_by_id(controlled_api(server), 7, nil,
-        omit_headers: "X-Config"
-      )
-    end
-  end
-
-  @tag bhv: "options961"
-  test "a header named in omit headers is still sent when the call sets it itself or when it is the credential" do
-    server = PetRecorder.start()
-    api = controlled_api(server, %{"X-Config" => "c", "Authorization" => "default"})
-
-    assert {:ok, _pet} =
-             PetstoreClient.Api.PetApi.get_pet_by_id(api, 7, nil,
-               headers: %{"X-Config" => "mine"},
-               omit_headers: ["X-Config", "Authorization", "Accept", "User-Agent"]
-             )
-
-    assert [%{headers: sent}] = PetRecorder.requests(server)
-    assert sent["x-config"] == "mine"
-    assert sent["authorization"] == "Bearer t0"
-    assert sent["accept"] =~ "json"
-    assert is_binary(sent["user-agent"])
-  end
-
-  @tag bhv: "options962"
-  test "a call with a request url is sent there with the raw query and returns the typed model of the operation" do
-    server = PetRecorder.start()
-    api = controlled_api(server)
-
-    assert {:ok, %PetstoreClient.Models.Pet{name: "rex"}} =
-             PetstoreClient.Api.PetApi.get_pet_by_id(api, 1, nil,
-               request_url: server.url <> "/saved/link?token=a%2Fb#part",
-               raw_query: "extra=1"
-             )
-
-    assert [%{line: "GET /saved/link?token=a%2Fb&extra=1", headers: headers}] =
-             PetRecorder.requests(server)
-
-    assert headers["authorization"] == "Bearer t0"
-
-    options = %PetstoreClient.Api.Options.AddPetOptions{request_url: server.url <> "/saved"}
-
-    assert {:ok, _pet} =
-             PetstoreClient.Api.PetApi.add_pet(
-               api,
-               %PetstoreClient.Models.Pet{name: "tom", photo_urls: []},
-               options
-             )
-
-    assert [%{line: "POST /saved", body: body}] = PetRecorder.requests(server)
-    assert body =~ ~s("name":"tom")
-
-    # The documented query is not sent, because the URL already holds one.
-    status = %PetstoreClient.Api.Options.FindPetsByStatusOptions{status: "sold"}
-
-    assert {:ok, request} =
-             PetstoreClient.Api.PetApi.find_pets_by_status_as_request(api, status,
-               request_url: server.url <> "/delta?d=1"
-             )
-
-    assert request.url == server.url <> "/delta?d=1"
-  end
-
-  @tag bhv: "options963"
-  test "a call with a request url on another origin or with user information goes out without the credential" do
-    home = PetRecorder.start()
-    other = PetRecorder.start()
-
-    assert {:ok, _pet} =
-             PetstoreClient.Api.PetApi.get_pet_by_id(controlled_api(home), 7, nil,
-               request_url: other.url <> "/pet/7"
-             )
-
-    assert [%{headers: headers}] = PetRecorder.requests(other)
-    refute Map.has_key?(headers, "authorization")
-    assert PetRecorder.requests(home) == []
-
-    with_user = String.replace(home.url, "http://", "http://user:pass@") <> "/pet/7"
-
-    assert {:ok, _pet} =
-             PetstoreClient.Api.PetApi.get_pet_by_id(controlled_api(home), 7, nil,
-               request_url: with_user
-             )
-
-    assert [%{headers: headers}] = PetRecorder.requests(home)
-    refute Map.get(headers, "authorization", "") =~ "Bearer"
-
-    # The HTTP library makes a header of its own from the user information, so the built request shows
-    # what the SDK sends.
-    built =
-      PetstoreClient.Api.PetApi.get_pet_by_id_as_request!(controlled_api(home), 7, nil,
-        request_url: with_user
-      )
-
-    refute Map.has_key?(built.headers, "Authorization")
-  end
-
-  @tag bhv: "options964"
-  test "a request url that is not an absolute http or https url is refused before any request" do
-    server = PetRecorder.start()
-    api = controlled_api(server)
-
-    for text <- ["", "/pet/7", "pet/7", "ftp://example.test/a", "https://", "//example.test/a", 5] do
-      assert_raise ArgumentError, "requestUrl must be an absolute http or https URL", fn ->
-        PetstoreClient.Api.PetApi.get_pet_by_id(api, 7, nil, request_url: text)
-      end
-    end
-
-    assert PetRecorder.requests(server) == []
-  end
-
-  @tag bhv: "operations960"
-  test "a multipart file part is sent under the filename and the media type that its body source carries" do
-    alias PetstoreClient.BodySource
-    source = BodySource.of("data")
-
-    for {file, filename, media_type} <- [
-          {source, "file", "application/octet-stream"},
-          {BodySource.with_filename(source, "invoice.pdf"), "invoice.pdf", "application/pdf"},
-          {source
-           |> BodySource.with_filename("scan.bin")
-           |> BodySource.with_content_type("image/x-scan"), "scan.bin", "image/x-scan"},
-          {source
-           |> BodySource.with_content_type("image/x-scan")
-           |> BodySource.with_filename("scan.bin"), "scan.bin", "image/x-scan"},
-          {BodySource.with_content_type(source, "image/x-scan"), "file", "image/x-scan"},
-          {source |> BodySource.with_filename("") |> BodySource.with_content_type(""), "file",
-           "application/octet-stream"}
-        ] do
-      server = PetRecorder.start()
-      options = %PetstoreClient.Api.Options.AttachPetFilesOptions{file: file}
-      _ = PetstoreClient.Api.PetApi.attach_pet_files(controlled_api(server), 1, options)
-
-      assert [%{body: body}] = PetRecorder.requests(server)
-      assert body =~ ~s(; filename="#{filename}"\r\nContent-Type: #{media_type}\r\n)
-    end
-
-    assert source.filename == nil
-    assert source.content_type == nil
-  end
-
-  @tag bhv: "operations961"
-  test "a filename or a media type of a body source that holds a CR LF or NUL is refused before any request" do
-    server = PetRecorder.start()
-    api = controlled_api(server)
-    source = PetstoreClient.BodySource.of("data")
-
-    for bad <- ["a\rb", "a\nb", "a\0b"],
-        file <- [
-          PetstoreClient.BodySource.with_filename(source, bad),
-          PetstoreClient.BodySource.with_content_type(source, bad)
-        ] do
-      options = %PetstoreClient.Api.Options.AttachPetFilesOptions{file: file}
-
-      for result <- [
-            PetstoreClient.Api.PetApi.attach_pet_files(api, 1, options),
-            PetstoreClient.Api.PetApi.attach_pet_files_as_request(api, 1, options)
-          ] do
-        assert {:error, %ArgumentError{message: message}} = result
-        assert message =~ "must not contain CR, LF or NUL characters"
-      end
-    end
-
-    assert PetRecorder.requests(server) == []
-  end
-
-  @tag bhv: "operations962"
-  test "the as request function returns the request of the call and sends nothing" do
-    server = PetRecorder.start()
-    api = controlled_api(server, %{"X-Config" => "c"}, StartCounter)
-    pet = %PetstoreClient.Models.Pet{name: "tom", photo_urls: []}
-
-    assert {:ok, %PetstoreClient.BuiltRequest{} = built} =
-             PetstoreClient.Api.PetApi.add_pet_as_request(api, pet)
-
-    assert PetRecorder.requests(server) == []
-    refute_received :hook_started
-    assert built.method == :post
-    assert built.url == server.url <> "/v1/pet"
-    assert %{"Authorization" => "Bearer t0", "X-Config" => "c"} = built.headers
-    assert PetstoreClient.Api.PetApi.add_pet_as_request!(api, pet) == built
-
-    # The transport makes the same request of it as the operation does.
-    client =
-      PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new(max_retries: 0))
-
-    %{status_code: 200} =
-      PetstoreClient.DefaultApiClient.send_request(
-        client,
-        built.method,
-        built.url,
-        built.headers,
-        built.body
-      )
-
-    assert {:ok, _pet} = PetstoreClient.Api.PetApi.add_pet(api, pet)
-    assert [own, sent] = PetRecorder.requests(server)
-
-    assert {own.line, own.body, own.headers["content-type"]} ==
-             {sent.line, sent.body, sent.headers["content-type"]}
-
-    assert sent.body =~ ~s("name":"tom")
-
-    # A multipart body is a source that any sender can read, with its boundary in the headers.
-    options = %PetstoreClient.Api.Options.AttachPetFilesOptions{
-      file: PetstoreClient.BodySource.of("data")
-    }
-
-    upload = PetstoreClient.Api.PetApi.attach_pet_files_as_request!(api, 1, options)
-
-    assert ["multipart/" <> _subtype, boundary] =
-             String.split(upload.headers["Content-Type"], "; boundary=")
-
-    {chunks, _length} = PetstoreClient.BodySource.open(upload.body)
-    assert chunks |> Enum.join() |> String.starts_with?("--" <> boundary)
-
-    assert PetstoreClient.Api.PetApi.get_pet_by_id_as_request!(api, 7).body == nil
-
-    assert_raise ArgumentError, ~r/Invalid timeout/, fn ->
-      PetstoreClient.Api.PetApi.get_pet_by_id_as_request(api, 7, nil, timeout: 0)
-    end
-
-    cancelled = PetstoreClient.CancellationToken.new()
-    PetstoreClient.CancellationToken.cancel(cancelled)
-
-    assert {:error, %PetstoreClient.Errors.CancelledException{}} =
-             PetstoreClient.Api.PetApi.get_pet_by_id_as_request(api, 7, nil,
-               cancellation_token: cancelled
-             )
-
-    # An event stream has the headers its first request goes out with.
-    server = PetRecorder.start()
-    config = PetstoreClient.Configuration.new(base_url: server.url)
-    store = PetstoreClient.Api.StoreApi.new(PetstoreClient.DefaultApiClient.new(), config)
-
-    built =
-      PetstoreClient.Api.StoreApi.watch_notices_stream_as_request!(store, nil,
-        last_event_id: "e7",
-        max_reconnects: 0
-      )
-
-    assert %{
-             "Accept" => "text/event-stream",
-             "Cache-Control" => "no-cache",
-             "Last-Event-ID" => "e7"
-           } = built.headers
-
-    _ =
-      PetstoreClient.Api.StoreApi.watch_notices_stream(store, nil,
-        last_event_id: "e7",
-        max_reconnects: 0
-      )
-
-    assert [%{headers: sent}] = PetRecorder.requests(server)
-    for {name, value} <- built.headers, do: assert(sent[String.downcase(name)] == value)
-
-    assert_raise ArgumentError, ~r/Invalid maxReconnects/, fn ->
-      PetstoreClient.Api.StoreApi.watch_notices_stream_as_request(store, nil, max_reconnects: -2)
-    end
-  end
-
-  @tag bhv: "operations963"
-  test "the printed form of a built request shows the method and the url without its query and never a header or the body" do
-    server = PetRecorder.start()
-    pet = %PetstoreClient.Models.Pet{name: "tom", photo_urls: []}
-
-    built =
-      PetstoreClient.Api.PetApi.add_pet_as_request!(controlled_api(server), pet, nil,
-        raw_query: "key=secret"
-      )
-
-    assert String.ends_with?(built.url, "/pet?key=secret")
-    shown = "BuiltRequest[method: POST, url: #{server.url}/v1/pet]"
-    assert inspect(built) == shown
-    assert inspect([built], pretty: true, limit: :infinity) == "[#{shown}]"
-    assert to_string(built) == shown
-  end
-
-  @tag bhv: "streaming960"
-  test "the with streaming response function returns when the headers arrive with the body unread" do
-    server =
-      PetRecorder.start([], fn socket ->
-        head =
-          "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nX-Rate: 9\r\nConnection: close\r\n\r\n"
-
-        :ok = :gen_tcp.send(socket, head <> ~s({"id":7,))
-        Process.register(self(), :unread_body_server)
-
-        receive do
-          :release -> :gen_tcp.send(socket, ~s("name":"rex","photoUrls":[]}))
-        end
-      end)
-
-    assert {:ok, %PetstoreClient.ByteStream{} = stream} =
-             PetstoreClient.Api.PetApi.get_pet_by_id_with_streaming_response(
-               controlled_api(server),
-               7
-             )
-
-    # The rest of the body is written only now, so the call did not wait for it.
-    send(:unread_body_server, :release)
-
-    assert stream.status_code == 200
-    assert PetstoreClient.ResponseHeaders.get(stream.headers, "x-rate") == "9"
-    assert PetstoreClient.ByteStream.read_all!(stream) == ~s({"id":7,"name":"rex","photoUrls":[]})
-    assert [%{headers: %{"accept" => accept}}] = PetRecorder.requests(server)
-    assert accept =~ "json"
-  end
-
-  @tag bhv: "streaming961"
-  test "the with streaming response function gives the typed error of a status outside 2xx" do
-    api = controlled_api(PetRecorder.start([404, 404]))
-
-    assert {:error, %PetstoreClient.Errors.NotFoundException{status_code: 404}} =
-             PetstoreClient.Api.PetApi.get_pet_by_id_with_streaming_response(api, 7)
-
-    assert_raise PetstoreClient.Errors.NotFoundException, fn ->
-      PetstoreClient.Api.PetApi.get_pet_by_id_with_streaming_response!(api, 7)
     end
   end
 end

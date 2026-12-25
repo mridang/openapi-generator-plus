@@ -183,7 +183,7 @@ class BetterRustCodegenTest {
         .isEqualTo(List.of(Map.of("name", "Ada Lovelace"), Map.of("name", "\\\"Q\\\" Smith")));
     assertThat(configured.additionalProperties().get("repositoryUrl"))
         .isEqualTo("https://example.com/repo");
-    assertThat(configured.additionalProperties()).doesNotContainKey("homepageUrl");
+    assertThat(configured.additionalProperties().get("homepageUrl")).isEqualTo("https://example.com/repo");
     assertThat(configured.additionalProperties().get("envPrefix")).isEqualTo("ITEM_CLIENT");
   }
 

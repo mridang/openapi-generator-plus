@@ -104,22 +104,30 @@ func New{{operations.classname}}(apiClient ApiClient, config *Configuration, aut
 type {{operations.apiInterfaceName}} interface {
 {{#operations.operation}}
 {{#vendorExtensions.go.streamInterfaceLines}}
+	// The {{operationId}} operation as a stream; it has no buffered form.
 {{#vendorExtensions.go.interfaceDeprecations}}
+	//
 	// {{{.}}}
 {{/vendorExtensions.go.interfaceDeprecations}}
 	{{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*{{{returnType}}}, error)
 {{/vendorExtensions.go.streamInterfaceLines}}
 {{#vendorExtensions.go.when.unary}}
+	// The {{operationId}} operation.
 {{#vendorExtensions.go.interfaceDeprecations}}
+	//
 	// {{{.}}}
 {{/vendorExtensions.go.interfaceDeprecations}}
 	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{{vendorExtensions.go.signatureReturns}}}error)
+	// The {{operationId}} operation with its status code, headers and body.
 {{#vendorExtensions.go.interfaceDeprecations}}
+	//
 	// {{{.}}}
 {{/vendorExtensions.go.interfaceDeprecations}}
 	{{vendorExtensions.op.httpInfoName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.go.resultType}}}], error)
 {{/vendorExtensions.go.when.unary}}
+	// The {{operationId}} operation as a finished request that is not sent.
 {{#vendorExtensions.go.interfaceDeprecations}}
+	//
 	// {{{.}}}
 {{/vendorExtensions.go.interfaceDeprecations}}
 	{{vendorExtensions.op.asRequestName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*BuiltRequest, error)
@@ -161,12 +169,10 @@ var _ {{operations.apiInterfaceName}} = (*{{operations.classname}})(nil)
 {{#vendorExtensions.go.serverDocLines}}
 // {{{.}}}
 {{/vendorExtensions.go.serverDocLines}}
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL{{{vendorExtensions.go.callOptionsNote}}}.
-{{#allParams}}
-{{#vendorExtensions.decided.namedExamples}}
-// Example for `{{paramName}}` — {{{summary}}}: {{{value}}}
-{{/vendorExtensions.decided.namedExamples}}
-{{/allParams}}
+// param callOptions: {{{vendorExtensions.go.callOptionsDoc}}} (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL{{{vendorExtensions.go.callOptionsNote}}})
+{{#vendorExtensions.go.argumentExamples}}
+// Example for `{{paramName}}` — {{{label}}}: {{{value}}}
+{{/vendorExtensions.go.argumentExamples}}
 {{#vendorExtensions.go.operationExamplesLines}}
 //
 {{/vendorExtensions.go.operationExamplesLines}}

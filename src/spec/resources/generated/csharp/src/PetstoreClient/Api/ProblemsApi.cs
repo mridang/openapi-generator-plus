@@ -59,8 +59,8 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <summary>
     /// Read a fallback, declaring a default response
     /// </summary>
-    /// <param name="fallbackId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="fallbackId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -102,10 +102,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
     }
 
     /// <summary>
-    /// Read a fallback, declaring a default response (with HTTP info)
+    /// Read a fallback, declaring a default response, with its status code, headers and body.
     /// </summary>
-    /// <param name="fallbackId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="fallbackId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -117,17 +117,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
         GetFallbackOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<Result>(
-                GetFallbackCall(fallbackId, options),
-                typeof(Result),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetFallback and describes its call. */
-    private ApiOperationCall GetFallbackCall(string fallbackId, GetFallbackOptions? options)
     {
         if (string.IsNullOrEmpty(fallbackId))
         {
@@ -154,80 +143,38 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetFallbackAccepts,
-                ContentType = "application/json",
-                Auth = NoAuth.Instance,
-                OperationName = "ProblemsApi.GetFallback",
-                OperationId = "getFallback",
-                UrlTemplate = "/fallbacks/{fallbackId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-                ErrorSchemas = new Dictionary<string, ErrorFactory>
+        return await InvokeApiForResultAsync<Result>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                GetFallbackAccepts,
+                "application/json",
+                typeof(Result),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "ProblemsApi.GetFallback",
+                operationId: "getFallback",
+                urlTemplate: "/fallbacks/{fallbackId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery,
+                errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["default"] = UnexpectedFailureException.FromErrorResponse,
-                },
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetFallback</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetFallbackAsRequestAsync(
-        string fallbackId,
-        GetFallbackOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                GetFallbackCall(fallbackId, options),
-                null,
-                cancellationToken
+                }
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetFallback</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetFallbackWithStreamingResponseAsync(
-        string fallbackId,
-        GetFallbackOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetFallbackCall(fallbackId, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Read a member, declaring a 404 with a different schema
     /// </summary>
-    /// <param name="memberId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="memberId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -269,10 +216,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
     }
 
     /// <summary>
-    /// Read a member, declaring a 404 with a different schema (with HTTP info)
+    /// Read a member, declaring a 404 with a different schema, with its status code, headers and body.
     /// </summary>
-    /// <param name="memberId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="memberId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -282,17 +229,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
         GetMemberOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<Result>(
-                GetMemberCall(memberId, options),
-                typeof(Result),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetMember and describes its call. */
-    private ApiOperationCall GetMemberCall(string memberId, GetMemberOptions? options)
     {
         if (string.IsNullOrEmpty(memberId))
         {
@@ -319,76 +255,38 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetMemberAccepts,
-                ContentType = "application/json",
-                Auth = NoAuth.Instance,
-                OperationName = "ProblemsApi.GetMember",
-                OperationId = "getMember",
-                UrlTemplate = "/members/{memberId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-                ErrorSchemas = new Dictionary<string, ErrorFactory>
+        return await InvokeApiForResultAsync<Result>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                GetMemberAccepts,
+                "application/json",
+                typeof(Result),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "ProblemsApi.GetMember",
+                operationId: "getMember",
+                urlTemplate: "/members/{memberId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery,
+                errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["404"] = MemberNotFoundException.FromErrorResponse,
-                },
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetMember</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetMemberAsRequestAsync(
-        string memberId,
-        GetMemberOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(GetMemberCall(memberId, options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetMember</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetMemberWithStreamingResponseAsync(
-        string memberId,
-        GetMemberOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetMemberCall(memberId, options),
-                cancellationToken
+                }
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Read a project, declaring a 404 with its own schema
     /// </summary>
-    /// <param name="projectId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="projectId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -430,10 +328,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
     }
 
     /// <summary>
-    /// Read a project, declaring a 404 with its own schema (with HTTP info)
+    /// Read a project, declaring a 404 with its own schema, with its status code, headers and body.
     /// </summary>
-    /// <param name="projectId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="projectId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -443,17 +341,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
         GetProjectOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<Result>(
-                GetProjectCall(projectId, options),
-                typeof(Result),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetProject and describes its call. */
-    private ApiOperationCall GetProjectCall(string projectId, GetProjectOptions? options)
     {
         if (string.IsNullOrEmpty(projectId))
         {
@@ -480,76 +367,38 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetProjectAccepts,
-                ContentType = "application/json",
-                Auth = NoAuth.Instance,
-                OperationName = "ProblemsApi.GetProject",
-                OperationId = "getProject",
-                UrlTemplate = "/projects/{projectId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-                ErrorSchemas = new Dictionary<string, ErrorFactory>
+        return await InvokeApiForResultAsync<Result>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                GetProjectAccepts,
+                "application/json",
+                typeof(Result),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "ProblemsApi.GetProject",
+                operationId: "getProject",
+                urlTemplate: "/projects/{projectId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery,
+                errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["404"] = ProjectNotFoundException.FromErrorResponse,
-                },
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetProject</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetProjectAsRequestAsync(
-        string projectId,
-        GetProjectOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(GetProjectCall(projectId, options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetProject</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetProjectWithStreamingResponseAsync(
-        string projectId,
-        GetProjectOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetProjectCall(projectId, options),
-                cancellationToken
+                }
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Read a range, declaring one schema for every 4XX status
     /// </summary>
-    /// <param name="rangeId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="rangeId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -591,10 +440,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
     }
 
     /// <summary>
-    /// Read a range, declaring one schema for every 4XX status (with HTTP info)
+    /// Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
     /// </summary>
-    /// <param name="rangeId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="rangeId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -604,17 +453,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
         GetRangeOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<Result>(
-                GetRangeCall(rangeId, options),
-                typeof(Result),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetRange and describes its call. */
-    private ApiOperationCall GetRangeCall(string rangeId, GetRangeOptions? options)
     {
         if (string.IsNullOrEmpty(rangeId))
         {
@@ -641,76 +479,38 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetRangeAccepts,
-                ContentType = "application/json",
-                Auth = NoAuth.Instance,
-                OperationName = "ProblemsApi.GetRange",
-                OperationId = "getRange",
-                UrlTemplate = "/ranges/{rangeId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-                ErrorSchemas = new Dictionary<string, ErrorFactory>
+        return await InvokeApiForResultAsync<Result>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                GetRangeAccepts,
+                "application/json",
+                typeof(Result),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "ProblemsApi.GetRange",
+                operationId: "getRange",
+                urlTemplate: "/ranges/{rangeId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery,
+                errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["4XX"] = RejectedRequestException.FromErrorResponse,
-                },
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetRange</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetRangeAsRequestAsync(
-        string rangeId,
-        GetRangeOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(GetRangeCall(rangeId, options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetRange</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetRangeWithStreamingResponseAsync(
-        string rangeId,
-        GetRangeOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetRangeCall(rangeId, options),
-                cancellationToken
+                }
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Read an upstream, declaring one schema for every 5XX status
     /// </summary>
-    /// <param name="upstreamId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="upstreamId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -752,10 +552,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
     }
 
     /// <summary>
-    /// Read an upstream, declaring one schema for every 5XX status (with HTTP info)
+    /// Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
     /// </summary>
-    /// <param name="upstreamId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="upstreamId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -767,17 +567,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
         GetUpstreamOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<Result>(
-                GetUpstreamCall(upstreamId, options),
-                typeof(Result),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetUpstream and describes its call. */
-    private ApiOperationCall GetUpstreamCall(string upstreamId, GetUpstreamOptions? options)
     {
         if (string.IsNullOrEmpty(upstreamId))
         {
@@ -804,80 +593,38 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetUpstreamAccepts,
-                ContentType = "application/json",
-                Auth = NoAuth.Instance,
-                OperationName = "ProblemsApi.GetUpstream",
-                OperationId = "getUpstream",
-                UrlTemplate = "/upstreams/{upstreamId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-                ErrorSchemas = new Dictionary<string, ErrorFactory>
+        return await InvokeApiForResultAsync<Result>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                GetUpstreamAccepts,
+                "application/json",
+                typeof(Result),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "ProblemsApi.GetUpstream",
+                operationId: "getUpstream",
+                urlTemplate: "/upstreams/{upstreamId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery,
+                errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["5XX"] = UpstreamFailureException.FromErrorResponse,
-                },
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetUpstream</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetUpstreamAsRequestAsync(
-        string upstreamId,
-        GetUpstreamOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                GetUpstreamCall(upstreamId, options),
-                null,
-                cancellationToken
+                }
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetUpstream</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetUpstreamWithStreamingResponseAsync(
-        string upstreamId,
-        GetUpstreamOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetUpstreamCall(upstreamId, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Take a lock, declaring one schema under two statuses
     /// </summary>
-    /// <param name="lockId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="lockId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -920,10 +667,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
     }
 
     /// <summary>
-    /// Take a lock, declaring one schema under two statuses (with HTTP info)
+    /// Take a lock, declaring one schema under two statuses, with its status code, headers and body.
     /// </summary>
-    /// <param name="lockId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="lockId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -934,17 +681,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
         TakeLockOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<Result>(
-                TakeLockCall(lockId, options),
-                typeof(Result),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of TakeLock and describes its call. */
-    private ApiOperationCall TakeLockCall(string lockId, TakeLockOptions? options)
     {
         if (string.IsNullOrEmpty(lockId))
         {
@@ -971,69 +707,31 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "PUT",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = TakeLockAccepts,
-                ContentType = "application/json",
-                Auth = NoAuth.Instance,
-                OperationName = "ProblemsApi.TakeLock",
-                OperationId = "takeLock",
-                UrlTemplate = "/locks/{lockId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-                ErrorSchemas = new Dictionary<string, ErrorFactory>
+        return await InvokeApiForResultAsync<Result>(
+                "PUT",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                TakeLockAccepts,
+                "application/json",
+                typeof(Result),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "ProblemsApi.TakeLock",
+                operationId: "takeLock",
+                urlTemplate: "/locks/{lockId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery,
+                errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["409"] = StateConflictException.FromErrorResponse,
                     ["423"] = StateConflictException.FromErrorResponse,
-                },
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>TakeLock</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> TakeLockAsRequestAsync(
-        string lockId,
-        TakeLockOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(TakeLockCall(lockId, options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>TakeLock</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> TakeLockWithStreamingResponseAsync(
-        string lockId,
-        TakeLockOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                TakeLockCall(lockId, options),
-                cancellationToken
+                }
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 }

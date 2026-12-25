@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.swift;
 
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
@@ -544,6 +545,11 @@ public final class SwiftOperationView {
         return OptionalBlock.of(OptionalBlock.isSet(value) ? line.apply(String.valueOf(value)) : null);
     }
 
+    /** The summary of the method that returns the full result, as one line of a doc comment. */
+    public String httpInfoSummary() {
+        return line.apply(OperationProse.withHttpInfo(operation.summary, operation.operationId));
+    }
+
     /** The summary as one line of a doc comment, when there is one. */
     public List<String> summaries() {
         return lineOf(operation.summary);
@@ -592,7 +598,7 @@ public final class SwiftOperationView {
             final String doc = described
                     ? line.apply(DocText.Unescape.DOUBLE_QUOTED.apply(p.description))
                     : p.isPathParam ? "The " + p.paramName + " path parameter." : "The request body.";
-            docs.add(Map.of("paramName", p.paramName, "doc", doc));
+            docs.add(Map.of("paramName", p.paramName, "doc", doc + (described ? OperationProse.parameterNote(p) : "")));
         }
         return docs;
     }
@@ -603,21 +609,23 @@ public final class SwiftOperationView {
         for (final Item argument : signature()) {
             final DecidedArgumentSlot slot = (DecidedArgumentSlot) Objects.requireNonNull(argument.get("decidedSlot"));
             if (slot.slotOptions()) {
-                docs.add("options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, "
-                        + "`rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie "
-                        + "parameters.");
+                docs.add("options: " + ((DecidedOperationView) Objects.requireNonNull(
+                        operation.vendorExtensions.get("decided"))).opOptionsDoc());
             }
             if (slot.slotServer()) {
-                docs.add("server: Optional per-operation server override.");
+                docs.add("server: " + OperationProse.server("nil"));
             }
         }
         return docs;
     }
 
-    /** The named examples of the parameters, in declaration order. */
+    /** The named examples of the path parameters and of the body, in declaration order. */
     public List<Map<String, Object>> namedExamples() {
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final CodegenParameter p : operation.allParams) {
+            if (!p.isPathParam && !p.isBodyParam) {
+                continue;
+            }
             final Object decided = p.vendorExtensions.get("decided");
             if (!(decided instanceof DecidedParameter decidedParameter)) {
                 continue;

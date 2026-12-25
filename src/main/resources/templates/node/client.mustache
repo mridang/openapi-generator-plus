@@ -2,7 +2,7 @@
 
 import type { ApiClient, RequestOptions } from './api-client{{importFileExtension}}';
 import type { ApiResult } from './api-result{{importFileExtension}}';
-import type { Authenticator } from './auth/authenticator{{importFileExtension}}';
+import { NO_AUTH, type Authenticator } from './auth/authenticator{{importFileExtension}}';
 import { BaseApi } from './api/base-api{{importFileExtension}}';
 import { isHttpAwareAuthenticator } from './auth/http-aware-authenticator{{importFileExtension}}';
 import { BearerAuthenticator } from './auth/bearer-authenticator{{importFileExtension}}';
@@ -114,6 +114,7 @@ class UndocumentedApi extends BaseApi {
     for (const [name, value] of Object.entries(query ?? {})) {
       queryParams[name] = Array.isArray(value) ? value.filter((item) => item != null) : value;
     }
+    const allowed = BaseApi.credentialAllowed(path, this.config.baseUrl, options?.credentialOrigins ?? []);
     const result = await this.invokeApiForResult<unknown>(
       method.toUpperCase(),
       path,
@@ -123,7 +124,7 @@ class UndocumentedApi extends BaseApi {
       ['application/json'],
       'application/json',
       null,
-      undefined,
+      allowed ? undefined : NO_AUTH,
       false,
       undefined,
       '{{{undocumented.hookOperationId}}}',
@@ -336,12 +337,15 @@ export class {{clientClassName}} implements {{clientInterfaceName}} {
    * errors as a documented call, and returns the status, the headers, the raw body and the decoded
    * JSON of the response (`data` is absent unless the response is JSON with a body).
    *
+   * An absolute URL gets the credential of the client only when its scheme, host and port are
+   * those of the base URL or of an origin given with `credentialOrigins`.
+   *
    * @param method one of {{{undocumented.methodList}}}, in any case
    * @param path a path that starts with `/` (joined to the base URL) or an absolute http or https URL
    * @param query query values: a string, number or boolean, or a list of them (the key repeats); `null` is left out
    * @param headers extra request headers; they replace a default header of the same name
    * @param body any JSON value, sent as `application/json` unless `headers` names a content type; `null` sends no body
-   * @param options per-call options: `signal`, `timeout` and `maxRetries` (and `headers`, `omitHeaders`, `rawQuery`, `rawBody`)
+   * @param options per-call options: `signal`, `timeout`, `maxRetries`, `credentialOrigins` and `omitHeaders` (and `headers`, `rawQuery`, `rawBody`)
    * @returns the status code, the lower-cased headers, the raw body and the decoded JSON
    * @throws TypeError if the method or the path is not accepted; an `ApiException` of its status otherwise
    */

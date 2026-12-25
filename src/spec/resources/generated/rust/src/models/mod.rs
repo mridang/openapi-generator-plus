@@ -152,6 +152,8 @@ mod episode_entry;
 pub use episode_entry::*;
 mod error;
 pub use error::*;
+mod export_shelves_response;
+pub use export_shelves_response::*;
 mod file;
 pub use file::*;
 mod file2;

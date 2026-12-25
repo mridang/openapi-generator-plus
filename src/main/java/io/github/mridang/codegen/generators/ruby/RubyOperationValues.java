@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.ruby;
 
+import io.github.mridang.codegen.generators.model.DocExamples;
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import static io.github.mridang.codegen.generators.ruby.RubyClientValues.list;
 import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
@@ -11,6 +13,7 @@ import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
+import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -151,6 +154,9 @@ final class RubyOperationValues {
     private void putDocs(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call,
             final Map<?, ?> decorators) {
         view.put("summary", comment(op.summary));
+        view.put("httpInfoSummary", comment(OperationProse.withHttpInfo(op.summary, op.operationId)));
+        view.put("serverDocs", OptionalBlock.of(op.servers != null && !op.servers.isEmpty()
+                ? OperationProse.server("nil") : null));
         view.put("notes", comments(op.notes));
         view.put("scopeNotes", OptionalBlock.of(isSet(call.callScopeSummary()) ? decorators.get("scopesNote") : null));
         final List<String> summaries = new ArrayList<>();
@@ -229,9 +235,7 @@ final class RubyOperationValues {
         row.put("type", argument.get("dataType"));
         final boolean optional = Boolean.TRUE.equals(argument.get("nullable"));
         row.put("optionals", when(optional));
-        row.put("optionDoc", "per-call options: the optional timeout, headers, max_retries, raw_query, raw_body,"
-                + " omit_headers and request_url"
-                + (parameters ? ", plus the query, header, form and cookie parameters" : ""));
+        row.put("optionDoc", OperationProse.options(parameters));
         return row;
     }
 
@@ -476,7 +480,8 @@ final class RubyOperationValues {
                 final String separator = i == responses.size() - 1 ? "" : ", ";
                 final Object code = success.get("statusCode");
                 final String status = code == null ? "" : range ? "'" + code + "'" : String.valueOf(code);
-                pairs.add(status + " => '" + success.get("returnType") + "'" + separator);
+                final boolean bytes = success.get("member") instanceof SuccessResponses.Member member && member.isBytes();
+                pairs.add(status + " => '" + (bytes ? BetterRubyCodegen.BYTE_RETURN_TYPE : success.get("returnType")) + "'" + separator);
             }
             byStatus = true;
         } else if (op.vendorExtensions.get("deserializeReturnType") != null) {
@@ -541,7 +546,7 @@ final class RubyOperationValues {
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final Object entry : list(row.get("pluralExamples"))) {
             final Map<?, ?> example = (Map<?, ?>) entry;
-            examples.add(Map.of("summary", line(example.get("summary")), "value", line(example.get("value"))));
+            examples.add(Map.of("summary", line(DocExamples.label(example)), "value", line(example.get("value"))));
         }
         row.put("rubyExamples", examples);
     }
@@ -592,11 +597,11 @@ final class RubyOperationValues {
     private Map<String, Object> parameterDoc(final CodegenParameter parameter) {
         final Map<String, Object> view = new HashMap<>();
         view.put("descriptions", comments(parameter.description));
-        view.put("deprecatedNote", parameter.isDeprecated ? " (deprecated)" : "");
+        view.put("deprecatedNote", OperationProse.parameterNote(parameter));
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final Object entry : list(parameter.vendorExtensions.get("pluralExamples"))) {
             final Map<?, ?> example = (Map<?, ?>) entry;
-            examples.add(Map.of("summary", line(example.get("summary")), "value", line(example.get("value"))));
+            examples.add(Map.of("summary", line(DocExamples.label(example)), "value", line(example.get("value"))));
         }
         view.put("examples", examples);
         return view;

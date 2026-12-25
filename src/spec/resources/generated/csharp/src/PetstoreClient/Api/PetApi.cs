@@ -370,8 +370,8 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Add a new pet to the store
     /// </summary>
-    /// <param name="pet">Create a new pet in the store</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="pet">Create a new pet in the store (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -413,10 +413,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Add a new pet to the store (with HTTP info)
+    /// Add a new pet to the store, with its status code, headers and body.
     /// </summary>
-    /// <param name="pet">Create a new pet in the store</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="pet">Create a new pet in the store (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -427,89 +427,40 @@ public class PetApi : BaseApi, IPetApi
         CancellationToken cancellationToken = default
     )
     {
-        return await InvokeForResultAsync<Pet>(
-                AddPetCall(pet, options),
-                typeof(Pet),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of AddPet and describes its call. */
-    private ApiOperationCall AddPetCall(Pet pet, AddPetOptions? options)
-    {
         string path = "/pet";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = pet,
-                Accepts = AddPetAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("apiKeyHeader", "petStoreBearer"),
-                OperationName = "PetApi.AddPet",
-                OperationId = "addPet",
-                UrlTemplate = "/pet",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>AddPet</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> AddPetAsRequestAsync(
-        Pet pet,
-        AddPetOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(AddPetCall(pet, options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>AddPet</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> AddPetWithStreamingResponseAsync(
-        Pet pet,
-        AddPetOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                AddPetCall(pet, options),
-                cancellationToken
+        return await InvokeApiForResultAsync<Pet>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                pet,
+                AddPetAccepts,
+                "application/json",
+                typeof(Pet),
+                ResolveSchemeAuth("apiKeyHeader", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.AddPet",
+                operationId: "addPet",
+                urlTemplate: "/pet",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Add a label to a pet
     /// </summary>
     /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="petLabel"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petLabel"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -530,12 +481,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Add a label to a pet (with HTTP info)
+    /// Add a label to a pet, with its status code, headers and body.
     /// </summary>
     /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="petLabel"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petLabel"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -547,21 +498,6 @@ public class PetApi : BaseApi, IPetApi
         PetLabel petLabel,
         AddPetLabelOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<object?>(
-                AddPetLabelCall(petId, petLabel, options),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of AddPetLabel and describes its call. */
-    private ApiOperationCall AddPetLabelCall(
-        long petId,
-        PetLabel petLabel,
-        AddPetLabelOptions? options
     )
     {
         string path = "/pet/{petId}/label";
@@ -582,48 +518,25 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = petLabel,
-                Accepts = [],
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.AddPetLabel",
-                OperationId = "addPetLabel",
-                UrlTemplate = "/pet/{petId}/label",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>AddPetLabel</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> AddPetLabelAsRequestAsync(
-        long petId,
-        PetLabel petLabel,
-        AddPetLabelOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                AddPetLabelCall(petId, petLabel, options),
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                petLabel,
+                [],
+                "application/json",
                 null,
-                cancellationToken
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.AddPetLabel",
+                operationId: "addPetLabel",
+                urlTemplate: "/pet/{petId}/label",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -632,8 +545,8 @@ public class PetApi : BaseApi, IPetApi
     /// Add a label to a pet
     /// </summary>
     /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -649,11 +562,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Add a label to a pet (with HTTP info)
+    /// Add a label to a pet, with its status code, headers and body.
     /// </summary>
     /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -665,17 +578,6 @@ public class PetApi : BaseApi, IPetApi
         AddPetLabelFormOptions options,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<object?>(
-                AddPetLabelFormCall(petId, options),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of AddPetLabelForm and describes its call. */
-    private ApiOperationCall AddPetLabelFormCall(long petId, AddPetLabelFormOptions options)
     {
         if (options is null)
         {
@@ -720,44 +622,26 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["label"] = options.Label;
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = formBody,
-                Accepts = [],
-                ContentType = "application/x-www-form-urlencoded",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.AddPetLabelForm",
-                OperationId = "addPetLabel_form",
-                UrlTemplate = "/pet/{petId}/label",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>AddPetLabelForm</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> AddPetLabelFormAsRequestAsync(
-        long petId,
-        AddPetLabelFormOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(AddPetLabelFormCall(petId, options), null, cancellationToken)
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                [],
+                "application/x-www-form-urlencoded",
+                null,
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.AddPetLabelForm",
+                operationId: "addPetLabel_form",
+                urlTemplate: "/pet/{petId}/label",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
+            )
             .ConfigureAwait(false);
     }
 
@@ -765,8 +649,8 @@ public class PetApi : BaseApi, IPetApi
     /// Add photos to the pet's gallery
     /// </summary>
     /// <remarks>Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Photo>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -805,11 +689,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Add photos to the pet's gallery (with HTTP info)
+    /// Add photos to the pet's gallery, with its status code, headers and body.
     /// </summary>
     /// <remarks>Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -821,17 +705,6 @@ public class PetApi : BaseApi, IPetApi
         AddPetPhotosOptions options,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<List<Photo>>(
-                AddPetPhotosCall(petId, options),
-                typeof(List<Photo>),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of AddPetPhotos and describes its call. */
-    private ApiOperationCall AddPetPhotosCall(long petId, AddPetPhotosOptions options)
     {
         if (options is null)
         {
@@ -885,73 +758,35 @@ public class PetApi : BaseApi, IPetApi
             [],
             null
         );
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = formBody,
-                Accepts = AddPetPhotosAccepts,
-                ContentType = "multipart/form-data",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.AddPetPhotos",
-                OperationId = "addPetPhotos",
-                UrlTemplate = "/pet/{petId}/photos",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>AddPetPhotos</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> AddPetPhotosAsRequestAsync(
-        long petId,
-        AddPetPhotosOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(AddPetPhotosCall(petId, options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>AddPetPhotos</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> AddPetPhotosWithStreamingResponseAsync(
-        long petId,
-        AddPetPhotosOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                AddPetPhotosCall(petId, options),
-                cancellationToken
+        return await InvokeApiForResultAsync<List<Photo>>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                AddPetPhotosAccepts,
+                "multipart/form-data",
+                typeof(List<Photo>),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.AddPetPhotos",
+                operationId: "addPetPhotos",
+                urlTemplate: "/pet/{petId}/photos",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Record a treatment for a pet
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="petTreatment"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petTreatment"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetTreatment]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -990,11 +825,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Record a treatment for a pet (with HTTP info)
+    /// Record a treatment for a pet, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="petTreatment"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petTreatment"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1005,21 +840,6 @@ public class PetApi : BaseApi, IPetApi
         PetTreatment petTreatment,
         AddPetTreatmentOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<PetTreatment>(
-                AddPetTreatmentCall(petId, petTreatment, options),
-                typeof(PetTreatment),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of AddPetTreatment and describes its call. */
-    private ApiOperationCall AddPetTreatmentCall(
-        long petId,
-        PetTreatment petTreatment,
-        AddPetTreatmentOptions? options
     )
     {
         string path = "/pet/{petId}/treatment";
@@ -1040,78 +860,34 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = petTreatment,
-                Accepts = AddPetTreatmentAccepts,
-                ContentType = "application/json",
-                Auth = null,
-                OperationName = "PetApi.AddPetTreatment",
-                OperationId = "addPetTreatment",
-                UrlTemplate = "/pet/{petId}/treatment",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>AddPetTreatment</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> AddPetTreatmentAsRequestAsync(
-        long petId,
-        PetTreatment petTreatment,
-        AddPetTreatmentOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                AddPetTreatmentCall(petId, petTreatment, options),
+        return await InvokeApiForResultAsync<PetTreatment>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                petTreatment,
+                AddPetTreatmentAccepts,
+                "application/json",
+                typeof(PetTreatment),
                 null,
-                cancellationToken
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.AddPetTreatment",
+                operationId: "addPetTreatment",
+                urlTemplate: "/pet/{petId}/treatment",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>AddPetTreatment</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> AddPetTreatmentWithStreamingResponseAsync(
-        long petId,
-        PetTreatment petTreatment,
-        AddPetTreatmentOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                AddPetTreatmentCall(petId, petTreatment, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Appends a note to a pet, where every option is optional and the body is a form
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task AppendPetNoteAsync(
@@ -1126,10 +902,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Appends a note to a pet, where every option is optional and the body is a form (with HTTP info)
+    /// Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1140,17 +916,6 @@ public class PetApi : BaseApi, IPetApi
         AppendPetNoteOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<object?>(
-                AppendPetNoteCall(petId, options),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of AppendPetNote and describes its call. */
-    private ApiOperationCall AppendPetNoteCall(long petId, AppendPetNoteOptions? options)
     {
         string path = "/pet/{petId}/notes/append";
         path = path.Replace(
@@ -1179,44 +944,26 @@ public class PetApi : BaseApi, IPetApi
         {
             formBody["pinned"] = options.Pinned;
         }
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = formBody,
-                Accepts = [],
-                ContentType = "application/x-www-form-urlencoded",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.AppendPetNote",
-                OperationId = "appendPetNote",
-                UrlTemplate = "/pet/{petId}/notes/append",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>AppendPetNote</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> AppendPetNoteAsRequestAsync(
-        long petId,
-        AppendPetNoteOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(AppendPetNoteCall(petId, options), null, cancellationToken)
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                [],
+                "application/x-www-form-urlencoded",
+                null,
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.AppendPetNote",
+                operationId: "appendPetNote",
+                urlTemplate: "/pet/{petId}/notes/append",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
+            )
             .ConfigureAwait(false);
     }
 
@@ -1224,8 +971,8 @@ public class PetApi : BaseApi, IPetApi
     /// Attach files in a multipart/mixed request
     /// </summary>
     /// <remarks>Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1263,11 +1010,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Attach files in a multipart/mixed request (with HTTP info)
+    /// Attach files in a multipart/mixed request, with its status code, headers and body.
     /// </summary>
     /// <remarks>Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1278,17 +1025,6 @@ public class PetApi : BaseApi, IPetApi
         AttachPetFilesOptions options,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<ApiResponse>(
-                AttachPetFilesCall(petId, options),
-                typeof(ApiResponse),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of AttachPetFiles and describes its call. */
-    private ApiOperationCall AttachPetFilesCall(long petId, AttachPetFilesOptions options)
     {
         if (options is null)
         {
@@ -1335,73 +1071,35 @@ public class PetApi : BaseApi, IPetApi
                 null
             );
         }
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = formBody,
-                Accepts = AttachPetFilesAccepts,
-                ContentType = "multipart/mixed",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.AttachPetFiles",
-                OperationId = "attachPetFiles",
-                UrlTemplate = "/pet/{petId}/attachments",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>AttachPetFiles</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> AttachPetFilesAsRequestAsync(
-        long petId,
-        AttachPetFilesOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(AttachPetFilesCall(petId, options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>AttachPetFiles</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> AttachPetFilesWithStreamingResponseAsync(
-        long petId,
-        AttachPetFilesOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                AttachPetFilesCall(petId, options),
-                cancellationToken
+        return await InvokeApiForResultAsync<ApiResponse>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                AttachPetFilesAccepts,
+                "multipart/mixed",
+                typeof(ApiResponse),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.AttachPetFiles",
+                operationId: "attachPetFiles",
+                urlTemplate: "/pet/{petId}/attachments",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Upload an image whose content type the caller chooses
     /// </summary>
     /// <remarks>The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1439,11 +1137,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Upload an image whose content type the caller chooses (with HTTP info)
+    /// Upload an image whose content type the caller chooses, with its status code, headers and body.
     /// </summary>
     /// <remarks>The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1454,17 +1152,6 @@ public class PetApi : BaseApi, IPetApi
         AttachPetImageOptions options,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<ApiResponse>(
-                AttachPetImageCall(petId, options),
-                typeof(ApiResponse),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of AttachPetImage and describes its call. */
-    private ApiOperationCall AttachPetImageCall(long petId, AttachPetImageOptions options)
     {
         if (options is null)
         {
@@ -1524,73 +1211,35 @@ public class PetApi : BaseApi, IPetApi
                 null
             );
         }
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = formBody,
-                Accepts = AttachPetImageAccepts,
-                ContentType = "multipart/form-data",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.AttachPetImage",
-                OperationId = "attachPetImage",
-                UrlTemplate = "/pet/{petId}/images",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>AttachPetImage</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> AttachPetImageAsRequestAsync(
-        long petId,
-        AttachPetImageOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(AttachPetImageCall(petId, options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>AttachPetImage</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> AttachPetImageWithStreamingResponseAsync(
-        long petId,
-        AttachPetImageOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                AttachPetImageCall(petId, options),
-                cancellationToken
+        return await InvokeApiForResultAsync<ApiResponse>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                AttachPetImageAccepts,
+                "multipart/form-data",
+                typeof(ApiResponse),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.AttachPetImage",
+                operationId: "attachPetImage",
+                urlTemplate: "/pet/{petId}/images",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Create an adoption request
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
-    /// <param name="adoption"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="adoption"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Adoption]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1628,11 +1277,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Create an adoption request (with HTTP info)
+    /// Create an adoption request, with its status code, headers and body.
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
-    /// <param name="adoption"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="adoption"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1644,95 +1293,42 @@ public class PetApi : BaseApi, IPetApi
         CancellationToken cancellationToken = default
     )
     {
-        return await InvokeForResultAsync<Adoption>(
-                CreateAdoptionCall(adoption, options),
-                typeof(Adoption),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of CreateAdoption and describes its call. */
-    private ApiOperationCall CreateAdoptionCall(Adoption adoption, CreateAdoptionOptions? options)
-    {
         string path = "/adoptions";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = adoption,
-                Accepts = CreateAdoptionAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth(
+        return await InvokeApiForResultAsync<Adoption>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                adoption,
+                CreateAdoptionAccepts,
+                "application/json",
+                typeof(Adoption),
+                ResolveSchemeAuth(
                     new Dictionary<string, string[]> { ["adoptionAuth"] = ["adoptions:write"] },
                     "adoptionAuth"
                 ),
-                OperationName = "PetApi.CreateAdoption",
-                OperationId = "createAdoption",
-                UrlTemplate = "/adoptions",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>CreateAdoption</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> CreateAdoptionAsRequestAsync(
-        Adoption adoption,
-        CreateAdoptionOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                CreateAdoptionCall(adoption, options),
-                null,
-                cancellationToken
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.CreateAdoption",
+                operationId: "createAdoption",
+                urlTemplate: "/adoptions",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>CreateAdoption</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> CreateAdoptionWithStreamingResponseAsync(
-        Adoption adoption,
-        CreateAdoptionOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                CreateAdoptionCall(adoption, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Deletes a pet
     /// </summary>
     /// <para>Requires the OAuth scopes `pets:write` of `machineAuth`.</para>
-    /// <param name="petId">Pet id to delete</param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId">Pet id to delete (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
@@ -1751,11 +1347,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Deletes a pet (with HTTP info)
+    /// Deletes a pet, with its status code, headers and body.
     /// </summary>
     /// <para>Requires the OAuth scopes `pets:write` of `machineAuth`.</para>
-    /// <param name="petId">Pet id to delete</param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId">Pet id to delete (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1765,17 +1361,6 @@ public class PetApi : BaseApi, IPetApi
         DeletePetOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<object?>(
-                DeletePetCall(petId, options),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of DeletePet and describes its call. */
-    private ApiOperationCall DeletePetCall(long petId, DeletePetOptions? options)
     {
         string path = "/pet/{petId}";
         path = path.Replace(
@@ -1834,48 +1419,30 @@ public class PetApi : BaseApi, IPetApi
         {
             headerParams["Cookie"] = string.Join("; ", cookieParts);
         }
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "DELETE",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = [],
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth(
+        return await InvokeApiForResultAsync<object?>(
+                "DELETE",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                [],
+                "application/json",
+                null,
+                ResolveSchemeAuth(
                     new Dictionary<string, string[]> { ["machineAuth"] = ["pets:write"] },
                     "adminBasic",
                     "machineAuth"
                 ),
-                OperationName = "PetApi.DeletePet",
-                OperationId = "deletePet",
-                UrlTemplate = "/pet/{petId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>DeletePet</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> DeletePetAsRequestAsync(
-        long petId,
-        DeletePetOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(DeletePetCall(petId, options), null, cancellationToken)
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.DeletePet",
+                operationId: "deletePet",
+                urlTemplate: "/pet/{petId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
+            )
             .ConfigureAwait(false);
     }
 
@@ -1883,9 +1450,9 @@ public class PetApi : BaseApi, IPetApi
     /// Download a vet document
     /// </summary>
     /// <remarks>Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="documentId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="documentId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1916,12 +1483,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Download a vet document (with HTTP info)
+    /// Download a vet document, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="documentId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="documentId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1933,20 +1500,6 @@ public class PetApi : BaseApi, IPetApi
         long documentId,
         DownloadPetDocumentOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForStreamAsync(
-                DownloadPetDocumentCall(petId, documentId, options),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of DownloadPetDocument and describes its call. */
-    private ApiOperationCall DownloadPetDocumentCall(
-        long petId,
-        long documentId,
-        DownloadPetDocumentOptions? options
     )
     {
         string path = "/pet/{petId}/documents/{documentId}";
@@ -1981,48 +1534,24 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = DownloadPetDocumentAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.DownloadPetDocument",
-                OperationId = "downloadPetDocument",
-                UrlTemplate = "/pet/{petId}/documents/{documentId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>DownloadPetDocument</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> DownloadPetDocumentAsRequestAsync(
-        long petId,
-        long documentId,
-        DownloadPetDocumentOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                DownloadPetDocumentCall(petId, documentId, options),
+        return await InvokeApiForStreamAsync(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
                 null,
-                cancellationToken
+                DownloadPetDocumentAccepts,
+                "application/json",
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.DownloadPetDocument",
+                operationId: "downloadPetDocument",
+                urlTemplate: "/pet/{petId}/documents/{documentId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2030,8 +1559,8 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// List pets born on a given date
     /// </summary>
-    /// <param name="bornOn">Date of birth to match</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="bornOn">Date of birth to match (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Pet>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2069,10 +1598,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// List pets born on a given date (with HTTP info)
+    /// List pets born on a given date, with its status code, headers and body.
     /// </summary>
-    /// <param name="bornOn">Date of birth to match</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="bornOn">Date of birth to match (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2083,17 +1612,6 @@ public class PetApi : BaseApi, IPetApi
         FindPetsBornOnOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<List<Pet>>(
-                FindPetsBornOnCall(bornOn, options),
-                typeof(List<Pet>),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of FindPetsBornOn and describes its call. */
-    private ApiOperationCall FindPetsBornOnCall(DateOnly bornOn, FindPetsBornOnOptions? options)
     {
         string path = "/pet/born-on/{bornOn}";
         path = path.Replace(
@@ -2113,71 +1631,33 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = FindPetsBornOnAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.FindPetsBornOn",
-                OperationId = "findPetsBornOn",
-                UrlTemplate = "/pet/born-on/{bornOn}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>FindPetsBornOn</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> FindPetsBornOnAsRequestAsync(
-        DateOnly bornOn,
-        FindPetsBornOnOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(FindPetsBornOnCall(bornOn, options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>FindPetsBornOn</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> FindPetsBornOnWithStreamingResponseAsync(
-        DateOnly bornOn,
-        FindPetsBornOnOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                FindPetsBornOnCall(bornOn, options),
-                cancellationToken
+        return await InvokeApiForResultAsync<List<Pet>>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                FindPetsBornOnAccepts,
+                "application/json",
+                typeof(List<Pet>),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.FindPetsBornOn",
+                operationId: "findPetsBornOn",
+                urlTemplate: "/pet/born-on/{bornOn}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Finds Pets by status
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Pet>]]></returns>
     /// <seealso href="https://example.com/docs/filtering">Find out more about filtering</seealso>
@@ -2217,11 +1697,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Finds Pets by status (with HTTP info)
+    /// Finds Pets by status, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <seealso href="https://example.com/docs/filtering">Find out more about filtering</seealso>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     [Obsolete("This operation is deprecated.")]
@@ -2231,17 +1712,6 @@ public class PetApi : BaseApi, IPetApi
         FindPetsByStatusOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<List<Pet>>(
-                FindPetsByStatusCall(options),
-                typeof(List<Pet>),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of FindPetsByStatus and describes its call. */
-    private ApiOperationCall FindPetsByStatusCall(FindPetsByStatusOptions? options)
     {
         string path = "/pet/findByStatus";
 
@@ -2316,73 +1786,35 @@ public class PetApi : BaseApi, IPetApi
                     false
                 )!;
         }
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = FindPetsByStatusAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.FindPetsByStatus",
-                OperationId = "findPetsByStatus",
-                UrlTemplate = "/pet/findByStatus",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>FindPetsByStatus</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    [Obsolete("This operation is deprecated.")]
-    public async global::System.Threading.Tasks.Task<BuiltRequest> FindPetsByStatusAsRequestAsync(
-        FindPetsByStatusOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(FindPetsByStatusCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>FindPetsByStatus</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    [Obsolete("This operation is deprecated.")]
-    public async global::System.Threading.Tasks.Task<ByteStream> FindPetsByStatusWithStreamingResponseAsync(
-        FindPetsByStatusOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                FindPetsByStatusCall(options),
-                cancellationToken
+        return await InvokeApiForResultAsync<List<Pet>>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                FindPetsByStatusAccepts,
+                "application/json",
+                typeof(List<Pet>),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.FindPetsByStatus",
+                operationId: "findPetsByStatus",
+                urlTemplate: "/pet/findByStatus",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Get external pet info
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2421,11 +1853,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get external pet info (with HTTP info)
+    /// Get external pet info, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2436,21 +1868,6 @@ public class PetApi : BaseApi, IPetApi
         GetExternalPetInfoServer? server = null,
         GetExternalPetInfoOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<Pet>(
-                GetExternalPetInfoCall(petId, server, options),
-                typeof(Pet),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetExternalPetInfo and describes its call. */
-    private ApiOperationCall GetExternalPetInfoCall(
-        long petId,
-        GetExternalPetInfoServer? server,
-        GetExternalPetInfoOptions? options
     )
     {
         string path = "/pet/{petId}/external";
@@ -2482,79 +1899,35 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetExternalPetInfoAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetExternalPetInfo",
-                OperationId = "getExternalPetInfo",
-                UrlTemplate = "/pet/{petId}/external",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetExternalPetInfo</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetExternalPetInfoAsRequestAsync(
-        long petId,
-        GetExternalPetInfoServer? server = null,
-        GetExternalPetInfoOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                GetExternalPetInfoCall(petId, server, options),
+        return await InvokeApiForResultAsync<Pet>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
                 null,
-                cancellationToken
+                GetExternalPetInfoAccepts,
+                "application/json",
+                typeof(Pet),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetExternalPetInfo",
+                operationId: "getExternalPetInfo",
+                urlTemplate: "/pet/{petId}/external",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetExternalPetInfo</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetExternalPetInfoWithStreamingResponseAsync(
-        long petId,
-        GetExternalPetInfoServer? server = null,
-        GetExternalPetInfoOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetExternalPetInfoCall(petId, server, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Get multi-server pet info
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2593,11 +1966,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get multi-server pet info (with HTTP info)
+    /// Get multi-server pet info, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2608,21 +1981,6 @@ public class PetApi : BaseApi, IPetApi
         GetMultiServerPetInfoServer? server = null,
         GetMultiServerPetInfoOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<Pet>(
-                GetMultiServerPetInfoCall(petId, server, options),
-                typeof(Pet),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetMultiServerPetInfo and describes its call. */
-    private ApiOperationCall GetMultiServerPetInfoCall(
-        long petId,
-        GetMultiServerPetInfoServer? server,
-        GetMultiServerPetInfoOptions? options
     )
     {
         string path = "/pet/{petId}/multi";
@@ -2654,79 +2012,35 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetMultiServerPetInfoAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetMultiServerPetInfo",
-                OperationId = "getMultiServerPetInfo",
-                UrlTemplate = "/pet/{petId}/multi",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetMultiServerPetInfo</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetMultiServerPetInfoAsRequestAsync(
-        long petId,
-        GetMultiServerPetInfoServer? server = null,
-        GetMultiServerPetInfoOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                GetMultiServerPetInfoCall(petId, server, options),
+        return await InvokeApiForResultAsync<Pet>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
                 null,
-                cancellationToken
+                GetMultiServerPetInfoAccepts,
+                "application/json",
+                typeof(Pet),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetMultiServerPetInfo",
+                operationId: "getMultiServerPetInfo",
+                urlTemplate: "/pet/{petId}/multi",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetMultiServerPetInfo</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetMultiServerPetInfoWithStreamingResponseAsync(
-        long petId,
-        GetMultiServerPetInfoServer? server = null,
-        GetMultiServerPetInfoOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetMultiServerPetInfoCall(petId, server, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Get the pet's profile photo
     /// </summary>
     /// <remarks>Returns the raw image bytes of the pet's current avatar.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2756,11 +2070,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get the pet's profile photo (with HTTP info)
+    /// Get the pet's profile photo, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns the raw image bytes of the pet's current avatar.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2772,16 +2086,6 @@ public class PetApi : BaseApi, IPetApi
         GetPetAvatarOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForStreamAsync(
-                GetPetAvatarCall(petId, options),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetPetAvatar and describes its call. */
-    private ApiOperationCall GetPetAvatarCall(long petId, GetPetAvatarOptions? options)
     {
         string path = "/pet/{petId}/avatar";
         path = path.Replace(
@@ -2801,44 +2105,25 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetPetAvatarAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetPetAvatar",
-                OperationId = "getPetAvatar",
-                UrlTemplate = "/pet/{petId}/avatar",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetPetAvatar</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetAvatarAsRequestAsync(
-        long petId,
-        GetPetAvatarOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(GetPetAvatarCall(petId, options), null, cancellationToken)
+        return await InvokeApiForStreamAsync(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                GetPetAvatarAccepts,
+                "application/json",
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetPetAvatar",
+                operationId: "getPetAvatar",
+                urlTemplate: "/pet/{petId}/avatar",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
+            )
             .ConfigureAwait(false);
     }
 
@@ -2846,8 +2131,8 @@ public class PetApi : BaseApi, IPetApi
     /// Get the pet's avatar thumbnail as base64
     /// </summary>
     /// <remarks>Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[byte[]]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2886,11 +2171,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get the pet's avatar thumbnail as base64 (with HTTP info)
+    /// Get the pet's avatar thumbnail as base64, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2901,20 +2186,6 @@ public class PetApi : BaseApi, IPetApi
         long petId,
         GetPetAvatarThumbnailOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<byte[]>(
-                GetPetAvatarThumbnailCall(petId, options),
-                typeof(byte[]),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetPetAvatarThumbnail and describes its call. */
-    private ApiOperationCall GetPetAvatarThumbnailCall(
-        long petId,
-        GetPetAvatarThumbnailOptions? options
     )
     {
         string path = "/pet/{petId}/avatar/thumbnail";
@@ -2935,81 +2206,39 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetPetAvatarThumbnailAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetPetAvatarThumbnail",
-                OperationId = "getPetAvatarThumbnail",
-                UrlTemplate = "/pet/{petId}/avatar/thumbnail",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetPetAvatarThumbnail</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetAvatarThumbnailAsRequestAsync(
-        long petId,
-        GetPetAvatarThumbnailOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                GetPetAvatarThumbnailCall(petId, options),
+        return await InvokeApiForResultAsync<byte[]>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
                 null,
-                cancellationToken
+                GetPetAvatarThumbnailAccepts,
+                "application/json",
+                typeof(byte[]),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetPetAvatarThumbnail",
+                operationId: "getPetAvatarThumbnail",
+                urlTemplate: "/pet/{petId}/avatar/thumbnail",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetPetAvatarThumbnail</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetPetAvatarThumbnailWithStreamingResponseAsync(
-        long petId,
-        GetPetAvatarThumbnailOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetPetAvatarThumbnailCall(petId, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Find pet by ID
     /// </summary>
     /// <remarks>Returns a single pet</remarks>
-    /// <param name="petId">ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</param>
-    /// <example>Small breed ID: 1</example>
-    /// <example>Large breed ID: 42</example>
-    /// <example>Any id of a list kept in C:\users\Nina or under */*: 7</example>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId">ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes. (required)</param>
+    /// <example>Small breed ID (A common small-breed pet identifier): 1</example>
+    /// <example>Large breed ID (A common large-breed pet identifier): 42</example>
+    /// <example>Any id of a list kept in C:\users\Nina or under */* (An id read from C:\users\Nina, whatever the type */* is): 7</example>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3055,12 +2284,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Find pet by ID (with HTTP info)
+    /// Find pet by ID, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns a single pet</remarks>
-    /// <param name="petId">ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId">ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes. (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3072,21 +2301,6 @@ public class PetApi : BaseApi, IPetApi
         GetPetByIdServer? server = null,
         GetPetByIdOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<Pet>(
-                GetPetByIdCall(petId, server, options),
-                typeof(Pet),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetPetById and describes its call. */
-    private ApiOperationCall GetPetByIdCall(
-        long petId,
-        GetPetByIdServer? server,
-        GetPetByIdOptions? options
     )
     {
         string path = "/pet/{petId}";
@@ -3118,80 +2332,34 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetPetByIdAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetPetById",
-                OperationId = "getPetById",
-                UrlTemplate = "/pet/{petId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetPetById</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    [Obsolete("This operation is deprecated.")]
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetByIdAsRequestAsync(
-        long petId,
-        GetPetByIdServer? server = null,
-        GetPetByIdOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                GetPetByIdCall(petId, server, options),
+        return await InvokeApiForResultAsync<Pet>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
                 null,
-                cancellationToken
+                GetPetByIdAccepts,
+                "application/json",
+                typeof(Pet),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetPetById",
+                operationId: "getPetById",
+                urlTemplate: "/pet/{petId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetPetById</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    [Obsolete("This operation is deprecated.")]
-    public async global::System.Threading.Tasks.Task<ByteStream> GetPetByIdWithStreamingResponseAsync(
-        long petId,
-        GetPetByIdServer? server = null,
-        GetPetByIdOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetPetByIdCall(petId, server, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Look up a pet by name (simple string path param + required query)
     /// </summary>
-    /// <param name="name"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="name"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3232,10 +2400,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Look up a pet by name (simple string path param + required query) (with HTTP info)
+    /// Look up a pet by name (simple string path param + required query), with its status code, headers and body.
     /// </summary>
-    /// <param name="name"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="name"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3244,17 +2412,6 @@ public class PetApi : BaseApi, IPetApi
         GetPetByNameOptions options,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<Pet>(
-                GetPetByNameCall(name, options),
-                typeof(Pet),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetPetByName and describes its call. */
-    private ApiOperationCall GetPetByNameCall(string name, GetPetByNameOptions options)
     {
         if (string.IsNullOrEmpty(name))
         {
@@ -3349,71 +2506,33 @@ public class PetApi : BaseApi, IPetApi
                     false
                 )!;
         }
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetPetByNameAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetPetByName",
-                OperationId = "getPetByName",
-                UrlTemplate = "/pet/byName/{name}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetPetByName</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetByNameAsRequestAsync(
-        string name,
-        GetPetByNameOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(GetPetByNameCall(name, options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetPetByName</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetPetByNameWithStreamingResponseAsync(
-        string name,
-        GetPetByNameOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetPetByNameCall(name, options),
-                cancellationToken
+        return await InvokeApiForResultAsync<Pet>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                GetPetByNameAccepts,
+                "application/json",
+                typeof(Pet),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetPetByName",
+                operationId: "getPetByName",
+                urlTemplate: "/pet/byName/{name}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Look up a pet by note (required query parameters whose value may be null)
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3452,9 +2571,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Look up a pet by note (required query parameters whose value may be null) (with HTTP info)
+    /// Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3462,17 +2581,6 @@ public class PetApi : BaseApi, IPetApi
         GetPetByNoteOptions options,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<Pet>(
-                GetPetByNoteCall(options),
-                typeof(Pet),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetPetByNote and describes its call. */
-    private ApiOperationCall GetPetByNoteCall(GetPetByNoteOptions options)
     {
         if (options is null)
         {
@@ -3539,71 +2647,35 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetPetByNoteAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetPetByNote",
-                OperationId = "getPetByNote",
-                UrlTemplate = "/pet/byNote",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetPetByNote</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetByNoteAsRequestAsync(
-        GetPetByNoteOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(GetPetByNoteCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetPetByNote</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetPetByNoteWithStreamingResponseAsync(
-        GetPetByNoteOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetPetByNoteCall(options),
-                cancellationToken
+        return await InvokeApiForResultAsync<Pet>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                GetPetByNoteAccepts,
+                "application/json",
+                typeof(Pet),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetPetByNote",
+                operationId: "getPetByNote",
+                urlTemplate: "/pet/byNote",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Get the pet's passport
     /// </summary>
     /// <remarks>Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetPassport]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3642,11 +2714,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get the pet's passport (with HTTP info)
+    /// Get the pet's passport, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3658,17 +2730,6 @@ public class PetApi : BaseApi, IPetApi
         GetPetPassportOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<PetPassport>(
-                GetPetPassportCall(petId, options),
-                typeof(PetPassport),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetPetPassport and describes its call. */
-    private ApiOperationCall GetPetPassportCall(long petId, GetPetPassportOptions? options)
     {
         string path = "/pet/{petId}/passport";
         path = path.Replace(
@@ -3688,74 +2749,36 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetPetPassportAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetPetPassport",
-                OperationId = "getPetPassport",
-                UrlTemplate = "/pet/{petId}/passport",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetPetPassport</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetPassportAsRequestAsync(
-        long petId,
-        GetPetPassportOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(GetPetPassportCall(petId, options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetPetPassport</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetPetPassportWithStreamingResponseAsync(
-        long petId,
-        GetPetPassportOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetPetPassportCall(petId, options),
-                cancellationToken
+        return await InvokeApiForResultAsync<PetPassport>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                GetPetPassportAccepts,
+                "application/json",
+                typeof(PetPassport),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetPetPassport",
+                operationId: "getPetPassport",
+                urlTemplate: "/pet/{petId}/passport",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Get a photo or its metadata
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="photoId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="photoId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3786,12 +2809,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get a photo or its metadata (with HTTP info)
+    /// Get a photo or its metadata, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="photoId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="photoId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3804,16 +2827,6 @@ public class PetApi : BaseApi, IPetApi
         GetPetPhotoOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForStreamAsync(
-                GetPetPhotoCall(petId, photoId, options),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetPetPhoto and describes its call. */
-    private ApiOperationCall GetPetPhotoCall(long petId, long photoId, GetPetPhotoOptions? options)
     {
         string path = "/pet/{petId}/photos/{photoId}";
         path = path.Replace(
@@ -3847,48 +2860,24 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetPetPhotoAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetPetPhoto",
-                OperationId = "getPetPhoto",
-                UrlTemplate = "/pet/{petId}/photos/{photoId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetPetPhoto</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetPhotoAsRequestAsync(
-        long petId,
-        long photoId,
-        GetPetPhotoOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                GetPetPhotoCall(petId, photoId, options),
+        return await InvokeApiForStreamAsync(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
                 null,
-                cancellationToken
+                GetPetPhotoAccepts,
+                "application/json",
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetPetPhoto",
+                operationId: "getPetPhoto",
+                urlTemplate: "/pet/{petId}/photos/{photoId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -3897,9 +2886,9 @@ public class PetApi : BaseApi, IPetApi
     /// Get a photo or its metadata
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="photoId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="photoId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3930,12 +2919,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get a photo or its metadata (with HTTP info)
+    /// Get a photo or its metadata, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="photoId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="photoId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3947,20 +2936,6 @@ public class PetApi : BaseApi, IPetApi
         long photoId,
         GetPetPhotoJpegOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForStreamAsync(
-                GetPetPhotoJpegCall(petId, photoId, options),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetPetPhotoJpeg and describes its call. */
-    private ApiOperationCall GetPetPhotoJpegCall(
-        long petId,
-        long photoId,
-        GetPetPhotoJpegOptions? options
     )
     {
         string path = "/pet/{petId}/photos/{photoId}";
@@ -3995,48 +2970,24 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetPetPhotoJpegAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetPetPhotoJpeg",
-                OperationId = "getPetPhoto_jpeg",
-                UrlTemplate = "/pet/{petId}/photos/{photoId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetPetPhotoJpeg</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetPhotoJpegAsRequestAsync(
-        long petId,
-        long photoId,
-        GetPetPhotoJpegOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                GetPetPhotoJpegCall(petId, photoId, options),
+        return await InvokeApiForStreamAsync(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
                 null,
-                cancellationToken
+                GetPetPhotoJpegAccepts,
+                "application/json",
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetPetPhotoJpeg",
+                operationId: "getPetPhoto_jpeg",
+                urlTemplate: "/pet/{petId}/photos/{photoId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4045,9 +2996,9 @@ public class PetApi : BaseApi, IPetApi
     /// Get a photo or its metadata
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="photoId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="photoId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4078,12 +3029,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get a photo or its metadata (with HTTP info)
+    /// Get a photo or its metadata, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="photoId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="photoId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4095,20 +3046,6 @@ public class PetApi : BaseApi, IPetApi
         long photoId,
         GetPetPhotoPngOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForStreamAsync(
-                GetPetPhotoPngCall(petId, photoId, options),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetPetPhotoPng and describes its call. */
-    private ApiOperationCall GetPetPhotoPngCall(
-        long petId,
-        long photoId,
-        GetPetPhotoPngOptions? options
     )
     {
         string path = "/pet/{petId}/photos/{photoId}";
@@ -4143,48 +3080,24 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetPetPhotoPngAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetPetPhotoPng",
-                OperationId = "getPetPhoto_png",
-                UrlTemplate = "/pet/{petId}/photos/{photoId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetPetPhotoPng</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetPhotoPngAsRequestAsync(
-        long petId,
-        long photoId,
-        GetPetPhotoPngOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                GetPetPhotoPngCall(petId, photoId, options),
+        return await InvokeApiForStreamAsync(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
                 null,
-                cancellationToken
+                GetPetPhotoPngAccepts,
+                "application/json",
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetPetPhotoPng",
+                operationId: "getPetPhoto_png",
+                urlTemplate: "/pet/{petId}/photos/{photoId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4193,9 +3106,9 @@ public class PetApi : BaseApi, IPetApi
     /// <![CDATA[Get a <plain> \"text\" summary & it's short]]>
     /// </summary>
     /// <remarks><![CDATA[Returns '''plain''' text for /pets/#{id} and <b> & \"c\" it's done]]></remarks>
-    /// <param name="petId"></param>
-    /// <param name="asOf">Summary date, sent as a matrix-style path segment</param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="asOf">Summary date, sent as a matrix-style path segment (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -4240,12 +3153,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// <![CDATA[Get a <plain> \"text\" summary & it's short]]> (with HTTP info)
+    /// <![CDATA[Get a <plain> \"text\" summary & it's short, with its status code, headers and body.]]>
     /// </summary>
     /// <remarks><![CDATA[Returns '''plain''' text for /pets/#{id} and <b> & \"c\" it's done]]></remarks>
-    /// <param name="petId"></param>
-    /// <param name="asOf">Summary date, sent as a matrix-style path segment</param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="asOf">Summary date, sent as a matrix-style path segment (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -4262,21 +3175,6 @@ public class PetApi : BaseApi, IPetApi
         DateOnly asOf,
         GetPetSummaryOptions options,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<string>(
-                GetPetSummaryCall(petId, asOf, options),
-                typeof(string),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetPetSummary and describes its call. */
-    private ApiOperationCall GetPetSummaryCall(
-        long petId,
-        DateOnly asOf,
-        GetPetSummaryOptions options
     )
     {
         if (options is null)
@@ -4388,79 +3286,35 @@ public class PetApi : BaseApi, IPetApi
         {
             headerParams["Cookie"] = string.Join("; ", cookieParts);
         }
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetPetSummaryAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetPetSummary",
-                OperationId = "getPetSummary",
-                UrlTemplate = "/pet/{petId}/summary/{asOf}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetPetSummary</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetSummaryAsRequestAsync(
-        long petId,
-        DateOnly asOf,
-        GetPetSummaryOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                GetPetSummaryCall(petId, asOf, options),
+        return await InvokeApiForResultAsync<string>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
                 null,
-                cancellationToken
+                GetPetSummaryAccepts,
+                "application/json",
+                typeof(string),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetPetSummary",
+                operationId: "getPetSummary",
+                urlTemplate: "/pet/{petId}/summary/{asOf}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetPetSummary</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetPetSummaryWithStreamingResponseAsync(
-        long petId,
-        DateOnly asOf,
-        GetPetSummaryOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetPetSummaryCall(petId, asOf, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Get a tag for a pet
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="tagName"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="tagName"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4503,11 +3357,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get a tag for a pet (with HTTP info)
+    /// Get a tag for a pet, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="tagName"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="tagName"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4517,17 +3371,6 @@ public class PetApi : BaseApi, IPetApi
         GetPetTagOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<Pet>(
-                GetPetTagCall(petId, tagName, options),
-                typeof(Pet),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetPetTag and describes its call. */
-    private ApiOperationCall GetPetTagCall(long petId, string tagName, GetPetTagOptions? options)
     {
         if (string.IsNullOrEmpty(tagName))
         {
@@ -4710,79 +3553,35 @@ public class PetApi : BaseApi, IPetApi
                     false
                 )!;
         }
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetPetTagAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetPetTag",
-                OperationId = "getPetTag",
-                UrlTemplate = "/pet/{petId}/tag/{tagName}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetPetTag</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetTagAsRequestAsync(
-        long petId,
-        string tagName,
-        GetPetTagOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                GetPetTagCall(petId, tagName, options),
+        return await InvokeApiForResultAsync<Pet>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
                 null,
-                cancellationToken
+                GetPetTagAccepts,
+                "application/json",
+                typeof(Pet),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetPetTag",
+                operationId: "getPetTag",
+                urlTemplate: "/pet/{petId}/tag/{tagName}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetPetTag</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetPetTagWithStreamingResponseAsync(
-        long petId,
-        string tagName,
-        GetPetTagOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetPetTagCall(petId, tagName, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Get staging pet info
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4821,11 +3620,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get staging pet info (with HTTP info)
+    /// Get staging pet info, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4836,21 +3635,6 @@ public class PetApi : BaseApi, IPetApi
         GetStagingPetInfoServer? server = null,
         GetStagingPetInfoOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<Pet>(
-                GetStagingPetInfoCall(petId, server, options),
-                typeof(Pet),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of GetStagingPetInfo and describes its call. */
-    private ApiOperationCall GetStagingPetInfoCall(
-        long petId,
-        GetStagingPetInfoServer? server,
-        GetStagingPetInfoOptions? options
     )
     {
         string path = "/pet/{petId}/staging";
@@ -4882,77 +3666,33 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = GetStagingPetInfoAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.GetStagingPetInfo",
-                OperationId = "getStagingPetInfo",
-                UrlTemplate = "/pet/{petId}/staging",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>GetStagingPetInfo</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> GetStagingPetInfoAsRequestAsync(
-        long petId,
-        GetStagingPetInfoServer? server = null,
-        GetStagingPetInfoOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                GetStagingPetInfoCall(petId, server, options),
+        return await InvokeApiForResultAsync<Pet>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
                 null,
-                cancellationToken
+                GetStagingPetInfoAccepts,
+                "application/json",
+                typeof(Pet),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.GetStagingPetInfo",
+                operationId: "getStagingPetInfo",
+                urlTemplate: "/pet/{petId}/staging",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>GetStagingPetInfo</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> GetStagingPetInfoWithStreamingResponseAsync(
-        long petId,
-        GetStagingPetInfoServer? server = null,
-        GetStagingPetInfoOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                GetStagingPetInfoCall(petId, server, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Lists archived pets; it looks paged, and the generator option says it is not
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetArchivePage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4989,9 +3729,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists archived pets; it looks paged, and the generator option says it is not (with HTTP info)
+    /// Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5001,17 +3741,6 @@ public class PetApi : BaseApi, IPetApi
         ListPetArchiveOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<PetArchivePage>(
-                ListPetArchiveCall(options),
-                typeof(PetArchivePage),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of ListPetArchive and describes its call. */
-    private ApiOperationCall ListPetArchiveCall(ListPetArchiveOptions? options)
     {
         string path = "/pet/archive";
 
@@ -5032,69 +3761,33 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = ListPetArchiveAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBearer"),
-                OperationName = "PetApi.ListPetArchive",
-                OperationId = "listPetArchive",
-                UrlTemplate = "/pet/archive",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>ListPetArchive</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetArchiveAsRequestAsync(
-        ListPetArchiveOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(ListPetArchiveCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>ListPetArchive</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> ListPetArchiveWithStreamingResponseAsync(
-        ListPetArchiveOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                ListPetArchiveCall(options),
-                cancellationToken
+        return await InvokeApiForResultAsync<PetArchivePage>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ListPetArchiveAccepts,
+                "application/json",
+                typeof(PetArchivePage),
+                ResolveSchemeAuth("petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.ListPetArchive",
+                operationId: "listPetArchive",
+                urlTemplate: "/pet/archive",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Lists the pet catalog one page at a time with a next-cursor token
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetCatalogPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5131,9 +3824,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists the pet catalog one page at a time with a next-cursor token (with HTTP info)
+    /// Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5143,17 +3836,6 @@ public class PetApi : BaseApi, IPetApi
         ListPetCatalogOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<PetCatalogPage>(
-                ListPetCatalogCall(options),
-                typeof(PetCatalogPage),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of ListPetCatalog and describes its call. */
-    private ApiOperationCall ListPetCatalogCall(ListPetCatalogOptions? options)
     {
         string path = "/pet/catalog";
 
@@ -5204,63 +3886,27 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = ListPetCatalogAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBearer"),
-                OperationName = "PetApi.ListPetCatalog",
-                OperationId = "listPetCatalog",
-                UrlTemplate = "/pet/catalog",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>ListPetCatalog</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetCatalogAsRequestAsync(
-        ListPetCatalogOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(ListPetCatalogCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>ListPetCatalog</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> ListPetCatalogWithStreamingResponseAsync(
-        ListPetCatalogOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                ListPetCatalogCall(options),
-                cancellationToken
+        return await InvokeApiForResultAsync<PetCatalogPage>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ListPetCatalogAccepts,
+                "application/json",
+                typeof(PetCatalogPage),
+                ResolveSchemeAuth("petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.ListPetCatalog",
+                operationId: "listPetCatalog",
+                urlTemplate: "/pet/catalog",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
@@ -5270,12 +3916,12 @@ public class PetApi : BaseApi, IPetApi
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
     /// first read an item or a page, and each next page is requested only when you ask for more.
     /// Every page is an ordinary call of <c>ListPetCatalogWithHttpInfoAsync</c>, with the same options
-    /// on each page but <c>RequestUrl</c>, which is the first page only.
+    /// on each page.
     /// The value of the <c>Cursor</c> option is where
     /// the list starts, and the page after each one is requested with the
     /// <c>NextCursor</c> it returned.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<Pet, string?> ListPetCatalogPagesAsync(
@@ -5286,13 +3932,11 @@ public class PetApi : BaseApi, IPetApi
         ListPetCatalogOptions pageOptions = options ?? new ListPetCatalogOptions();
         return Paginator<Pet, string?>.OfCursor<PetCatalogPage>(
             pageOptions.Cursor,
-            (pageCursor, firstPage, pageToken) =>
-                ListPetCatalogWithHttpInfoAsync(
-                    pageOptions.WithCursor(pageCursor, firstPage),
-                    pageToken
-                ),
+            (pageCursor, pageToken) =>
+                ListPetCatalogWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Items,
             page => page.NextCursor,
+            null,
             "/pet/catalog",
             cancellationToken
         );
@@ -5301,7 +3945,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists pet events; only the generator option says it is paged
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetEventPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5338,9 +3982,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists pet events; only the generator option says it is paged (with HTTP info)
+    /// Lists pet events; only the generator option says it is paged, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5350,17 +3994,6 @@ public class PetApi : BaseApi, IPetApi
         ListPetEventsOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<PetEventPage>(
-                ListPetEventsCall(options),
-                typeof(PetEventPage),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of ListPetEvents and describes its call. */
-    private ApiOperationCall ListPetEventsCall(ListPetEventsOptions? options)
     {
         string path = "/pet/events";
 
@@ -5381,63 +4014,27 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = ListPetEventsAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBearer"),
-                OperationName = "PetApi.ListPetEvents",
-                OperationId = "listPetEvents",
-                UrlTemplate = "/pet/events",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>ListPetEvents</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetEventsAsRequestAsync(
-        ListPetEventsOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(ListPetEventsCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>ListPetEvents</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> ListPetEventsWithStreamingResponseAsync(
-        ListPetEventsOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                ListPetEventsCall(options),
-                cancellationToken
+        return await InvokeApiForResultAsync<PetEventPage>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ListPetEventsAccepts,
+                "application/json",
+                typeof(PetEventPage),
+                ResolveSchemeAuth("petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.ListPetEvents",
+                operationId: "listPetEvents",
+                urlTemplate: "/pet/events",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
@@ -5447,12 +4044,12 @@ public class PetApi : BaseApi, IPetApi
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
     /// first read an item or a page, and each next page is requested only when you ask for more.
     /// Every page is an ordinary call of <c>ListPetEventsWithHttpInfoAsync</c>, with the same options
-    /// on each page but <c>RequestUrl</c>, which is the first page only.
+    /// on each page.
     /// The value of the <c>Since</c> option is where
     /// the list starts, and the page after each one is requested with the
     /// <c>Upto</c> it returned.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<string, string?> ListPetEventsPagesAsync(
@@ -5463,13 +4060,11 @@ public class PetApi : BaseApi, IPetApi
         ListPetEventsOptions pageOptions = options ?? new ListPetEventsOptions();
         return Paginator<string, string?>.OfCursor<PetEventPage>(
             pageOptions.Since,
-            (pageCursor, firstPage, pageToken) =>
-                ListPetEventsWithHttpInfoAsync(
-                    pageOptions.WithCursor(pageCursor, firstPage),
-                    pageToken
-                ),
+            (pageCursor, pageToken) =>
+                ListPetEventsWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Events,
             page => page.Upto,
+            null,
             "/pet/events",
             cancellationToken
         );
@@ -5478,7 +4073,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists the pet feed one page at a time with a Link header
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Pet>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5515,9 +4110,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists the pet feed one page at a time with a Link header (with HTTP info)
+    /// Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5534,17 +4129,6 @@ public class PetApi : BaseApi, IPetApi
         string? pageUrl,
         CancellationToken cancellationToken
     )
-    {
-        return await InvokeForResultAsync<List<Pet>>(
-                FollowPage(ListPetFeedCall(options), pageUrl),
-                typeof(List<Pet>),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of ListPetFeed and describes its call. */
-    private ApiOperationCall ListPetFeedCall(ListPetFeedOptions? options)
     {
         string path = "/pet/feed";
 
@@ -5565,63 +4149,32 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = ListPetFeedAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBearer"),
-                OperationName = "PetApi.ListPetFeed",
-                OperationId = "listPetFeed",
-                UrlTemplate = "/pet/feed",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>ListPetFeed</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetFeedAsRequestAsync(
-        ListPetFeedOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(ListPetFeedCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>ListPetFeed</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> ListPetFeedWithStreamingResponseAsync(
-        ListPetFeedOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                ListPetFeedCall(options),
-                cancellationToken
+        if (pageUrl != null)
+        {
+            path = pageUrl;
+            queryParams.Clear();
+        }
+        return await InvokeApiForResultAsync<List<Pet>>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ListPetFeedAccepts,
+                "application/json",
+                typeof(List<Pet>),
+                ResolveSchemeAuth("petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.ListPetFeed",
+                operationId: "listPetFeed",
+                urlTemplate: "/pet/feed",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: pageUrl == null ? options?.RawQuery : null
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
@@ -5631,11 +4184,11 @@ public class PetApi : BaseApi, IPetApi
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
     /// first read an item or a page, and each next page is requested only when you ask for more.
     /// Every page is an ordinary call of <c>ListPetFeedWithHttpInfoAsync</c>, with the same options
-    /// on each page but <c>RequestUrl</c>, which is the first page only.
+    /// on each page.
     /// The page after each one is the <c>rel="next"</c> link of its <c>Link</c> header, followed only
     /// within the origin of the client.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<Pet, string?> ListPetFeedPagesAsync(
@@ -5655,7 +4208,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetMatchPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5692,9 +4245,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Finds pets and their owners; two lists make it ambiguous, so it is not paged (with HTTP info)
+    /// Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5704,17 +4257,6 @@ public class PetApi : BaseApi, IPetApi
         ListPetMatchesOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<PetMatchPage>(
-                ListPetMatchesCall(options),
-                typeof(PetMatchPage),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of ListPetMatches and describes its call. */
-    private ApiOperationCall ListPetMatchesCall(ListPetMatchesOptions? options)
     {
         string path = "/pet/matches";
 
@@ -5735,69 +4277,33 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = ListPetMatchesAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBearer"),
-                OperationName = "PetApi.ListPetMatches",
-                OperationId = "listPetMatches",
-                UrlTemplate = "/pet/matches",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>ListPetMatches</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetMatchesAsRequestAsync(
-        ListPetMatchesOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(ListPetMatchesCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>ListPetMatches</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> ListPetMatchesWithStreamingResponseAsync(
-        ListPetMatchesOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                ListPetMatchesCall(options),
-                cancellationToken
+        return await InvokeApiForResultAsync<PetMatchPage>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ListPetMatchesAccepts,
+                "application/json",
+                typeof(PetMatchPage),
+                ResolveSchemeAuth("petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.ListPetMatches",
+                operationId: "listPetMatches",
+                urlTemplate: "/pet/matches",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Lists pets with the URL of the next page in the body
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetNextUrlPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5834,9 +4340,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists pets with the URL of the next page in the body (with HTTP info)
+    /// Lists pets with the URL of the next page in the body, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5858,17 +4364,6 @@ public class PetApi : BaseApi, IPetApi
         CancellationToken cancellationToken
     )
     {
-        return await InvokeForResultAsync<PetNextUrlPage>(
-                FollowPage(ListPetNextUrlCall(options), pageUrl),
-                typeof(PetNextUrlPage),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of ListPetNextUrl and describes its call. */
-    private ApiOperationCall ListPetNextUrlCall(ListPetNextUrlOptions? options)
-    {
         string path = "/pet/next";
 
         Dictionary<string, object?> queryParams = [];
@@ -5888,63 +4383,32 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = ListPetNextUrlAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBearer"),
-                OperationName = "PetApi.ListPetNextUrl",
-                OperationId = "listPetNextUrl",
-                UrlTemplate = "/pet/next",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>ListPetNextUrl</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetNextUrlAsRequestAsync(
-        ListPetNextUrlOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(ListPetNextUrlCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>ListPetNextUrl</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> ListPetNextUrlWithStreamingResponseAsync(
-        ListPetNextUrlOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                ListPetNextUrlCall(options),
-                cancellationToken
+        if (pageUrl != null)
+        {
+            path = pageUrl;
+            queryParams.Clear();
+        }
+        return await InvokeApiForResultAsync<PetNextUrlPage>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ListPetNextUrlAccepts,
+                "application/json",
+                typeof(PetNextUrlPage),
+                ResolveSchemeAuth("petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.ListPetNextUrl",
+                operationId: "listPetNextUrl",
+                urlTemplate: "/pet/next",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: pageUrl == null ? options?.RawQuery : null
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
@@ -5954,11 +4418,11 @@ public class PetApi : BaseApi, IPetApi
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
     /// first read an item or a page, and each next page is requested only when you ask for more.
     /// Every page is an ordinary call of <c>ListPetNextUrlWithHttpInfoAsync</c>, with the same options
-    /// on each page but <c>RequestUrl</c>, which is the first page only.
+    /// on each page.
     /// The page after each one is the URL in its <c>NextUrl</c>
     /// property, followed only within the origin of the client.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<Pet, string?> ListPetNextUrlPagesAsync(
@@ -5979,7 +4443,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetNotePage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6016,9 +4480,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged (with HTTP info)
+    /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6028,17 +4492,6 @@ public class PetApi : BaseApi, IPetApi
         ListPetNotesOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<PetNotePage>(
-                ListPetNotesCall(options),
-                typeof(PetNotePage),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of ListPetNotes and describes its call. */
-    private ApiOperationCall ListPetNotesCall(ListPetNotesOptions? options)
     {
         string path = "/pet/notes";
 
@@ -6059,63 +4512,27 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = ListPetNotesAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBearer"),
-                OperationName = "PetApi.ListPetNotes",
-                OperationId = "listPetNotes",
-                UrlTemplate = "/pet/notes",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>ListPetNotes</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetNotesAsRequestAsync(
-        ListPetNotesOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(ListPetNotesCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>ListPetNotes</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> ListPetNotesWithStreamingResponseAsync(
-        ListPetNotesOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                ListPetNotesCall(options),
-                cancellationToken
+        return await InvokeApiForResultAsync<PetNotePage>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ListPetNotesAccepts,
+                "application/json",
+                typeof(PetNotePage),
+                ResolveSchemeAuth("petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.ListPetNotes",
+                operationId: "listPetNotes",
+                urlTemplate: "/pet/notes",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
@@ -6125,12 +4542,12 @@ public class PetApi : BaseApi, IPetApi
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
     /// first read an item or a page, and each next page is requested only when you ask for more.
     /// Every page is an ordinary call of <c>ListPetNotesWithHttpInfoAsync</c>, with the same options
-    /// on each page but <c>RequestUrl</c>, which is the first page only.
+    /// on each page.
     /// The value of the <c>Pos</c> option is where
     /// the list starts, and the page after each one is requested with the
     /// <c>Following</c> it returned.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<string, string?> ListPetNotesPagesAsync(
@@ -6141,13 +4558,11 @@ public class PetApi : BaseApi, IPetApi
         ListPetNotesOptions pageOptions = options ?? new ListPetNotesOptions();
         return Paginator<string, string?>.OfCursor<PetNotePage>(
             pageOptions.Pos,
-            (pageCursor, firstPage, pageToken) =>
-                ListPetNotesWithHttpInfoAsync(
-                    pageOptions.WithCursor(pageCursor, firstPage),
-                    pageToken
-                ),
+            (pageCursor, pageToken) =>
+                ListPetNotesWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Rows,
             page => page.Following,
+            null,
             "/pet/notes",
             cancellationToken
         );
@@ -6156,7 +4571,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists pets by offset and limit; the list ends on an empty page
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetOffsetPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6193,9 +4608,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists pets by offset and limit; the list ends on an empty page (with HTTP info)
+    /// Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6205,17 +4620,6 @@ public class PetApi : BaseApi, IPetApi
         ListPetOffsetsOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<PetOffsetPage>(
-                ListPetOffsetsCall(options),
-                typeof(PetOffsetPage),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of ListPetOffsets and describes its call. */
-    private ApiOperationCall ListPetOffsetsCall(ListPetOffsetsOptions? options)
     {
         string path = "/pet/offsets";
 
@@ -6251,63 +4655,27 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = ListPetOffsetsAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBearer"),
-                OperationName = "PetApi.ListPetOffsets",
-                OperationId = "listPetOffsets",
-                UrlTemplate = "/pet/offsets",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>ListPetOffsets</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetOffsetsAsRequestAsync(
-        ListPetOffsetsOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(ListPetOffsetsCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>ListPetOffsets</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> ListPetOffsetsWithStreamingResponseAsync(
-        ListPetOffsetsOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                ListPetOffsetsCall(options),
-                cancellationToken
+        return await InvokeApiForResultAsync<PetOffsetPage>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ListPetOffsetsAccepts,
+                "application/json",
+                typeof(PetOffsetPage),
+                ResolveSchemeAuth("petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.ListPetOffsets",
+                operationId: "listPetOffsets",
+                urlTemplate: "/pet/offsets",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
@@ -6317,12 +4685,12 @@ public class PetApi : BaseApi, IPetApi
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
     /// first read an item or a page, and each next page is requested only when you ask for more.
     /// Every page is an ordinary call of <c>ListPetOffsetsWithHttpInfoAsync</c>, with the same options
-    /// on each page but <c>RequestUrl</c>, which is the first page only.
+    /// on each page.
     /// The value of the <c>Offset</c> option is the offset
     /// of the first item, and each page after one is requested at the offset past the items it received.
     /// The list ends on an empty page or when its has_more flag is false.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<Pet, int?> ListPetOffsetsPagesAsync(
@@ -6333,11 +4701,8 @@ public class PetApi : BaseApi, IPetApi
         ListPetOffsetsOptions pageOptions = options ?? new ListPetOffsetsOptions();
         return Paginator<Pet, int?>.OfOffset<PetOffsetPage>(
             pageOptions.Offset,
-            (pageCursor, firstPage, pageToken) =>
-                ListPetOffsetsWithHttpInfoAsync(
-                    pageOptions.WithCursor(pageCursor, firstPage),
-                    pageToken
-                ),
+            (pageCursor, pageToken) =>
+                ListPetOffsetsWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Items,
             page => page.HasMore != false,
             (sent, count) => (sent ?? 0) + count,
@@ -6349,7 +4714,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists pets one numbered page at a time; the list ends on an empty page
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetPageNumberPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6386,9 +4751,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists pets one numbered page at a time; the list ends on an empty page (with HTTP info)
+    /// Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6398,17 +4763,6 @@ public class PetApi : BaseApi, IPetApi
         ListPetPageNumbersOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<PetPageNumberPage>(
-                ListPetPageNumbersCall(options),
-                typeof(PetPageNumberPage),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of ListPetPageNumbers and describes its call. */
-    private ApiOperationCall ListPetPageNumbersCall(ListPetPageNumbersOptions? options)
     {
         string path = "/pet/pages";
 
@@ -6444,63 +4798,27 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = ListPetPageNumbersAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBearer"),
-                OperationName = "PetApi.ListPetPageNumbers",
-                OperationId = "listPetPageNumbers",
-                UrlTemplate = "/pet/pages",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>ListPetPageNumbers</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetPageNumbersAsRequestAsync(
-        ListPetPageNumbersOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(ListPetPageNumbersCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>ListPetPageNumbers</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> ListPetPageNumbersWithStreamingResponseAsync(
-        ListPetPageNumbersOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                ListPetPageNumbersCall(options),
-                cancellationToken
+        return await InvokeApiForResultAsync<PetPageNumberPage>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ListPetPageNumbersAccepts,
+                "application/json",
+                typeof(PetPageNumberPage),
+                ResolveSchemeAuth("petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.ListPetPageNumbers",
+                operationId: "listPetPageNumbers",
+                urlTemplate: "/pet/pages",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
@@ -6510,12 +4828,12 @@ public class PetApi : BaseApi, IPetApi
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
     /// first read an item or a page, and each next page is requested only when you ask for more.
     /// Every page is an ordinary call of <c>ListPetPageNumbersWithHttpInfoAsync</c>, with the same options
-    /// on each page but <c>RequestUrl</c>, which is the first page only.
+    /// on each page.
     /// The value of the <c>Page</c> option is the page
     /// number of the first request, and each page after one is requested with the next page number.
     /// The list ends on an empty page or when its has_more flag is false.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<Pet, int?> ListPetPageNumbersPagesAsync(
@@ -6526,11 +4844,8 @@ public class PetApi : BaseApi, IPetApi
         ListPetPageNumbersOptions pageOptions = options ?? new ListPetPageNumbersOptions();
         return Paginator<Pet, int?>.OfPage<PetPageNumberPage>(
             pageOptions.Page,
-            (pageCursor, firstPage, pageToken) =>
-                ListPetPageNumbersWithHttpInfoAsync(
-                    pageOptions.WithCursor(pageCursor, firstPage),
-                    pageToken
-                ),
+            (pageCursor, pageToken) =>
+                ListPetPageNumbersWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Items,
             page => page.HasMore != false,
             (sent, _) => (sent ?? 1) + 1,
@@ -6542,7 +4857,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists pets after the id of the last one; the has_more flag says when the list ends
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetAfterPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6579,9 +4894,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists pets after the id of the last one; the has_more flag says when the list ends (with HTTP info)
+    /// Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6591,17 +4906,6 @@ public class PetApi : BaseApi, IPetApi
         ListPetsAfterOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<PetAfterPage>(
-                ListPetsAfterCall(options),
-                typeof(PetAfterPage),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of ListPetsAfter and describes its call. */
-    private ApiOperationCall ListPetsAfterCall(ListPetsAfterOptions? options)
     {
         string path = "/pet/after";
 
@@ -6637,63 +4941,27 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = ListPetsAfterAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBearer"),
-                OperationName = "PetApi.ListPetsAfter",
-                OperationId = "listPetsAfter",
-                UrlTemplate = "/pet/after",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>ListPetsAfter</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetsAfterAsRequestAsync(
-        ListPetsAfterOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(ListPetsAfterCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>ListPetsAfter</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> ListPetsAfterWithStreamingResponseAsync(
-        ListPetsAfterOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                ListPetsAfterCall(options),
-                cancellationToken
+        return await InvokeApiForResultAsync<PetAfterPage>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ListPetsAfterAccepts,
+                "application/json",
+                typeof(PetAfterPage),
+                ResolveSchemeAuth("petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.ListPetsAfter",
+                operationId: "listPetsAfter",
+                urlTemplate: "/pet/after",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
@@ -6703,13 +4971,13 @@ public class PetApi : BaseApi, IPetApi
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
     /// first read an item or a page, and each next page is requested only when you ask for more.
     /// Every page is an ordinary call of <c>ListPetsAfterWithHttpInfoAsync</c>, with the same options
-    /// on each page but <c>RequestUrl</c>, which is the first page only.
+    /// on each page.
     /// The value of the <c>StartingAfter</c> option is where
     /// the list starts, the page after each one is requested with the
     /// <c>LastId</c> it returned, and the list ends when
     /// its <c>HasMore</c> is false.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<Pet, string?> ListPetsAfterPagesAsync(
@@ -6718,13 +4986,10 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         ListPetsAfterOptions pageOptions = options ?? new ListPetsAfterOptions();
-        return Paginator<Pet, string?>.OfId<PetAfterPage>(
+        return Paginator<Pet, string?>.OfCursor<PetAfterPage>(
             pageOptions.StartingAfter,
-            (pageCursor, firstPage, pageToken) =>
-                ListPetsAfterWithHttpInfoAsync(
-                    pageOptions.WithCursor(pageCursor, firstPage),
-                    pageToken
-                ),
+            (pageCursor, pageToken) =>
+                ListPetsAfterWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Data,
             page => page.LastId,
             page => page.HasMore != false,
@@ -6736,8 +5001,8 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Post a note in either JSON or XML
     /// </summary>
-    /// <param name="postNoteRequest"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="postNoteRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task PostNoteAsync(
@@ -6755,10 +5020,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Post a note in either JSON or XML (with HTTP info)
+    /// Post a note in either JSON or XML, with its status code, headers and body.
     /// </summary>
-    /// <param name="postNoteRequest"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="postNoteRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6768,62 +5033,29 @@ public class PetApi : BaseApi, IPetApi
         CancellationToken cancellationToken = default
     )
     {
-        return await InvokeForResultAsync<object?>(
-                PostNoteCall(postNoteRequest, options),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of PostNote and describes its call. */
-    private ApiOperationCall PostNoteCall(PostNoteRequest postNoteRequest, PostNoteOptions? options)
-    {
         string path = "/notes";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = postNoteRequest,
-                Accepts = [],
-                ContentType = "application/json",
-                Auth = NoAuth.Instance,
-                OperationName = "PetApi.PostNote",
-                OperationId = "postNote",
-                UrlTemplate = "/notes",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>PostNote</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> PostNoteAsRequestAsync(
-        PostNoteRequest postNoteRequest,
-        PostNoteOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                PostNoteCall(postNoteRequest, options),
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                postNoteRequest,
+                [],
+                "application/json",
                 null,
-                cancellationToken
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.PostNote",
+                operationId: "postNote",
+                urlTemplate: "/notes",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -6831,8 +5063,8 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Post a note in either JSON or XML
     /// </summary>
-    /// <param name="postNoteRequest"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="postNoteRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task PostNoteXmlAsync(
@@ -6850,10 +5082,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Post a note in either JSON or XML (with HTTP info)
+    /// Post a note in either JSON or XML, with its status code, headers and body.
     /// </summary>
-    /// <param name="postNoteRequest"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="postNoteRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6865,65 +5097,29 @@ public class PetApi : BaseApi, IPetApi
         CancellationToken cancellationToken = default
     )
     {
-        return await InvokeForResultAsync<object?>(
-                PostNoteXmlCall(postNoteRequest, options),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of PostNoteXml and describes its call. */
-    private ApiOperationCall PostNoteXmlCall(
-        PostNoteRequest postNoteRequest,
-        PostNoteXmlOptions? options
-    )
-    {
         string path = "/notes";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = postNoteRequest,
-                Accepts = [],
-                ContentType = "application/xml",
-                Auth = NoAuth.Instance,
-                OperationName = "PetApi.PostNoteXml",
-                OperationId = "postNote_xml",
-                UrlTemplate = "/notes",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>PostNoteXml</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> PostNoteXmlAsRequestAsync(
-        PostNoteRequest postNoteRequest,
-        PostNoteXmlOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                PostNoteXmlCall(postNoteRequest, options),
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                postNoteRequest,
+                [],
+                "application/xml",
                 null,
-                cancellationToken
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.PostNoteXml",
+                operationId: "postNote_xml",
+                urlTemplate: "/notes",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -6933,8 +5129,8 @@ public class PetApi : BaseApi, IPetApi
     /// </summary>
     /// <remarks>Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.</remarks>
     /// <para>Requires the OAuth scopes `pets:read` of `machineAuth`.</para>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6973,12 +5169,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Reads a pet as a machine client (with HTTP info)
+    /// Reads a pet as a machine client, with its status code, headers and body.
     /// </summary>
     /// <remarks>Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.</remarks>
     /// <para>Requires the OAuth scopes `pets:read` of `machineAuth`.</para>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6990,17 +5186,6 @@ public class PetApi : BaseApi, IPetApi
         ReadPetAsMachineOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<Pet>(
-                ReadPetAsMachineCall(petId, options),
-                typeof(Pet),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of ReadPetAsMachine and describes its call. */
-    private ApiOperationCall ReadPetAsMachineCall(long petId, ReadPetAsMachineOptions? options)
     {
         string path = "/pet/{petId}/machine-read";
         path = path.Replace(
@@ -7020,80 +5205,38 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = ReadPetAsMachineAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth(
+        return await InvokeApiForResultAsync<Pet>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ReadPetAsMachineAccepts,
+                "application/json",
+                typeof(Pet),
+                ResolveSchemeAuth(
                     new Dictionary<string, string[]> { ["machineAuth"] = ["pets:read"] },
                     "machineAuth"
                 ),
-                OperationName = "PetApi.ReadPetAsMachine",
-                OperationId = "readPetAsMachine",
-                UrlTemplate = "/pet/{petId}/machine-read",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>ReadPetAsMachine</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> ReadPetAsMachineAsRequestAsync(
-        long petId,
-        ReadPetAsMachineOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                ReadPetAsMachineCall(petId, options),
-                null,
-                cancellationToken
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.ReadPetAsMachine",
+                operationId: "readPetAsMachine",
+                urlTemplate: "/pet/{petId}/machine-read",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>ReadPetAsMachine</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> ReadPetAsMachineWithStreamingResponseAsync(
-        long petId,
-        ReadPetAsMachineOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                ReadPetAsMachineCall(petId, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task RecordPetCatalogEntryAsync(
@@ -7114,11 +5257,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified (with HTTP info)
+    /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -7129,25 +5272,6 @@ public class PetApi : BaseApi, IPetApi
         PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         RecordPetCatalogEntryOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<object?>(
-                RecordPetCatalogEntryCall(
-                    petId,
-                    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-                    options
-                ),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of RecordPetCatalogEntry and describes its call. */
-    private ApiOperationCall RecordPetCatalogEntryCall(
-        long petId,
-        PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-        RecordPetCatalogEntryOptions? options
     )
     {
         string path = "/pet/{petId}/catalog-entries";
@@ -7168,53 +5292,25 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body =
-                    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-                Accepts = [],
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.RecordPetCatalogEntry",
-                OperationId = "recordPetCatalogEntry",
-                UrlTemplate = "/pet/{petId}/catalog-entries",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>RecordPetCatalogEntry</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> RecordPetCatalogEntryAsRequestAsync(
-        long petId,
-        PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-        RecordPetCatalogEntryOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                RecordPetCatalogEntryCall(
-                    petId,
-                    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-                    options
-                ),
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+                [],
+                "application/json",
                 null,
-                cancellationToken
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.RecordPetCatalogEntry",
+                operationId: "recordPetCatalogEntry",
+                urlTemplate: "/pet/{petId}/catalog-entries",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -7222,8 +5318,8 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Registers a callback for a pet, with a uri query parameter and a required uri form field
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task RegisterPetWebhookAsync(
@@ -7238,10 +5334,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Registers a callback for a pet, with a uri query parameter and a required uri form field (with HTTP info)
+    /// Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -7252,17 +5348,6 @@ public class PetApi : BaseApi, IPetApi
         RegisterPetWebhookOptions options,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<object?>(
-                RegisterPetWebhookCall(petId, options),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of RegisterPetWebhook and describes its call. */
-    private ApiOperationCall RegisterPetWebhookCall(long petId, RegisterPetWebhookOptions options)
     {
         if (options is null)
         {
@@ -7340,47 +5425,25 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["Url"] = options.Url;
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = formBody,
-                Accepts = [],
-                ContentType = "application/x-www-form-urlencoded",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.RegisterPetWebhook",
-                OperationId = "registerPetWebhook",
-                UrlTemplate = "/pet/{petId}/webhooks",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>RegisterPetWebhook</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> RegisterPetWebhookAsRequestAsync(
-        long petId,
-        RegisterPetWebhookOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                RegisterPetWebhookCall(petId, options),
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                [],
+                "application/x-www-form-urlencoded",
                 null,
-                cancellationToken
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.RegisterPetWebhook",
+                operationId: "registerPetWebhook",
+                urlTemplate: "/pet/{petId}/webhooks",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -7388,9 +5451,9 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Schedule a reminder for a pet
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="petLabel"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petLabel"> (optional)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -7407,11 +5470,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Schedule a reminder for a pet (with HTTP info)
+    /// Schedule a reminder for a pet, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="petLabel"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petLabel"> (optional)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -7423,21 +5486,6 @@ public class PetApi : BaseApi, IPetApi
         SchedulePetReminderOptions options,
         PetLabel? petLabel,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<object?>(
-                SchedulePetReminderCall(petId, options, petLabel),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of SchedulePetReminder and describes its call. */
-    private ApiOperationCall SchedulePetReminderCall(
-        long petId,
-        SchedulePetReminderOptions options,
-        PetLabel? petLabel
     )
     {
         if (options is null)
@@ -7511,48 +5559,25 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = petLabel,
-                Accepts = [],
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.SchedulePetReminder",
-                OperationId = "schedulePetReminder",
-                UrlTemplate = "/pet/{petId}/reminder",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>SchedulePetReminder</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> SchedulePetReminderAsRequestAsync(
-        long petId,
-        SchedulePetReminderOptions options,
-        PetLabel? petLabel,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                SchedulePetReminderCall(petId, options, petLabel),
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                petLabel,
+                [],
+                "application/json",
                 null,
-                cancellationToken
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.SchedulePetReminder",
+                operationId: "schedulePetReminder",
+                urlTemplate: "/pet/{petId}/reminder",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -7560,7 +5585,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetNotePage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -7597,9 +5622,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged (with HTTP info)
+    /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -7609,17 +5634,6 @@ public class PetApi : BaseApi, IPetApi
         SearchPetsByOwnerOptions options,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<PetNotePage>(
-                SearchPetsByOwnerCall(options),
-                typeof(PetNotePage),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of SearchPetsByOwner and describes its call. */
-    private ApiOperationCall SearchPetsByOwnerCall(SearchPetsByOwnerOptions options)
     {
         if (options is null)
         {
@@ -7723,63 +5737,27 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "GET",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = null,
-                Accepts = SearchPetsByOwnerAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBearer"),
-                OperationName = "PetApi.SearchPetsByOwner",
-                OperationId = "searchPetsByOwner",
-                UrlTemplate = "/pet/search",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>SearchPetsByOwner</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> SearchPetsByOwnerAsRequestAsync(
-        SearchPetsByOwnerOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(SearchPetsByOwnerCall(options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>SearchPetsByOwner</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> SearchPetsByOwnerWithStreamingResponseAsync(
-        SearchPetsByOwnerOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                SearchPetsByOwnerCall(options),
-                cancellationToken
+        return await InvokeApiForResultAsync<PetNotePage>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                SearchPetsByOwnerAccepts,
+                "application/json",
+                typeof(PetNotePage),
+                ResolveSchemeAuth("petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.SearchPetsByOwner",
+                operationId: "searchPetsByOwner",
+                urlTemplate: "/pet/search",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
@@ -7789,12 +5767,12 @@ public class PetApi : BaseApi, IPetApi
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
     /// first read an item or a page, and each next page is requested only when you ask for more.
     /// Every page is an ordinary call of <c>SearchPetsByOwnerWithHttpInfoAsync</c>, with the same options
-    /// on each page but <c>RequestUrl</c>, which is the first page only.
+    /// on each page.
     /// The value of the <c>Cursor</c> option is where
     /// the list starts, and the page after each one is requested with the
     /// <c>Following</c> it returned.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<string, string?> SearchPetsByOwnerPagesAsync(
@@ -7806,13 +5784,11 @@ public class PetApi : BaseApi, IPetApi
         SearchPetsByOwnerOptions pageOptions = options;
         return Paginator<string, string?>.OfCursor<PetNotePage>(
             pageOptions.Cursor,
-            (pageCursor, firstPage, pageToken) =>
-                SearchPetsByOwnerWithHttpInfoAsync(
-                    pageOptions.WithCursor(pageCursor, firstPage),
-                    pageToken
-                ),
+            (pageCursor, pageToken) =>
+                SearchPetsByOwnerWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Rows,
             page => page.Following,
+            null,
             "/pet/search",
             cancellationToken
         );
@@ -7822,9 +5798,9 @@ public class PetApi : BaseApi, IPetApi
     /// Set the pet's profile photo
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="setPetAvatarRequest"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="setPetAvatarRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -7841,12 +5817,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Set the pet's profile photo (with HTTP info)
+    /// Set the pet's profile photo, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="setPetAvatarRequest"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="setPetAvatarRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -7858,21 +5834,6 @@ public class PetApi : BaseApi, IPetApi
         SetPetAvatarRequest setPetAvatarRequest,
         SetPetAvatarOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<object?>(
-                SetPetAvatarCall(petId, setPetAvatarRequest, options),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of SetPetAvatar and describes its call. */
-    private ApiOperationCall SetPetAvatarCall(
-        long petId,
-        SetPetAvatarRequest setPetAvatarRequest,
-        SetPetAvatarOptions? options
     )
     {
         string path = "/pet/{petId}/avatar";
@@ -7893,48 +5854,25 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "PUT",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = setPetAvatarRequest,
-                Accepts = [],
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.SetPetAvatar",
-                OperationId = "setPetAvatar",
-                UrlTemplate = "/pet/{petId}/avatar",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>SetPetAvatar</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> SetPetAvatarAsRequestAsync(
-        long petId,
-        SetPetAvatarRequest setPetAvatarRequest,
-        SetPetAvatarOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                SetPetAvatarCall(petId, setPetAvatarRequest, options),
+        return await InvokeApiForResultAsync<object?>(
+                "PUT",
+                path,
+                queryParams,
+                headerParams,
+                setPetAvatarRequest,
+                [],
+                "application/json",
                 null,
-                cancellationToken
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.SetPetAvatar",
+                operationId: "setPetAvatar",
+                urlTemplate: "/pet/{petId}/avatar",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -7943,9 +5881,9 @@ public class PetApi : BaseApi, IPetApi
     /// Set the pet's profile photo
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -7962,12 +5900,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Set the pet's profile photo (with HTTP info)
+    /// Set the pet's profile photo, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -7979,21 +5917,6 @@ public class PetApi : BaseApi, IPetApi
         BodySource body,
         SetPetAvatarJpegOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<object?>(
-                SetPetAvatarJpegCall(petId, body, options),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of SetPetAvatarJpeg and describes its call. */
-    private ApiOperationCall SetPetAvatarJpegCall(
-        long petId,
-        BodySource body,
-        SetPetAvatarJpegOptions? options
     )
     {
         string path = "/pet/{petId}/avatar";
@@ -8014,49 +5937,26 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "PUT",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = body,
-                Accepts = [],
-                ContentType = "image/jpeg",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                RawBody = true,
-                OperationName = "PetApi.SetPetAvatarJpeg",
-                OperationId = "setPetAvatar_jpeg",
-                UrlTemplate = "/pet/{petId}/avatar",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>SetPetAvatarJpeg</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> SetPetAvatarJpegAsRequestAsync(
-        long petId,
-        BodySource body,
-        SetPetAvatarJpegOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                SetPetAvatarJpegCall(petId, body, options),
+        return await InvokeApiForResultAsync<object?>(
+                "PUT",
+                path,
+                queryParams,
+                headerParams,
+                body,
+                [],
+                "image/jpeg",
                 null,
-                cancellationToken
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                rawBody: true,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.SetPetAvatarJpeg",
+                operationId: "setPetAvatar_jpeg",
+                urlTemplate: "/pet/{petId}/avatar",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -8065,9 +5965,9 @@ public class PetApi : BaseApi, IPetApi
     /// Set the pet's profile photo
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -8084,12 +5984,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Set the pet's profile photo (with HTTP info)
+    /// Set the pet's profile photo, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -8101,21 +6001,6 @@ public class PetApi : BaseApi, IPetApi
         BodySource body,
         SetPetAvatarPngOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<object?>(
-                SetPetAvatarPngCall(petId, body, options),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of SetPetAvatarPng and describes its call. */
-    private ApiOperationCall SetPetAvatarPngCall(
-        long petId,
-        BodySource body,
-        SetPetAvatarPngOptions? options
     )
     {
         string path = "/pet/{petId}/avatar";
@@ -8136,49 +6021,26 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "PUT",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = body,
-                Accepts = [],
-                ContentType = "image/png",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                RawBody = true,
-                OperationName = "PetApi.SetPetAvatarPng",
-                OperationId = "setPetAvatar_png",
-                UrlTemplate = "/pet/{petId}/avatar",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>SetPetAvatarPng</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> SetPetAvatarPngAsRequestAsync(
-        long petId,
-        BodySource body,
-        SetPetAvatarPngOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                SetPetAvatarPngCall(petId, body, options),
+        return await InvokeApiForResultAsync<object?>(
+                "PUT",
+                path,
+                queryParams,
+                headerParams,
+                body,
+                [],
+                "image/png",
                 null,
-                cancellationToken
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                rawBody: true,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.SetPetAvatarPng",
+                operationId: "setPetAvatar_png",
+                urlTemplate: "/pet/{petId}/avatar",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -8187,9 +6049,9 @@ public class PetApi : BaseApi, IPetApi
     /// Set the pet's avatar thumbnail as base64
     /// </summary>
     /// <remarks>Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="setPetAvatarThumbnailRequest"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="setPetAvatarThumbnailRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -8211,12 +6073,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Set the pet's avatar thumbnail as base64 (with HTTP info)
+    /// Set the pet's avatar thumbnail as base64, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="setPetAvatarThumbnailRequest"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="setPetAvatarThumbnailRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -8228,21 +6090,6 @@ public class PetApi : BaseApi, IPetApi
         SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
         SetPetAvatarThumbnailOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<object?>(
-                SetPetAvatarThumbnailCall(petId, setPetAvatarThumbnailRequest, options),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of SetPetAvatarThumbnail and describes its call. */
-    private ApiOperationCall SetPetAvatarThumbnailCall(
-        long petId,
-        SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
-        SetPetAvatarThumbnailOptions? options
     )
     {
         string path = "/pet/{petId}/avatar/thumbnail";
@@ -8263,48 +6110,25 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "PUT",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = setPetAvatarThumbnailRequest,
-                Accepts = [],
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.SetPetAvatarThumbnail",
-                OperationId = "setPetAvatarThumbnail",
-                UrlTemplate = "/pet/{petId}/avatar/thumbnail",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>SetPetAvatarThumbnail</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> SetPetAvatarThumbnailAsRequestAsync(
-        long petId,
-        SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
-        SetPetAvatarThumbnailOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                SetPetAvatarThumbnailCall(petId, setPetAvatarThumbnailRequest, options),
+        return await InvokeApiForResultAsync<object?>(
+                "PUT",
+                path,
+                queryParams,
+                headerParams,
+                setPetAvatarThumbnailRequest,
+                [],
+                "application/json",
                 null,
-                cancellationToken
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.SetPetAvatarThumbnail",
+                operationId: "setPetAvatarThumbnail",
+                urlTemplate: "/pet/{petId}/avatar/thumbnail",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -8313,8 +6137,8 @@ public class PetApi : BaseApi, IPetApi
     /// Update a pet's notification preferences
     /// </summary>
     /// <remarks>Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -8353,11 +6177,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Update a pet's notification preferences (with HTTP info)
+    /// Update a pet's notification preferences, with its status code, headers and body.
     /// </summary>
     /// <remarks>Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -8369,17 +6193,6 @@ public class PetApi : BaseApi, IPetApi
         SetPetPreferencesOptions options,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<ApiResponse>(
-                SetPetPreferencesCall(petId, options),
-                typeof(ApiResponse),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of SetPetPreferences and describes its call. */
-    private ApiOperationCall SetPetPreferencesCall(long petId, SetPetPreferencesOptions options)
     {
         if (options is null)
         {
@@ -8488,77 +6301,35 @@ public class PetApi : BaseApi, IPetApi
                 null
             );
         }
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = formBody,
-                Accepts = SetPetPreferencesAccepts,
-                ContentType = "application/x-www-form-urlencoded",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.SetPetPreferences",
-                OperationId = "setPetPreferences",
-                UrlTemplate = "/pet/{petId}/preferences",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>SetPetPreferences</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> SetPetPreferencesAsRequestAsync(
-        long petId,
-        SetPetPreferencesOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                SetPetPreferencesCall(petId, options),
-                null,
-                cancellationToken
+        return await InvokeApiForResultAsync<ApiResponse>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                SetPetPreferencesAccepts,
+                "application/x-www-form-urlencoded",
+                typeof(ApiResponse),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.SetPetPreferences",
+                operationId: "setPetPreferences",
+                urlTemplate: "/pet/{petId}/preferences",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>SetPetPreferences</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> SetPetPreferencesWithStreamingResponseAsync(
-        long petId,
-        SetPetPreferencesOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                SetPetPreferencesCall(petId, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Update an existing pet
     /// </summary>
-    /// <param name="petId">ID of pet to update</param>
-    /// <param name="pet">Pet object that needs to be updated</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId">ID of pet to update (required)</param>
+    /// <param name="pet">Pet object that needs to be updated (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -8603,11 +6374,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Update an existing pet (with HTTP info)
+    /// Update an existing pet, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId">ID of pet to update</param>
-    /// <param name="pet">Pet object that needs to be updated</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId">ID of pet to update (required)</param>
+    /// <param name="pet">Pet object that needs to be updated (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -8619,17 +6390,6 @@ public class PetApi : BaseApi, IPetApi
         UpdatePetOptions? options = null,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<Pet>(
-                UpdatePetCall(petId, pet, options),
-                typeof(Pet),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of UpdatePet and describes its call. */
-    private ApiOperationCall UpdatePetCall(long petId, Pet pet, UpdatePetOptions? options)
     {
         string path = "/pet/{petId}";
         path = path.Replace(
@@ -8649,76 +6409,36 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "PUT",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = pet,
-                Accepts = UpdatePetAccepts,
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.UpdatePet",
-                OperationId = "updatePet",
-                UrlTemplate = "/pet/{petId}",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>UpdatePet</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> UpdatePetAsRequestAsync(
-        long petId,
-        Pet pet,
-        UpdatePetOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(UpdatePetCall(petId, pet, options), null, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>UpdatePet</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> UpdatePetWithStreamingResponseAsync(
-        long petId,
-        Pet pet,
-        UpdatePetOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                UpdatePetCall(petId, pet, options),
-                cancellationToken
+        return await InvokeApiForResultAsync<Pet>(
+                "PUT",
+                path,
+                queryParams,
+                headerParams,
+                pet,
+                UpdatePetAccepts,
+                "application/json",
+                typeof(Pet),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.UpdatePet",
+                operationId: "updatePet",
+                urlTemplate: "/pet/{petId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Update a part of a pet's profile
     /// </summary>
     /// <remarks>A property that is left out keeps its value, and a property that is null is cleared.</remarks>
-    /// <param name="petId">ID of the pet to update</param>
-    /// <param name="petProfileUpdate"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId">ID of the pet to update (required)</param>
+    /// <param name="petProfileUpdate"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task UpdatePetProfileAsync(
@@ -8734,12 +6454,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Update a part of a pet's profile (with HTTP info)
+    /// Update a part of a pet's profile, with its status code, headers and body.
     /// </summary>
     /// <remarks>A property that is left out keeps its value, and a property that is null is cleared.</remarks>
-    /// <param name="petId">ID of the pet to update</param>
-    /// <param name="petProfileUpdate"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId">ID of the pet to update (required)</param>
+    /// <param name="petProfileUpdate"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -8750,21 +6470,6 @@ public class PetApi : BaseApi, IPetApi
         PetProfileUpdate petProfileUpdate,
         UpdatePetProfileOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<object?>(
-                UpdatePetProfileCall(petId, petProfileUpdate, options),
-                null,
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of UpdatePetProfile and describes its call. */
-    private ApiOperationCall UpdatePetProfileCall(
-        long petId,
-        PetProfileUpdate petProfileUpdate,
-        UpdatePetProfileOptions? options
     )
     {
         string path = "/pet/{petId}/profile";
@@ -8785,48 +6490,25 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "PATCH",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = petProfileUpdate,
-                Accepts = [],
-                ContentType = "application/json",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.UpdatePetProfile",
-                OperationId = "updatePetProfile",
-                UrlTemplate = "/pet/{petId}/profile",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>UpdatePetProfile</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> UpdatePetProfileAsRequestAsync(
-        long petId,
-        PetProfileUpdate petProfileUpdate,
-        UpdatePetProfileOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                UpdatePetProfileCall(petId, petProfileUpdate, options),
+        return await InvokeApiForResultAsync<object?>(
+                "PATCH",
+                path,
+                queryParams,
+                headerParams,
+                petProfileUpdate,
+                [],
+                "application/json",
                 null,
-                cancellationToken
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.UpdatePetProfile",
+                operationId: "updatePetProfile",
+                urlTemplate: "/pet/{petId}/profile",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -8835,8 +6517,8 @@ public class PetApi : BaseApi, IPetApi
     /// Upload the pet's adoption certificate
     /// </summary>
     /// <remarks>Attaches a single adoption certificate document. No metadata fields are required alongside the file.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -8875,11 +6557,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Upload the pet's adoption certificate (with HTTP info)
+    /// Upload the pet's adoption certificate, with its status code, headers and body.
     /// </summary>
     /// <remarks>Attaches a single adoption certificate document. No metadata fields are required alongside the file.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -8890,20 +6572,6 @@ public class PetApi : BaseApi, IPetApi
         long petId,
         UploadPetCertificateOptions options,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<ApiResponse>(
-                UploadPetCertificateCall(petId, options),
-                typeof(ApiResponse),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of UploadPetCertificate and describes its call. */
-    private ApiOperationCall UploadPetCertificateCall(
-        long petId,
-        UploadPetCertificateOptions options
     )
     {
         if (options is null)
@@ -8942,77 +6610,35 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["file"] = options.File;
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = formBody,
-                Accepts = UploadPetCertificateAccepts,
-                ContentType = "multipart/form-data",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.UploadPetCertificate",
-                OperationId = "uploadPetCertificate",
-                UrlTemplate = "/pet/{petId}/certificate",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>UploadPetCertificate</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> UploadPetCertificateAsRequestAsync(
-        long petId,
-        UploadPetCertificateOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                UploadPetCertificateCall(petId, options),
-                null,
-                cancellationToken
+        return await InvokeApiForResultAsync<ApiResponse>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                UploadPetCertificateAccepts,
+                "multipart/form-data",
+                typeof(ApiResponse),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.UploadPetCertificate",
+                operationId: "uploadPetCertificate",
+                urlTemplate: "/pet/{petId}/certificate",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>UploadPetCertificate</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> UploadPetCertificateWithStreamingResponseAsync(
-        long petId,
-        UploadPetCertificateOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                UploadPetCertificateCall(petId, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Attach a vet document or health record
     /// </summary>
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -9051,11 +6677,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Attach a vet document or health record (with HTTP info)
+    /// Attach a vet document or health record, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -9067,17 +6693,6 @@ public class PetApi : BaseApi, IPetApi
         UploadPetDocumentOptions options,
         CancellationToken cancellationToken = default
     )
-    {
-        return await InvokeForResultAsync<ApiResponse>(
-                UploadPetDocumentCall(petId, options),
-                typeof(ApiResponse),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of UploadPetDocument and describes its call. */
-    private ApiOperationCall UploadPetDocumentCall(long petId, UploadPetDocumentOptions options)
     {
         if (options is null)
         {
@@ -9139,78 +6754,36 @@ public class PetApi : BaseApi, IPetApi
         {
             formBody["swatch"] = options.Swatch;
         }
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = formBody,
-                Accepts = UploadPetDocumentAccepts,
-                ContentType = "multipart/form-data",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                OperationName = "PetApi.UploadPetDocument",
-                OperationId = "uploadPetDocument",
-                UrlTemplate = "/pet/{petId}/documents",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>UploadPetDocument</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> UploadPetDocumentAsRequestAsync(
-        long petId,
-        UploadPetDocumentOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                UploadPetDocumentCall(petId, options),
-                null,
-                cancellationToken
+        return await InvokeApiForResultAsync<ApiResponse>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                UploadPetDocumentAccepts,
+                "multipart/form-data",
+                typeof(ApiResponse),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.UploadPetDocument",
+                operationId: "uploadPetDocument",
+                urlTemplate: "/pet/{petId}/documents",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>UploadPetDocument</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> UploadPetDocumentWithStreamingResponseAsync(
-        long petId,
-        UploadPetDocumentOptions options,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                UploadPetDocumentCall(petId, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Attach a vet document or health record
     /// </summary>
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -9250,12 +6823,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Attach a vet document or health record (with HTTP info)
+    /// Attach a vet document or health record, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -9267,21 +6840,6 @@ public class PetApi : BaseApi, IPetApi
         BodySource body,
         UploadPetDocumentOctetOptions? options = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForResultAsync<ApiResponse>(
-                UploadPetDocumentOctetCall(petId, body, options),
-                typeof(ApiResponse),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of UploadPetDocumentOctet and describes its call. */
-    private ApiOperationCall UploadPetDocumentOctetCall(
-        long petId,
-        BodySource body,
-        UploadPetDocumentOctetOptions? options
     )
     {
         string path = "/pet/{petId}/documents";
@@ -9302,81 +6860,37 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "POST",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = body,
-                Accepts = UploadPetDocumentOctetAccepts,
-                ContentType = "application/octet-stream",
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                RawBody = true,
-                OperationName = "PetApi.UploadPetDocumentOctet",
-                OperationId = "uploadPetDocument_octet",
-                UrlTemplate = "/pet/{petId}/documents",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>UploadPetDocumentOctet</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> UploadPetDocumentOctetAsRequestAsync(
-        long petId,
-        BodySource body,
-        UploadPetDocumentOctetOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                UploadPetDocumentOctetCall(petId, body, options),
-                null,
-                cancellationToken
+        return await InvokeApiForResultAsync<ApiResponse>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                body,
+                UploadPetDocumentOctetAccepts,
+                "application/octet-stream",
+                typeof(ApiResponse),
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                rawBody: true,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.UploadPetDocumentOctet",
+                operationId: "uploadPetDocument_octet",
+                urlTemplate: "/pet/{petId}/documents",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Performs the <c>UploadPetDocumentOctet</c> operation and returns once the response headers arrive, with
-    /// the body unread and undecoded, so a very large response can be read as a stream.
-    /// </summary>
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<ByteStream> UploadPetDocumentOctetWithStreamingResponseAsync(
-        long petId,
-        BodySource body,
-        UploadPetDocumentOctetOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
-                UploadPetDocumentOctetCall(petId, body, options),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return opened.Data!;
     }
 
     /// <summary>
     /// Upload a scan of the pet's paperwork
     /// </summary>
     /// <remarks>Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body">The scanned paperwork</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body">The scanned paperwork (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/*). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ByteStream]]></returns>
@@ -9415,12 +6929,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Upload a scan of the pet's paperwork (with HTTP info)
+    /// Upload a scan of the pet's paperwork, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body">The scanned paperwork</param>
-    /// <param name="options">Options carrying the per-call settings.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body">The scanned paperwork (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/*). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
@@ -9434,21 +6948,6 @@ public class PetApi : BaseApi, IPetApi
         UploadPetScanOptions? options = null,
         string? requestContentType = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return await InvokeForStreamAsync(
-                UploadPetScanCall(petId, body, options, requestContentType),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /* Checks the arguments of UploadPetScan and describes its call. */
-    private ApiOperationCall UploadPetScanCall(
-        long petId,
-        BodySource body,
-        UploadPetScanOptions? options,
-        string? requestContentType = null
     )
     {
         string path = "/pet/{petId}/scan";
@@ -9508,50 +7007,25 @@ public class PetApi : BaseApi, IPetApi
             }
             effectiveRequestContentType = requestContentType;
         }
-        return AtRequestUrl(
-            new ApiOperationCall
-            {
-                Method = "PUT",
-                Path = path,
-                QueryParams = queryParams,
-                HeaderParams = headerParams,
-                Body = body,
-                Accepts = UploadPetScanAccepts,
-                ContentType = effectiveRequestContentType,
-                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                RawBody = true,
-                OperationName = "PetApi.UploadPetScan",
-                OperationId = "uploadPetScan",
-                UrlTemplate = "/pet/{petId}/scan",
-                Timeout = options?.Timeout,
-                ExtraHeaders = options?.Headers,
-                OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
-                ExtraBody = options?.RawBody,
-                RawQuery = options?.RawQuery,
-                RequestUrl = options?.RequestUrl,
-            }
-        );
-    }
-
-    /// <summary>
-    /// Builds the request of <c>UploadPetScan</c> and returns it without sending it: the method, the
-    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
-    /// and the call hook is not called.
-    /// </summary>
-    /// <returns>The finished request.</returns>
-    public async global::System.Threading.Tasks.Task<BuiltRequest> UploadPetScanAsRequestAsync(
-        long petId,
-        BodySource body,
-        UploadPetScanOptions? options = null,
-        string? requestContentType = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await BuildRequestAsync(
-                UploadPetScanCall(petId, body, options, requestContentType),
-                null,
-                cancellationToken
+        return await InvokeApiForStreamAsync(
+                "PUT",
+                path,
+                queryParams,
+                headerParams,
+                body,
+                UploadPetScanAccepts,
+                effectiveRequestContentType,
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                rawBody: true,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.UploadPetScan",
+                operationId: "uploadPetScan",
+                urlTemplate: "/pet/{petId}/scan",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }

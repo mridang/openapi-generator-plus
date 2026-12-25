@@ -12,7 +12,7 @@
 use super::ApprovedAdoption;
 use super::RejectedAdoption;
 
-/// AdoptionResult The decision on an adoption, discriminated by outcome
+/// The decision on an adoption, discriminated by outcome
 /* Discriminated oneOf — variant structs carry the discriminator
  * field themselves (initialised by their `new()`), so we use
  * `untagged` for `Serialize` and let each variant's own rename'd

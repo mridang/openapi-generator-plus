@@ -11,6 +11,8 @@ use crate::api_http_response::ResponseHeaders;
 use crate::clock::{Clock, SystemClock};
 use crate::auth::http_aware_authenticator::HttpAwareAuthenticator;
 use crate::auth::oauth::oauth2_authorization_code_authenticator::OAuth2AuthorizationCodeAuthenticator;
+use crate::auth::oauth::oauth2_token::{OAuth2Token, TokenListener};
+use crate::auth::oauth::oauth2_token_manager::OAuth2TokenManager;
 use crate::auth::Authenticator;
 use crate::errors::configuration_exception::ConfigurationException;
 use crate::errors::oauth2_token_exception::OAuth2TokenException;
@@ -38,6 +40,9 @@ pub struct OpenIdConnectAuthenticator {
     redirect_uri: String,
     scopes: Vec<String>,
     api_client: Mutex<Option<Arc<dyn ApiClient>>>,
+    /* The session of the user, which outlives every delegate and may be
+     * restored before the first discovery. */
+    token_manager: Arc<OAuth2TokenManager>,
     /* Shared, never moved out of the lock: concurrent and cancelled calls
      * all see the one delegate that holds the exchanged tokens. */
     delegate: Mutex<Option<Arc<OAuth2AuthorizationCodeAuthenticator>>>,
@@ -111,12 +116,49 @@ impl OpenIdConnectAuthenticator {
                 .chain(scopes.into_iter().filter(|s| s != "openid"))
                 .collect(),
             api_client: Mutex::new(None),
+            token_manager: Arc::new(OAuth2TokenManager::new()),
             delegate: Mutex::new(None),
             discovery_expiry: Mutex::new(None),
             discovery_lock: tokio::sync::Mutex::new(()),
             discovered_issuer: Mutex::new(None),
             pending_nonce: Mutex::new(None),
         }
+    }
+
+    /// Sets fields to add to every token request, refreshes included, such as
+    /// the `audience` some servers require. A field the grant itself sends keeps
+    /// its value.
+    pub fn set_token_params(&self, params: HashMap<String, String>) {
+        self.token_manager.set_token_params(params);
+    }
+
+    /// Sets the function told of every token this authenticator obtains, by a
+    /// grant or a refresh, so that it can be saved for a later process. `None`
+    /// removes it.
+    pub fn set_token_listener(&self, listener: Option<TokenListener>) {
+        self.token_manager.set_token_listener(listener);
+    }
+
+    /// Makes the authenticator use a token saved earlier, as if it had obtained
+    /// it itself. No code exchange is needed then.
+    pub async fn restore_token(&self, token: OAuth2Token) {
+        self.token_manager.restore_token(token).await;
+    }
+
+    /// Revokes the held tokens at `revocation_url` (RFC 7009) and forgets them,
+    /// for a sign-out: a new code must be exchanged before the next request. It
+    /// sends the refresh token, which ends its access tokens too, or the access
+    /// token when there is no refresh token. A refusal is an
+    /// [`OAuth2ServerException`](crate::errors::oauth2_server_exception::OAuth2ServerException),
+    /// and the token is then kept.
+    pub async fn revoke_token(
+        &self,
+        revocation_url: &str,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+        let mut params = HashMap::new();
+        params.insert("client_id".to_string(), self.client_id.clone());
+        params.insert("client_secret".to_string(), self.client_secret.clone());
+        self.token_manager.revoke_token(revocation_url, &params, &HashMap::new()).await
     }
 
     /// Builds the authorization URL using the discovered authorization endpoint.
@@ -195,9 +237,9 @@ impl OpenIdConnectAuthenticator {
     /// from the discovery response; falls back to the RFC 8414 recommended
     /// default of 86400 seconds when absent.
     ///
-    /// Rediscovery refreshes the endpoints only: the replacement delegate is
-    /// built around the previous delegate's token manager, so the exchanged
-    /// session survives. A failed rediscovery leaves the previous delegate and
+    /// Rediscovery refreshes the endpoints only: every delegate is built around
+    /// the token manager of this authenticator, so the exchanged session
+    /// survives, as does a token restored before the first discovery. A failed rediscovery leaves the previous delegate and
     /// its expiry untouched and returns the error; the next call retries.
     async fn resolve_delegate(
         &self,
@@ -339,33 +381,17 @@ impl OpenIdConnectAuthenticator {
             }
         }
 
-        let previous = self.delegate.lock().unwrap().clone();
-        let mut delegate = match previous {
-            Some(previous) => OAuth2AuthorizationCodeAuthenticator::with_token_manager(
-                &self.host,
-                &self.client_id,
-                &self.client_secret,
-                &authorization_endpoint,
-                &token_endpoint,
-                &self.redirect_uri,
-                self.scopes.clone(),
-                "",
-                previous.token_manager(),
-            ),
-            None => OAuth2AuthorizationCodeAuthenticator::new(
-                &self.host,
-                &self.client_id,
-                &self.client_secret,
-                &authorization_endpoint,
-                &token_endpoint,
-                &self.redirect_uri,
-                self.scopes.clone(),
-                "",
-            ),
-        };
-
-        /* Inject the API client into the delegate's token manager. */
-        delegate.set_api_client(client);
+        let delegate = OAuth2AuthorizationCodeAuthenticator::with_token_manager(
+            &self.host,
+            &self.client_id,
+            &self.client_secret,
+            &authorization_endpoint,
+            &token_endpoint,
+            &self.redirect_uri,
+            self.scopes.clone(),
+            "",
+            Arc::clone(&self.token_manager),
+        );
 
         let max_age = parse_max_age(response.headers());
         let new_expiry = self.clock().instant() + Duration::from_secs(max_age);
@@ -526,6 +552,7 @@ impl Authenticator for OpenIdConnectAuthenticator {
     }
 
     fn inject_api_client(&self, client: Arc<dyn ApiClient>) {
+        self.token_manager.ensure_api_client(client.clone());
         let mut guard = self.api_client.lock().unwrap();
         if guard.is_none() {
             *guard = Some(client);
@@ -534,21 +561,15 @@ impl Authenticator for OpenIdConnectAuthenticator {
 
     fn invalidate_access_token<'a>(&'a self) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> {
         Box::pin(async move {
-            let delegate = self.delegate.lock().unwrap().clone();
-            match delegate {
-                Some(delegate) => delegate.invalidate_access_token().await,
-                None => false,
-            }
+            self.token_manager.invalidate_access_token().await;
+            self.token_manager.is_exchanged()
         })
     }
 
     fn invalidate_refused_token<'a>(&'a self, refused_token: &'a str) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> {
         Box::pin(async move {
-            let delegate = self.delegate.lock().unwrap().clone();
-            match delegate {
-                Some(delegate) => delegate.invalidate_refused_token(refused_token).await,
-                None => false,
-            }
+            self.token_manager.invalidate_refused_token(refused_token).await;
+            self.token_manager.is_exchanged()
         })
     }
 
@@ -560,7 +581,8 @@ impl Authenticator for OpenIdConnectAuthenticator {
 impl HttpAwareAuthenticator for OpenIdConnectAuthenticator {
     fn set_api_client(&mut self, client: Arc<dyn ApiClient>) {
         let mut guard = self.api_client.lock().unwrap();
-        *guard = Some(client);
+        *guard = Some(client.clone());
+        self.token_manager.set_api_client(client);
     }
 }
 

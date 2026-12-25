@@ -249,6 +249,10 @@ module {{moduleName}}
               fresh_headers.call(true)
             rescue {{apiErrorParent}}
               nil
+            rescue StandardError
+              # The caller's own error, such as one of a token listener, is raised unchanged.
+              response.close if stream
+              raise
             end
             if renewed
               # The refused response is closed unread before the replay.
@@ -480,12 +484,15 @@ module {{moduleName}}
       # @param method [String, Symbol] one of {{{undocumented.methodList}}}, in any case
       # @param path [String] a path that starts with +/+ (joined to the base URL) or an
       #   absolute +http://+ or +https://+ URL (used as it is); a +?+ in it starts the query
+      #   An absolute URL gets the credential of the client only when its scheme, host and
+      #   port are those of the base URL or of one of the +credential_origins+.
       # @param query [Hash{String => Object}, nil] query values: a string, number or boolean, or
       #   a list of those (the key repeats); a +nil+ value is left out
       # @param headers [Hash{String => String}, nil] headers that win over the default headers
       # @param body [Object, nil] any JSON value, sent as JSON unless +headers+ name another
       #   content type; nil sends no body
-      # @param options [RequestOptions, nil] the +timeout+, +max_retries+, +omit_headers+ and +cancellation_token+ of this call
+      # @param options [RequestOptions, nil] the +timeout+, +max_retries+, +cancellation_token+,
+      #   +credential_origins+ and +omit_headers+ of this call
       # @return [ApiResult] the status, headers and raw body of the response; its data is the
       #   decoded JSON when the response is JSON and not empty, else nil
       # @raise [ArgumentError] if the method or the path is not valid, before anything is sent
@@ -501,7 +508,8 @@ module {{moduleName}}
         }
         result = invoke_api_for_result(
           verb.to_sym, path, request_query(query), {}, body.nil? ? nil : ::{{moduleName}}::ObjectSerializer.serialize_json_value(body),
-          ['application/json'], body.nil? ? nil : 'application/json', nil, nil,
+          ['application/json'], body.nil? ? nil : 'application/json', nil,
+          credential_allowed?(path, @config.base_url, options&.credential_origins || []) ? nil : NO_AUTH,
           raw_body: true,
           operation_id: '{{undocumented.hookOperationId}}',
           spec_operation_id: '{{undocumented.hookOperationId}}',
@@ -709,18 +717,7 @@ module {{moduleName}}
         return true if path.start_with?('/') || separator.empty?
         return false if rest[%r{\A[^/?#]*}].to_s.match?(/[@\\]/)
 
-        [base_url, *origins].any? { |origin| same_origin?(origin, path) }
-      end
-
-      # Whether two URLs have the same scheme, host and port.
-      def same_origin?(left, right)
-        origins = [left, right].map do |url|
-          uri = URI.parse(url)
-          [uri.scheme.to_s.downcase, uri.host.to_s.downcase, uri.port]
-        end
-        origins.uniq.one?
-      rescue URI::InvalidURIError
-        false
+        [base_url, *origins].any? { |origin| ::{{moduleName}}::DefaultApiClient.same_origin?(origin, path) }
       end
 
       # Gives a new call its generated idempotency key when the transport options
@@ -1011,6 +1008,9 @@ module {{moduleName}}
           StringIO.new(raw_bytes)
         elsif !resp_content_type || @header_selector.json_mime?(resp_content_type)
           ::{{moduleName}}::ObjectSerializer.deserialize(response.body, decode_type)
+        elsif decode_type == 'ByteArray' && !text_response_content_type?(resp_content_type)
+          # The transport carries a binary body as base64 text; a byte result is the bytes.
+          Base64.strict_decode64(response.body)
         elsif decode_type == 'String'
           # The transport base64-encodes a binary content type as its carrier;
           # a string result is the decoded body, never that carrier text.
@@ -1306,6 +1306,9 @@ module {{moduleName}}
       # type that accepts the body wins, and the last refusal is raised when none does.
       def decode_success_data(response, return_type, operation_id)
         declared = return_type_for_status(return_type, response.status_code)
+        # Only a JSON string is base64: a byte result keeps any other JSON
+        # document as the bytes that arrived. A union has a type for each status.
+        return response.body if return_type == 'ByteArray' && other_json_document?(response)
         return decode_success_body(response, declared, operation_id) if declared
         return nil unless return_type.is_a?(Hash) && response.status_code.between?(200, 299)
 
@@ -1319,6 +1322,13 @@ module {{moduleName}}
         raise last_error if last_error
 
         nil
+      end
+
+      # Whether a response carries a JSON document that is not a string.
+      def other_json_document?(response)
+        content_type = response.headers.get('content-type')
+        json = content_type.nil? || @header_selector.json_mime?(content_type.split(';').first.to_s.strip)
+        json && !response.body.lstrip.start_with?('"')
       end
 
       # Whether the operation's target return type denotes raw binary data

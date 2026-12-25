@@ -130,14 +130,6 @@ defmodule PetstoreClient.JsonLinesStream do
   @spec close(t()) :: :ok
   def close(%__MODULE__{source: source}), do: ByteStream.close(source)
 
-  @doc "Whether the stream was closed, by the caller or because it was read to its end."
-  @spec closed?(t()) :: boolean()
-  def closed?(%__MODULE__{source: source}), do: ByteStream.closed?(source)
-
-  @doc "The number of lines, records or parts read so far."
-  @spec lines_read(t()) :: non_neg_integer()
-  def lines_read(%__MODULE__{counters: counters}), do: :atomics.get(counters, 1)
-
   @doc false
   @spec items(t()) :: Enumerable.t()
   def items(%__MODULE__{} = stream) do

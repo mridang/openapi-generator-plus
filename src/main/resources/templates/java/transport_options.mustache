@@ -486,7 +486,7 @@ public final class TransportOptions {
         @Nullable private Integer      timeout         = {{transportDefaults.timeoutMillis}};
         private boolean                followRedirects = true;
         @Nullable private Integer      maxRedirects    = null;
-        @Nullable private String       userAgent       = "{{userAgentDefault}}";
+        @Nullable private String       userAgent       = "{{userAgentProduct}}/" + {{clientClassName}}.VERSION + " (java)";
         private final Map<String, String> defaultHeaders  = new HashMap<>();
         private boolean                injectRequestId = false;
         @Nullable private java.net.http.HttpClient httpClient = null;

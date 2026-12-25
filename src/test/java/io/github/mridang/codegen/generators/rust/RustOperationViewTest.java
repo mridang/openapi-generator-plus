@@ -86,14 +86,17 @@ class RustOperationViewTest {
         final CodegenParameter described = parameter("a", true);
         described.description = "The a";
         op.allParams = List.of(described, parameter("b", true));
-        assertEquals(List.of(Map.of("paramName", "a", "descriptionDoc", "The a")), view.parameterDocs());
+        assertEquals(List.of(Map.of("paramName", "a", "descriptionDoc", "The a (required)")), view.parameterDocs());
     }
 
     @Test
     void theNamedExamplesCarryTheirParameter() {
         final CodegenParameter parameter = parameter("a", true);
         parameter.vendorExtensions.put("pluralExamples", List.of(Map.of("description", "first")));
-        op.allParams = List.of(parameter);
+        parameter.isPathParam = true;
+        final CodegenParameter option = parameter("b", false);
+        option.vendorExtensions.put("pluralExamples", List.of(Map.of("description", "on the options member")));
+        op.allParams = List.of(parameter, option);
         assertEquals(
                 List.of(Map.of("paramName", "a", "description", "first", "descriptionDoc", "first")),
                 view.parameterExamples());
@@ -366,6 +369,19 @@ class RustOperationViewTest {
                 List.of(Map.of("isRange", true), Map.of("isRange", false, "statusCode", "404"))));
         assertEquals("200..=299", view.statusArms().get(0).get("pattern"));
         assertEquals("404", view.statusArms().get(1).get("pattern"));
+    }
+
+    @Test
+    void aBytesArmDecodesTheBase64TextOfItsBody() {
+        final var bytes = new io.github.mridang.codegen.generators.operation.SuccessResponses.Member("Vec<u8>",
+                io.github.mridang.codegen.generators.model.TypeNode.Scalar.of(
+                        io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.BYTES,
+                        io.github.mridang.codegen.generators.model.TypeNode.Wire.JSON_STRING), java.util.Set.of());
+        op.vendorExtensions.put("op", Map.of("successResponses", List.of(
+                Map.of("statusCode", "200", "returnType", "Vec<u8>", "member", bytes),
+                Map.of("statusCode", "202", "returnType", "Receipt"))));
+        assertEquals("deserialize_bytes", view.statusArms().get(0).get("deserializer"));
+        assertEquals("deserialize::<Receipt>", view.statusArms().get(1).get("deserializer"));
     }
 
     @Test

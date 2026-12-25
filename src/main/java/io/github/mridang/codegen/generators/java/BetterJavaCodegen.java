@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.java;
 
+import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
@@ -83,16 +84,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 CodegenConstants.ARTIFACT_ID_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.ARTIFACT_VERSION,
                 CodegenConstants.ARTIFACT_VERSION_DESC));
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "Source repository URL, written to the pom scm and url elements and the README"));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "Project homepage URL (defaults to repositoryUrl)"));
-        cliOptions.add(CliOption.newString("authors",
-                "Comma-separated author names, written to the pom developers"));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "Documentation URL, written to the README"));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "Issue tracker URL, written to the pom issueManagement and the README"));
     }
 
     /**
@@ -514,7 +505,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             filePlan.add("sse_stream.mustache", invokerFolder, "SseStream.java");
             filePlan.add("paginator.mustache", invokerFolder, "Paginator.java");
             filePlan.add("page.mustache", invokerFolder, "Page.java");
-            filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.java");
+            filePlan.add("paginator_factory.mustache", apiFolder, "PaginatorFactory.java");
+            filePlan.add("link_header.mustache", apiFolder, "LinkHeader.java");
             filePlan.add("base_api.mustache", apiFolder, "BaseApi.java");
             filePlan.add("configuration.mustache", invokerFolder, "Configuration.java");
             filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.java");
@@ -771,22 +763,12 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 versionFromOptionOrSpec(
                         CodegenConstants.ARTIFACT_VERSION, "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isMavenVersion);
         additionalProperties.put("artifactVersion", artifactVersion);
-        // The homepage defaults to the repository, and the comma-separated authors become a
-        // list the pom renders as one developer each (F894).
-        final Object repositoryUrl = additionalProperties.get("repositoryUrl");
-        if (repositoryUrl != null
-                && !String.valueOf(repositoryUrl).isBlank()
-                && additionalProperties.get("homepageUrl") == null) {
-            additionalProperties.put("homepageUrl", repositoryUrl);
+        // The authors become a list the pom renders as one developer each (F894).
+        final List<Map<String, String>> authorList = new ArrayList<>();
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
+            authorList.add(Map.of("name", name));
         }
-        final Object authors = additionalProperties.get("authors");
-        if (authors != null && !String.valueOf(authors).isBlank()) {
-            final List<Map<String, String>> authorList = new ArrayList<>();
-            for (final String author : String.valueOf(authors).split(",", -1)) {
-                if (!author.isBlank()) {
-                    authorList.add(Map.of("name", author.strip()));
-                }
-            }
+        if (!authorList.isEmpty()) {
             additionalProperties.put("authorList", authorList);
         }
         // The User-Agent product token is the published Maven artifactId, the
@@ -862,6 +844,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                             "test/api/PetApiTest.mustache", testApiFolder, "PetApiTest.java");
             filePlan.add(
                             "test/api/StoreApiTest.mustache", testApiFolder, "StoreApiTest.java");
+            filePlan.add("test/PaginatorTest.mustache", testApiFolder, "PaginatorTest.java");
             filePlan.add(
                             "test/OpenTelemetryCallHookTest.mustache",
                             testFolder,

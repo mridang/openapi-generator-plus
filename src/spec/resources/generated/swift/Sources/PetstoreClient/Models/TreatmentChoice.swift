@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// TreatmentChoice A medication or a surgery, without a discriminator
+/// A medication or a surgery, without a discriminator
 public struct TreatmentChoice: Codable, @unchecked Sendable {
   private let _value: Any
 

@@ -14,8 +14,7 @@ use std::future::Future;
 use std::sync::Arc;
 
 use crate::api::base_api::BaseApi;
-use crate::api::base_api::CallAuth;
-use crate::api::base_api::OperationCall;
+use crate::api::base_api::InvokeApiParams;
 use crate::api::options::*;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
@@ -73,7 +72,7 @@ impl NoticesApi {
     }
 
     /// Acknowledge a notice
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     ///
     /// Response 200 example: Example
     /// ```json
@@ -101,7 +100,7 @@ impl NoticesApi {
         }
     }
 
-    /// Performs the acknowledge_notice operation and returns the full API result.
+    /// Acknowledge a notice, with its status code, headers and body.
     pub async fn acknowledge_notice_with_http_info(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
@@ -110,45 +109,21 @@ impl NoticesApi {
          * otherwise sends the default. The default request content-type,
          * application/x-www-form-urlencoded, is the default
          * and this operation declares no alternative to select. */
-        let call = self.acknowledge_notice_prepared_call(options, None)?;
-        Ok(self.acknowledge_notice_invoke(call).await?)
+        self.acknowledge_notice_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of acknowledge_notice and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn acknowledge_notice_as_request(
-        &self,
-        options: Option<&AcknowledgeNoticeOptions>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.acknowledge_notice_prepared_call(options, None)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Performs the acknowledge_notice operation and returns once the response headers
-    /// arrive, with the body unread and undecoded, so a very large response can be read
-    /// as a stream.
-    pub async fn acknowledge_notice_with_streaming_response(
-        &self,
-        options: Option<&AcknowledgeNoticeOptions>,
-    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
-        let mut call = self.acknowledge_notice_prepared_call(options, None)?;
-        Ok(self
-            .base
-            .invoke_api_for_unread_response(call.params())
-            .await?)
-    }
-
-    /// Checks the arguments of the acknowledge_notice operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn acknowledge_notice_prepared_call(
+    /// Shared implementation for the acknowledge_notice operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn acknowledge_notice_invoke(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<NoticeAcknowledgement>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type =
             request_content_type.unwrap_or("application/x-www-form-urlencoded");
 
@@ -174,10 +149,10 @@ impl NoticesApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "NoticesApi.acknowledge_notice",
             method: "POST",
-            path,
+            path: &path,
             operation_id: "acknowledgeNotice",
             url_template: "/notices/acknowledgement",
             query_params,
@@ -187,26 +162,20 @@ impl NoticesApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "NoticeAcknowledgement",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the acknowledge_notice operation and reads its response.
-    async fn acknowledge_notice_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<NoticeAcknowledgement>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<NoticeAcknowledgement>(call.params())
+            .invoke_api_for_result::<NoticeAcknowledgement>(params)
             .await
     }
 
@@ -214,7 +183,7 @@ impl NoticesApi {
     /// * `request_content_type`: the request Content-Type to send, one of
     ///   `image/*`; `None` sends the first declared one. Only the header changes:
     ///   the caller supplies a body the server accepts for the chosen type.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn attach_notice_image(
         &self,
         body: BodySource,
@@ -229,7 +198,7 @@ impl NoticesApi {
         Ok(())
     }
 
-    /// Performs the attach_notice_image operation and returns the full API result.
+    /// Attach an image to the notice board, with its status code, headers and body.
     pub async fn attach_notice_image_with_http_info(
         &self,
         body: BodySource,
@@ -241,35 +210,22 @@ impl NoticesApi {
          * otherwise sends the default. The default request content-type,
          * application/octet-stream, is the default
          * when the caller passes no `request_content_type`. */
-        let call = self.attach_notice_image_prepared_call(body, options, request_content_type)?;
-        Ok(self.attach_notice_image_invoke(call).await?)
+        self.attach_notice_image_invoke(body, options, request_content_type)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Builds the request of attach_notice_image and returns it without sending it: the
-    /// method, the URL, the headers with the credential, and the body. The arguments
-    /// are those of the operation, and the call hook is not called.
-    pub async fn attach_notice_image_as_request(
+    /// Shared implementation for the attach_notice_image operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn attach_notice_image_invoke(
         &self,
         body: BodySource,
         options: Option<&AttachNoticeImageOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
-        let call = self.attach_notice_image_prepared_call(body, options, request_content_type)?;
-        Ok(self.base.build_request(call, None).await?)
-    }
-
-    /// Checks the arguments of the attach_notice_image operation and describes its call,
-    /// for every method that sends or builds it. The request Content-Type the caller
-    /// chose, if any, is checked here; without one the first declared content-type (or
-    /// `application/octet-stream` for a media range) is sent.
-    fn attach_notice_image_prepared_call(
-        &self,
-        body: BodySource,
-        options: Option<&AttachNoticeImageOptions>,
-
-        request_content_type: Option<&str>,
-    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         /* Reject an unrecognised request content-type client-side so a typo
          * never rides the wire as an undeclared Content-Type (matching
          * java/elixir and the other SDKs). Only an explicit selection is
@@ -323,10 +279,10 @@ impl NoticesApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        self.base.at_request_url(OperationCall {
+        let params = InvokeApiParams {
             operation: "NoticesApi.attach_notice_image",
             method: "PUT",
-            path,
+            path: &path,
             operation_id: "attachNoticeImage",
             url_template: "/notices/attachment",
             query_params,
@@ -336,49 +292,38 @@ impl NoticesApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type.to_string(),
+            content_type: request_content_type,
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
-             * suppress auth entirely rather than fall back to the client-level
-             * authenticator, which would leak the client credential on
-             * reflect-style endpoints. */
-            auth: CallAuth::NoAuth,
-        })
-    }
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
 
-    /// Sends a prepared call of the attach_notice_image operation and reads its response.
-    async fn attach_notice_image_invoke(
-        &self,
-        mut call: OperationCall,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
-        self.base.invoke_api_for_empty_result(call.params()).await
+        self.base.invoke_api_for_empty_result(params).await
     }
 }
 
 /// The contract of [`NoticesApi`]: every operation of the Notices API group and its
-/// variants. Depend on it (`fn f<A: NoticesApiTrait>(api: &A)`) to substitute a
+/// `_with_http_info` variant. Depend on it (`fn f<A: NoticesApiTrait>(api: &A)`) to substitute a
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait NoticesApiTrait {
+    /// The `acknowledge_notice` operation.
     fn acknowledge_notice(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
     ) -> impl Future<Output = Result<NoticeAcknowledgement, crate::Error>>;
+    /// The `acknowledge_notice` operation with its status code, headers and body.
     fn acknowledge_notice_with_http_info(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
     ) -> impl Future<Output = Result<ApiResult<NoticeAcknowledgement>, crate::Error>>;
-    fn acknowledge_notice_as_request(
-        &self,
-        options: Option<&AcknowledgeNoticeOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
-    fn acknowledge_notice_with_streaming_response(
-        &self,
-        options: Option<&AcknowledgeNoticeOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `attach_notice_image` operation.
     fn attach_notice_image(
         &self,
         body: BodySource,
@@ -386,6 +331,7 @@ pub trait NoticesApiTrait {
 
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `attach_notice_image` operation with its status code, headers and body.
     fn attach_notice_image_with_http_info(
         &self,
         body: BodySource,
@@ -393,13 +339,6 @@ pub trait NoticesApiTrait {
 
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
-    fn attach_notice_image_as_request(
-        &self,
-        body: BodySource,
-        options: Option<&AttachNoticeImageOptions>,
-
-        request_content_type: Option<&str>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
 }
 
 impl NoticesApiTrait for NoticesApi {
@@ -415,20 +354,6 @@ impl NoticesApiTrait for NoticesApi {
         options: Option<&AcknowledgeNoticeOptions>,
     ) -> impl Future<Output = Result<ApiResult<NoticeAcknowledgement>, crate::Error>> {
         NoticesApi::acknowledge_notice_with_http_info(self, options)
-    }
-
-    fn acknowledge_notice_as_request(
-        &self,
-        options: Option<&AcknowledgeNoticeOptions>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        NoticesApi::acknowledge_notice_as_request(self, options)
-    }
-
-    fn acknowledge_notice_with_streaming_response(
-        &self,
-        options: Option<&AcknowledgeNoticeOptions>,
-    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
-        NoticesApi::acknowledge_notice_with_streaming_response(self, options)
     }
     fn attach_notice_image(
         &self,
@@ -448,15 +373,5 @@ impl NoticesApiTrait for NoticesApi {
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         NoticesApi::attach_notice_image_with_http_info(self, body, options, request_content_type)
-    }
-
-    fn attach_notice_image_as_request(
-        &self,
-        body: BodySource,
-        options: Option<&AttachNoticeImageOptions>,
-
-        request_content_type: Option<&str>,
-    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
-        NoticesApi::attach_notice_image_as_request(self, body, options, request_content_type)
     }
 }

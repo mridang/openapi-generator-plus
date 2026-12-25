@@ -11,6 +11,7 @@ if sys.version_info >= (3, 11):
 else:
     import tomli as tomllib
 
+from petstore_client import __version__
 from petstore_client.errors import OpenAPIException
 from petstore_client.transport_options import TransportOptions
 
@@ -60,6 +61,15 @@ class TestTransportOptions:
             project = tomllib.load(handle)["project"]
         opts = TransportOptions.builder().build()
         assert opts.user_agent == f"{project['name']}/{project['version']} (python)"
+
+    @pytest.mark.bhv("options940")
+    def test_the_version_constant_is_the_version_the_default_user_agent_names(
+        self,
+    ) -> None:
+        assert __version__ == "2.4.1"
+        expected = f"petstore-client/{__version__} (python)"
+        assert TransportOptions.builder().build().user_agent == expected
+        assert TransportOptions().user_agent == expected
 
     @pytest.mark.bhv("options019")
     def test_default_headers_defaults_to_empty_map(self) -> None:

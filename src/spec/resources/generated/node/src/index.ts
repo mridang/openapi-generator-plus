@@ -135,4 +135,5 @@ export { PkceAuthAuthorizationCodeAuthenticator } from "./auth/oauth/pkce-auth-a
 export { AdoptionClientAuthClientCredentialsAuthenticator } from "./auth/oauth/adoption-client-auth-client-credentials-authenticator.js";
 export { SsoAuthAuthenticator } from "./auth/oauth/sso-auth-authenticator.js";
 export { PartnerAuthClientCredentialsAuthenticator } from "./auth/oauth/partner-auth-client-credentials-authenticator.js";
+export type { OAuth2Token, TokenListener } from "./auth/oauth/oauth2-token.js";
 export { ClientAuthMethod } from "./auth/oauth/client-auth-method.js";

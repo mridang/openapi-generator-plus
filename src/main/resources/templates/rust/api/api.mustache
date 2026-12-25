@@ -568,7 +568,7 @@ impl {{classname}} {
         self.base
             .invoke_api_for_status_union::<{{{returnType}}}, _>(call.params(), |status, body| match status {
 {{#vendorExtensions.rust.statusArms}}
-                {{pattern}} => Ok(object_serializer::deserialize::<{{{returnType}}}>(body)?
+                {{pattern}} => Ok(object_serializer::{{{deserializer}}}(body)?
                     .map({{{vendorExtensions.op.successUnionType}}}::{{variantName}})),
 {{/vendorExtensions.rust.statusArms}}
                 _ => object_serializer::deserialize::<{{{vendorExtensions.decided.opReturns}}}>(body),
@@ -596,6 +596,7 @@ impl {{classname}} {
 pub trait {{apiInterfaceName}} {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
+    /// The `{{operationId}}` operation as a stream; it has no buffered form.
 {{#vendorExtensions.rust.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.rust.deprecationLines}}

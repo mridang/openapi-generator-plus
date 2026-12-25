@@ -48,7 +48,7 @@ class ElixirParameterBlocksTest {
     void theDescriptionIsSuffixedWithADashOnlyWhenWritten() {
         assertThat(blocks().descriptionSuffix()).isEmpty();
         param.description = "the id";
-        assertThat(blocks().descriptionSuffix()).isEqualTo(" - <the id>");
+        assertThat(blocks().descriptionSuffix()).isEqualTo(" - <the id> (optional)");
     }
 
     @Test

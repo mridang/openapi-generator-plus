@@ -288,6 +288,54 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
   end
 
   @doc """
+  Set fields to add to every token request, refreshes included, such as the
+  audience some servers require. A field the grant itself sends keeps its value.
+  Every copy of the authenticator sees them.
+  """
+  @spec set_token_params(t(), %{optional(String.t()) => String.t()}) :: t()
+  def set_token_params(%__MODULE__{} = self, params) do
+    :ok = OAuth2TokenManager.set_token_params(self.token_manager, params)
+    self
+  end
+
+  @doc """
+  Set the function told of every token this authenticator obtains, by a grant or a
+  refresh, so that it can be saved for a later process. `nil` removes it. See
+  `t:PetstoreClient.Auth.OAuth.OAuth2Token.listener/0`.
+  """
+  @spec set_token_listener(t(), PetstoreClient.Auth.OAuth.OAuth2Token.listener() | nil) :: t()
+  def set_token_listener(%__MODULE__{} = self, listener) do
+    :ok = OAuth2TokenManager.set_token_listener(self.token_manager, listener)
+    self
+  end
+
+  @doc """
+  Make the authenticator use a token saved earlier, as if it had obtained it
+  itself. No approval is needed then.
+  """
+  @spec restore_token(t(), PetstoreClient.Auth.OAuth.OAuth2Token.t()) :: t()
+  def restore_token(%__MODULE__{} = self, token) do
+    :ok = OAuth2TokenManager.restore_token(self.token_manager, token)
+    self
+  end
+
+  @doc """
+  Revoke the held tokens at `revocation_url` (RFC 7009) and forget them, for a
+  sign-out: the user must approve again before the next request. It sends the refresh
+  token, which ends its access tokens too, or the access token when there is no
+  refresh token. A refusal raises `PetstoreClient.Errors.OAuth2ServerException`, and the
+  token is then kept.
+
+  The `:cancellation_token` option takes a `PetstoreClient.CancellationToken` that stops
+  the request.
+  """
+  @spec revoke_token(t(), String.t(), keyword()) :: :ok
+  def revoke_token(%__MODULE__{} = self, revocation_url, opts \\ []) do
+    params = %{"client_id" => self.client_id}
+    OAuth2TokenManager.revoke_token(self.token_manager, revocation_url, params, %{}, opts)
+  end
+
+  @doc """
   Drop the cached access token so that the next call fetches a new one. The
   refresh token is kept. The SDK calls this when the server answers a request
   with 401, before it sends that request once more.

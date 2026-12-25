@@ -88,6 +88,14 @@ public class TransportOptionsTest
         Assert.Equal("{{{userAgentDefault}}}", opts.UserAgent);
     }
 
+    [Fact(DisplayName = "the version constant is the version the default user agent names")]
+    [Trait("bhv", "options940")]
+    public void TheVersionConstantIsTheVersionTheDefaultUserAgentNames()
+    {
+        Assert.Equal("{{{packageVersion}}}", {{clientClassName}}.SdkVersion);
+        Assert.Contains("/" + {{clientClassName}}.SdkVersion + " ", TransportOptions.Builder().Build().UserAgent, StringComparison.Ordinal);
+    }
+
     [Fact(DisplayName = "max retries is set by the builder and by the constructor 0 disabling retries")]
     [Trait("bhv", "options027")]
     public void MaxRetriesIsSetByTheBuilderAndByTheConstructor0DisablingRetries()

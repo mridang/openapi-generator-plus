@@ -63,12 +63,13 @@
                 {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{text}}}{{/vendorExtensions.cs.forwardedArguments}}{{{vendorExtensions.cs.cancellationLead}}}pageToken),
             page => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
             page => page.{{vendorExtensions.op.pagination.responsePropertyName}},
+            null,
             "{{{vendorExtensions.decided.opUrlTemplate}}}",
             cancellationToken
         );
 {{/vendorExtensions.cs.when.tokenPages}}
 {{#vendorExtensions.cs.when.idPages}}
-        return {{{vendorExtensions.op.pagination.paginatorType}}}.OfId<{{{returnType}}}>(
+        return {{{vendorExtensions.op.pagination.paginatorType}}}.OfCursor<{{{returnType}}}>(
             pageOptions.{{vendorExtensions.op.pagination.csRequestParamPascal}},
             (pageCursor, firstPage, pageToken) =>
                 {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{text}}}{{/vendorExtensions.cs.forwardedArguments}}{{{vendorExtensions.cs.cancellationLead}}}pageToken),

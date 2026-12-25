@@ -4838,7 +4838,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert [<<_::binary-size(4096)>>] = Enum.take(stream, 1)
 
     assert PetstoreClient.ByteStream.close(stream) == :ok
-    assert PetstoreClient.ByteStream.closed?(stream)
+    assert_raise RuntimeError, "The byte stream is closed", fn -> Enum.to_list(stream) end
     assert PetstoreClient.ByteStream.close(stream) == :ok
     assert response.close.() == :ok
 

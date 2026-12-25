@@ -1539,7 +1539,14 @@ public abstract class BaseApi {
         T data = null;
         try {
             if (successDecoder != null && response.body() != null && !response.body().isEmpty()) {
-                data = successDecoder.apply(response.statusCode(), response.body());
+                data = successDecoder.apply(
+                        response.statusCode(),
+                        isTextResponseContentType(response.headers() == null
+                                ? "" : response.headers().firstValue("content-type").orElse(""))
+                                ? response.body()
+                                /* The transport carries a binary body as base64 text: hand it over as
+                                 * the JSON string of a format: byte value, which decodes to the bytes. */
+                                : "\"" + response.body() + "\"");
             } else if (returnType != null && response.body() != null && !response.body().isEmpty()) {
                 String responseContentType =
                         response.headers() == null
@@ -1661,11 +1668,71 @@ public abstract class BaseApi {
         return new ApiResult<>(response.statusCode(), (T) data, "", response.headers());
     }
 
+    /**
+     * What the first send of a call leaves for the replay after a {@code 401}. The replay is part of
+     * the call, so it runs in the time and with the retries that are left (D137, D1061).
+     */
+    private static final class CallBudget {
+        private final ApiClient apiClient;
+        private final OutgoingRequest request;
+        @Nullable private final Integer timeoutMillis;
+        @Nullable private final Integer maxRetries;
+        private final long startNanos;
+        private int retriesUsed;
+        /** The listener of the first send; it counts the retries for an authenticator that may replay. */
+        @Nullable private final java.util.function.Consumer<RetryInfo> retryListener;
+
+        CallBudget(ApiClient apiClient, OutgoingRequest request) {
+            final Authenticator auth = request.auth;
+            final Integer ownTimeout = request.call.timeoutMillis();
+            final Integer ownRetries = request.call.maxRetries();
+            final java.util.function.Consumer<RetryInfo> ownListener = request.retryListener;
+            this.apiClient = apiClient;
+            this.request = request;
+            this.timeoutMillis = ownTimeout == null ? apiClient.timeoutMillis() : ownTimeout;
+            this.maxRetries = ownRetries == null ? apiClient.maxRetries() : ownRetries;
+            this.startNanos = apiClient.clock().nanoTime();
+            this.retryListener =
+                    auth instanceof HttpAwareAuthenticator || auth instanceof ChallengeAuthenticator
+                            ? retry -> {
+                                retriesUsed++;
+                                if (ownListener != null) {
+                                    ownListener.accept(retry);
+                                }
+                            }
+                            : ownListener;
+        }
+
+        /** The milliseconds left of the timeout, or {@code null} when the call has none. */
+        @Nullable
+        Integer timeoutLeft() {
+            if (timeoutMillis == null) {
+                return null;
+            }
+            long spent = Duration.ofNanos(apiClient.clock().nanoTime() - startNanos).toMillis();
+            if (spent >= timeoutMillis) {
+                String message = "Request timed out after " + timeoutMillis + " ms";
+                throw new {{invokerPackage}}.errors.NetworkTimeoutException(
+                        message, new java.net.http.HttpTimeoutException(message), request.method, request.url);
+            }
+            return (int) (timeoutMillis - spent);
+        }
+
+        /** The retries left, or {@code null} when the transport does not tell its retry count. */
+        @Nullable
+        Integer retriesLeft() {
+            return maxRetries == null ? null : Math.max(maxRetries - retriesUsed, 0);
+        }
+    }
+
     /** {@link #sendReplayingOnUnauthorized} for a stream: the refused response is closed unread. */
     private ApiStreamResponse sendStreamReplayingOnUnauthorized(
             OutgoingRequest request, @Nullable Integer idleTimeoutMillis) {
         final Authenticator auth = request.auth;
-        ApiStreamResponse response = sendStream(request, idleTimeoutMillis, request.sentAuthHeaders);
+        final CallBudget budget = new CallBudget(apiClient, request);
+        ApiStreamResponse response =
+                sendStream(request, idleTimeoutMillis, request.sentAuthHeaders, request.call.timeoutMillis(),
+                        request.call.maxRetries(), budget.retryListener);
 {{#decided.clientWhen.hasDigestAuth}}
         if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
             String answer = answerChallenge(challenged, response.headers(), request);
@@ -1675,7 +1742,8 @@ public abstract class BaseApi {
             response.close();
             request.headers.keySet().removeIf(name -> name.equalsIgnoreCase("Authorization"));
             request.headers.put("Authorization", answer);
-            return sendStream(request, idleTimeoutMillis, request.sentAuthHeaders);
+            return sendStream(request, idleTimeoutMillis, request.sentAuthHeaders, budget.timeoutLeft(),
+                    budget.retriesLeft(), request.retryListener);
         }
 {{/decided.clientWhen.hasDigestAuth}}
         if (response.statusCode() != 401
@@ -1695,7 +1763,8 @@ public abstract class BaseApi {
         request.headers.keySet()
                 .removeIf(name -> fresh.keySet().stream().anyMatch(name::equalsIgnoreCase));
         request.headers.putAll(fresh);
-        return sendStream(request, idleTimeoutMillis, fresh);
+        return sendStream(request, idleTimeoutMillis, fresh, budget.timeoutLeft(), budget.retriesLeft(),
+                request.retryListener);
     }
 
     /**
@@ -1810,7 +1879,10 @@ public abstract class BaseApi {
      */
     private ApiHttpResponse sendReplayingOnUnauthorized(OutgoingRequest request) {
         final Authenticator auth = request.auth;
-        ApiHttpResponse response = send(request, request.sentAuthHeaders);
+        final CallBudget budget = new CallBudget(apiClient, request);
+        ApiHttpResponse response =
+                send(request, request.sentAuthHeaders, request.call.timeoutMillis(),
+                        request.call.maxRetries(), budget.retryListener);
 {{#decided.clientWhen.hasDigestAuth}}
         if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
             String answer = answerChallenge(challenged, response.headers(), request);
@@ -1819,7 +1891,8 @@ public abstract class BaseApi {
             }
             request.headers.keySet().removeIf(name -> name.equalsIgnoreCase("Authorization"));
             request.headers.put("Authorization", answer);
-            return send(request, request.sentAuthHeaders);
+            return send(request, request.sentAuthHeaders, budget.timeoutLeft(), budget.retriesLeft(),
+                    request.retryListener);
         }
 {{/decided.clientWhen.hasDigestAuth}}
         if (response.statusCode() != 401
@@ -1838,7 +1911,7 @@ public abstract class BaseApi {
         request.headers.keySet()
                 .removeIf(name -> fresh.keySet().stream().anyMatch(name::equalsIgnoreCase));
         request.headers.putAll(fresh);
-        return send(request, fresh);
+        return send(request, fresh, budget.timeoutLeft(), budget.retriesLeft(), request.retryListener);
     }
 
 {{#decided.clientWhen.hasDigestAuth}}
@@ -1953,21 +2026,24 @@ public abstract class BaseApi {
     }
 
     /** Send through the client, passing the per-call overrides only when there are any. */
-    private ApiHttpResponse send(OutgoingRequest request, Map<String, String> sentAuthHeaders) {
-        final Integer timeoutMillis = request.call.timeoutMillis();
-        final Integer maxRetries = request.call.maxRetries();
+    private ApiHttpResponse send(
+            OutgoingRequest request,
+            Map<String, String> sentAuthHeaders,
+            @Nullable Integer timeoutMillis,
+            @Nullable Integer maxRetries,
+            @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
         final java.util.function.Supplier<Map<String, String>> retryHeaders =
                 retryHeaders(request, sentAuthHeaders);
         if (request.plainBody != null || !request.call.omitted().isEmpty()) {
             return apiClient.sendRequest(
                     request.method, request.url, request.headers, request.body, timeoutMillis,
-                    maxRetries, retryHeaders, request.retryListener, request.call.omitted(),
+                    maxRetries, retryHeaders, retryListener, request.call.omitted(),
                     request.plainBody == null ? null : request::sendPlainBody);
         }
-        if (request.retryListener != null) {
+        if (retryListener != null) {
             return apiClient.sendRequest(
                     request.method, request.url, request.headers, request.body, timeoutMillis,
-                    maxRetries, retryHeaders, request.retryListener);
+                    maxRetries, retryHeaders, retryListener);
         }
         if (timeoutMillis == null && maxRetries == null && retryHeaders == null) {
             return apiClient.sendRequest(request.method, request.url, request.headers, request.body);
@@ -1981,20 +2057,23 @@ public abstract class BaseApi {
     private ApiStreamResponse sendStream(
             OutgoingRequest request,
             @Nullable Integer idleTimeoutMillis,
-            Map<String, String> sentAuthHeaders) {
+            Map<String, String> sentAuthHeaders,
+            @Nullable Integer timeoutMillis,
+            @Nullable Integer maxRetries,
+            @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
         final java.util.function.Supplier<Map<String, String>> retryHeaders =
                 retryHeaders(request, sentAuthHeaders);
         if (request.plainBody != null || !request.call.omitted().isEmpty()) {
             return apiClient.sendStreaming(
                     request.method, request.url, request.headers, request.body,
-                    request.call.timeoutMillis(), request.call.maxRetries(), idleTimeoutMillis,
-                    retryHeaders, request.retryListener, request.call.omitted(),
+                    timeoutMillis, maxRetries, idleTimeoutMillis,
+                    retryHeaders, retryListener, request.call.omitted(),
                     request.plainBody == null ? null : request::sendPlainBody);
         }
         return apiClient.sendStreaming(
                 request.method, request.url, request.headers, request.body,
-                request.call.timeoutMillis(), request.call.maxRetries(), idleTimeoutMillis,
-                retryHeaders, request.retryListener);
+                timeoutMillis, maxRetries, idleTimeoutMillis,
+                retryHeaders, retryListener);
     }
 
     /**
@@ -2056,33 +2135,7 @@ public abstract class BaseApi {
      * @param body          any JSON value, sent as {@code application/json}, or {@code null} for none
      * @param timeoutMillis end-to-end timeout in milliseconds for this call, or {@code null}
      * @param maxRetries    retry count for this call, or {@code null} to use the transport's
-     * @return the status code, headers, raw body and, for a JSON answer with a body, the decoded JSON
-     * @throws IllegalArgumentException if the method or the path is not accepted
-     * @throws ApiException if the API call fails
-     */
-    protected ApiResult<Object> invokeRequest(
-            String method,
-            String path,
-            @Nullable Map<String, Object> query,
-            @Nullable Map<String, String> headers,
-            @Nullable Object body,
-            @Nullable Integer timeoutMillis,
-            @Nullable Integer maxRetries) {
-        return invokeRequest(method, path, query, headers, body, timeoutMillis, maxRetries, null);
-    }
-
-    /**
-     * Send a request to an endpoint the document does not describe, and leave default headers out
-     * of it (D961).
-     *
-     * @param method        one of {{{undocumented.methodList}}}, in any case
-     * @param path          a path that starts with {@code /} or an absolute {@code http} or
-     *                      {@code https} URL
-     * @param query         query values by name; a {@code null} value is left out
-     * @param headers       request headers, which win over the default headers
-     * @param body          any JSON value, sent as {@code application/json}, or {@code null} for none
-     * @param timeoutMillis end-to-end timeout in milliseconds for this call, or {@code null}
-     * @param maxRetries    retry count for this call, or {@code null} to use the transport's
+     * @param credentialOrigins the origins that may receive the credential besides that of the base URL
      * @param omitHeaders   the default headers this call leaves out, or {@code null} for none
      * @return the status code, headers, raw body and, for a JSON answer with a body, the decoded JSON
      * @throws IllegalArgumentException if the method or the path is not accepted
@@ -2096,6 +2149,7 @@ public abstract class BaseApi {
             @Nullable Object body,
             @Nullable Integer timeoutMillis,
             @Nullable Integer maxRetries,
+            List<String> credentialOrigins,
             @Nullable List<String> omitHeaders) {
         String verb = method.toUpperCase(java.util.Locale.ROOT);
         if (!REQUEST_METHODS.contains(verb)) {
@@ -2126,7 +2180,8 @@ public abstract class BaseApi {
                 this.<Object>invokeForResult(
                         new DescribedCall(
                                 "{{{undocumented.hookOperationId}}}", verb, path, queryParams, headerParams,
-                                body, List.of("application/json"), "application/json", null,
+                                body, List.of("application/json"), "application/json",
+                                credentialAllowed(path, config.getBaseUrl(), credentialOrigins) ? null : NO_AUTH,
                                 timeoutMillis, maxRetries, null, "{{{undocumented.hookOperationId}}}", path,
                                 null, null, omitHeaders, null),
                         null,

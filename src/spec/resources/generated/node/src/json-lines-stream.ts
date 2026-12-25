@@ -155,16 +155,11 @@ export class JsonLinesStream<T>
   }
 
   /** The number of lines read so far (of records or parts, for a body framed in them). */
-  get linesRead(): number {
+  private get linesRead(): number {
     if (this.recordSeparated) {
       return this.recordNumber;
     }
     return this.boundary === null ? this.lineNumber : this.partNumber;
-  }
-
-  /** Whether the stream has ended or was closed. */
-  get closed(): boolean {
-    return this.done;
   }
 
   private response(): {

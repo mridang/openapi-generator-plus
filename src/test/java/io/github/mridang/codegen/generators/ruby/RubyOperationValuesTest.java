@@ -342,14 +342,13 @@ class RubyOperationValuesTest {
         optionsArgument.put("isOptions", true);
         decorators.put("signatureArgs", List.of(optionsArgument));
         final Map<?, ?> plain = decide(operation(), decorators);
-        assertEquals("per-call options: the optional timeout, headers, max_retries, raw_query, raw_body,"
-                + " omit_headers and request_url",
+        assertEquals("The per-call timeout, retry count, headers, raw query, raw body, omitted headers and"
+                + " request URL.",
                 ((Map<?, ?>) ((List<?>) Objects.requireNonNull(plain.get("options"))).get(0)).get("optionDoc"));
         decorators.put("hasOptionsParam", true);
         final Map<?, ?> parameters = decide(operation(), decorators);
-        assertEquals("per-call options: the optional timeout, headers, max_retries, raw_query, raw_body,"
-                + " omit_headers and request_url, plus the query, header,"
-                + " form and cookie parameters",
+        assertEquals("The query, header, form and cookie parameters, and the per-call timeout, retry count, headers,"
+                + " raw query, raw body, omitted headers and request URL.",
                 ((Map<?, ?>) ((List<?>) Objects.requireNonNull(parameters.get("options"))).get(0)).get("optionDoc"));
     }
 
@@ -644,8 +643,8 @@ class RubyOperationValuesTest {
     void aDeprecatedParameterNotesItsDeprecationOnTheDocLine() {
         final CodegenParameter deprecated = new CodegenParameter();
         deprecated.isDeprecated = true;
-        assertEquals(" (deprecated)", parameter(deprecated).get("deprecatedNote"));
-        assertEquals("", parameter(new CodegenParameter()).get("deprecatedNote"));
+        assertEquals(" (optional) (deprecated)", parameter(deprecated).get("deprecatedNote"));
+        assertEquals(" (optional)", parameter(new CodegenParameter()).get("deprecatedNote"));
     }
 
     @Test

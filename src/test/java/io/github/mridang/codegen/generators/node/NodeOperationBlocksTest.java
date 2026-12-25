@@ -94,8 +94,7 @@ class NodeOperationBlocksTest {
         op.queryParams.add(query);
         assertEquals(List.of(Map.of("prefix", "options.", "name", "kind", "descriptionLine", "",
                 "label", " (optional)", "deprecatedNote", " (deprecated)",
-                "exampleLines", List.of(Map.of("prefix", "options.", "name", "kind", "line", "small - s")))),
-                view(op, Map.of()).get("optionParamLines"));
+                "exampleLines", List.of())), view(op, Map.of()).get("optionParamLines"));
     }
 
     @Test

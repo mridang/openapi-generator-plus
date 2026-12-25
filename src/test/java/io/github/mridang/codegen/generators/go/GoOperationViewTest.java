@@ -145,20 +145,21 @@ class GoOperationViewTest {
     final CodegenParameter id = param("Id", true);
     id.description = "the id";
     op.pathParams = new ArrayList<>(List.of(id, param("Other", true)));
-    assertEquals(List.of(Map.of("paramName", "id", "line", "the id")), view().argumentDocs());
+    assertEquals(List.of(Map.of("paramName", "id", "line", "the id (required)")), view().argumentDocs());
   }
 
   @Test
-  void theOptionsLineSaysWhetherTheOptionsHoldParameters() {
+  void theOptionsLineNamesTheParametersAndTheSettingsHaveALineOfTheirOwn() {
     assertEquals(List.of(), view().optionsDocLines());
     decisions.put("signatureArgs", List.of(Map.of("decidedSlot", DecidedArgumentSlot.class.cast(slot()))));
     assertEquals(
-        List.of("param options: Options for this operation; it has no parameters of its own, so pass nil."),
+        List.of("param options: The operation has no query, header, form or cookie parameters, so pass nil."),
         view().optionsDocLines());
     decisions.put("hasOptionsParam", true);
     assertEquals(
-        List.of("param options: Options for query, header, form, and cookie parameters."),
-        view().optionsDocLines());
+        List.of("param options: The query, header, form and cookie parameters."), view().optionsDocLines());
+    assertEquals("The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.",
+        view().callOptionsDoc());
   }
 
   private static Object slot() {

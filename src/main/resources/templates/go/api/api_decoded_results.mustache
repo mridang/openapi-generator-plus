@@ -37,25 +37,32 @@
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[{{{returnType}}}]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := {{{vendorExtensions.go.decodeCall}}}; err != nil {
 				return nil, attachResponseContext(err, response, "{{httpMethod}}", params.path)
 			}
+{{#vendorExtensions.decided.when.opHasMultiple2xx}}
+		} else if !isTextContentType(respContentType) {
+			/* The transport carries a binary body as base64 text: it is handed over as
+			 * the JSON string of a format: byte value, which decodes to the bytes. */
+			if err := decodeSuccess(response.StatusCode, []byte("\""+response.Body+"\""), &data); err != nil {
+				return nil, attachResponseContext(err, response, "{{httpMethod}}", params.path)
+			}
+{{/vendorExtensions.decided.when.opHasMultiple2xx}}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
 			 * could be carried in ApiHttpResponse.Body (a string); decode it back

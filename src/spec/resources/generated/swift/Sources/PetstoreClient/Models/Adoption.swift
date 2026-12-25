@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// Adoption An adoption request for a pet
+/// An adoption request for a pet
 /// Typed enum for Adoption.status.
 public enum AdoptionStatusEnum: String, Codable, Sendable, CaseIterable, CustomStringConvertible {
   case pending = "pending"

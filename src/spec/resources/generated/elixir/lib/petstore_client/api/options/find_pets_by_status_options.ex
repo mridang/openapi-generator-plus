@@ -12,11 +12,11 @@ defmodule PetstoreClient.Api.Options.FindPetsByStatusOptions do
   @moduledoc """
   Options for the `find_pets_by_status` operation.
 
-  ### `status` example — Available only
+  ### `status` example — Available only (Show only pets currently in stock)
 
       available
 
-  ### `status` example — Sold pets
+  ### `status` example — Sold pets (Show pets that have been sold)
 
       sold
   """

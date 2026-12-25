@@ -32,6 +32,9 @@ namespace {{packageName}};
 /// </summary>
 public sealed class {{clientClassName}} : {{clientInterfaceName}}
 {
+    /// <summary>The version of this SDK, which the default User-Agent and the telemetry scope carry.</summary>
+    public const string SdkVersion = "{{{packageVersion}}}";
+
     private readonly DefaultApiClient _apiClient;
     private readonly RequestApi _requestApi;
 
@@ -260,6 +263,8 @@ public sealed class {{clientClassName}} : {{clientInterfaceName}}
     /// <param name="path">
     /// A path that starts with <c>/</c>, joined to the base URL as it is written (a <c>?</c> in it
     /// starts the query), or an absolute <c>http://</c> or <c>https://</c> URL, which is used as it is.
+    /// An absolute URL gets the credential of the client only when its scheme, host and port are those
+    /// of the base URL or of an origin given with <see cref="RequestOptions.CredentialOrigins"/>.
     /// </param>
     /// <param name="query">
     /// Query parameters in the order of the map: a string, number or boolean value, or a list of
@@ -270,7 +275,7 @@ public sealed class {{clientClassName}} : {{clientInterfaceName}}
     /// Any JSON value, sent as JSON with <c>Content-Type: application/json</c> unless the headers
     /// name their own content type. A null body sends no body.
     /// </param>
-    /// <param name="options">The timeout, the retry count and the omitted default headers of this call, or null for none.</param>
+    /// <param name="options">The timeout, the retry count, the credential origins and the omitted default headers of this call, or null for the transport's.</param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
     /// <returns>
     /// The status code, the headers, the raw body, and in <c>Data</c> the decoded JSON of the
@@ -384,6 +389,7 @@ public sealed class {{clientClassName}} : {{clientInterfaceName}}
                         Body = body,
                         Accepts = JsonAccepts,
                         ContentType = "application/json",
+                        Auth = CredentialAllowed(path, Config.BaseUrl, options?.CredentialOrigins ?? []) ? null : NoAuth.Instance,
                         OperationName = "Client.request",
                         OperationId = "{{{undocumented.hookOperationId}}}",
                         UrlTemplate = path,

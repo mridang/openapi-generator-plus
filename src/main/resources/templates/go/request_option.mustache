@@ -68,6 +68,9 @@ type callSettings struct {
 	requestURL  string
 	err         error
 
+	/* The origins Request may send the credential to besides that of the base URL. */
+	credentialOrigins []string
+
 	/* The stream settings: they apply to an operation that returns a stream and
 	 * are ignored by any other. */
 	idleTimeout    *time.Duration
@@ -213,6 +216,18 @@ func WithRawBody(rawBody map[string]any) RequestOption {
 	}
 	return func(s *callSettings) {
 		s.rawBody = copied
+	}
+}
+
+// WithCredentialOrigins names the origins, such as "https://files.example.com",
+// that a Request with an absolute URL may send the credential of the client to,
+// besides the origin of the base URL. An origin is the scheme, the host and the
+// port. A request to any other origin goes out without the credential. An
+// operation of the specification ignores it.
+func WithCredentialOrigins(origins ...string) RequestOption {
+	copied := append([]string(nil), origins...)
+	return func(s *callSettings) {
+		s.credentialOrigins = copied
 	}
 }
 

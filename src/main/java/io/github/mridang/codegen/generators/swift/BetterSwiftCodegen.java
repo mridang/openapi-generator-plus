@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.swift;
 
+import io.github.mridang.codegen.generators.model.DocExamples;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -80,16 +81,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
                 "Version of the generated Swift package (default: 1.0.0).").defaultValue("1.0.0"));
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "Source repository URL, listed in the README Package section."));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "Project home page, listed in the README Package section."));
-        cliOptions.add(CliOption.newString("authors",
-                "Package authors, listed in the README Package section."));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "Documentation URL, listed in the README Package section."));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "Issue tracker URL, listed in the README Package section."));
     }
 
     /**
@@ -593,6 +584,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                             "ObjectSerializerTests.swift");
             filePlan.add(
                             "test/BaseApiTests.mustache", testDir, "BaseApiTests.swift");
+            filePlan.add("test/PaginatorTests.mustache", testDir, "PaginatorTests.swift");
             filePlan.add(
                             "test/ClientTests.mustache",
                             testDir,
@@ -826,6 +818,14 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             final Object description = row.get("description");
             final boolean required = OptionalBlock.isSet(row.get("required"));
             row.put("swiftDocs", OptionalBlock.of(description == null ? null : comment.apply(description.toString())));
+            final List<String> examples = new ArrayList<>();
+            if (row.get("pluralExamples") instanceof List<?> declared) {
+                for (final Object example : declared) {
+                    final Map<?, ?> entry = (Map<?, ?>) example;
+                    examples.add(comment.apply(DocExamples.label(entry) + ": " + entry.get("value")));
+                }
+            }
+            row.put("swiftExamples", examples);
             row.put("swiftDeprecations", OptionalBlock.of(OptionalBlock.isSet(row.get("deprecated"))
                     ? "@available(*, deprecated, message: \"This parameter is deprecated.\")" : null));
             row.put("swiftOptionalMark", !required || OptionalBlock.isSet(row.get("requiredNullable")) ? "?" : "");

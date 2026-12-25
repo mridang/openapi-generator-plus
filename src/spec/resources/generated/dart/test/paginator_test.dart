@@ -14,6 +14,7 @@ import 'dart:io' as io;
 import 'package:test/test.dart';
 import 'package:petstore_client/petstore_client.dart';
 import 'package:petstore_client/src/link_header.dart';
+import 'package:petstore_client/src/paginator.dart' show PaginatorFactory;
 
 /// One request a paged-list server saw: the path, the decoded query and the
 /// headers (lower-cased names).
@@ -1172,7 +1173,7 @@ void main() {
       tags: ['pagination033'],
       () async {
         final asked = <String?>[];
-        final pages = Paginator.ofLink<String, List<String>>(
+        final pages = PaginatorFactory.ofLink<String, List<String>>(
           baseUrl: 'http://localhost/items',
           fetch: (url) async {
             asked.add(url);
@@ -1240,7 +1241,7 @@ void main() {
       () async {
         for (final next in ['', '  ']) {
           var requests = 0;
-          final pages = Paginator.ofNextUrl<String, List<String>>(
+          final pages = PaginatorFactory.ofNextUrl<String, List<String>>(
             baseUrl: 'http://localhost/items',
             fetch: (_) async {
               requests++;
@@ -1266,7 +1267,7 @@ void main() {
       tags: ['pagination035'],
       () async {
         final urls = <String?>[];
-        final pages = Paginator.ofNextUrl<String, List<String>>(
+        final pages = PaginatorFactory.ofNextUrl<String, List<String>>(
           baseUrl: 'http://localhost/items',
           fetch: (url) async {
             urls.add(url);

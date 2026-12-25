@@ -85,6 +85,12 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     /// <inheritdoc/>
     public bool Jitter => _transportOptions.Jitter;
 
+    /* The settings a call that names neither runs under: the replay after a 401 gets what the
+       first send left of them. */
+    internal int? CallTimeout => _transportOptions.Timeout;
+
+    internal int CallMaxRetries => _transportOptions.MaxRetries;
+
     /// <inheritdoc/>
     public string? IdempotencyHeader => IdempotencyHeaderFor([]);
 
@@ -995,6 +1001,8 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             AttemptState state = new();
             TimeSpan delay;
             RetryInfo retry;
+            T? refused = default;
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
             try
             {
                 T result = await send(attemptHeaders, body, timeoutSource, state, timeoutToken)
@@ -1024,7 +1032,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 {
                     return result;
                 }
-                discard(result);
+                refused = result;
                 retry = new RetryInfo(attempt + 1, delay, statusOf(result), null);
             }
             catch (Errors.NetworkException ex) when (
@@ -1045,24 +1053,48 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 {
                     throw;
                 }
+                failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex);
                 retry = new RetryInfo(attempt + 1, delay, 0, ex);
             }
 
-            onRetry?.Invoke(retry);
+            bool reported = false;
             try
             {
-                await {{builtin.Task}}.Delay(delay, clock, timeoutToken).ConfigureAwait(false);
+                onRetry?.Invoke(retry);
+                try
+                {
+                    await {{builtin.Task}}.Delay(delay, clock, timeoutToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException ex) when (timeoutSource?.IsCancellationRequested == true)
+                {
+                    throw new Errors.NetworkTimeoutException("Request timed out", ex);
+                }
+                attempt++;
+                /* Every retry is a fresh request: the headers are rebuilt, so a
+                   token that went stale while waiting is fetched again. When the SDK
+                   fails to obtain it, the failure that asked for the retry is the
+                   answer; any other error is the caller's own, of a token listener or
+                   a token provider, and is thrown unchanged. */
+                if (refreshHeaders != null)
+                {
+                    try
+                    {
+                        attemptHeaders = await refreshHeaders().ConfigureAwait(false);
+                    }
+                    catch (Errors.{{rootErrorClassName}})
+                    {
+                        failure?.Throw();
+                        reported = true;
+                        return refused!;
+                    }
+                }
             }
-            catch (OperationCanceledException ex) when (timeoutSource?.IsCancellationRequested == true)
+            finally
             {
-                throw new Errors.NetworkTimeoutException("Request timed out", ex);
-            }
-            attempt++;
-            /* Every retry is a fresh request: the headers are rebuilt, so a
-               token that went stale while waiting is fetched again. */
-            if (refreshHeaders != null)
-            {
-                attemptHeaders = await refreshHeaders().ConfigureAwait(false);
+                if (!reported && failure is null)
+                {
+                    discard(refused!);
+                }
             }
         }
     }
@@ -2087,6 +2119,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         return text;
     }
 
+    /// <summary>Whether two URLs share the scheme, the host and the port.</summary>
     internal static bool SameOrigin({{builtin.Uri}} a, {{builtin.Uri}} b)
     {
         if (!string.Equals(a.Scheme, b.Scheme, StringComparison.OrdinalIgnoreCase))

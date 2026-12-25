@@ -36,7 +36,7 @@ module Petstore::Client
       end
 
       # Audit the shelves, answering with the slots or with a task that was accepted
-      # @param options [AuditShelvesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [AuditShelvesOptions] The per-call timeout, retry count, headers and raw query.
       # @return [AuditShelvesResponse]
       # @raise [ApiException] if fails to make API call
       def audit_shelves(options = nil)
@@ -57,122 +57,62 @@ module Petstore::Client
         result.data
       end
 
+      # Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def audit_shelves_with_http_info(options = nil)
-        call = audit_shelves_call_description(options)
-        invoke_api_for_result(*call.arguments, { 200 => 'Array<ShelfSlot>', 202 => 'Hash<String, Object>' }, call.auth, **call.settings)
-      end
-
-      # Performs the audit_shelves operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [AuditShelvesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def audit_shelves_with_streaming_response(options = nil)
-        call = audit_shelves_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of audit_shelves and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [AuditShelvesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def audit_shelves_as_request(options = nil)
-        build_request(audit_shelves_call_description(options))
-      end
-
-      # Checks the arguments of audit_shelves and describes its call.
-      #
-      # @api private
-      def audit_shelves_call_description(options = nil)
         path = '/store/shelf-audit'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.audit_shelves',
-              spec_operation_id: 'auditShelves',
-              url_template: '/store/shelf-audit',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          { 200 => 'Array<ShelfSlot>', 202 => 'Hash<String, Object>' },
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.audit_shelves',
+          spec_operation_id: 'auditShelves',
+          url_template: '/store/shelf-audit',
+          request_options: options
         )
       end
-      private :audit_shelves_call_description
 
       # Checks the ticket audit log
-      # @param options [Auditr153Options] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [Auditr153Options] The per-call timeout, retry count, headers and raw query.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def auditr153(options = nil)
         auditr153_with_http_info(options).data
       end
 
+      # Checks the ticket audit log, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def auditr153_with_http_info(options = nil)
-        call = auditr153_call_description(options)
-        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
-      end
-
-      # Builds the request of auditr153 and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [Auditr153Options] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def auditr153_as_request(options = nil)
-        build_request(auditr153_call_description(options))
-      end
-
-      # Checks the arguments of auditr153 and describes its call.
-      #
-      # @api private
-      def auditr153_call_description(options = nil)
         path = '/store/tickets/audits'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              [],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.auditr153',
-              spec_operation_id: 'AUDIT_r153',
-              url_template: '/store/tickets/audits',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          [],
+          'application/json',
+          nil,
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.auditr153',
+          spec_operation_id: 'AUDIT_r153',
+          url_template: '/store/tickets/audits',
+          request_options: options
         )
       end
-      private :auditr153_call_description
 
       # Count the shelves, answering with the counts or with a task that was accepted
-      # @param options [CountShelvesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [CountShelvesOptions] The per-call timeout, retry count, headers and raw query.
       # @return [CountShelvesResponse]
       # @raise [ApiException] if fails to make API call
       def count_shelves(options = nil)
@@ -193,68 +133,32 @@ module Petstore::Client
         result.data
       end
 
+      # Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def count_shelves_with_http_info(options = nil)
-        call = count_shelves_call_description(options)
-        invoke_api_for_result(*call.arguments, { 200 => 'ShelfCounts', 203 => 'Hash<String, ShelfSlot>' }, call.auth, **call.settings)
-      end
-
-      # Performs the count_shelves operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [CountShelvesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def count_shelves_with_streaming_response(options = nil)
-        call = count_shelves_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of count_shelves and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [CountShelvesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def count_shelves_as_request(options = nil)
-        build_request(count_shelves_call_description(options))
-      end
-
-      # Checks the arguments of count_shelves and describes its call.
-      #
-      # @api private
-      def count_shelves_call_description(options = nil)
         path = '/store/shelf-count'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.count_shelves',
-              spec_operation_id: 'countShelves',
-              url_template: '/store/shelf-count',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          { 200 => 'ShelfCounts', 203 => 'Hash<String, ShelfSlot>' },
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.count_shelves',
+          spec_operation_id: 'countShelves',
+          url_template: '/store/shelf-count',
+          request_options: options
         )
       end
-      private :count_shelves_call_description
 
       # Create an account
-      # @param account [Account]
-      # @param options [CreateAccountOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param account [Account] (required)
+      # @param options [CreateAccountOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Account]
       # @raise [ApiException] if fails to make API call
       def create_account(account, options = nil)
@@ -275,42 +179,10 @@ module Petstore::Client
         result.data
       end
 
+      # Create an account, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def create_account_with_http_info(account, options = nil)
-        call = create_account_call_description(account, options)
-        invoke_api_for_result(*call.arguments, 'Account', call.auth, **call.settings)
-      end
-
-      # Performs the create_account operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param account [Account]
-      # @param options [CreateAccountOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def create_account_with_streaming_response(account, options = nil)
-        call = create_account_call_description(account, options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of create_account and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param account [Account]
-      # @param options [CreateAccountOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def create_account_as_request(account, options = nil)
-        build_request(create_account_call_description(account, options))
-      end
-
-      # Checks the arguments of create_account and describes its call.
-      #
-      # @api private
-      def create_account_call_description(account, options = nil)
         if account.nil?
           raise ArgumentError,
                 "Missing the required parameter 'account' when calling StoreApi.create_account"
@@ -328,28 +200,22 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(account, 'Account')
-        at_request_url(
-          CallDescription.new(
-            [
-              :POST, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.create_account',
-              spec_operation_id: 'createAccount',
-              url_template: '/store/account',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Account',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.create_account',
+          spec_operation_id: 'createAccount',
+          url_template: '/store/account',
+          request_options: options
         )
       end
-      private :create_account_call_description
 
       # Delete purchase order by ID
-      # @param order_id [Integer] ID of the order to delete
-      # @param options [DeleteOrderOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param order_id [Integer] ID of the order to delete (required)
+      # @param options [DeleteOrderOptions] The per-call timeout, retry count, headers and raw query.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -358,31 +224,12 @@ module Petstore::Client
         delete_order_with_http_info(order_id, options).data
       end
 
+      # Delete purchase order by ID, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def delete_order_with_http_info(order_id, options = nil)
-        call = delete_order_call_description(order_id, options)
-        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
-      end
-
-      # Builds the request of delete_order and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param order_id [Integer] ID of the order to delete
-      # @param options [DeleteOrderOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def delete_order_as_request(order_id, options = nil)
-        build_request(delete_order_call_description(order_id, options))
-      end
-
-      # Checks the arguments of delete_order and describes its call.
-      #
-      # @api private
-      def delete_order_call_description(order_id, options = nil)
         if order_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'orderId' when calling StoreApi.delete_order"
@@ -395,251 +242,171 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :DELETE, path, query_params, header_params, request_body,
-              [],
-              'application/json'
-            ],
-            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-            {
-              operation_id: 'StoreApi.delete_order',
-              spec_operation_id: 'deleteOrder',
-              url_template: '/store/order/{orderId}',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :DELETE, path, query_params, header_params, request_body,
+          [],
+          'application/json',
+          nil,
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'StoreApi.delete_order',
+          spec_operation_id: 'deleteOrder',
+          url_template: '/store/order/{orderId}',
+          request_options: options
         )
       end
-      private :delete_order_call_description
 
       # Exports every order as JSON Lines, with an item schema beside the array schema
-      # @param options [ExportOrderLinesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [ExportOrderLinesOptions] The per-call timeout, retry count, headers and raw query.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [JsonLinesStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
       def export_order_lines_stream(options = nil, stream_options = nil)
-        call = export_order_lines_call_description(options)
-        invoke_api_for_json_lines(
-          *call.arguments, call.auth,
-          item_type: 'Order',
-          stream_options: stream_options,
-          **call.settings
-        )
-      end
-
-      # Builds the request of export_order_lines and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [ExportOrderLinesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def export_order_lines_stream_as_request(options = nil, stream_options = nil)
-        build_request(export_order_lines_call_description(options), stream_options)
-      end
-
-      # Checks the arguments of export_order_lines and describes its call.
-      #
-      # @api private
-      def export_order_lines_call_description(options = nil)
         path = '/store/orders/lines'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/x-ndjson'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.export_order_lines',
-              spec_operation_id: 'exportOrderLines',
-              url_template: '/store/orders/lines',
-              request_options: options
-            }
-          )
+        invoke_api_for_json_lines(
+          :GET, path, query_params, header_params, request_body,
+          ['application/x-ndjson'],
+          'application/json',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.export_order_lines',
+          spec_operation_id: 'exportOrderLines',
+          url_template: '/store/orders/lines',
+          request_options: options,
+          item_type: 'Order',
+          stream_options: stream_options
         )
       end
-      private :export_order_lines_call_description
 
       # Exports every order as a multipart/mixed body, one order per part
-      # @param options [ExportOrderPartsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [ExportOrderPartsOptions] The per-call timeout, retry count, headers and raw query.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [JsonLinesStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
       def export_order_parts_stream(options = nil, stream_options = nil)
-        call = export_order_parts_call_description(options)
-        invoke_api_for_json_lines(
-          *call.arguments, call.auth,
-          item_type: 'Order',
-          stream_options: stream_options,
-          **call.settings
-        )
-      end
-
-      # Builds the request of export_order_parts and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [ExportOrderPartsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def export_order_parts_stream_as_request(options = nil, stream_options = nil)
-        build_request(export_order_parts_call_description(options), stream_options)
-      end
-
-      # Checks the arguments of export_order_parts and describes its call.
-      #
-      # @api private
-      def export_order_parts_call_description(options = nil)
         path = '/store/orders/parts'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['multipart/mixed'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.export_order_parts',
-              spec_operation_id: 'exportOrderParts',
-              url_template: '/store/orders/parts',
-              request_options: options
-            }
-          )
+        invoke_api_for_json_lines(
+          :GET, path, query_params, header_params, request_body,
+          ['multipart/mixed'],
+          'application/json',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.export_order_parts',
+          spec_operation_id: 'exportOrderParts',
+          url_template: '/store/orders/parts',
+          request_options: options,
+          item_type: 'Order',
+          stream_options: stream_options
         )
       end
-      private :export_order_parts_call_description
 
       # Exports every order as JSON Lines
-      # @param options [ExportOrdersOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [ExportOrdersOptions] The per-call timeout, retry count, headers and raw query.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [JsonLinesStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
       def export_orders_stream(options = nil, stream_options = nil)
-        call = export_orders_call_description(options)
-        invoke_api_for_json_lines(
-          *call.arguments, call.auth,
-          item_type: 'Order',
-          stream_options: stream_options,
-          **call.settings
-        )
-      end
-
-      # Builds the request of export_orders and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [ExportOrdersOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def export_orders_stream_as_request(options = nil, stream_options = nil)
-        build_request(export_orders_call_description(options), stream_options)
-      end
-
-      # Checks the arguments of export_orders and describes its call.
-      #
-      # @api private
-      def export_orders_call_description(options = nil)
         path = '/store/orders/export'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/x-ndjson'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.export_orders',
-              spec_operation_id: 'exportOrders',
-              url_template: '/store/orders/export',
-              request_options: options
-            }
-          )
+        invoke_api_for_json_lines(
+          :GET, path, query_params, header_params, request_body,
+          ['application/x-ndjson'],
+          'application/json',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.export_orders',
+          spec_operation_id: 'exportOrders',
+          url_template: '/store/orders/export',
+          request_options: options,
+          item_type: 'Order',
+          stream_options: stream_options
         )
       end
-      private :export_orders_call_description
 
       # Exports every order as a JSON text sequence
-      # @param options [ExportOrdersSequenceOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [ExportOrdersSequenceOptions] The per-call timeout, retry count, headers and raw query.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [JsonLinesStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
       def export_orders_sequence_stream(options = nil, stream_options = nil)
-        call = export_orders_sequence_call_description(options)
-        invoke_api_for_json_lines(
-          *call.arguments, call.auth,
-          item_type: 'Order',
-          stream_options: stream_options, record_separated: true,
-          **call.settings
-        )
-      end
-
-      # Builds the request of export_orders_sequence and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [ExportOrdersSequenceOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def export_orders_sequence_stream_as_request(options = nil, stream_options = nil)
-        build_request(export_orders_sequence_call_description(options), stream_options)
-      end
-
-      # Checks the arguments of export_orders_sequence and describes its call.
-      #
-      # @api private
-      def export_orders_sequence_call_description(options = nil)
         path = '/store/orders/sequence'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json-seq'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.export_orders_sequence',
-              spec_operation_id: 'exportOrdersSequence',
-              url_template: '/store/orders/sequence',
-              request_options: options
-            }
-          )
+        invoke_api_for_json_lines(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json-seq'],
+          'application/json',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.export_orders_sequence',
+          spec_operation_id: 'exportOrdersSequence',
+          url_template: '/store/orders/sequence',
+          request_options: options,
+          item_type: 'Order',
+          stream_options: stream_options,
+          record_separated: true
         )
       end
-      private :export_orders_sequence_call_description
+
+      # Export the shelves, answering with the file or with the receipt of an export that was accepted
+      # @param options [ExportShelvesOptions] The per-call timeout, retry count, headers and raw query.
+      # @return [ExportShelvesResponse]
+      # @raise [ApiException] if fails to make API call
+      def export_shelves(options = nil)
+        result = export_shelves_with_http_info(options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiException.new(
+            message: 'Expected a response body for export_shelves but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      def export_shelves_with_http_info(options = nil)
+        path = '/store/shelf-export'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/octet-stream', 'application/json'],
+          'application/json',
+          { 200 => 'ByteArray', 202 => 'ReservationReceipt' },
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.export_shelves',
+          spec_operation_id: 'exportShelves',
+          url_template: '/store/shelf-export',
+          request_options: options
+        )
+      end
 
       # Returns the latest order change, or streams the changes as server-sent events
-      # @param options [FollowOrdersOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [FollowOrdersOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Order]
       # @raise [ApiException] if fails to make API call
       def follow_orders(options = nil)
@@ -660,125 +427,59 @@ module Petstore::Client
         result.data
       end
 
+      # Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def follow_orders_with_http_info(options = nil)
-        call = follow_orders_call_description(options)
-        invoke_api_for_result(*call.arguments, 'Order', call.auth, **call.settings)
-      end
-
-      # Performs the follow_orders operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [FollowOrdersOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def follow_orders_with_streaming_response(options = nil)
-        call = follow_orders_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of follow_orders and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [FollowOrdersOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def follow_orders_as_request(options = nil)
-        build_request(follow_orders_call_description(options))
-      end
-
-      # Checks the arguments of follow_orders and describes its call.
-      #
-      # @api private
-      def follow_orders_call_description(options = nil)
         path = '/store/orders/feed'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.follow_orders',
-              spec_operation_id: 'followOrders',
-              url_template: '/store/orders/feed',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Order',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.follow_orders',
+          spec_operation_id: 'followOrders',
+          url_template: '/store/orders/feed',
+          request_options: options
         )
       end
-      private :follow_orders_call_description
 
       # Returns the latest order change, or streams the changes as server-sent events
-      # @param options [FollowOrdersOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [FollowOrdersOptions] The per-call timeout, retry count, headers and raw query.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [SseStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
       def follow_orders_stream(options = nil, stream_options = nil)
-        call = follow_orders_stream_call_description(options)
-        invoke_api_for_sse(
-          *call.arguments, call.auth,
-          item_type: 'Order',
-          terminator: nil,
-          stream_options: stream_options,
-          **call.settings
-        )
-      end
-
-      # Builds the request of follow_orders and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [FollowOrdersOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def follow_orders_stream_as_request(options = nil, stream_options = nil)
-        build_request(follow_orders_stream_call_description(options), stream_options)
-      end
-
-      # Checks the arguments of follow_orders and describes its call.
-      #
-      # @api private
-      def follow_orders_stream_call_description(options = nil)
         path = '/store/orders/feed'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['text/event-stream'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.follow_orders',
-              spec_operation_id: 'followOrders',
-              url_template: '/store/orders/feed',
-              request_options: options
-            }
-          )
+        invoke_api_for_sse(
+          :GET, path, query_params, header_params, request_body,
+          ['text/event-stream'],
+          'application/json',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.follow_orders',
+          spec_operation_id: 'followOrders',
+          url_template: '/store/orders/feed',
+          request_options: options,
+          item_type: 'Order',
+          terminator: nil,
+          stream_options: stream_options
         )
       end
-      private :follow_orders_stream_call_description
 
       # Read the audit trail, which needs a bearer token and an API key together
       # One security requirement that names two schemes, so a request carries both credentials.
-      # @param options [GetAuditTrailOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [GetAuditTrailOptions] The per-call timeout, retry count, headers and raw query.
       # @return [ApiResponse]
       # @raise [ApiException] if fails to make API call
       def get_audit_trail(options = nil)
@@ -799,68 +500,32 @@ module Petstore::Client
         result.data
       end
 
+      # Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_audit_trail_with_http_info(options = nil)
-        call = get_audit_trail_call_description(options)
-        invoke_api_for_result(*call.arguments, 'ApiResponse', call.auth, **call.settings)
-      end
-
-      # Performs the get_audit_trail operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [GetAuditTrailOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_audit_trail_with_streaming_response(options = nil)
-        call = get_audit_trail_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_audit_trail and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [GetAuditTrailOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_audit_trail_as_request(options = nil)
-        build_request(get_audit_trail_call_description(options))
-      end
-
-      # Checks the arguments of get_audit_trail and describes its call.
-      #
-      # @api private
-      def get_audit_trail_call_description(options = nil)
         path = '/store/audit'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            requirement_authenticator(['petStoreBearer', 'apiKeyHeader']),
-            {
-              operation_id: 'StoreApi.get_audit_trail',
-              spec_operation_id: 'getAuditTrail',
-              url_template: '/store/audit',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'ApiResponse',
+          requirement_authenticator(['petStoreBearer', 'apiKeyHeader']),
+          operation_id: 'StoreApi.get_audit_trail',
+          spec_operation_id: 'getAuditTrail',
+          url_template: '/store/audit',
+          request_options: options
         )
       end
-      private :get_audit_trail_call_description
 
       # Echoes a swatch supplied via path, query and header parameters.
-      # @param path_swatch [Swatch]
-      # @param options [GetBySwatchOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
+      # @param path_swatch [Swatch] (required)
+      # @param options [GetBySwatchOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       # @return [Category]
       # @raise [ApiException] if fails to make API call
       def get_by_swatch(path_swatch, options = nil)
@@ -881,42 +546,10 @@ module Petstore::Client
         result.data
       end
 
+      # Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_by_swatch_with_http_info(path_swatch, options = nil)
-        call = get_by_swatch_call_description(path_swatch, options)
-        invoke_api_for_result(*call.arguments, 'Category', call.auth, **call.settings)
-      end
-
-      # Performs the get_by_swatch operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param path_swatch [Swatch]
-      # @param options [GetBySwatchOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_by_swatch_with_streaming_response(path_swatch, options = nil)
-        call = get_by_swatch_call_description(path_swatch, options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_by_swatch and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param path_swatch [Swatch]
-      # @param options [GetBySwatchOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_by_swatch_as_request(path_swatch, options = nil)
-        build_request(get_by_swatch_call_description(path_swatch, options))
-      end
-
-      # Checks the arguments of get_by_swatch and describes its call.
-      #
-      # @api private
-      def get_by_swatch_call_description(path_swatch, options = nil)
         if path_swatch.nil?
           raise ArgumentError,
                 "Missing the required parameter 'pathSwatch' when calling StoreApi.get_by_swatch"
@@ -938,27 +571,21 @@ module Petstore::Client
         header_params = {}
         header_params['Preferred-Swatch'] = ::Petstore::Client::ValueSerializer.serialize_styled('Preferred-Swatch', options.preferred_swatch, :header, 'Swatch', nil, 'simple', false).to_s unless options.nil? || options.preferred_swatch.nil?
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_by_swatch',
-              spec_operation_id: 'getBySwatch',
-              url_template: '/store/by-swatch/{pathSwatch}',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Category',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_by_swatch',
+          spec_operation_id: 'getBySwatch',
+          url_template: '/store/by-swatch/{pathSwatch}',
+          request_options: options
         )
       end
-      private :get_by_swatch_call_description
 
       # Returns a model exercising schema defaults on deserialize.
-      # @param options [GetDefaultsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [GetDefaultsOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Defaults]
       # @raise [ApiException] if fails to make API call
       def get_defaults(options = nil)
@@ -979,67 +606,31 @@ module Petstore::Client
         result.data
       end
 
+      # Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_defaults_with_http_info(options = nil)
-        call = get_defaults_call_description(options)
-        invoke_api_for_result(*call.arguments, 'Defaults', call.auth, **call.settings)
-      end
-
-      # Performs the get_defaults operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [GetDefaultsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_defaults_with_streaming_response(options = nil)
-        call = get_defaults_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_defaults and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [GetDefaultsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_defaults_as_request(options = nil)
-        build_request(get_defaults_call_description(options))
-      end
-
-      # Checks the arguments of get_defaults and describes its call.
-      #
-      # @api private
-      def get_defaults_call_description(options = nil)
         path = '/store/defaults'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_defaults',
-              spec_operation_id: 'getDefaults',
-              url_template: '/store/defaults',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Defaults',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_defaults',
+          spec_operation_id: 'getDefaults',
+          url_template: '/store/defaults',
+          request_options: options
         )
       end
-      private :get_defaults_call_description
 
       # Returns a department (mutual-recursion codegen fixture).
-      # @param options [GetDepartmentOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [GetDepartmentOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Department]
       # @raise [ApiException] if fails to make API call
       def get_department(options = nil)
@@ -1060,67 +651,31 @@ module Petstore::Client
         result.data
       end
 
+      # Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_department_with_http_info(options = nil)
-        call = get_department_call_description(options)
-        invoke_api_for_result(*call.arguments, 'Department', call.auth, **call.settings)
-      end
-
-      # Performs the get_department operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [GetDepartmentOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_department_with_streaming_response(options = nil)
-        call = get_department_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_department and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [GetDepartmentOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_department_as_request(options = nil)
-        build_request(get_department_call_description(options))
-      end
-
-      # Checks the arguments of get_department and describes its call.
-      #
-      # @api private
-      def get_department_call_description(options = nil)
         path = '/store/department'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_department',
-              spec_operation_id: 'getDepartment',
-              url_template: '/store/department',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Department',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_department',
+          spec_operation_id: 'getDepartment',
+          url_template: '/store/department',
+          request_options: options
         )
       end
-      private :get_department_call_description
 
       # Returns categories grouped into an array of string-keyed maps.
-      # @param options [GetGroupedCategoriesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [GetGroupedCategoriesOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Array<Hash<String, Category>>]
       # @raise [ApiException] if fails to make API call
       def get_grouped_categories(options = nil)
@@ -1141,67 +696,31 @@ module Petstore::Client
         result.data
       end
 
+      # Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_grouped_categories_with_http_info(options = nil)
-        call = get_grouped_categories_call_description(options)
-        invoke_api_for_result(*call.arguments, 'Array<Hash<String, Category>>', call.auth, **call.settings)
-      end
-
-      # Performs the get_grouped_categories operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [GetGroupedCategoriesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_grouped_categories_with_streaming_response(options = nil)
-        call = get_grouped_categories_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_grouped_categories and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [GetGroupedCategoriesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_grouped_categories_as_request(options = nil)
-        build_request(get_grouped_categories_call_description(options))
-      end
-
-      # Checks the arguments of get_grouped_categories and describes its call.
-      #
-      # @api private
-      def get_grouped_categories_call_description(options = nil)
         path = '/store/grouped-categories'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_grouped_categories',
-              spec_operation_id: 'getGroupedCategories',
-              url_template: '/store/grouped-categories',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Array<Hash<String, Category>>',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_grouped_categories',
+          spec_operation_id: 'getGroupedCategories',
+          url_template: '/store/grouped-categories',
+          request_options: options
         )
       end
-      private :get_grouped_categories_call_description
 
       # Returns pet inventories by status
-      # @param options [GetInventoryOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [GetInventoryOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Hash<String, Integer>]
       # @raise [ApiException] if fails to make API call
       def get_inventory(options = nil)
@@ -1222,70 +741,34 @@ module Petstore::Client
         result.data
       end
 
+      # Returns pet inventories by status, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_inventory_with_http_info(options = nil)
-        call = get_inventory_call_description(options)
-        invoke_api_for_result(*call.arguments, 'Hash<String, Integer>', call.auth, **call.settings)
-      end
-
-      # Performs the get_inventory operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [GetInventoryOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_inventory_with_streaming_response(options = nil)
-        call = get_inventory_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_inventory and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [GetInventoryOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_inventory_as_request(options = nil)
-        build_request(get_inventory_call_description(options))
-      end
-
-      # Checks the arguments of get_inventory and describes its call.
-      #
-      # @api private
-      def get_inventory_call_description(options = nil)
         path = '/store/inventory'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_inventory',
-              spec_operation_id: 'getInventory',
-              url_template: '/store/inventory',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Hash<String, Integer>',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_inventory',
+          spec_operation_id: 'getInventory',
+          url_template: '/store/inventory',
+          request_options: options
         )
       end
-      private :get_inventory_call_description
 
       # Read a ledger entry, whose path parameter is named like a local of the generated method
       # The query parameter has the wire name of a path parameter, and the path parameter is named path.
-      # @param account_id [String]
-      # @param path_param [String]
-      # @param options [GetLedgerEntryOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
+      # @param account_id [String] (required)
+      # @param path_param [String] (required)
+      # @param options [GetLedgerEntryOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       # @return [ApiResponse]
       # @raise [ApiException] if fails to make API call
       def get_ledger_entry(account_id, path_param, options = nil)
@@ -1306,44 +789,10 @@ module Petstore::Client
         result.data
       end
 
+      # Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_ledger_entry_with_http_info(account_id, path_param, options = nil)
-        call = get_ledger_entry_call_description(account_id, path_param, options)
-        invoke_api_for_result(*call.arguments, 'ApiResponse', call.auth, **call.settings)
-      end
-
-      # Performs the get_ledger_entry operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param account_id [String]
-      # @param path_param [String]
-      # @param options [GetLedgerEntryOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_ledger_entry_with_streaming_response(account_id, path_param, options = nil)
-        call = get_ledger_entry_call_description(account_id, path_param, options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_ledger_entry and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param account_id [String]
-      # @param path_param [String]
-      # @param options [GetLedgerEntryOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_ledger_entry_as_request(account_id, path_param, options = nil)
-        build_request(get_ledger_entry_call_description(account_id, path_param, options))
-      end
-
-      # Checks the arguments of get_ledger_entry and describes its call.
-      #
-      # @api private
-      def get_ledger_entry_call_description(account_id, path_param, options = nil)
         if account_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'accountId' when calling StoreApi.get_ledger_entry"
@@ -1380,27 +829,21 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-            {
-              operation_id: 'StoreApi.get_ledger_entry',
-              spec_operation_id: 'getLedgerEntry',
-              url_template: '/store/ledgers/{accountId}/{path}',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'ApiResponse',
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'StoreApi.get_ledger_entry',
+          spec_operation_id: 'getLedgerEntry',
+          url_template: '/store/ledgers/{accountId}/{path}',
+          request_options: options
         )
       end
-      private :get_ledger_entry_call_description
 
       # Returns a matrix as an array of integer arrays.
-      # @param options [GetMatrixOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [GetMatrixOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Array<Array<Integer>>]
       # @raise [ApiException] if fails to make API call
       def get_matrix(options = nil)
@@ -1421,69 +864,34 @@ module Petstore::Client
         result.data
       end
 
+      # Returns a matrix as an array of integer arrays, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_matrix_with_http_info(options = nil)
-        call = get_matrix_call_description(options)
-        invoke_api_for_result(*call.arguments, 'Array<Array<Integer>>', call.auth, **call.settings)
-      end
-
-      # Performs the get_matrix operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [GetMatrixOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_matrix_with_streaming_response(options = nil)
-        call = get_matrix_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_matrix and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [GetMatrixOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_matrix_as_request(options = nil)
-        build_request(get_matrix_call_description(options))
-      end
-
-      # Checks the arguments of get_matrix and describes its call.
-      #
-      # @api private
-      def get_matrix_call_description(options = nil)
         path = '/store/matrix'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_matrix',
-              spec_operation_id: 'getMatrix',
-              url_template: '/store/matrix',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Array<Array<Integer>>',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_matrix',
+          spec_operation_id: 'getMatrix',
+          url_template: '/store/matrix',
+          request_options: options
         )
       end
-      private :get_matrix_call_description
 
       # Reads a memo from the server its path declares
-      # @param memo_id [String] The memo to address
+      # @param memo_id [String] The memo to address (required)
       # Example for +memo_id+ — Example: m1
-      # @param options [GetMemoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [GetMemoOptions] The per-call timeout, retry count, headers and raw query.
+      # @param server [Object, nil] The server to send the request to, or nil for the default.
       #
       # Response 200 example: A short memo
       # <tt>{"memoId":"m1","text":"Restock on Friday"}</tt>
@@ -1511,48 +919,12 @@ module Petstore::Client
         result.data
       end
 
+      # Reads a memo from the server its path declares, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       # @raise [::Petstore::Client::Errors::ServerException] on HTTP 5XX
       def get_memo_with_http_info(memo_id, options = nil, server: nil)
-        call = get_memo_call_description(memo_id, options, server: server)
-        invoke_api_for_result(*call.arguments, 'Memo', call.auth, **call.settings)
-      end
-
-      # Performs the get_memo operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param memo_id [String] The memo to address
-      # Example for +memo_id+ — Example: m1
-      # @param options [GetMemoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
-      # @raise [::Petstore::Client::Errors::ServerException] on HTTP 5XX
-      def get_memo_with_streaming_response(memo_id, options = nil, server: nil)
-        call = get_memo_call_description(memo_id, options, server: server)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_memo and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param memo_id [String] The memo to address
-      # Example for +memo_id+ — Example: m1
-      # @param options [GetMemoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_memo_as_request(memo_id, options = nil, server: nil)
-        build_request(get_memo_call_description(memo_id, options, server: server))
-      end
-
-      # Checks the arguments of get_memo and describes its call.
-      #
-      # @api private
-      def get_memo_call_description(memo_id, options = nil, server: nil)
         if memo_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'memoId' when calling StoreApi.get_memo"
@@ -1574,27 +946,21 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_memo',
-              spec_operation_id: 'getMemo',
-              url_template: '/store/memos/{memoId}',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Memo',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_memo',
+          spec_operation_id: 'getMemo',
+          url_template: '/store/memos/{memoId}',
+          request_options: options
         )
       end
-      private :get_memo_call_description
 
       # Reads one exact decimal as the whole response body.
-      # @param options [GetNativeAmountOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [GetNativeAmountOptions] The per-call timeout, retry count, headers and raw query.
       # @return [BigDecimal]
       # @raise [ApiException] if fails to make API call
       def get_native_amount(options = nil)
@@ -1615,67 +981,31 @@ module Petstore::Client
         result.data
       end
 
+      # Reads one exact decimal as the whole response body, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_native_amount_with_http_info(options = nil)
-        call = get_native_amount_call_description(options)
-        invoke_api_for_result(*call.arguments, 'BigDecimal', call.auth, **call.settings)
-      end
-
-      # Performs the get_native_amount operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [GetNativeAmountOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_native_amount_with_streaming_response(options = nil)
-        call = get_native_amount_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_native_amount and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [GetNativeAmountOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_native_amount_as_request(options = nil)
-        build_request(get_native_amount_call_description(options))
-      end
-
-      # Checks the arguments of get_native_amount and describes its call.
-      #
-      # @api private
-      def get_native_amount_call_description(options = nil)
         path = '/store/native-values/amount'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_native_amount',
-              spec_operation_id: 'getNativeAmount',
-              url_template: '/store/native-values/amount',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'BigDecimal',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_native_amount',
+          spec_operation_id: 'getNativeAmount',
+          url_template: '/store/native-values/amount',
+          request_options: options
         )
       end
-      private :get_native_amount_call_description
 
       # Reads values of the formats the SDKs type natively.
-      # @param options [GetNativeValuesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
+      # @param options [GetNativeValuesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       # @return [NativeValues]
       # @raise [ApiException] if fails to make API call
       def get_native_values(options = nil)
@@ -1696,40 +1026,10 @@ module Petstore::Client
         result.data
       end
 
+      # Reads values of the formats the SDKs type natively, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_native_values_with_http_info(options = nil)
-        call = get_native_values_call_description(options)
-        invoke_api_for_result(*call.arguments, 'NativeValues', call.auth, **call.settings)
-      end
-
-      # Performs the get_native_values operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [GetNativeValuesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_native_values_with_streaming_response(options = nil)
-        call = get_native_values_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_native_values and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [GetNativeValuesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_native_values_as_request(options = nil)
-        build_request(get_native_values_call_description(options))
-      end
-
-      # Checks the arguments of get_native_values and describes its call.
-      #
-      # @api private
-      def get_native_values_call_description(options = nil)
         path = '/store/native-values'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -1777,28 +1077,22 @@ module Petstore::Client
         header_params = {}
         header_params['X-Address6'] = ::Petstore::Client::ValueSerializer.serialize_styled('X-Address6', options.x_address6, :header, 'string', nil, 'simple', false).to_s unless options.nil? || options.x_address6.nil?
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_native_values',
-              spec_operation_id: 'getNativeValues',
-              url_template: '/store/native-values',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'NativeValues',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_native_values',
+          spec_operation_id: 'getNativeValues',
+          url_template: '/store/native-values',
+          request_options: options
         )
       end
-      private :get_native_values_call_description
 
       # Find purchase order by ID
-      # @param order_id [Integer] ID of order to return
-      # @param options [GetOrderByIdOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param order_id [Integer] ID of order to return (required)
+      # @param options [GetOrderByIdOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Order]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1821,46 +1115,12 @@ module Petstore::Client
         result.data
       end
 
+      # Find purchase order by ID, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_order_by_id_with_http_info(order_id, options = nil)
-        call = get_order_by_id_call_description(order_id, options)
-        invoke_api_for_result(*call.arguments, 'Order', call.auth, **call.settings)
-      end
-
-      # Performs the get_order_by_id operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param order_id [Integer] ID of order to return
-      # @param options [GetOrderByIdOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
-      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
-      def get_order_by_id_with_streaming_response(order_id, options = nil)
-        call = get_order_by_id_call_description(order_id, options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_order_by_id and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param order_id [Integer] ID of order to return
-      # @param options [GetOrderByIdOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_order_by_id_as_request(order_id, options = nil)
-        build_request(get_order_by_id_call_description(order_id, options))
-      end
-
-      # Checks the arguments of get_order_by_id and describes its call.
-      #
-      # @api private
-      def get_order_by_id_call_description(order_id, options = nil)
         if order_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'orderId' when calling StoreApi.get_order_by_id"
@@ -1873,28 +1133,22 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-            {
-              operation_id: 'StoreApi.get_order_by_id',
-              spec_operation_id: 'getOrderById',
-              url_template: '/store/order/{orderId}',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Order',
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'StoreApi.get_order_by_id',
+          spec_operation_id: 'getOrderById',
+          url_template: '/store/order/{orderId}',
+          request_options: options
         )
       end
-      private :get_order_by_id_call_description
 
       # Find purchase order by tracking id
-      # @param tracking_id [String]
-      # @param options [GetOrderByTrackingIdOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
+      # @param tracking_id [String] (required)
+      # @param options [GetOrderByTrackingIdOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       # @return [Order]
       # @raise [ApiException] if fails to make API call
       def get_order_by_tracking_id(tracking_id, options)
@@ -1915,42 +1169,10 @@ module Petstore::Client
         result.data
       end
 
+      # Find purchase order by tracking id, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_order_by_tracking_id_with_http_info(tracking_id, options)
-        call = get_order_by_tracking_id_call_description(tracking_id, options)
-        invoke_api_for_result(*call.arguments, 'Order', call.auth, **call.settings)
-      end
-
-      # Performs the get_order_by_tracking_id operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param tracking_id [String]
-      # @param options [GetOrderByTrackingIdOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_order_by_tracking_id_with_streaming_response(tracking_id, options)
-        call = get_order_by_tracking_id_call_description(tracking_id, options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_order_by_tracking_id and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param tracking_id [String]
-      # @param options [GetOrderByTrackingIdOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_order_by_tracking_id_as_request(tracking_id, options)
-        build_request(get_order_by_tracking_id_call_description(tracking_id, options))
-      end
-
-      # Checks the arguments of get_order_by_tracking_id and describes its call.
-      #
-      # @api private
-      def get_order_by_tracking_id_call_description(tracking_id, options)
         if tracking_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'trackingId' when calling StoreApi.get_order_by_tracking_id"
@@ -1999,27 +1221,21 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_order_by_tracking_id',
-              spec_operation_id: 'getOrderByTrackingId',
-              url_template: '/store/order/by-tracking/{trackingId}',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Order',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_order_by_tracking_id',
+          spec_operation_id: 'getOrderByTrackingId',
+          url_template: '/store/order/by-tracking/{trackingId}',
+          request_options: options
         )
       end
-      private :get_order_by_tracking_id_call_description
 
       # Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-      # @param options [GetStockItemOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
+      # @param options [GetStockItemOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       # @return [StockItem]
       # @raise [ApiException] if fails to make API call
       def get_stock_item(options = nil)
@@ -2040,40 +1256,10 @@ module Petstore::Client
         result.data
       end
 
+      # Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_stock_item_with_http_info(options = nil)
-        call = get_stock_item_call_description(options)
-        invoke_api_for_result(*call.arguments, 'StockItem', call.auth, **call.settings)
-      end
-
-      # Performs the get_stock_item operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [GetStockItemOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_stock_item_with_streaming_response(options = nil)
-        call = get_stock_item_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_stock_item and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [GetStockItemOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_stock_item_as_request(options = nil)
-        build_request(get_stock_item_call_description(options))
-      end
-
-      # Checks the arguments of get_stock_item and describes its call.
-      #
-      # @api private
-      def get_stock_item_call_description(options = nil)
         path = '/store/stock-item'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -2088,27 +1274,21 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_stock_item',
-              spec_operation_id: 'getStockItem',
-              url_template: '/store/stock-item',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'StockItem',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_stock_item',
+          spec_operation_id: 'getStockItem',
+          url_template: '/store/stock-item',
+          request_options: options
         )
       end
-      private :get_stock_item_call_description
 
       # Returns a bare enum (value-type response codegen fixture).
-      # @param options [GetSwatchOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [GetSwatchOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Swatch]
       # @raise [ApiException] if fails to make API call
       def get_swatch(options = nil)
@@ -2129,67 +1309,31 @@ module Petstore::Client
         result.data
       end
 
+      # Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_swatch_with_http_info(options = nil)
-        call = get_swatch_call_description(options)
-        invoke_api_for_result(*call.arguments, 'Swatch', call.auth, **call.settings)
-      end
-
-      # Performs the get_swatch operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [GetSwatchOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_swatch_with_streaming_response(options = nil)
-        call = get_swatch_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_swatch and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [GetSwatchOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_swatch_as_request(options = nil)
-        build_request(get_swatch_call_description(options))
-      end
-
-      # Checks the arguments of get_swatch and describes its call.
-      #
-      # @api private
-      def get_swatch_call_description(options = nil)
         path = '/store/swatch'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_swatch',
-              spec_operation_id: 'getSwatch',
-              url_template: '/store/swatch',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Swatch',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_swatch',
+          spec_operation_id: 'getSwatch',
+          url_template: '/store/swatch',
+          request_options: options
         )
       end
-      private :get_swatch_call_description
 
       # Returns swatches grouped as an array of string-keyed enum maps.
-      # @param options [GetSwatchGroupsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [GetSwatchGroupsOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Array<Hash<String, Swatch>>]
       # @raise [ApiException] if fails to make API call
       def get_swatch_groups(options = nil)
@@ -2210,67 +1354,31 @@ module Petstore::Client
         result.data
       end
 
+      # Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_swatch_groups_with_http_info(options = nil)
-        call = get_swatch_groups_call_description(options)
-        invoke_api_for_result(*call.arguments, 'Array<Hash<String, Swatch>>', call.auth, **call.settings)
-      end
-
-      # Performs the get_swatch_groups operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [GetSwatchGroupsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_swatch_groups_with_streaming_response(options = nil)
-        call = get_swatch_groups_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_swatch_groups and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [GetSwatchGroupsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_swatch_groups_as_request(options = nil)
-        build_request(get_swatch_groups_call_description(options))
-      end
-
-      # Checks the arguments of get_swatch_groups and describes its call.
-      #
-      # @api private
-      def get_swatch_groups_call_description(options = nil)
         path = '/store/swatch-groups'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_swatch_groups',
-              spec_operation_id: 'getSwatchGroups',
-              url_template: '/store/swatch-groups',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Array<Hash<String, Swatch>>',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_swatch_groups',
+          spec_operation_id: 'getSwatchGroups',
+          url_template: '/store/swatch-groups',
+          request_options: options
         )
       end
-      private :get_swatch_groups_call_description
 
       # Returns timestamps grouped as an array of string-keyed maps.
-      # @param options [GetTimestampGroupsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [GetTimestampGroupsOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Array<Hash<String, Time>>]
       # @raise [ApiException] if fails to make API call
       def get_timestamp_groups(options = nil)
@@ -2291,67 +1399,31 @@ module Petstore::Client
         result.data
       end
 
+      # Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_timestamp_groups_with_http_info(options = nil)
-        call = get_timestamp_groups_call_description(options)
-        invoke_api_for_result(*call.arguments, 'Array<Hash<String, Time>>', call.auth, **call.settings)
-      end
-
-      # Performs the get_timestamp_groups operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [GetTimestampGroupsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_timestamp_groups_with_streaming_response(options = nil)
-        call = get_timestamp_groups_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_timestamp_groups and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [GetTimestampGroupsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_timestamp_groups_as_request(options = nil)
-        build_request(get_timestamp_groups_call_description(options))
-      end
-
-      # Checks the arguments of get_timestamp_groups and describes its call.
-      #
-      # @api private
-      def get_timestamp_groups_call_description(options = nil)
         path = '/store/timestamp-groups'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_timestamp_groups',
-              spec_operation_id: 'getTimestampGroups',
-              url_template: '/store/timestamp-groups',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Array<Hash<String, Time>>',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_timestamp_groups',
+          spec_operation_id: 'getTimestampGroups',
+          url_template: '/store/timestamp-groups',
+          request_options: options
         )
       end
-      private :get_timestamp_groups_call_description
 
       # Returns a self-referential tree (recursive-type codegen fixture)
-      # @param options [GetTreeOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [GetTreeOptions] The per-call timeout, retry count, headers and raw query.
       # @return [TreeNode]
       # @raise [ApiException] if fails to make API call
       def get_tree(options = nil)
@@ -2372,68 +1444,32 @@ module Petstore::Client
         result.data
       end
 
+      # Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_tree_with_http_info(options = nil)
-        call = get_tree_call_description(options)
-        invoke_api_for_result(*call.arguments, 'TreeNode', call.auth, **call.settings)
-      end
-
-      # Performs the get_tree operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [GetTreeOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_tree_with_streaming_response(options = nil)
-        call = get_tree_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_tree and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [GetTreeOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_tree_as_request(options = nil)
-        build_request(get_tree_call_description(options))
-      end
-
-      # Checks the arguments of get_tree and describes its call.
-      #
-      # @api private
-      def get_tree_call_description(options = nil)
         path = '/store/tree'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_tree',
-              spec_operation_id: 'getTree',
-              url_template: '/store/tree',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'TreeNode',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_tree',
+          spec_operation_id: 'getTree',
+          url_template: '/store/tree',
+          request_options: options
         )
       end
-      private :get_tree_call_description
 
       # Reads a workspace
-      # @param quote [String]
-      # @param options [GetWorkspaceOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
+      # @param quote [String] (required)
+      # @param options [GetWorkspaceOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       #
       # Response 200 example: Example
       # <tt>{"accept":"*/*"}</tt>
@@ -2457,42 +1493,10 @@ module Petstore::Client
         result.data
       end
 
+      # Reads a workspace, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_workspace_with_http_info(quote, options)
-        call = get_workspace_call_description(quote, options)
-        invoke_api_for_result(*call.arguments, 'Workspace', call.auth, **call.settings)
-      end
-
-      # Performs the get_workspace operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param quote [String]
-      # @param options [GetWorkspaceOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def get_workspace_with_streaming_response(quote, options)
-        call = get_workspace_call_description(quote, options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of get_workspace and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param quote [String]
-      # @param options [GetWorkspaceOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def get_workspace_as_request(quote, options)
-        build_request(get_workspace_call_description(quote, options))
-      end
-
-      # Checks the arguments of get_workspace and describes its call.
-      #
-      # @api private
-      def get_workspace_call_description(quote, options)
         if quote.nil?
           raise ArgumentError,
                 "Missing the required parameter 'quote' when calling StoreApi.get_workspace"
@@ -2517,60 +1521,34 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.get_workspace',
-              spec_operation_id: 'getWorkspace',
-              url_template: '/store/workspaces/{quote}',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Workspace',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_workspace',
+          spec_operation_id: 'getWorkspace',
+          url_template: '/store/workspaces/{quote}',
+          request_options: options
         )
       end
-      private :get_workspace_call_description
 
       # Checks that a memo exists with a HEAD request
       # Revisions of one memo, read and changed with the less common HTTP methods.
-      # @param memo_id [String] The memo whose revisions are read or changed
+      # @param memo_id [String] The memo whose revisions are read or changed (required)
       # Example for +memo_id+ — Example: m1
-      # @param options [HeadMemoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [HeadMemoOptions] The per-call timeout, retry count, headers and raw query.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def head_memo(memo_id, options = nil)
         head_memo_with_http_info(memo_id, options).data
       end
 
+      # Checks that a memo exists with a HEAD request, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def head_memo_with_http_info(memo_id, options = nil)
-        call = head_memo_call_description(memo_id, options)
-        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
-      end
-
-      # Builds the request of head_memo and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param memo_id [String] The memo whose revisions are read or changed
-      # Example for +memo_id+ — Example: m1
-      # @param options [HeadMemoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def head_memo_as_request(memo_id, options = nil)
-        build_request(head_memo_call_description(memo_id, options))
-      end
-
-      # Checks the arguments of head_memo and describes its call.
-      #
-      # @api private
-      def head_memo_call_description(memo_id, options = nil)
         if memo_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'memoId' when calling StoreApi.head_memo"
@@ -2588,27 +1566,21 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :HEAD, path, query_params, header_params, request_body,
-              [],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.head_memo',
-              spec_operation_id: 'headMemo',
-              url_template: '/store/memos/{memoId}/revisions',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :HEAD, path, query_params, header_params, request_body,
+          [],
+          'application/json',
+          nil,
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.head_memo',
+          spec_operation_id: 'headMemo',
+          url_template: '/store/memos/{memoId}/revisions',
+          request_options: options
         )
       end
-      private :head_memo_call_description
 
       # Reads a list of exact decimals as the whole response body.
-      # @param options [ListNativeAmountsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [ListNativeAmountsOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Array<BigDecimal>]
       # @raise [ApiException] if fails to make API call
       def list_native_amounts(options = nil)
@@ -2629,67 +1601,31 @@ module Petstore::Client
         result.data
       end
 
+      # Reads a list of exact decimals as the whole response body, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_native_amounts_with_http_info(options = nil)
-        call = list_native_amounts_call_description(options)
-        invoke_api_for_result(*call.arguments, 'Array<BigDecimal>', call.auth, **call.settings)
-      end
-
-      # Performs the list_native_amounts operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [ListNativeAmountsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def list_native_amounts_with_streaming_response(options = nil)
-        call = list_native_amounts_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of list_native_amounts and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [ListNativeAmountsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def list_native_amounts_as_request(options = nil)
-        build_request(list_native_amounts_call_description(options))
-      end
-
-      # Checks the arguments of list_native_amounts and describes its call.
-      #
-      # @api private
-      def list_native_amounts_call_description(options = nil)
         path = '/store/native-values/amounts'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.list_native_amounts',
-              spec_operation_id: 'listNativeAmounts',
-              url_template: '/store/native-values/amounts',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Array<BigDecimal>',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.list_native_amounts',
+          spec_operation_id: 'listNativeAmounts',
+          url_template: '/store/native-values/amounts',
+          request_options: options
         )
       end
-      private :list_native_amounts_call_description
 
       # Looks an account up by a password-formatted query and header value
-      # @param options [LookupAccountOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
+      # @param options [LookupAccountOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       # @return [Account]
       # @raise [ApiException] if fails to make API call
       def lookup_account(options)
@@ -2710,40 +1646,10 @@ module Petstore::Client
         result.data
       end
 
+      # Looks an account up by a password-formatted query and header value, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def lookup_account_with_http_info(options)
-        call = lookup_account_call_description(options)
-        invoke_api_for_result(*call.arguments, 'Account', call.auth, **call.settings)
-      end
-
-      # Performs the lookup_account operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [LookupAccountOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def lookup_account_with_streaming_response(options)
-        call = lookup_account_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of lookup_account and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [LookupAccountOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def lookup_account_as_request(options)
-        build_request(lookup_account_call_description(options))
-      end
-
-      # Checks the arguments of lookup_account and describes its call.
-      #
-      # @api private
-      def lookup_account_call_description(options)
         if options.nil? || options.passphrase.nil?
           raise ArgumentError,
                 "Missing the required parameter 'passphrase' when calling StoreApi.lookup_account"
@@ -2769,60 +1675,34 @@ module Petstore::Client
         header_params = {}
         header_params['X-Account-Pin'] = ::Petstore::Client::ValueSerializer.serialize_styled('X-Account-Pin', options.x_account_pin, :header, 'string', nil, 'simple', false).to_s unless options.nil? || options.x_account_pin.nil?
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.lookup_account',
-              spec_operation_id: 'lookupAccount',
-              url_template: '/store/account/lookup',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Account',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.lookup_account',
+          spec_operation_id: 'lookupAccount',
+          url_template: '/store/account/lookup',
+          request_options: options
         )
       end
-      private :lookup_account_call_description
 
       # Lists the methods a memo accepts with an OPTIONS request
       # Revisions of one memo, read and changed with the less common HTTP methods.
-      # @param memo_id [String] The memo whose revisions are read or changed
+      # @param memo_id [String] The memo whose revisions are read or changed (required)
       # Example for +memo_id+ — Example: m1
-      # @param options [OptionsMemoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [OptionsMemoOptions] The per-call timeout, retry count, headers and raw query.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def options_memo(memo_id, options = nil)
         options_memo_with_http_info(memo_id, options).data
       end
 
+      # Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def options_memo_with_http_info(memo_id, options = nil)
-        call = options_memo_call_description(memo_id, options)
-        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
-      end
-
-      # Builds the request of options_memo and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param memo_id [String] The memo whose revisions are read or changed
-      # Example for +memo_id+ — Example: m1
-      # @param options [OptionsMemoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def options_memo_as_request(memo_id, options = nil)
-        build_request(options_memo_call_description(memo_id, options))
-      end
-
-      # Checks the arguments of options_memo and describes its call.
-      #
-      # @api private
-      def options_memo_call_description(memo_id, options = nil)
         if memo_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'memoId' when calling StoreApi.options_memo"
@@ -2840,31 +1720,25 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :OPTIONS, path, query_params, header_params, request_body,
-              [],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.options_memo',
-              spec_operation_id: 'optionsMemo',
-              url_template: '/store/memos/{memoId}/revisions',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :OPTIONS, path, query_params, header_params, request_body,
+          [],
+          'application/json',
+          nil,
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.options_memo',
+          spec_operation_id: 'optionsMemo',
+          url_template: '/store/memos/{memoId}/revisions',
+          request_options: options
         )
       end
-      private :options_memo_call_description
 
       # Changes a memo with a PATCH request
       # Revisions of one memo, read and changed with the less common HTTP methods.
-      # @param memo_id [String] The memo whose revisions are read or changed
+      # @param memo_id [String] The memo whose revisions are read or changed (required)
       # Example for +memo_id+ — Example: m1
-      # @param memo [Memo] The fields of the memo to change
-      # @param options [PatchMemoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param memo [Memo] The fields of the memo to change (required)
+      # @param options [PatchMemoOptions] The per-call timeout, retry count, headers and raw query.
       #
       # Request body example: A short memo
       # <tt>{"memoId":"m1","text":"Restock on Friday"}</tt>
@@ -2894,46 +1768,10 @@ module Petstore::Client
         result.data
       end
 
+      # Changes a memo with a PATCH request, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def patch_memo_with_http_info(memo_id, memo, options = nil)
-        call = patch_memo_call_description(memo_id, memo, options)
-        invoke_api_for_result(*call.arguments, 'Memo', call.auth, **call.settings)
-      end
-
-      # Performs the patch_memo operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param memo_id [String] The memo whose revisions are read or changed
-      # Example for +memo_id+ — Example: m1
-      # @param memo [Memo] The fields of the memo to change
-      # @param options [PatchMemoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def patch_memo_with_streaming_response(memo_id, memo, options = nil)
-        call = patch_memo_call_description(memo_id, memo, options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of patch_memo and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param memo_id [String] The memo whose revisions are read or changed
-      # Example for +memo_id+ — Example: m1
-      # @param memo [Memo] The fields of the memo to change
-      # @param options [PatchMemoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def patch_memo_as_request(memo_id, memo, options = nil)
-        build_request(patch_memo_call_description(memo_id, memo, options))
-      end
-
-      # Checks the arguments of patch_memo and describes its call.
-      #
-      # @api private
-      def patch_memo_call_description(memo_id, memo, options = nil)
         if memo_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'memoId' when calling StoreApi.patch_memo"
@@ -2962,28 +1800,22 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(memo, 'Memo')
-        at_request_url(
-          CallDescription.new(
-            [
-              :PATCH, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.patch_memo',
-              spec_operation_id: 'patchMemo',
-              url_template: '/store/memos/{memoId}/revisions',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :PATCH, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Memo',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.patch_memo',
+          spec_operation_id: 'patchMemo',
+          url_template: '/store/memos/{memoId}/revisions',
+          request_options: options
         )
       end
-      private :patch_memo_call_description
 
       # Place an order for a pet
-      # @param order [Order]
-      # @param options [PlaceOrderOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param order [Order] (optional)
+      # @param options [PlaceOrderOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Order]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -3005,44 +1837,11 @@ module Petstore::Client
         result.data
       end
 
+      # Place an order for a pet, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       def place_order_with_http_info(order = nil, options = nil)
-        call = place_order_call_description(order, options)
-        invoke_api_for_result(*call.arguments, 'Order', call.auth, **call.settings)
-      end
-
-      # Performs the place_order operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param order [Order]
-      # @param options [PlaceOrderOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
-      def place_order_with_streaming_response(order = nil, options = nil)
-        call = place_order_call_description(order, options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of place_order and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param order [Order]
-      # @param options [PlaceOrderOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def place_order_as_request(order = nil, options = nil)
-        build_request(place_order_call_description(order, options))
-      end
-
-      # Checks the arguments of place_order and describes its call.
-      #
-      # @api private
-      def place_order_call_description(order = nil, options = nil)
         path = '/store/order'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -3055,27 +1854,21 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(order, 'Order')
-        at_request_url(
-          CallDescription.new(
-            [
-              :POST, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-            {
-              operation_id: 'StoreApi.place_order',
-              spec_operation_id: 'placeOrder',
-              url_template: '/store/order',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Order',
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'StoreApi.place_order',
+          spec_operation_id: 'placeOrder',
+          url_template: '/store/order',
+          request_options: options
         )
       end
-      private :place_order_call_description
 
       # Plan the shelves
-      # @param options [PlanShelvesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
+      # @param options [PlanShelvesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       # @return [File2]
       # @raise [ApiException] if fails to make API call
       def plan_shelves(options)
@@ -3096,40 +1889,10 @@ module Petstore::Client
         result.data
       end
 
+      # Plan the shelves, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def plan_shelves_with_http_info(options)
-        call = plan_shelves_call_description(options)
-        invoke_api_for_result(*call.arguments, 'File2', call.auth, **call.settings)
-      end
-
-      # Performs the plan_shelves operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [PlanShelvesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def plan_shelves_with_streaming_response(options)
-        call = plan_shelves_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of plan_shelves and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [PlanShelvesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def plan_shelves_as_request(options)
-        build_request(plan_shelves_call_description(options))
-      end
-
-      # Checks the arguments of plan_shelves and describes its call.
-      #
-      # @api private
-      def plan_shelves_call_description(options)
         if options.nil? || options.slots.nil?
           raise ArgumentError,
                 "Missing the required parameter 'slots' when calling StoreApi.plan_shelves"
@@ -3144,28 +1907,22 @@ module Petstore::Client
         # @type var request_body: Hash[String, untyped]
         request_body = {}
         request_body['slots'] = options&.slots
-        at_request_url(
-          CallDescription.new(
-            [
-              :POST, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/x-www-form-urlencoded'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.plan_shelves',
-              spec_operation_id: 'planShelves',
-              url_template: '/store/shelf-plan',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/x-www-form-urlencoded',
+          'File2',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.plan_shelves',
+          spec_operation_id: 'planShelves',
+          url_template: '/store/shelf-plan',
+          request_options: options
         )
       end
-      private :plan_shelves_call_description
 
       # Reserve stock, answering with the existing or a new reservation
       # Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-      # @param options [ReserveStockOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [ReserveStockOptions] The per-call timeout, retry count, headers and raw query.
       # @return [ReserveStockResponse]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -3187,69 +1944,32 @@ module Petstore::Client
         result.data
       end
 
+      # Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       def reserve_stock_with_http_info(options = nil)
-        call = reserve_stock_call_description(options)
-        invoke_api_for_result(*call.arguments, { 200 => 'Reservation', 201 => 'ReservationReceipt' }, call.auth, **call.settings)
-      end
-
-      # Performs the reserve_stock operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [ReserveStockOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
-      def reserve_stock_with_streaming_response(options = nil)
-        call = reserve_stock_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of reserve_stock and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [ReserveStockOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def reserve_stock_as_request(options = nil)
-        build_request(reserve_stock_call_description(options))
-      end
-
-      # Checks the arguments of reserve_stock and describes its call.
-      #
-      # @api private
-      def reserve_stock_call_description(options = nil)
         path = '/store/reservation'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :POST, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.reserve_stock',
-              spec_operation_id: 'reserveStock',
-              url_template: '/store/reservation',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          { 200 => 'Reservation', 201 => 'ReservationReceipt' },
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.reserve_stock',
+          spec_operation_id: 'reserveStock',
+          url_template: '/store/reservation',
+          request_options: options
         )
       end
-      private :reserve_stock_call_description
 
       # Searches the store; exercises content-encoded, Set and time-of-day parameters.
-      # @param options [SearchStoreOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
+      # @param options [SearchStoreOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       # @return [Array<Order>]
       # @raise [ApiException] if fails to make API call
       def search_store(options = nil)
@@ -3270,40 +1990,10 @@ module Petstore::Client
         result.data
       end
 
+      # Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def search_store_with_http_info(options = nil)
-        call = search_store_call_description(options)
-        invoke_api_for_result(*call.arguments, 'Array<Order>', call.auth, **call.settings)
-      end
-
-      # Performs the search_store operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param options [SearchStoreOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def search_store_with_streaming_response(options = nil)
-        call = search_store_call_description(options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of search_store and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [SearchStoreOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def search_store_as_request(options = nil)
-        build_request(search_store_call_description(options))
-      end
-
-      # Checks the arguments of search_store and describes its call.
-      #
-      # @api private
-      def search_store_call_description(options = nil)
         path = '/store/search'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -3328,57 +2018,32 @@ module Petstore::Client
         header_params = {}
         header_params['X-Filter'] = ::Petstore::Client::ObjectSerializer.serialize(options.x_filter) unless options.nil? || options.x_filter.nil?
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.search_store',
-              spec_operation_id: 'searchStore',
-              url_template: '/store/search',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Array<Order>',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.search_store',
+          spec_operation_id: 'searchStore',
+          url_template: '/store/search',
+          request_options: options
         )
       end
-      private :search_store_call_description
 
       # Submit an allowance whose schema uses every validation keyword
-      # @param allowance [Allowance]
-      # @param options [SubmitAllowanceOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param allowance [Allowance] (required)
+      # @param options [SubmitAllowanceOptions] The per-call timeout, retry count, headers and raw query.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def submit_allowance(allowance, options = nil)
         submit_allowance_with_http_info(allowance, options).data
       end
 
+      # Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def submit_allowance_with_http_info(allowance, options = nil)
-        call = submit_allowance_call_description(allowance, options)
-        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
-      end
-
-      # Builds the request of submit_allowance and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param allowance [Allowance]
-      # @param options [SubmitAllowanceOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def submit_allowance_as_request(allowance, options = nil)
-        build_request(submit_allowance_call_description(allowance, options))
-      end
-
-      # Checks the arguments of submit_allowance and describes its call.
-      #
-      # @api private
-      def submit_allowance_call_description(allowance, options = nil)
         if allowance.nil?
           raise ArgumentError,
                 "Missing the required parameter 'allowance' when calling StoreApi.submit_allowance"
@@ -3396,28 +2061,22 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(allowance, 'Allowance')
-        at_request_url(
-          CallDescription.new(
-            [
-              :POST, path, query_params, header_params, request_body,
-              [],
-              'application/json'
-            ],
-            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-            {
-              operation_id: 'StoreApi.submit_allowance',
-              spec_operation_id: 'submitAllowance',
-              url_template: '/store/allowance',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          [],
+          'application/json',
+          nil,
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'StoreApi.submit_allowance',
+          spec_operation_id: 'submitAllowance',
+          url_template: '/store/allowance',
+          request_options: options
         )
       end
-      private :submit_allowance_call_description
 
       # Submits a support ticket
-      # @param submit_ticket [SubmitTicket]
-      # @param options [SubmitTicketOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
+      # @param submit_ticket [SubmitTicket] (required)
+      # @param options [SubmitTicketOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       #
       # Request body example: A ticket that refers to an external schema URL.
       # The first line of the description and its second line.
@@ -3445,48 +2104,13 @@ module Petstore::Client
         result.data
       end
 
+      # Submits a support ticket, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::AccessRefusalException] on HTTP 403 with a AccessRefusal body
       # @raise [::Petstore::Client::Errors::NotImplementedModelException] on HTTP 501 with a NotImplemented body
       # @raise [::Petstore::Client::Errors::ResponseTooLargeModelException] on HTTP 503 with a ResponseTooLarge body
       def submit_ticket_with_http_info(submit_ticket, options = nil)
-        call = submit_ticket_call_description(submit_ticket, options)
-        invoke_api_for_result(*call.arguments, 'SubmitTicket', call.auth, **call.settings)
-      end
-
-      # Performs the submit_ticket operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param submit_ticket [SubmitTicket]
-      # @param options [SubmitTicketOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      # @raise [::Petstore::Client::Errors::AccessRefusalException] on HTTP 403 with a AccessRefusal body
-      # @raise [::Petstore::Client::Errors::NotImplementedModelException] on HTTP 501 with a NotImplemented body
-      # @raise [::Petstore::Client::Errors::ResponseTooLargeModelException] on HTTP 503 with a ResponseTooLarge body
-      def submit_ticket_with_streaming_response(submit_ticket, options = nil)
-        call = submit_ticket_call_description(submit_ticket, options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of submit_ticket and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param submit_ticket [SubmitTicket]
-      # @param options [SubmitTicketOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def submit_ticket_as_request(submit_ticket, options = nil)
-        build_request(submit_ticket_call_description(submit_ticket, options))
-      end
-
-      # Checks the arguments of submit_ticket and describes its call.
-      #
-      # @api private
-      def submit_ticket_call_description(submit_ticket, options = nil)
         if submit_ticket.nil?
           raise ArgumentError,
                 "Missing the required parameter 'submit_ticket' when calling StoreApi.submit_ticket"
@@ -3505,88 +2129,58 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(submit_ticket, 'SubmitTicket')
-        at_request_url(
-          CallDescription.new(
-            [
-              :POST, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              error_schemas: {
-                '403' => ::Petstore::Client::Errors::AccessRefusalException,
-                '501' => ::Petstore::Client::Errors::NotImplementedModelException,
-                '503' => ::Petstore::Client::Errors::ResponseTooLargeModelException
-              },
-              operation_id: 'StoreApi.submit_ticket',
-              spec_operation_id: 'submitTicket',
-              url_template: '/store/tickets',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'SubmitTicket',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          error_schemas: {
+            '403' => ::Petstore::Client::Errors::AccessRefusalException,
+            '501' => ::Petstore::Client::Errors::NotImplementedModelException,
+            '503' => ::Petstore::Client::Errors::ResponseTooLargeModelException
+          },
+          operation_id: 'StoreApi.submit_ticket',
+          spec_operation_id: 'submitTicket',
+          url_template: '/store/tickets',
+          request_options: options
         )
       end
-      private :submit_ticket_call_description
 
       # Submits the last ticket again
-      # @param options [SubmitTicket0Options] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [SubmitTicket0Options] The per-call timeout, retry count, headers and raw query.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def submit_ticket_0(options = nil)
         submit_ticket_0_with_http_info(options).data
       end
 
+      # Submits the last ticket again, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def submit_ticket_0_with_http_info(options = nil)
-        call = submit_ticket_0_call_description(options)
-        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
-      end
-
-      # Builds the request of submit_ticket_0 and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [SubmitTicket0Options] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def submit_ticket_0_as_request(options = nil)
-        build_request(submit_ticket_0_call_description(options))
-      end
-
-      # Checks the arguments of submit_ticket_0 and describes its call.
-      #
-      # @api private
-      def submit_ticket_0_call_description(options = nil)
         path = '/store/tickets/resubmissions'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :POST, path, query_params, header_params, request_body,
-              [],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.submit_ticket_0',
-              spec_operation_id: 'SubmitTicket',
-              url_template: '/store/tickets/resubmissions',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          [],
+          'application/json',
+          nil,
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.submit_ticket_0',
+          spec_operation_id: 'SubmitTicket',
+          url_template: '/store/tickets/resubmissions',
+          request_options: options
         )
       end
-      private :submit_ticket_0_call_description
 
       # Reads the settings of a ticket
-      # @param ticket_code [String]
-      # @param options [TicketsSettingsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param ticket_code [String] (required)
+      # @param options [TicketsSettingsOptions] The per-call timeout, retry count, headers and raw query.
       # @return [TicketSettings]
       # @raise [ApiException] if fails to make API call
       def tickets_settings(ticket_code, options = nil)
@@ -3607,42 +2201,10 @@ module Petstore::Client
         result.data
       end
 
+      # Reads the settings of a ticket, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def tickets_settings_with_http_info(ticket_code, options = nil)
-        call = tickets_settings_call_description(ticket_code, options)
-        invoke_api_for_result(*call.arguments, 'TicketSettings', call.auth, **call.settings)
-      end
-
-      # Performs the tickets_settings operation and returns once the response headers
-      # arrive, with the body unread and undecoded, so a very large response can be
-      # read as a stream. Close it when you are done.
-      #
-      # @param ticket_code [String]
-      # @param options [TicketsSettingsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [ByteStream] the open stream
-      # @raise [ApiException] if fails to make API call
-      def tickets_settings_with_streaming_response(ticket_code, options = nil)
-        call = tickets_settings_call_description(ticket_code, options)
-        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
-      end
-
-      # Builds the request of tickets_settings and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param ticket_code [String]
-      # @param options [TicketsSettingsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def tickets_settings_as_request(ticket_code, options = nil)
-        build_request(tickets_settings_call_description(ticket_code, options))
-      end
-
-      # Checks the arguments of tickets_settings and describes its call.
-      #
-      # @api private
-      def tickets_settings_call_description(ticket_code, options = nil)
         if ticket_code.nil?
           raise ArgumentError,
                 "Missing the required parameter 'ticketCode' when calling StoreApi.tickets_settings"
@@ -3660,60 +2222,34 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['application/json'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.tickets_settings',
-              spec_operation_id: 'tickets/settings',
-              url_template: '/store/tickets/settings/{ticketCode}',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'TicketSettings',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.tickets_settings',
+          spec_operation_id: 'tickets/settings',
+          url_template: '/store/tickets/settings/{ticketCode}',
+          request_options: options
         )
       end
-      private :tickets_settings_call_description
 
       # Echoes a memo request with a TRACE request
       # Revisions of one memo, read and changed with the less common HTTP methods.
-      # @param memo_id [String] The memo whose revisions are read or changed
+      # @param memo_id [String] The memo whose revisions are read or changed (required)
       # Example for +memo_id+ — Example: m1
-      # @param options [TraceMemoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [TraceMemoOptions] The per-call timeout, retry count, headers and raw query.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def trace_memo(memo_id, options = nil)
         trace_memo_with_http_info(memo_id, options).data
       end
 
+      # Echoes a memo request with a TRACE request, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def trace_memo_with_http_info(memo_id, options = nil)
-        call = trace_memo_call_description(memo_id, options)
-        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
-      end
-
-      # Builds the request of trace_memo and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param memo_id [String] The memo whose revisions are read or changed
-      # Example for +memo_id+ — Example: m1
-      # @param options [TraceMemoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def trace_memo_as_request(memo_id, options = nil)
-        build_request(trace_memo_call_description(memo_id, options))
-      end
-
-      # Checks the arguments of trace_memo and describes its call.
-      #
-      # @api private
-      def trace_memo_call_description(memo_id, options = nil)
         if memo_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'memoId' when calling StoreApi.trace_memo"
@@ -3731,171 +2267,79 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :TRACE, path, query_params, header_params, request_body,
-              [],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.trace_memo',
-              spec_operation_id: 'traceMemo',
-              url_template: '/store/memos/{memoId}/revisions',
-              request_options: options
-            }
-          )
+        invoke_api_for_result(
+          :TRACE, path, query_params, header_params, request_body,
+          [],
+          'application/json',
+          nil,
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.trace_memo',
+          spec_operation_id: 'traceMemo',
+          url_template: '/store/memos/{memoId}/revisions',
+          request_options: options
         )
       end
-      private :trace_memo_call_description
 
       # Streams plain text notices as server-sent events
-      # @param options [WatchNoticesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [WatchNoticesOptions] The per-call timeout, retry count, headers and raw query.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [SseStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
       def watch_notices_stream(options = nil, stream_options = nil)
-        call = watch_notices_call_description(options)
-        invoke_api_for_sse(
-          *call.arguments, call.auth,
-          item_type: nil,
-          terminator: nil,
-          stream_options: stream_options,
-          **call.settings
-        )
-      end
-
-      # Builds the request of watch_notices and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [WatchNoticesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def watch_notices_stream_as_request(options = nil, stream_options = nil)
-        build_request(watch_notices_call_description(options), stream_options)
-      end
-
-      # Checks the arguments of watch_notices and describes its call.
-      #
-      # @api private
-      def watch_notices_call_description(options = nil)
         path = '/store/notices'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['text/event-stream'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.watch_notices',
-              spec_operation_id: 'watchNotices',
-              url_template: '/store/notices',
-              request_options: options
-            }
-          )
+        invoke_api_for_sse(
+          :GET, path, query_params, header_params, request_body,
+          ['text/event-stream'],
+          'application/json',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.watch_notices',
+          spec_operation_id: 'watchNotices',
+          url_template: '/store/notices',
+          request_options: options,
+          item_type: nil,
+          terminator: nil,
+          stream_options: stream_options
         )
       end
-      private :watch_notices_call_description
 
       # Streams order changes as server-sent events whose data is JSON
-      # @param options [WatchOrderEnvelopesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
+      # @param options [WatchOrderEnvelopesOptions] The per-call timeout, retry count, headers and raw query.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [SseStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
       def watch_order_envelopes_stream(options = nil, stream_options = nil)
-        call = watch_order_envelopes_call_description(options)
-        invoke_api_for_sse(
-          *call.arguments, call.auth,
-          item_type: 'Order',
-          terminator: nil,
-          stream_options: stream_options,
-          **call.settings
-        )
-      end
-
-      # Builds the request of watch_order_envelopes and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [WatchOrderEnvelopesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
-      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def watch_order_envelopes_stream_as_request(options = nil, stream_options = nil)
-        build_request(watch_order_envelopes_call_description(options), stream_options)
-      end
-
-      # Checks the arguments of watch_order_envelopes and describes its call.
-      #
-      # @api private
-      def watch_order_envelopes_call_description(options = nil)
         path = '/store/orders/envelopes'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['text/event-stream'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.watch_order_envelopes',
-              spec_operation_id: 'watchOrderEnvelopes',
-              url_template: '/store/orders/envelopes',
-              request_options: options
-            }
-          )
+        invoke_api_for_sse(
+          :GET, path, query_params, header_params, request_body,
+          ['text/event-stream'],
+          'application/json',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.watch_order_envelopes',
+          spec_operation_id: 'watchOrderEnvelopes',
+          url_template: '/store/orders/envelopes',
+          request_options: options,
+          item_type: 'Order',
+          terminator: nil,
+          stream_options: stream_options
         )
       end
-      private :watch_order_envelopes_call_description
 
       # Streams order changes as server-sent events
-      # @param options [WatchOrdersOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
+      # @param options [WatchOrdersOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [SseStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
       def watch_orders_stream(options = nil, stream_options = nil)
-        call = watch_orders_call_description(options)
-        invoke_api_for_sse(
-          *call.arguments, call.auth,
-          item_type: 'Order',
-          terminator: nil,
-          stream_options: stream_options,
-          **call.settings
-        )
-      end
-
-      # Builds the request of watch_orders and returns it without sending it: the
-      # method, the URL, the headers with the credential, and the body. The arguments
-      # are those of the operation, and the call hook is not called.
-      #
-      # @param options [WatchOrdersOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
-      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
-      # @return [BuiltRequest] the finished request
-      # @raise [ArgumentError] if an argument is missing or not valid
-      def watch_orders_stream_as_request(options = nil, stream_options = nil)
-        build_request(watch_orders_call_description(options), stream_options)
-      end
-
-      # Checks the arguments of watch_orders and describes its call.
-      #
-      # @api private
-      def watch_orders_call_description(options = nil)
         path = '/store/orders/events'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -3910,24 +2354,20 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        at_request_url(
-          CallDescription.new(
-            [
-              :GET, path, query_params, header_params, request_body,
-              ['text/event-stream'],
-              'application/json'
-            ],
-            ::Petstore::Client::Api::BaseApi::NO_AUTH,
-            {
-              operation_id: 'StoreApi.watch_orders',
-              spec_operation_id: 'watchOrders',
-              url_template: '/store/orders/events',
-              request_options: options
-            }
-          )
+        invoke_api_for_sse(
+          :GET, path, query_params, header_params, request_body,
+          ['text/event-stream'],
+          'application/json',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.watch_orders',
+          spec_operation_id: 'watchOrders',
+          url_template: '/store/orders/events',
+          request_options: options,
+          item_type: 'Order',
+          terminator: nil,
+          stream_options: stream_options
         )
       end
-      private :watch_orders_call_description
     end
   end
 end

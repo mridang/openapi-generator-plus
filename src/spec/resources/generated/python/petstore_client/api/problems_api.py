@@ -252,7 +252,7 @@ class ProblemsApi(BaseApi):
     ) -> Result:
         """Read a fallback, declaring a default response
         :param fallback_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Result
         :raises ApiException: if fails to make API call
         :raises UnexpectedFailureException: on HTTP default with a ``UnexpectedFailure`` body
@@ -280,9 +280,9 @@ class ProblemsApi(BaseApi):
         fallback_id: StrictStr,
         options: Optional[GetFallbackOptions] = None,
     ) -> "ApiResult[Result]":
-        """Read a fallback, declaring a default response (with HTTP info)
+        """Read a fallback, declaring a default response, with its status code, headers and body.
         :param fallback_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises UnexpectedFailureException: on HTTP default with a ``UnexpectedFailure`` body
@@ -382,7 +382,7 @@ class ProblemsApi(BaseApi):
     ) -> Result:
         """Read a member, declaring a 404 with a different schema
         :param member_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Result
         :raises ApiException: if fails to make API call
         :raises MemberNotFoundException: on HTTP 404 with a ``MemberNotFound`` body
@@ -410,9 +410,9 @@ class ProblemsApi(BaseApi):
         member_id: StrictStr,
         options: Optional[GetMemberOptions] = None,
     ) -> "ApiResult[Result]":
-        """Read a member, declaring a 404 with a different schema (with HTTP info)
+        """Read a member, declaring a 404 with a different schema, with its status code, headers and body.
         :param member_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises MemberNotFoundException: on HTTP 404 with a ``MemberNotFound`` body
@@ -512,7 +512,7 @@ class ProblemsApi(BaseApi):
     ) -> Result:
         """Read a project, declaring a 404 with its own schema
         :param project_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Result
         :raises ApiException: if fails to make API call
         :raises ProjectNotFoundException: on HTTP 404 with a ``ProjectNotFound`` body
@@ -540,9 +540,9 @@ class ProblemsApi(BaseApi):
         project_id: StrictStr,
         options: Optional[GetProjectOptions] = None,
     ) -> "ApiResult[Result]":
-        """Read a project, declaring a 404 with its own schema (with HTTP info)
+        """Read a project, declaring a 404 with its own schema, with its status code, headers and body.
         :param project_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises ProjectNotFoundException: on HTTP 404 with a ``ProjectNotFound`` body
@@ -642,7 +642,7 @@ class ProblemsApi(BaseApi):
     ) -> Result:
         """Read a range, declaring one schema for every 4XX status
         :param range_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Result
         :raises ApiException: if fails to make API call
         :raises RejectedRequestException: on HTTP 4XX with a ``RejectedRequest`` body
@@ -670,9 +670,9 @@ class ProblemsApi(BaseApi):
         range_id: StrictStr,
         options: Optional[GetRangeOptions] = None,
     ) -> "ApiResult[Result]":
-        """Read a range, declaring one schema for every 4XX status (with HTTP info)
+        """Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
         :param range_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises RejectedRequestException: on HTTP 4XX with a ``RejectedRequest`` body
@@ -772,7 +772,7 @@ class ProblemsApi(BaseApi):
     ) -> Result:
         """Read an upstream, declaring one schema for every 5XX status
         :param upstream_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Result
         :raises ApiException: if fails to make API call
         :raises UpstreamFailureException: on HTTP 5XX with a ``UpstreamFailure`` body
@@ -800,9 +800,9 @@ class ProblemsApi(BaseApi):
         upstream_id: StrictStr,
         options: Optional[GetUpstreamOptions] = None,
     ) -> "ApiResult[Result]":
-        """Read an upstream, declaring one schema for every 5XX status (with HTTP info)
+        """Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
         :param upstream_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises UpstreamFailureException: on HTTP 5XX with a ``UpstreamFailure`` body
@@ -902,7 +902,7 @@ class ProblemsApi(BaseApi):
     ) -> Result:
         """Take a lock, declaring one schema under two statuses
         :param lock_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Result
         :raises ApiException: if fails to make API call
         :raises StateConflictException: on HTTP 409 with a ``StateConflict`` body
@@ -931,9 +931,9 @@ class ProblemsApi(BaseApi):
         lock_id: StrictStr,
         options: Optional[TakeLockOptions] = None,
     ) -> "ApiResult[Result]":
-        """Take a lock, declaring one schema under two statuses (with HTTP info)
+        """Take a lock, declaring one schema under two statuses, with its status code, headers and body.
         :param lock_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises StateConflictException: on HTTP 409 with a ``StateConflict`` body

@@ -10,32 +10,29 @@
 import type { ApiClient, RequestOptions } from "../api-client.js";
 import { ApiException } from "../errors/api-exception.js";
 import type { ApiResult } from "../api-result.js";
-import type { BuiltRequest } from "../built-request.js";
-import type { ByteStream } from "../byte-stream.js";
 import type { Authenticator } from "../auth/authenticator.js";
 import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
-import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import { Task } from "../models/index.js";
 
 /**
  * The contract of {@link TasksApi}: every operation of the Tasks API group and its
- * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
+ * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface TasksApiInterface {
+  /**
+   * The `getCurrentTask` operation.
+   */
   getCurrentTask(requestOptions?: RequestOptions): Promise<Task>;
+  /**
+   * The `getCurrentTask` operation with its status code, headers and body.
+   */
   getCurrentTaskWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Task>>;
-  getCurrentTaskAsRequest(
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest>;
-  getCurrentTaskWithStreamingResponse(
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream>;
 }
 
 /**
@@ -52,7 +49,7 @@ export class TasksApi extends BaseApi implements TasksApiInterface {
   }
 
   /**
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Task
    * @throws {ApiException} if fails to make API call
    */
@@ -75,71 +72,33 @@ export class TasksApi extends BaseApi implements TasksApiInterface {
   }
 
   /**
-   *  (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
+   * The getCurrentTask operation, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getCurrentTaskWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Task>> {
-    return await this.invokeForResult(
-      this.#getCurrentTaskCall(requestOptions),
-      (json: unknown) => ObjectSerializer.deserialize(json, Task)!,
-      "model",
-    );
-  }
-
-  /**
-   * Builds the request of `getCurrentTask` and returns it without sending it: the
-   * method, the URL, the headers with the credential, and the body. The arguments are those of the
-   * operation, and the call hook is not called.
-   *
-   * @returns the finished request
-   */
-  async getCurrentTaskAsRequest(
-    requestOptions?: RequestOptions,
-  ): Promise<BuiltRequest> {
-    return await this.invokeForRequest(
-      this.#getCurrentTaskCall(requestOptions),
-    );
-  }
-
-  /* Checks the arguments of getCurrentTask and describes its call. */
-  #getCurrentTaskCall(requestOptions?: RequestOptions): OperationCall {
     const path = "/tasks/current";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return this.atRequestUrl({
-      method: "GET",
+    return await this.invokeApiForResult(
+      "GET",
       path,
       queryParams,
       headerParams,
-      body: null,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      auth: NO_AUTH,
-      rawBody: false,
-      operationName: "getCurrentTask",
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Task)!,
+      NO_AUTH,
+      false,
+      "model",
+      "getCurrentTask",
       requestOptions,
-      errorSchemas: undefined,
-      operationId: "getCurrentTask",
-      urlTemplate: "/tasks/current",
-    });
-  }
-
-  /**
-   * Performs `getCurrentTask` and returns once the response headers arrive, with the
-   * body unread and undecoded, so a very large response can be read as a stream.
-   *
-   * @returns the open stream; close it when you stop early
-   * @throws {ApiException} if fails to make API call
-   */
-  async getCurrentTaskWithStreamingResponse(
-    requestOptions?: RequestOptions,
-  ): Promise<ByteStream> {
-    const result = await this.invokeForStream(
-      this.#getCurrentTaskCall(requestOptions),
+      undefined,
+      "getCurrentTask",
+      "/tasks/current",
     );
-    return result.data as ByteStream;
   }
 }

@@ -268,7 +268,9 @@ export abstract class BaseApi {
    *   undefined to use the client-level authenticator
    * @param rawBody whether the body is `format: binary` bytes sent unchanged
    * @param returnKind how a non-JSON success body is read: `string` for a plain
-   *   string return, `binary` for a `format: binary` return, `model` otherwise
+   *   string return, `binary` for a `format: binary` return, `byte` for a
+   *   `format: byte` return, `union` for the success bodies
+   *   of several statuses, `model` otherwise
    * @param operationName the operation name, used in error messages
    * @param requestOptions per-call options: its `signal` cancels this call and is
    *   merged with the client-level `cancellationToken` of the transport options; its
@@ -294,7 +296,7 @@ export abstract class BaseApi {
     returnType: ((json: unknown, statusCode: number) => T) | null,
     auth?: Authenticator | null,
     rawBody = false,
-    returnKind?: 'model' | 'string' | 'binary',
+    returnKind?: 'model' | 'string' | 'binary' | 'byte' | 'union',
     operationName = '',
     requestOptions?: RequestOptions,
     errorSchemas?: ErrorSchemas,
@@ -539,13 +541,15 @@ export abstract class BaseApi {
    * @param call the call
    * @param returnType deserialization function (or null for void)
    * @param returnKind how a non-JSON success body is read: `string` for a plain
-   *   string return, `binary` for a `format: binary` return, `model` otherwise
+   *   string return, `binary` for a `format: binary` return, `byte` for a
+   *   `format: byte` return, `union` for the success bodies
+   *   of several statuses, `model` otherwise
    * @returns the result of the call
    */
   protected async invokeForResult<T>(
     call: OperationCall,
     returnType: ((json: unknown, statusCode: number) => T) | null,
-    returnKind?: 'model' | 'string' | 'binary'
+    returnKind?: 'model' | 'string' | 'binary' | 'byte' | 'union'
   ): Promise<ApiResult<T>> {
     return this.invokeCall<T>(false, call, returnType, returnKind);
   }
@@ -720,22 +724,19 @@ export abstract class BaseApi {
    * `origins`. A URL that holds user information or a backslash before its path is refused, because
    * two URL parsers can read a different host from it.
    *
+   * @internal
    * @param path the path or the absolute URL of the request
    * @param baseUrl the base URL of the client
    * @param origins further origins that may get the credential
    * @returns true when the credential may be sent
    */
-  private static credentialAllowed(path: string, baseUrl: string, origins: readonly string[]): boolean {
+  protected static credentialAllowed(path: string, baseUrl: string, origins: readonly string[]): boolean {
     const mark = path.indexOf('://');
     if (path.startsWith('/') || mark < 0) {
       return true;
     }
     const authority = path.slice(mark + 3).split(/[/?#]/)[0]!;
-    if (/[@\\]/.test(authority) || !URL.canParse(path)) {
-      return false;
-    }
-    const { origin } = new URL(path);
-    return [baseUrl, ...origins].some((allowed) => URL.canParse(allowed) && new URL(allowed).origin === origin);
+    return !/[@\\]/.test(authority) && [baseUrl, ...origins].some((origin) => AbstractApiClient.sameOrigin(origin, path));
   }
 
   /**
@@ -998,7 +999,7 @@ export abstract class BaseApi {
     stream: boolean,
     call: OperationCall,
     returnType: ((json: unknown, statusCode: number) => T) | null,
-    returnKind: 'model' | 'string' | 'binary' | undefined
+    returnKind: 'model' | 'string' | 'binary' | 'byte' | 'union' | undefined
   ): Promise<ApiResult<T>> {
     const { method, requestOptions, errorSchemas, operationName, operationId, urlTemplate } = call;
     const prepared = await this.prepareCall(call);
@@ -1224,7 +1225,9 @@ export abstract class BaseApi {
    *   undefined to use the client-level authenticator
    * @param rawBody whether the body is `format: binary` bytes sent unchanged
    * @param returnKind how a non-JSON success body is read: `string` for a plain
-   *   string return, `binary` for a `format: binary` return, `model` otherwise
+   *   string return, `binary` for a `format: binary` return, `byte` for a
+   *   `format: byte` return, `union` for the success bodies
+   *   of several statuses, `model` otherwise
    * @param operationName the operation name, used in error messages
    * @param requestOptions per-call options: its `signal` cancels this call and is
    *   merged with the client-level `cancellationToken` of the transport options; its
@@ -1250,7 +1253,7 @@ export abstract class BaseApi {
     returnType: ((json: unknown, statusCode: number) => T) | null,
     auth?: Authenticator | null,
     rawBody = false,
-    returnKind?: 'model' | 'string' | 'binary',
+    returnKind?: 'model' | 'string' | 'binary' | 'byte' | 'union',
     operationName = '',
     requestOptions?: RequestOptions,
     errorSchemas?: ErrorSchemas,
@@ -1527,7 +1530,7 @@ export abstract class BaseApi {
     headers: ResponseHeaders,
     body: string,
     returnType: (json: unknown, statusCode: number) => T,
-    returnKind: 'model' | 'string' | 'binary' | undefined,
+    returnKind: 'model' | 'string' | 'binary' | 'byte' | 'union' | undefined,
     operationName: string
   ): T {
     const respContentType =
@@ -1548,10 +1551,11 @@ export abstract class BaseApi {
         stringMediaType === 'application/javascript' ||
         stringMediaType.endsWith('+xml');
       return (carriesText ? body : utf8Text(base64Decode(body))) as unknown as T;
-    } else if (returnKind === 'binary' && isJson) {
+    } else if (isJson && (returnKind === 'binary' || (returnKind === 'byte' && !body.trimStart().startsWith('"')))) {
       /* A binary return takes the body bytes even when the server answered
        * with a JSON document (content negotiation): the transport keeps JSON
-       * text verbatim, so its UTF-8 bytes are the body, never a parsed value. */
+       * text verbatim, so its UTF-8 bytes are the body, never a parsed value.
+       * A byte return reads only a JSON string as base64. */
       return utf8Bytes(body) as unknown as T;
     } else if (!isJson) {
       /* The transport stores text bodies verbatim but base64-encodes
@@ -1569,9 +1573,15 @@ export abstract class BaseApi {
         mediaType === 'application/xml' ||
         mediaType === 'application/javascript' ||
         mediaType.endsWith('+xml');
-      if (returnKind !== 'model' && returnKind !== 'binary' && isText) {
+      if (returnKind === 'byte') {
+        return (isText ? utf8Bytes(body) : base64Decode(body)) as unknown as T;
+      } else if ((returnKind === 'string' || returnKind === undefined) && isText) {
         return body as unknown as T;
-      } else if (returnKind !== 'model') {
+      } else if (returnKind === 'union' && !isText) {
+        /* The transport carries a binary body as base64 text: it is handed over
+         * as a format: byte value, which decodes to the bytes. */
+        return returnType(body, statusCode);
+      } else if (returnKind !== 'model' && returnKind !== 'union') {
         return base64Decode(body) as unknown as T;
       } else {
         throw new SerializationException(
