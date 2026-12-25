@@ -1995,7 +1995,11 @@ public class OAuth2TokenManagerTest
         later.RestoreToken(saved[0]);
         string token = await later.ForScopes(["read", "write"])
             .GetAccessTokenAsync(TokenUrl, ClientCredentialsGrant(), cancellationToken: TestContext.Current.CancellationToken);
-        await later.RevokeTokenAsync(RevocationUrl, cancellationToken: TestContext.Current.CancellationToken);
+        /* The scope set exists before the client is injected, and gets it all the same. */
+        var last = new OAuth2TokenManager();
+        last.RestoreToken(saved[0]);
+        last.SetApiClient(client);
+        await last.RevokeTokenAsync(RevocationUrl, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal("tok1", token);
         Assert.Equal("token=tok1&token_type_hint=access_token", client.LastBody);
