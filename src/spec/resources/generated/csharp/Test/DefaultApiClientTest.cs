@@ -515,56 +515,6 @@ public class DefaultApiClientTest
         Assert.Contains("\"method\"", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "ignores ambient proxy environment variables when no proxy is configured")]
-    [Trait("bhv", "transport009")]
-    public async global::System.Threading.Tasks.Task IgnoresAmbientProxyEnvironmentVariablesWhenNoProxyIsConfigured()
-    {
-        var original = HttpClient.DefaultProxy;
-        HttpClient.DefaultProxy = new System.Net.WebProxy("http://127.0.0.1:1");
-        try
-        {
-            var client = new DefaultApiClient(TransportOptions.Builder().Build());
-            var response = await client.SendRequestAsync(
-                "GET",
-                new Uri(_fixture.BaseUrl + "/test/echo"),
-                new Dictionary<string, string>(),
-                null
-            );
-
-            Assert.Equal(200, response.StatusCode);
-        }
-        finally
-        {
-            HttpClient.DefaultProxy = original;
-        }
-    }
-
-    [Fact(
-        DisplayName = "with no proxy configured the client connects directly even when a proxy variable is set"
-    )]
-    [Trait("bhv", "misc271")]
-    public async global::System.Threading.Tasks.Task WithNoProxyConfiguredTheClientConnectsDirectlyEvenWhenAProxyVariableIsSet()
-    {
-        var original = HttpClient.DefaultProxy;
-        HttpClient.DefaultProxy = new System.Net.WebProxy("http://127.0.0.1:1");
-        try
-        {
-            var client = new DefaultApiClient(TransportOptions.Builder().Build());
-            var response = await client.SendRequestAsync(
-                "GET",
-                new Uri(_fixture.BaseUrl + "/test/echo"),
-                new Dictionary<string, string>(),
-                null
-            );
-
-            Assert.Equal(200, response.StatusCode);
-        }
-        finally
-        {
-            HttpClient.DefaultProxy = original;
-        }
-    }
-
     [Fact(
         DisplayName = "credentials in the proxy URL are accepted by an authenticating proxy end to end"
     )]
@@ -953,11 +903,12 @@ public class DefaultApiClientTest
     [Trait("bhv", "misc282")]
     public async global::System.Threading.Tasks.Task ANetworkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsItsCause()
     {
+        using RefusingPort refusing = new();
         var client = new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Build());
         var ex = await Assert.ThrowsAsync<PetstoreClient.Errors.NetworkException>(() =>
             client.SendRequestAsync(
                 "GET",
-                new Uri("http://127.0.0.1:1/test/echo"),
+                new Uri(refusing.Url("/test/echo")),
                 new Dictionary<string, string>(),
                 null
             )
@@ -972,11 +923,12 @@ public class DefaultApiClientTest
     [Trait("bhv", "misc027")]
     public async global::System.Threading.Tasks.Task ATransportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWithItsCause()
     {
+        using RefusingPort refusing = new();
         var client = new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Build());
         var ex = await Assert.ThrowsAnyAsync<NetworkException>(() =>
             client.SendRequestAsync(
                 "GET",
-                new Uri("http://127.0.0.1:1/test/echo"),
+                new Uri(refusing.Url("/test/echo")),
                 new Dictionary<string, string>(),
                 null
             )
@@ -1729,7 +1681,11 @@ public class DefaultApiClientTest
     [Trait("bhv", "misc056")]
     public async global::System.Threading.Tasks.Task ClearingTheProxyWithNoValueRemovesAProxySetEarlierAndAnEmptyStringIsRefused()
     {
-        var transport = TransportOptions.Builder().Proxy("http://127.0.0.1:1").Proxy(null).Build();
+        var transport = TransportOptions
+            .Builder()
+            .Proxy("http://proxy.invalid")
+            .Proxy(null)
+            .Build();
 
         var client = new DefaultApiClient(transport);
         var response = await client.SendRequestAsync(
@@ -1742,7 +1698,7 @@ public class DefaultApiClientTest
         Assert.Equal(200, response.StatusCode);
 
         var refused = Assert.Throws<ArgumentException>(() =>
-            TransportOptions.Builder().Proxy("http://127.0.0.1:1").Proxy("").Build()
+            TransportOptions.Builder().Proxy("http://proxy.invalid").Proxy("").Build()
         );
         Assert.StartsWith("Invalid proxy URL: ", refused.Message, StringComparison.Ordinal);
     }
@@ -1796,12 +1752,13 @@ public class DefaultApiClientTest
     [Trait("bhv", "transport087")]
     public async global::System.Threading.Tasks.Task AConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError()
     {
+        using RefusingPort refusing = new();
         var client = new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Build());
 
         await Assert.ThrowsAnyAsync<PetstoreClient.Errors.NetworkException>(() =>
             client.SendRequestAsync(
                 "GET",
-                new Uri("http://127.0.0.1:1/test/echo"),
+                new Uri(refusing.Url("/test/echo")),
                 new Dictionary<string, string>(),
                 null
             )
@@ -1902,6 +1859,53 @@ public class DefaultApiClientTest
         finally
         {
             System.IO.File.Delete(caPath);
+        }
+    }
+}
+
+/* HttpClient.DefaultProxy belongs to the whole process, so these tests never run beside another one. */
+[Collection("ProcessState")]
+public class DefaultProxyTest
+{
+    [Fact(DisplayName = "ignores ambient proxy environment variables when no proxy is configured")]
+    [Trait("bhv", "transport009")]
+    public async global::System.Threading.Tasks.Task IgnoresAmbientProxyEnvironmentVariablesWhenNoProxyIsConfigured()
+    {
+        await AssertConnectsDirectlyDespiteTheDefaultProxyAsync();
+    }
+
+    [Fact(
+        DisplayName = "with no proxy configured the client connects directly even when a proxy variable is set"
+    )]
+    [Trait("bhv", "misc271")]
+    public async global::System.Threading.Tasks.Task WithNoProxyConfiguredTheClientConnectsDirectlyEvenWhenAProxyVariableIsSet()
+    {
+        await AssertConnectsDirectlyDespiteTheDefaultProxyAsync();
+    }
+
+    private static async global::System.Threading.Tasks.Task AssertConnectsDirectlyDespiteTheDefaultProxyAsync()
+    {
+        using RawServer server = RawServer.Serve(
+            async (_, socket, _, _) => await RawServer.HeadAsync(socket, 200, "Content-Length: 0")
+        );
+        var original = HttpClient.DefaultProxy;
+        HttpClient.DefaultProxy = new System.Net.WebProxy("http://proxy.invalid");
+        try
+        {
+            var client = new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Build());
+            var response = await client.SendRequestAsync(
+                "GET",
+                new Uri(server.Url("/direct")),
+                new Dictionary<string, string>(),
+                null
+            );
+
+            Assert.Equal(200, response.StatusCode);
+            Assert.Equal(1, server.Hits);
+        }
+        finally
+        {
+            HttpClient.DefaultProxy = original;
         }
     }
 }
