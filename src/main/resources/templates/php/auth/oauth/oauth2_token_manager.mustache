@@ -7,6 +7,9 @@ use Psr\Clock\ClockInterface;
 use {{invokerPackage}}\Errors\OAuth2ServerException;
 use {{invokerPackage}}\Errors\OAuth2TokenException;
 use {{invokerPackage}}\ApiClient;
+use {{invokerPackage}}\CancellationScope;
+use {{invokerPackage}}\CancellationToken;
+use {{invokerPackage}}\{{secretTypeName}};
 use {{invokerPackage}}\Errors\ApiException;
 use {{invokerPackage}}\Errors\{{rootErrorClassName}};
 
@@ -82,15 +85,33 @@ final class OAuth2TokenManager
     {
         $this->apiClient = $apiClient;
         $this->clock = SystemClock::of($apiClient);
+        foreach ($this->scoped as $manager) {
+            $manager->setApiClient($apiClient);
+        }
     }
 
-    /** @var bool Whether an authorization code has been exchanged into this session. */
+    /**
+     * @var bool Whether a grant the user took part in (a code exchange, an approved
+     *     device) or a restored token gave the session.
+     */
     private bool $exchanged = false;
 
     /** @var bool Whether the manager has been stopped. */
     private bool $stopped = false;
 
-    /** @var array<string, self> One manager per scope set an operation asks for. */
+    /** @var array<string, string> The fields added to every token request. */
+    private array $tokenParams = [];
+
+    /** @var (\Closure(OAuth2Token): void)|null Told of every token this manager obtains. */
+    private ?\Closure $tokenListener = null;
+
+    /** @var list<string> The scope set this manager caches the token of, empty for the configured scopes. */
+    private array $scopes = [];
+
+    /**
+     * @var array<string, self> One manager per scope set an operation asks for,
+     *     sharing the client, the token parameters and the listener of this one.
+     */
     private array $scoped = [];
 
     /**
@@ -104,7 +125,14 @@ final class OAuth2TokenManager
     {
         $set = array_values(array_unique($scopes));
         sort($set, SORT_STRING);
-        $manager = $this->scoped[implode(' ', $set)] ??= new self();
+        $key = implode(' ', $set);
+        if (!isset($this->scoped[$key])) {
+            $this->scoped[$key] = new self();
+            $this->scoped[$key]->scopes = $set;
+            $this->scoped[$key]->setTokenParams($this->tokenParams);
+            $this->scoped[$key]->setTokenListener($this->tokenListener);
+        }
+        $manager = $this->scoped[$key];
         if ($this->apiClient instanceof ApiClient) {
             $manager->setApiClient($this->apiClient);
         }
@@ -113,6 +141,128 @@ final class OAuth2TokenManager
         }
 
         return $manager;
+    }
+
+    /**
+     * Sets fields to add to every token request, refreshes included, such as the
+     * audience some servers require. A field the grant itself sends keeps its value.
+     *
+     * @param array<string, string> $params the names and values of the fields
+     */
+    public function setTokenParams(array $params): void
+    {
+        $this->tokenParams = $params;
+        foreach ($this->scoped as $manager) {
+            $manager->setTokenParams($params);
+        }
+    }
+
+    /**
+     * Sets the function told of every token this manager obtains. An exception it
+     * throws fails the call that obtained the token; the token is kept.
+     *
+     * @param (\Closure(OAuth2Token): void)|null $listener the function, or null to remove it
+     */
+    public function setTokenListener(?\Closure $listener): void
+    {
+        $this->tokenListener = $listener;
+        foreach ($this->scoped as $manager) {
+            $manager->setTokenListener($listener);
+        }
+    }
+
+    /**
+     * Replaces the session with a token saved earlier. A token with scopes becomes the
+     * token of that scope set. The listener is not told.
+     *
+     * @param OAuth2Token $token the saved token
+     */
+    public function restoreToken(OAuth2Token $token): void
+    {
+        if ($token->scopes !== []) {
+            $this->forScopes($token->scopes)
+                ->restoreToken(new OAuth2Token($token->accessToken, $token->refreshToken, $token->expiresAt));
+
+            return;
+        }
+        $accessToken = $token->accessToken->{{secretAccessor}}();
+        $refreshToken = $token->refreshToken?->{{secretAccessor}}();
+        $this->accessToken = $accessToken === '' ? null : $accessToken;
+        $this->refreshToken = $refreshToken === '' ? null : $refreshToken;
+        $this->tokenExpiry = $token->expiresAt === null ? null : (float) $token->expiresAt->format('U.u');
+        $this->exchanged = true;
+    }
+
+    /**
+     * Revokes the tokens of this manager and of its scope sets at the revocation URL
+     * (RFC 7009) and forgets them. For each it sends the refresh token, which ends the
+     * access tokens of the same grant with it, or the access token when no refresh
+     * token is held; a manager that holds neither sends nothing. When a request fails
+     * that token is kept, so the call can be repeated.
+     *
+     * @param string                 $revocationUrl     the revocation endpoint URL
+     * @param array<string, string>  $params            the form fields of the client authentication
+     * @param array<string, string>  $extraHeaders      the headers of the client authentication
+     * @param CancellationToken|null $cancellationToken stops the request when it is cancelled
+     *
+     * @throws \LogicException if no API client has been injected
+     * @throws {{rootErrorClassName}} if the revocation fails
+     */
+    public function revokeToken(
+        string $revocationUrl,
+        array $params = [],
+        array $extraHeaders = [],
+        ?CancellationToken $cancellationToken = null
+    ): void {
+        $this->assertNotStopped();
+        if (!$cancellationToken instanceof CancellationToken) {
+            $this->revoke($revocationUrl, $params, $extraHeaders);
+
+            return;
+        }
+        CancellationScope::throwIfCancelled($cancellationToken);
+        CancellationScope::run(
+            $cancellationToken,
+            function () use ($revocationUrl, $params, $extraHeaders): void {
+                $this->revoke($revocationUrl, $params, $extraHeaders);
+            }
+        );
+    }
+
+    /**
+     * @param array<string, string> $params       the form fields of the client authentication
+     * @param array<string, string> $extraHeaders the headers of the client authentication
+     */
+    private function revoke(string $revocationUrl, array $params, array $extraHeaders): void
+    {
+        $token = $this->refreshToken ?? $this->accessToken;
+        if ($token !== null) {
+            $hint = $this->refreshToken !== null ? 'refresh_token' : 'access_token';
+            $this->postForm($revocationUrl, $params + ['token' => $token, 'token_type_hint' => $hint], $extraHeaders);
+        }
+        $this->accessToken = null;
+        $this->refreshToken = null;
+        $this->tokenExpiry = null;
+        $this->exchanged = false;
+        foreach ($this->scoped as $manager) {
+            $manager->revoke($revocationUrl, $params, $extraHeaders);
+        }
+    }
+
+    /**
+     * Hands the session to the listener, after the token is kept.
+     */
+    private function notifyListener(): void
+    {
+        if ($this->tokenListener === null) {
+            return;
+        }
+        ($this->tokenListener)(new OAuth2Token(
+            new {{secretTypeName}}($this->accessToken ?? ''),
+            $this->refreshToken === null ? null : new {{secretTypeName}}($this->refreshToken),
+            $this->tokenExpiry === null ? null : new \DateTimeImmutable('@' . sprintf('%.6F', $this->tokenExpiry)),
+            $this->scopes
+        ));
     }
 
     /**
@@ -172,6 +322,20 @@ final class OAuth2TokenManager
         if ($this->accessToken !== null && $stillFresh) {
             return $this->accessToken;
         }
+        $token = $this->requestToken($tokenUrl, $params, $extraHeaders, $refreshUrl);
+        $this->notifyListener();
+
+        return $token;
+    }
+
+    /**
+     * Runs the refresh grant when a refresh token is held, else the grant of $params.
+     *
+     * @param array<string, string> $params       the token request parameters
+     * @param array<string, string> $extraHeaders additional HTTP headers
+     */
+    private function requestToken(string $tokenUrl, array $params, array $extraHeaders, ?string $refreshUrl): string
+    {
         $isRefreshGrant = ($params['grant_type'] ?? null) === 'refresh_token';
         if (!$isRefreshGrant && $this->refreshToken !== null && $this->refreshToken !== '') {
             $refreshParams = [
@@ -244,12 +408,13 @@ final class OAuth2TokenManager
             throw $e;
         }
         $this->exchanged = true;
+        $this->notifyListener();
 
         return $token;
     }
 
     /**
-     * Whether {@see exchange()} has completed successfully for this session.
+     * Whether {@see exchange()} or {@see restoreToken()} gave the session.
      */
     public function isExchanged(): bool
     {
@@ -326,7 +491,7 @@ final class OAuth2TokenManager
      */
     private function fetchToken(string $tokenUrl, array $params, array $extraHeaders = []): string
     {
-        $responseText = $this->postForm($tokenUrl, $params, $extraHeaders);
+        $responseText = $this->postForm($tokenUrl, $params + $this->tokenParams, $extraHeaders);
 
         try {
             $responseBody = json_decode($responseText, true, 512, JSON_THROW_ON_ERROR);
@@ -386,8 +551,8 @@ final class OAuth2TokenManager
     /**
      * POST a form-encoded body to an OAuth2 endpoint through the injected
      * ApiClient and return the body of a 2xx answer. The device authorization
-     * request (RFC 8628 section 3.1) uses it too, so both requests share the
-     * encoding, the key order, the transport and the server error.
+     * request (RFC 8628 section 3.1) and the revocation (RFC 7009) use it too, so
+     * all of them share the encoding, the key order, the transport and the server error.
      *
      * @internal
      * @param string                $url          the endpoint URL

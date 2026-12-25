@@ -18,4 +18,20 @@ defmodule PetstoreClient.Auth.OAuth.ClientAuthMethod do
   """
 
   @type t :: :body | :basic
+
+  @doc false
+  # The client authentication of a request to the authorization server: form
+  # fields, or the header of the Basic method.
+  @spec credentials(t(), String.t(), String.t()) ::
+          {%{optional(String.t()) => String.t()}, %{optional(String.t()) => String.t()}}
+  def credentials(:basic, client_id, client_secret) do
+    # RFC 6749 §2.3.1: form-urlencode the client_id and client_secret
+    # separately before joining with ':' and base64-encoding.
+    joined = URI.encode_www_form(client_id) <> ":" <> URI.encode_www_form(client_secret)
+    {%{}, %{"Authorization" => "Basic " <> Base.encode64(joined)}}
+  end
+
+  def credentials(_body, client_id, client_secret) do
+    {%{"client_id" => client_id, "client_secret" => client_secret}, %{}}
+  end
 end

@@ -683,5 +683,46 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
 
       assert String.contains?(FakeApiClient.last_body(fake_client), "scope=read+write")
     end
+
+    @tag bhv: "authoauthtwoclientcred950"
+    test "the client credentials authenticator sends its token parameters hands its token to the listener and revokes it with its own client authentication" do
+      fake_client =
+        FakeApiClient.new([
+          %PetstoreClient.ApiHttpResponse{
+            status_code: 200,
+            body: ~s({"access_token":"tok1","expires_in":3600})
+          },
+          %PetstoreClient.ApiHttpResponse{status_code: 200, body: ""}
+        ])
+
+      test_pid = self()
+
+      auth =
+        %{create_authenticator() | client_auth_method: :basic}
+        |> PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_api_client(
+          fake_client
+        )
+        |> PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_token_params(%{
+          "audience" => "a"
+        })
+        |> PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_token_listener(
+          &send(test_pid, {:saved, PetstoreClient.SecretString.expose(&1.access_token)})
+        )
+
+      PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.auth_headers(auth)
+      assert_received {:saved, "tok1"}
+      assert String.ends_with?(FakeApiClient.last_body(fake_client), "&audience=a")
+
+      assert PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.revoke_token(
+               auth,
+               "https://auth.example.com/revoke"
+             ) == :ok
+
+      assert FakeApiClient.last_url(fake_client) == "https://auth.example.com/revoke"
+      assert FakeApiClient.last_body(fake_client) == "token=tok1&token_type_hint=access_token"
+
+      assert FakeApiClient.last_headers(fake_client)["Authorization"] ==
+               "Basic " <> Base.encode64("my-client-id:my-client-secret")
+    end
   end
 end
