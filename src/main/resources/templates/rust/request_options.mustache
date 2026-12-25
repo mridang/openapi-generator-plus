@@ -17,6 +17,9 @@ pub struct RequestOptions {
     /// Cancels this call when the token is cancelled: the call fails with
     /// `CancelledException`, and a token that is already cancelled sends nothing.
     pub cancellation_token: Option<CancellationToken>,
+    /// The names, in any case, of default headers this call leaves out: it is sent as
+    /// if neither the configuration nor the transport options held them.
+    pub omit_headers: Vec<String>,
 }
 
 impl RequestOptions {
@@ -40,6 +43,14 @@ impl RequestOptions {
     /// Sets the token that cancels this call.
     pub fn cancellation_token(mut self, cancellation_token: CancellationToken) -> Self {
         self.cancellation_token = Some(cancellation_token);
+        self
+    }
+
+    /// Leaves the default headers of these names, in any case, out of this call. A
+    /// header the call sets itself, and the credential of the client, are still sent.
+    /// The names of several calls add up.
+    pub fn omit_headers(mut self, names: &[&str]) -> Self {
+        self.omit_headers.extend(names.iter().map(|name| name.to_string()));
         self
     }
 }

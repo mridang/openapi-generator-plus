@@ -1032,3 +1032,24 @@ fn a_cancellation_handle_given_to_the_builder_is_stored_on_the_built_configurati
     token.cancel();
     assert!(options.cancellation_token().expect("the token is stored").is_cancelled());
 }
+
+#[test]
+/* bhv: retries962 */
+fn an_attempt_header_is_off_by_default_and_a_name_that_is_not_a_valid_header_name_is_refused() {
+    let default = TransportOptions::builder().build().expect("valid options");
+    assert_eq!((None, false), (default.attempt_header(), default.compress_requests()));
+    let named = TransportOptions::builder()
+        .attempt_header("{{{requestControls.exampleAttemptHeader}}}")
+        .compress_requests(true)
+        .build()
+        .expect("valid options");
+    assert_eq!((Some("{{{requestControls.exampleAttemptHeader}}}"), true), (named.attempt_header(), named.compress_requests()));
+    assert!(format!("{named:?}")
+        .contains("attempt_header: Some(\"{{{requestControls.exampleAttemptHeader}}}\"), compress_requests: true"));
+
+    for name in ["", "Attempt Number", "Attempt:", "Attempt\r\nX-Evil"] {
+        let err = TransportOptions::builder().attempt_header(name).build().expect_err("the name must be refused");
+        assert_eq!(ConfigurationException::InvalidAttemptHeader(name.to_string()), err);
+        assert_eq!(format!("Invalid attemptHeader: must be a valid HTTP header name (got '{name}')"), err.to_string());
+    }
+}

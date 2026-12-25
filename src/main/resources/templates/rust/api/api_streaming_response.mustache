@@ -1,0 +1,15 @@
+    /// Performs the {{operationId}} operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+{{#vendorExtensions.rust.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.deprecationLines}}
+    pub async fn {{vendorExtensions.op.streamingResponseName}}(
+        &self,
+{{>api/api_declared_arguments}}
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call =
+{{>api/api_prepared_call}}
+        Ok(self.base.invoke_api_for_unread_response(call.params()).await?)
+    }
+

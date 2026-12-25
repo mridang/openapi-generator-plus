@@ -348,6 +348,7 @@ impl Client {
                 max_retries: options.max_retries,
                 headers: headers.cloned().unwrap_or_default(),
                 cancellation_token: options.cancellation_token,
+                omit_headers: options.omit_headers,
                 ..CallOptions::default()
             },
             error_schemas: &[],

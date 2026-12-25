@@ -369,6 +369,7 @@ class RustOperationViewTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation") // The method stays for its callers although no template reads it.
     void theRequestParametersAreMutableOnlyForAUrlPagedCursor() {
         assertEquals("params", view.paramsBinding());
         paging("isToken");
@@ -591,6 +592,7 @@ class RustOperationViewTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation") // The method stays for its callers although no template reads it.
     void theUrlPagedTextsFollowTheUrlPaging() {
         assertEquals(List.of(), view.urlPagedNoneLines());
         assertEquals(List.of(), view.pageUrlParameterLines());
@@ -600,8 +602,19 @@ class RustOperationViewTest {
     }
 
     @Test
+    void theStreamSettingsAreWrittenForAStreamOnlyOperation() {
+        assertEquals(List.of(), view.streamOptionsParameterLines());
+        assertEquals(List.of(), view.streamOptionsForwardLines());
+        assertEquals("None", view.streamOptionsArgument());
+        decisions.put("streamOnly", true);
+        assertEquals(List.of("stream_options: Option<&StreamOptions>,"), view.streamOptionsParameterLines());
+        assertEquals(List.of("stream_options,"), view.streamOptionsForwardLines());
+        assertEquals("stream_options", view.streamOptionsArgument());
+    }
+
+    @Test
     void theEmptyResultCallIsWrittenForAnOperationWithoutAValue() {
-        assertEquals(List.of("self.base.invoke_api_for_empty_result(params).await"), view.emptyResultCallLines());
+        assertEquals(List.of("self.base.invoke_api_for_empty_result(call.params()).await"), view.emptyResultCallLines());
         op.returnType = "Pet";
         assertEquals(List.of(), view.emptyResultCallLines());
     }
@@ -610,7 +623,7 @@ class RustOperationViewTest {
     void thePlainResultCallIsWrittenForAnOperationWithAValue() {
         assertEquals(List.of(), view.plainResultCallLines());
         op.returnType = "Pet";
-        assertEquals(List.of("self.base.invoke_api_for_result::<Pet>(params).await"), view.plainResultCallLines());
+        assertEquals(List.of("self.base.invoke_api_for_result::<Pet>(call.params()).await"), view.plainResultCallLines());
     }
 
     @Test
@@ -682,6 +695,7 @@ class RustOperationViewTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation") // The method stays for its callers although no template reads it.
     void theCredentialLinesFollowTheSecuritySchemes() {
         assertEquals(List.of("None,"), view.absentCredentialLines());
         assertEquals(List.of(), view.credentialLines());

@@ -6693,3 +6693,576 @@ async fn an_sse_comment_line_such_as_a_heartbeat_is_skipped_but_counts_as_idle_t
     assert_eq!("late", stream.next().await.expect("an event").expect("decoded").data, "the quiet feed outlived the idle timeout");
     assert_eq!(1, server.hits(), "no reconnect was needed");
 }
+
+// -- Request controls (D960 to D966) --
+
+/// One request a recorder saw.
+struct Exchange {
+    /// The method and the request target.
+    line: String,
+    /// The headers by lower-case name.
+    headers: HashMap<String, String>,
+    body: Vec<u8>,
+}
+
+/// A server that answers its requests with the given statuses and headers, then with 200 and a
+/// pet, and keeps the requests.
+struct Recorder {
+    server: RawServer,
+    seen: Arc<Mutex<Vec<Exchange>>>,
+}
+
+fn record(answers: Vec<(u16, Vec<String>)>) -> Recorder {
+    let seen: Arc<Mutex<Vec<Exchange>>> = Arc::default();
+    let sink = seen.clone();
+    let server = RawServer::serve(move |conn| {
+        let line = conn.head.split(" HTTP/1.1").next().unwrap_or_default().to_string();
+        let headers = header_names_of(&conn.head);
+        let body = conn.read_body();
+        sink.lock().unwrap().push(Exchange { line, headers, body });
+        let (status, extra) = answers.get(conn.hit - 1).cloned().unwrap_or((200, Vec::new()));
+        let mut extra: Vec<&str> = extra.iter().map(String::as_str).collect();
+        extra.push("Retry-After-Ms: 0");
+        reply(conn, status, &pet_json("rex"), &extra);
+    });
+    Recorder { server, seen }
+}
+
+fn statuses(answers: &[u16]) -> Recorder {
+    record(answers.iter().map(|status| (*status, Vec::new())).collect())
+}
+
+impl Recorder {
+    fn hits(&self) -> usize {
+        self.seen.lock().unwrap().len()
+    }
+
+    fn line(&self, index: usize) -> String {
+        self.seen.lock().unwrap()[index].line.clone()
+    }
+
+    fn body(&self, index: usize) -> Vec<u8> {
+        self.seen.lock().unwrap()[index].body.clone()
+    }
+
+    fn text(&self, index: usize) -> String {
+        String::from_utf8_lossy(&self.body(index)).into_owned()
+    }
+
+    /// The values of one header, of every request that carried it.
+    fn values(&self, name: &str) -> Vec<String> {
+        let name = name.to_ascii_lowercase();
+        self.seen.lock().unwrap().iter().filter_map(|sent| sent.headers.get(&name).cloned()).collect()
+    }
+}
+
+/// A pet API with a bearer credential, a default header in the transport and the given ones in the
+/// configuration.
+fn controlled_api(server: &Recorder, defaults: &[(&str, &str)], hook: Option<Arc<RecordingHook>>) -> PetApi {
+    let transport = TransportOptions::builder().default_header("X-Transport", "t").build().expect("valid options");
+    let mut config = ConfigurationBuilder::new().base_url(&server.server.url("/v1"));
+    for (name, value) in defaults {
+        config = config.default_header(name, value);
+    }
+    if let Some(hook) = hook {
+        config = config.call_hook(hook);
+    }
+    PetApi::new(
+        Arc::new(DefaultApiClient::new(Some(transport))),
+        config.build(),
+        Some(Arc::new(RenewableAuthenticator::new())),
+    )
+}
+
+/// A pet API on a transport with the given options and no wait between the attempts.
+fn transport_api(
+    server: &Recorder,
+    options: TransportOptionsBuilder,
+    defaults: HashMap<String, String>,
+    hook: Option<Arc<RecordingHook>>,
+) -> PetApi {
+    let mut config = ConfigurationBuilder::new().base_url(&server.server.url("")).default_headers(defaults);
+    if let Some(hook) = hook {
+        config = config.call_hook(hook);
+    }
+    let transport = Arc::new(DefaultApiClient::new(Some(options.build().expect("valid options"))));
+    PetApi::new(transport, config.build(), Some(Arc::new(RenewableAuthenticator::new())))
+}
+
+fn tom() -> Pet {
+    Pet::new("tom".to_string(), HashSet::new())
+}
+
+#[tokio::test]
+/* bhv: options960 */
+async fn a_default_header_named_in_omit_headers_is_left_out_of_that_call_and_its_retries() {
+    let server = statuses(&[503]);
+    let api = controlled_api(&server, &[("X-Config", "c"), ("X-Kept", "k")], None);
+    let options = GetPetByIdOptions::new().omit_headers(&["x-CONFIG", "x-transport"]).omit_headers(&["X-Unknown"]);
+    api.get_pet_by_id(7, None, Some(&options)).await.expect("the second attempt succeeds");
+    assert_eq!(2, server.hits());
+    assert_eq!(Vec::<String>::new(), [server.values("X-Config"), server.values("X-Transport")].concat());
+    assert_eq!(vec!["k", "k"], server.values("X-Kept"));
+
+    api.get_pet_by_id(7, None, None).await.expect("a pet");
+    assert_eq!(vec!["c"], server.values("X-Config"));
+    assert_eq!(vec!["t"], server.values("X-Transport"));
+
+    /* A transport that knows only `send_request` keeps working: the defaults of the
+     * configuration are left out for it. */
+    let client = Arc::new(StatusSequenceApiClient { statuses: Mutex::new(vec![200]), authorizations: Mutex::default() });
+    let config = ConfigurationBuilder::new().base_url("http://localhost").default_header("Authorization", "default").build();
+    let options = DeletePetOptions::new().omit_headers(&["authorization"]);
+    PetApi::new(client.clone(), config, None).delete_pet(1, Some(&options)).await.expect("a 200");
+    assert_eq!(vec![None], *client.authorizations.lock().unwrap());
+
+    /* A call the document does not describe leaves them out the same way. */
+    let server = statuses(&[]);
+    let transport = TransportOptions::builder().default_header("X-Transport", "t").build().expect("valid options");
+    {{clientClassName}}::with_token(Some(&server.server.url("")), Some("token"), Some(transport))
+        .expect("a client")
+        .request("GET", "/undocumented", None, None, None, Some(RequestOptions::new().omit_headers(&["X-Transport"])))
+        .await
+        .expect("a pet");
+    assert_eq!((1, Vec::<String>::new()), (server.hits(), server.values("X-Transport")));
+}
+
+#[tokio::test]
+/* bhv: options961 */
+async fn omit_headers_keeps_a_header_of_the_call_itself_and_the_credential() {
+    let server = statuses(&[]);
+    let api = controlled_api(&server, &[("X-Config", "c"), ("Authorization", "default")], None);
+    let options = GetPetByIdOptions::new()
+        .header("X-Config", "mine")
+        .omit_headers(&["X-Config", "Authorization", "Accept", "User-Agent"]);
+    api.get_pet_by_id(7, None, Some(&options)).await.expect("a pet");
+    assert_eq!(vec!["mine"], server.values("X-Config"));
+    assert_eq!(vec!["Bearer gen0"], server.values("Authorization"));
+    assert_eq!((1, 1), (server.values("Accept").len(), server.values("User-Agent").len()));
+
+    /* A default header the call leaves out holds no generated key back. */
+    let name = "{{{idempotency.exampleHeader}}}";
+    let transport = TransportOptions::builder().idempotency_header(name).default_header(name, "default");
+    let options = DeletePetOptions::new().omit_headers(&[name]);
+    transport_api(&server, transport, HashMap::new(), None).delete_pet(1, Some(&options)).await.expect("a 200");
+    let keys = server.values(name);
+    assert_eq!(1, keys.len());
+    assert_ne!("default", keys[0]);
+}
+
+#[tokio::test]
+/* bhv: options962 */
+async fn a_call_with_a_request_url_is_sent_there_and_returns_the_typed_model() {
+    let server = statuses(&[]);
+    let api = controlled_api(&server, &[], None);
+    let options = GetPetByIdOptions::new()
+        .request_url(&server.server.url("/saved/link?token=a%2Fb#part"))
+        .raw_query("extra=1");
+    let pet = api.get_pet_by_id(1, None, Some(&options)).await.expect("a pet");
+    assert_eq!("rex", pet.name);
+    assert_eq!("GET /saved/link?token=a%2Fb&extra=1", server.line(0));
+    assert_eq!(vec!["Bearer gen0"], server.values("Authorization"));
+
+    let options = AddPetOptions::new().request_url(&server.server.url("/saved"));
+    api.add_pet(tom(), Some(&options)).await.expect("a pet");
+    assert_eq!("POST /saved", server.line(1));
+    assert!(server.text(1).contains(r#""name":"tom""#), "got: {}", server.text(1));
+}
+
+#[tokio::test]
+/* bhv: options963 */
+async fn a_call_with_a_request_url_on_another_origin_goes_out_without_the_credential() {
+    let home = statuses(&[]);
+    let other = statuses(&[]);
+    let options = GetPetByIdOptions::new().request_url(&other.server.url("/pet/7"));
+    controlled_api(&home, &[], None).get_pet_by_id(7, None, Some(&options)).await.expect("a pet");
+    assert_eq!((0, 1), (home.hits(), other.hits()));
+    assert_eq!(Vec::<String>::new(), other.values("Authorization"));
+
+    for (before, after) in [("http://", "http://user:pass@"), ("/pet/7", "\\@example.test/pet/7")] {
+        let server = statuses(&[]);
+        let url = server.server.url("/pet/7").replacen(before, after, 1);
+        let options = GetPetByIdOptions::new().request_url(&url);
+        controlled_api(&server, &[], None).get_pet_by_id(7, None, Some(&options)).await.expect("a pet");
+        assert_eq!(1, server.hits(), "{url}");
+        assert!(!server.values("Authorization").iter().any(|value| value.starts_with("Bearer ")), "{url}");
+    }
+}
+
+#[tokio::test]
+/* bhv: options964 */
+async fn a_request_url_that_is_not_an_absolute_http_url_is_refused_before_any_request() {
+    let server = statuses(&[]);
+    let api = controlled_api(&server, &[], None);
+    for text in ["", "/pet/7", "pet/7", "ftp://example.test/a", "https://", "http:///a", "//example.test/a", "http://a.test/\r\n"] {
+        let options = GetPetByIdOptions::new().request_url(text);
+        let err = api.get_pet_by_id(7, None, Some(&options)).await.expect_err("the URL must be refused");
+        assert_eq!(Some(&ConfigurationException::InvalidRequestUrl), err.downcast_ref::<ConfigurationException>(), "{text}");
+        assert_eq!("{{{requestControls.requestUrlMessage}}}", err.to_string());
+    }
+    assert_eq!(0, server.hits());
+}
+
+#[tokio::test]
+/* bhv: operations960 */
+async fn a_file_part_takes_its_filename_and_media_type_from_its_body_source() {
+    let source = BodySource::from_bytes(b"data".to_vec());
+    for (file, filename, media_type) in [
+        (source.clone(), "file", "application/octet-stream"),
+        (source.clone().with_filename("invoice.pdf"), "invoice.pdf", "application/pdf"),
+        (source.clone().with_filename("scan.bin").with_content_type("image/x-scan"), "scan.bin", "image/x-scan"),
+        (source.clone().with_content_type("image/x-scan"), "file", "image/x-scan"),
+        (source.clone().with_filename("").with_content_type(""), "file", "application/octet-stream"),
+        (source.clone().with_filename("invoice.pdf").with_length(4), "invoice.pdf", "application/pdf"),
+    ] {
+        let server = statuses(&[]);
+        let _ = controlled_api(&server, &[], None).attach_pet_files(1, Some(&AttachPetFilesOptions::new(file))).await;
+        let head = format!("; filename=\"{filename}\"\r\nContent-Type: {media_type}\r\n");
+        assert!(server.text(0).contains(&head), "expected {head:?} in {:?}", server.text(0));
+    }
+    assert_eq!((None, None), (source.filename(), source.content_type()));
+}
+
+#[tokio::test]
+/* bhv: operations960 */
+async fn an_unnamed_file_part_has_a_filename_only_when_its_body_source_has_one() {
+    use {{packageName}}::api_client::{MultipartValue, RequestBody};
+    let source = BodySource::from_bytes(b"data".to_vec());
+    for (file, head) in [
+        (source.clone(), "form-data\r\nContent-Type: application/octet-stream\r\n"),
+        (source.clone().with_filename("a.pdf"), "form-data; filename=\"a.pdf\"\r\nContent-Type: application/pdf\r\n"),
+        (
+            source.clone().with_filename("a.pdf").with_content_type("image/x-scan"),
+            "form-data; filename=\"a.pdf\"\r\nContent-Type: image/x-scan\r\n",
+        ),
+        (source.with_content_type("image/x-scan"), "form-data\r\nContent-Type: image/x-scan\r\n"),
+    ] {
+        let server = statuses(&[]);
+        let parts = RequestBody::OrderedMultipart(vec![MultipartValue::File(file)]);
+        DefaultApiClient::new(None)
+            .send_request("POST", &server.server.url("/parts"), &HashMap::new(), Some(&parts))
+            .await
+            .expect("the server answers");
+        assert!(server.text(0).contains(head), "expected {head:?} in {:?}", server.text(0));
+    }
+}
+
+#[tokio::test]
+/* bhv: operations961 */
+async fn a_filename_or_a_media_type_with_a_line_break_or_nul_is_refused_before_any_request() {
+    let server = statuses(&[]);
+    let api = controlled_api(&server, &[], None);
+    let source = BodySource::from_bytes(b"data".to_vec());
+    for bad in ["a\rb", "a\nb", "a\0b"] {
+        for file in [source.clone().with_filename(bad), source.clone().with_content_type(bad)] {
+            let options = AttachPetFilesOptions::new(file);
+            let sent = api.attach_pet_files(1, Some(&options)).await.expect_err("the part must be refused");
+            let built = api.attach_pet_files_as_request(1, Some(&options)).await.expect_err("so must its request");
+            for err in [sent, built] {
+                assert!(matches!(err.downcast_ref(), Some(ConfigurationException::InvalidArgument(_))), "{bad:?}: {err}");
+                assert!(err.to_string().contains("must not contain CR, LF, or NUL characters"), "{bad:?}: {err}");
+            }
+        }
+    }
+    assert_eq!(0, server.hits());
+}
+
+#[tokio::test]
+/* bhv: operations962 */
+async fn the_as_request_method_returns_the_request_of_the_call_and_sends_nothing() {
+    use {{packageName}}::api_client::RequestBody;
+    let server = statuses(&[]);
+    let (hook, log) = RecordingHook::new();
+    let api = controlled_api(&server, &[("X-Config", "c")], Some(hook));
+    let built = api.add_pet_as_request(tom(), None).await.expect("a request");
+    assert_eq!(0, server.hits());
+    assert_eq!(0, log.starts.lock().unwrap().len() + log.finishes.lock().unwrap().len());
+    assert_eq!(("POST", server.server.url("/v1/pet")), (built.method.as_str(), built.url.clone()));
+    assert_eq!(Some("Bearer gen0"), built.headers.get("Authorization").map(String::as_str));
+    assert_eq!(Some("c"), built.headers.get("X-Config").map(String::as_str));
+
+    /* The transport makes the same request of it as the operation does. */
+    let client = DefaultApiClient::new(None);
+    client.send_request(&built.method, &built.url, &built.headers, built.body.as_ref()).await.expect("the server answers");
+    api.add_pet(tom(), None).await.expect("a pet");
+    assert_eq!((server.line(0), server.text(0)), (server.line(1), server.text(1)));
+    assert!(!server.text(0).is_empty());
+    assert_eq!(vec!["application/json", "application/json"], server.values("Content-Type"));
+
+    assert!(api.get_pet_by_id_as_request(7, None, None).await.expect("a request").body.is_none());
+
+    /* A multipart body comes framed as one body source, with its boundary in the Content-Type. */
+    let options = AttachPetFilesOptions::new(vec![100, 97, 116, 97].into());
+    let built = api.attach_pet_files_as_request(1, Some(&options)).await.expect("a request");
+    assert!(matches!(built.body, Some(RequestBody::Source(_))));
+    assert!(built.headers["Content-Type"].starts_with("multipart/mixed; boundary="));
+    client.send_request(&built.method, &built.url, &built.headers, built.body.as_ref()).await.expect("the server answers");
+    let boundary = built.headers["Content-Type"].split_once('=').expect("a boundary").1;
+    assert!(server.text(2).starts_with(&format!("--{boundary}\r\nContent-Disposition: form-data; name=\"file\"")));
+
+    /* The attempt number, the key and the compression are in place. */
+    let controls = TransportOptions::builder()
+        .attempt_header("{{{requestControls.exampleAttemptHeader}}}")
+        .idempotency_header("{{{idempotency.exampleHeader}}}")
+        .compress_requests(true);
+    let built = transport_api(&server, controls, HashMap::new(), None).add_pet_as_request(tom(), None).await.expect("a request");
+    assert_eq!("1", built.headers["{{{requestControls.exampleAttemptHeader}}}"]);
+    assert!(built.headers.contains_key("{{{idempotency.exampleHeader}}}"));
+    assert_eq!("gzip", built.headers["Content-Encoding"]);
+
+    /* An event stream has the headers its first request goes out with. */
+    let store = store_api(&server.server, None);
+    let events = store
+        .watch_notices_stream_as_request(None, Some(&StreamOptions::new().last_event_id("e7")))
+        .await
+        .expect("a request");
+    for (name, value) in
+        [("Accept", "text/event-stream"), ("Cache-Control", "no-cache"), ("Accept-Encoding", "identity"), ("Last-Event-ID", "e7")]
+    {
+        assert_eq!(Some(value), events.headers.get(name).map(String::as_str), "{name}");
+    }
+    let refused = store.watch_notices_stream_as_request(None, Some(&StreamOptions::new().max_event_bytes(0))).await;
+    assert!(refused.is_err(), "the stream settings are checked");
+    let options = GetPetByIdOptions::new().timeout(std::time::Duration::ZERO);
+    let err = api.get_pet_by_id_as_request(7, None, Some(&options)).await.expect_err("the timeout must be refused");
+    assert_eq!(Some(&ConfigurationException::InvalidTimeout(0)), err.downcast_ref::<ConfigurationException>());
+    assert_eq!(3, server.hits());
+}
+
+#[tokio::test]
+/* bhv: operations963 */
+async fn the_printed_form_of_a_built_request_shows_no_query_no_header_and_no_body() {
+    let server = statuses(&[]);
+    let options = AddPetOptions::new().raw_query("key=secret");
+    let built = controlled_api(&server, &[], None).add_pet_as_request(tom(), Some(&options)).await.expect("a request");
+    assert!(built.url.ends_with("?key=secret"), "got: {}", built.url);
+    let expected = format!("BuiltRequest(method=POST, url={})", server.server.url("/v1/pet"));
+    for text in [format!("{built:?}"), format!("{built:#?}"), format!("{built}")] {
+        assert_eq!(expected, text);
+    }
+}
+
+#[tokio::test]
+/* bhv: streaming960 */
+async fn the_with_streaming_response_method_returns_when_the_headers_arrive_with_the_body_unread() {
+    let server = RawServer::serve(|conn| {
+        let _ = conn.head(200, &["Content-Type: application/json", "X-Rate: 9", "Transfer-Encoding: chunked"]);
+        let _ = conn.chunk(r#"{"id":7,"#);
+        conn.await_release();
+        let _ = conn.chunk(r#""name":"rex","photoUrls":[]}"#);
+        let _ = conn.end();
+    });
+    let mut stream = raw_server_api(&server, 0)
+        .get_pet_by_id_with_streaming_response(7, None, None)
+        .await
+        .expect("the headers have arrived");
+    /* The rest of the body is written only now, so the call did not wait for it. */
+    server.release();
+    assert_eq!(200, stream.status_code());
+    assert_eq!(Some("9".to_string()), stream.headers().get("x-rate"));
+    let body = stream.read_all().await.expect("the body");
+    assert_eq!(r#"{"id":7,"name":"rex","photoUrls":[]}"#, String::from_utf8_lossy(&body));
+}
+
+#[tokio::test]
+/* bhv: streaming961 */
+async fn the_with_streaming_response_method_raises_the_typed_error_of_a_status_outside_2xx() {
+    let server = statuses(&[404]);
+    let err = controlled_api(&server, &[], None)
+        .get_pet_by_id_with_streaming_response(7, None, None)
+        .await
+        .expect_err("a 404 returns no stream");
+    assert!(err.downcast_ref::<NotFoundException>().is_some(), "got: {err}");
+    assert_eq!(1, server.hits());
+}
+
+#[tokio::test]
+/* bhv: pagination960 */
+async fn a_request_url_is_the_first_page_only_and_the_next_pages_are_found_as_the_document_says() {
+    let server = catalog_server(3, 1);
+    let options = ListPetCatalogOptions::new().request_url(&server.url("/saved/list?cursor=c1"));
+    let paginator = paged_api(&server, 0).list_pet_catalog_pages(Some(&options));
+    /* Every read starts again from the URL. */
+    for _ in 0..2 {
+        assert_eq!(vec!["p1-0", "p2-0"], names_of(paginator.items()).await);
+    }
+    let expected: Vec<Option<String>> = ["c1", "c2", "c1", "c2"].iter().map(|cursor| Some(cursor.to_string())).collect();
+    assert_eq!(expected, cursors_seen(&server));
+    let from_the_url: Vec<bool> = server.heads().iter().map(|head| request_target(head).starts_with("/saved/list")).collect();
+    assert_eq!(vec![true, false, true, false], from_the_url);
+
+    /* The first page may be on another origin; the credential then goes only with the next ones. */
+    let links = next_url_server(3);
+    let next = links.url("/pet/next?p=1");
+    let elsewhere = RawServer::serve(move |conn| {
+        reply(conn, 200, &format!(r#"{{"items":[{}],"next_url":"{next}"}}"#, pet_json("f0")), &[]);
+    });
+    let config = ConfigurationBuilder::new().base_url(&links.url("")).build();
+    let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, Some(Arc::new(RenewableAuthenticator::new())));
+    let options = ListPetNextUrlOptions::new().request_url(&elsewhere.url("/saved/feed")).raw_query("extra=1");
+    assert_eq!(vec!["f0", "f1", "f2"], names_of(api.list_pet_next_url_pages(Some(&options)).items()).await);
+    assert_eq!("/saved/feed?extra=1", request_target(&elsewhere.heads()[0]));
+    assert_eq!(vec!["/pet/next?p=1", "/pet/next?p=2"], links.heads().iter().map(|head| request_target(head)).collect::<Vec<_>>());
+    assert_eq!(vec![None], sent_header(&elsewhere, "Authorization"));
+    assert_eq!(vec![Some("Bearer gen0".to_string()); 2], sent_header(&links, "Authorization"));
+}
+
+fn numbered() -> TransportOptionsBuilder {
+    TransportOptions::builder().attempt_header("{{{requestControls.exampleAttemptHeader}}}")
+}
+
+#[tokio::test]
+/* bhv: retries960 */
+async fn every_send_carries_the_number_of_its_attempt_which_the_retry_notification_reports() {
+    let name = "{{{requestControls.exampleAttemptHeader}}}";
+    for stream in [false, true] {
+        let server = statuses(&[503, 503]);
+        let (hook, log) = RecordingHook::new();
+        let api = transport_api(&server, numbered(), HashMap::new(), Some(hook));
+        if stream {
+            api.get_pet_by_id_with_streaming_response(7, None, None).await.map(|_| ()).expect("the third attempt succeeds");
+        } else {
+            api.get_pet_by_id(7, None, None).await.map(|_| ()).expect("the third attempt succeeds");
+        }
+        assert_eq!(vec!["1", "2", "3"], server.values(name));
+        assert_eq!(vec![1, 2], log.retries.lock().unwrap().iter().map(|retry| retry.attempt).collect::<Vec<_>>());
+    }
+
+    /* The replay after a 401 starts at 1 again. */
+    let server = statuses(&[503, 401]);
+    transport_api(&server, numbered(), HashMap::new(), None).get_pet_by_id(7, None, None).await.expect("a pet");
+    assert_eq!(vec!["1", "2", "1"], server.values(name));
+
+    /* The number is on the headers before the hook sees them, so the hook may replace it. */
+    let server = statuses(&[503]);
+    let (hook, _log) = RecordingHook::setting(name, "from-hook");
+    transport_api(&server, numbered(), HashMap::new(), Some(hook)).get_pet_by_id(7, None, None).await.expect("a pet");
+    assert_eq!(vec!["from-hook", "from-hook"], server.values(name));
+
+    /* The number belongs on every hop, whatever the header is called. */
+    let elsewhere = statuses(&[]);
+    let server = record(vec![(307, vec![format!("Location: {}", elsewhere.server.url("/moved"))])]);
+    let secretly = TransportOptions::builder().attempt_header("X-Attempt-Key");
+    transport_api(&server, secretly, HashMap::new(), None).get_pet_by_id(7, None, None).await.expect("a pet");
+    assert_eq!(vec!["1"], elsewhere.values("X-Attempt-Key"));
+}
+
+#[tokio::test]
+/* bhv: retries961 */
+async fn no_attempt_number_is_sent_by_default_and_a_header_of_the_caller_is_kept() {
+    let name = "{{{requestControls.exampleAttemptHeader}}}";
+    let server = statuses(&[503]);
+    let api = transport_api(&server, TransportOptions::builder(), HashMap::new(), None);
+    api.get_pet_by_id(7, None, None).await.expect("a pet");
+    assert_eq!((2, Vec::<String>::new()), (server.hits(), server.values(name)));
+
+    let name = name.to_ascii_uppercase();
+    let mine = HashMap::from([(name.clone(), "mine".to_string())]);
+    for (transport_headers, default_headers, options) in [
+        (mine.clone(), HashMap::new(), GetPetByIdOptions::new()),
+        (HashMap::new(), mine.clone(), GetPetByIdOptions::new()),
+        (HashMap::new(), HashMap::new(), GetPetByIdOptions::new().header(&name, "mine")),
+    ] {
+        let server = statuses(&[503]);
+        let transport = numbered().default_headers(transport_headers);
+        transport_api(&server, transport, default_headers, None).get_pet_by_id(7, None, Some(&options)).await.expect("a pet");
+        assert_eq!(vec!["mine", "mine"], server.values(&name));
+    }
+}
+
+fn gunzipped(body: &[u8]) -> String {
+    use std::io::Read as _;
+    let mut text = String::new();
+    flate2::read::GzDecoder::new(body).read_to_string(&mut text).expect("a gzip body");
+    text
+}
+
+fn compressing() -> TransportOptionsBuilder {
+    TransportOptions::builder().compress_requests(true)
+}
+
+#[tokio::test]
+/* bhv: transport960 */
+async fn a_serialized_body_is_sent_gzipped_only_with_the_option_and_only_when_there_is_one() {
+    let pet = || Pet::new("gzip ".repeat(200), HashSet::new());
+    let plain = statuses(&[]);
+    transport_api(&plain, TransportOptions::builder(), HashMap::new(), None).add_pet(pet(), None).await.expect("a pet");
+    assert_eq!(Vec::<String>::new(), plain.values("Content-Encoding"));
+
+    let server = statuses(&[503]);
+    let api = transport_api(&server, compressing(), HashMap::new(), None);
+    api.add_pet(pet(), None).await.expect("a pet");
+    assert_eq!(vec!["gzip", "gzip"], server.values("Content-Encoding"));
+    assert_eq!(plain.text(0), gunzipped(&server.body(0)));
+    assert_eq!(server.body(0), server.body(1), "every attempt sends the same bytes");
+    assert!(server.body(0).len() < plain.body(0).len());
+    assert_eq!(server.body(0).len().to_string(), server.values("Content-Length")[0]);
+
+    /* A form body is one the SDK serializes too; a call without a body has nothing to compress. */
+    let _ = api.add_pet_label_form(1, Some(&AddPetLabelFormOptions::new("a b".to_string()))).await;
+    assert_eq!("label=a+b", gunzipped(&server.body(2)));
+    api.get_pet_by_id(7, None, None).await.expect("a pet");
+    assert_eq!((4, 3), (server.hits(), server.values("Content-Encoding").len()));
+
+    /* The body does not cross a 303, so its encoding does not either. */
+    let server = record(vec![(303, vec!["Location: /other".to_string()])]);
+    transport_api(&server, compressing(), HashMap::new(), None).add_pet(pet(), None).await.expect("a pet");
+    assert_eq!((2, vec!["gzip".to_string()]), (server.hits(), server.values("Content-Encoding")));
+}
+
+#[tokio::test]
+/* bhv: transport961 */
+async fn a_415_on_a_compressed_body_is_answered_by_one_send_of_the_plain_body() {
+    let name = "{{{requestControls.exampleAttemptHeader}}}";
+    let refused = "{{{requestControls.plainBodyStatus}}}".parse::<u16>().expect("a status");
+    for stream in [false, true] {
+        let server = statuses(&[refused]);
+        let (hook, log) = RecordingHook::new();
+        let transport = numbered().compress_requests(true);
+        let api = transport_api(&server, transport, HashMap::new(), Some(hook));
+        let options = AddPetOptions::new().max_retries(0);
+        if stream {
+            api.add_pet_with_streaming_response(tom(), Some(&options)).await.map(|_| ()).expect("the plain body is taken");
+        } else {
+            api.add_pet(tom(), Some(&options)).await.map(|_| ()).expect("the plain body is taken");
+        }
+        assert_eq!((2, vec!["gzip".to_string()]), (server.hits(), server.values("Content-Encoding")));
+        assert_eq!(gunzipped(&server.body(0)), server.text(1));
+        assert_eq!(vec!["1", "1"], server.values(name), "it is no retry");
+        assert_eq!(0, log.retries.lock().unwrap().len());
+    }
+
+    let server = statuses(&[refused, refused]);
+    let err = transport_api(&server, compressing(), HashMap::new(), None)
+        .add_pet(tom(), None)
+        .await
+        .expect_err("the second refusal is the error of the call");
+    assert!(err.downcast_ref::<UnsupportedMediaTypeException>().is_some(), "got: {err}");
+    assert_eq!(2, server.hits());
+}
+
+#[tokio::test]
+/* bhv: transport962 */
+async fn a_streamed_body_and_a_call_with_its_own_content_encoding_are_not_compressed() {
+    let text = "plain ".repeat(200);
+    let server = statuses(&[]);
+    let api = transport_api(&server, compressing(), HashMap::new(), None);
+    let _ = api.set_pet_avatar_jpeg(1, text.clone().into_bytes().into(), None).await;
+    let _ = api.attach_pet_files(1, Some(&AttachPetFilesOptions::new(text.clone().into_bytes().into()))).await;
+    assert_eq!((2, Vec::<String>::new()), (server.hits(), server.values("Content-Encoding")));
+    assert_eq!(text, server.text(0));
+    assert!(server.text(1).contains(&text));
+
+    let mine = HashMap::from([("content-encoding".to_string(), "x-mine".to_string())]);
+    for (transport_headers, default_headers, options) in [
+        (mine.clone(), HashMap::new(), AddPetOptions::new()),
+        (HashMap::new(), mine.clone(), AddPetOptions::new()),
+        (HashMap::new(), HashMap::new(), AddPetOptions::new().header("content-encoding", "x-mine")),
+    ] {
+        let server = statuses(&[]);
+        let transport = compressing().default_headers(transport_headers);
+        transport_api(&server, transport, default_headers, None).add_pet(tom(), Some(&options)).await.expect("a pet");
+        assert_eq!(vec!["x-mine"], server.values("Content-Encoding"));
+        assert!(server.text(0).contains(r#""name":"tom""#));
+    }
+}
