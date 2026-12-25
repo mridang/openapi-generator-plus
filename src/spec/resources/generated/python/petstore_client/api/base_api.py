@@ -459,8 +459,8 @@ class _PreparedCall:
 
     @property
     def transport_options(self) -> Dict[str, Any]:
-        """The per-request options of the transport. A transport is told of the omitted headers
-        only when there are some, so one written before they existed keeps working."""
+        """The per-request options of the transport. Only the SDK's own client takes the names of
+        the omitted headers; a transport of the caller's own keeps its default headers."""
         return {"omit_default_headers": self.omitted} if self.omitted else {}
 
 
@@ -905,7 +905,7 @@ class BaseApi:
             renewable_auth=renewable_auth,
             timeout=options.timeout if options is not None else None,
             max_retries=options.max_retries if options is not None else None,
-            omitted=omitted,
+            omitted=omitted if isinstance(self._api_client, DefaultApiClient) else (),
             payload=payload,
             build_headers=build_headers,
         )

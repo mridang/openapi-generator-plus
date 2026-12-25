@@ -90,7 +90,6 @@ class _RecordingApiClient:
         self.headers: Dict[str, str] = {}
         self.body: Any = None
         self.url = ""
-        self.omitted: Any = None
         self.reply = "{}"
 
     def send_request(
@@ -102,13 +101,11 @@ class _RecordingApiClient:
         no_redirect: bool = False,
         *,
         no_default_headers: bool = False,
-        omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         self.calls += 1
         self.headers = headers
         self.body = body
         self.url = url
-        self.omitted = omit_default_headers
         return ApiHttpResponse(
             status_code=200,
             body=self.reply,
@@ -818,7 +815,6 @@ class TestPetApi:
                 no_redirect: bool = False,
                 *,
                 no_default_headers: bool = False,
-                omit_default_headers: Any = (),
             ) -> ApiHttpResponse:
                 self.captured_url = url
                 return ApiHttpResponse(
@@ -1727,7 +1723,6 @@ class TestPetApiErrorHandling:
                 no_redirect: bool = False,
                 *,
                 no_default_headers: bool = False,
-                omit_default_headers: Any = (),
             ) -> ApiHttpResponse:
                 self.captured_url = url
                 return ApiHttpResponse(
@@ -2616,15 +2611,17 @@ class TestPetApiRequestControls:
         ):
             GetPetByIdOptions(omit_headers="X-Config")
 
-    @pytest.mark.bhv("options960")
-    async def test_a_supplied_transport_is_told_the_names_in_omit_headers(self) -> None:
-        client = _RecordingApiClient()
-        client.reply = '{"id":1,"name":"x","photoUrls":[]}'
-        api = PetApi(
-            api_client=client, config=Configuration(base_url="http://localhost")
+        # A transport of the caller's own takes no such argument and keeps its own default headers.
+        own = _RecordingApiClient()
+        own.reply = '{"id":1,"name":"x","photoUrls":[]}'
+        config = Configuration(
+            base_url="http://localhost",
+            default_headers={"X-Config": "c", "X-Kept": "k"},
         )
-        await api.get_pet_by_id(7, options=GetPetByIdOptions(omit_headers=["X-Team"]))
-        assert list(client.omitted) == ["X-Team"]
+        await PetApi(api_client=own, config=config).get_pet_by_id(
+            7, options=GetPetByIdOptions(omit_headers=["X-Config"])
+        )
+        assert ("X-Config" in own.headers, own.headers["X-Kept"]) == (False, "k")
 
     @pytest.mark.bhv("options961")
     async def test_omit_headers_keeps_a_header_of_the_call_itself_and_the_credential(

@@ -201,7 +201,6 @@ class _RecordingApiClient:
         no_redirect: bool = False,
         *,
         no_default_headers: bool = False,
-        omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         self.headers = headers
         self.body = body
@@ -792,7 +791,6 @@ class _MethodRecordingApiClient:
         no_redirect: bool = False,
         *,
         no_default_headers: bool = False,
-        omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         self.methods.append(method)
         self.urls.append(url)
