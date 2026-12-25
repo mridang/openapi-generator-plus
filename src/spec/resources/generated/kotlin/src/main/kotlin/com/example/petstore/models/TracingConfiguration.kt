@@ -86,6 +86,25 @@ class TracingConfiguration(
     /** The held variant as a [TracingConfiguration2], or null when this union holds another variant. */
     fun asTracingConfiguration2(): TracingConfiguration2? = actualInstance as? TracingConfiguration2
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onString called with the held [String]
+     * @param onTracingConfiguration2 called with the held [TracingConfiguration2]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onString: (String) -> R,
+        onTracingConfiguration2: (TracingConfiguration2) -> R,
+    ): R {
+        asString()?.let { return onString(it) }
+        asTracingConfiguration2()?.let { return onTracingConfiguration2(it) }
+        throw IllegalStateException("The TracingConfiguration union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [String] as this union. */
         fun fromString(value: String): TracingConfiguration = TracingConfiguration(value)

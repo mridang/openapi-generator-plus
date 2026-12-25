@@ -113,6 +113,25 @@ class TreatmentRecord(
     /** The first retained [Medication], or null when this union retained none. */
     fun asMedication(): Medication? = matchedInstances.firstOrNull { it is Medication } as? Medication
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onSurgery called with the held [Surgery]
+     * @param onMedication called with the held [Medication]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onSurgery: (Surgery) -> R,
+        onMedication: (Medication) -> R,
+    ): R {
+        asSurgery()?.let { return onSurgery(it) }
+        asMedication()?.let { return onMedication(it) }
+        throw IllegalStateException("The TreatmentRecord union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [Surgery] as this union. */
         fun fromSurgery(value: Surgery): TreatmentRecord = TreatmentRecord(value)

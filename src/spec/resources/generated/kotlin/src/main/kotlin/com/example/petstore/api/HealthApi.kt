@@ -47,7 +47,7 @@ class HealthApi :
      *
      * Response 200 example: Example
      * `pong`
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return String
      * @throws ApiException if fails to make API call
      */
@@ -70,6 +70,7 @@ class HealthApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         val callRawBody: Map<String, Any?>? = options?.rawBody
+        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
         var path = "/health/ping"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -90,6 +91,7 @@ class HealthApi :
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
             callRawBody = callRawBody,
+            callShouldRetry = callShouldRetry,
             operationId = "pingHealth",
             urlTemplate = "/health/ping",
         )
@@ -101,7 +103,7 @@ class HealthApi :
      * Response 200 example: Example
      * `ok`
      * @param probe  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return String
      * @throws ApiException if fails to make API call
      */
@@ -131,6 +133,7 @@ class HealthApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         val callRawBody: Map<String, Any?>? = options?.rawBody
+        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
         requireNotNull(probe) {
             "Missing the required parameter 'probe' when calling HealthApi.probeHealth"
         }
@@ -159,6 +162,7 @@ class HealthApi :
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
             callRawBody = callRawBody,
+            callShouldRetry = callShouldRetry,
             operationId = "probeHealth",
             urlTemplate = "/health/probe/{probe}",
         )

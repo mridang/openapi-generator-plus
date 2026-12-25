@@ -1296,6 +1296,7 @@ class ClientTest {
         answer: String = """{"ok":true,"items":[1,2.5,"x",null],"nested":{"a":false}}""",
         callHook: CallHook? = null,
         transport: TransportOptions.Builder = TransportOptions.builder(),
+        defaultQueryParams: Map<String, Any?> = emptyMap(),
         handler: suspend () -> Unit = {},
     ): Client {
         val engine =
@@ -1319,7 +1320,24 @@ class ClientTest {
             BearerAuthenticator("http://localhost", "tok"),
             transport.httpClient(HttpClient(engine) { followRedirects = false }).build(),
             callHook,
+            defaultQueryParams,
         )
+    }
+
+    @Test
+    @Tag("options1102")
+    @DisplayName("the request method sends the default query parameters and lets its own query win")
+    fun theRequestMethodSendsTheDefaultQueryParametersAndLetsItsOwnQueryWin() {
+        val sent = mutableListOf<Sent>()
+        val client = requestClient(sent, defaultQueryParams = linkedMapOf("tenant" to "one", "version" to 2))
+
+        runBlocking {
+            client.request("GET", "/x", query = mapOf("version" to 3))
+            client.request("GET", "http://other.example/y")
+        }
+
+        assertEquals("http://localhost/x?version=3&tenant=one", sent[0].url)
+        assertEquals("http://other.example/y?tenant=one&version=2", sent[1].url)
     }
 
     @Test

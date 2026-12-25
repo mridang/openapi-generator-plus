@@ -91,6 +91,25 @@ class CatalogEntry(
     /** The held variant as a [EpisodeEntry], or null when this union holds another variant. */
     fun asEpisodeEntry(): EpisodeEntry? = actualInstance as? EpisodeEntry
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onTrackEntry called with the held [TrackEntry]
+     * @param onEpisodeEntry called with the held [EpisodeEntry]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onTrackEntry: (TrackEntry) -> R,
+        onEpisodeEntry: (EpisodeEntry) -> R,
+    ): R {
+        asTrackEntry()?.let { return onTrackEntry(it) }
+        asEpisodeEntry()?.let { return onEpisodeEntry(it) }
+        throw IllegalStateException("The CatalogEntry union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [TrackEntry] as this union. */
         fun fromTrackEntry(value: TrackEntry): CatalogEntry = CatalogEntry(value)

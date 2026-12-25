@@ -42,7 +42,7 @@ class DocumentsApi :
 
     /**
      *
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return DocumentShapes
      * @throws ApiException if fails to make API call
      */
@@ -65,6 +65,7 @@ class DocumentsApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         val callRawBody: Map<String, Any?>? = options?.rawBody
+        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
         var path = "/search/documents"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.contentTypes != null) {
@@ -88,6 +89,7 @@ class DocumentsApi :
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
             callRawBody = callRawBody,
+            callShouldRetry = callShouldRetry,
             operationId = "searchDocuments",
             urlTemplate = "/search/documents",
         )

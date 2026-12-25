@@ -86,6 +86,25 @@ class RetentionLength(
     /** The held variant as a [String], or null when this union holds another variant. */
     fun asString2(): String? = actualInstance as? String
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onString called with the held [String]
+     * @param onString2 called with the held [String]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onString: (String) -> R,
+        onString2: (String) -> R,
+    ): R {
+        asString()?.let { return onString(it) }
+        asString2()?.let { return onString2(it) }
+        throw IllegalStateException("The RetentionLength union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [String] as this union. */
         fun fromString(value: String): RetentionLength = RetentionLength(value)

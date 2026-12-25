@@ -360,6 +360,7 @@ class DefaultApiClient internal constructor(
         /* A single-use body has been read to its end by the first request, so there is nothing to
          * send again: it is never retried and the first outcome is reported unchanged. */
         val maxRetries = if (!isReplayableRequestBody(body)) 0 else callSettings?.maxRetries ?: transportOptions.maxRetries
+        val shouldRetry = callSettings?.shouldRetry
         var attempt = 0
         var attemptHeaders = headers
         while (true) {
@@ -378,15 +379,20 @@ class DefaultApiClient internal constructor(
                     // A dropped connection is retried only for an idempotent method, since the
                     // server may already have acted on a POST or PATCH. A TLS or certificate
                     // failure is never retried.
-                    if (!RetryPolicy.isIdempotentMethod(method) || isTlsFailure(e)) throw e
+                    // The caller's shouldRetry may decide otherwise, but not for a TLS failure (D1101).
+                    val byDefault = RetryPolicy.isIdempotentMethod(method)
+                    if ((!byDefault && shouldRetry == null) || isTlsFailure(e)) throw e
                     val pause = retryPause(attempt, maxRetries, null, budget) ?: throw e
-                    callSettings?.retryListener?.invoke(retryInfo(attempt, pause, 0, e))
+                    val retry = retryInfo(attempt, pause, 0, e)
+                    if (shouldRetry != null && !shouldRetry(retry, byDefault)) throw e
+                    callSettings?.retryListener?.invoke(retry)
                     clock.sleep(pause.milliseconds)
                     attempt++
                     continue
                 }
+            val byDefault = RetryPolicy.shouldRetry(response.statusCode, response.headers["x-should-retry"])
             val pause =
-                if (RetryPolicy.shouldRetry(response.statusCode, response.headers["x-should-retry"])) {
+                if (byDefault || (shouldRetry != null && response.statusCode >= 400)) {
                     retryPause(attempt, maxRetries, response.headers["retry-after"], budget, response.headers["retry-after-ms"])
                 } else {
                     null
@@ -394,8 +400,19 @@ class DefaultApiClient internal constructor(
             if (pause == null) {
                 return response
             }
+            val retry = retryInfo(attempt, pause, response.statusCode, null)
+            val wanted =
+                try {
+                    shouldRetry == null || shouldRetry(retry, byDefault)
+                } catch (e: Throwable) {
+                    response.discard()
+                    throw e
+                }
+            if (!wanted) {
+                return response
+            }
             response.discard()
-            callSettings?.retryListener?.invoke(retryInfo(attempt, pause, response.statusCode, null))
+            callSettings?.retryListener?.invoke(retry)
             clock.sleep(pause.milliseconds)
             attempt++
         }
@@ -1620,7 +1637,9 @@ private fun openDecoder(
  * (the per-call `timeout` and `maxRetries` of an operation's options, and the `idleTimeout` of a
  * stream call's [StreamOptions]), and [DefaultApiClient] reads it; another [ApiClient]
  * implementation keeps its own settings. [retryHeaders] gives the headers of each retry, so a
- * credential that was refreshed since the first attempt is the one a retry sends.
+ * credential that was refreshed since the first attempt is the one a retry sends. [shouldRetry] is asked
+ * before each retry that is still possible, before [retryListener] is told of it, and its answer
+ * replaces the rule of the SDK (D1101).
  */
 internal class CallSettings(
     val timeout: Long?,
@@ -1628,6 +1647,7 @@ internal class CallSettings(
     val idleTimeout: Long? = null,
     val retryHeaders: (suspend () -> Map<String, String>)? = null,
     val retryListener: ((RetryInfo) -> Unit)? = null,
+    val shouldRetry: ((RetryInfo, Boolean) -> Boolean)? = null,
 ) : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
     internal companion object Key : kotlin.coroutines.CoroutineContext.Key<CallSettings>
 }

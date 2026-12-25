@@ -86,6 +86,25 @@ class TitledDiscriminatedMembers(
     /** The held variant as a [WetFood], or null when this union holds another variant. */
     fun asWetFood(): WetFood? = actualInstance as? WetFood
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onDryFood called with the held [DryFood]
+     * @param onWetFood called with the held [WetFood]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onDryFood: (DryFood) -> R,
+        onWetFood: (WetFood) -> R,
+    ): R {
+        asDryFood()?.let { return onDryFood(it) }
+        asWetFood()?.let { return onWetFood(it) }
+        throw IllegalStateException("The TitledDiscriminatedMembers union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [DryFood] as this union. */
         fun fromDryFood(value: DryFood): TitledDiscriminatedMembers = TitledDiscriminatedMembers(value)

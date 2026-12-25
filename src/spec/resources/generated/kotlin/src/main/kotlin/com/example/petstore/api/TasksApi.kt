@@ -41,7 +41,7 @@ class TasksApi :
 
     /**
      *
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return Task
      * @throws ApiException if fails to make API call
      */
@@ -64,6 +64,7 @@ class TasksApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         val callRawBody: Map<String, Any?>? = options?.rawBody
+        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
         var path = "/tasks/current"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -84,6 +85,7 @@ class TasksApi :
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
             callRawBody = callRawBody,
+            callShouldRetry = callShouldRetry,
             operationId = "getCurrentTask",
             urlTemplate = "/tasks/current",
         )

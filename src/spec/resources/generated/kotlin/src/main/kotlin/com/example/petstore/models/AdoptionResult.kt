@@ -92,6 +92,25 @@ class AdoptionResult(
     /** The held variant as a [RejectedAdoption], or null when this union holds another variant. */
     fun asRejectedAdoption(): RejectedAdoption? = actualInstance as? RejectedAdoption
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onApprovedAdoption called with the held [ApprovedAdoption]
+     * @param onRejectedAdoption called with the held [RejectedAdoption]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onApprovedAdoption: (ApprovedAdoption) -> R,
+        onRejectedAdoption: (RejectedAdoption) -> R,
+    ): R {
+        asApprovedAdoption()?.let { return onApprovedAdoption(it) }
+        asRejectedAdoption()?.let { return onRejectedAdoption(it) }
+        throw IllegalStateException("The AdoptionResult union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [ApprovedAdoption] as this union. */
         fun fromApprovedAdoption(value: ApprovedAdoption): AdoptionResult = AdoptionResult(value)

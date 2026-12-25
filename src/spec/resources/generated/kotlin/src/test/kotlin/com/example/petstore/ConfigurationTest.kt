@@ -509,6 +509,20 @@ class ConfigurationTest {
         }
 
     @Test
+    @Tag("options1103")
+    @DisplayName("the text form of a configuration masks a default query parameter whose name is sensitive")
+    fun theTextFormOfAConfigurationMasksASensitiveDefaultQueryParameter() {
+        val text =
+            Configuration
+                .builder()
+                .defaultQueryParams(mapOf("tenant" to "shown-value", "api_key" to "hidden-value"))
+                .build()
+                .toString()
+        assertTrue(text.contains("shown-value"), text)
+        assertFalse(text.contains("hidden-value"), text)
+    }
+
+    @Test
     @Tag("misc180")
     @DisplayName("the inspect form shows the values of default headers whose names are not sensitive")
     fun theInspectFormShowsTheValuesOfDefaultHeadersWhoseNamesAreNotSensitive() {
