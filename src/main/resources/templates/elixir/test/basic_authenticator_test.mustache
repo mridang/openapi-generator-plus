@@ -1,9 +1,15 @@
 defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
-  use ExUnit.Case, async: true
+  # Not async: the tests set the credential variables of the whole VM.
+  use ExUnit.Case, async: false
 
   alias {{moduleName}}.Auth.ApiKeyAuthenticator
   alias {{moduleName}}.Auth.BasicAuthenticator
   alias {{moduleName}}.Auth.BearerAuthenticator
+
+  setup do
+    saved = Map.new(["{{envUsernameVariable}}", "{{envPasswordVariable}}"], fn name -> {name, System.get_env(name)} end)
+    on_exit(fn -> System.put_env(saved) end)
+  end
 
   describe "BasicAuthenticator" do
     @tag bhv: "authsecret001"
@@ -44,11 +50,6 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
       System.put_env(user, "alice")
       System.put_env(pass, "from-env")
 
-      on_exit(fn ->
-        System.delete_env(user)
-        System.delete_env(pass)
-      end)
-
       auth = BasicAuthenticator.new("https://api.example.com", nil, nil)
       assert BasicAuthenticator.auth_headers(auth)["Authorization"] == "Basic " <> Base.encode64("alice:from-env")
 
@@ -66,11 +67,6 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
       System.put_env(user, "alice")
       System.put_env(pass, "from-env")
 
-      on_exit(fn ->
-        System.delete_env(user)
-        System.delete_env(pass)
-      end)
-
       auth = BasicAuthenticator.new("https://api.example.com", "", "")
       assert BasicAuthenticator.auth_headers(auth)["Authorization"] == "Basic " <> Base.encode64("alice:from-env")
     end
@@ -82,11 +78,6 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
       System.put_env(user, "env-user")
       System.put_env(pass, "env-pass")
 
-      on_exit(fn ->
-        System.delete_env(user)
-        System.delete_env(pass)
-      end)
-
       auth = BasicAuthenticator.new("https://api.example.com", "alice", "explicit-pass")
       assert BasicAuthenticator.auth_headers(auth)["Authorization"] == "Basic " <> Base.encode64("alice:explicit-pass")
     end
@@ -95,11 +86,6 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
     test "missing or empty credentials fail at construction" do
       user = "{{envUsernameVariable}}"
       pass = "{{envPasswordVariable}}"
-
-      on_exit(fn ->
-        System.delete_env(user)
-        System.delete_env(pass)
-      end)
 
       System.put_env(user, "")
       System.delete_env(pass)
@@ -248,11 +234,6 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
       pass = "{{envPasswordVariable}}"
       System.put_env(user, "env-user")
       System.put_env(pass, "env-pass")
-
-      on_exit(fn ->
-        System.delete_env(user)
-        System.delete_env(pass)
-      end)
 
       only_password = BasicAuthenticator.new("https://api.example.com", nil, "explicit-pass")
 

@@ -1,5 +1,6 @@
 defmodule PetstoreClient.DefaultApiClientTest do
-  use ExUnit.Case, async: true
+  # Not async: two tests set the proxy variables of the whole VM.
+  use ExUnit.Case, async: false
 
   @tag bhv: "transport018"
   test "an HTTPS request with certificate verification off is made" do
@@ -567,14 +568,14 @@ defmodule PetstoreClient.DefaultApiClientTest do
   end
 
   # D74: no ambient proxy. The request still reaches the mock server although
-  # every proxy variable points at a port nothing listens on.
+  # every proxy variable names a proxy that does not exist.
   @tag bhv: "transport009"
   test "ignores ambient proxy environment variables when no proxy is configured" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
     names = ["HTTP_PROXY", "http_proxy", "HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy"]
     saved = Enum.map(names, fn name -> {name, System.get_env(name)} end)
 
-    Enum.each(names, fn name -> System.put_env(name, "http://127.0.0.1:9") end)
+    Enum.each(names, fn name -> System.put_env(name, "http://proxy.invalid") end)
 
     try do
       client = PetstoreClient.DefaultApiClient.new()
@@ -601,7 +602,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
   test "with no proxy configured the client connects directly even when a proxy variable is set" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
     saved = System.get_env("HTTP_PROXY")
-    System.put_env("HTTP_PROXY", "http://127.0.0.1:9")
+    System.put_env("HTTP_PROXY", "http://proxy.invalid")
 
     try do
       client = PetstoreClient.DefaultApiClient.new()
@@ -1382,7 +1383,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
-          "http://127.0.0.1:1/never",
+          "http://api.invalid/never",
           %{},
           nil
         )
