@@ -2,9 +2,14 @@
 """Unit tests for the per-scheme authenticators: each reads its own environment variables."""
 
 import importlib
+import inspect
 from typing import Any, List, Tuple
 
 import pytest
+
+from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
+from {{packageName}}.auth.oauth.oauth2_token import OAuth2Token
+from {{packageName}}.secret_string import {{secretTypeName}}
 
 # (module, class name, [(parameter, environment variable)], bearer, basic, api key)
 SCHEMES: List[Tuple[str, str, List[Tuple[str, str]], bool, bool, bool]] = [
@@ -478,3 +483,41 @@ class TestImplicitSchemeEnvironment:
         self, environment: Any, module: str, name: str, variables: List[Tuple[str, str]]
     ) -> None:
         _assert_each_empty_variable_is_unset(environment, module, name, variables)
+
+
+# (module, class name, declared x-revocation-url) for each scheme that declares one
+REVOCATION_URL_SCHEMES: List[Tuple[str, str, str]] = [
+{{#revocationUrlSchemes}}
+    ('{{module}}', '{{className}}', "{{{revocationUrlLiteral}}}"),
+{{/revocationUrlSchemes}}
+]
+
+
+class _RevocationClient:
+    def __init__(self) -> None:
+        self.requests: List[Tuple[str, str]] = []
+
+    def send_request(self, method: str, url: str, headers: Any, body: str, **kwargs: Any) -> ApiHttpResponse:
+        self.requests.append((url, body))
+        return ApiHttpResponse(200, '', ResponseHeaders())
+
+
+@pytest.mark.parametrize('module,name,url', REVOCATION_URL_SCHEMES)
+@pytest.mark.bhv("authscheme701")
+def test_the_authenticator_of_a_scheme_that_declares_x_revocation_url_revokes_there_without_an_argument(
+    module: str, name: str, url: str
+) -> None:
+    scheme = _scheme_class(module, name)
+    arguments = {
+        key: HOST if key == 'host' else 'value'
+        for key in inspect.signature(scheme.__init__).parameters
+        if key not in ('self', 'token_provider')
+    }
+    auth = scheme(**arguments)
+    client = _RevocationClient()
+    auth.set_api_client(client)
+    auth.restore_token(OAuth2Token({{secretTypeName}}('held')))
+
+    auth.revoke_token()
+
+    assert [sent for sent, _ in client.requests] == [url]

@@ -219,6 +219,35 @@ public sealed class SchemeAuthenticatorTest
 {{/schemeAuthTests}}
     }
 
+    [Fact(DisplayName = "the authenticator of a scheme that declares x-revocation-url revokes there without an argument")]
+    [Trait("bhv", "authscheme701")]
+    public async {{builtin.Task}} TheAuthenticatorOfASchemeThatDeclaresARevocationUrlRevokesThereWithoutAnArgument()
+    {
+        var client = new RevocationRecorder();
+{{#revocationUrlSchemes}}
+        {
+            var auth = new {{qualifiedAuthenticator}}({{{testArguments}}});
+            auth.SetApiClient(client);
+            auth.RestoreToken(new {{packageName}}.Auth.OAuth.OAuth2Token { AccessToken = "acc" });
+            await auth.RevokeTokenAsync();
+            Assert.Equal(new {{builtin.Uri}}("{{{revocationUrlLiteral}}}"), client.LastUrl);
+        }
+{{/revocationUrlSchemes}}
+        await {{builtin.Task}}.CompletedTask;
+    }
+
+    private sealed class RevocationRecorder : IApiClient
+    {
+        public {{builtin.Uri}}? LastUrl { get; private set; }
+
+        public {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method, {{builtin.Uri}} url, Dictionary<string, string> headers, object? body)
+        {
+            LastUrl = url;
+            return {{builtin.Task}}.FromResult(new ApiHttpResponse(200, "", ResponseHeaders.Empty));
+        }
+    }
+
     [Fact(DisplayName = "an empty bearer scheme environment variable counts as unset and fails naming it")]
     [Trait("bhv", "authscheme010")]
     public void AnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()

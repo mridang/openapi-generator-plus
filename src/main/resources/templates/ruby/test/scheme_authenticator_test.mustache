@@ -453,6 +453,26 @@ describe 'scheme authenticators' do
 
 {{/metadataUrlTests}}
 {{/schemeEnvironmentEntries}}
+  # bhv: authscheme701
+  it 'the authenticator of a scheme that declares x-revocation-url revokes there without an argument' do
+    [
+{{#revocationUrlSchemes}}
+      ['{{className}}', {{{revocationUrlLiteral}}}],
+{{/revocationUrlSchemes}}
+    ].each do |name, url|
+      klass = scheme_class(name)
+      positional = klass.instance_method(:initialize).parameters.count { |type, _| %i[req opt].include?(type) }
+      auth = klass.new('https://api.example.com', *Array.new(positional - 1, 'value'))
+      client = SchemeRecordingClient.new
+      auth.api_client = client
+      auth.restore_token({{moduleName}}::Auth::OAuth::OAuth2Token.new(access_token: {{moduleName}}::{{secretTypeName}}.new('held')))
+
+      auth.revoke_token
+
+      _(client.url).must_equal url
+    end
+  end
+
   # bhv: authoauthtwoimplicit006
   it 'generated scheme wrapper uses its spec url and scopes' do
     wrappers_of({{moduleName}}::Auth::OAuth::OAuth2ImplicitAuthenticator).each do |klass|

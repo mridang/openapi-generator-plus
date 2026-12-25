@@ -22,5 +22,8 @@ export class {{className}} extends {{baseClass}} {
 {{/metadataUrlBlocks}}
   constructor({{#parameterRows}}{{name}}{{{optionalMark}}}: {{{type}}}{{separator}}{{/parameterRows}}) {
     super({{#superItems}}{{item}}{{separator}}{{/superItems}});
+{{#revocationUrlBlocks}}
+    this.setRevocationUrl({{{revocationUrlLiteral}}});
+{{/revocationUrlBlocks}}
   }
 }

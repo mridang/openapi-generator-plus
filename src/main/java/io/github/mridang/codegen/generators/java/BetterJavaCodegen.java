@@ -1037,6 +1037,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         ctx.put("superArgs", schemeSuperArgs(spec, envNameByField));
         recordOAuth2MetadataUrl(ctx, spec.isPrimary(), JavaModelDescriptor.DESCRIPTOR::stringBody,
                 c -> Map.of("qualifiedClassName", c.get("package") + "." + c.get("className")));
+        recordRevocationUrl(ctx, spec.isPrimary(), JavaModelDescriptor.DESCRIPTOR::stringBody,
+                c -> Map.of("qualifiedClassName", c.get("package") + "." + c.get("className"),
+                        "testArguments", spec.paramNames().stream()
+                                .map(name -> "host".equals(name) ? "\"https://api.example.com\"" : "\"value\"")
+                                .collect(java.util.stream.Collectors.joining(", "))));
         JavaSchemeView.attachScheme(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }

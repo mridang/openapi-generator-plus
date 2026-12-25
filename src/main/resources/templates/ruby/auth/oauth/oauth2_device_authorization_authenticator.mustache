@@ -94,16 +94,28 @@ module {{moduleName}}
           @token_manager.restore_token(token)
         end
 
-        # Revoke the held tokens at +revocation_url+ (RFC 7009) and forget them,
+        # Set the URL {#revoke_token} uses when it is given none. The
+        # authenticator of a security scheme that declares +x-revocation-url+
+        # starts with that URL.
+        #
+        # @param url [String] the revocation endpoint URL; empty removes it
+        # @return [void]
+        def revocation_url=(url)
+          @token_manager.revocation_url = url
+        end
+
+        # Revoke the held tokens (RFC 7009) and forget them,
         # for a sign-out: the user must approve again before the next request.
         # It sends the refresh token, which ends its access tokens too, or the access
         # token when there is no refresh token. When the server refuses, the token is
         # kept.
         #
-        # @param revocation_url [String] the revocation endpoint URL
+        # @param revocation_url [String, nil] the revocation endpoint URL; nil or empty
+        #   uses the one of {#revocation_url=}
         # @return [void]
+        # @raise [ArgumentError] if there is no revocation URL, before anything is sent
         # @raise [::{{moduleName}}::Errors::OAuth2ServerException] if the endpoint answers with a non-2xx status
-        def revoke_token(revocation_url)
+        def revoke_token(revocation_url = nil)
           @token_manager.revoke_token(revocation_url, { 'client_id' => @client_id })
         end
 

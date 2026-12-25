@@ -62,6 +62,9 @@ final class OAuth2TokenManager
     /** @var float|null The token expiry time as a Unix timestamp. */
     private ?float $tokenExpiry = null;
 
+    /** @var string|null The URL revokeToken() uses when its caller names none. */
+    private ?string $revocationUrl = null;
+
     /**
      * The current time in seconds on the injected clock, to the microsecond.
      */
@@ -134,6 +137,7 @@ final class OAuth2TokenManager
             $this->scoped[$key]->scopes = $set;
             $this->scoped[$key]->setTokenParams($this->tokenParams);
             $this->scoped[$key]->setTokenListener($this->tokenListener);
+            $this->scoped[$key]->revocationUrl = $this->revocationUrl;
         }
         $manager = $this->scoped[$key];
         if ($this->apiClient instanceof ApiClient) {
@@ -175,6 +179,19 @@ final class OAuth2TokenManager
     }
 
     /**
+     * Sets the URL {@see revokeToken()} uses when its caller names none.
+     *
+     * @param string $revocationUrl the revocation endpoint URL; empty removes it
+     */
+    public function setRevocationUrl(string $revocationUrl): void
+    {
+        $this->revocationUrl = $revocationUrl;
+        foreach ($this->scoped as $manager) {
+            $manager->setRevocationUrl($revocationUrl);
+        }
+    }
+
+    /**
      * Replaces the session with a token saved earlier. A token with scopes becomes the
      * token of that scope set. The listener is not told. The answer of a token request in
      * flight in another fiber serves its call and does not replace the token.
@@ -206,31 +223,37 @@ final class OAuth2TokenManager
      * token is held; a manager that holds neither sends nothing. When a request fails
      * that token is kept, so the call can be repeated.
      *
-     * @param string                 $revocationUrl     the revocation endpoint URL
+     * @param string|null            $revocationUrl     the revocation endpoint URL; null or empty uses
+     *                                                  the one of {@see setRevocationUrl()}
      * @param array<string, string>  $params            the form fields of the client authentication
      * @param array<string, string>  $extraHeaders      the headers of the client authentication
      * @param CancellationToken|null $cancellationToken stops the request when it is cancelled
      *
+     * @throws \InvalidArgumentException if there is no revocation URL, before anything is sent
      * @throws \LogicException if no API client has been injected
      * @throws {{rootErrorClassName}} if the revocation fails
      */
     public function revokeToken(
-        string $revocationUrl,
-        array $params = [],
-        array $extraHeaders = [],
+        ?string $revocationUrl = null,
+        #[\SensitiveParameter] array $params = [],
+        #[\SensitiveParameter] array $extraHeaders = [],
         ?CancellationToken $cancellationToken = null
     ): void {
         $this->assertNotStopped();
+        $url = $revocationUrl === null || $revocationUrl === '' ? $this->revocationUrl : $revocationUrl;
+        if ($url === null || $url === '') {
+            throw new \InvalidArgumentException('No revocation URL is configured; pass one when revoking the token');
+        }
         if (!$cancellationToken instanceof CancellationToken) {
-            $this->revoke($revocationUrl, $params, $extraHeaders);
+            $this->revoke($url, $params, $extraHeaders);
 
             return;
         }
         CancellationScope::throwIfCancelled($cancellationToken);
         CancellationScope::run(
             $cancellationToken,
-            function () use ($revocationUrl, $params, $extraHeaders): void {
-                $this->revoke($revocationUrl, $params, $extraHeaders);
+            function () use ($url, $params, $extraHeaders): void {
+                $this->revoke($url, $params, $extraHeaders);
             }
         );
     }
@@ -239,7 +262,7 @@ final class OAuth2TokenManager
      * @param array<string, string> $params       the form fields of the client authentication
      * @param array<string, string> $extraHeaders the headers of the client authentication
      */
-    private function revoke(string $revocationUrl, array $params, array $extraHeaders): void
+    private function revoke(string $revocationUrl, #[\SensitiveParameter] array $params, #[\SensitiveParameter] array $extraHeaders): void
     {
         $generation = $this->generation;
         $token = $this->refreshToken ?? $this->accessToken;
@@ -324,8 +347,8 @@ final class OAuth2TokenManager
      */
     public function getAccessToken(
         string $tokenUrl,
-        array $params,
-        array $extraHeaders = [],
+        #[\SensitiveParameter] array $params,
+        #[\SensitiveParameter] array $extraHeaders = [],
         ?string $refreshUrl = null
     ): string {
         $this->assertNotStopped();
@@ -351,7 +374,7 @@ final class OAuth2TokenManager
      * @param array<string, string> $extraHeaders additional HTTP headers
      * @return array{accessToken: string, refreshToken: ?string, expiry: ?float, idToken: ?string}
      */
-    private function requestToken(string $tokenUrl, array $params, array $extraHeaders, ?string $refreshUrl): array
+    private function requestToken(string $tokenUrl, #[\SensitiveParameter] array $params, #[\SensitiveParameter] array $extraHeaders, ?string $refreshUrl): array
     {
         $isRefreshGrant = ($params['grant_type'] ?? null) === 'refresh_token';
         if ($isRefreshGrant) {
@@ -412,8 +435,8 @@ final class OAuth2TokenManager
      */
     public function exchange(
         string $tokenUrl,
-        array $params,
-        array $extraHeaders = [],
+        #[\SensitiveParameter] array $params,
+        #[\SensitiveParameter] array $extraHeaders = [],
         ?\Closure $idTokenCheck = null
     ): string {
         $this->assertNotStopped();
@@ -444,7 +467,7 @@ final class OAuth2TokenManager
      *
      * @param string $token the access token to use
      */
-    public function setAccessToken(string $token): void
+    public function setAccessToken(#[\SensitiveParameter] string $token): void
     {
         $this->accessToken = $token;
         $this->tokenExpiry = null;
@@ -471,7 +494,7 @@ final class OAuth2TokenManager
      *
      * @param string $refusedToken the access token the request was refused with
      */
-    public function invalidateRefusedToken(string $refusedToken): void
+    public function invalidateRefusedToken(#[\SensitiveParameter] string $refusedToken): void
     {
         foreach ($this->scoped as $manager) {
             $manager->invalidateRefusedToken($refusedToken);
@@ -505,7 +528,7 @@ final class OAuth2TokenManager
      * @throws OAuth2ServerException if the token endpoint returns an error response
      * @throws OAuth2TokenException if the token endpoint answers unusably
      */
-    private function fetchToken(string $tokenUrl, array $params, array $extraHeaders = []): array
+    private function fetchToken(string $tokenUrl, #[\SensitiveParameter] array $params, #[\SensitiveParameter] array $extraHeaders = []): array
     {
         $responseText = $this->postForm($tokenUrl, $params + $this->tokenParams, $extraHeaders);
 
@@ -592,7 +615,7 @@ final class OAuth2TokenManager
      * @throws OAuth2ServerException if the endpoint returns a non-2xx response
      * @throws OAuth2TokenException if the token manager has been stopped
      */
-    public function postForm(string $url, array $params, array $extraHeaders = []): string
+    public function postForm(string $url, #[\SensitiveParameter] array $params, #[\SensitiveParameter] array $extraHeaders = []): string
     {
         $this->assertNotStopped();
         if (!$this->apiClient instanceof ApiClient) {

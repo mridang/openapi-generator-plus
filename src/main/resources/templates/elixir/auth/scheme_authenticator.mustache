@@ -40,5 +40,8 @@ defmodule {{package}}.{{className}} do
 
 {{/exEnvironments}}
     {{package}}.{{baseClass}}.new({{#exSuperArguments}}{{text}}{{spacedComma}}{{/exSuperArguments}})
+{{#exRevocationUrls}}
+    |> {{package}}.{{baseClass}}.set_revocation_url({{{.}}})
+{{/exRevocationUrls}}
   end
 end

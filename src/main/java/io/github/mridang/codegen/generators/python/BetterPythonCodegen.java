@@ -1100,6 +1100,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 "className", String.valueOf(c.get("className")),
                 "module", packageName + (spec.isOAuth() ? ".auth.oauth." : ".auth.")
                         + NamingConvention.SNAKE_CASE.apply(String.valueOf(c.get("className")))));
+        recordRevocationUrl(ctx, spec.isPrimary(), BetterPythonCodegen::doubleQuotedBodyOf, c -> Map.of(
+                "className", String.valueOf(c.get("className")),
+                "module", packageName + ".auth.oauth."
+                        + NamingConvention.SNAKE_CASE.apply(String.valueOf(c.get("className")))));
+        ctx.put("revocationBlocks", io.github.mridang.codegen.generators.OptionalBlock.of(
+                ctx.get("revocationUrlLiteral")));
         if (spec.isPrimary()) {
             recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
         }

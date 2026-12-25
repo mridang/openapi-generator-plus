@@ -31,7 +31,7 @@ const SLOW_DOWN_INCREMENT_SECONDS: u64 = 5;
 
 /// The device authorization response (RFC 8628 section 3.2): the codes and the
 /// URI to show to the user, and how long and how often to poll.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct DeviceAuthorization {
     /// The device verification code sent back when polling.
     pub device_code: String,
@@ -45,6 +45,21 @@ pub struct DeviceAuthorization {
     pub expires_in: u64,
     /// The minimum wait between polls, in seconds (5 when the server sent none).
     pub interval: u64,
+}
+
+/// Masks the device code, which is the secret a public client polls with, so it
+/// never reaches logs through `{:?}`. The user code is meant to be shown.
+impl std::fmt::Debug for DeviceAuthorization {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeviceAuthorization")
+            .field("device_code", &"{{secretPlaceholder}}")
+            .field("user_code", &self.user_code)
+            .field("verification_uri", &self.verification_uri)
+            .field("verification_uri_complete", &self.verification_uri_complete)
+            .field("expires_in", &self.expires_in)
+            .field("interval", &self.interval)
+            .finish()
+    }
 }
 
 /// Authenticator for the OAuth2 device authorization flow (RFC 8628), for a
@@ -121,15 +136,27 @@ impl OAuth2DeviceAuthorizationAuthenticator {
         self.token_manager.restore_token(token).await;
     }
 
-    /// Revokes the held tokens at `revocation_url` (RFC 7009) and forgets them,
+    /// Sets the revocation URL (RFC 7009) that a
+    /// [`revoke_token`](Self::revoke_token) with no URL of its own uses. An
+    /// empty string removes it.
+    pub fn set_revocation_url(&self, revocation_url: &str) {
+        self.token_manager.set_revocation_url(revocation_url);
+    }
+
+    /// Revokes the held tokens (RFC 7009) and forgets them,
     /// for a sign-out: the user must approve again before the next request. It
     /// sends the refresh token, which ends its access tokens too, or the access
     /// token when there is no refresh token. A refusal is an
     /// [`OAuth2ServerException`](crate::errors::oauth2_server_exception::OAuth2ServerException),
     /// and the token is then kept.
+    ///
+    /// The URL is `revocation_url`, or else the one of
+    /// [`set_revocation_url`](Self::set_revocation_url); with neither, a
+    /// [`ConfigurationException::InvalidArgument`](crate::errors::configuration_exception::ConfigurationException)
+    /// is returned and nothing is sent.
     pub async fn revoke_token(
         &self,
-        revocation_url: &str,
+        revocation_url: Option<&str>,
     ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         let mut params = HashMap::new();
         params.insert("client_id".to_string(), self.client_id.clone());

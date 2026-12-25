@@ -79,3 +79,6 @@ class {{className}}({{baseClass}}):
 {{/pyEnv}}
 {{/pyOne.parameters}}
         super().__init__({{#pyOne.superArguments}}{{{text}}}{{{separator}}}{{/pyOne.superArguments}})
+{{#revocationBlocks}}
+        self.set_revocation_url("{{{.}}}")
+{{/revocationBlocks}}

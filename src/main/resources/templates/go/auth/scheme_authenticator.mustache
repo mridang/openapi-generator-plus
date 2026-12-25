@@ -67,6 +67,9 @@ func New{{className}}({{#go.parameters}}{{name}} {{type}}{{separator}}{{/go.para
 {{#go.infallibleConstructorLines}}
 	inner := New{{baseClass}}({{#go.superArguments}}{{argument}}{{separator}}{{/go.superArguments}})
 {{/go.infallibleConstructorLines}}
+{{#go.revocationUrls}}
+	inner.SetRevocationURL({{{.}}})
+{{/go.revocationUrls}}
 	return &{{className}}{
 		{{baseClass}}: inner,
 	}, nil

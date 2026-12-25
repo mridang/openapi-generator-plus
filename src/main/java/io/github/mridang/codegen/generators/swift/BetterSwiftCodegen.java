@@ -721,6 +721,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final Map<String, Object> ctx = baseSchemeContext(spec);
+        recordRevocationUrl(ctx, spec.isPrimary(), SwiftModelDescriptor.DESCRIPTOR::stringLiteral,
+                c -> Map.of("className", c.get("className")));
         SwiftSchemeArguments.decide(ctx, spec);
         if (spec.isPrimary()) {
             recordSchemeAuthenticator(spec, ctx);
@@ -753,6 +755,10 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         entry.put("metadataUrlTest", Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))
                 && perSchemeAuthEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("metadataUrlTest"))));
         entry.put("oauth2MetadataUrl", ctx.get("oauth2MetadataUrl"));
+        /* authscheme701 revokes through the first scheme that declares a revocation URL. */
+        entry.put("revocationUrlTests", OptionalBlock.of(perSchemeAuthEntries.stream()
+                .noneMatch(e -> OptionalBlock.isSet(e.get("revocationUrlTests")))
+                ? ctx.get("revocationUrlLiteral") : null));
         entry.put("isFirstApiKeyScheme", apiKey && perSchemeAuthEntries.stream()
                 .noneMatch(e -> Boolean.TRUE.equals(e.get("isApiKeyScheme"))));
         entry.put("isFirstBearerScheme", spec.kind() == SchemeKind.BEARER

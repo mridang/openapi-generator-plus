@@ -1532,6 +1532,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 metadataUrlSchemes.add(entry);
             }
         }
+        recordRevocationUrl(ctx, spec.isPrimary(),
+                url -> "'" + DartModelDescriptor.DESCRIPTOR.stringBody(url) + "'",
+                c -> Map.of("className", c.get("className"), "argumentsText", spec.paramNames().stream()
+                        .map(name -> name + ": " + ("host".equals(name) ? "'https://api.example.com'" : "'id'"))
+                        .collect(java.util.stream.Collectors.joining(", "))));
         final String superCall = DartSchemeArguments.SUPER.joined(spec, environmentNames(ctx.get("envVars")));
         ctx.put("envVars", environmentArguments(spec.baseClass(), ctx.get("envVars")));
         ctx.put("imports", imports);

@@ -1116,6 +1116,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         if (metadataUrl != null) {
             ctx.put("metadataUrlLiteral", RubyModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(metadataUrl)));
         }
+        recordRevocationUrl(ctx, spec.isPrimary(), RubyModelDescriptor.DESCRIPTOR::stringLiteral,
+                c -> Map.of("className", c.get("className")));
+        ctx.put("revocationBlocks", io.github.mridang.codegen.generators.OptionalBlock.of(
+                ctx.get("revocationUrlLiteral")));
         final Map<String, Object> entry = new HashMap<>();
         /* D190: authscheme700 reads the metadata URL constant of the first scheme that declares one. */
         entry.put(

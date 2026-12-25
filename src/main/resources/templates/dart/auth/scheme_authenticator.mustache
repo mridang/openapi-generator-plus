@@ -22,5 +22,7 @@ class {{className}} extends {{baseClass}} {
 {{#envVars}}
          {{argName}}: '{{envName}}',
 {{/envVars}}
-       );
+       ){{^dartRevocation}};{{/dartRevocation}}{{#dartRevocation}} {
+    setRevocationUrl({{{revocationUrlLiteral}}});
+  }{{/dartRevocation}}
 }

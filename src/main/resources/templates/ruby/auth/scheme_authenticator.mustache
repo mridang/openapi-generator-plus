@@ -35,6 +35,9 @@ module {{moduleName}}
             {{{text}}}{{separator}}
             {{/rubySuperArguments}}
           )
+{{#revocationBlocks}}
+          self.revocation_url = {{{.}}}
+{{/revocationBlocks}}
         end
       end
     end

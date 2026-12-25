@@ -55,6 +55,12 @@ public final class GoSchemeView {
                 ? quote.apply(String.valueOf(context.get("oauth2MetadataUrl"))) : null);
     }
 
+    /** The declared revocation URL of the scheme as a Go string literal, when it declares one. */
+    public List<String> revocationUrls() {
+        return OptionalBlock.of(isSet(context.get("hasRevocationUrl"))
+                ? String.valueOf(context.get("revocationUrlLiteral")) : null);
+    }
+
     /** One item when the scheme is a Bearer scheme. */
     public boolean bearers() {
         return isSet(context.get("isBearer"));

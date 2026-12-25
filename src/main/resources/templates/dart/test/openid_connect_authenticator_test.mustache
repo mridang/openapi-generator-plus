@@ -1063,7 +1063,7 @@ void main() {
         ..restoreToken(const OAuth2Token(accessToken: {{secretTypeName}}('saved')));
 
       expect(await auth.authHeadersAsync(), equals({'Authorization': 'Bearer saved'}));
-      await auth.revokeToken('https://auth.example.com/revoke');
+      await auth.revokeToken(revocationUrl: 'https://auth.example.com/revoke');
 
       expect(client.lastBody, equals('client_id=my-client-id&client_secret=my-client-secret&token=saved&token_type_hint=access_token'));
       await expectLater(

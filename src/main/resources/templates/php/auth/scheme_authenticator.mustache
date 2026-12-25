@@ -42,6 +42,9 @@ final class {{className}} extends {{baseClass}}
             {{value}}{{separator}}
             {{/args}}
         );
+{{#revocations}}
+        $this->setRevocationUrl({{{.}}});
+{{/revocations}}
     }
 {{/phpScheme.constructors}}
 }

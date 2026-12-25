@@ -1711,6 +1711,32 @@ class TestSavedTokens:
 
         assert str(refused.value) == 'The access token has expired and no refresh token is held'
         assert [call.url for call in api_client.requests] == [_REVOCATION_URL]
+
+
+    @pytest.mark.bhv("authoauthtwotokenmgr958")
+    def test_a_revocation_with_no_url_uses_the_one_set_on_the_authenticator_and_an_argument_wins_over_it(self) -> None:
+        manager, api_client = _manager_replying(ApiHttpResponse(200, '', ResponseHeaders()))
+        manager.set_revocation_url(_REVOCATION_URL)
+
+        manager.restore_token(OAuth2Token({{secretTypeName}}('one')))
+        manager.revoke_token(None, {})
+        manager.restore_token(OAuth2Token({{secretTypeName}}('two')))
+        manager.revoke_token('https://auth.example.com/other', {})
+
+        assert [call.url for call in api_client.requests] == [_REVOCATION_URL, 'https://auth.example.com/other']
+
+    @pytest.mark.bhv("authoauthtwotokenmgr959")
+    def test_a_revocation_with_no_url_at_all_is_refused_before_anything_is_sent_and_the_token_is_kept(self) -> None:
+        manager, api_client = _manager_replying(ApiHttpResponse(200, '', ResponseHeaders()))
+        manager.restore_token(OAuth2Token({{secretTypeName}}('acc'), {{secretTypeName}}('ref')))
+
+        for url in (None, ''):
+            with pytest.raises(ValueError) as refused:
+                manager.revoke_token(url, {})
+            assert str(refused.value) == 'No revocation URL is configured; pass one when revoking the token'
+
+        assert api_client.requests == []
+        assert manager.refresh_token == 'ref'
 {{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
 
 
@@ -1775,6 +1801,7 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert second.verification_uri_complete is None
         assert second.expires_in == 900
         assert second.interval == 5
+        assert 'dev-code' not in repr(first)
 
     @pytest.mark.parametrize(
         ('body', 'message'),

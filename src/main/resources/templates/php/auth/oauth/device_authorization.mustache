@@ -29,4 +29,20 @@ final readonly class DeviceAuthorization
         public int $interval,
     ) {
     }
+
+    /**
+     * Masks the device code, a secret, so it never leaks through var_dump() / print_r().
+     *
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return [
+            'deviceCode' => '{{secretPlaceholder}}',
+            'userCode' => $this->userCode,
+            'verificationUri' => $this->verificationUri,
+            'expiresIn' => $this->expiresIn,
+            'interval' => $this->interval,
+        ];
+    }
 }

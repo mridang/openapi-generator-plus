@@ -120,17 +120,30 @@ class OAuth2AuthorizationCodeAuthenticator(HttpAwareAuthenticator):
         """
         self._token_manager.restore_token(token)
 
-    def revoke_token(self, revocation_url: str) -> None:
-        """Revoke the held tokens at ``revocation_url`` (RFC 7009) and forget them.
+    def set_revocation_url(self, revocation_url: str) -> None:
+        """Set the URL :meth:`revoke_token` uses when it is given none.
+
+        The authenticator of a security scheme that declares
+        ``x-revocation-url`` starts with that URL.
+
+        Args:
+            revocation_url: The revocation endpoint URL; empty removes it.
+        """
+        self._token_manager.set_revocation_url(revocation_url)
+
+    def revoke_token(self, revocation_url: Optional[str] = None) -> None:
+        """Revoke the held tokens (RFC 7009) and forget them.
 
         For a sign-out: a new code must be exchanged before the next request.
         It sends the refresh token, which ends its access tokens too, or the
         access token when there is no refresh token.
 
         Args:
-            revocation_url: The revocation endpoint URL.
+            revocation_url: The revocation endpoint URL; ``None`` or empty
+                uses the one of :meth:`set_revocation_url`.
 
         Raises:
+            ValueError: If there is no revocation URL, before anything is sent.
             OAuth2ServerException: If the server refuses; the token is then kept.
         """
         params = {'client_id': self._client_id, 'client_secret': self._client_secret}

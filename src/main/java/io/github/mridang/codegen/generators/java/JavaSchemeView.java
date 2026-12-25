@@ -31,6 +31,7 @@ final class JavaSchemeView {
         context.put("wrapperClass", OptionalBlock.when(!flag(context, "isOAuth")));
         context.put("deprecationNotes", OptionalBlock.when(flag(context, "schemeDeprecated")));
         context.put("metadataConstants", OptionalBlock.when(flag(context, "hasOAuth2MetadataUrl")));
+        context.put("revocationSetters", OptionalBlock.when(flag(context, "hasRevocationUrl")));
         context.put("bearerParts", OptionalBlock.when(flag(context, "isBearerWrapper")));
         context.put("digestParts", OptionalBlock.when(flag(context, "isDigestWrapper")));
         context.put("implementsChallenge", flag(context, "isDigestWrapper") ? " implements ChallengeAuthenticator" : "");

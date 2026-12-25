@@ -2046,6 +2046,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (metadataUrl != null) {
             ctx.put("oauth2MetadataUrl", metadataUrl);
         }
+        // Only an authenticator with a token manager can revoke, so the implicit flow gets none.
+        final String revocationUrl = raw == null ? null : raw.revocationUrl();
+        final boolean revokes = revocationUrl != null && spec.isOAuth() && spec.kind() != SchemeKind.IMPLICIT;
+        ctx.put("hasRevocationUrl", revokes);
+        if (revokes) {
+            ctx.put("revocationUrl", revocationUrl);
+        }
         return ctx;
     }
 
@@ -10233,6 +10240,38 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         entry.put("oauth2MetadataUrlLiteral", literal);
         oauth2MetadataUrlSchemes.add(entry);
         additionalProperties.put("oauth2MetadataUrlSchemes", oauth2MetadataUrlSchemes);
+    }
+
+    /** The per-scheme authenticators that declare an x-revocation-url, for the test template. */
+    private final List<Map<String, Object>> revocationUrlSchemes = new ArrayList<>();
+
+    /**
+     * Adds the {@code revocationUrlLiteral} to a scheme context that declares {@code x-revocation-url}, for
+     * every flow's class, and lists only the primary authenticator of the scheme under
+     * {@code revocationUrlSchemes} for the generated test.
+     *
+     * @param ctx the scheme authenticator's context
+     * @param primary whether this is the scheme's primary authenticator
+     * @param literalOf how the language writes a URL inside a string literal
+     * @param entryOf the fields that name the class in the test row, as the language's test template reads them
+     */
+    protected final void recordRevocationUrl(
+            final Map<String, Object> ctx,
+            final boolean primary,
+            final java.util.function.UnaryOperator<String> literalOf,
+            final java.util.function.Function<Map<String, Object>, Map<String, Object>> entryOf) {
+        if (!Boolean.TRUE.equals(ctx.get("hasRevocationUrl"))) {
+            return;
+        }
+        final String literal = literalOf.apply(String.valueOf(ctx.get("revocationUrl")));
+        ctx.put("revocationUrlLiteral", literal);
+        if (!primary) {
+            return;
+        }
+        final Map<String, Object> entry = new HashMap<>(entryOf.apply(ctx));
+        entry.put("revocationUrlLiteral", literal);
+        revocationUrlSchemes.add(entry);
+        additionalProperties.put("revocationUrlSchemes", revocationUrlSchemes);
     }
 
     /**

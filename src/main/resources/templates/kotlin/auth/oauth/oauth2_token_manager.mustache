@@ -100,6 +100,10 @@ class OAuth2TokenManager {
      */
     private var generation: Long = 0L
 
+    /** The revocation URL used when a revocation names none. */
+    @Volatile
+    private var revocationUrl: String? = null
+
     /** Whether [revokeToken] ended the session and no other has replaced it. */
     private var revoked: Boolean = false
 
@@ -156,6 +160,7 @@ class OAuth2TokenManager {
                 it.scopes = unique
                 it.extraParams = extraParams
                 it.listener = listener
+                it.revocationUrl = revocationUrl
             }
         }
         apiClient?.let { manager.apiClient = it }
@@ -191,6 +196,17 @@ class OAuth2TokenManager {
     }
 
     /**
+     * Sets the revocation URL (RFC 7009) used when [revokeToken] is given none.
+     *
+     * @param revocationUrl the revocation endpoint URL, or null to remove it
+     */
+    @Synchronized
+    fun setRevocationUrl(revocationUrl: String?) {
+        this.revocationUrl = revocationUrl
+        scoped.values.forEach { it.setRevocationUrl(revocationUrl) }
+    }
+
+    /**
      * Replaces the session with a token saved earlier. A token with scopes becomes the token of
      * that scope set. The listener is not told. The answer of a token request that is in flight
      * serves the call that asked for it and does not replace the restored token.
@@ -220,24 +236,29 @@ class OAuth2TokenManager {
      * grant with it, or the access token when no refresh token is held; a manager that holds
      * neither sends nothing.
      *
-     * @param revocationUrl the revocation endpoint URL
+     * @param revocationUrl the revocation endpoint URL, or null or empty for the one set with
+     *   [setRevocationUrl]
      * @param params the form fields of the client authentication
      * @param extraHeaders the headers of the client authentication
      * @throws OAuth2ServerException when the server refuses; that token is then kept, so the call
      *   can be repeated
+     * @throws IllegalArgumentException when no revocation URL is given or set; nothing is sent
      */
     suspend fun revokeToken(
-        revocationUrl: String,
+        revocationUrl: String? = null,
         params: Map<String, String> = emptyMap(),
         extraHeaders: Map<String, String> = emptyMap(),
     ) {
+        val url = requireNotNull(revocationUrl?.ifEmpty { null } ?: this.revocationUrl?.ifEmpty { null }) {
+            "No revocation URL is configured; pass one when revoking the token"
+        }
         refreshMutex.withLock {
             requireRunning()
             val held = heldSession()
             val token = held.refreshToken.ifEmpty { held.accessToken }
             if (token.isNotEmpty()) {
                 val hint = if (held.refreshToken.isEmpty()) "access_token" else "refresh_token"
-                postForm(revocationUrl, mapOf("token" to token, "token_type_hint" to hint) + params, extraHeaders)
+                postForm(url, mapOf("token" to token, "token_type_hint" to hint) + params, extraHeaders)
             }
             synchronized(sessionLock) {
                 if (generation == held.generation) {
@@ -247,7 +268,7 @@ class OAuth2TokenManager {
                     revoked = true
                 }
             }
-            scoped.values.forEach { it.revokeToken(revocationUrl, params, extraHeaders) }
+            scoped.values.forEach { it.revokeToken(url, params, extraHeaders) }
         }
     }
 

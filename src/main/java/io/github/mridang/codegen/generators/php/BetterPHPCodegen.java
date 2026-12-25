@@ -1136,6 +1136,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         ctx.put("hasCustomConstructor", !isPassthroughConstructor(constructorParams, superArgs));
         recordOAuth2MetadataUrl(ctx, spec.isPrimary(), BetterPHPCodegen::toPhpStringLiteral,
                 c -> Map.of("qualifiedClassName", "\\" + c.get("package") + "\\" + c.get("className")));
+        recordRevocationUrl(ctx, spec.isPrimary(), BetterPHPCodegen::toPhpStringLiteral,
+                c -> Map.of("qualifiedClassName", "\\" + c.get("package") + "\\" + c.get("className")));
         ctx.put("phpScheme", schemeAuthenticatorView(ctx));
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
@@ -1147,7 +1149,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
      */
     static Map<String, Object> schemeAuthenticatorView(Map<String, Object> ctx) {
         final boolean environment = OptionalBlock.isSet(ctx.get("hasCredentialEnvVars"));
-        final boolean constructor = OptionalBlock.isSet(ctx.get("hasCustomConstructor"));
+        final boolean constructor = OptionalBlock.isSet(ctx.get("hasCustomConstructor"))
+                || OptionalBlock.isSet(ctx.get("revocationUrlLiteral"));
         final Map<String, Object> out = new HashMap<>();
         out.put("deprecations", OptionalBlock.when(OptionalBlock.isSet(ctx.get("schemeDeprecated"))));
         out.put("metadata", OptionalBlock.of(OptionalBlock.isSet(ctx.get("hasOAuth2MetadataUrl"))
@@ -1178,7 +1181,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         for (int i = 0; i < values.size(); i++) {
             args.add(Map.of("value", String.valueOf(values.get(i)), "separator", i + 1 < values.size() ? "," : ""));
         }
-        out.put("constructors", List.of(Map.of("params", params, "args", args)));
+        out.put("constructors", List.of(Map.of("params", params, "args", args,
+                "revocations", OptionalBlock.of(ctx.get("revocationUrlLiteral")))));
         return out;
     }
 

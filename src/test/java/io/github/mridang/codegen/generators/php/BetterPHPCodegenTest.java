@@ -275,7 +275,16 @@ class BetterPHPCodegenTest {
                                 "separator", ","),
                         Map.of("attributePrefix", "#[\\SensitiveParameter] ", "type", "?string", "name", "b",
                                 "defaultSuffix", " = null", "separator", "")),
-                "args", List.of(Map.of("value", "$a", "separator", ","), Map.of("value", "$b", "separator", "")))),
+                "args", List.of(Map.of("value", "$a", "separator", ","), Map.of("value", "$b", "separator", "")),
+                "revocations", List.of())),
+                view.get("constructors"));
+    }
+
+    @Test
+    void aDeclaredRevocationUrlGivesTheSchemeClassAConstructorThatSetsIt() {
+        Map<String, Object> view = scheme("revocationUrlLiteral", "'u'",
+                "constructorParams", List.of(), "superArgs", List.of());
+        assertEquals(List.of(Map.of("params", List.of(), "args", List.of(), "revocations", List.of("'u'"))),
                 view.get("constructors"));
     }
 

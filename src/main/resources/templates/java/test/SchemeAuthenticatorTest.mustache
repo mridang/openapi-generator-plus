@@ -695,6 +695,27 @@ class SchemeAuthenticatorTest {
     }
 
     @Test
+    @Tag("authscheme701")
+    @DisplayName("the authenticator of a scheme that declares x-revocation-url revokes there without an argument")
+    void schemeThatDeclaresARevocationURLRevokesThereWithoutAnArgument() {
+        {{#revocationUrlSchemes}}
+        {
+            java.util.List<String> sent = new java.util.ArrayList<>();
+            {{qualifiedClassName}} auth = new {{qualifiedClassName}}({{{testArguments}}});
+            auth.setApiClient((method, url, headers, body) -> {
+                sent.add(url);
+                return new {{invokerPackage}}.ApiHttpResponse(
+                        200, "", {{invokerPackage}}.ApiHttpResponse.ResponseHeaders.empty());
+            });
+            auth.restoreToken(new {{invokerPackage}}.auth.oauth.OAuth2Token(
+                    new {{invokerPackage}}.{{secretTypeName}}("acc")));
+            auth.revokeToken();
+            assertEquals(java.util.List.of("{{{revocationUrlLiteral}}}"), sent);
+        }
+        {{/revocationUrlSchemes}}
+    }
+
+    @Test
     @Tag("authscheme001")
     @DisplayName("a scheme reads its own credential variables from the environment")
     void schemeReadsItsOwnCredentialVariablesFromTheEnvironment() {

@@ -44,7 +44,14 @@ impl {{className}} {
         let {{name}} = crate::auth::resolve_credential({{name}}, "{{envName}}")?;
         let {{name}} = {{name}}.as_str();
 {{/envParams}}
-        {{{rust.superConstruction}}}
+{{#rust.plainConstruction}}
+        {{{.}}}
+{{/rust.plainConstruction}}
+{{#rust.revocableConstruction}}
+        let authenticator = {{{construction}}};
+        authenticator.set_revocation_url({{{literal}}});
+        Ok(Self(authenticator))
+{{/rust.revocableConstruction}}
     }
 {{#rust.when.isBearer}}
 

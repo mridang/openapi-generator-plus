@@ -469,6 +469,7 @@ final class CSharpSupportingText {
     @SuppressWarnings("unchecked")
     static void completeScheme(Map<String, Object> context, String uriSpelling) {
         context.put("csDeprecations", OptionalBlock.when(OptionalBlock.isSet(context.get("schemeDeprecated"))));
+        context.put("csRevocationUrls", OptionalBlock.when(OptionalBlock.isSet(context.get("hasRevocationUrl"))));
         context.put("csMetadataUrls", OptionalBlock.when(OptionalBlock.isSet(context.get("hasOAuth2MetadataUrl"))));
         context.put("csBearers", OptionalBlock.when(OptionalBlock.isSet(context.get("isBearer"))));
         for (final Object entry : rows(Objects.requireNonNull(context.get("credentialParams")))) {
