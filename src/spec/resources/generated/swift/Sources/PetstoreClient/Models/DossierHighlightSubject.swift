@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// DossierHighlightSubject The thing that was highlighted
+/// The thing that was highlighted
 public struct DossierHighlightSubject: Codable, @unchecked Sendable {
   private let _value: Any
 
@@ -53,6 +53,29 @@ public struct DossierHighlightSubject: Codable, @unchecked Sendable {
   /// The held value as a `DossierParcel`, or nil when this union holds another variant.
   public var asDossierParcel: DossierParcel? {
     return _value as? DossierParcel
+  }
+
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onDossierLetter: Called with a `DossierLetter`.
+  ///   - onDossierParcel: Called with a `DossierParcel`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onDossierLetter: (DossierLetter) throws -> R,
+    onDossierParcel: (DossierParcel) throws -> R
+  ) rethrows -> R {
+    if let value = asDossierLetter {
+      return try onDossierLetter(value)
+    }
+    if let value = asDossierParcel {
+      return try onDossierParcel(value)
+    }
+    preconditionFailure("The DossierHighlightSubject union holds no declared variant")
   }
 
   public init(from decoder: Decoder) throws {

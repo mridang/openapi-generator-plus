@@ -1,0 +1,22 @@
+import { {{clientClassName}}{{#names}}, {{{.}}}{{/names}} } from '{{npmName}}';
+
+async function call(client: {{clientClassName}}{{{parameters}}}): Promise<void> {
+{{#plainCalls}}
+  await client.{{property}}.{{method}}({{{arguments}}});
+{{/plainCalls}}
+{{#feedCalls}}
+  const feed = await client.{{property}}.{{method}}({{{arguments}}});
+  try {
+    for await (const item of feed) {
+      console.log(item);
+    }
+  } finally {
+    await feed.close();
+  }
+{{/feedCalls}}
+{{#downloadCalls}}
+  const stream = await client.{{property}}.{{method}}({{{arguments}}});
+  console.log(stream.statusCode);
+  await stream.close();
+{{/downloadCalls}}
+}

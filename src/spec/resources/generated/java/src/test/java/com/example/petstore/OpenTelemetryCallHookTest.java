@@ -22,8 +22,12 @@ import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanKind;
 import io.opentelemetry.api.trace.StatusCode;
 import io.opentelemetry.api.trace.propagation.W3CTraceContextPropagator;
+import io.opentelemetry.context.Context;
 import io.opentelemetry.context.Scope;
 import io.opentelemetry.context.propagation.ContextPropagators;
+import io.opentelemetry.context.propagation.TextMapGetter;
+import io.opentelemetry.context.propagation.TextMapPropagator;
+import io.opentelemetry.context.propagation.TextMapSetter;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
 import io.opentelemetry.sdk.metrics.SdkMeterProvider;
 import io.opentelemetry.sdk.metrics.data.HistogramPointData;
@@ -169,6 +173,7 @@ class OpenTelemetryCallHookTest {
     SpanData span = onlySpan();
     assertEquals("503", span.getAttributes().get(AttributeKey.stringKey("error.type")));
     assertEquals(StatusCode.ERROR, span.getStatus().getStatusCode());
+    assertEquals("", span.getStatus().getDescription());
   }
 
   @Test
@@ -297,6 +302,7 @@ class OpenTelemetryCallHookTest {
 
     MetricData count = metric("http.client.request.count");
     assertEquals("{request}", count.getUnit());
+    assertEquals("", count.getDescription());
     LongPointData point = count.getLongSumData().getPoints().iterator().next();
     assertEquals(onlySpan().getAttributes().asMap(), point.getAttributes().asMap());
   }
@@ -314,6 +320,7 @@ class OpenTelemetryCallHookTest {
 
     MetricData duration = metric("http.client.request.duration");
     assertEquals("s", duration.getUnit());
+    assertEquals("", duration.getDescription());
     HistogramPointData point = duration.getHistogramData().getPoints().iterator().next();
     assertEquals(1L, point.getCount());
     assertEquals(0.25, point.getSum());
@@ -386,6 +393,43 @@ class OpenTelemetryCallHookTest {
         INFO,
         new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
     assertEquals(1, other.getFinishedSpanItems().size());
+  }
+
+  /** Writes one header of its own instead of the W3C ones. */
+  private static final class MarkerPropagator implements TextMapPropagator {
+    @Override
+    public List<String> fields() {
+      return List.of("x-marker");
+    }
+
+    @Override
+    public <C> void inject(Context context, C carrier, TextMapSetter<C> setter) {
+      setter.set(carrier, "x-marker", Span.fromContext(context).getSpanContext().getSpanId());
+    }
+
+    @Override
+    public <C> Context extract(Context context, C carrier, TextMapGetter<C> getter) {
+      return context;
+    }
+  }
+
+  @Test
+  @Tag("telemetry040")
+  @DisplayName(
+      "a propagator handed to the adapter writes the trace headers instead of the global one")
+  void propagatorHandedToTheAdapterWritesTheTraceHeadersInsteadOfTheGlobalOne() {
+    GlobalOpenTelemetry.set(otel);
+    OpenTelemetrySdk marked =
+        OpenTelemetrySdk.builder()
+            .setTracerProvider(otel.getSdkTracerProvider())
+            .setPropagators(ContextPropagators.create(new MarkerPropagator()))
+            .build();
+    Map<String, String> headers = new HashMap<>();
+    CallObserver observer = OpenTelemetryCallHook.create(marked).start(INFO, headers);
+    observer.finish(
+        new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
+
+    assertEquals(Map.of("x-marker", onlySpan().getSpanId()), headers);
   }
 
   @Test

@@ -4970,6 +4970,94 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(1);
   });
 
+  // bhv: retries971
+  it("a shouldRetry that answers false stops a retry the SDK would make", async () => {
+    await send(clientPlaying([reply(503)]), { shouldRetry: () => false });
+    expect(calls).toHaveLength(1);
+
+    calls = [];
+    await send(clientPlaying([reply(503)]), {
+      shouldRetry: (_retry, byDefault) => byDefault,
+    });
+    expect(calls).toHaveLength(3);
+  });
+
+  // bhv: retries972
+  it("a shouldRetry that answers true retries a status the SDK would not up to max retries", async () => {
+    await clientPlaying([reply(423)]).sendRequest(
+      "POST",
+      "http://api.example/items",
+      {},
+      null,
+      { shouldRetry: () => true },
+    );
+    expect(calls).toHaveLength(3);
+
+    calls = [];
+    await clientPlaying([reply(423)]).sendRequest(
+      "POST",
+      "http://api.example/items",
+      {},
+      null,
+      {
+        shouldRetry: (_retry, byDefault) => byDefault,
+      },
+    );
+    expect(calls).toHaveLength(1);
+  });
+
+  // bhv: retries973
+  it("a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left", async () => {
+    const asked: Array<[number, number, boolean]> = [];
+    for (const status of [503, 404, 401, 200]) {
+      await send(clientPlaying([reply(status)]), {
+        shouldRetry: (retry, byDefault) => {
+          asked.push([retry.attempt, retry.statusCode, byDefault]);
+          return true;
+        },
+      });
+    }
+
+    expect(asked).toEqual([
+      [1, 503, true],
+      [2, 503, true],
+      [1, 404, false],
+      [2, 404, false],
+    ]);
+  });
+
+  // bhv: retries974
+  it("a shouldRetry can retry a dropped connection of a POST which the SDK does not retry", async () => {
+    const asked: Array<[number, boolean, boolean]> = [];
+    const error = await clientPlaying([new TypeError("fetch failed")])
+      .sendRequest("POST", "http://api.example/items", {}, "{}", {
+        maxRetries: 1,
+        shouldRetry: (retry, byDefault) => {
+          asked.push([retry.statusCode, retry.error != null, byDefault]);
+          return true;
+        },
+      })
+      .catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(NetworkException);
+    expect(asked).toEqual([[0, true, false]]);
+    expect(calls).toHaveLength(2);
+  });
+
+  // bhv: retries975
+  it("an error that shouldRetry throws ends the call and reaches the caller", async () => {
+    const failure = new RangeError("no decision");
+
+    const error = await send(clientPlaying([reply(503)]), {
+      shouldRetry: () => {
+        throw failure;
+      },
+    }).catch((e: unknown) => e);
+
+    expect(error).toBe(failure);
+    expect(calls).toHaveLength(1);
+  });
+
   // bhv: retries014
   it("a per call maxRetries of 0 disables the retries the transport allows", async () => {
     const response = await send(clientPlaying([reply(503)]), { maxRetries: 0 });
@@ -5377,6 +5465,20 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls[1]!.headers["X-Request-ID"]).not.toBe(
       calls[0]!.headers["X-Request-ID"],
     );
+
+    /* Authentication that fails before a retry leaves the answer that led to it, unless the error is the caller's own. */
+    const failing = (error: Error): Promise<{ statusCode: number }> => {
+      calls = [];
+      return send(clientPlaying([reply(503), reply(200)]), {
+        refreshAuthHeaders: () => Promise.reject(error),
+      });
+    };
+    expect(
+      (await failing(new NetworkException("the token server is down")))
+        .statusCode,
+    ).toBe(503);
+    const own = new Error("the disk is full");
+    await expect(failing(own)).rejects.toBe(own);
   });
 
   // bhv: langnode080
@@ -7494,11 +7596,11 @@ describe("DefaultApiClient streaming", () => {
       expect(shown).not.toContain("items");
     }
     expect(String(stream)).toBe("ByteStream{statusCode=200, bytesDelivered=7}");
-    expect(stream.bytesDelivered).toBe(7);
-    expect(stream.closed).toBe(false);
     reader.releaseLock();
     await stream.close();
-    expect(stream.closed).toBe(true);
+    await expect(stream.getReader().read()).rejects.toThrow(
+      "The byte stream is closed",
+    );
   });
 
   // bhv: streaming029

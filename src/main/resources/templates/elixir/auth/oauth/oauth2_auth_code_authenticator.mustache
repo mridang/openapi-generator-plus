@@ -55,14 +55,15 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
   @doc """
   Create a new authorization code authenticator.
 
-  `client_id` and `client_secret` may be `nil`; they are then read from the
-  environment variables `{{envClientIdVariable}}` and `{{envClientSecretVariable}}`.
+  `client_id` and `client_secret` are required; nothing is read from the
+  environment (the authenticator of a security scheme reads its variables). The
+  only option is `:refresh_url` (default `token_url`).
   """
-  @spec new(String.t(), String.t() | nil, String.t() | nil, String.t(), String.t(), String.t(), [String.t()], keyword()) ::
+  @spec new(String.t(), String.t(), String.t(), String.t(), String.t(), String.t(), [String.t()], keyword()) ::
           t()
   def new(host, client_id, client_secret, authorization_url, token_url, redirect_uri, scopes, opts \\ []) do
-    client_id = {{moduleName}}.Auth.BaseAuthenticator.credential(client_id, "CLIENT_ID")
-    client_secret = {{moduleName}}.Auth.BaseAuthenticator.credential(client_secret, "CLIENT_SECRET")
+    client_id = {{moduleName}}.Auth.BaseAuthenticator.required_argument(client_id, "client_id")
+    client_secret = {{moduleName}}.Auth.BaseAuthenticator.required_argument(client_secret, "client_secret")
 
     {:ok, manager} = {{moduleName}}.Auth.OAuth.OAuth2TokenManager.start_link()
 
@@ -191,6 +192,54 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
   @impl {{moduleName}}.Auth.HttpAwareAuthenticator
   def close(%__MODULE__{} = self) do
     {{moduleName}}.Auth.OAuth.OAuth2TokenManager.stop(self.token_manager)
+  end
+
+  @doc """
+  Set fields to add to every token request, refreshes included, such as the
+  audience some servers require. A field the grant itself sends keeps its value.
+  Every copy of the authenticator sees them.
+  """
+  @spec set_token_params(t(), %{optional(String.t()) => String.t()}) :: t()
+  def set_token_params(%__MODULE__{} = self, params) do
+    :ok = {{moduleName}}.Auth.OAuth.OAuth2TokenManager.set_token_params(self.token_manager, params)
+    self
+  end
+
+  @doc """
+  Set the function told of every token this authenticator obtains, by a grant or a
+  refresh, so that it can be saved for a later process. `nil` removes it. See
+  `t:{{moduleName}}.Auth.OAuth.OAuth2Token.listener/0`.
+  """
+  @spec set_token_listener(t(), {{moduleName}}.Auth.OAuth.OAuth2Token.listener() | nil) :: t()
+  def set_token_listener(%__MODULE__{} = self, listener) do
+    :ok = {{moduleName}}.Auth.OAuth.OAuth2TokenManager.set_token_listener(self.token_manager, listener)
+    self
+  end
+
+  @doc """
+  Make the authenticator use a token saved earlier, as if it had obtained it
+  itself. No code exchange is needed then.
+  """
+  @spec restore_token(t(), {{moduleName}}.Auth.OAuth.OAuth2Token.t()) :: t()
+  def restore_token(%__MODULE__{} = self, token) do
+    :ok = {{moduleName}}.Auth.OAuth.OAuth2TokenManager.restore_token(self.token_manager, token)
+    self
+  end
+
+  @doc """
+  Revoke the held tokens at `revocation_url` (RFC 7009) and forget them, for a
+  sign-out: a new code must be exchanged before the next request. It sends the refresh
+  token, which ends its access tokens too, or the access token when there is no
+  refresh token. A refusal raises `{{moduleName}}.Errors.OAuth2ServerException`, and the
+  token is then kept.
+
+  The `:cancellation_token` option takes a `{{moduleName}}.CancellationToken` that stops
+  the request.
+  """
+  @spec revoke_token(t(), String.t(), keyword()) :: :ok
+  def revoke_token(%__MODULE__{} = self, revocation_url, opts \\ []) do
+    params = %{"client_id" => self.client_id, "client_secret" => self.client_secret}
+    {{moduleName}}.Auth.OAuth.OAuth2TokenManager.revoke_token(self.token_manager, revocation_url, params, %{}, opts)
   end
 
   @doc """

@@ -66,6 +66,14 @@ Decision D225: yes, in all twelve SDKs and for every type. An optional property 
 
 Decision D226: no. Every SDK has one fixed shape, and the generator options each language page lists are the only switches. A flag would double the tests and goldens of every language.
 
+## Can I set a query parameter once for every call?
+
+Decision D1100: yes. `defaultQueryParams` on the client is an untyped map of query parameters that every request carries, and a parameter the call sends itself wins. The SDK does not turn a parameter of the document into a typed client option, because no OpenAPI keyword marks one.
+
+## Can I choose which failures are retried?
+
+Decisions D1101 and D1102: for one call, with the `shouldRetry` callback of the per-call options, which can stop or force a retry. The list of retried statuses is fixed. The author of a document can turn the retries of one operation off with `x-fern-retries: {disabled: true}`.
+
 ## Can I generate only some of the operations?
 
 Yes. Pass the normaliser rule `FILTER` with `operationId`, `tag`, `method` or `path` values, and the other operations are dropped before any code is written: `--openapi-normalizer "FILTER=operationId:addPet|getPetById ; tag:store"`. The repository's `FILTER_TAGS`, `FILTER_METHODS` and `FILTER_PATHS` rules do the same job. The generator has no option of its own for this (D230). `method:query` and the name of a custom method keep the OpenAPI 3.2 operations declared with them.
@@ -73,6 +81,14 @@ Yes. Pass the normaliser rule `FILTER` with `operationId`, `tag`, `method` or `p
 ## Can I add a middleware or interceptor to every request?
 
 Use the call hook to add headers and observe each call's status and error, and pass your own transport to wrap every send, including retries. Body and response changes go through the transport. No middleware chain is added, and the comparison with other SDKs is in D231.
+
+## Can I get a request without sending it, or read a large JSON response as a stream?
+
+Yes, on every operation. `<operation>AsRequest` takes the arguments of the operation and returns its method, URL, headers and body, for a batch or a sender of your own ([D964](decisions.md#d964-every-operation-can-hand-over-its-request-without-sending-it)). `<operation>WithStreamingResponse` returns the response when its headers arrive, with the body unread and undecoded ([D965](decisions.md#d965-any-operation-can-hand-over-its-unread-response)).
+
+## Can I call the URL a response gave me and still get the typed model?
+
+Yes, with the per-call option `requestUrl`: the operation runs against that URL in place of its own path and query. The credential goes only to the origin of your base URL ([D966](decisions.md#d966-a-documented-operation-can-run-against-a-url-that-the-server-returned)).
 
 ### Does a multipart/mixed response stream?
 

@@ -112,10 +112,10 @@ module Petstore::Client
         JSON_KEY_MAP[key.to_s] || key.to_sym
       end
 
-      # @return [Object] Read-only property.
+      # @return [Object] Read-only: set by the server, and still sent and received like any other property.
       attribute :id, Types::Any.optional.meta(omittable: true)
       attribute :username, Types::Required
-      # @return [Object] Write-only property.
+      # @return [Object] Write-only: never returned by the server, and still sent and received like any other property.
       attribute :password, Types::Any.optional.meta(omittable: true)
     end
   end

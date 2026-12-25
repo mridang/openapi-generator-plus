@@ -17,13 +17,13 @@ use std::sync::{Arc, Mutex};
 
 use petstore::api_client::{ApiClient, RequestBody, RequestOptions};
 use petstore::api_http_response::ApiHttpResponse;
-use petstore::auth::oauth::{OpenIdConnectAuthenticator, SsoAuthAuthenticator};
+use petstore::auth::oauth::{OAuth2Token, OpenIdConnectAuthenticator, SsoAuthAuthenticator};
 use petstore::auth::Authenticator;
 use petstore::auth::HttpAwareAuthenticator;
 use petstore::{
     ApiException, ConfigurationException, DefaultApiClient, InternalServerErrorException,
     NetworkException, NetworkTimeoutException, NotFoundException, OAuth2AuthorizationCodeException,
-    OAuth2TokenException, SerializationException, TransportOptionsBuilder,
+    OAuth2TokenException, SecretString, SerializationException, TransportOptionsBuilder,
 };
 use petstore::{Clock, SystemClock};
 
@@ -405,6 +405,52 @@ async fn discovery_follows_a_redirect_and_carries_none_of_the_transport_default_
     for head in &heads {
         assert!(!head.to_lowercase().contains("authorization:"), "{}", head);
     }
+}
+
+/// A 503 on discovery is retried like any other idempotent request the transport
+/// sends, and a request that sets no retries is sent once.
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoidc055 */
+async fn a_discovery_request_answered_with_503_is_sent_again_under_the_retry_settings_of_the_transport(
+) {
+    let sent = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counter = sent.clone();
+    let server = RawServer::serve(move |conn| {
+        if counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst) == 0 {
+            let _ = conn.head(503, &["Retry-After: 0", "Content-Length: 0"]);
+            return;
+        }
+        let head = conn.head.to_lowercase();
+        let host = head
+            .lines()
+            .find_map(|line| line.strip_prefix("host: "))
+            .unwrap_or_default();
+        let body = r#"{"issuer":"http://HOST","authorization_endpoint":"http://HOST/authorize","token_endpoint":"http://HOST/token"}"#
+            .replace("HOST", host);
+        let _ = conn.head(200, &[&format!("Content-Length: {}", body.len())]);
+        let _ = conn.write(body.as_bytes());
+    });
+    let transport = TransportOptionsBuilder::new()
+        .max_retries(1)
+        .build()
+        .expect("valid transport options");
+    let mut auth = OpenIdConnectAuthenticator::new(
+        "https://api.example.com",
+        &server.url("/.well-known/openid-configuration"),
+        "my-client-id",
+        "my-client-secret",
+        "https://app.example.com/callback",
+        vec!["openid".to_string()],
+    );
+    auth.set_api_client(Arc::new(DefaultApiClient::new(Some(transport))));
+
+    let url = auth
+        .build_authorization_url("state")
+        .await
+        .expect("the second discovery succeeds");
+
+    assert!(url.starts_with(&server.url("/authorize")), "got: {}", url);
+    assert_eq!(2, sent.load(std::sync::atomic::Ordering::SeqCst));
 }
 
 /* F860: discovery is sent without the transport's default headers, which
@@ -1917,5 +1963,48 @@ async fn a_rejected_id_token_leaves_no_session_behind() {
             .is_some(),
         "{}",
         error
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoidc950 */
+async fn a_token_restored_before_the_first_discovery_needs_no_code_exchange_and_a_revoked_one_needs_a_new_exchange(
+) {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue(DISCOVERY, 200);
+    client.enqueue("", 200);
+    let mut auth = create_authenticator();
+    auth.set_api_client(client.clone());
+    auth.restore_token(OAuth2Token {
+        access_token: SecretString::new("saved"),
+        refresh_token: None,
+        expires_at: None,
+        scopes: vec![],
+    })
+    .await;
+
+    let headers = auth
+        .try_auth_headers()
+        .await
+        .expect("the restored token is used");
+    assert_eq!(
+        Some("Bearer saved"),
+        headers.get("Authorization").map(String::as_str)
+    );
+
+    auth.revoke_token("https://auth.example.com/revoke")
+        .await
+        .expect("the revocation succeeds");
+    assert_eq!(
+        Some("client_id=my-client-id&client_secret=my-client-secret&token=saved&token_type_hint=access_token"),
+        client.last_body().as_deref()
+    );
+    let error = auth
+        .try_auth_headers()
+        .await
+        .expect_err("the session is gone");
+    assert_eq!(
+        Some(&OAuth2AuthorizationCodeException::CodeNotExchanged),
+        error.downcast_ref::<OAuth2AuthorizationCodeException>()
     );
 }

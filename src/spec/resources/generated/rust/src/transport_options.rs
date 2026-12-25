@@ -112,6 +112,14 @@ pub struct TransportOptions {
     /// `None` (the default) for no key. See the builder method of the same name.
     idempotency_header: Option<String>,
 
+    /// The name of the header that carries the number of the attempt, or `None` (the
+    /// default) for none. See the builder method of the same name.
+    attempt_header: Option<String>,
+
+    /// Whether the serialized request bodies are sent gzipped. Defaults to `false`.
+    /// See the builder method of the same name.
+    compress_requests: bool,
+
     /// How many times a failed call is sent again. `0` disables retries.
     ///
     /// A call is retried after a network failure that happened before a
@@ -154,6 +162,27 @@ pub struct TransportOptions {
     /// Whether a retry backoff takes up to 25% off its delay. Defaults to `true`;
     /// `false` makes the backoff exactly the computed delay.
     jitter: bool,
+    /// The caller's own HTTP client that carries the requests, or `None` (the
+    /// default) for the one the SDK builds.
+    http_client: Option<reqwest::Client>,
+}
+
+/// Refuses a proxy or TLS setting next to a supplied HTTP client, which owns
+/// them (D421). Shared by `build` and by the client constructor that takes the
+/// HTTP client apart from the options (D1000).
+pub(crate) fn check_supplied_client(
+    has_proxy: bool,
+    has_ca_cert: bool,
+    verify_ssl: bool,
+) -> Result<(), ConfigurationException> {
+    if has_proxy || has_ca_cert || !verify_ssl {
+        return Err(ConfigurationException::InvalidArgument(
+            "A supplied reqwest::Client owns its proxy and TLS settings; \
+             do not combine it with proxy, ca_cert_path or verify_ssl(false)"
+                .to_string(),
+        ));
+    }
+    Ok(())
 }
 
 /// Returns `true` when a header name denotes a credential whose value must
@@ -181,6 +210,24 @@ pub(crate) fn redact_headers(
         .map(|(name, value)| {
             let shown = if is_sensitive_header(name) {
                 "***".to_string()
+            } else {
+                value.clone()
+            };
+            (name.clone(), shown)
+        })
+        .collect()
+}
+
+/// Copies default query parameters for printing with every sensitive value masked as
+/// `***`, by the rule of the default headers.
+pub(crate) fn redact_query_params(
+    params: &[(String, crate::json_value::JsonValue)],
+) -> Vec<(String, crate::json_value::JsonValue)> {
+    params
+        .iter()
+        .map(|(name, value)| {
+            let shown = if is_sensitive_header(name) {
+                serde_json::Value::from("***").into()
             } else {
                 value.clone()
             };
@@ -241,6 +288,8 @@ impl std::fmt::Debug for TransportOptions {
             .field("default_headers", &redact_headers(&self.default_headers))
             .field("inject_request_id", &self.inject_request_id)
             .field("idempotency_header", &self.idempotency_header)
+            .field("attempt_header", &self.attempt_header)
+            .field("compress_requests", &self.compress_requests)
             .field("max_retries", &self.max_retries)
             .field("jitter", &self.jitter)
             .field("idle_timeout", &self.idle_timeout)
@@ -319,6 +368,17 @@ impl TransportOptions {
         self.idempotency_header.as_deref()
     }
 
+    /// The name of the header that carries the number of the attempt, or `None` when
+    /// it is not sent.
+    pub fn attempt_header(&self) -> Option<&str> {
+        self.attempt_header.as_deref()
+    }
+
+    /// Whether the serialized request bodies are sent gzipped.
+    pub fn compress_requests(&self) -> bool {
+        self.compress_requests
+    }
+
     /// How many times a failed call is sent again (`0` means never).
     pub fn max_retries(&self) -> u32 {
         self.max_retries
@@ -367,6 +427,12 @@ impl TransportOptions {
     pub fn jitter(&self) -> bool {
         self.jitter
     }
+
+    /// The caller's own HTTP client that carries the requests, or `None` when
+    /// the SDK builds one. See `http_client` on the builder.
+    pub fn http_client(&self) -> Option<&reqwest::Client> {
+        self.http_client.as_ref()
+    }
 }
 
 /// Builder for creating immutable [`TransportOptions`] instances.
@@ -376,6 +442,8 @@ impl TransportOptions {
 /// - `follow_redirects`: `true`
 /// - `inject_request_id`: `false`
 /// - `idempotency_header`: `None` (no key)
+/// - `attempt_header`: `None` (no attempt number)
+/// - `compress_requests`: `false`
 /// - `max_retries`: `2`
 /// - `timeout`: `60000` (60 seconds)
 /// - `idle_timeout`: `60000` (60 seconds)
@@ -394,6 +462,8 @@ pub struct TransportOptionsBuilder {
     default_headers: HashMap<String, String>,
     inject_request_id: bool,
     idempotency_header: Option<String>,
+    attempt_header: Option<String>,
+    compress_requests: bool,
     max_retries: u32,
     idle_timeout: Option<i64>,
     max_response_bytes: Option<u64>,
@@ -402,6 +472,7 @@ pub struct TransportOptionsBuilder {
     cancellation_token: Option<tokio_util::sync::CancellationToken>,
     clock: Arc<dyn Clock>,
     jitter: bool,
+    http_client: Option<reqwest::Client>,
 }
 
 impl TransportOptionsBuilder {
@@ -418,10 +489,12 @@ impl TransportOptionsBuilder {
             timeout: Some(60_000),
             follow_redirects: true,
             max_redirects: None,
-            user_agent: Some("petstore/2.4.1 (rust)".to_string()),
+            user_agent: Some(format!("petstore/{} (rust)", crate::VERSION)),
             default_headers: HashMap::new(),
             inject_request_id: false,
             idempotency_header: None,
+            attempt_header: None,
+            compress_requests: false,
             max_retries: 2,
             idle_timeout: Some(60_000),
             max_response_bytes: None,
@@ -430,6 +503,7 @@ impl TransportOptionsBuilder {
             cancellation_token: None,
             clock: Arc::new(SystemClock),
             jitter: true,
+            http_client: None,
         }
     }
 
@@ -560,6 +634,33 @@ impl TransportOptionsBuilder {
         self
     }
 
+    /// Names the header that carries the number of the attempt, such as
+    /// `X-Attempt-Number`. By default no number is sent.
+    ///
+    /// Every send of a call carries it: `1` for the first and one more for each retry,
+    /// which is the `attempt` of the [`RetryInfo`](crate::RetryInfo) a call observer is
+    /// told of. The replay after a `401` starts at `1` again, and a redirect hop
+    /// carries the number of its attempt. A header of this name in the default or the
+    /// per-call headers is kept. A name that is not a valid HTTP header name is
+    /// reported by [`build`](Self::build) as
+    /// [`ConfigurationException::InvalidAttemptHeader`].
+    pub fn attempt_header(mut self, val: &str) -> Self {
+        self.attempt_header = Some(val.to_string());
+        self
+    }
+
+    /// Sets whether the bodies the SDK serializes (JSON, forms and text) are sent
+    /// gzipped with `Content-Encoding: gzip`. `false`, the default, sends them as they
+    /// are.
+    ///
+    /// A `BodySource`, a multipart body and a call that carries its own
+    /// `Content-Encoding` header are never compressed. When the server answers 415,
+    /// the body is sent once more as it is, whatever the method; that is not a retry.
+    pub fn compress_requests(mut self, val: bool) -> Self {
+        self.compress_requests = val;
+        self
+    }
+
     /// Sets how many times a failed call is sent again; `0` disables retries.
     /// The default is `2`. See [`TransportOptions::max_retries`] for what is retried.
     pub fn max_retries(mut self, val: u32) -> Self {
@@ -637,6 +738,18 @@ impl TransportOptionsBuilder {
         self
     }
 
+    /// Sends every request through a [`reqwest::Client`] you own.
+    ///
+    /// The SDK applies its timeout, `User-Agent`, default headers and redirect
+    /// handling on top of it and never shuts it down. Build it with
+    /// `reqwest::redirect::Policy::none()` so the SDK's own redirect handling
+    /// stays in charge. It owns its proxy and TLS settings: combining it with
+    /// `proxy`, `ca_cert_path` or `verify_ssl(false)` fails in `build`.
+    pub fn http_client(mut self, val: reqwest::Client) -> Self {
+        self.http_client = Some(val);
+        self
+    }
+
     /// Validates the configuration and builds an immutable [`TransportOptions`]
     /// instance.
     ///
@@ -650,8 +763,12 @@ impl TransportOptionsBuilder {
     /// limit is zero, [`ConfigurationException::InvalidContentDecoderName`] when a
     /// content decoder name is not an HTTP token or is `identity`,
     /// [`ConfigurationException::InvalidIdempotencyHeader`] when the name of the
-    /// idempotency header is not a valid HTTP header name, and
-    /// [`ConfigurationException::InvalidArgument`] when the idle timeout is negative.
+    /// idempotency header is not a valid HTTP header name,
+    /// [`ConfigurationException::InvalidAttemptHeader`] when the name of the attempt
+    /// number header is not one, and
+    /// [`ConfigurationException::InvalidArgument`] when the idle timeout is negative
+    /// or when a supplied HTTP client is combined with a proxy, a CA certificate
+    /// or `verify_ssl(false)`.
     pub fn build(self) -> Result<TransportOptions, ConfigurationException> {
         if let Some(reason) = crate::platform::unsupported_setting(
             self.proxy.is_some() || self.proxy_error.is_some(),
@@ -663,6 +780,13 @@ impl TransportOptionsBuilder {
 
         if let Some(e) = self.proxy_error {
             return Err(e);
+        }
+        if self.http_client.is_some() {
+            check_supplied_client(
+                self.proxy.is_some(),
+                self.ca_cert_path.is_some(),
+                self.verify_ssl,
+            )?;
         }
         if let Some(ms) = self.timeout {
             if ms <= 0 {
@@ -681,6 +805,15 @@ impl TransportOptionsBuilder {
             .filter(|name| !is_http_token(name))
         {
             return Err(ConfigurationException::InvalidIdempotencyHeader(
+                name.to_string(),
+            ));
+        }
+        if let Some(name) = self
+            .attempt_header
+            .as_deref()
+            .filter(|name| !is_http_token(name))
+        {
+            return Err(ConfigurationException::InvalidAttemptHeader(
                 name.to_string(),
             ));
         }
@@ -734,6 +867,8 @@ impl TransportOptionsBuilder {
             default_headers: self.default_headers,
             inject_request_id: self.inject_request_id,
             idempotency_header: self.idempotency_header,
+            attempt_header: self.attempt_header,
+            compress_requests: self.compress_requests,
             max_retries: self.max_retries,
             idle_timeout: self.idle_timeout.filter(|ms| *ms > 0),
             max_response_bytes: self.max_response_bytes,
@@ -741,6 +876,7 @@ impl TransportOptionsBuilder {
             cancellation_token: self.cancellation_token,
             clock: self.clock,
             jitter: self.jitter,
+            http_client: self.http_client,
         }
     }
 }

@@ -23,7 +23,7 @@ public final class TasksApi: BaseApi, TasksApiProtocol, @unchecked Sendable {
 
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getCurrentTask(options: GetCurrentTaskOptions? = nil) async throws -> Task {
     let result = try await getCurrentTaskWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -37,10 +37,17 @@ public final class TasksApi: BaseApi, TasksApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getCurrentTask operation and returns the full API result.
+  /// The getCurrentTask operation, with its status code, headers and body.
   public func getCurrentTaskWithHTTPInfo(options: GetCurrentTaskOptions? = nil) async throws
     -> ApiResult<Task>
   {
+    let params = try getCurrentTaskParams(options: options)
+
+    return try await invokeAPIForResult(params, as: Task.self)
+  }
+
+  /* Checks the arguments of getCurrentTask and describes its call. */
+  private func getCurrentTaskParams(options: GetCurrentTaskOptions?) throws -> InvokeAPIParams {
 
     let path = "/tasks/current"
 
@@ -49,26 +56,46 @@ public final class TasksApi: BaseApi, TasksApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Task",
-      auth: BaseApi.noAuthSentinel,
-      operation: "TasksApi.getCurrentTask",
-      operationId: "getCurrentTask",
-      urlTemplate: "/tasks/current",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Task",
+        auth: BaseApi.noAuthSentinel,
+        operation: "TasksApi.getCurrentTask",
+        operationId: "getCurrentTask",
+        urlTemplate: "/tasks/current",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Task.self)
+  /// Builds the request of getCurrentTask and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getCurrentTaskAsRequest(options: GetCurrentTaskOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(getCurrentTaskParams(options: options))
+  }
+
+  /// Performs the getCurrentTask operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func getCurrentTaskWithStreamingResponse(options: GetCurrentTaskOptions? = nil)
+    async throws -> ByteStream
+  {
+    return try await openedStream(getCurrentTaskParams(options: options))
   }
 }

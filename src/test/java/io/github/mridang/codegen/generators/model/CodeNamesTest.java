@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.model;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.csharp.CSharpModelDescriptor;
 import io.github.mridang.codegen.generators.elixir.ElixirModelDescriptor;
@@ -91,6 +92,21 @@ class CodeNamesTest {
     void aParameterNamedLikeAnInjectedArgumentTakesTheSuffix() {
         CodeNames ruby = names(RubyModelDescriptor.DESCRIPTOR);
         assertEquals("options_param", ruby.parameterName("options", ruby::variableName));
+    }
+
+    @Test
+    void aParameterNamedLikeTheRetryDecisionTakesTheSuffixInEveryLanguage() {
+        for (final ModelDescriptor language : java.util.List.of(
+                CSharpModelDescriptor.DESCRIPTOR, io.github.mridang.codegen.generators.dart.DartModelDescriptor.DESCRIPTOR,
+                ElixirModelDescriptor.DESCRIPTOR, GoModelDescriptor.DESCRIPTOR,
+                io.github.mridang.codegen.generators.java.JavaModelDescriptor.DESCRIPTOR, KotlinModelDescriptor.DESCRIPTOR,
+                NodeModelDescriptor.DESCRIPTOR, io.github.mridang.codegen.generators.php.PhpModelDescriptor.DESCRIPTOR,
+                PythonModelDescriptor.DESCRIPTOR, RubyModelDescriptor.DESCRIPTOR,
+                RustModelDescriptor.DESCRIPTOR, io.github.mridang.codegen.generators.swift.SwiftModelDescriptor.DESCRIPTOR)) {
+            final CodeNames names = names(language);
+            final String name = names.parameterName("shouldRetry", names::variableName);
+            assertTrue(name.endsWith(language.injectedArgumentSuffix()) && !language.injectedArgumentSuffix().isEmpty(), name);
+        }
     }
 
     @Test
@@ -269,6 +285,18 @@ class CodeNamesTest {
                 () -> assertEquals("getPetWithHttpInfoAsync", CodeNames.httpInfoName("getPet", "WithHttpInfoAsync")),
                 () -> assertEquals("", CodeNames.httpInfoName(null, "WithHttpInfo")),
                 () -> assertEquals("", CodeNames.httpInfoName("", "WithHttpInfo")));
+    }
+
+    @Test
+    void aCompanionMethodIsWrittenLikeTheHttpInfoSuffixOfItsLanguage() {
+        assertAll(
+                () -> assertEquals("getPetAsRequest", CodeNames.companionName("getPet", "WithHttpInfo", "AsRequest")),
+                () -> assertEquals("get_pet_with_streaming_response",
+                        CodeNames.companionName("get_pet", "_with_http_info", "WithStreamingResponse")),
+                () -> assertEquals("GetPetAsRequestAsync",
+                        CodeNames.companionName("GetPet", "WithHttpInfoAsync", "AsRequest")),
+                () -> assertEquals("", CodeNames.companionName(null, "WithHttpInfo", "AsRequest")),
+                () -> assertEquals("", CodeNames.companionName("", "WithHttpInfo", "AsRequest")));
     }
 
     @Test

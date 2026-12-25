@@ -88,3 +88,30 @@ impl<'de> serde::Deserialize<'de> for ReadingLevel {
         Ok(composite)
     }
 }
+
+impl ReadingLevel {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed. The first declared
+    /// variant that holds is the one called.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigurationException::InvalidState`](crate::errors::ConfigurationException::InvalidState)
+    /// if this union was built with no variant; a decoded one always holds one.
+    pub fn match_with<R>(
+        &self,
+        on_string: impl FnOnce(&String) -> R,
+        on_i64: impl FnOnce(&i64) -> R,
+    ) -> Result<R, crate::errors::ConfigurationException> {
+        if let Some(value) = &self.string {
+            return Ok(on_string(value));
+        }
+        if let Some(value) = &self.i64 {
+            return Ok(on_i64(value));
+        }
+        Err(crate::errors::ConfigurationException::InvalidState(
+            "The ReadingLevel union holds no declared variant".to_string(),
+        ))
+    }
+}

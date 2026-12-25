@@ -66,6 +66,31 @@ public class Reference(object value) : IEquatable<Reference>, global::PetstoreCl
         return ActualInstance is string variant ? variant : null;
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onLong">Called with the held <c>long</c>.</param>
+    /// <param name="onString">Called with the held <c>string</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(Func<long, TResult> onLong, Func<string, TResult> onString)
+    {
+        ArgumentNullException.ThrowIfNull(onLong);
+        ArgumentNullException.ThrowIfNull(onString);
+        if (AsLong() is { } heldLong)
+        {
+            return onLong(heldLong);
+        }
+        if (AsString() is { } heldString)
+        {
+            return onString(heldString);
+        }
+        throw new InvalidOperationException("The Reference union holds no declared variant");
+    }
+
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
         false || ActualInstance is long || ActualInstance is string;
 

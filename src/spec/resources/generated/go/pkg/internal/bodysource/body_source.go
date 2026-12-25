@@ -52,6 +52,9 @@ type BodySource struct {
 	open       func() (io.ReadCloser, int64, error)
 	length     int64
 	replayable bool
+	/* The name and the media type of a file part, empty when not set. */
+	filename    string
+	contentType string
 }
 
 // BodyFromBytes is a replayable body of in-memory bytes. The slice is not
@@ -171,6 +174,36 @@ func (b *BodySource) WithLength(length int64) *BodySource {
 	}
 	return &copied
 }
+
+// WithFilename returns a copy of the body that is sent under filename when it is
+// a file part of a multipart body, instead of under the name of the field. The
+// extension also picks the media type of the part, unless the specification
+// declares one or WithContentType sets it. An empty name is no name. A raw binary
+// body ignores it. A name with a CR, LF or NUL makes the call fail before
+// anything is sent.
+func (b *BodySource) WithFilename(filename string) *BodySource {
+	copied := *b
+	copied.filename = filename
+	return &copied
+}
+
+// WithContentType returns a copy of the body that is sent with this media type
+// when it is a file part of a multipart body. It replaces the type that the
+// specification declares and the type of the filename. An empty type is no type.
+// A raw binary body ignores it. A type with a CR, LF or NUL makes the call fail
+// before anything is sent.
+func (b *BodySource) WithContentType(contentType string) *BodySource {
+	copied := *b
+	copied.contentType = contentType
+	return &copied
+}
+
+// Filename is the name set with WithFilename, and empty when there is none. A
+// source made from a path does not take the name of its file.
+func (b *BodySource) Filename() string { return b.filename }
+
+// ContentType is the media type set with WithContentType, and empty when there is none.
+func (b *BodySource) ContentType() string { return b.contentType }
 
 // MultipartPiece is one piece of a multipart body: the framing bytes written
 // around the parts, or a file part, whose source is read as the body is sent.

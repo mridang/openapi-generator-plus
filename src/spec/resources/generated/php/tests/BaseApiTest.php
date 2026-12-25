@@ -10,6 +10,7 @@ use PetstoreClient\Configuration;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\Servers;
 use PetstoreClient\TransportOptions;
+use PetstoreClient\TransportOptionsBuilder;
 use PetstoreClient\Auth\Authenticator;
 use PetstoreClient\Auth\BearerAuthenticator;
 use PetstoreClient\Auth\DigestAuthenticator;
@@ -25,6 +26,7 @@ use PetstoreClient\CallInfo;
 use PetstoreClient\CallObserver;
 use PetstoreClient\CallOutcome;
 use PetstoreClient\SystemClock;
+use PetstoreClient\ValueSerializer;
 use PetstoreClient\OpenTelemetryCallHook;
 use PetstoreClient\Errors\ClientException;
 use PetstoreClient\Errors\ServerException;
@@ -39,6 +41,7 @@ use PetstoreClient\Errors\BadGatewayException;
 use PetstoreClient\Errors\InternalServerErrorException;
 use PetstoreClient\ApiClient;
 use PetstoreClient\ApiHttpResponse;
+use PetstoreClient\BodySource;
 use PetstoreClient\ByteStream;
 use PetstoreClient\CancellationScope;
 use PetstoreClient\CancellationToken;
@@ -366,6 +369,45 @@ test('the replay after a 401 is retried under the retries of the call', function
 
     expect(count($attempts))->toBe(3);
 })->group('langphp096');
+
+test('the replay after a 401 has the retries that the first send left', function (): void {
+    /** @var \ArrayObject<int, string> $attempts */
+    $attempts = new \ArrayObject();
+    $mock = new \Symfony\Component\HttpClient\MockHttpClient(
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        function (string $method, string $url, array $options) use ($attempts): \Symfony\Component\HttpClient\Response\MockResponse {
+            if ($url === 'https://auth.example.com/token') {
+                return new \Symfony\Component\HttpClient\Response\MockResponse(
+                    (string) json_encode(['access_token' => 't' . (count($attempts) + 1), 'expires_in' => 3600]),
+                    ['http_code' => 200, 'response_headers' => ['Content-Type' => 'application/json']]
+                );
+            }
+            $attempts[] = $url;
+            $status = [1 => 503, 2 => 401, 3 => 503, 4 => 503][count($attempts)] ?? 200;
+
+            return new \Symfony\Component\HttpClient\Response\MockResponse(
+                '{"ok":true}',
+                ['http_code' => $status, 'response_headers' => ['Content-Type' => 'application/json']]
+            );
+        }
+    );
+    $client = new StubbedDefaultApiClient($mock, TransportOptions::builder()->maxRetries(0)->build());
+    $auth = new \PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator(
+        'https://api.example.com',
+        'id',
+        'secret',
+        'https://auth.example.com/token',
+        []
+    );
+    $auth->setApiClient($client);
+    $api = new TestableApi($client, new Configuration('http://localhost'), $auth);
+
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $call = static fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object', null, maxRetries: 2);
+
+    expect($call)->toThrow(\PetstoreClient\Errors\ServiceUnavailableException::class);
+    expect(count($attempts))->toBe(4);
+})->group('langphp861');
 
 test('a query parameter whose value is empty or unset produces no query entry at all', function (): void {
     $client = new CapturingApiClient();
@@ -1166,6 +1208,25 @@ test('serializes number query params', function (): void {
     expect($client->capturedUrl)->not->toContain('limit=10.0');
 })->group('serializationwire023');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('an exploded object field named like another query parameter leaves both pairs in declaration order', function (): void {
+    $client = new CapturingApiClient();
+    $testApi = new TestableApi($client, new Configuration('http://localhost'));
+    $query = ValueSerializer::putQueryParam(
+        [],
+        'criteria',
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        ValueSerializer::serializeStyled('criteria', ['breed' => 'pug', 'limit' => 1], 'query', 'object', null, 'form', true)
+    );
+    $query = ValueSerializer::putQueryParam(
+        $query,
+        'limit',
+        ValueSerializer::serializeStyled('limit', 2, 'query', 'integer', null, 'form', true)
+    );
+    $testApi->call('GET', '/test/echo', $query, [], null, ['application/json'], 'application/json');
+    expect($client->capturedUrl)->toBe('http://localhost/test/echo?breed=pug&limit=1&limit=2');
+})->group('serializationwire514');
+
 test('a call with no query parameters sends no query string', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
@@ -1556,6 +1617,45 @@ test('a multipart part whose encoding declares a content type sends it after its
     expect(substr_count($sent, 'X-Caption-Format'))->toBe(1);
     expect(substr_count($sent, 'text/markdown'))->toBe(1);
 })->group('serializationwire503');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a nested multipart part keeps the property order and ends with its delimiter and a blank line', function (): void {
+    $sent = '';
+    $mock = new MockHttpClient(
+        function (string $method, string $url, array $options) use (&$sent): MockResponse {
+            $body = $options['body'] ?? '';
+            if ($body instanceof \Closure) {
+                while (is_string($chunk = $body(16384)) && $chunk !== '') {
+                    $sent .= $chunk;
+                }
+            } elseif (is_iterable($body)) {
+                foreach ($body as $chunk) {
+                    $sent .= is_string($chunk) ? $chunk : '';
+                }
+            } elseif (is_string($body)) {
+                $sent = $body;
+            }
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            return new MockResponse('{}', ['http_code' => 200, 'response_headers' => ['Content-Type: application/json']]);
+        }
+    );
+    $part = new \PetstoreClient\EncodedPart(
+        new \PetstoreClient\Models\Medication('1', '2'),
+        'multipart/mixed',
+        [],
+        ['named' => [], 'prefix' => [], 'item' => null]
+    );
+
+    (new StubbedDefaultApiClient($mock))
+        ->sendRequest('POST', 'http://localhost/items', ['Content-Type' => 'multipart/form-data'], ['outer' => $part]);
+
+    expect(preg_match('~multipart/mixed; boundary="?([0-9a-f-]{36})~', $sent, $found))->toBe(1);
+    $inner = $found[1] ?? '';
+    expect($sent)->toContain(
+        "\r\n\r\n--{$inner}\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n"
+        . "--{$inner}\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n--{$inner}--\r\n\r\n--"
+    );
+})->group('langphp862');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a multipart part whose encoding lists several content types is sent with the one the caller picks', function (): void {
@@ -2117,6 +2217,46 @@ test('an empty binary response body yields no value', function (): void {
     );
     expect($result)->toBeNull();
 })->group('serializationwire006');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a success body of only white space is decoded and fails and only an empty body is no data', function (string $body): void {
+    $client = new readonly class ($body) implements ApiClient {
+        public function __construct(private string $body)
+        {
+        }
+
+        public function close(): void
+        {
+        }
+
+        public function sendRequest(
+            string $method,
+            string $url,
+            array $headers,
+            mixed $body,
+            bool $noRedirect = false,
+            bool $noDefaultHeaders = false,
+        ): ApiHttpResponse {
+            return new ApiHttpResponse(200, $this->body, new ResponseHeaders(['Content-Type' => 'application/json']));
+        }
+    };
+    $testApi = new TestableApi($client, new Configuration('http://localhost'));
+    $call = static fn (): mixed => $testApi->call(
+        'GET',
+        '/test/echo',
+        [],
+        [],
+        null,
+        ['application/json'],
+        null,
+        \PetstoreClient\Models\Pet::class
+    );
+    if ($body === '') {
+        expect($call())->toBeNull();
+    } else {
+        expect($call)->toThrow(SerializationException::class);
+    }
+})->group('serializationwire515')->with(["\n", " \t\r\n", '']);
 
 test('an application json response is parsed to an object', function (): void {
     $client = new class implements ApiClient {
@@ -5023,3 +5163,255 @@ test('a form urlencoded body repeats the key for each array element keeping the 
 
     expect($client->capturedBody)->toBe('ids=1&ids=2');
 })->group('serialization122');
+
+/**
+ * A raw server that keeps every request body and answers each request with the next status, 200 once they
+ * are used up. A 303 points at another path.
+ */
+function attemptServer(int ...$statuses): RawServer
+{
+    return RawServer::serve(str_replace('STATUSES', implode(', ', $statuses), <<<'PHP'
+        recordBody($socket, $head, $hit);
+        $status = [STATUSES][$hit - 1] ?? 200;
+        replyJson($socket, $status, '{"ok":true}', 'Retry-After: 0', ...($status === 303 ? ['Location: /other'] : []));
+        PHP));
+}
+
+/**
+ * The value of a header in every request that carried it.
+ *
+ * @return list<string>
+ */
+function sentValues(RawServer $server, string $name): array
+{
+    $values = [];
+    foreach (array_keys($server->heads()) as $connection) {
+        $value = $server->header($name, $connection);
+        if ($value !== null) {
+            $values[] = $value;
+        }
+    }
+
+    return $values;
+}
+
+/**
+ * An API on a raw server through a real transport.
+ *
+ * @param array<string, string> $defaults the default headers of the configuration
+ */
+function attemptApi(
+    RawServer $server,
+    ?TransportOptionsBuilder $options = null,
+    array $defaults = [],
+    ?CallHook $hook = null,
+    ?Authenticator $auth = null
+): TestableApi {
+    return new TestableApi(
+        new DefaultApiClient($options?->build()),
+        new Configuration($server->url(''), $defaults, $hook),
+        $auth
+    );
+}
+
+function numbered(): TransportOptionsBuilder
+{
+    return TransportOptions::builder()->attemptHeader('X-Attempt-Number');
+}
+
+/** An authenticator whose token a 401 can renew. */
+function renewableAuthenticator(): Authenticator
+{
+    return new class extends TestAuthenticator {
+        private int $renewals = 0;
+
+        public function invalidateAccessToken(): void
+        {
+            $this->renewals++;
+        }
+
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
+        {
+            return ['Authorization' => 'Bearer t' . $this->renewals];
+        }
+    };
+}
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('every send carries the number of its attempt which the retry notification reports', function (bool $stream): void {
+    $name = 'X-Attempt-Number';
+    $hook = new RecordingCallHook();
+    $server = attemptServer(503, 503);
+    $api = attemptApi($server, numbered(), hook: $hook);
+    if ($stream) {
+        $api->stream('GET', '/things')->data?->close();
+    } else {
+        $api->call('GET', '/things', [], [], null, ['application/json'], null);
+    }
+
+    expect(sentValues($server, $name))->toBe(['1', '2', '3']);
+    expect(array_map(static fn (\PetstoreClient\RetryInfo $info): int => $info->attempt, $hook->retries))->toBe([1, 2]);
+    expect($hook->headersSeen[0][$name])->toBe('1');
+
+    /* The replay after a 401 starts at 1 again, as the notification does. */
+    $refusing = attemptServer(503, 401);
+    $renewed = attemptApi($refusing, numbered(), auth: renewableAuthenticator());
+    if ($stream) {
+        $renewed->stream('GET', '/things')->data?->close();
+    } else {
+        $renewed->call('GET', '/things', [], [], null, ['application/json'], null);
+    }
+    expect(sentValues($refusing, $name))->toBe(['1', '2', '1']);
+    expect(sentValues($refusing, 'Authorization'))->toBe(['Bearer t0', 'Bearer t0', 'Bearer t1']);
+
+    /* The number belongs on every hop, whatever the header is called. */
+    $target = attemptServer();
+    $origin = RawServer::serve(str_replace('TARGET', $target->url('/final'), <<<'PHP'
+        reply($socket, 307, 'Location: TARGET', 'Content-Length: 0');
+        PHP));
+    attemptApi($origin, TransportOptions::builder()->attemptHeader('X-Attempt-Key')->defaultHeader('X-Other-Key', 's3'))
+        ->call('GET', '/things', [], [], null, ['application/json'], null);
+
+    expect($target->header('X-Attempt-Key'))->toBe('1');
+    expect($target->header('X-Other-Key'))->toBeNull();
+})->group('retries960')->with(['buffered' => [false], 'streamed' => [true]]);
+
+test('no attempt number is sent by default and a header of the caller is kept on every attempt', function (): void {
+    $name = 'X-Attempt-Number';
+    $plain = attemptServer(503);
+    attemptApi($plain)->call('GET', '/things', [], [], null, ['application/json'], null);
+    expect($plain->hits())->toBe(2);
+    expect(sentValues($plain, $name))->toBe([]);
+
+    $mine = [strtoupper($name) => 'mine'];
+    $sources = [
+        'transport default' => [numbered()->defaultHeaders($mine), [], null],
+        'configuration default' => [numbered(), $mine, null],
+        'per call' => [numbered(), [], $mine],
+    ];
+    foreach ($sources as $source => [$options, $defaults, $callHeaders]) {
+        $server = attemptServer(503);
+        attemptApi($server, $options, $defaults)
+            ->call('GET', '/things', [], [], null, ['application/json'], null, callHeaders: $callHeaders);
+        expect(sentValues($server, $name))->toBe(['mine', 'mine'], $source);
+    }
+})->group('retries961');
+
+function compressing(): TransportOptionsBuilder
+{
+    return TransportOptions::builder()->compressRequests(true);
+}
+
+test('a serialised body is sent gzipped only with the option and only when there is one', function (): void {
+    $note = str_repeat('gzip ', 200);
+    $factory = new \Nyholm\Psr7\Factory\Psr17Factory();
+    $transports = [
+        'the bundled transport' => new DefaultApiClient(compressing()->build()),
+        'a PSR-18 client' => new \PetstoreClient\Psr18ApiClient(
+            new \Symfony\Component\HttpClient\Psr18Client(null, $factory, $factory),
+            $factory,
+            $factory,
+            compressing()->build()
+        ),
+    ];
+    foreach ($transports as $name => $transport) {
+        $server = attemptServer(503);
+        $api = new TestableApi($transport, new Configuration($server->url('')));
+        $api->call('PUT', '/things', [], [], ['note' => $note], ['application/json'], 'application/json');
+
+        expect(sentValues($server, 'Content-Encoding'))->toBe(['gzip', 'gzip'], $name);
+        expect(gzdecode($server->body(1)))->toBe('{"note":"' . $note . '"}', $name);
+        expect($server->body(2))->toBe($server->body(1), $name);
+        expect($server->header('Content-Length'))->toBe((string) strlen($server->body(1)), $name);
+        expect(strlen($server->body(1)))->toBeLessThan(strlen($note), $name);
+    }
+
+    $plain = attemptServer();
+    attemptApi($plain)->call('PUT', '/things', [], [], ['a' => 1], ['application/json'], 'application/json');
+    expect(sentValues($plain, 'Content-Encoding'))->toBe([]);
+    expect($plain->body(1))->toBe('{"a":1}');
+
+    $bodiless = attemptServer();
+    attemptApi($bodiless, compressing())->call('GET', '/things', [], [], null, ['application/json'], null);
+    attemptApi($bodiless, compressing())->call('POST', '/things', [], [], '', ['application/json'], 'text/plain');
+    expect(sentValues($bodiless, 'Content-Encoding'))->toBe([]);
+
+    $texts = attemptServer();
+    $api = attemptApi($texts, compressing());
+    $api->call('POST', '/things', [], [], 'some text', ['application/json'], 'text/plain');
+    $api->call('POST', '/things', [], [], ['a' => 'b c'], ['application/json'], 'application/x-www-form-urlencoded');
+    expect([gzdecode($texts->body(1)), gzdecode($texts->body(2))])->toBe(['some text', 'a=b+c']);
+
+    $request = attemptServer();
+    (new \PetstoreClient\Client(new BearerAuthenticator($request->url(''), 't0'), compressing()->build()))
+        ->request('POST', '/things', body: ['name' => 'x']);
+    expect($request->header('Content-Encoding'))->toBe('gzip');
+    expect(gzdecode($request->body(1)))->toBe('{"name":"x"}');
+
+    /* The body does not cross a 303, so its encoding does not either. */
+    $moved = attemptServer(303);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    attemptApi($moved, compressing())->call('POST', '/things', [], [], ['a' => 1], ['application/json'], 'application/json');
+    expect($moved->hits())->toBe(2);
+    expect(explode(' ', $moved->heads()[1])[0])->toBe('GET');
+    expect($moved->header('Content-Encoding', 0))->toBe('gzip');
+    expect($moved->header('Content-Encoding', 1))->toBeNull();
+})->group('transport960');
+
+test('a 415 on a compressed body is answered by one send of the plain body', function (bool $stream): void {
+    $hook = new RecordingCallHook();
+    $send = static function (RawServer $server) use ($hook, $stream): void {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $api = attemptApi($server, numbered()->compressRequests(true)->maxRetries(0), hook: $hook, auth: renewableAuthenticator());
+        if ($stream) {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            $api->stream('POST', '/things', [], [], ['name' => 'rex'], ['application/json'], 'application/json')->data?->close();
+        } else {
+            $api->call('POST', '/things', [], [], ['name' => 'rex'], ['application/json'], 'application/json');
+        }
+    };
+    $server = attemptServer(415);
+    $send($server);
+
+    expect($server->hits())->toBe(2);
+    expect(sentValues($server, 'Content-Encoding'))->toBe(['gzip']);
+    expect($server->body(2))->toBe('{"name":"rex"}');
+    expect(sentValues($server, 'X-Attempt-Number'))->toBe(['1', '1']);
+    expect($hook->retries)->toBe([]);
+
+    /* The answer holds for the rest of the call, the replay after a 401 included. */
+    $renewing = attemptServer(415, 401);
+    $send($renewing);
+    expect($renewing->hits())->toBe(3);
+    expect(sentValues($renewing, 'Content-Encoding'))->toBe(['gzip']);
+
+    $refusing = attemptServer(415, 415);
+    expect(fn () => $send($refusing))->toThrow(\PetstoreClient\Errors\UnsupportedMediaTypeException::class);
+    expect($refusing->hits())->toBe(2);
+})->group('transport961')->with(['buffered' => [false], 'streamed' => [true]]);
+
+test('a body source, a multipart body and a call with its own content encoding are not compressed', function (): void {
+    $text = str_repeat('plain ', 200);
+    $server = attemptServer();
+    $api = attemptApi($server, compressing());
+    $api->call('PUT', '/things', [], [], BodySource::of($text), ['application/json'], 'application/octet-stream');
+    $api->call('POST', '/things', [], [], ['note' => $text], ['application/json'], 'multipart/form-data');
+    expect(sentValues($server, 'Content-Encoding'))->toBe([]);
+    expect($server->body(1))->toBe($text);
+    expect($server->body(2))->toContain($text);
+
+    $mine = ['content-encoding' => 'x-mine'];
+    $sources = [
+        'transport default' => [compressing()->defaultHeaders($mine), [], null],
+        'configuration default' => [compressing(), $mine, null],
+        'per call' => [compressing(), [], $mine],
+    ];
+    foreach ($sources as $source => [$options, $defaults, $callHeaders]) {
+        $own = attemptServer();
+        attemptApi($own, $options, $defaults)
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            ->call('PUT', '/things', [], [], ['a' => 1], ['application/json'], 'application/json', callHeaders: $callHeaders);
+        expect(sentValues($own, 'Content-Encoding'))->toBe(['x-mine'], $source);
+        expect($own->body(1))->toBe('{"a":1}', $source);
+    }
+})->group('transport962');

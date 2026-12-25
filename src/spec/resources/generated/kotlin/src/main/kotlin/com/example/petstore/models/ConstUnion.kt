@@ -91,6 +91,25 @@ class ConstUnion(
     /** The held variant as a [ConstChildB], or null when this union holds another variant. */
     fun asConstChildB(): ConstChildB? = actualInstance as? ConstChildB
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onConstChildA called with the held [ConstChildA]
+     * @param onConstChildB called with the held [ConstChildB]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onConstChildA: (ConstChildA) -> R,
+        onConstChildB: (ConstChildB) -> R,
+    ): R {
+        asConstChildA()?.let { return onConstChildA(it) }
+        asConstChildB()?.let { return onConstChildB(it) }
+        throw IllegalStateException("The ConstUnion union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [ConstChildA] as this union. */
         fun fromConstChildA(value: ConstChildA): ConstUnion = ConstUnion(value)

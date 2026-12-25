@@ -4032,6 +4032,74 @@ class DefaultApiClientUnitTest {
             assertTrue(sleeps.isEmpty())
         }
 
+        private fun sentWith(
+            method: String,
+            answer: Any,
+            shouldRetry: (RetryInfo, Boolean) -> Boolean,
+        ): Int {
+            requestCount = 0
+            val apiClient = retrying(listOf(answer))
+            runBlocking {
+                kotlinx.coroutines.withContext(CallSettings(null, null, shouldRetry = shouldRetry)) {
+                    apiClient.sendRequest(method, "http://localhost/items", emptyMap(), null)
+                }
+            }
+            return requestCount
+        }
+
+        @Test
+        @Tag("retries971")
+        @DisplayName("a shouldRetry that answers false stops a retry the SDK would make")
+        fun shouldRetryThatAnswersFalseStopsARetryTheSdkWouldMake() {
+            assertEquals(1, sentWith("GET", 503) { _, _ -> false })
+            assertEquals(3, sentWith("GET", 503) { _, byDefault -> byDefault })
+        }
+
+        @Test
+        @Tag("retries972")
+        @DisplayName("a shouldRetry that answers true retries a status the SDK would not up to max retries")
+        fun shouldRetryThatAnswersTrueRetriesAStatusTheSdkWouldNotUpToMaxRetries() {
+            assertEquals(3, sentWith("POST", 423) { _, _ -> true })
+            assertEquals(1, sentWith("POST", 423) { _, byDefault -> byDefault })
+        }
+
+        @Test
+        @Tag("retries973")
+        @DisplayName("a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left")
+        fun shouldRetryIsGivenEachFailedAttemptAndTheDecisionOfTheSdk() {
+            val asked = mutableListOf<String>()
+            for (status in listOf(503, 404, 401, 200)) {
+                sentWith("GET", status) { retry, byDefault -> asked.add("${retry.attempt} ${retry.statusCode} $byDefault") }
+            }
+            assertEquals(listOf("1 503 true", "2 503 true", "1 404 false", "2 404 false"), asked)
+        }
+
+        @Test
+        @Tag("retries974")
+        @DisplayName("a shouldRetry can retry a dropped connection of a POST which the SDK does not retry")
+        fun shouldRetryCanRetryADroppedConnectionOfAPost() {
+            val asked = mutableListOf<String>()
+            assertThrowsExactly(com.example.petstore.errors.NetworkException::class.java) {
+                sentWith("POST", java.io.IOException("connection reset")) { retry, byDefault ->
+                    asked.add("${retry.statusCode} ${retry.error != null} $byDefault")
+                }
+            }
+            assertEquals(listOf("0 true false", "0 true false"), asked)
+            assertEquals(3, requestCount)
+        }
+
+        @Test
+        @Tag("retries975")
+        @DisplayName("an error that shouldRetry throws ends the call and reaches the caller")
+        fun anErrorThatShouldRetryThrowsEndsTheCallAndReachesTheCaller() {
+            val thrown =
+                assertThrowsExactly(IllegalStateException::class.java) {
+                    sentWith("GET", 503) { _, _ -> throw IllegalStateException("no decision") }
+                }
+            assertEquals("no decision", thrown.message)
+            assertEquals(1, requestCount)
+        }
+
         @Test
         @Tag("retries014")
         @DisplayName("a per call max Retries of 0 disables the retries the transport allows")
@@ -4648,7 +4716,7 @@ class DefaultApiClientUnitTest {
                         .proxy("http://proxy.example.com:3128")
                         .build()
                 }
-            assertTrue(ex.message!!.startsWith("A custom httpClient cannot be combined"), ex.message)
+            assertTrue(ex.message!!.startsWith("A supplied HttpClient owns its proxy"), ex.message)
         }
 
         @Test

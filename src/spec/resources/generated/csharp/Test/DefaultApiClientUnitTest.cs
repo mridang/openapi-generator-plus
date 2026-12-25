@@ -9,6 +9,7 @@
 #nullable enable
 
 using System.Diagnostics;
+using System.IO.Compression;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -6271,6 +6272,40 @@ public class DefaultApiClientUnitTest
         Assert.Equal(new[] { "Bearer t1", "Bearer t2" }, handler.Authorizations);
     }
 
+    [Theory(
+        DisplayName = "a retry the authenticator of the SDK fails for reports the failure that asked for it"
+    )]
+    [Trait("bhv", "retries062")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async global::System.Threading.Tasks.Task ARetryTheAuthenticatorFailsForReportsTheFailureThatAskedForIt(
+        bool own
+    )
+    {
+        var handler = new SequenceHandler(_ => Respond(503));
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().MaxRetries(1).Build()
+        );
+        Exception failure = own
+            ? new System.IO.IOException("the disk is full")
+            : new OAuth2TokenException("no token");
+        global::System.Threading.Tasks.Task<ApiHttpResponse> SendAsync()
+        {
+            return SendGet(client, refresh: () => throw failure);
+        }
+
+        if (own)
+        {
+            Assert.Same(failure, await Assert.ThrowsAsync<System.IO.IOException>(SendAsync));
+        }
+        else
+        {
+            Assert.Equal(503, (await SendAsync()).StatusCode);
+        }
+        Assert.Single(handler.Requests);
+    }
+
     private sealed class DropThenAnswerHandler : HttpMessageHandler
     {
         public int Attempts { get; private set; }
@@ -7064,6 +7099,115 @@ public class DefaultApiClientUnitTest
 
         Assert.Equal(503, response.StatusCode);
         Assert.Equal(2, handler.Requests.Count);
+    }
+
+    private static async global::System.Threading.Tasks.Task<int> SentWith(
+        string method,
+        Func<int, HttpResponseMessage> answer,
+        Func<RetryInfo, bool, bool> shouldRetry
+    )
+    {
+        var handler = new SequenceHandler(answer);
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().Build()
+        );
+        _ = await client.SendRequestAsync(
+            method,
+            new Uri("http://example.com/retry"),
+            new Dictionary<string, string>(),
+            null,
+            false,
+            [],
+            null,
+            null,
+            null,
+            null,
+            null,
+            shouldRetry,
+            CancellationToken.None
+        );
+        return handler.Requests.Count;
+    }
+
+    [Fact(DisplayName = "a shouldRetry that answers false stops a retry the SDK would make")]
+    [Trait("bhv", "retries971")]
+    public async global::System.Threading.Tasks.Task AShouldRetryThatAnswersFalseStopsARetryTheSDKWouldMake()
+    {
+        Assert.Equal(1, await SentWith("GET", _ => Respond(503), (_, _) => false));
+        Assert.Equal(3, await SentWith("GET", _ => Respond(503), (_, byDefault) => byDefault));
+    }
+
+    [Fact(
+        DisplayName = "a shouldRetry that answers true retries a status the SDK would not up to max retries"
+    )]
+    [Trait("bhv", "retries972")]
+    public async global::System.Threading.Tasks.Task AShouldRetryThatAnswersTrueRetriesAStatusTheSDKWouldNotUpToMaxRetries()
+    {
+        Assert.Equal(3, await SentWith("POST", _ => Respond(423), (_, _) => true));
+        Assert.Equal(1, await SentWith("POST", _ => Respond(423), (_, byDefault) => byDefault));
+    }
+
+    [Fact(
+        DisplayName = "a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left"
+    )]
+    [Trait("bhv", "retries973")]
+    public async global::System.Threading.Tasks.Task AShouldRetryIsGivenEachFailedAttemptAndTheDecisionOfTheSDK()
+    {
+        List<string> asked = [];
+        foreach (int status in new[] { 503, 404, 401, 200 })
+        {
+            _ = await SentWith(
+                "GET",
+                _ => Respond(status),
+                (retry, byDefault) =>
+                {
+                    asked.Add($"{retry.Attempt} {retry.StatusCode} {(byDefault ? "yes" : "no")}");
+                    return true;
+                }
+            );
+        }
+
+        Assert.Equal(["1 503 yes", "2 503 yes", "1 404 no", "2 404 no"], asked);
+    }
+
+    [Fact(
+        DisplayName = "a shouldRetry can retry a dropped connection of a POST which the SDK does not retry"
+    )]
+    [Trait("bhv", "retries974")]
+    public async global::System.Threading.Tasks.Task AShouldRetryCanRetryADroppedConnectionOfAPOST()
+    {
+        List<string> asked = [];
+
+        int sent = await SentWith(
+            "POST",
+            n => n == 0 ? throw new HttpRequestException("connection dropped") : Respond(200, null),
+            (retry, byDefault) =>
+            {
+                asked.Add(
+                    $"{retry.StatusCode} {(retry.Error is null ? "none" : "error")} {(byDefault ? "yes" : "no")}"
+                );
+                return true;
+            }
+        );
+
+        Assert.Equal(2, sent);
+        Assert.Equal(["0 error no"], asked);
+    }
+
+    [Fact(DisplayName = "an error that shouldRetry throws ends the call and reaches the caller")]
+    [Trait("bhv", "retries975")]
+    public async global::System.Threading.Tasks.Task AnErrorThatShouldRetryThrowsEndsTheCallAndReachesTheCaller()
+    {
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            SentWith(
+                "GET",
+                _ => Respond(503),
+                (_, _) => throw new InvalidOperationException("no decision")
+            )
+        );
+
+        Assert.Equal("no decision", thrown.Message);
     }
 
     [Fact(DisplayName = "a per call max retries of 0 disables the retries the transport allows")]
@@ -9654,6 +9798,102 @@ public class DefaultApiClientUnitTest
             Assert.Equal(data, Assert.Single(landed).Bytes);
         }
     }
+}
+
+/// <summary>One request that a <see cref="RecordingServer"/> saw: its method and target, its headers and its body.</summary>
+public sealed record SeenExchange(
+    string Line,
+    IReadOnlyDictionary<string, string> Headers,
+    byte[] Body
+)
+{
+    /// <summary>The body as text.</summary>
+    public string Text => Encoding.UTF8.GetString(Body);
+
+    /// <summary>The value of a header, or null when the request did not carry it.</summary>
+    public string? Header(string name) => Headers.GetValueOrDefault(name);
+
+    /// <summary>The body after its gzip is undone.</summary>
+    public string Unzipped()
+    {
+        using GZipStream gzip = new(new MemoryStream(Body), CompressionMode.Decompress);
+        using StreamReader reader = new(gzip, Encoding.UTF8);
+        return reader.ReadToEnd();
+    }
+}
+
+/// <summary>
+/// A real server on a socket that keeps every request and answers with the next status of its script,
+/// and with 200 once the script has ended. Every answer has the same JSON body.
+/// </summary>
+public sealed class RecordingServer : IDisposable
+{
+    private readonly RawServer _server;
+    private readonly List<SeenExchange> _seen = [];
+
+    /// <summary>Starts a server that answers with these statuses first.</summary>
+    public RecordingServer(params int[] statuses)
+    {
+        _server = RawServer.Serve(
+            async (_, socket, hit, head) =>
+            {
+                Upload upload = await RawServer.ReadUploadAsync(socket, head);
+                string[] lines = head.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+                Dictionary<string, string> headers = new(StringComparer.OrdinalIgnoreCase);
+                foreach (string line in lines.Skip(1))
+                {
+                    int colon = line.IndexOf(':', StringComparison.Ordinal);
+                    headers[line[..colon]] = line[(colon + 1)..].Trim();
+                }
+                lock (_seen)
+                {
+                    _seen.Add(
+                        new SeenExchange(
+                            lines[0][..lines[0].LastIndexOf(' ')],
+                            headers,
+                            upload.Bytes
+                        )
+                    );
+                }
+                await RawServer.HeadAsync(
+                    socket,
+                    hit <= statuses.Length ? statuses[hit - 1] : 200,
+                    "Content-Type: application/json",
+                    "Retry-After-Ms: 1",
+                    "Location: " + (RedirectTo ?? "/moved"),
+                    "Content-Length: " + Encoding.UTF8.GetByteCount(AnswerText)
+                );
+                await RawServer.WriteAsync(socket, AnswerText);
+            }
+        );
+    }
+
+    /// <summary>Where a redirect of the script goes; another path of this server when it is not set.</summary>
+    public string? RedirectTo { get; init; }
+
+    /// <summary>The body of every answer.</summary>
+    public string AnswerText { get; init; } = "{}";
+
+    /// <summary>The base URL of the server.</summary>
+    public string Url => _server.Url("");
+
+    /// <summary>Every request so far, in order.</summary>
+    public IReadOnlyList<SeenExchange> Seen
+    {
+        get
+        {
+            lock (_seen)
+            {
+                return [.. _seen];
+            }
+        }
+    }
+
+    /// <summary>The value of one header in every request, null where it was absent.</summary>
+    public IEnumerable<string?> Values(string name) => Seen.Select(request => request.Header(name));
+
+    /// <inheritdoc/>
+    public void Dispose() => _server.Dispose();
 }
 
 /// <summary>What a scripted raw server received as the body of one request.</summary>

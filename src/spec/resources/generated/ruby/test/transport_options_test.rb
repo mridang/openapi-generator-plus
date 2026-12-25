@@ -72,6 +72,13 @@ describe Petstore::Client::TransportOptions do
     _(opts.user_agent).must_match(%r{\A[A-Za-z0-9_.-]+/\d+\.\d+\.\d+\S* \(ruby\)\z})
   end
 
+  # bhv: options940
+  it 'the version constant is the version the default user agent names' do
+    version = Petstore::Client::VERSION
+    _(version).must_equal '2.4.1'
+    _(Petstore::Client::TransportOptions.builder.build.user_agent).must_equal "petstore_client/#{version} (ruby)"
+  end
+
   # bhv: options019
   it 'default Headers defaults to empty map' do
     opts = Petstore::Client::TransportOptions.builder.build
@@ -556,11 +563,21 @@ describe Petstore::Client::TransportOptions do
     end
 
     # bhv: lifecycle041
-    it 'supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict' do
+    it 'supplying your own HTTP client with SDK proxy or TLS settings is a conflict' do
       conn = Faraday.new('http://localhost')
-      _(-> { Petstore::Client::TransportOptions.builder.connection(conn).proxy('http://proxy:3128').build }).must_raise ArgumentError
-      _(-> { Petstore::Client::TransportOptions.builder.connection(conn).verify_ssl(false).build }).must_raise ArgumentError
-      _(-> { Petstore::Client::TransportOptions.builder.connection(conn).ca_cert_path('/tmp/ca.pem').build }).must_raise ArgumentError
+      [
+        Petstore::Client::TransportOptions.builder.proxy('http://proxy:3128'),
+        Petstore::Client::TransportOptions.builder.verify_ssl(false),
+        Petstore::Client::TransportOptions.builder.ca_cert_path('/tmp/ca.pem')
+      ].each do |builder|
+        error = assert_raises(ArgumentError) { builder.connection(conn).build }
+        _(error.message).must_equal(
+          'A supplied Faraday::Connection owns its proxy and TLS settings; ' \
+          'do not combine it with proxy, ca_cert_path or verify_ssl(false)'
+        )
+      end
+      options = Petstore::Client::TransportOptions.builder.connection(conn).follow_redirects(false).max_redirects(3).build
+      _(options.max_redirects).must_equal 3
     end
 
     # bhv: lifecycle024
@@ -698,6 +715,29 @@ describe Petstore::Client::TransportOptions, 'builder entry point and printable 
         Petstore::Client::TransportOptions.new(
           verify_ssl: true, ca_cert_path: nil, proxy: nil, timeout: nil, follow_redirects: true,
           max_redirects: nil, user_agent: nil, default_headers: {}, inject_request_id: false, idempotency_header: name
+        )
+      end
+      _(err.message).must_equal message
+    end
+  end
+
+  # bhv: retries962
+  it 'an attempt header is off by default and a name that is not a valid header name is refused' do
+    off = Petstore::Client::TransportOptions.builder.build
+    _(off.attempt_header).must_be_nil
+    _(off.compress_requests).must_equal false
+    on = Petstore::Client::TransportOptions.builder.attempt_header('X-Attempt-Number').compress_requests(true).build
+    _(on.attempt_header).must_equal 'X-Attempt-Number'
+    _(on.inspect).must_include 'attempt_header="X-Attempt-Number" compress_requests=true'
+
+    ['', 'Attempt Number', 'Attempt:', "Attempt\r\nX-Evil", "Attempt\n"].each do |name|
+      message = "Invalid attemptHeader: must be a valid HTTP header name (got '#{name}')"
+      err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.attempt_header(name) }
+      _(err.message).must_equal message
+      err = assert_raises(ArgumentError) do
+        Petstore::Client::TransportOptions.new(
+          verify_ssl: true, ca_cert_path: nil, proxy: nil, timeout: nil, follow_redirects: true,
+          max_redirects: nil, user_agent: nil, default_headers: {}, inject_request_id: false, attempt_header: name
         )
       end
       _(err.message).must_equal message

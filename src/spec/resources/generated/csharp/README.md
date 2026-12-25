@@ -78,6 +78,8 @@ the request timeout, cancelling stops them, every retry rebuilds the headers
 (so it carries current authentication), and a single-use `BodySource`, or a
 multipart body with a single-use file part, is never retried.
 
+`ShouldRetry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `false` stops, `true` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `MaxRetries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout or for a 401, which the credential renewal answers. An error it throws ends the call. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
+
 `TransportOptionsBuilder.TimeProvider(timeProvider)` injects the clock the SDK reads time from and waits on: a `System.TimeProvider` (by default `TimeProvider.System`) that supplies the time for token expiry, `Retry-After` dates, call deadlines and the call duration a hook reads, and the waits for retries. A test passes a time provider whose clock and timers it controls. `TransportOptionsBuilder.Jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 ### Idempotency key
@@ -95,6 +97,10 @@ TransportOptions transport = TransportOptions.Builder()
 ### Expired tokens
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+
+### Saving and revoking a token
+
+An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `SetTokenListener` hands you after every grant and refresh, and give it to `RestoreToken` before the first call. `SetTokenParams` adds parameters such as `audience` to every token request. `RevokeTokenAsync` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
 
 ### Request id
 
@@ -275,17 +281,17 @@ A new operation in the API adds a method to the interface, so a fake that implem
 ### Per-call options
 
 Every operation takes an optional options object (named after the operation, as in
-`<Operation>Options`) that accepts five per-call settings next to its parameters: `Timeout` (milliseconds,
+`<Operation>Options`) that accepts eight per-call settings next to its parameters: `Timeout` (milliseconds,
 greater than zero) replaces the transport timeout for that call, `MaxRetries` replaces
 the retry limit (`0` turns retries off) and `Headers` adds request headers, sent after
 the default and authentication headers and replacing a header of the same name.
 Anything left null keeps the transport's setting. An operation with no parameters and
-no security requirement has an options object too, with only these five settings.
-`RawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `RawBody` adds fields to a JSON request body, as described below.
+no security requirement has an options object too, with only these eight settings.
+`RawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `RawBody` adds fields to a JSON request body, `OmitHeaders` and `RequestUrl` are request controls, all as described below, and `ShouldRetry` is described under Automatic retries.
 
 ### Undocumented fields and endpoints
 
-Send a field the document does not declare with `RawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `RequestAsync` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+Send a field the document does not declare with `RawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `RequestAsync` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response. An absolute URL gets the credential of the client only when its scheme, host and port are those of the base URL; `CredentialOrigins` allows other origins for one call.
 
 ```csharp file
 using PetstoreClient;
@@ -317,6 +323,16 @@ public static class UndocumentedEndpoint
     }
 }
 ```
+
+### Request controls
+
+- **Leave out a default header.** `OmitHeaders = ["X-Team"]` in the per-call options sends one call as if neither the configuration nor the transport options held a default header of that name, in any case. A header you set on the call itself, and the credential, are still sent.
+- **Call a URL the server returned.** `RequestUrl = url` in the per-call options runs an operation against an absolute `http` or `https` URL, such as a saved link or a delta link, and still returns its typed result. The URL takes the place of the base URL, the path and the documented query, so the path and query arguments of that call are not sent. The credential is sent only to the origin (scheme, host and port) of the base URL; your default headers are sent wherever the call goes. On a `...PagesAsync` method the URL is the first page.
+- **Build a request without sending it.** Every operation has an `...AsRequestAsync` variant that returns a `BuiltRequest` with `Method`, `Url`, `Headers` and `Body`, for a batch or a sender of your own. It holds the credential, so do not log its headers. Nothing is sent, and the call hook is not called.
+- **Read any response as a stream.** Every operation that returns a decoded body has a `...WithStreamingResponseAsync` variant that returns a `ByteStream` as soon as the headers arrive, with the body unread and undecoded. Close it when you are done.
+- **Name an uploaded file.** `BodySource.OfFile("scan.pdf").WithFilename("invoice.pdf").WithContentType("application/pdf")` sets the filename and the media type of a multipart file part. Without them the part is sent under the name of its field.
+- **Number the attempts.** `TransportOptions.Builder().AttemptHeader("X-Attempt-Number")` sends the number of the attempt on every send, `1` for the first, so a server can tell a retry from a first attempt. It is off by default.
+- **Compress request bodies.** `TransportOptions.Builder().CompressRequests(true)` sends JSON, form and text bodies gzipped. Streamed and multipart bodies are sent as they are, and a body that a server refuses with 415 is sent once more uncompressed. It is off by default.
 
 ### Hooks and telemetry
 
@@ -393,6 +409,8 @@ internal sealed class RetryLogHook : ICallHook
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+`REFERENCE.md` has an example of every operation.
 
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
@@ -475,6 +493,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `ExportOrderParts` | `GET /store/orders/parts` | none |
 | `ExportOrders` | `GET /store/orders/export` | none |
 | `ExportOrdersSequence` | `GET /store/orders/sequence` | none |
+| `ExportShelves` | `GET /store/shelf-export` | none |
 | `FollowOrders` | `GET /store/orders/feed` | none |
 | `FollowOrders` | `GET /store/orders/feed` | none |
 | `GetAuditTrail` | `GET /store/audit` | none |
@@ -605,7 +624,9 @@ Model properties are `init`-only and each model is a C# `record`, so a model is 
 changed after it is built: copy it with a `with` expression, `var next = item with { Name = "x" };`.
 The copy is shallow, so a list or dictionary property still refers to the same collection.
 A union (`oneOf`) wrapper is immutable too and is built with a typed factory, `Wrapper.FromVariant(value)`,
-and read back with `IsVariant()` and `AsVariant()`.
+and read back with `IsVariant()` and `AsVariant()`. `Match` takes one function per
+variant and returns the result of the one that holds, so a variant the document gains later
+is a compile error and not a missed case.
 
 ### Closing the client
 
@@ -628,6 +649,10 @@ The SDK writes no logs. To see requests and responses, wrap the transport: pass 
 ### Configuration and transport options
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
+### Default query parameters
+
+`new Client(host, defaultQueryParams: map)` (or `Configuration.Builder().DefaultQueryParams(map)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the OAuth2 token endpoint or the OpenID Connect discovery document.
 
 ### Versioning
 

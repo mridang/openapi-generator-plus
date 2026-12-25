@@ -91,3 +91,30 @@ impl<'de> serde::Deserialize<'de> for Model2faSettingsValueValue {
         Ok(composite)
     }
 }
+
+impl Model2faSettingsValueValue {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed. The first declared
+    /// variant that holds is the one called.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigurationException::InvalidState`](crate::errors::ConfigurationException::InvalidState)
+    /// if this union was built with no variant; a decoded one always holds one.
+    pub fn match_with<R>(
+        &self,
+        on_note: impl FnOnce(&Note) -> R,
+        on_tagged: impl FnOnce(&Tagged) -> R,
+    ) -> Result<R, crate::errors::ConfigurationException> {
+        if let Some(value) = &self.note {
+            return Ok(on_note(value));
+        }
+        if let Some(value) = &self.tagged {
+            return Ok(on_tagged(value));
+        }
+        Err(crate::errors::ConfigurationException::InvalidState(
+            "The Model2faSettingsValueValue union holds no declared variant".to_string(),
+        ))
+    }
+}

@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.python;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -120,6 +121,16 @@ public final class PythonOperationView {
         return flag("streamsSse") ? "sse" : "json_lines";
     }
 
+    /** The stream settings parameter of the method that builds a stream request, for a stream operation only. */
+    public List<String> streamOptionsParameters() {
+        return flag("streamOnly") ? List.of("stream_options: Optional[StreamOptions] = None") : List.of();
+    }
+
+    /** The arguments of the base method that builds a request: a stream operation adds its settings. */
+    public String buildRequestArguments() {
+        return flag("streamOnly") ? "call, stream_options" : "call";
+    }
+
     /** The suffix of the base method that sends a call which is not a stream of items. */
     public String resultInvoker() {
         return flag("streamsBinary") ? "stream" : "result";
@@ -158,7 +169,7 @@ public final class PythonOperationView {
 
     /** The sentence that marks a deprecated operation in the one-line text of its protocol, or none. */
     public String deprecatedSentence() {
-        return operation.isDeprecated ? " This operation is deprecated." : "";
+        return operation.isDeprecated ? " " + DecidedOperationView.of(operation).opDeprecationDoc() : "";
     }
 
     public boolean typedErrors() {
@@ -290,6 +301,11 @@ public final class PythonOperationView {
         return when(serverSelected());
     }
 
+    /** The docstring line of the server argument, none when the operation declares no servers of its own. */
+    public List<String> serverDocLines() {
+        return OptionalBlock.of(serverSelected() ? ":param server: " + OperationProse.server("None") : null);
+    }
+
     /** The request content type parameter of a call with more than one declared type, as one item or none. */
     public List<Boolean> contentTypeParameter() {
         return when(contentTypeChoice());
@@ -331,6 +347,13 @@ public final class PythonOperationView {
     /** The raw body argument of a call whose body is raw binary, as one item or none. */
     public List<Boolean> rawBodyArgument() {
         return when(rawBodiesFlag());
+    }
+
+    /** The retry count that wins over the options of the call, 0 when the document turns retries off (D1102). */
+    public List<String> maxRetriesArgument() {
+        final Object view = operation.vendorExtensions.get("decided");
+        return OptionalBlock.of(
+                view instanceof DecidedOperationView decided && decided.callNeverRetries() ? "0" : null);
     }
 
     /** The item type argument of a typed stream, as one item or none. */

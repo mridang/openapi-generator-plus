@@ -20,7 +20,7 @@ module Petstore::Client
       end
 
       # Acknowledge a notice
-      # @param options [AcknowledgeNoticeOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AcknowledgeNoticeOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       #
       # Response 200 example: Example
       # <tt>{"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}</tt>
@@ -44,9 +44,41 @@ module Petstore::Client
         result.data
       end
 
+      # Acknowledge a notice, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def acknowledge_notice_with_http_info(options = nil)
+        call = acknowledge_notice_call_description(options)
+        invoke_api_for_result(*call.arguments, 'NoticeAcknowledgement', call.auth, **call.settings)
+      end
+
+      # Performs the acknowledge_notice operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [AcknowledgeNoticeOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def acknowledge_notice_with_streaming_response(options = nil)
+        call = acknowledge_notice_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of acknowledge_notice and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [AcknowledgeNoticeOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def acknowledge_notice_as_request(options = nil)
+        build_request(acknowledge_notice_call_description(options))
+      end
+
+      # Checks the arguments of acknowledge_notice and describes its call.
+      #
+      # @api private
+      def acknowledge_notice_call_description(options = nil)
         path = '/notices/acknowledgement'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -55,22 +87,28 @@ module Petstore::Client
         # @type var request_body: Hash[String, untyped]
         request_body = {}
         request_body['reference'] = options.reference unless options.nil? || options.reference.nil?
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/x-www-form-urlencoded',
-          'NoticeAcknowledgement',
-          ::Petstore::Client::Api::BaseApi::NO_AUTH,
-          operation_id: 'NoticesApi.acknowledge_notice',
-          spec_operation_id: 'acknowledgeNotice',
-          url_template: '/notices/acknowledgement',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/x-www-form-urlencoded'
+            ],
+            ::Petstore::Client::Api::BaseApi::NO_AUTH,
+            {
+              operation_id: 'NoticesApi.acknowledge_notice',
+              spec_operation_id: 'acknowledgeNotice',
+              url_template: '/notices/acknowledgement',
+              request_options: options
+            }
+          )
         )
       end
+      private :acknowledge_notice_call_description
 
       # Attach an image to the notice board
-      # @param body [BodySource]
-      # @param options [AttachNoticeImageOptions] per-call options: the optional timeout, headers and max_retries
+      # @param body [BodySource] (required)
+      # @param options [AttachNoticeImageOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param request_content_type [String, nil] selects the request Content-Type among the declared types (image/*); defaults to 'application/octet-stream' when nil
       # @return [nil]
       # @raise [ApiException] if fails to make API call
@@ -78,9 +116,31 @@ module Petstore::Client
         attach_notice_image_with_http_info(body, options, request_content_type: request_content_type).data
       end
 
+      # Attach an image to the notice board, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def attach_notice_image_with_http_info(body, options = nil, request_content_type: nil)
+        call = attach_notice_image_call_description(body, options, request_content_type: request_content_type)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of attach_notice_image and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param body [BodySource] (required)
+      # @param options [AttachNoticeImageOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+      # @param request_content_type [String, nil] selects the request Content-Type among the declared types (image/*); defaults to 'application/octet-stream' when nil
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def attach_notice_image_as_request(body, options = nil, request_content_type: nil)
+        build_request(attach_notice_image_call_description(body, options, request_content_type: request_content_type))
+      end
+
+      # Checks the arguments of attach_notice_image and describes its call.
+      #
+      # @api private
+      def attach_notice_image_call_description(body, options = nil, request_content_type: nil)
         if body.nil?
           raise ArgumentError,
                 "Missing the required parameter 'body' when calling NoticesApi.attach_notice_image"
@@ -124,19 +184,25 @@ module Petstore::Client
                   "Unsupported request content-type '#{request_content_type}' for " \
                   "attach_notice_image; declared types are [#{declared_consumes.join(', ')}]"
           end
-        invoke_api_for_result(
-          :PUT, path, query_params, header_params, request_body,
-          [],
-          resolved_content_type,
-          nil,
-          ::Petstore::Client::Api::BaseApi::NO_AUTH,
-          raw_body: true,
-          operation_id: 'NoticesApi.attach_notice_image',
-          spec_operation_id: 'attachNoticeImage',
-          url_template: '/notices/attachment',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :PUT, path, query_params, header_params, request_body,
+              [],
+              resolved_content_type
+            ],
+            ::Petstore::Client::Api::BaseApi::NO_AUTH,
+            {
+              raw_body: true,
+              operation_id: 'NoticesApi.attach_notice_image',
+              spec_operation_id: 'attachNoticeImage',
+              url_template: '/notices/attachment',
+              request_options: options
+            }
+          )
         )
       end
+      private :attach_notice_image_call_description
     end
   end
 end

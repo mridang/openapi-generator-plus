@@ -10,9 +10,12 @@
 import type { ApiClient, RequestOptions } from "../api-client.js";
 import { ApiException } from "../errors/api-exception.js";
 import type { ApiResult } from "../api-result.js";
+import type { BuiltRequest } from "../built-request.js";
+import type { ByteStream } from "../byte-stream.js";
 import type { Authenticator } from "../auth/authenticator.js";
 import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
+import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import { ValueSerializer } from "../value-serializer.js";
@@ -21,18 +24,38 @@ import type { SearchDocumentsOptions } from "./options/search-documents-options.
 
 /**
  * The contract of {@link DocumentsApi}: every operation of the Documents API group and its
- * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
+ * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface DocumentsApiInterface {
+  /**
+   * The `searchDocuments` operation.
+   */
   searchDocuments(
     options?: SearchDocumentsOptions,
     requestOptions?: RequestOptions,
   ): Promise<DocumentShapes>;
+  /**
+   * The `searchDocuments` operation with its status code, headers and body.
+   */
   searchDocumentsWithHttpInfo(
     options?: SearchDocumentsOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<DocumentShapes>>;
+  /**
+   * The `searchDocuments` operation as a finished request that is not sent.
+   */
+  searchDocumentsAsRequest(
+    options?: SearchDocumentsOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `searchDocuments` operation with its response body as an unread stream.
+   */
+  searchDocumentsWithStreamingResponse(
+    options?: SearchDocumentsOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
 }
 
 /**
@@ -49,9 +72,9 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   }
 
   /**
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.contentTypes The content types to match. (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return DocumentShapes
    * @throws {ApiException} if fails to make API call
    */
@@ -79,14 +102,42 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   }
 
   /**
-   *  (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * The searchDocuments operation, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
   async searchDocumentsWithHttpInfo(
     options?: SearchDocumentsOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<DocumentShapes>> {
+    return await this.invokeForResult(
+      this.#searchDocumentsCall(options, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, DocumentShapes)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `searchDocuments` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async searchDocumentsAsRequest(
+    options?: SearchDocumentsOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#searchDocumentsCall(options, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of searchDocuments and describes its call. */
+  #searchDocumentsCall(
+    options?: SearchDocumentsOptions,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     const path = "/search/documents";
     const queryParams: Record<string, unknown> = {};
     if (options?.contentTypes != null) {
@@ -104,23 +155,38 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, DocumentShapes)!,
-      NO_AUTH,
-      false,
-      "model",
-      "searchDocuments",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "searchDocuments",
       requestOptions,
-      undefined,
-      "searchDocuments",
-      "/search/documents",
+      errorSchemas: undefined,
+      operationId: "searchDocuments",
+      urlTemplate: "/search/documents",
+    });
+  }
+
+  /**
+   * Performs `searchDocuments` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async searchDocumentsWithStreamingResponse(
+    options?: SearchDocumentsOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#searchDocumentsCall(options, requestOptions),
     );
+    return result.data as ByteStream;
   }
 }

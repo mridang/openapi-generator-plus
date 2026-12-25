@@ -22,3 +22,45 @@ public enum ClientAuthMethod
     /// <summary>Send credentials via HTTP Basic Authorization header.</summary>
     Basic,
 }
+
+/// <summary>
+/// The client authentication of a request to the authorization server: form fields, or the header
+/// of the Basic method.
+/// </summary>
+internal static class ClientCredentials
+{
+    /// <summary>The form fields that authenticate the client; none for the Basic method.</summary>
+    internal static Dictionary<string, string> Parameters(
+        ClientAuthMethod method,
+        string clientId,
+        SecretString clientSecret
+    )
+    {
+        return method == ClientAuthMethod.Basic
+            ? []
+            : new() { ["client_id"] = clientId, ["client_secret"] = clientSecret.Expose() };
+    }
+
+    /// <summary>The header that authenticates the client, or null when the form fields do.</summary>
+    internal static Dictionary<string, string>? Headers(
+        ClientAuthMethod method,
+        string clientId,
+        SecretString clientSecret
+    )
+    {
+        if (method != ClientAuthMethod.Basic)
+        {
+            return null;
+        }
+        /* RFC 6749 §2.3.1: form-urlencode the client_id and client_secret
+         * separately before joining with ':' and base64-encoding. */
+        string joined = FormEncode(clientId) + ":" + FormEncode(clientSecret.Expose());
+        string credentials = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(joined));
+        return new() { ["Authorization"] = "Basic " + credentials };
+    }
+
+    private static string FormEncode(string text)
+    {
+        return Uri.EscapeDataString(text).Replace("%20", "+", StringComparison.Ordinal);
+    }
+}

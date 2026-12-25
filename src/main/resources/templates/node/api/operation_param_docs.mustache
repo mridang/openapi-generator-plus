@@ -5,7 +5,7 @@
 {{/exampleLines}}
 {{/vendorExtensions.nodeView.leadingParamLines}}
 {{#vendorExtensions.nodeView.optionsDocBlocks}}
-   * @param options options for query, header, form, and cookie parameters
+   * @param options {{{vendorExtensions.nodeView.parametersDoc}}}
 {{/vendorExtensions.nodeView.optionsDocBlocks}}
 {{#vendorExtensions.nodeView.optionParamLines}}
    * @param {{prefix}}{{name}} {{{descriptionLine}}}{{{label}}}{{{deprecatedNote}}}
@@ -17,5 +17,5 @@
    * @param requestContentType optional request Content-Type; one of {{#vendorExtensions.nodeView.contentTypeDocItems}}{{{item}}}{{separator}}{{/vendorExtensions.nodeView.contentTypeDocItems}}. Defaults to the first declared type ({{{vendorExtensions.op.effectiveConsumes}}}) when omitted.
 {{/vendorExtensions.nodeView.selectorBlocks}}
 {{#vendorExtensions.nodeView.serverBlocks}}
-   * @param server the server to send the request to, or null for the default
+   * @param server {{{vendorExtensions.nodeView.serverDoc}}}
 {{/vendorExtensions.nodeView.serverBlocks}}

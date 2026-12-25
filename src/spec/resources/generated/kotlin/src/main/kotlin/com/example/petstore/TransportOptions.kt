@@ -59,10 +59,19 @@ import io.ktor.client.plugins.pluginOrNull
  *   header of that name, in any letter case, gets one generated UUID version 4 as its key. The key
  *   is made once per call, before the call hook starts, and every retry, redirect hop and replay
  *   after a `401` sends the same value.
+ * @property attemptHeader The name of the header that carries the number of each attempt, or `null`
+ *   (the default) to send none. When set, every send has it: `1` for the first and one more for each
+ *   retry, the number that [CallObserver.retry] reports. The replay after a `401` starts at `1` again,
+ *   and a redirect hop repeats the number of its attempt. A header of that name that the caller sends
+ *   is kept.
+ * @property compressRequests Whether a request body that the SDK serialised itself (JSON, form, text)
+ *   is sent gzipped with `Content-Encoding: gzip`; `false` by default. A [BodySource], a multipart
+ *   body, an empty body and a call that carries its own `Content-Encoding` are sent as they are. When
+ *   the server answers 415, the request is sent once more, at once, with the plain body.
  * @property httpClient Optional caller-supplied Ktor [HttpClient]. When set, the SDK sends every
  *   request through it, keeps its own timeout, redirect, user-agent and header defaults applied on
  *   top, and never closes it: the caller owns its lifecycle. It cannot be combined with
- *   [proxy], [caCertPath] or `verifySsl=false`; configure those on the supplied client instead.
+ *   [proxy], [caCertPath] or `verifySsl(false)`; configure those on the supplied client instead.
  *   `null` makes the SDK build its own client.
  * @property maxRetries How many times a failed request is sent again after the first attempt:
  *   `2` by default, `0` turns retries off. A request is retried after a network error that
@@ -107,6 +116,8 @@ class TransportOptions private constructor(
     val defaultHeaders: Map<String, String>,
     val injectRequestId: Boolean,
     val idempotencyHeader: String?,
+    val attemptHeader: String?,
+    val compressRequests: Boolean,
     val httpClient: HttpClient?,
     val maxRetries: Int,
     val idleTimeout: Long?,
@@ -143,6 +154,8 @@ class TransportOptions private constructor(
      * - `followRedirects` - `true`
      * - `injectRequestId` - `false`
      * - `idempotencyHeader` - `null` (no key is sent)
+     * - `attemptHeader` - `null` (no attempt number is sent)
+     * - `compressRequests` - `false`
      * - `timeout` - `60000` (60 seconds)
      * - `maxRetries` - `2`
      * - `idleTimeout` - `60000` (60 seconds)
@@ -158,10 +171,12 @@ class TransportOptions private constructor(
         private var timeout: Long? = 60000L
         private var followRedirects: Boolean = true
         private var maxRedirects: Int? = null
-        private var userAgent: String? = "petstore-client/2.4.1 (kotlin)"
+        private var userAgent: String? = "petstore-client/" + Client.VERSION + " (kotlin)"
         private val defaultHeaders: MutableMap<String, String> = mutableMapOf()
         private var injectRequestId: Boolean = false
         private var idempotencyHeader: String? = null
+        private var attemptHeader: String? = null
+        private var compressRequests: Boolean = false
         private var httpClient: HttpClient? = null
         private var maxRetries: Int = 2
         private var idleTimeout: Long? = 60_000L
@@ -340,6 +355,31 @@ class TransportOptions private constructor(
             }
 
         /**
+         * Name the header that carries the number of each attempt.
+         *
+         * See [TransportOptions.attemptHeader] for the numbers it holds.
+         *
+         * @param attemptHeader the header name, for example `X-Attempt-Number`, or `null` for no number
+         * @return this builder
+         * @throws IllegalArgumentException if [attemptHeader] is not a valid HTTP header name
+         */
+        fun attemptHeader(attemptHeader: String?): Builder =
+            apply {
+                require(attemptHeader == null || isToken(attemptHeader)) {
+                    "Invalid attemptHeader: must be a valid HTTP header name (got '$attemptHeader')"
+                }
+                this.attemptHeader = attemptHeader
+            }
+
+        /**
+         * Gzip the request bodies that the SDK serialises itself. See [TransportOptions.compressRequests].
+         *
+         * @param compressRequests `true` to compress, `false` to send every body as it is (default)
+         * @return this builder
+         */
+        fun compressRequests(compressRequests: Boolean): Builder = apply { this.compressRequests = compressRequests }
+
+        /**
          * Use a caller-supplied Ktor [HttpClient] as the transport.
          *
          * The SDK layers its timeout, redirect policy, user agent and default
@@ -452,8 +492,8 @@ class TransportOptions private constructor(
         fun build(): TransportOptions {
             val canonical = canonicalProxy(proxy)
             require(httpClient == null || (canonical == null && caCertPath == null && verifySsl)) {
-                "A custom httpClient cannot be combined with proxy, caCertPath or verifySsl=false: " +
-                    "configure the supplied client instead"
+                "A supplied HttpClient owns its proxy and TLS settings; " +
+                    "do not combine it with proxy, caCertPath or verifySsl(false)"
             }
             require(httpClient?.pluginOrNull(HttpRedirect) == null) {
                 "A custom httpClient must not follow redirects: build it with followRedirects = false, " +
@@ -470,6 +510,8 @@ class TransportOptions private constructor(
                 defaultHeaders.toMap(),
                 injectRequestId,
                 idempotencyHeader,
+                attemptHeader,
+                compressRequests,
                 httpClient,
                 maxRetries,
                 idleTimeout,
@@ -498,7 +540,8 @@ class TransportOptions private constructor(
             "proxy=${proxy?.let { maskUserInfo(it) }}, timeout=$timeout, " +
             "followRedirects=$followRedirects, maxRedirects=$maxRedirects, userAgent=$userAgent, " +
             "defaultHeaders=$headers, injectRequestId=$injectRequestId, " +
-            "idempotencyHeader=$idempotencyHeader, maxRetries=$maxRetries, " +
+            "idempotencyHeader=$idempotencyHeader, attemptHeader=$attemptHeader, " +
+            "compressRequests=$compressRequests, maxRetries=$maxRetries, " +
             "idleTimeout=$idleTimeout, maxResponseBytes=$maxResponseBytes, " +
             "contentDecoders=${contentDecoders.keys})"
     }

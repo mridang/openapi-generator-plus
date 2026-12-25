@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.model.ModelProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -57,6 +58,7 @@ final class KotlinModelViews {
         out.put("ktMembers", enumeration ? members(view) : List.of());
         out.put("ktNestedEnums", nestedEnums(view));
         variants(out, exclusive || inclusive ? view.variants() : List.of());
+        out.put("ktMatches", matches(view));
         out.put("ktDiscriminatorDoc", comment.apply(view.discriminator() == null ? "" : view.discriminator()));
         out.put("ktMappings", mapped || base ? mappings(view) : List.of());
         out.put("ktUnionMappings", mapped ? unionMappings(view) : List.of());
@@ -83,6 +85,15 @@ final class KotlinModelViews {
         final String parent = view.parent();
         out.put("ktParents", OptionalBlock.of(OptionalBlock.isSet(parent) ? parent : null));
         return out;
+    }
+
+    /**
+     * The {@code match} function of a union (D1103), as a list that is empty for a model that has none:
+     * every variant needs its {@code is} test, which an erased generic type does not have.
+     */
+    static List<Map<String, Object>> matches(DecidedModel view) {
+        final boolean matched = view.matchable() && view.variants().stream().allMatch(DecidedModel.Variant::testable);
+        return matched ? List.of(Map.of("matchCases", view.variants())) : List.of();
     }
 
     /** What the additional properties add to the hash: a map of byte arrays is hashed by content. */
@@ -255,8 +266,8 @@ final class KotlinModelViews {
                 : "The `" + property.name + "` property.");
         row.put("ktPropertyExamples", OptionalBlock.of(
                 OptionalBlock.isSet(property.example) ? comment.apply(String.valueOf(property.example)) : null));
-        row.put("ktReadOnly", OptionalBlock.when(field.notedReadOnly()));
-        row.put("ktWriteOnly", OptionalBlock.when(field.notedWriteOnly()));
+        row.put("ktReadOnly", ModelProse.readOnly(field.notedReadOnly()));
+        row.put("ktWriteOnly", ModelProse.writeOnly(field.notedWriteOnly()));
         row.put("ktDeprecatedProperty", OptionalBlock.when(field.notedDeprecated()));
         row.put("ktPropertyDeprecations", OptionalBlock.of(
                 field.notedDeprecated() ? "@Deprecated(\"This property is deprecated.\")" : null));

@@ -49,6 +49,25 @@ class PetFood {
     return v is WetFood ? v : null;
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(DryFood value) onDryFood,
+    required R Function(WetFood value) onWetFood,
+  }) {
+    if (asDryFood case final value?) {
+      return onDryFood(value);
+    }
+    if (asWetFood case final value?) {
+      return onWetFood(value);
+    }
+    throw StateError('The PetFood union holds no declared variant');
+  }
+
   /// Converts this union type to a JSON value. A held value that is not one
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
@@ -58,7 +77,7 @@ class PetFood {
         'Cannot serialize PetFood: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is DryFood || v is WetFood || false)) {
       throw SerializationException(
         'Cannot serialize PetFood: ${v.runtimeType} is not a variant of PetFood',

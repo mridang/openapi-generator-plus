@@ -32,9 +32,8 @@ class GenerateGoClientTest {
    * deprecation doc comment ({@code // Deprecated:}), mirroring the operation
    * (api.mustache) and model-property (model.mustache) deprecation idioms.
    *
-   * <p>The type is the named enum of the inline parameter enum (F876), a string
-   * type that still accepts an empty value, since {@code status} has {@code
-   * allowEmptyValue: true}.
+   * <p>The type is the plain wire type although the parameter lists its values
+   * (D1062), so an Options field has the same type in all twelve SDKs.
    *
    * <p>Asserts against the committed golden tree (the same output the {@code
    * generate} test rewrites). A READ lock on the shared resource orders it after
@@ -51,7 +50,8 @@ class GenerateGoClientTest {
     assertThat(options)
         .as("deprecated query param `status` must be marked deprecated in the Options struct")
         .contains("// Deprecated: This parameter is deprecated.")
-        .contains("Status *FindPetsByStatusStatus");
+        .contains("Status *string")
+        .doesNotContain("FindPetsByStatusStatus");
   }
 
   /**

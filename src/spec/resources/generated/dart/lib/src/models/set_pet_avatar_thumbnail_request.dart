@@ -39,7 +39,7 @@ class SetPetAvatarThumbnailRequest {
         'Cannot serialize SetPetAvatarThumbnailRequest: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is Uint8List || v is List<Uint8List> || false)) {
       throw SerializationException(
         'Cannot serialize SetPetAvatarThumbnailRequest: ${v.runtimeType} is not a variant of SetPetAvatarThumbnailRequest',

@@ -138,9 +138,9 @@ public final class CodeNames {
     private static final Set<String> SHARED_LOCALS = Set.of(
             "callOptions", "cancellationToken", "chosenConcrete", "cookieParts", "cookieValue",
             "declaredConsumes", "declaredContentTypes", "deepObj", "effectiveRequestContentType",
-            "headerParams", "headers", "inDeclaredRange", "maxRetries", "options", "opts", "path",
-            "queryParams", "rawQuery", "requestContentType", "result", "server", "serverUrl",
-            "timeout", "url");
+            "headerParams", "headers", "inDeclaredRange", "maxRetries", "omitHeaders", "options", "opts", "path",
+            "queryParams", "rawQuery", "requestContentType", "requestUrl", "result", "server", "serverUrl",
+            "shouldRetry", "timeout", "url");
 
     /** A name written in snake case, in camel case: {@code query_params} is {@code queryParams}. */
     private static String camelCaseOf(String name) {
@@ -354,6 +354,26 @@ public final class CodeNames {
             return "";
         }
         return method + suffix;
+    }
+
+    /**
+     * The name of a method that stands beside the HTTP-info method of an operation: its method name and
+     * {@code words}, written the way the language writes its HTTP-info suffix. {@code AsRequest} is
+     * {@code _as_request} beside {@code _with_http_info} and {@code AsRequestAsync} beside
+     * {@code WithHttpInfoAsync}. Empty for an operation with no name.
+     *
+     * @param method the method name of the operation
+     * @param httpInfoSuffix the HTTP-info suffix of the language, which shows its casing
+     * @param words the suffix in Pascal case
+     */
+    public static String companionName(@Nullable String method, String httpInfoSuffix, String words) {
+        if (method == null || method.isEmpty()) {
+            return "";
+        }
+        if (httpInfoSuffix.startsWith("_")) {
+            return method + "_" + NamingConvention.SNAKE_CASE.apply(words);
+        }
+        return method + words + (httpInfoSuffix.endsWith("Async") ? "Async" : "");
     }
 
     /**

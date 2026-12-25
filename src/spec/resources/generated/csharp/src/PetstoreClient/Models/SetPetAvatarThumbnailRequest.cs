@@ -65,6 +65,36 @@ public class SetPetAvatarThumbnailRequest(object value)
         return ActualInstance is List<byte[]> variant ? variant : null;
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onByte">Called with the held <c>byte[]</c>.</param>
+    /// <param name="onListByte">Called with the held <c><![CDATA[List<byte[]>]]></c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<byte[], TResult> onByte,
+        Func<List<byte[]>, TResult> onListByte
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onByte);
+        ArgumentNullException.ThrowIfNull(onListByte);
+        if (AsByte() is { } heldByte)
+        {
+            return onByte(heldByte);
+        }
+        if (AsListByte() is { } heldListByte)
+        {
+            return onListByte(heldListByte);
+        }
+        throw new InvalidOperationException(
+            "The SetPetAvatarThumbnailRequest union holds no declared variant"
+        );
+    }
+
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
         false || ActualInstance is byte[] || ActualInstance is List<byte[]>;
 

@@ -9,7 +9,7 @@ from urllib3._collections import HTTPHeaderDict
 from typing import Any
 from urllib.parse import urlsplit
 
-from petstore_client.api.base_api import BaseApi
+from petstore_client.api.base_api import BaseApi, _ApiCall
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
 from petstore_client.errors import ApiException, NetworkException
@@ -1099,7 +1099,7 @@ class TestConcurrentRedirects:
     other.
 
     The Python client drives the redirect loop in
-    ``DefaultApiClient._follow_redirects`` using only locals
+    ``DefaultApiClient._redirecting`` using only locals
     (``redirects_remaining``, ``current_url``, ...), so no redirect state
     lives on ``self``. These tests lock that in: many requests run
     concurrently through one shared client, some legitimately exhausting the
@@ -1129,7 +1129,7 @@ class TestConcurrentRedirects:
 
         A single ``request_count`` is shared across threads precisely to
         prove the client does NOT lean on any per-instance counter: the only
-        per-request bookkeeping lives in ``_follow_redirects``' locals.
+        per-request bookkeeping lives in ``_redirecting``' locals.
         """
 
         def __init__(self) -> None:
@@ -1534,14 +1534,15 @@ class TestCancellation:
         api = BaseApi(api_client=client, config=Configuration(base_url=chasm_http_url))
         task = asyncio.ensure_future(
             api._invoke_api(
-                "GET",
-                "/test/slow",
-                {},
-                {},
-                None,
-                ["application/json"],
-                "application/json",
-                None,
+                _ApiCall(
+                    "GET",
+                    "/test/slow",
+                    {},
+                    {},
+                    None,
+                    ["application/json"],
+                    "application/json",
+                )
             )
         )
         await asyncio.sleep(0.5)

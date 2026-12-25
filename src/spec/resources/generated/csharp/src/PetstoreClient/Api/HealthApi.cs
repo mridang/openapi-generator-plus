@@ -51,7 +51,7 @@ public class HealthApi : BaseApi, IHealthApi
     /// <summary>
     /// Reports that the service is up, with a body that names no model
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -95,9 +95,9 @@ public class HealthApi : BaseApi, IHealthApi
     }
 
     /// <summary>
-    /// Reports that the service is up, with a body that names no model (with HTTP info)
+    /// Reports that the service is up, with a body that names no model, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -111,38 +111,86 @@ public class HealthApi : BaseApi, IHealthApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<string>(
+                PingHealthCall(options),
+                typeof(string),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of PingHealth and describes its call. */
+    private ApiOperationCall PingHealthCall(PingHealthOptions? options)
+    {
         string path = "/health/ping";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<string>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                PingHealthAccepts,
-                "application/json",
-                typeof(string),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "HealthApi.PingHealth",
-                operationId: "pingHealth",
-                urlTemplate: "/health/ping",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = PingHealthAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "HealthApi.PingHealth",
+                OperationId = "pingHealth",
+                UrlTemplate = "/health/ping",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>PingHealth</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> PingHealthAsRequestAsync(
+        PingHealthOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(PingHealthCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>PingHealth</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> PingHealthWithStreamingResponseAsync(
+        PingHealthOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                PingHealthCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Probes one component, whose path parameter is an inline union with no schema name
     /// </summary>
-    /// <param name="probe"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="probe"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -188,10 +236,10 @@ public class HealthApi : BaseApi, IHealthApi
     }
 
     /// <summary>
-    /// Probes one component, whose path parameter is an inline union with no schema name (with HTTP info)
+    /// Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
     /// </summary>
-    /// <param name="probe"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="probe"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -206,6 +254,20 @@ public class HealthApi : BaseApi, IHealthApi
         ProbeHealthProbeParameter probe,
         ProbeHealthOptions? options = null,
         CancellationToken cancellationToken = default
+    )
+    {
+        return await InvokeForResultAsync<string>(
+                ProbeHealthCall(probe, options),
+                typeof(string),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of ProbeHealth and describes its call. */
+    private ApiOperationCall ProbeHealthCall(
+        ProbeHealthProbeParameter probe,
+        ProbeHealthOptions? options
     )
     {
         ArgumentNullException.ThrowIfNull(probe, nameof(probe));
@@ -227,26 +289,65 @@ public class HealthApi : BaseApi, IHealthApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<string>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                ProbeHealthAccepts,
-                "application/json",
-                typeof(string),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "HealthApi.ProbeHealth",
-                operationId: "probeHealth",
-                urlTemplate: "/health/probe/{probe}",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = ProbeHealthAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "HealthApi.ProbeHealth",
+                OperationId = "probeHealth",
+                UrlTemplate = "/health/probe/{probe}",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>ProbeHealth</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> ProbeHealthAsRequestAsync(
+        ProbeHealthProbeParameter probe,
+        ProbeHealthOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(ProbeHealthCall(probe, options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>ProbeHealth</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> ProbeHealthWithStreamingResponseAsync(
+        ProbeHealthProbeParameter probe,
+        ProbeHealthOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                ProbeHealthCall(probe, options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 }

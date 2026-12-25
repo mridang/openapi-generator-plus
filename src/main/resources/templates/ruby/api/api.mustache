@@ -111,20 +111,24 @@ module {{moduleName}}
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
 {{#vendorExtensions.rubyOp.deprecations}}
-      # @deprecated This operation is deprecated.
+      # @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.rubyOp.deprecations}}
 {{#vendorExtensions.rubyOp.links}}
       # @see {{{url}}} {{{explanation}}}
 {{/vendorExtensions.rubyOp.links}}
       def {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.rubyOp.streamDeclParams}}})
-{{>api/operation_prelude}}
+        call = {{{vendorExtensions.rubyOp.describeName}}}({{{vendorExtensions.rubyOp.callArgs}}})
         {{{vendorExtensions.rubyOp.streamInvoke}}}(
-          :{{httpMethod}}, path, query_params, header_params, request_body,
-          [{{#vendorExtensions.rubyOp.produces}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.rubyOp.produces}}],
-          {{{vendorExtensions.rubyOp.contentTypeArg}}},
-{{>api/operation_call_tail}}
+          *call.arguments, call.auth,
+          item_type: {{{vendorExtensions.rubyOp.itemLiteral}}},
+{{#vendorExtensions.rubyOp.sseBlocks}}
+          terminator: {{{vendorExtensions.rubyOp.terminatorLiteral}}},
+{{/vendorExtensions.rubyOp.sseBlocks}}
+          stream_options: stream_options,{{#vendorExtensions.rubyOp.recordSeparators}} record_separated: true,{{/vendorExtensions.rubyOp.recordSeparators}}
+          **call.settings
         )
       end
+{{>api/operation_request}}
 {{/vendorExtensions.rubyOp.streamOnlyBlocks}}
 {{#vendorExtensions.rubyOp.callBlocks}}
 
@@ -144,7 +148,7 @@ module {{moduleName}}
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
 {{#vendorExtensions.rubyOp.deprecations}}
-      # @deprecated This operation is deprecated.
+      # @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.rubyOp.deprecations}}
 {{#vendorExtensions.rubyOp.links}}
       # @see {{{url}}} {{{explanation}}}
@@ -172,12 +176,16 @@ module {{moduleName}}
 {{/vendorExtensions.rubyOp.silentBlocks}}
       end
 
+      # {{{vendorExtensions.rubyOp.httpInfoSummary}}}
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
 {{#vendorExtensions.rubyOp.deprecations}}
-      # @deprecated This operation is deprecated.
+      # @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.rubyOp.deprecations}}
+{{#vendorExtensions.rubyOp.links}}
+      # @see {{{url}}} {{{explanation}}}
+{{/vendorExtensions.rubyOp.links}}
 {{#vendorExtensions.rubyOp.urlPagedBlocks}}
       def {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.rubyOp.urlPagedDeclParams}}})
         {{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.rubyOp.pageCallArgs}}})
@@ -191,28 +199,37 @@ module {{moduleName}}
 {{#vendorExtensions.rubyOp.directBlocks}}
       def {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.rubyOp.callDeclParams}}})
 {{/vendorExtensions.rubyOp.directBlocks}}
-{{>api/operation_prelude}}
 {{#vendorExtensions.rubyOp.urlPagedBlocks}}
-        if page_url
-          path = page_url
-          query_params.clear
-          # The next URL is used as given, so the raw query is not appended again.
-          options = options.copy_with(raw_query: nil) if options&.raw_query
-        end
+{{#vendorExtensions.rubyOp.pagedOptions}}
+        # The next URL holds the whole query, so the raw query is not appended again.
+        options = {{#optionals}}({{/optionals}}options{{#optionals}} || Options::{{{type}}}.new){{/optionals}}.copy_with(request_url: page_url, raw_query: nil) if page_url
+{{/vendorExtensions.rubyOp.pagedOptions}}
 {{/vendorExtensions.rubyOp.urlPagedBlocks}}
-        {{{vendorExtensions.rubyOp.invokeMethod}}}(
-          :{{httpMethod}}, path, query_params, header_params, request_body,
-          [{{#vendorExtensions.rubyOp.produces}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.rubyOp.produces}}],
-          {{{vendorExtensions.rubyOp.contentTypeArg}}},
-{{#vendorExtensions.rubyOp.decodedBlocks}}
-          {{{vendorExtensions.rubyOp.decodedType}}},
-{{/vendorExtensions.rubyOp.decodedBlocks}}
-{{>api/operation_call_tail}}
-        )
+        call = {{{vendorExtensions.rubyOp.describeName}}}({{{vendorExtensions.rubyOp.describeArgs}}})
+        {{{vendorExtensions.rubyOp.invokeMethod}}}(*call.arguments, {{#vendorExtensions.rubyOp.decodedBlocks}}{{{vendorExtensions.rubyOp.decodedType}}}, {{/vendorExtensions.rubyOp.decodedBlocks}}call.auth, **call.settings)
       end
 {{#vendorExtensions.rubyOp.urlPagedBlocks}}
       private :{{vendorExtensions.op.pageFetchName}}
 {{/vendorExtensions.rubyOp.urlPagedBlocks}}
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+
+      # Performs the {{operationId}} operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+{{>api/operation_doc_args}}
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+{{>api/operation_doc_throws}}
+{{#vendorExtensions.rubyOp.deprecations}}
+      # @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
+{{/vendorExtensions.rubyOp.deprecations}}
+      def {{vendorExtensions.op.streamingResponseName}}({{{vendorExtensions.rubyOp.callDeclParams}}})
+        call = {{{vendorExtensions.rubyOp.describeName}}}({{{vendorExtensions.rubyOp.callArgs}}})
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/operation_request}}
 {{#vendorExtensions.rubyOp.pagedBlocks}}
 {{>api/operation_pages}}
 {{/vendorExtensions.rubyOp.pagedBlocks}}

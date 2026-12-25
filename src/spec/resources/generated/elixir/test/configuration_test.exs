@@ -88,6 +88,17 @@ defmodule PetstoreClient.ConfigurationTest do
     assert built.base_url == "/api/v3"
   end
 
+  @tag bhv: "options973"
+  test "the text form of a configuration masks a default query parameter whose name is sensitive" do
+    defaults = %{"tenant" => "shown-value", "api_key" => "hidden-value"}
+
+    for given <- [defaults, Map.to_list(defaults)] do
+      text = inspect(PetstoreClient.Configuration.new(default_query_params: given))
+      assert text =~ "shown-value"
+      refute text =~ "hidden-value"
+    end
+  end
+
   @tag bhv: "misc276"
   test "the default configuration and builder both use the base URL declared in the specification" do
     assert PetstoreClient.Configuration.default().base_url == "/api/v3"

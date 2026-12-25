@@ -215,6 +215,43 @@ void main() {
     );
 
     test(
+      'a binary success body beside a JSON one is the bytes member of the union',
+      tags: ['serialization861'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        var calls = 0;
+        server.listen((request) {
+          calls++;
+          request.response
+            ..statusCode = [200, 203, 202, 203][calls - 1]
+            ..headers.contentType = calls <= 2
+                ? ContentType.binary
+                : ContentType.json
+            ..write(
+              calls <= 2
+                  ? 'shelf'
+                  : '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}',
+            )
+            ..close();
+        });
+
+        try {
+          final api = _storeApiFor(server);
+          for (var i = 0; i < 2; i++) {
+            final file = await api.exportShelves(null);
+            expect(file.actualInstance, equals(utf8.encode('shelf')));
+          }
+          for (var i = 0; i < 2; i++) {
+            final accepted = await api.exportShelves(null);
+            expect(accepted.actualInstance, isA<ReservationReceipt>());
+          }
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
       'an alternative whose requirement names two schemes sends the credentials of both',
       tags: ['misc074'],
       () async {
@@ -521,6 +558,71 @@ void main() {
           expect(created.username, equals('u'));
         } finally {
           await server.close();
+        }
+      },
+    );
+
+    Future<HttpServer> unavailable(void Function() hit) async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        hit();
+        await request.drain<void>();
+        request.response
+          ..statusCode = 503
+          ..headers.set('Retry-After', '0');
+        await request.response.close();
+      });
+      return server;
+    }
+
+    test(
+      'an operation whose document turns retries off is sent once whatever max retries and shouldRetry say',
+      tags: ['retries976'],
+      () async {
+        var hits = 0;
+        final server = await unavailable(() => hits++);
+        try {
+          await expectLater(
+            _storeApiFor(server).createAccount(
+              const Account(username: 'u', password: SecretString('p')),
+              CreateAccountOptions(
+                maxRetries: 3,
+                shouldRetry: (retry, byDefault) => true,
+              ),
+            ),
+            throwsA(isA<ApiException>()),
+          );
+          expect(hits, equals(1));
+        } finally {
+          await server.close(force: true);
+        }
+      },
+    );
+
+    test(
+      'the shouldRetry of the per call options decides for that call only',
+      tags: ['retries977'],
+      () async {
+        var hits = 0;
+        final server = await unavailable(() => hits++);
+        try {
+          final api = _storeApiFor(server);
+
+          await expectLater(
+            api.getBySwatch(
+              Swatch.blue,
+              GetBySwatchOptions(shouldRetry: (retry, byDefault) => false),
+            ),
+            throwsA(isA<ApiException>()),
+          );
+          expect(hits, equals(1));
+          await expectLater(
+            api.getBySwatch(Swatch.blue, null),
+            throwsA(isA<ApiException>()),
+          );
+          expect(hits, equals(4));
+        } finally {
+          await server.close(force: true);
         }
       },
     );

@@ -13,6 +13,7 @@ package petstore
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -301,6 +302,7 @@ type invokeApiParams struct {
 	operationID    string                  // the operation id as written in the spec, for the call hook
 	urlTemplate    string                  // the spec path template of the operation, for the call hook
 	call           *callState              // the progress of the call through the call hook; nil when the caller does not follow it
+	built          *BuiltRequest           // when set, the first attempt is written here and nothing is sent
 	errorFactories map[string]errorFactory // the error factory of each error response the operation declares, by status, range or default; nil when it declares none
 }
 
@@ -369,15 +371,7 @@ func invokeSse[T any](b *baseApi, params invokeApiParams, decode func(string) (T
 	if settings == nil {
 		settings = &callSettings{}
 	}
-	base := make(map[string]string, len(params.headerParams)+2)
-	for name, value := range params.headerParams {
-		base[name] = value
-	}
-	for name, value := range map[string]string{"Cache-Control": "no-cache", "Accept-Encoding": "identity"} {
-		if !hasHeader(base, name) && !hasHeader(settings.headers, name) && !hasHeader(b.config.DefaultHeaders(), name) {
-			base[name] = value
-		}
-	}
+	base := b.eventStreamHeaders(&params)
 	attempt := 0
 	opener := func(lastEventID string) (*ApiStreamResponse, error) {
 		attempted := params
@@ -400,6 +394,45 @@ func invokeSse[T any](b *baseApi, params invokeApiParams, decode func(string) (T
 	}
 	clk, jitter := clockAndJitter(b.apiClient)
 	return openSseWith(ctx, clk, jitter, opener, decode, terminator, settings, params.body != nil, singleUseBody(params.body), params.method, requestPathOf(params.path))
+}
+
+// buildRequest returns the request that the call described by params would send
+// first, without sending it and without calling the call hook (D964).
+func (b *baseApi) buildRequest(params *invokeApiParams) (*BuiltRequest, error) {
+	built := &BuiltRequest{}
+	call := *params
+	call.built = built
+	if slices.Contains(call.accepts, "text/event-stream") {
+		call.headerParams = b.eventStreamHeaders(&call)
+		if call.settings != nil && call.settings.lastEventID != nil && *call.settings.lastEventID != "" {
+			call.headerParams["Last-Event-ID"] = *call.settings.lastEventID
+		}
+	}
+	if _, _, err := b.invokeCall(call, false); err != nil {
+		return nil, err
+	}
+	return built, nil
+}
+
+// eventStreamHeaders returns the header parameters of a call that opens an event
+// stream: those of the operation, and the ones every event stream sends unless
+// the caller set them.
+func (b *baseApi) eventStreamHeaders(params *invokeApiParams) map[string]string {
+	settings := params.settings
+	if settings == nil {
+		settings = &callSettings{}
+	}
+	headers := make(map[string]string, len(params.headerParams)+3)
+	for name, value := range params.headerParams {
+		headers[name] = value
+	}
+	defaults := withoutHeaders(b.config.DefaultHeaders(), settings.omitHeaders)
+	for name, value := range map[string]string{"Cache-Control": "no-cache", "Accept-Encoding": "identity"} {
+		if !hasHeader(headers, name) && !hasHeader(settings.headers, name) && !hasHeader(defaults, name) {
+			headers[name] = value
+		}
+	}
+	return headers
 }
 
 // singleUseBody reports whether a request body can be sent only once, so an
@@ -523,9 +556,14 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	var budgetDeadline time.Time
 	var callTimeout *time.Duration
 	var callMaxRetries *int
+	var decideRetry func(RetryInfo, bool) bool
 	var callHeaders map[string]string
+	var omitted []string
+	callRawQuery := ""
 	if params.settings != nil {
 		callTimeout, callMaxRetries, callHeaders = params.settings.timeout, params.settings.maxRetries, params.settings.headers
+		omitted = params.settings.omitHeaders
+		decideRetry, callRawQuery = params.settings.shouldRetry, params.settings.rawQuery
 	}
 	/* The path of the full request URL: a relative base URL's path prefix is part of it. */
 	requestPath := requestPathOf(requestURL)
@@ -537,6 +575,9 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	 * is built once, because a body read from a reader can be read once; every
 	 * body is held in memory, so each attempt sends the same bytes. */
 	var serializedBody []byte
+	/* The gzipped form of serializedBody, sent in its place until a server
+	 * answers 415 (D963); nil when the body is not compressed. */
+	var gzippedBody []byte
 	var bodySource *BodySource
 	var bodyContentType string
 	bodyBuilt := false
@@ -548,10 +589,17 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	 * attempt sends the same one. */
 	idempotencyHeader, idempotencyKey := "", ""
 	if provider, ok := b.apiClient.(idempotencyProvider); ok {
-		if idempotencyHeader = provider.idempotencyHeaderFor(params.method); idempotencyHeader != "" {
+		if idempotencyHeader = provider.idempotencyHeaderFor(params.method, omitted); idempotencyHeader != "" {
 			idempotencyKey = uuid.New().String()
 		}
 	}
+	attemptHeader, compress := "", false
+	if provider, ok := b.apiClient.(requestControlProvider); ok {
+		attemptHeader, compress = provider.attemptHeader(omitted), provider.compressesRequests(omitted)
+	}
+	/* The number of the attempt under way, for the retry notification and the
+	 * attempt header. It starts again at 1 in the replay after a 401. */
+	attempt := 1
 	buildAttempt := func() (string, map[string]string, error) {
 		freshAuth := map[string]struct{}{}
 		attemptURL := requestURL
@@ -589,17 +637,16 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			}
 			attemptURL = attemptURL + separator + queryString
 		}
+		attemptURL = withDefaultQuery(attemptURL, callRawQuery, b.config.defaultQueryParams)
 		/* The per-call raw query goes after everything the SDK encoded, as written. */
-		if params.settings != nil {
-			attemptURL = appendRawQuery(attemptURL, params.settings.rawQuery)
-		}
+		attemptURL = appendRawQuery(attemptURL, callRawQuery)
 
 		/* Select headers */
 		_, isMultipart := multipartMediaType(params.contentType)
 		headers := b.headerSelector.selectHeaders(params.accepts, params.contentType, isMultipart)
 
 		/* Merge config default headers */
-		mergeHeaders(headers, b.config.DefaultHeaders())
+		mergeHeaders(headers, withoutHeaders(b.config.DefaultHeaders(), omitted))
 
 		/* Merge operation-specific headers */
 		mergeHeaders(headers, params.headerParams)
@@ -697,6 +744,9 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		if idempotencyHeader != "" && !hasHeader(headers, idempotencyHeader) {
 			headers[idempotencyHeader] = idempotencyKey
 		}
+		if attemptHeader != "" && !hasHeader(headers, attemptHeader) {
+			headers[attemptHeader] = strconv.Itoa(attempt)
+		}
 
 		/* The cookies of the credentials join whatever Cookie header is there, the
 		 * per-call one included, and come last (D404). */
@@ -773,7 +823,13 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 					}
 				}
 			}
+			if compress && len(serializedBody) > 0 && !hasHeader(headers, "Content-Encoding") {
+				gzippedBody = gzipBytes(serializedBody)
+			}
 			bodyBuilt = true
+		}
+		if gzippedBody != nil {
+			headers["Content-Encoding"] = "gzip"
 		}
 		if bodyContentType != "" {
 			headers["Content-Type"] = bodyContentType
@@ -822,13 +878,19 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	canReplay = canReplay && !streamBody && !ownAuthorization
 	replayed := false
 	retries := 0
-	/* The number of the attempt under way, for the retry notification. It starts
-	 * again at 1 in the replay after a 401. */
-	attempt := 1
-	notifyRetry := func(delay time.Duration, status int, failure error) {
-		if params.call != nil {
-			params.call.retry(RetryInfo{Attempt: attempt, Delay: delay, StatusCode: status, Error: failure})
+	/* The last word on a retry that is still possible: the WithShouldRetry function of
+	 * the call decides when there is one, and byDefault is the SDK's own answer. The
+	 * hook is told only of a retry that happens. */
+	confirmRetry := func(delay time.Duration, status int, failure error, byDefault bool) bool {
+		info := RetryInfo{Attempt: attempt, Delay: delay, StatusCode: status, Error: failure}
+		/* A 401 is answered by the renewal of the credential and never by the caller (D1101). */
+		if decideRetry != nil && status != http.StatusUnauthorized && !decideRetry(info, byDefault) {
+			return false
 		}
+		if params.call != nil {
+			params.call.retry(info)
+		}
+		return true
 	}
 	var lastFailure error
 	for {
@@ -836,8 +898,11 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		if buildErr != nil {
 			/* Failing to authenticate a second time leaves the failure that
 			 * made it necessary as the answer, unless the caller cancelled the
-			 * call, which is always reported as the cancellation. */
-			if lastFailure != nil && !errors.Is(streamCtx.Err(), context.Canceled) && !errors.Is(buildErr, context.Canceled) {
+			 * call, which is always reported as the cancellation, or the error is
+			 * not one of the SDK: that is the caller's own, of a token listener or
+			 * a token provider, and is returned unchanged. */
+			var sdkError errors_pkg.OpenAPIException
+			if lastFailure != nil && errors.As(buildErr, &sdkError) && !errors.Is(streamCtx.Err(), context.Canceled) && !errors.Is(buildErr, context.Canceled) {
 				return nil, nil, lastFailure
 			}
 			return nil, nil, buildErr
@@ -846,8 +911,15 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		var streamed *ApiStreamResponse
 		var err error
 		var sendBody any = serializedBody
-		if bodySource != nil {
+		switch {
+		case bodySource != nil:
 			sendBody = bodySource
+		case gzippedBody != nil:
+			sendBody = gzippedBody
+		}
+		if params.built != nil {
+			*params.built = newBuiltRequest(params.method, attemptURL, headers, sendBody)
+			return nil, nil, nil
 		}
 		if stream {
 			/* One budget across the attempts: what is left of it is the header
@@ -861,7 +933,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			if params.settings != nil {
 				idleTimeout = params.settings.idleTimeout
 			}
-			streamed, err = streamer.SendStreaming(params.method, attemptURL, headers, sendBody, &RequestOptions{Context: streamCtx, Timeout: attemptTimeout, IdleTimeout: idleTimeout, call: limit})
+			streamed, err = streamer.SendStreaming(params.method, attemptURL, headers, sendBody, &RequestOptions{Context: streamCtx, Timeout: attemptTimeout, IdleTimeout: idleTimeout, OmitDefaultHeaders: omitted, call: limit})
 			if err == nil {
 				if streamed.StatusCode >= 200 && streamed.StatusCode < 300 {
 					response = &ApiHttpResponse{StatusCode: streamed.StatusCode, Headers: streamed.Headers}
@@ -874,15 +946,17 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				}
 			}
 		} else {
-			response, err = b.apiClient.SendRequestWithOptions(params.method, attemptURL, headers, sendBody, &RequestOptions{Context: ctx, Timeout: callTimeout, call: limit})
+			response, err = b.apiClient.SendRequestWithOptions(params.method, attemptURL, headers, sendBody, &RequestOptions{Context: ctx, Timeout: callTimeout, OmitDefaultHeaders: omitted, call: limit})
 		}
 		if params.call != nil {
 			params.call.record(response)
 		}
 		if err != nil {
 			attachRequestContext(err, params.method, requestPath)
-			if !streamBody && retries < maxRetries && isIdempotentMethod(params.method) && isRetryableTransportError(err) {
-				proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, ResponseHeaders{}, func(delay time.Duration) { notifyRetry(delay, 0, err) })
+			if !streamBody && retries < maxRetries && (decideRetry != nil || isIdempotentMethod(params.method)) && isRetryableTransportError(err) {
+				proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, ResponseHeaders{}, func(delay time.Duration) bool {
+					return confirmRetry(delay, 0, err, isIdempotentMethod(params.method))
+				})
 				if cancelErr != nil {
 					return nil, nil, cancelErr
 				}
@@ -904,6 +978,13 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			return response, nil, nil
 		}
 		failure := throwAPIError(response, params.method, requestPath, params.errorFactories)
+		/* The server does not take a compressed body. It has not acted on the
+		 * request, so the body goes out once more as it is; this is no retry. */
+		if response.StatusCode == http.StatusUnsupportedMediaType && gzippedBody != nil {
+			gzippedBody = nil
+			lastFailure = failure
+			continue
+		}
 		/* A 401 with a challenge the challenge authenticator accepts is
 		 * answered: the request is replayed once with the answer. A body that
 		 * cannot be replayed is not sent again. */
@@ -925,8 +1006,11 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			lastFailure = failure
 			continue
 		}
-		if !streamBody && retries < maxRetries && shouldRetry(response.StatusCode, response.Headers) {
-			proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, response.Headers, func(delay time.Duration) { notifyRetry(delay, response.StatusCode, nil) })
+		byDefault := shouldRetry(response.StatusCode, response.Headers)
+		if !streamBody && retries < maxRetries && response.StatusCode >= 400 && (byDefault || (decideRetry != nil && response.StatusCode != http.StatusUnauthorized)) {
+			proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, response.Headers, func(delay time.Duration) bool {
+				return confirmRetry(delay, response.StatusCode, nil, byDefault)
+			})
 			if cancelErr != nil {
 				return nil, nil, cancelErr
 			}
@@ -967,7 +1051,26 @@ type retryPolicyProvider interface {
 // header: DefaultApiClient. A custom ApiClient does not implement it, so its
 // calls get no generated key.
 type idempotencyProvider interface {
-	idempotencyHeaderFor(method string) string
+	idempotencyHeaderFor(method string, omitted []string) string
+}
+
+// requestControlProvider is implemented by a client that numbers its attempts and
+// compresses its bodies: DefaultApiClient. The arguments are the default headers
+// that the call leaves out.
+type requestControlProvider interface {
+	attemptHeader(omitted []string) string
+	compressesRequests(omitted []string) bool
+}
+
+// gzipBytes compresses a body. The header holds no time, so the same body always
+// gives the same bytes.
+func gzipBytes(body []byte) []byte {
+	var compressed bytes.Buffer
+	writer := gzip.NewWriter(&compressed)
+	/* A bytes.Buffer never fails a write. */
+	_, _ = writer.Write(body)
+	_ = writer.Close()
+	return compressed.Bytes()
 }
 
 // requestTargetOf returns the path and query of a request URL, the request
@@ -1153,15 +1256,15 @@ func retryDelay(retries int, headers ResponseHeaders, now time.Time, jitter bool
 // waitBeforeRetry sleeps the retry delay. It reports false, without waiting,
 // when the delay would outlast the budget (budgetDeadline, read from the clock;
 // zero for none), which ends the retries, and returns a cancellation error when
-// the caller cancels the context while it waits. notify, unless it is nil, is
-// told the delay right before the wait starts.
-func waitBeforeRetry(ctx context.Context, clk clock.Clock, budgetDeadline time.Time, jitter bool, retries int, headers ResponseHeaders, notify func(delay time.Duration)) (bool, error) {
+// the caller cancels the context while it waits. confirm, unless it is nil, is
+// given the delay right before the wait starts; its false ends the retries too.
+func waitBeforeRetry(ctx context.Context, clk clock.Clock, budgetDeadline time.Time, jitter bool, retries int, headers ResponseHeaders, confirm func(delay time.Duration) bool) (bool, error) {
 	delay := retryDelay(retries, headers, clk.Now(), jitter)
 	if !budgetDeadline.IsZero() && budgetDeadline.Sub(clk.Now()) <= delay {
 		return false, nil
 	}
-	if notify != nil {
-		notify(delay)
+	if confirm != nil && !confirm(delay) {
+		return false, nil
 	}
 	if err := clk.Sleep(ctx, delay); err != nil {
 		if errors.Is(err, context.DeadlineExceeded) {
@@ -1217,9 +1320,96 @@ func requestQueryValue(value any) (any, bool) {
 	return stringify(value), true
 }
 
+// presentQuery returns the query values by name as text, without the nil ones.
+func presentQuery(query map[string]any) map[string]any {
+	present := make(map[string]any, len(query))
+	for name, value := range query {
+		if text, ok := requestQueryValue(value); ok {
+			present[name] = text
+		}
+	}
+	return present
+}
+
+// withDefaultQuery adds the default query parameters of the client to a URL, in
+// name order. One whose name the URL or the raw query of the call already carries
+// is left out, so what the call sends wins.
+func withDefaultQuery(requestURL, rawQuery string, defaults map[string]any) string {
+	if len(defaults) == 0 {
+		return requestURL
+	}
+	_, sentQuery, _ := strings.Cut(requestURL, "?")
+	sent := map[string]bool{}
+	for _, pair := range strings.Split(sentQuery+"&"+rawQuery, "&") {
+		name, _, _ := strings.Cut(pair, "=")
+		sent[name] = true
+	}
+	missing := presentQuery(defaults)
+	for name := range defaults {
+		if sent[name] || sent[encodeQueryValue(name, false)] {
+			delete(missing, name)
+		}
+	}
+	return appendRawQuery(requestURL, buildQueryString(missing))
+}
+
+// atRequestURL applies WithRequestURL to a call: the URL takes the place of the
+// path and the query, and the credential stays at home when the URL has another
+// origin than the base URL.
+func (b *baseApi) atRequestURL(params *invokeApiParams) *invokeApiParams {
+	requestURL := params.settings.requestURL
+	if requestURL == "" {
+		return params
+	}
+	/* A fragment is never sent, and a query appended after it would be lost. */
+	params.path, _, _ = strings.Cut(requestURL, "#")
+	params.queryParams = nil
+	/* A base URL with user information gives it to the next links that a paginator
+	 * resolves against it, and those stay at home. */
+	home := authorityOf(requestURL) == authorityOf(b.config.BaseURL())
+	if !home && !credentialAllowed(requestURL, b.config.BaseURL(), nil) {
+		params.auth = noAuth
+	}
+	return params
+}
+
+// authorityOf returns the text of a URL before its path, from the scheme on.
+func authorityOf(text string) string {
+	scheme, rest, _ := strings.Cut(text, "://")
+	if end := strings.IndexAny(rest, "/?#"); end >= 0 {
+		rest = rest[:end]
+	}
+	return scheme + "://" + rest
+}
+
+// credentialAllowed reports whether Request may send the credential of the client
+// to path: always for a path under the base URL, and for an absolute URL only
+// when its origin is that of the base URL or one of origins. A URL that holds
+// user information or a backslash before its path is refused, because two URL
+// parsers can read a different host from it.
+func credentialAllowed(path, baseURL string, origins []string) bool {
+	_, rest, absolute := strings.Cut(path, "://")
+	if strings.HasPrefix(path, "/") || !absolute {
+		return true
+	}
+	if end := strings.IndexAny(rest, "/?#"); end >= 0 {
+		rest = rest[:end]
+	}
+	target, err := url.Parse(path)
+	if err != nil || strings.ContainsAny(rest, "@\\") {
+		return false
+	}
+	for _, origin := range append([]string{baseURL}, origins...) {
+		if parsed, parseErr := url.Parse(origin); parseErr == nil && sameOrigin(parsed, target) {
+			return true
+		}
+	}
+	return false
+}
+
 // request sends a request to an endpoint the specification does not describe
 // through the pipeline of a documented call: the authenticator of the client,
-// its default headers, the call hook, retries, redirects, the timeout and the
+// its default headers and query parameters, the call hook, retries, redirects, the timeout and the
 // typed errors of the status. It returns the status, the headers, the raw body
 // and, when the response is JSON and not empty, the decoded value.
 func (b *baseApi) request(ctx context.Context, method, path string, query map[string]any, headers map[string]string, body any, options []RequestOption) (_ *ApiResult[any], callErr error) {
@@ -1236,17 +1426,7 @@ func (b *baseApi) request(ctx context.Context, method, path string, query map[st
 	if !strings.HasPrefix(path, "/") && !strings.HasPrefix(path, "http://") && !strings.HasPrefix(path, "https://") {
 		return nil, ErrInvalidRequestPath
 	}
-	keys := make([]string, 0, len(query))
-	for key := range query {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	queryParams := make(map[string]any, len(query))
-	for _, key := range keys {
-		if value, present := requestQueryValue(query[key]); present {
-			queryParams[key] = value
-		}
-	}
+	queryParams := presentQuery(query)
 	/* The headers of the call win over the default headers like the headers of
 	 * WithHeaders do, which in turn win over them. */
 	merged := make(map[string]string, len(headers))
@@ -1255,13 +1435,18 @@ func (b *baseApi) request(ctx context.Context, method, path string, query map[st
 		mergeHeaders(merged, settings.headers)
 	}
 	settings.headers = merged
+	/* A nil authenticator is the credential of the client, noAuth is none. */
+	var credential Authenticator
+	if !credentialAllowed(path, b.config.BaseURL(), settings.credentialOrigins) {
+		credential = noAuth
+	}
 	response, err := b.invokeApiForResult(invokeApiParams{
 		ctx:         ctx,
+		auth:        credential,
 		settings:    settings,
 		operationID: "request",
 		urlTemplate: path,
 		call:        call,
-		order:       keys,
 		method:      upper,
 		path:        path,
 		queryParams: queryParams,
@@ -1634,7 +1819,7 @@ func writeUnnamedPart(writer *multipart.Writer, sink *multipartSink, part any) e
 		if v == nil {
 			return nil
 		}
-		if _, err := unnamedPartWriter(writer, "application/octet-stream", encoding); err != nil {
+		if err := writeUnnamedFileHeader(writer, v, fileEncoding(v, encoding)); err != nil {
 			return err
 		}
 		sink.addFile(v)
@@ -1666,6 +1851,25 @@ func writeUnnamedPart(writer *multipart.Writer, sink *multipartSink, part any) e
 		_, err = io.WriteString(w, stringify(v))
 		return err
 	}
+}
+
+// writeUnnamedFileHeader starts an unnamed file part. It has a filename only when the
+// source carries one, because there is no field name to stand in for it.
+func writeUnnamedFileHeader(writer *multipart.Writer, source *BodySource, encoding *encodedPart) error {
+	filename := source.Filename()
+	if filename == "" {
+		_, err := unnamedPartWriter(writer, "application/octet-stream", encoding)
+		return err
+	}
+	if err := validateMultipartFilename(filename); err != nil {
+		return err
+	}
+	if encoding == nil {
+		encoding = &encodedPart{}
+	}
+	_, err := createOrderedPart(writer, encodedPartFields(
+		"form-data; "+buildFilenameDirective(filename), mimeTypeForFilename(filename), encoding))
+	return err
 }
 
 // unnamedPartWriter creates the header of an unnamed part: Content-Disposition is form-data with no
@@ -1959,7 +2163,11 @@ func writeMultipartField(writer *multipart.Writer, sink *multipartSink, name str
 		}
 		/* The part header is written by the multipart writer; the file itself is
 		 * added as its source, read when the body is sent. */
-		if _, err := createEncodedFilePart(writer, name, name, encoding); err != nil {
+		filename := v.Filename()
+		if filename == "" {
+			filename = name
+		}
+		if _, err := createEncodedFilePart(writer, name, filename, fileEncoding(v, encoding)); err != nil {
 			return fmt.Errorf("failed to create multipart file part %q: %w", name, err)
 		}
 		sink.addFile(v)
@@ -1987,6 +2195,20 @@ func writeMultipartField(writer *multipart.Writer, sink *multipartSink, name str
 		}
 		return writeTextMultipartPart(writer, name, stringify(v), encoding)
 	}
+}
+
+// fileEncoding is the part encoding of a file: the one of the field, with the
+// media type of the source in place of the declared one when the source has one.
+func fileEncoding(source *BodySource, encoding *encodedPart) *encodedPart {
+	if source.ContentType() == "" {
+		return encoding
+	}
+	chosen := encodedPart{}
+	if encoding != nil {
+		chosen = *encoding
+	}
+	chosen.contentType = source.ContentType()
+	return &chosen
 }
 
 // writeTextMultipartPart writes a plain text part. Without an encoding it has

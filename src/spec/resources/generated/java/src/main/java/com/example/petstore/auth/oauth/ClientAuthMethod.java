@@ -10,6 +10,11 @@
 
 package com.example.petstore.auth.oauth;
 
+import com.example.petstore.SecretString;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.Map;
+
 /**
  * How OAuth2 client credentials (client_id / client_secret) are transmitted to the token endpoint
  * per RFC 6749 §2.3.1.
@@ -20,5 +25,28 @@ public enum ClientAuthMethod {
   BODY,
 
   /** Send credentials via HTTP Basic Authorization header. */
-  BASIC
+  BASIC;
+
+  /** Adds the client authentication to a request: form fields, or the header of {@link #BASIC}. */
+  void authenticate(
+      String clientId,
+      SecretString clientSecret,
+      Map<String, String> params,
+      Map<String, String> headers) {
+    if (this != BASIC) {
+      params.put("client_id", clientId);
+      params.put("client_secret", clientSecret.expose());
+      return;
+    }
+    /* RFC 6749 section 2.3.1: form-urlencode the client_id and client_secret separately before
+     * joining with ':' and base64-encoding, so a ':' in either cannot corrupt the header. */
+    String credentials =
+        Base64.getEncoder()
+            .encodeToString(
+                (OAuth2TokenManager.formEncode(clientId)
+                        + ":"
+                        + OAuth2TokenManager.formEncode(clientSecret.expose()))
+                    .getBytes(StandardCharsets.UTF_8));
+    headers.put("Authorization", "Basic " + credentials);
+  }
 }

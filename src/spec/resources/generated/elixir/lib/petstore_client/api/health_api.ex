@@ -11,8 +11,8 @@
 defmodule PetstoreClient.Api.HealthApiBehaviour do
   @moduledoc """
   The contract of `PetstoreClient.Api.HealthApi`: every operation of the Health API group
-  with its bang and `_with_http_info` forms, at the full arity (the lower arities come from the
-  default arguments of the real module). Depend on it instead of the module to substitute a
+  with its bang, `_with_http_info`, `_as_request` and `_with_streaming_response` forms, at the full
+  arity (the lower arities come from the default arguments of the real module). Depend on it instead of the module to substitute a
   hand-written fake module in your own tests.
   """
 
@@ -37,6 +37,34 @@ defmodule PetstoreClient.Api.HealthApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback ping_health_as_request(
+              PetstoreClient.Api.HealthApi.t(),
+              PetstoreClient.Api.Options.PingHealthOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
+
+  @callback ping_health_as_request!(
+              PetstoreClient.Api.HealthApi.t(),
+              PetstoreClient.Api.Options.PingHealthOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.BuiltRequest.t()
+
+  @callback ping_health_with_streaming_response(
+              PetstoreClient.Api.HealthApi.t(),
+              PetstoreClient.Api.Options.PingHealthOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+
+  @callback ping_health_with_streaming_response!(
+              PetstoreClient.Api.HealthApi.t(),
+              PetstoreClient.Api.Options.PingHealthOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.ByteStream.t()
+
   @callback probe_health(
               PetstoreClient.Api.HealthApi.t(),
               PetstoreClient.Models.ProbeHealthProbeParameter.t(),
@@ -60,6 +88,38 @@ defmodule PetstoreClient.Api.HealthApiBehaviour do
               keyword()
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback probe_health_as_request(
+              PetstoreClient.Api.HealthApi.t(),
+              PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+              PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
+
+  @callback probe_health_as_request!(
+              PetstoreClient.Api.HealthApi.t(),
+              PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+              PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.BuiltRequest.t()
+
+  @callback probe_health_with_streaming_response(
+              PetstoreClient.Api.HealthApi.t(),
+              PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+              PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+
+  @callback probe_health_with_streaming_response!(
+              PetstoreClient.Api.HealthApi.t(),
+              PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+              PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.ByteStream.t()
 end
 
 defmodule PetstoreClient.Api.HealthApi do
@@ -117,11 +177,11 @@ defmodule PetstoreClient.Api.HealthApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written) and `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none), `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one) and `:should_retry` (a function of the failed attempt, a `PetstoreClient.RetryInfo`, and of whether the SDK would send it again, whose answer decides). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   Response 200 example: Example
 
@@ -173,7 +233,7 @@ defmodule PetstoreClient.Api.HealthApi do
   end
 
   @doc """
-  Same as `ping_health` but returns the full `ApiResult`.
+  Reports that the service is up, with a body that names no model, with its status code, headers and body.
   """
   @spec ping_health_with_http_info(
           t(),
@@ -183,9 +243,14 @@ defmodule PetstoreClient.Api.HealthApi do
           {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
   @impl true
   def ping_health_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.invoke(api, ping_health_call_params(api, options, opts))
+  end
+
+  # Checks the arguments of `ping_health` and describes its call.
+  defp ping_health_call_params(%__MODULE__{} = api, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
-    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
+    # `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`,
+    # `:request_url`, `:cancellation_token`, `:should_retry`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
@@ -193,14 +258,18 @@ defmodule PetstoreClient.Api.HealthApi do
       Keyword.validate!(opts, [
         :timeout,
         :headers,
+        :omit_headers,
         :max_retries,
         :raw_query,
         :raw_body,
-        :cancellation_token
+        :request_url,
+        :cancellation_token,
+        :should_retry
       ])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `max_retries`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
+    # `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url` and `should_retry`,
+    # overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # Operation declared `security: []` — no auth applied even if the client
@@ -215,20 +284,81 @@ defmodule PetstoreClient.Api.HealthApi do
     header_params = %{}
     request_body = nil
 
-    PetstoreClient.Api.BaseApi.invoke_api_for_result(
-      api,
-      :GET,
-      path,
-      query_params,
-      header_params,
-      request_body,
-      ["text/plain"],
-      "application/json",
-      "String.t()",
-      auth,
-      Keyword.put(call, :operation, {"pingHealth", "/health/ping"}),
-      %{}
-    )
+    PetstoreClient.Api.BaseApi.at_request_url(api, %{
+      method: :GET,
+      path: path,
+      query_params: query_params,
+      header_params: header_params,
+      body: request_body,
+      accepts: ["text/plain"],
+      content_type: "application/json",
+      return_type: "String.t()",
+      auth: auth,
+      call: Keyword.put(call, :operation, {"pingHealth", "/health/ping"}),
+      errors: %{}
+    })
+  end
+
+  @doc """
+  Builds the request of `ping_health` and returns it without sending it: the method, the URL,
+  the headers with the credential, and the body.
+
+  The arguments are those of the operation, and the call hook is not called.
+  """
+  @spec ping_health_as_request(
+          t(),
+          PetstoreClient.Api.Options.PingHealthOptions.t() | nil,
+          keyword()
+        ) :: {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
+  @impl true
+  def ping_health_as_request(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.as_request(api, ping_health_call_params(api, options, opts))
+  end
+
+  @doc """
+  Bang version of `ping_health_as_request`. Raises on error.
+  """
+  @spec ping_health_as_request!(
+          t(),
+          PetstoreClient.Api.Options.PingHealthOptions.t() | nil,
+          keyword()
+        ) :: PetstoreClient.BuiltRequest.t()
+  @impl true
+  def ping_health_as_request!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case ping_health_as_request(api, options, opts) do
+      {:ok, request} -> request
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Performs `ping_health` and returns once the response headers arrive, with the body unread and
+  undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+  """
+  @spec ping_health_with_streaming_response(
+          t(),
+          PetstoreClient.Api.Options.PingHealthOptions.t() | nil,
+          keyword()
+        ) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+  @impl true
+  def ping_health_with_streaming_response(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.invoke_streaming(api, ping_health_call_params(api, options, opts))
+  end
+
+  @doc """
+  Bang version of `ping_health_with_streaming_response`. Raises on error.
+  """
+  @spec ping_health_with_streaming_response!(
+          t(),
+          PetstoreClient.Api.Options.PingHealthOptions.t() | nil,
+          keyword()
+        ) :: PetstoreClient.ByteStream.t()
+  @impl true
+  def ping_health_with_streaming_response!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case ping_health_with_streaming_response(api, options, opts) do
+      {:ok, stream} -> stream
+      {:error, error} -> raise error
+    end
   end
 
   @doc """
@@ -237,11 +367,11 @@ defmodule PetstoreClient.Api.HealthApi do
   ## Parameters
     * `probe` - ProbeHealthProbeParameter
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written) and `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none), `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one) and `:should_retry` (a function of the failed attempt, a `PetstoreClient.RetryInfo`, and of whether the SDK would send it again, whose answer decides). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   Response 200 example: Example
 
@@ -303,7 +433,7 @@ defmodule PetstoreClient.Api.HealthApi do
   end
 
   @doc """
-  Same as `probe_health` but returns the full `ApiResult`.
+  Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
   """
   @spec probe_health_with_http_info(
           t(),
@@ -314,9 +444,14 @@ defmodule PetstoreClient.Api.HealthApi do
           {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
   @impl true
   def probe_health_with_http_info(%__MODULE__{} = api, probe, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.invoke(api, probe_health_call_params(api, probe, options, opts))
+  end
+
+  # Checks the arguments of `probe_health` and describes its call.
+  defp probe_health_call_params(%__MODULE__{} = api, probe, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
-    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
+    # `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`,
+    # `:request_url`, `:cancellation_token`, `:should_retry`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
@@ -324,14 +459,18 @@ defmodule PetstoreClient.Api.HealthApi do
       Keyword.validate!(opts, [
         :timeout,
         :headers,
+        :omit_headers,
         :max_retries,
         :raw_query,
         :raw_body,
-        :cancellation_token
+        :request_url,
+        :cancellation_token,
+        :should_retry
       ])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `max_retries`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
+    # `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url` and `should_retry`,
+    # overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # Operation declared `security: []` — no auth applied even if the client
@@ -369,19 +508,95 @@ defmodule PetstoreClient.Api.HealthApi do
     header_params = %{}
     request_body = nil
 
-    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+    PetstoreClient.Api.BaseApi.at_request_url(api, %{
+      method: :GET,
+      path: path,
+      query_params: query_params,
+      header_params: header_params,
+      body: request_body,
+      accepts: ["text/plain"],
+      content_type: "application/json",
+      return_type: "String.t()",
+      auth: auth,
+      call: Keyword.put(call, :operation, {"probeHealth", "/health/probe/{probe}"}),
+      errors: %{}
+    })
+  end
+
+  @doc """
+  Builds the request of `probe_health` and returns it without sending it: the method, the URL,
+  the headers with the credential, and the body.
+
+  The arguments are those of the operation, and the call hook is not called.
+  """
+  @spec probe_health_as_request(
+          t(),
+          PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+          PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+          keyword()
+        ) :: {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
+  @impl true
+  def probe_health_as_request(%__MODULE__{} = api, probe, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.as_request(
       api,
-      :GET,
-      path,
-      query_params,
-      header_params,
-      request_body,
-      ["text/plain"],
-      "application/json",
-      "String.t()",
-      auth,
-      Keyword.put(call, :operation, {"probeHealth", "/health/probe/{probe}"}),
-      %{}
+      probe_health_call_params(api, probe, options, opts)
     )
+  end
+
+  @doc """
+  Bang version of `probe_health_as_request`. Raises on error.
+  """
+  @spec probe_health_as_request!(
+          t(),
+          PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+          PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+          keyword()
+        ) :: PetstoreClient.BuiltRequest.t()
+  @impl true
+  def probe_health_as_request!(%__MODULE__{} = api, probe, options \\ nil, opts \\ []) do
+    case probe_health_as_request(api, probe, options, opts) do
+      {:ok, request} -> request
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Performs `probe_health` and returns once the response headers arrive, with the body unread and
+  undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+  """
+  @spec probe_health_with_streaming_response(
+          t(),
+          PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+          PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+          keyword()
+        ) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+  @impl true
+  def probe_health_with_streaming_response(%__MODULE__{} = api, probe, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.invoke_streaming(
+      api,
+      probe_health_call_params(api, probe, options, opts)
+    )
+  end
+
+  @doc """
+  Bang version of `probe_health_with_streaming_response`. Raises on error.
+  """
+  @spec probe_health_with_streaming_response!(
+          t(),
+          PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+          PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+          keyword()
+        ) :: PetstoreClient.ByteStream.t()
+  @impl true
+  def probe_health_with_streaming_response!(
+        %__MODULE__{} = api,
+        probe,
+        options \\ nil,
+        opts \\ []
+      ) do
+    case probe_health_with_streaming_response(api, probe, options, opts) do
+      {:ok, stream} -> stream
+      {:error, error} -> raise error
+    end
   end
 end

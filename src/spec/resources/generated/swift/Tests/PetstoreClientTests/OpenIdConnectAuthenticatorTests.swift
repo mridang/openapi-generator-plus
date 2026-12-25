@@ -868,6 +868,42 @@ import Testing
     #expect(seenHeaders.allSatisfy { $0["Authorization"] == nil })
   }
 
+  /* A 503 on discovery is retried like any other idempotent request the transport sends. */
+  // bhv: authoidc055
+  @Test(
+    "a discovery request answered with 503 is sent again under the retry settings of the transport")
+  func testADiscoveryRequestAnsweredWith503IsSentAgainUnderTheRetrySettingsOfTheTransport()
+    async throws
+  {
+    var sent = 0
+    var issuer = ""
+    let server = try scriptedServer { _ in
+      sent += 1
+      if sent == 1 {
+        return (Data("busy".utf8), 503, ["Retry-After": "0"])
+      }
+      let document = Self.discoveryJSON.replacingOccurrences(
+        of: "\"issuer\":\"https://auth.example.com\"", with: "\"issuer\":\"\(issuer)\"")
+      return (Data(document.utf8), 200, ["Content-Type": "application/json"])
+    }
+    defer { server.stop() }
+    issuer = server.origin
+    let auth = OpenIdConnectAuthenticator(
+      host: "https://api.example.com",
+      openIDConnectURL: server.origin + "/.well-known/openid-configuration",
+      clientID: "my-client-id",
+      clientSecret: "my-client-secret",
+      redirectURI: "https://app.example.com/callback",
+      scopes: ["openid", "profile"]
+    )
+    auth.setApiClient(
+      try DefaultApiClient(transportOptions: TransportOptionsBuilder().maxRetries(1).build()))
+
+    _ = try await auth.buildAuthorizationURL()
+
+    #expect(sent == 2)
+  }
+
   /* A failed rediscovery leaves the delegate in place: the session exchanged
    * before it is still used once discovery works again. */
   // bhv: authoidc009
@@ -1310,6 +1346,34 @@ import Testing
       try await auth.exchangeCode("oidc-code")
     }
 
+    await #expect(throws: OAuth2AuthorizationCodeException.codeNotExchanged) {
+      _ = try await auth.authHeaders()
+    }
+  }
+
+  /* A token restored before the first discovery lets the OpenID Connect authenticator authenticate without a code exchange, and a revoked one needs a new exchange. */
+  // bhv: authoidc950
+  @Test(
+    "a token restored before the first discovery needs no code exchange and a revoked one needs a new one"
+  )
+  func testATokenRestoredBeforeTheFirstDiscoveryNeedsNoCodeExchangeAndARevokedOneNeedsANewOne()
+    async throws
+  {
+    let client = MockApiClient()
+    client.responses.append(.success(makeResponse(body: Self.discoveryJSON)))
+    client.responses.append(.success(makeResponse(body: "")))
+    let auth = createAuthenticator()
+    auth.setApiClient(client)
+    auth.restoreToken(OAuth2Token(accessToken: "saved"))
+
+    #expect(try await auth.authHeaders() == ["Authorization": "Bearer saved"])
+
+    try await auth.revokeToken(revocationURL: "https://auth.example.com/revoke")
+    let revocation = client.lastBody.flatMap { String(data: $0, encoding: .utf8) }
+    #expect(
+      revocation
+        == "client_id=my-client-id&client_secret=my-client-secret&token=saved&token_type_hint=access_token"
+    )
     await #expect(throws: OAuth2AuthorizationCodeException.codeNotExchanged) {
       _ = try await auth.authHeaders()
     }

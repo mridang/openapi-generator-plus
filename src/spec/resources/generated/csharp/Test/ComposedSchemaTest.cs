@@ -111,6 +111,39 @@ public class ComposedSchemaTest
         Assert.True(members!.IsDryFood());
     }
 
+    [Fact(
+        DisplayName = "match calls the function of the variant the union holds and returns its result"
+    )]
+    [Trait("bhv", "unions971")]
+    public void MatchCallsTheFunctionOfTheVariantTheUnionHoldsAndReturnsItsResult()
+    {
+        var dry = _serializer.Deserialize<PetFood>("{\"foodType\":\"dry\",\"weightKg\":2.5}")!;
+        Assert.Equal(
+            "dry",
+            dry.Match(onDryFood: food => food.WeightKg == 2.5 ? "dry" : "", onWetFood: _ => "wet")
+        );
+
+        var slot = _serializer.Deserialize<SlotChoice>("{\"text\":\"a\"}")!;
+        Assert.Equal(
+            "text a",
+            slot.Match(onTextChoice: text => "text " + text.Text, onNumberChoice: _ => "number")
+        );
+    }
+
+    [Fact(
+        DisplayName = "match on a union that holds no declared variant fails and names the union"
+    )]
+    [Trait("bhv", "unions972")]
+    public void MatchOnAUnionThatHoldsNoDeclaredVariantFailsAndNamesTheUnion()
+    {
+        var foreign = new SlotChoice(TimeSpan.Zero);
+
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            foreign.Match(onTextChoice: _ => "text", onNumberChoice: _ => "number")
+        );
+        Assert.Equal("The SlotChoice union holds no declared variant", error.Message);
+    }
+
     [Fact(DisplayName = "an empty object sent to a union decodes as the variant built from it")]
     [Trait("bhv", "unions049")]
     public void AnEmptyObjectSentToAUnionDecodesAsTheVariantBuiltFromIt()

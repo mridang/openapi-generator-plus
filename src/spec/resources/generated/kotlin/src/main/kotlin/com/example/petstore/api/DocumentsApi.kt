@@ -13,6 +13,8 @@ package com.example.petstore.api
 
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiResult
+import com.example.petstore.BuiltRequest
+import com.example.petstore.ByteStream
 import com.example.petstore.Configuration
 import com.example.petstore.ValueSerializer
 import com.example.petstore.api.options.SearchDocumentsOptions
@@ -42,7 +44,7 @@ class DocumentsApi :
 
     /**
      *
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return DocumentShapes
      * @throws ApiException if fails to make API call
      */
@@ -58,38 +60,48 @@ class DocumentsApi :
             )
         }
 
-    /** Same as [searchDocuments] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun searchDocumentsWithHttpInfo(options: SearchDocumentsOptions?): ApiResult<DocumentShapes> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * The searchDocuments operation, with its status code, headers and body.
+     */
+    override suspend fun searchDocumentsWithHttpInfo(options: SearchDocumentsOptions?): ApiResult<DocumentShapes> =
+        invokeForResult<DocumentShapes>(
+            searchDocumentsDescribed(options),
+        )
+
+    /** Builds the request of [searchDocuments] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun searchDocumentsAsRequest(options: SearchDocumentsOptions?): BuiltRequest = buildRequest(searchDocumentsDescribed(options))
+
+    // Checks the arguments of searchDocuments and describes its call, for every method that sends or builds it.
+    private fun searchDocumentsDescribed(options: SearchDocumentsOptions?): DescribedCall {
         var path = "/search/documents"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.contentTypes != null) {
             ValueSerializer.putQuery(queryParams, "contentTypes", ValueSerializer.serializeStyled("contentTypes", options!!.contentTypes, "query", "array", "csv", "form", false), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            DocumentShapes,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "DocumentsApi.searchDocuments",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "DocumentsApi.searchDocuments",
             operationId = "searchDocuments",
             urlTemplate = "/search/documents",
         )
     }
+
+    /** Same as [searchDocuments] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun searchDocumentsWithStreamingResponse(options: SearchDocumentsOptions?): ByteStream = openStream(searchDocumentsDescribed(options))
 }

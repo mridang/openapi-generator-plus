@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
@@ -102,12 +103,13 @@ final class NodeSupportBlocks {
                 final CodegenOperation op = (CodegenOperation) operation;
                 final Object found = op.vendorExtensions.get("op");
                 final Map<?, ?> decided = found instanceof Map ? (Map<?, ?>) found : Map.of();
-                if (on(decided.get("streamOnly"))) {
-                    listed.add(text(decided.get("streamMethodName")));
-                    members.add(text(decided.get("streamMethodName")));
-                    continue;
+                final List<String> names = new ArrayList<>(on(decided.get("streamOnly"))
+                        ? List.of(text(decided.get("streamMethodName")))
+                        : List.of(op.nickname, text(decided.get("httpInfoName"))));
+                names.add(text(decided.get("asRequestName")));
+                if (on(decided.get("hasStreamingResponse"))) {
+                    names.add(text(decided.get("streamingResponseName")));
                 }
-                final List<String> names = new ArrayList<>(List.of(op.nickname, text(decided.get("httpInfoName"))));
                 if (on(decided.get("hasPagesMethod"))) {
                     names.add(text(decided.get("pagesMethodName")));
                 }
@@ -165,6 +167,9 @@ final class NodeSupportBlocks {
                 "OpenIdConnect")) {
             data.put("barrel" + flag + "Blocks", when(data.get("has" + flag)));
         }
+        data.put("barrelOAuth2TokenBlocks", OptionalBlock.when(Stream.of("OAuth2ClientCredentials", "OAuth2Password",
+                "OAuth2AuthorizationCode", "OAuth2DeviceAuthorization", "OpenIdConnect")
+                .anyMatch(flag -> on(data.get("has" + flag)))));
         data.put("barrelClientAuthMethodBlocks", OptionalBlock.when(
                 on(data.get("hasOAuth2ClientCredentials")) || on(data.get("hasOAuth2Password"))));
     }

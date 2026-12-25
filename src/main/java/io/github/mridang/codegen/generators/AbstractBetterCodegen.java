@@ -4,6 +4,10 @@ import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.github.mridang.codegen.generators.model.DecidedProperty;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
+import io.github.mridang.codegen.generators.operation.CodeSamples;
+import io.github.mridang.codegen.generators.operation.LifecycleNotes;
+import io.github.mridang.codegen.generators.operation.ReferencePage;
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.operation.QueryStringEncoding;
 import io.github.mridang.codegen.generators.auth.SecurityRequirements;
 import io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs;
@@ -26,7 +30,9 @@ import io.github.mridang.codegen.generators.operation.ErrorResponses;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.files.GenerationThreads;
 import io.github.mridang.codegen.generators.files.LineLengthGuard;
+import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.files.ProjectMetadata;
+import io.github.mridang.codegen.generators.files.RequestControls;
 import io.github.mridang.codegen.generators.model.EnumKinds;
 import io.github.mridang.codegen.generators.model.EnumMembers;
 import io.github.mridang.codegen.generators.model.EnumValueKind;
@@ -388,6 +394,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         reservedWords = new HashSet<>(descriptor.reserved());
         applyTypeVocabulary(descriptor);
 
+        PackageOptions.register(cliOptions);
         cliOptions.add(CliOption.newString("clientClassName",
                 "Name of the generated API client class (default: Client).")
                 .defaultValue("Client"));
@@ -418,6 +425,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         cliOptions.add(new CliOption("exposedExtensions",
                 "Comma-separated vendor extension names (each starting with x-) of an operation "
                         + "that the SDK documents on the operation (default: none)."));
+        cliOptions.add(CliOption.newBoolean(CODE_SAMPLES,
+                "Whether to write code-samples.overlay.yaml, an OpenAPI Overlay that adds the calls of "
+                        + "REFERENCE.md to the document as x-codeSamples, for the tools that show them "
+                        + "beside an operation (default: false).")
+                .defaultValue("false"));
         cliOptions.add(CliOption.newBoolean("generateExamples",
                 "Whether to generate examples/quickstart, one complete program that "
                         + "builds a client, calls one operation and closes the client, "
@@ -782,45 +794,42 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return false;
     }
 
-    protected static final String OPTION_REPOSITORY_URL = "repositoryUrl";
-    protected static final String OPTION_HOMEPAGE_URL = "homepageUrl";
-    protected static final String OPTION_AUTHORS = "authors";
-    protected static final String OPTION_DOCUMENTATION_URL = "documentationUrl";
-    protected static final String OPTION_ISSUE_TRACKER_URL = "issueTrackerUrl";
+    /** @deprecated Use {@link PackageOptions#REPOSITORY_URL}. */
+    @Deprecated
+    protected static final String OPTION_REPOSITORY_URL = PackageOptions.REPOSITORY_URL;
+
+    /** @deprecated Use {@link PackageOptions#HOMEPAGE_URL}. */
+    @Deprecated
+    protected static final String OPTION_HOMEPAGE_URL = PackageOptions.HOMEPAGE_URL;
+
+    /** @deprecated Use {@link PackageOptions#AUTHORS}. */
+    @Deprecated
+    protected static final String OPTION_AUTHORS = PackageOptions.AUTHORS;
+
+    /** @deprecated Use {@link PackageOptions#DOCUMENTATION_URL}. */
+    @Deprecated
+    protected static final String OPTION_DOCUMENTATION_URL = PackageOptions.DOCUMENTATION_URL;
+
+    /** @deprecated Use {@link PackageOptions#ISSUE_TRACKER_URL}. */
+    @Deprecated
+    protected static final String OPTION_ISSUE_TRACKER_URL = PackageOptions.ISSUE_TRACKER_URL;
 
     /**
      * Reads the package metadata options into the context the manifest and the README print: the
-     * authors as {@code authorsList} and {@code hasAuthors}, and {@code hasProjectUrls}. A URL option
-     * that was not given, or is blank, is removed, so a template shows only what was given.
+     * authors as {@code authorsList} and {@code hasAuthors}, and {@code hasProjectUrls}.
      *
      * @param escapeAuthors whether an author name is written inside a double-quoted manifest string,
      *     so a backslash and a double quote are escaped
      */
     protected final void putPackageMetadata(final boolean escapeAuthors) {
         final List<Map<String, String>> authorsList = new ArrayList<>();
-        final Object authorsOption = additionalProperties.get(OPTION_AUTHORS);
-        if (authorsOption != null) {
-            for (final String author : Splitter.on(',').split(String.valueOf(authorsOption))) {
-                if (!author.trim().isEmpty()) {
-                    final String name = author.trim();
-                    authorsList.add(Map.of(
-                            "name", escapeAuthors ? jsonStringBody(name) : name));
-                }
-            }
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
+            authorsList.add(Map.of("name", escapeAuthors ? jsonStringBody(name) : name));
         }
         additionalProperties.put("authorsList", authorsList);
         additionalProperties.put("hasAuthors", !authorsList.isEmpty());
-        boolean hasProjectUrls = false;
-        for (final String urlOption : new String[] {
-            OPTION_REPOSITORY_URL, OPTION_HOMEPAGE_URL, OPTION_DOCUMENTATION_URL, OPTION_ISSUE_TRACKER_URL}) {
-            final Object value = additionalProperties.get(urlOption);
-            if (value != null && !String.valueOf(value).trim().isEmpty()) {
-                hasProjectUrls = true;
-            } else {
-                additionalProperties.remove(urlOption);
-            }
-        }
-        additionalProperties.put("hasProjectUrls", hasProjectUrls);
+        additionalProperties.put("hasProjectUrls",
+                PackageOptions.URLS.stream().anyMatch(additionalProperties::containsKey));
     }
 
     /**
@@ -911,6 +920,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("generateUnitTests", generateUnitTests);
         additionalProperties.put(TransportDefaults.KEY, new TransportDefaults());
         additionalProperties.put(IdempotencyRules.KEY, new IdempotencyRules());
+        additionalProperties.put(RequestControls.KEY, new RequestControls());
         additionalProperties.put(DecodePathSyntax.KEY, new DecodePathSyntax());
         additionalProperties.put("hasUnitTests", emitUnitTests());
         additionalProperties.put("emitUnitTests", emitUnitTests());
@@ -964,6 +974,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
            gemspec saying MIT alongside an Apache-2.0 LICENSE file. The value is
            an SPDX identifier, and licenseUrl is derived from it for the manifests
            that want a link rather than an identifier. */
+        PackageOptions.read(additionalProperties);
         licenseIdExplicit = additionalProperties.get("licenseId") != null;
         licenseUrlExplicit = additionalProperties.get("licenseUrl") != null;
         final String licenseId = getPropertyOrDefault("licenseId", "MIT");
@@ -997,6 +1008,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** Registers the planned files, now that the options and the security schemes are known. */
     private void registerPlannedFiles() {
         planAuthFiles();
+        if (writesCodeSamples()) {
+            filePlan.add("code_samples.mustache", "", "code-samples.overlay.yaml");
+        }
         final EnumSet<FileCondition> facts = EnumSet.noneOf(FileCondition.class);
         final Map<FileCondition, Boolean> known = new EnumMap<>(FileCondition.class);
         known.put(FileCondition.TESTS, generateTests);
@@ -1157,6 +1171,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperation", example);
             objs.put("exampleOperationApi", exampleApi);
             objs.put("exampleOperationGroup", exampleGroup);
+        }
+        if (apiInfo instanceof Map && ((Map<String, Object>) apiInfo).get("apis") instanceof List<?> apis) {
+            final List<Map<String, Object>> groups = new ReferencePage(openAPI, referenceSyntax(),
+                    exampleDefaults::exampleLiteral).groups(apis);
+            objs.put("referenceGroups", groups);
+            if (writesCodeSamples()) {
+                final String title = openAPI == null || openAPI.getInfo() == null
+                        ? "" : Objects.toString(openAPI.getInfo().getTitle(), "");
+                objs.put("codeSamplesTitle", CodeSamples.quoted("Code samples: " + title));
+                objs.put("codeSamples", CodeSamples.of(groups, row -> renderOptionsTemplate("reference_call.mustache", row)));
+            }
         }
         objs.put("basePathLiteral", stringLiteralBody(rawBasePath(objs)));
         ProjectMetadata.putTexts(objs, openAPI == null || openAPI.getInfo() == null ? null : openAPI.getInfo().getTitle(),
@@ -1682,6 +1707,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         m.put("oauth2_device_authorization_authenticator", "OAuth2DeviceAuthorizationAuthenticator");
         m.put("openid_connect_authenticator", "OpenIdConnectAuthenticator");
         m.put("client_auth_method", "ClientAuthMethod");
+        m.put("oauth2_token", "OAuth2Token");
         return Collections.unmodifiableMap(m);
     }
 
@@ -1795,6 +1821,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     "auth/oauth/oauth2_token_manager.mustache",
                     getOAuthDir(),
                     toAuthFilename("oauth2_token_manager"));
+            filePlan.add(
+                    "auth/oauth/oauth2_token.mustache",
+                    getOAuthDir(),
+                    toAuthFilename("oauth2_token"));
         });
         filePlan.when(FileCondition.CLIENT_AUTHENTICATED_FLOW, () -> {
             filePlan.add(
@@ -2359,7 +2389,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** How a declared default is written; the decisions live in {@link SchemaDefaults}. */
-    private final SchemaDefaults schemaDefaults = new SchemaDefaults(new SchemaDefaults.Host() {
+    private final SchemaDefaults.Host defaultsHost = new SchemaDefaults.Host() {
         @Override
         public ModelDescriptor descriptor() {
             return modelDescriptor();
@@ -2441,7 +2471,99 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         public String declaredInlineEnumMember(@Nullable final String ownerWire, final String wire) {
             return AbstractBetterCodegen.this.declaredInlineEnumMember(ownerWire, wire);
         }
-    });
+
+        @Override
+        @Nullable
+        public String argumentName(final String property) {
+            return modelArgumentName(property);
+        }
+
+        @Override
+        public boolean isTypeAlias(final String unionType) {
+            return isUnionTypeAlias(unionType);
+        }
+
+        @Override
+        @Nullable
+        public String ownedEnumType(final String modelType, final String property) {
+            final String type = declaredInlineEnumType(modelType, property);
+            return type == null || type.startsWith(modelType) ? type : modelType + "." + type;
+        }
+
+        @Override
+        @Nullable
+        public String ownedEnumMember(final String modelType, final String property, final String wire) {
+            return AbstractBetterCodegen.this.declaredInlineEnumMember(modelType, property, wire);
+        }
+    };
+
+    private final SchemaDefaults schemaDefaults = new SchemaDefaults(defaultsHost);
+
+    /** How the value of an example is written: as a default, and also where a default would be left out. */
+    private final SchemaDefaults exampleDefaults = SchemaDefaults.ofExamples(defaultsHost, referenceForms());
+
+    private static final String CODE_SAMPLES = "codeSamples";
+
+    /** Whether the option asks for the overlay that adds the calls of the reference page to the document. */
+    private boolean writesCodeSamples() {
+        return Boolean.parseBoolean(String.valueOf(additionalProperties.get(CODE_SAMPLES)));
+    }
+
+    /**
+     * The default forms the language writes in a shorter way in an example, where the literal stands in a
+     * caller's file: the text of a form in the model descriptor, and the text used instead of it.
+     */
+    protected Map<String, String> referenceForms() {
+        return Map.of();
+    }
+
+    /**
+     * The name a caller passes a property of a model by where it builds the model, or null when no
+     * argument can have the name.
+     *
+     * @param property the property's name in the document
+     * @return the name of the argument
+     */
+    @Nullable
+    protected String modelArgumentName(String property) {
+        return toVarName(property);
+    }
+
+    /**
+     * Whether a union is an alias of its branches, so that a branch is a value of it as it is.
+     *
+     * @param unionType the name of the union
+     * @return true for an alias
+     */
+    private boolean isUnionTypeAlias(String unionType) {
+        final SharedModelGenerator.Result generated = sharedModels();
+        final DecidedModel model = generated == null ? null : generated.modelsByTypeName().get(unionType);
+        return model != null && model.aliasUnion();
+    }
+
+    /** Whether a name is a generated model, or an enum that a model declares beside itself. */
+    protected final boolean isModelOrItsEnum(String name) {
+        return generatedModelNames.contains(name) || enumOwner(name) != null;
+    }
+
+    /** The model that declares an enum of its own beside itself, such as Pet for PetStatusEnum, or null. */
+    @Nullable
+    protected final String enumOwner(String name) {
+        if (!name.endsWith("Enum") || generatedModelNames.contains(name)) {
+            return null;
+        }
+        final SharedModelGenerator.Result generated = sharedModels();
+        final Map<String, DecidedModel> models = generated == null ? Map.of() : generated.modelsByTypeName();
+        return generatedModelNames.stream().filter(name::startsWith).filter(owner -> models.containsKey(owner)
+                        && Objects.requireNonNull(models.get(owner)).fields().stream().anyMatch(field -> field.shape() != null
+                                && field.shape().leaf().enumeration() && name.equals(field.shape().leaf().typeText())))
+                .findFirst().orElse(null);
+    }
+
+    /** How the language writes the calls of the reference page (D970). */
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax();
+    }
 
     /**
      * A default form of the descriptor filled with its values in order ({@code {0}}, {@code {1}}),
@@ -2607,11 +2729,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     private String declaredInlineEnumType(@Nullable final String ownerWire) {
+        return declaredInlineEnumType(currentModelClassname(), ownerWire);
+    }
+
+    @Nullable
+    private String declaredInlineEnumType(final String classname, @Nullable final String ownerWire) {
         final SharedModelGenerator.Result generated = sharedModels();
         if (generated == null || ownerWire == null) {
             return null;
         }
-        final DecidedModel model = inlineEnumIndex(generated).modelsByTypeName.get(currentModelClassname());
+        final DecidedModel model = inlineEnumIndex(generated).modelsByTypeName.get(classname);
         if (model == null) {
             return null;
         }
@@ -2670,11 +2797,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     private String declaredInlineEnumMember(@Nullable final String ownerWire, final String wire) {
+        return declaredInlineEnumMember(currentModelClassname(), ownerWire, wire);
+    }
+
+    @Nullable
+    private String declaredInlineEnumMember(
+            final String classname, @Nullable final String ownerWire, final String wire) {
         final SharedModelGenerator.Result generated = sharedModels();
         if (generated == null || ownerWire == null) {
             return null;
         }
-        final List<DecidedModel> enums = inlineEnumIndex(generated).enumsByOwnerTypeName.get(currentModelClassname());
+        final List<DecidedModel> enums = inlineEnumIndex(generated).enumsByOwnerTypeName.get(classname);
         if (enums == null) {
             return null;
         }
@@ -5271,9 +5404,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return toEnumVarName(wire, datatype);
     }
 
-    /** The declared {@code enumVars} entry (name, wire, description) for a wire value. */
-    @SuppressWarnings("unchecked")
+    /**
+     * The declared {@code enumVars} entry (name, wire, description) for a wire value.
+     *
+     * @deprecated No generator reads it since Go declares no enum type for a parameter (D1062).
+     */
+    @Deprecated
     @Nullable
+    @SuppressWarnings("unchecked")
     protected static Map<String, Object> declaredEnumVar(
             @Nullable Map<String, Object> allowableValues, String wire) {
         if (allowableValues != null && allowableValues.get("enumVars") instanceof List) {
@@ -5561,6 +5699,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // name would share the file name and the library's exported name.
         names.add("ApiClient");
         names.add("Configuration");
+        // The request an operation builds without sending it (D964), exported beside the models.
+        names.add("BuiltRequest");
         // The pagination helpers: dart writes a Page and a Paginator file of its own.
         names.add("Page");
         names.add("Paginator");
@@ -5811,6 +5951,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("hasStreamRequestBody", stream.requestBody());
         d.put("streamMethodName", streamMethodName(stream));
         d.put("httpInfoName", CodeNames.httpInfoName(httpInfoMethod(op), httpInfoSuffix()));
+        // Every operation can hand over its finished request (D964); one that decodes a body can hand over
+        // its unread response instead (D965). An operation that already returns a stream needs no second one.
+        d.put("asRequestName", CodeNames.companionName(
+                stream.events() ? streamMethodName(stream) : httpInfoMethod(op), httpInfoSuffix(), "AsRequest"));
+        d.put("streamingResponseName",
+                CodeNames.companionName(httpInfoMethod(op), httpInfoSuffix(), "WithStreamingResponse"));
+        d.put("hasStreamingResponse", op.returnType != null && !stream.binary() && !stream.events());
         // A stream method of a mixed operation shares the operation id of its buffered method, so the private
         // members a template names after the id take this name instead.
         d.put("helperName", streamTwinPlains.containsKey(op) ? streamMethodName(stream) : op.operationId);
@@ -6598,6 +6745,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get)
                 .withSignatureType(this::signatureTypeSpelling)
                 .withDocSpelling(this::docProseText, this::docBlockText)
+                .withDeprecationSpelling(this::deprecationDocText)
                 .withLiteralSpelling(this::stringLiteralBody));
         attachDocViews(op);
     }
@@ -6611,6 +6759,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String docProseText(String text) {
         return text;
+    }
+
+    /**
+     * How the language writes the text of the deprecation marker in a documentation comment.
+     *
+     * @param text the text, on one line
+     * @return the text as it is printed
+     */
+    protected String deprecationDocText(String text) {
+        return docText().line(text);
     }
 
     /**
@@ -7582,8 +7740,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Puts the default User-Agent of the client, {@code <name>/<version> (<language>)}, where the templates
-     * read it.
+     * Puts the default User-Agent of the client, {@code <name>/<version> (<language>)}, and its product
+     * name alone, where the templates read them. The runtime joins the product name with the public version
+     * constant of the SDK, so the version is written once (D409).
      *
      * @param name the name of the package as its registry knows it
      * @param version the version of the package
@@ -7593,6 +7752,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String language = generator.endsWith("-plus")
                 ? generator.substring(0, generator.length() - "-plus".length())
                 : generator;
+        additionalProperties.put("userAgentProduct", name);
         additionalProperties.put("userAgentDefault", name + "/" + version + " (" + language + ")");
     }
 
@@ -9417,7 +9577,49 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         DecidedClient.decideRows(additionalProperties, exposed);
         opDecorator.put("exposedExtensions", exposed);
         opDecorator.put("hasExposedExtensions", !exposed.isEmpty());
+        // D971: the reason, the replacement and the dates in the deprecation marker.
+        if (op.isDeprecated) {
+            opDecorator.put("deprecationMessage", LifecycleNotes.deprecation(operation, this::replacementMethodName));
+        }
+        // D972: a pre-release operation says so in its description, and in a marker where the language has one.
+        final String preRelease = LifecycleNotes.preReleaseNote(operation);
+        if (preRelease != null) {
+            opDecorator.put("preRelease", LifecycleNotes.preRelease(operation));
+            op.notes = LifecycleNotes.append(op.notes, escapeText(preRelease));
+            op.unescapedNotes = LifecycleNotes.append(op.unescapedNotes, preRelease);
+        }
+        // D970: the reference page makes a call of the operation from its declaration.
+        opDecorator.put(ReferencePage.DECLARATION, operation);
         return op;
+    }
+
+    /**
+     * The method of the operation that replaces a deprecated one, as a caller of the SDK writes it. An id the
+     * document does not declare is printed as it is, with a warning.
+     */
+    private String replacementMethodName(final String operationId) {
+        final boolean declared = openAPI != null && openAPI.getPaths() != null && openAPI.getPaths().values().stream()
+                .flatMap(path -> path.readOperations().stream())
+                .anyMatch(each -> operationId.equals(each.getOperationId()));
+        if (!declared) {
+            LOGGER.warn("Spec warning: x-speakeasy-deprecation-replacement names the operation {}, which the"
+                    + " document does not declare", operationId);
+            return operationId;
+        }
+        final boolean streams = openAPI.getPaths().values().stream().flatMap(path -> path.readOperations().stream())
+                .filter(each -> operationId.equals(each.getOperationId()))
+                .anyMatch(each -> MixedStreamResponses.streamsOnly(openAPI, each));
+        return callerMethodName(toOperationId(streams ? operationId + "Stream" : operationId));
+    }
+
+    /**
+     * The name a caller writes for a method, where it differs from the name of the operation.
+     *
+     * @param methodName the name of the operation in the language
+     * @return the name of the method
+     */
+    protected String callerMethodName(String methodName) {
+        return methodName;
     }
 
     /**

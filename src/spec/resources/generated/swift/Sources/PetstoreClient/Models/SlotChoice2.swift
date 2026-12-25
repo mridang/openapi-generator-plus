@@ -72,6 +72,29 @@ public struct SlotChoice2: Codable, @unchecked Sendable {
     return _values.lazy.compactMap { $0 as? AnyCodable }.first
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onSlotChoice: Called with a `SlotChoice`.
+  ///   - onAnyCodable: Called with a `AnyCodable`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onSlotChoice: (SlotChoice) throws -> R,
+    onAnyCodable: (AnyCodable) throws -> R
+  ) rethrows -> R {
+    if let value = asSlotChoice {
+      return try onSlotChoice(value)
+    }
+    if let value = asAnyCodable {
+      return try onAnyCodable(value)
+    }
+    preconditionFailure("The SlotChoice2 union holds no declared variant")
+  }
+
   public init(from decoder: Decoder) throws {
     let container = try decoder.singleValueContainer()
     let data = try container.decode(AnyCodable.self)

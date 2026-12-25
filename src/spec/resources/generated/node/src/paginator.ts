@@ -65,6 +65,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
    * @param hasMore reads the `has_more` flag of a decoded page, or `undefined` when the list does not declare one
    * @param requestPath the path of the operation, for errors
    * @returns the paginator
+   * @internal
    */
   static ofCursor<T, C extends string | number, B>(
     start: C | null | undefined,
@@ -95,6 +96,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
    * @param hasMore reads the `has_more` flag of a decoded page, or `undefined` when the list does not declare one
    * @param requestPath the path of the operation, for errors
    * @returns the paginator
+   * @internal
    */
   static ofOffset<T, B>(
     start: number | null | undefined,
@@ -126,6 +128,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
    * @param hasMore reads the `has_more` flag of a decoded page, or `undefined` when the list does not declare one
    * @param requestPath the path of the operation, for errors
    * @returns the paginator
+   * @internal
    */
   static ofPage<T, B>(
     start: number | null | undefined,
@@ -155,6 +158,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
    * @param items reads the items of a decoded page
    * @param requestPath the path of the operation, for errors
    * @returns the paginator
+   * @internal
    */
   static ofLink<T, B>(
     baseUrl: string,
@@ -181,6 +185,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
    * @param next reads the next URL from a decoded page; absent, `null` or empty ends the list
    * @param requestPath the path of the operation, for errors
    * @returns the paginator
+   * @internal
    */
   static ofNextUrl<T, B>(
     baseUrl: string,

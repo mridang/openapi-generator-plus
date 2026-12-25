@@ -67,4 +67,32 @@ public abstract record CatalogEntry
             );
         }
     }
+
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onTrackEntry">Called with the held <c>TrackEntry</c>.</param>
+    /// <param name="onEpisodeEntry">Called with the held <c>EpisodeEntry</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<TrackEntry, TResult> onTrackEntry,
+        Func<EpisodeEntry, TResult> onEpisodeEntry
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onTrackEntry);
+        ArgumentNullException.ThrowIfNull(onEpisodeEntry);
+        if (this is TrackEntry heldTrackEntry)
+        {
+            return onTrackEntry(heldTrackEntry);
+        }
+        if (this is EpisodeEntry heldEpisodeEntry)
+        {
+            return onEpisodeEntry(heldEpisodeEntry);
+        }
+        throw new InvalidOperationException("The CatalogEntry union holds no declared variant");
+    }
 }

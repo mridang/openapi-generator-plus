@@ -543,6 +543,22 @@ describe Petstore::Client::Api::StoreApi do
         thread.join(2)
       end
     end
+
+    # bhv: serialization861
+    it 'a binary success body beside a JSON one is the bytes member of the union' do
+      receipt = '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}'
+      [[200, 'shelf'], [203, 'shelf'], [202, receipt], [203, receipt]].each do |status, body|
+        json = body == receipt
+        api, server, thread = new_store_api_for_mock(status, json ? 'application/json' : 'application/octet-stream', body)
+        begin
+          result = api.export_shelves
+          json ? _(result).must_be_kind_of(Petstore::Client::Models::ReservationReceipt) : _(result).must_equal('shelf')
+        ensure
+          server.close
+          thread.join(2)
+        end
+      end
+    end
   end
 
   describe 'error handling' do
@@ -680,6 +696,46 @@ describe Petstore::Client::Api::StoreApi do
         server.close
         thread.join(2)
       end
+    end
+  end
+
+  describe 'the retries of one call' do
+    # A server that answers 503 to every request and records them.
+    def unavailable
+      hits = Queue.new
+      server = RawServer.serve do |_server, socket, _hit, head|
+        RawHttp.read_body(socket, head)
+        hits << head
+        RawHttp.head(socket, 503, 'Retry-After: 0', 'Content-Length: 0')
+      end
+      config = Petstore::Client::Configuration.builder.base_url(server.url('')).build
+      [Petstore::Client::Api::StoreApi.new(Petstore::Client::DefaultApiClient.new, config), server, hits]
+    end
+
+    # bhv: retries976
+    it 'an operation whose document turns retries off is sent once whatever max retries and should_retry say' do
+      store, server, hits = unavailable
+      account = Petstore::Client::Models::Account.new(username: 'u', password: Petstore::Client::SecretString.new('p'))
+      options = Petstore::Client::Api::Options::CreateAccountOptions.new(max_retries: 3, should_retry: ->(_retry, _by_default) { true })
+
+      _(-> { store.create_account(account, options) }).must_raise Petstore::Client::Errors::ServiceUnavailableException
+      _(hits.length).must_equal 1
+    ensure
+      server&.close
+    end
+
+    # bhv: retries977
+    it 'the should_retry of the per call options decides for that call only' do
+      store, server, hits = unavailable
+      options = Petstore::Client::Api::Options::GetBySwatchOptions.new(should_retry: ->(_retry, _by_default) { false })
+      blue = Petstore::Client::Models::Swatch::BLUE
+
+      _(-> { store.get_by_swatch(blue, options) }).must_raise Petstore::Client::Errors::ServiceUnavailableException
+      _(hits.length).must_equal 1
+      _(-> { store.get_by_swatch(blue) }).must_raise Petstore::Client::Errors::ServiceUnavailableException
+      _(hits.length).must_equal 4
+    ensure
+      server&.close
     end
   end
 

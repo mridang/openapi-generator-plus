@@ -14,7 +14,8 @@ use std::future::Future;
 use std::sync::Arc;
 
 use crate::api::base_api::BaseApi;
-use crate::api::base_api::InvokeApiParams;
+use crate::api::base_api::CallAuth;
+use crate::api::base_api::OperationCall;
 use crate::api::options::*;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
@@ -74,8 +75,17 @@ impl ProblemsApi {
         self
     }
 
+    /// Sets the default query parameters of this API.
+    pub(crate) fn with_default_query_params(
+        mut self,
+        params: Vec<(String, crate::json_value::JsonValue)>,
+    ) -> Self {
+        self.base = self.base.with_default_query_params(params);
+        self
+    }
+
     /// Read a fallback, declaring a default response
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -105,7 +115,7 @@ impl ProblemsApi {
         }
     }
 
-    /// Performs the get_fallback operation and returns the full API result.
+    /// Read a fallback, declaring a default response, with its status code, headers and body.
     pub async fn get_fallback_with_http_info(
         &self,
         fallback_id: String,
@@ -115,22 +125,48 @@ impl ProblemsApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_fallback_invoke(fallback_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_fallback_prepared_call(fallback_id, options, None)?;
+        Ok(self.get_fallback_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_fallback operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_fallback_invoke(
+    /// Builds the request of get_fallback and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_fallback_as_request(
+        &self,
+        fallback_id: String,
+        options: Option<&GetFallbackOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_fallback_prepared_call(fallback_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_fallback operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_fallback_with_streaming_response(
+        &self,
+        fallback_id: String,
+        options: Option<&GetFallbackOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_fallback_prepared_call(fallback_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_fallback operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_fallback_prepared_call(
         &self,
         fallback_id: String,
         options: Option<&GetFallbackOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if fallback_id.is_empty() {
             return Err(Box::new(
@@ -175,10 +211,10 @@ impl ProblemsApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "ProblemsApi.get_fallback",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getFallback",
             url_template: "/fallbacks/{fallbackId}",
             query_params,
@@ -188,7 +224,7 @@ impl ProblemsApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ModelResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[(
@@ -197,18 +233,26 @@ impl ProblemsApi {
                     as crate::errors::api_exception::ErrorFactory,
             )],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). Pass the no-auth
-             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
-             * than falling back to the client-level authenticator, which would
-             * leak the client credential on reflect-style endpoints. */
-            auth: Some(crate::api::base_api::no_auth_sentinel()),
-        };
+             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
+             * suppress auth entirely rather than fall back to the client-level
+             * authenticator, which would leak the client credential on
+             * reflect-style endpoints. */
+            auth: CallAuth::NoAuth,
+        })
+    }
 
-        self.base.invoke_api_for_result::<ModelResult>(params).await
+    /// Sends a prepared call of the get_fallback operation and reads its response.
+    async fn get_fallback_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<ModelResult>(call.params())
+            .await
     }
 
     /// Read a member, declaring a 404 with a different schema
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -236,7 +280,7 @@ impl ProblemsApi {
         }
     }
 
-    /// Performs the get_member operation and returns the full API result.
+    /// Read a member, declaring a 404 with a different schema, with its status code, headers and body.
     pub async fn get_member_with_http_info(
         &self,
         member_id: String,
@@ -246,22 +290,48 @@ impl ProblemsApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_member_invoke(member_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_member_prepared_call(member_id, options, None)?;
+        Ok(self.get_member_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_member operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_member_invoke(
+    /// Builds the request of get_member and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_member_as_request(
+        &self,
+        member_id: String,
+        options: Option<&GetMemberOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_member_prepared_call(member_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_member operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_member_with_streaming_response(
+        &self,
+        member_id: String,
+        options: Option<&GetMemberOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_member_prepared_call(member_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_member operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_member_prepared_call(
         &self,
         member_id: String,
         options: Option<&GetMemberOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if member_id.is_empty() {
             return Err(Box::new(
@@ -303,10 +373,10 @@ impl ProblemsApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "ProblemsApi.get_member",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getMember",
             url_template: "/members/{memberId}",
             query_params,
@@ -316,7 +386,7 @@ impl ProblemsApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ModelResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[(
@@ -325,18 +395,26 @@ impl ProblemsApi {
                     as crate::errors::api_exception::ErrorFactory,
             )],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). Pass the no-auth
-             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
-             * than falling back to the client-level authenticator, which would
-             * leak the client credential on reflect-style endpoints. */
-            auth: Some(crate::api::base_api::no_auth_sentinel()),
-        };
+             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
+             * suppress auth entirely rather than fall back to the client-level
+             * authenticator, which would leak the client credential on
+             * reflect-style endpoints. */
+            auth: CallAuth::NoAuth,
+        })
+    }
 
-        self.base.invoke_api_for_result::<ModelResult>(params).await
+    /// Sends a prepared call of the get_member operation and reads its response.
+    async fn get_member_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<ModelResult>(call.params())
+            .await
     }
 
     /// Read a project, declaring a 404 with its own schema
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -364,7 +442,7 @@ impl ProblemsApi {
         }
     }
 
-    /// Performs the get_project operation and returns the full API result.
+    /// Read a project, declaring a 404 with its own schema, with its status code, headers and body.
     pub async fn get_project_with_http_info(
         &self,
         project_id: String,
@@ -374,22 +452,48 @@ impl ProblemsApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_project_invoke(project_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_project_prepared_call(project_id, options, None)?;
+        Ok(self.get_project_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_project operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_project_invoke(
+    /// Builds the request of get_project and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_project_as_request(
+        &self,
+        project_id: String,
+        options: Option<&GetProjectOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_project_prepared_call(project_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_project operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_project_with_streaming_response(
+        &self,
+        project_id: String,
+        options: Option<&GetProjectOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_project_prepared_call(project_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_project operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_project_prepared_call(
         &self,
         project_id: String,
         options: Option<&GetProjectOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if project_id.is_empty() {
             return Err(Box::new(
@@ -434,10 +538,10 @@ impl ProblemsApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "ProblemsApi.get_project",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getProject",
             url_template: "/projects/{projectId}",
             query_params,
@@ -447,7 +551,7 @@ impl ProblemsApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ModelResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[(
@@ -456,18 +560,26 @@ impl ProblemsApi {
                     as crate::errors::api_exception::ErrorFactory,
             )],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). Pass the no-auth
-             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
-             * than falling back to the client-level authenticator, which would
-             * leak the client credential on reflect-style endpoints. */
-            auth: Some(crate::api::base_api::no_auth_sentinel()),
-        };
+             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
+             * suppress auth entirely rather than fall back to the client-level
+             * authenticator, which would leak the client credential on
+             * reflect-style endpoints. */
+            auth: CallAuth::NoAuth,
+        })
+    }
 
-        self.base.invoke_api_for_result::<ModelResult>(params).await
+    /// Sends a prepared call of the get_project operation and reads its response.
+    async fn get_project_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<ModelResult>(call.params())
+            .await
     }
 
     /// Read a range, declaring one schema for every 4XX status
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -495,7 +607,7 @@ impl ProblemsApi {
         }
     }
 
-    /// Performs the get_range operation and returns the full API result.
+    /// Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
     pub async fn get_range_with_http_info(
         &self,
         range_id: String,
@@ -505,22 +617,48 @@ impl ProblemsApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_range_invoke(range_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_range_prepared_call(range_id, options, None)?;
+        Ok(self.get_range_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_range operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_range_invoke(
+    /// Builds the request of get_range and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_range_as_request(
+        &self,
+        range_id: String,
+        options: Option<&GetRangeOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_range_prepared_call(range_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_range operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_range_with_streaming_response(
+        &self,
+        range_id: String,
+        options: Option<&GetRangeOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_range_prepared_call(range_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_range operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_range_prepared_call(
         &self,
         range_id: String,
         options: Option<&GetRangeOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if range_id.is_empty() {
             return Err(Box::new(
@@ -562,10 +700,10 @@ impl ProblemsApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "ProblemsApi.get_range",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getRange",
             url_template: "/ranges/{rangeId}",
             query_params,
@@ -575,7 +713,7 @@ impl ProblemsApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ModelResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[(
@@ -584,18 +722,26 @@ impl ProblemsApi {
                     as crate::errors::api_exception::ErrorFactory,
             )],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). Pass the no-auth
-             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
-             * than falling back to the client-level authenticator, which would
-             * leak the client credential on reflect-style endpoints. */
-            auth: Some(crate::api::base_api::no_auth_sentinel()),
-        };
+             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
+             * suppress auth entirely rather than fall back to the client-level
+             * authenticator, which would leak the client credential on
+             * reflect-style endpoints. */
+            auth: CallAuth::NoAuth,
+        })
+    }
 
-        self.base.invoke_api_for_result::<ModelResult>(params).await
+    /// Sends a prepared call of the get_range operation and reads its response.
+    async fn get_range_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<ModelResult>(call.params())
+            .await
     }
 
     /// Read an upstream, declaring one schema for every 5XX status
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -625,7 +771,7 @@ impl ProblemsApi {
         }
     }
 
-    /// Performs the get_upstream operation and returns the full API result.
+    /// Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
     pub async fn get_upstream_with_http_info(
         &self,
         upstream_id: String,
@@ -635,22 +781,48 @@ impl ProblemsApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_upstream_invoke(upstream_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_upstream_prepared_call(upstream_id, options, None)?;
+        Ok(self.get_upstream_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_upstream operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_upstream_invoke(
+    /// Builds the request of get_upstream and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_upstream_as_request(
+        &self,
+        upstream_id: String,
+        options: Option<&GetUpstreamOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_upstream_prepared_call(upstream_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_upstream operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_upstream_with_streaming_response(
+        &self,
+        upstream_id: String,
+        options: Option<&GetUpstreamOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_upstream_prepared_call(upstream_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_upstream operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_upstream_prepared_call(
         &self,
         upstream_id: String,
         options: Option<&GetUpstreamOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if upstream_id.is_empty() {
             return Err(Box::new(
@@ -695,10 +867,10 @@ impl ProblemsApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "ProblemsApi.get_upstream",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getUpstream",
             url_template: "/upstreams/{upstreamId}",
             query_params,
@@ -708,7 +880,7 @@ impl ProblemsApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ModelResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[(
@@ -717,18 +889,26 @@ impl ProblemsApi {
                     as crate::errors::api_exception::ErrorFactory,
             )],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). Pass the no-auth
-             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
-             * than falling back to the client-level authenticator, which would
-             * leak the client credential on reflect-style endpoints. */
-            auth: Some(crate::api::base_api::no_auth_sentinel()),
-        };
+             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
+             * suppress auth entirely rather than fall back to the client-level
+             * authenticator, which would leak the client credential on
+             * reflect-style endpoints. */
+            auth: CallAuth::NoAuth,
+        })
+    }
 
-        self.base.invoke_api_for_result::<ModelResult>(params).await
+    /// Sends a prepared call of the get_upstream operation and reads its response.
+    async fn get_upstream_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<ModelResult>(call.params())
+            .await
     }
 
     /// Take a lock, declaring one schema under two statuses
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -757,7 +937,7 @@ impl ProblemsApi {
         }
     }
 
-    /// Performs the take_lock operation and returns the full API result.
+    /// Take a lock, declaring one schema under two statuses, with its status code, headers and body.
     pub async fn take_lock_with_http_info(
         &self,
         lock_id: String,
@@ -767,22 +947,48 @@ impl ProblemsApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.take_lock_invoke(lock_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.take_lock_prepared_call(lock_id, options, None)?;
+        Ok(self.take_lock_invoke(call).await?)
     }
 
-    /// Shared implementation for the take_lock operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn take_lock_invoke(
+    /// Builds the request of take_lock and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn take_lock_as_request(
+        &self,
+        lock_id: String,
+        options: Option<&TakeLockOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.take_lock_prepared_call(lock_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the take_lock operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn take_lock_with_streaming_response(
+        &self,
+        lock_id: String,
+        options: Option<&TakeLockOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.take_lock_prepared_call(lock_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the take_lock operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn take_lock_prepared_call(
         &self,
         lock_id: String,
         options: Option<&TakeLockOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if lock_id.is_empty() {
             return Err(Box::new(
@@ -824,10 +1030,10 @@ impl ProblemsApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "ProblemsApi.take_lock",
             method: "PUT",
-            path: &path,
+            path,
             operation_id: "takeLock",
             url_template: "/locks/{lockId}",
             query_params,
@@ -837,7 +1043,7 @@ impl ProblemsApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ModelResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[
@@ -853,82 +1059,174 @@ impl ProblemsApi {
                 ),
             ],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). Pass the no-auth
-             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
-             * than falling back to the client-level authenticator, which would
-             * leak the client credential on reflect-style endpoints. */
-            auth: Some(crate::api::base_api::no_auth_sentinel()),
-        };
+             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
+             * suppress auth entirely rather than fall back to the client-level
+             * authenticator, which would leak the client credential on
+             * reflect-style endpoints. */
+            auth: CallAuth::NoAuth,
+        })
+    }
 
-        self.base.invoke_api_for_result::<ModelResult>(params).await
+    /// Sends a prepared call of the take_lock operation and reads its response.
+    async fn take_lock_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<ModelResult>(call.params())
+            .await
     }
 }
 
 /// The contract of [`ProblemsApi`]: every operation of the Problems API group and its
-/// `_with_http_info` variant. Depend on it (`fn f<A: ProblemsApiTrait>(api: &A)`) to substitute a
+/// variants. Depend on it (`fn f<A: ProblemsApiTrait>(api: &A)`) to substitute a
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait ProblemsApiTrait {
+    /// The `get_fallback` operation.
     fn get_fallback(
         &self,
         fallback_id: String,
         options: Option<&GetFallbackOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
+    /// The `get_fallback` operation with its status code, headers and body.
     fn get_fallback_with_http_info(
         &self,
         fallback_id: String,
         options: Option<&GetFallbackOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
+    /// The request of the `get_fallback` operation, built and not sent.
+    fn get_fallback_as_request(
+        &self,
+        fallback_id: String,
+        options: Option<&GetFallbackOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_fallback` operation with its body unread and undecoded.
+    fn get_fallback_with_streaming_response(
+        &self,
+        fallback_id: String,
+        options: Option<&GetFallbackOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_member` operation.
     fn get_member(
         &self,
         member_id: String,
         options: Option<&GetMemberOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
+    /// The `get_member` operation with its status code, headers and body.
     fn get_member_with_http_info(
         &self,
         member_id: String,
         options: Option<&GetMemberOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
+    /// The request of the `get_member` operation, built and not sent.
+    fn get_member_as_request(
+        &self,
+        member_id: String,
+        options: Option<&GetMemberOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_member` operation with its body unread and undecoded.
+    fn get_member_with_streaming_response(
+        &self,
+        member_id: String,
+        options: Option<&GetMemberOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_project` operation.
     fn get_project(
         &self,
         project_id: String,
         options: Option<&GetProjectOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
+    /// The `get_project` operation with its status code, headers and body.
     fn get_project_with_http_info(
         &self,
         project_id: String,
         options: Option<&GetProjectOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
+    /// The request of the `get_project` operation, built and not sent.
+    fn get_project_as_request(
+        &self,
+        project_id: String,
+        options: Option<&GetProjectOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_project` operation with its body unread and undecoded.
+    fn get_project_with_streaming_response(
+        &self,
+        project_id: String,
+        options: Option<&GetProjectOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_range` operation.
     fn get_range(
         &self,
         range_id: String,
         options: Option<&GetRangeOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
+    /// The `get_range` operation with its status code, headers and body.
     fn get_range_with_http_info(
         &self,
         range_id: String,
         options: Option<&GetRangeOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
+    /// The request of the `get_range` operation, built and not sent.
+    fn get_range_as_request(
+        &self,
+        range_id: String,
+        options: Option<&GetRangeOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_range` operation with its body unread and undecoded.
+    fn get_range_with_streaming_response(
+        &self,
+        range_id: String,
+        options: Option<&GetRangeOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `get_upstream` operation.
     fn get_upstream(
         &self,
         upstream_id: String,
         options: Option<&GetUpstreamOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
+    /// The `get_upstream` operation with its status code, headers and body.
     fn get_upstream_with_http_info(
         &self,
         upstream_id: String,
         options: Option<&GetUpstreamOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
+    /// The request of the `get_upstream` operation, built and not sent.
+    fn get_upstream_as_request(
+        &self,
+        upstream_id: String,
+        options: Option<&GetUpstreamOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_upstream` operation with its body unread and undecoded.
+    fn get_upstream_with_streaming_response(
+        &self,
+        upstream_id: String,
+        options: Option<&GetUpstreamOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+    /// The `take_lock` operation.
     fn take_lock(
         &self,
         lock_id: String,
         options: Option<&TakeLockOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
+    /// The `take_lock` operation with its status code, headers and body.
     fn take_lock_with_http_info(
         &self,
         lock_id: String,
         options: Option<&TakeLockOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
+    /// The request of the `take_lock` operation, built and not sent.
+    fn take_lock_as_request(
+        &self,
+        lock_id: String,
+        options: Option<&TakeLockOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `take_lock` operation with its body unread and undecoded.
+    fn take_lock_with_streaming_response(
+        &self,
+        lock_id: String,
+        options: Option<&TakeLockOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
 }
 
 impl ProblemsApiTrait for ProblemsApi {
@@ -947,6 +1245,22 @@ impl ProblemsApiTrait for ProblemsApi {
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>> {
         ProblemsApi::get_fallback_with_http_info(self, fallback_id, options)
     }
+
+    fn get_fallback_as_request(
+        &self,
+        fallback_id: String,
+        options: Option<&GetFallbackOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        ProblemsApi::get_fallback_as_request(self, fallback_id, options)
+    }
+
+    fn get_fallback_with_streaming_response(
+        &self,
+        fallback_id: String,
+        options: Option<&GetFallbackOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        ProblemsApi::get_fallback_with_streaming_response(self, fallback_id, options)
+    }
     fn get_member(
         &self,
         member_id: String,
@@ -961,6 +1275,22 @@ impl ProblemsApiTrait for ProblemsApi {
         options: Option<&GetMemberOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>> {
         ProblemsApi::get_member_with_http_info(self, member_id, options)
+    }
+
+    fn get_member_as_request(
+        &self,
+        member_id: String,
+        options: Option<&GetMemberOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        ProblemsApi::get_member_as_request(self, member_id, options)
+    }
+
+    fn get_member_with_streaming_response(
+        &self,
+        member_id: String,
+        options: Option<&GetMemberOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        ProblemsApi::get_member_with_streaming_response(self, member_id, options)
     }
     fn get_project(
         &self,
@@ -977,6 +1307,22 @@ impl ProblemsApiTrait for ProblemsApi {
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>> {
         ProblemsApi::get_project_with_http_info(self, project_id, options)
     }
+
+    fn get_project_as_request(
+        &self,
+        project_id: String,
+        options: Option<&GetProjectOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        ProblemsApi::get_project_as_request(self, project_id, options)
+    }
+
+    fn get_project_with_streaming_response(
+        &self,
+        project_id: String,
+        options: Option<&GetProjectOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        ProblemsApi::get_project_with_streaming_response(self, project_id, options)
+    }
     fn get_range(
         &self,
         range_id: String,
@@ -991,6 +1337,22 @@ impl ProblemsApiTrait for ProblemsApi {
         options: Option<&GetRangeOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>> {
         ProblemsApi::get_range_with_http_info(self, range_id, options)
+    }
+
+    fn get_range_as_request(
+        &self,
+        range_id: String,
+        options: Option<&GetRangeOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        ProblemsApi::get_range_as_request(self, range_id, options)
+    }
+
+    fn get_range_with_streaming_response(
+        &self,
+        range_id: String,
+        options: Option<&GetRangeOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        ProblemsApi::get_range_with_streaming_response(self, range_id, options)
     }
     fn get_upstream(
         &self,
@@ -1007,6 +1369,22 @@ impl ProblemsApiTrait for ProblemsApi {
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>> {
         ProblemsApi::get_upstream_with_http_info(self, upstream_id, options)
     }
+
+    fn get_upstream_as_request(
+        &self,
+        upstream_id: String,
+        options: Option<&GetUpstreamOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        ProblemsApi::get_upstream_as_request(self, upstream_id, options)
+    }
+
+    fn get_upstream_with_streaming_response(
+        &self,
+        upstream_id: String,
+        options: Option<&GetUpstreamOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        ProblemsApi::get_upstream_with_streaming_response(self, upstream_id, options)
+    }
     fn take_lock(
         &self,
         lock_id: String,
@@ -1021,5 +1399,21 @@ impl ProblemsApiTrait for ProblemsApi {
         options: Option<&TakeLockOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>> {
         ProblemsApi::take_lock_with_http_info(self, lock_id, options)
+    }
+
+    fn take_lock_as_request(
+        &self,
+        lock_id: String,
+        options: Option<&TakeLockOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        ProblemsApi::take_lock_as_request(self, lock_id, options)
+    }
+
+    fn take_lock_with_streaming_response(
+        &self,
+        lock_id: String,
+        options: Option<&TakeLockOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        ProblemsApi::take_lock_with_streaming_response(self, lock_id, options)
     }
 }

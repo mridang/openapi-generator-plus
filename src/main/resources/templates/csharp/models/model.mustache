@@ -176,6 +176,9 @@ public record {{classname}}
         return MatchedInstances.OfType<{{{typeText}}}>().Select(instance => ({{{typeText}}}?)instance).FirstOrDefault();
     }
 {{/vendorExtensions.cs.variantRows}}
+{{#vendorExtensions.cs.matches}}
+{{>models/union_match}}
+{{/vendorExtensions.cs.matches}}
 
     internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
     {

@@ -21,6 +21,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -166,13 +167,31 @@ func (c *DefaultApiClient) retryPolicy() (int, time.Duration) {
 // key for a call with this method, or an empty string when the call gets none:
 // the option is off, the method is safe, or the default headers of the
 // transport already carry that header.
-func (c *DefaultApiClient) idempotencyHeaderFor(method string) string {
+func (c *DefaultApiClient) idempotencyHeaderFor(method string, omitted []string) string {
 	switch strings.ToUpper(method) {
 	case "GET", "HEAD", "OPTIONS", "TRACE", "":
 		return ""
 	}
-	name := c.transportOptions.IdempotencyHeader()
-	if name == "" || hasHeader(c.transportOptions.DefaultHeaders(), name) {
+	return c.unlessDefault(c.transportOptions.IdempotencyHeader(), omitted)
+}
+
+// attemptHeader returns the name of the header that carries the attempt number,
+// or an empty string when the option is off or a default header of the transport
+// already has that name.
+func (c *DefaultApiClient) attemptHeader(omitted []string) string {
+	return c.unlessDefault(c.transportOptions.AttemptHeader(), omitted)
+}
+
+// compressesRequests reports whether the bodies of a call are gzipped. A default
+// Content-Encoding header says that the caller encodes them already.
+func (c *DefaultApiClient) compressesRequests(omitted []string) bool {
+	return c.transportOptions.CompressRequests() && c.unlessDefault("Content-Encoding", omitted) != ""
+}
+
+// unlessDefault returns name, or an empty string when a default header of the
+// transport that the call does not leave out has it.
+func (c *DefaultApiClient) unlessDefault(name string, omitted []string) string {
+	if hasHeader(withoutHeaders(c.transportOptions.DefaultHeaders(), omitted), name) {
 		return ""
 	}
 	return name
@@ -295,6 +314,19 @@ func mergeHeaders(dst, src map[string]string) {
 	}
 }
 
+// withoutHeaders returns headers without those that names lists, in any case. It
+// returns headers itself when there is nothing to leave out.
+func withoutHeaders(headers map[string]string, names []string) map[string]string {
+	if len(names) == 0 {
+		return headers
+	}
+	kept := maps.Clone(headers)
+	for _, name := range names {
+		removeHeader(kept, name)
+	}
+	return kept
+}
+
 // removeHeader deletes every spelling of name from headers.
 func removeHeader(headers map[string]string, name string) {
 	for k := range headers {
@@ -312,7 +344,11 @@ func removeHeader(headers map[string]string, name string) {
 func (c *DefaultApiClient) prepareRequest(method string, headers map[string]string, body any, opts *RequestOptions, streamed bool) (map[string]string, io.Reader, *BodySource, error) {
 	merged := make(map[string]string)
 	if opts == nil || (!opts.NoDefaultHeaders && (opts.Context == nil || opts.Context.Value(authRequestContextKey{}) == nil)) {
-		mergeHeaders(merged, c.transportOptions.DefaultHeaders())
+		defaults := c.transportOptions.DefaultHeaders()
+		if opts != nil {
+			defaults = withoutHeaders(defaults, opts.OmitDefaultHeaders)
+		}
+		mergeHeaders(merged, defaults)
 	}
 	mergeHeaders(merged, headers)
 	if !hasHeader(merged, "User-Agent") {
@@ -1352,10 +1388,10 @@ func newPolicyClient(opts *TransportOptions, transport http.RoundTripper) *http.
 				/* A caller default header or a custom authenticator may carry a
 				 * credential under any name, so every header the string forms
 				 * already treat as a secret (S15) goes too. The idempotency
-				 * header holds no credential, and the same key belongs on every
-				 * hop of the call. */
+				 * header and the attempt number hold no credential, and belong on
+				 * every hop of the call. */
 				for name := range req.Header {
-					if isSecretHeaderName(name) && !strings.EqualFold(name, opts.IdempotencyHeader()) {
+					if isSecretHeaderName(name) && !strings.EqualFold(name, opts.IdempotencyHeader()) && !strings.EqualFold(name, opts.AttemptHeader()) {
 						req.Header.Del(name)
 					}
 				}
@@ -1372,6 +1408,7 @@ func newPolicyClient(opts *TransportOptions, transport http.RoundTripper) *http.
 			if prevStatus == 303 || !hasBody {
 				req.Header.Del("Content-Length")
 				req.Header.Del("Content-Type")
+				req.Header.Del("Content-Encoding")
 			}
 			return nil
 		}

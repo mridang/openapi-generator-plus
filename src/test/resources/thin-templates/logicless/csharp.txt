@@ -103,6 +103,7 @@ template csharp/api_client.mustache
 template csharp/api_exception.mustache
 template csharp/api_response.mustache
 template csharp/api_result.mustache
+template csharp/built_request.mustache
 template csharp/api_stream_response.mustache
 template csharp/auth/api_key_authenticator.mustache
 template csharp/auth/api_key_location.mustache
@@ -117,6 +118,7 @@ template csharp/auth/oauth/oauth2_client_credentials_authenticator.mustache
 template csharp/auth/oauth/oauth2_device_authorization_authenticator.mustache
 template csharp/auth/oauth/oauth2_implicit_authenticator.mustache
 template csharp/auth/oauth/oauth2_password_authenticator.mustache
+template csharp/auth/oauth/oauth2_token.mustache
 template csharp/auth/oauth/oauth2_token_manager.mustache
 template csharp/auth/oauth/openid_connect_authenticator.mustache
 template csharp/authenticator.mustache
@@ -273,6 +275,7 @@ loop templated
 template csharp/test/ApiExceptionTest.mustache
 loop csFirstErrorSchemas
 template csharp/test/BaseApiTest.mustache
+template csharp/test/PaginatorTest.mustache
 template csharp/test/BasicAuthenticatorTest.mustache
 template csharp/test/ClientTest.mustache
 loop csSchemeBlocks
@@ -357,6 +360,9 @@ template csharp/api/api_form_blocks.mustache
 template csharp/api/api_cookie_blocks.mustache
 template csharp/api/api_buffered_call.mustache
 template csharp/api/api_interface_buffered_call.mustache
+template csharp/api/api_interface_companions.mustache
+template csharp/api/api_request.mustache
+template csharp/api/api_streaming_response.mustache
 template csharp/model_property.mustache
 template csharp/models/model_object.mustache
 template csharp/models/model_exclusive_union.mustache
@@ -368,6 +374,9 @@ template csharp/models/model_object_declaration_without_required_note_open_prope
 template csharp/models/model_own_deserialization.mustache
 template csharp/models/model_object_has_noted_required_open_properties.mustache
 template csharp/models/model_guards_any.mustache
+template csharp/code_samples.mustache
+template csharp/reference.mustache
+template csharp/reference_call.mustache
 loop vendorExtensions.cs.orderedTable
 loop itemReads
 loop vendorExtensions.cs.dispatches
@@ -419,3 +428,15 @@ loop vendorExtensions.cs.converterLines
 loop vendorExtensions.cs.baseConstructorLines
 loop vendorExtensions.cs.openPropertyDocLines
 loop vendorExtensions.cs.structuralEqualsCalls
+loop calls
+loop codeSamples
+loop deprecations
+loop referenceGroups
+loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls
+loop vendorExtensions.cs.plainSummaryTexts
+template csharp/models/union_match.mustache
+loop vendorExtensions.cs.matches
+loop matchCases

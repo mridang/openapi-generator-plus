@@ -6,6 +6,7 @@ import importlib
 import inspect
 import json
 import os
+import re
 import sys
 
 import pytest
@@ -385,6 +386,21 @@ class TestReadmeAndSkillsText:
         for name in ("`offset`", "`page`", "`has_more`", "`next_url`"):
             assert name in self._read("README.md")
 
+    @pytest.mark.bhv("metadata040")
+    def test_the_makefile_has_the_target_names_that_every_sdk_shares(self) -> None:
+        makefile = self._read("Makefile")
+        for target in (
+            "install",
+            "build",
+            "test",
+            "lint",
+            "format",
+            "analyze",
+            "docs",
+            "clean",
+        ):
+            assert f"\n{target}:" in makefile
+
     @pytest.mark.bhv("langpython090")
     def test_skills_install_command_uses_the_manifest_name(self) -> None:
         assert f"pip install {self._manifest_name()}\n" in self._read("SKILLS.md")
@@ -702,6 +718,19 @@ class TestReadmeAndSkillsText:
         assert "\nexamples-run: examples\n" in makefile
         assert "mypy examples/" in makefile
 
+    @pytest.mark.bhv("examples007")
+    def test_the_reference_has_every_operation_and_a_call_of_each_one_that_is_not_deprecated(
+        self,
+    ) -> None:
+        operations = re.findall(
+            r"^\| `\w+` \| `[A-Z]+ ", self._read("README.md"), re.MULTILINE
+        )
+        sections = self._read("REFERENCE.md").split("\n### ")[1:]
+        assert len(sections) == len(operations)
+        for section in sections:
+            deprecated = "\nDeprecated: " in section
+            assert ("\n```python file\n" in section) is not deprecated, section
+
 
 class TestOptionsImmutability:
     @pytest.mark.bhv("options063")
@@ -765,6 +794,8 @@ class TestOptionsPerCallSettings:
     ) -> None:
         with pytest.raises(ValueError, match="Invalid maxRetries"):
             self._options()(max_retries=max_retries)
+        with pytest.raises(ValueError, match="Invalid shouldRetry"):
+            self._options()(should_retry=max_retries)
 
     @pytest.mark.parametrize("timeout, max_retries", [(0, None), (None, -1)])
     @pytest.mark.bhv("misc055")
@@ -1349,6 +1380,13 @@ class TestEveryOperationTakesOptions:
             "StoreApi",
             "export_orders_sequence_stream",
             "ExportOrdersSequenceOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
+            "export_shelves",
+            "ExportShelvesOptions",
             True,
         ),
         (

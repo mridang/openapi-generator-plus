@@ -2127,6 +2127,25 @@ private final class HopCounter: @unchecked Sendable {
         #expect(absent("Authorization", from: landed))
     }
 
+    /* The redirect settings of the options apply to the requests a caller-supplied session carries. */
+    // bhv: langswift119
+    @Test("the redirect settings of the options apply to a caller supplied session")
+    func testTheRedirectSettingsOfTheOptionsApplyToACallerSuppliedSession() async throws {
+        let server = try LoopbackServer { _, _ in .redirect(302, to: "/loop") }
+        defer { server.stop() }
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
+        let returned = try await client(TransportOptionsBuilder().session(session).followRedirects(false)).sendRequest(
+            method: "GET", url: server.origin + "/start", headers: [:], body: nil)
+        #expect(returned.statusCode == 302)
+        #expect(server.requests.count == 1)
+        let error = await #expect(throws: ApiException.self) {
+            _ = try await client(follow().session(session).maxRedirects(1)).sendRequest(
+                method: "GET", url: server.origin + "/start", headers: [:], body: nil)
+        }
+        #expect(error?.message == DefaultApiClient.tooManyRedirectsMessage(limit: 1))
+    }
+
     // MARK: - Limits and refusals
 
     /* A redirect past the limit raises a too-many-redirects error carrying the 3xx status and the canonical message. */

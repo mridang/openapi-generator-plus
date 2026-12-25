@@ -88,6 +88,14 @@ class RubyOperationValuesTest {
     }
 
     @Test
+    void theRetryCountIsPassedOnlyWhenTheDocumentTurnsRetriesOff() {
+        final CodegenOperation op = operation();
+        assertEquals(List.of(), decide(op, new HashMap<>()).get("maxRetriesArgument"));
+        op.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+        assertEquals(List.of("0"), decide(op, new HashMap<>()).get("maxRetriesArgument"));
+    }
+
+    @Test
     void anOperationWithoutDecisionsGetsNoValues() {
         final CodegenOperation op = operation();
         VALUES.putOperation(op, Map.of());
@@ -342,13 +350,31 @@ class RubyOperationValuesTest {
         optionsArgument.put("isOptions", true);
         decorators.put("signatureArgs", List.of(optionsArgument));
         final Map<?, ?> plain = decide(operation(), decorators);
-        assertEquals("per-call options: the optional timeout, headers and max_retries",
+        assertEquals("The per-call timeout, retry count, headers, raw query, raw body, omitted headers,"
+                + " request URL and retry decision.",
                 ((Map<?, ?>) ((List<?>) Objects.requireNonNull(plain.get("options"))).get(0)).get("optionDoc"));
         decorators.put("hasOptionsParam", true);
         final Map<?, ?> parameters = decide(operation(), decorators);
-        assertEquals("per-call options: the optional timeout, headers and max_retries, plus the query, header,"
-                + " form and cookie parameters",
+        assertEquals("The query, header, form and cookie parameters, and the per-call timeout, retry count, headers,"
+                + " raw query, raw body, omitted headers, request URL and retry decision.",
                 ((Map<?, ?>) ((List<?>) Objects.requireNonNull(parameters.get("options"))).get(0)).get("optionDoc"));
+    }
+
+    @Test
+    void anOperationDescribesItsCallInOnePrivateMethodThatEveryOtherMethodUses() {
+        assertEquals("list_pets_call_description", RubyOperationValues.describeName("list_pets"));
+        assertEquals("", RubyOperationValues.describeName(""));
+        final Map<String, Object> decorators = new HashMap<>(Map.of("helperName", "list_pets"));
+        assertEquals("list_pets_call_description", decide(operation(), decorators).get("describeName"));
+        decorators.put("signatureArgsNoServer", List.of(slotArgument("pet_id", "path", false)));
+        assertEquals("pet_id, server: server", decide(withFlags(false, true), decorators).get("describeArgs"));
+        assertEquals("pet_id", decide(operation(), decorators).get("requestDeclParams"));
+        assertEquals("", decide(operation(), decorators).get("requestStreamArg"));
+        decorators.put("streamOnly", true);
+        assertEquals("pet_id, stream_options = nil", decide(operation(), decorators).get("requestDeclParams"));
+        assertEquals(", stream_options", decide(operation(), decorators).get("requestStreamArg"));
+        decorators.put("pagination", Map.of("isUrlPaged", true));
+        assertEquals("pet_id", decide(withFlags(false, true), decorators).get("describeArgs"));
     }
 
     @Test
@@ -625,8 +651,8 @@ class RubyOperationValuesTest {
     void aDeprecatedParameterNotesItsDeprecationOnTheDocLine() {
         final CodegenParameter deprecated = new CodegenParameter();
         deprecated.isDeprecated = true;
-        assertEquals(" (deprecated)", parameter(deprecated).get("deprecatedNote"));
-        assertEquals("", parameter(new CodegenParameter()).get("deprecatedNote"));
+        assertEquals(" (optional) (deprecated)", parameter(deprecated).get("deprecatedNote"));
+        assertEquals(" (optional)", parameter(new CodegenParameter()).get("deprecatedNote"));
     }
 
     @Test

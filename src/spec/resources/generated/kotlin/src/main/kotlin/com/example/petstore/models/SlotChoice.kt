@@ -86,6 +86,25 @@ class SlotChoice(
     /** The held variant as a [NumberChoice], or null when this union holds another variant. */
     fun asNumberChoice(): NumberChoice? = actualInstance as? NumberChoice
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onTextChoice called with the held [TextChoice]
+     * @param onNumberChoice called with the held [NumberChoice]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onTextChoice: (TextChoice) -> R,
+        onNumberChoice: (NumberChoice) -> R,
+    ): R {
+        asTextChoice()?.let { return onTextChoice(it) }
+        asNumberChoice()?.let { return onNumberChoice(it) }
+        throw IllegalStateException("The SlotChoice union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [TextChoice] as this union. */
         fun fromTextChoice(value: TextChoice): SlotChoice = SlotChoice(value)

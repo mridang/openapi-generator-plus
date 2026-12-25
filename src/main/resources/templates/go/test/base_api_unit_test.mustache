@@ -3,6 +3,7 @@ package {{packageName}}
 
 import (
 	"bytes"
+	"compress/gzip"
 	"{{packageName}}/pkg/auth"
 	"{{packageName}}/pkg/models"
 	"context"
@@ -808,7 +809,7 @@ func TestBaseApi_ANestedMultipartBodyKeepsTheOrderOfTheObjectAndRefusesALineBrea
 	}
 }
 
-// bhv: langgo162
+// bhv: serializationwire514
 func TestBaseApi_AFieldOfAnExplodedObjectAndAParameterOfItsNameAreBothSentInDeclarationOrder(t *testing.T) {
 	t.Parallel()
 	criteria, err := serializeStyledChecked("criteria", map[string]any{"limit": 5}, "query", "object", "", "form", true)
@@ -829,6 +830,7 @@ func TestBaseApi_AFieldOfAnExplodedObjectAndAParameterOfItsNameAreBothSentInDecl
 type attemptReply struct {
 	status  int
 	headers map[string]string
+	body    string
 	drop    bool
 }
 
@@ -839,6 +841,8 @@ type attemptServer struct {
 	*httptest.Server
 	mu     sync.Mutex
 	sent   []http.Header
+	lines  []string // the method and the request target of each request
+	bodies [][]byte
 	onSend func()
 }
 
@@ -846,12 +850,15 @@ func serveAttempts(t *testing.T, replies ...attemptReply) *attemptServer {
 	t.Helper()
 	server := &attemptServer{}
 	server.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
 		server.mu.Lock()
 		reply := attemptReply{status: http.StatusOK}
 		if len(server.sent) < len(replies) {
 			reply = replies[len(server.sent)]
 		}
 		server.sent = append(server.sent, r.Header.Clone())
+		server.lines = append(server.lines, r.Method+" "+r.RequestURI)
+		server.bodies = append(server.bodies, body)
 		server.mu.Unlock()
 		if server.onSend != nil {
 			server.onSend()
@@ -868,7 +875,10 @@ func serveAttempts(t *testing.T, replies ...attemptReply) *attemptServer {
 			w.Header().Set(name, value)
 		}
 		w.WriteHeader(reply.status)
-		_, _ = w.Write([]byte(`{}`))
+		if reply.body == "" {
+			reply.body = `{}`
+		}
+		_, _ = w.Write([]byte(reply.body))
 	}))
 	t.Cleanup(server.Close)
 	return server
@@ -973,10 +983,13 @@ type attemptCall struct {
 	configure     func(*TransportOptionsBuilder)
 	defaults      map[string]string
 	callHeaders   map[string]string
+	maxRetries    *int
 	authenticator Authenticator
 	hook          CallHook
 	log           *attemptLog
 	stream        bool
+	body          any
+	shouldRetry   func(retry RetryInfo, byDefault bool) bool
 }
 
 func (c attemptCall) send(t *testing.T, server *attemptServer) (*attemptClock, error) {
@@ -1003,7 +1016,8 @@ func (c attemptCall) send(t *testing.T, server *attemptServer) (*attemptClock, e
 		path:        "/things",
 		accepts:     []string{"application/json"},
 		contentType: "application/json",
-		settings:    &callSettings{headers: c.callHeaders},
+		body:        c.body,
+		settings:    &callSettings{headers: c.callHeaders, maxRetries: c.maxRetries, shouldRetry: c.shouldRetry},
 		call:        call,
 	}
 	base := newBaseApi(client, config, c.authenticator)
@@ -1094,6 +1108,24 @@ func TestBaseApiUnit_ACallGetsOneGeneratedIdempotencyKeyAndEveryRetryRedirectAnd
 	}
 	if keys := server.values(name); !slices.Equal(keys, []string{"from-hook", "from-hook"}) {
 		t.Errorf("expected the key of the hook on both requests, got %q", keys)
+	}
+}
+
+// bhv: langgo860
+func TestBaseApiUnit_TheReplayAfterA401HasTheRetriesTheFirstSendLeft(t *testing.T) {
+	t.Parallel()
+	server := serveAttempts(t,
+		attemptReply{status: 503}, attemptReply{status: 401}, attemptReply{status: 503}, attemptReply{status: 503})
+	call := attemptCall{method: "GET", authenticator: &attemptTokens{}, configure: func(b *TransportOptionsBuilder) {
+		b.MaxRetries(2)
+	}}
+	_, err := call.send(t, server)
+	var unavailable *pkgerrors.ServiceUnavailableException
+	if !errors.As(err, &unavailable) {
+		t.Fatalf("expected the 503 of the last retry, got %v", err)
+	}
+	if got := len(server.values("Authorization")); got != 4 {
+		t.Errorf("expected 4 requests, got %d", got)
 	}
 }
 
@@ -1263,5 +1295,329 @@ func TestBaseApiUnit_APanicInTheRetryNotificationIsSwallowedAndAChainTellsItsObs
 	}
 	if !slices.Equal(plain, []string{"start plain", "finish plain"}) || len(last.retries) != 1 || last.retries[0] != first.retries[0] {
 		t.Errorf("expected every observer to be told the same, got %v, %+v and %+v", plain, first.retries, last.retries)
+	}
+}
+
+// sendsWith answers every request with the reply, buffered and streamed, and returns
+// how often the call was sent, which is the same for both.
+func sendsWith(t *testing.T, method string, reply attemptReply, shouldRetry func(retry RetryInfo, byDefault bool) bool) int {
+	t.Helper()
+	var sends []int
+	for _, stream := range []bool{false, true} {
+		server := serveAttempts(t, reply, reply, reply, reply)
+		_, _ = attemptCall{method: method, stream: stream, shouldRetry: shouldRetry}.send(t, server)
+		sends = append(sends, server.count())
+	}
+	if sends[0] != sends[1] {
+		t.Errorf("expected a streamed call to be sent as often as a buffered one, got %v", sends)
+	}
+	return sends[0]
+}
+
+// bhv: retries971
+func TestBaseApiUnit_AShouldRetryThatAnswersFalseStopsARetryTheSDKWouldMake(t *testing.T) {
+	t.Parallel()
+	hook := &attemptHook{log: &attemptLog{}}
+	server := serveAttempts(t, attemptReply{status: 503}, attemptReply{status: 503})
+	_, err := attemptCall{method: "GET", hook: hook, shouldRetry: func(RetryInfo, bool) bool { return false }}.send(t, server)
+	if server.count() != 1 || err == nil {
+		t.Errorf("expected one request and its error, got %d and %v", server.count(), err)
+	}
+	if len(hook.retries) != 0 {
+		t.Errorf("expected the hook to be told of no retry, got %v", hook.retries)
+	}
+	if got := sendsWith(t, "GET", attemptReply{status: 503}, func(_ RetryInfo, byDefault bool) bool { return byDefault }); got != 3 {
+		t.Errorf("expected the rule of the SDK to send three requests, got %d", got)
+	}
+}
+
+// bhv: retries972
+func TestBaseApiUnit_AShouldRetryThatAnswersTrueRetriesAStatusTheSDKWouldNotUpToMaxRetries(t *testing.T) {
+	t.Parallel()
+	if got := sendsWith(t, "POST", attemptReply{status: 423}, func(RetryInfo, bool) bool { return true }); got != 3 {
+		t.Errorf("expected three requests, got %d", got)
+	}
+	if got := sendsWith(t, "POST", attemptReply{status: 423}, func(_ RetryInfo, byDefault bool) bool { return byDefault }); got != 1 {
+		t.Errorf("expected the rule of the SDK to send one request, got %d", got)
+	}
+}
+
+// bhv: retries973
+func TestBaseApiUnit_AShouldRetryIsGivenEachFailedAttemptAndTheDecisionOfTheSDKAndIsNotAskedForASuccessOrWithoutARetryLeft(t *testing.T) {
+	t.Parallel()
+	var asked []string
+	for _, status := range []int{503, 404, 401, 304, 200} {
+		server := serveAttempts(t, attemptReply{status: status}, attemptReply{status: status}, attemptReply{status: status})
+		_, _ = attemptCall{method: "GET", shouldRetry: func(retry RetryInfo, byDefault bool) bool {
+			asked = append(asked, fmt.Sprint(retry.Attempt, retry.StatusCode, byDefault, retry.Error))
+			return true
+		}}.send(t, server)
+	}
+	want := []string{"1 503 true <nil>", "2 503 true <nil>", "1 404 false <nil>", "2 404 false <nil>"}
+	if !slices.Equal(asked, want) {
+		t.Errorf("expected the questions %q, got %q", want, asked)
+	}
+}
+
+// bhv: retries974
+func TestBaseApiUnit_AShouldRetryCanRetryADroppedConnectionOfAPOSTWhichTheSDKDoesNotRetry(t *testing.T) {
+	t.Parallel()
+	server := serveAttempts(t, attemptReply{drop: true})
+	var asked []string
+	_, err := attemptCall{method: "POST", shouldRetry: func(retry RetryInfo, byDefault bool) bool {
+		var network *pkgerrors.NetworkException
+		asked = append(asked, fmt.Sprint(retry.StatusCode, errors.As(retry.Error, &network), byDefault))
+		return true
+	}}.send(t, server)
+	if err != nil || server.count() != 2 || !slices.Equal(asked, []string{"0 true false"}) {
+		t.Errorf("expected the second request to succeed after one question, got %d requests, %q and %v", server.count(), asked, err)
+	}
+	if got := sendsWith(t, "POST", attemptReply{drop: true}, nil); got != 1 {
+		t.Errorf("expected one request without the function, got %d", got)
+	}
+}
+
+func namedAttemptHeader(b *TransportOptionsBuilder) {
+	b.AttemptHeader("{{{requestControls.exampleAttemptHeader}}}")
+}
+
+// bhv: retries960
+func TestBaseApiUnit_EverySendCarriesTheNumberOfItsAttemptWhichTheRetryNotificationReports(t *testing.T) {
+	t.Parallel()
+	const name = "{{{requestControls.exampleAttemptHeader}}}"
+	for _, stream := range []bool{false, true} {
+		server := serveAttempts(t, attemptReply{status: 503}, attemptReply{status: 503})
+		hook := &attemptHook{log: &attemptLog{}}
+		if _, err := (attemptCall{method: "GET", configure: namedAttemptHeader, hook: hook, stream: stream}).send(t, server); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if numbers := server.values(name); !slices.Equal(numbers, []string{"1", "2", "3"}) {
+			t.Errorf("expected the attempts 1, 2 and 3, got %q", numbers)
+		}
+		if len(hook.retries) != 2 || hook.retries[0].Attempt != 1 || hook.retries[1].Attempt != 2 {
+			t.Errorf("expected the notification to report the failed attempts 1 and 2, got %+v", hook.retries)
+		}
+		if hook.headers[name] != "1" {
+			t.Errorf("expected the hook to see the first number, got %q", hook.headers[name])
+		}
+	}
+
+	server := serveAttempts(t, attemptReply{status: 503}, attemptReply{status: 401})
+	if _, err := (attemptCall{method: "GET", configure: namedAttemptHeader, authenticator: &attemptTokens{} }).send(t, server); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if numbers := server.values(name); !slices.Equal(numbers, []string{"1", "2", "1"}) {
+		t.Errorf("expected the replay after a 401 to start at 1 again, got %q", numbers)
+	}
+
+	/* The number belongs on every hop, whatever the header is called. */
+	other := serveAttempts(t)
+	server = serveAttempts(t, attemptReply{status: 307, headers: map[string]string{"Location": other.URL + "/things"}})
+	secretly := func(b *TransportOptionsBuilder) { b.AttemptHeader("X-Attempt-Key") }
+	if _, err := (attemptCall{method: "GET", configure: secretly}).send(t, server); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if numbers := other.values("X-Attempt-Key"); !slices.Equal(numbers, []string{"1"}) {
+		t.Errorf("expected the number on the other origin, got %q", numbers)
+	}
+}
+
+// bhv: retries961
+func TestBaseApiUnit_NoAttemptNumberIsSentByDefaultAndAHeaderOfTheCallerIsKept(t *testing.T) {
+	t.Parallel()
+	const name = "{{{requestControls.exampleAttemptHeader}}}"
+	server := serveAttempts(t, attemptReply{status: 503})
+	if _, err := (attemptCall{method: "GET"}).send(t, server); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if numbers := server.values(name); server.count() != 2 || len(numbers) != 0 {
+		t.Errorf("expected no attempt number without the option, got %q", numbers)
+	}
+	mine := map[string]string{strings.ToUpper(name): "mine"}
+	for source, call := range map[string]attemptCall{
+		"transport default": {configure: func(b *TransportOptionsBuilder) {
+			namedAttemptHeader(b)
+			b.DefaultHeaders(mine)
+		}},
+		"configuration default": {configure: namedAttemptHeader, defaults: mine},
+		"per call":              {configure: namedAttemptHeader, callHeaders: mine},
+	} {
+		server := serveAttempts(t, attemptReply{status: 503})
+		call.method = "GET"
+		if _, err := call.send(t, server); err != nil {
+			t.Fatalf("%s: unexpected error: %v", source, err)
+		}
+		if numbers := server.values(name); !slices.Equal(numbers, []string{"mine", "mine"}) {
+			t.Errorf("%s: expected the caller's value on every attempt, got %q", source, numbers)
+		}
+	}
+}
+
+func compressing(b *TransportOptionsBuilder) { b.CompressRequests(true) }
+
+// plainText is the body of a request after its Content-Encoding is undone.
+func (s *attemptServer) plainText(t *testing.T, index int) string {
+	t.Helper()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.sent[index].Get("Content-Encoding") != "gzip" {
+		return string(s.bodies[index])
+	}
+	reader, err := gzip.NewReader(bytes.NewReader(s.bodies[index]))
+	if err != nil {
+		t.Fatalf("the body is not gzip: %v", err)
+	}
+	text, err := io.ReadAll(reader)
+	if err != nil {
+		t.Fatalf("the body is not gzip: %v", err)
+	}
+	return string(text)
+}
+
+// bhv: transport960
+func TestBaseApiUnit_ASerialisedBodyIsSentGzippedOnlyWithTheOptionAndOnlyWhenThereIsOne(t *testing.T) {
+	t.Parallel()
+	body := map[string]any{"note": strings.Repeat("gzip ", 200)}
+	plain, err := serialize(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := serveAttempts(t, attemptReply{status: 503})
+	if _, err := (attemptCall{method: "PUT", configure: compressing, body: body}).send(t, server); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := server.values("Content-Encoding"); !slices.Equal(got, []string{"gzip", "gzip"}) {
+		t.Fatalf("expected every attempt to be gzipped, got %q", got)
+	}
+	if server.plainText(t, 0) != string(plain) || !bytes.Equal(server.bodies[0], server.bodies[1]) {
+		t.Errorf("expected the same gzipped text twice, got %q", server.plainText(t, 0))
+	}
+	if len(server.bodies[0]) >= len(plain) || server.sent[0].Get("Content-Length") != strconv.Itoa(len(server.bodies[0])) {
+		t.Errorf("expected a shorter body of a known length, got %d bytes and %q", len(server.bodies[0]), server.sent[0].Get("Content-Length"))
+	}
+	for name, call := range map[string]attemptCall{
+		"without the option": {method: "PUT", body: body},
+		"without a body":     {method: "GET", configure: compressing},
+	} {
+		server := serveAttempts(t)
+		if _, err := call.send(t, server); err != nil {
+			t.Fatalf("%s: unexpected error: %v", name, err)
+		}
+		if got := server.values("Content-Encoding"); len(got) != 0 {
+			t.Errorf("%s: expected no Content-Encoding, got %q", name, got)
+		}
+	}
+
+	/* The body does not cross a 303, so its encoding does not either. */
+	server = serveAttempts(t, attemptReply{status: 303, headers: map[string]string{"Location": "/other"}})
+	if _, err := (attemptCall{method: "POST", configure: compressing, body: body}).send(t, server); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := server.values("Content-Encoding"); server.count() != 2 || len(got) != 1 {
+		t.Errorf("expected the GET of a 303 to drop Content-Encoding, got %q", got)
+	}
+}
+
+// bhv: transport961
+func TestBaseApiUnit_A415OnACompressedBodyIsAnsweredByOneSendOfThePlainBody(t *testing.T) {
+	t.Parallel()
+	body := map[string]any{"name": "rex"}
+	none := 0
+	hook := &attemptHook{log: &attemptLog{}}
+	server := serveAttempts(t, attemptReply{status: 415})
+	call := attemptCall{method: "POST", maxRetries: &none, hook: hook, body: body, configure: func(b *TransportOptionsBuilder) {
+		compressing(b)
+		namedAttemptHeader(b)
+	}}
+	if _, err := call.send(t, server); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if server.count() != 2 || server.sent[1].Get("Content-Encoding") != "" || string(server.bodies[1]) != `{"name":"rex"}` {
+		t.Errorf("expected one more send of the plain body, got %q", server.bodies)
+	}
+	if numbers := server.values("{{{requestControls.exampleAttemptHeader}}}"); !slices.Equal(numbers, []string{"1", "1"}) || len(hook.retries) != 0 {
+		t.Errorf("expected no retry to be counted, got %q and %+v", numbers, hook.retries)
+	}
+
+	server = serveAttempts(t, attemptReply{status: 415}, attemptReply{status: 415})
+	_, err := call.send(t, server)
+	var refused *pkgerrors.UnsupportedMediaTypeException
+	if !errors.As(err, &refused) || server.count() != 2 {
+		t.Errorf("expected the second 415 to be the error of the call after 2 sends, got %v after %d", err, server.count())
+	}
+}
+
+// bhv: transport962
+func TestBaseApiUnit_AStreamedBodyAndACallWithItsOwnContentEncodingAreNotCompressed(t *testing.T) {
+	t.Parallel()
+	text := strings.Repeat("plain ", 200)
+	server := serveAttempts(t)
+	if _, err := (attemptCall{method: "PUT", configure: compressing, body: BodyFromBytes([]byte(text))}).send(t, server); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(server.values("Content-Encoding")) != 0 || string(server.bodies[0]) != text {
+		t.Errorf("expected the source as it is, got %q", server.values("Content-Encoding"))
+	}
+
+	server = serveAttempts(t)
+	builder := NewTransportOptionsBuilder()
+	compressing(builder)
+	transport, err := builder.Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := NewDefaultApiClient(transport)
+	t.Cleanup(func() { _ = client.Close() })
+	api := newBaseApi(client, NewConfigurationBuilder().BaseURL(server.URL).Build(), nil)
+	if _, err := api.invokeApiForResult(invokeApiParams{
+		method: "POST", path: "/things", contentType: "multipart/form-data",
+		body: map[string]any{"note": text, "file": BodyFromBytes([]byte(text))},
+	}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(server.values("Content-Encoding")) != 0 || !strings.Contains(string(server.bodies[0]), text) {
+		t.Errorf("expected the multipart body as it is, got %q", server.values("Content-Encoding"))
+	}
+
+	mine := map[string]string{"content-encoding": "x-mine"}
+	for source, call := range map[string]attemptCall{
+		"transport default": {configure: func(b *TransportOptionsBuilder) {
+			compressing(b)
+			b.DefaultHeaders(mine)
+		}},
+		"configuration default": {configure: compressing, defaults: mine},
+		"per call":              {configure: compressing, callHeaders: mine},
+	} {
+		server := serveAttempts(t)
+		call.method, call.body = "PUT", map[string]any{"name": "rex"}
+		if _, err := call.send(t, server); err != nil {
+			t.Fatalf("%s: unexpected error: %v", source, err)
+		}
+		if got := server.values("Content-Encoding"); !slices.Equal(got, []string{"x-mine"}) || string(server.bodies[0]) != `{"name":"rex"}` {
+			t.Errorf("%s: expected the caller's encoding and an untouched body, got %q and %q", source, got, server.bodies[0])
+		}
+	}
+}
+
+// An unnamed part has no field name to fall back on, so it has a filename only when its source has one.
+// bhv: operations960
+func TestBaseApiUnit_AnUnnamedFilePartTakesItsFilenameAndMediaTypeFromItsBodySource(t *testing.T) {
+	t.Parallel()
+	source := BodyFromBytes([]byte("data"))
+	for want, part := range map[string]*BodySource{
+		"Content-Disposition: form-data\r\nContent-Type: application/octet-stream\r\n":                    source,
+		"Content-Disposition: form-data; filename=\"a.pdf\"\r\nContent-Type: application/pdf\r\n":         source.WithFilename("a.pdf"),
+		"Content-Disposition: form-data; filename=\"a.pdf\"\r\nContent-Type: image/x-scan\r\n":            source.WithFilename("a.pdf").WithContentType("image/x-scan"),
+		"Content-Disposition: form-data\r\nContent-Type: image/x-scan\r\n":                                source.WithContentType("image/x-scan"),
+	} {
+		server := serveAttempts(t)
+		client := NewDefaultApiClient(nil)
+		t.Cleanup(func() { _ = client.Close() })
+		if _, err := client.SendRequest("POST", server.URL, map[string]string{}, orderedParts{part}); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if body := string(server.bodies[0]); !strings.Contains(body, want) {
+			t.Errorf("expected %q in %q", want, body)
+		}
 	}
 }

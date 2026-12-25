@@ -171,6 +171,30 @@ class ComposedSchemaTest {
         }
 
         @Test
+        @Tag("unions971")
+        @DisplayName("match calls the function of the variant the union holds and returns its result")
+        fun matchCallsTheFunctionOfTheVariantTheUnionHoldsAndReturnsItsResult() {
+            val dry = json.decodeFromString<PetFood>("""{"foodType":"dry","weightKg":2.5}""")
+            assertEquals("dry 2.5", dry.match(onDryFood = { "dry ${it.weightKg}" }, onWetFood = { "wet" }))
+
+            val slot = json.decodeFromString<SlotChoice>("""{"text":"a"}""")
+            assertEquals("text a", slot.match(onTextChoice = { "text ${it.text}" }, onNumberChoice = { "number" }))
+        }
+
+        @Test
+        @Tag("unions972")
+        @DisplayName("match on a union that holds no declared variant fails and names the union")
+        fun matchOnAUnionThatHoldsNoDeclaredVariantFailsAndNamesTheUnion() {
+            val foreign = SlotChoice(java.time.Duration.ZERO)
+
+            val error =
+                assertThrowsExactly(IllegalStateException::class.java) {
+                    foreign.match(onTextChoice = { "text" }, onNumberChoice = { "number" })
+                }
+            assertEquals("The SlotChoice union holds no declared variant", error.message)
+        }
+
+        @Test
         @Tag("unions049")
         @DisplayName("an empty object sent to a union decodes as the variant built from it")
         fun testEmptyObjectDecodesAsTheVariantBuiltFromIt() {

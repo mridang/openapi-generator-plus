@@ -167,6 +167,7 @@ class ClientTest {
                 "partnerAuth",
                 "build",
                 "callHook",
+                "defaultQueryParams",
                 "transportOptions")
             .stream()
             .sorted()
@@ -782,6 +783,8 @@ class ClientTest {
     assertTrue(storeListed.contains("exportOrderPartsStream"));
     assertTrue(storeListed.contains("exportOrdersStream"));
     assertTrue(storeListed.contains("exportOrdersSequenceStream"));
+    assertTrue(storeListed.contains("exportShelves"));
+    assertTrue(storeListed.contains("exportShelvesWithHttpInfo"));
     assertTrue(storeListed.contains("followOrders"));
     assertTrue(storeListed.contains("followOrdersWithHttpInfo"));
     assertTrue(storeListed.contains("followOrdersStream"));
@@ -1547,6 +1550,24 @@ class ClientTest {
   }
 
   @Test
+  @Tag("options972")
+  @DisplayName("the request method sends the default query parameters and lets its own query win")
+  void theRequestMethodSendsTheDefaultQueryParametersAndLetsItsOwnQueryWin() throws Exception {
+    try (RequestServer server = new RequestServer()) {
+      java.util.Map<String, Object> defaults = new java.util.LinkedHashMap<>();
+      defaults.put("tenant", "one");
+      defaults.put("version", 2);
+      try (Client client = Client.builder(server.url()).defaultQueryParams(defaults).build()) {
+        client.request("GET", "/x", java.util.Map.of("version", 3), null, null, null);
+        assertEquals("/x?version=3&tenant=one", server.target);
+
+        client.request("GET", server.url() + "/y", null, null, null, null);
+        assertEquals("/y?tenant=one&version=2", server.target);
+      }
+    }
+  }
+
+  @Test
   @Tag("options811")
   @DisplayName(
       "the request method reports the call to the call hook with the operation id request and the"
@@ -1646,6 +1667,74 @@ class ClientTest {
           .client()
           .request("GET", "/search?q=a%20b", java.util.Map.of("page", 2), null, null, null);
       assertEquals("/search?q=a%20b&page=2", server.target);
+    }
+  }
+
+  @Test
+  @Tag("options950")
+  @DisplayName(
+      "the request method sends an absolute URL on another origin without the credential of the"
+          + " client")
+  void theRequestMethodSendsAnAbsoluteUrlOnAnotherOriginWithoutTheCredentialOfTheClient()
+      throws Exception {
+    try (RequestServer server = new RequestServer();
+        RequestServer other = new RequestServer()) {
+      server
+          .client()
+          .request(
+              "GET",
+              other.url() + "/elsewhere",
+              null,
+              java.util.Map.of("X-Probe", "1"),
+              null,
+              null);
+      assertEquals("1", other.headers.get("x-probe"));
+      assertFalse(other.headers.containsKey("authorization"), "no credential on another origin");
+
+      String hidden = server.url().replace("://", "://user@") + "/hidden";
+      try {
+        server.client().request("GET", hidden, null, null, null, null);
+      } catch (RuntimeException refused) {
+        /* A transport may refuse such a URL, so only what arrived is checked. */
+      }
+      assertFalse(
+          "Bearer test-token".equals(server.headers.get("authorization")),
+          "no credential for a URL with user information");
+    }
+  }
+
+  @Test
+  @Tag("options951")
+  @DisplayName(
+      "the request method sends the credential to the origin of the base URL and to the origins the"
+          + " call allows")
+  void theRequestMethodSendsTheCredentialToTheOriginOfTheBaseUrlAndToTheOriginsTheCallAllows()
+      throws Exception {
+    try (RequestServer server = new RequestServer();
+        RequestServer other = new RequestServer()) {
+      Client client = server.client();
+      client.request("GET", server.url() + "/v1/things", null, null, null, null);
+      assertEquals("Bearer test-token", server.headers.get("authorization"));
+
+      client.request(
+          "GET",
+          other.url() + "/elsewhere",
+          null,
+          null,
+          null,
+          new RequestOptions().credentialOrigins(List.of(other.url())));
+      assertEquals("Bearer test-token", other.headers.get("authorization"));
+
+      client.request(
+          "GET",
+          other.url() + "/elsewhere",
+          null,
+          null,
+          null,
+          new RequestOptions()
+              .credentialOrigins(List.of("https://files.example.com", "not a url")));
+      assertFalse(
+          other.headers.containsKey("authorization"), "an origin that is not listed gets none");
     }
   }
 }

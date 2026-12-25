@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// PetFood Food for pets, discriminated by foodType
+/// Food for pets, discriminated by foodType
 public struct PetFood: Codable, @unchecked Sendable {
   private let _value: Any
 
@@ -53,6 +53,29 @@ public struct PetFood: Codable, @unchecked Sendable {
   /// The held value as a `WetFood`, or nil when this union holds another variant.
   public var asWetFood: WetFood? {
     return _value as? WetFood
+  }
+
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onDryFood: Called with a `DryFood`.
+  ///   - onWetFood: Called with a `WetFood`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onDryFood: (DryFood) throws -> R,
+    onWetFood: (WetFood) throws -> R
+  ) rethrows -> R {
+    if let value = asDryFood {
+      return try onDryFood(value)
+    }
+    if let value = asWetFood {
+      return try onWetFood(value)
+    }
+    preconditionFailure("The PetFood union holds no declared variant")
   }
 
   public init(from decoder: Decoder) throws {

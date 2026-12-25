@@ -110,6 +110,12 @@ paths:
       summary: Finds Pets by status
       operationId: findPetsByStatus
       deprecated: true
+      x-speakeasy-deprecation-message: Listing by status moved to the paged catalog
+      x-speakeasy-deprecation-replacement: listPetCatalog
+      x-ms-deprecation:
+        version: '2.1'
+        date: '2026-01-15'
+        removalDate: '2027-01-31'
       externalDocs:
         description: Find out more about filtering
         url: https://example.com/docs/filtering
@@ -1072,6 +1078,7 @@ paths:
         embedded base64 thumbnail and base64-encoded scans of each passport
         page, suitable for mobile clients that prefer a single-request workflow.
       operationId: getPetPassport
+      x-fern-availability: beta
       parameters:
         - name: petId
           in: path
@@ -2361,6 +2368,28 @@ paths:
                 type: object
                 additionalProperties: true
 
+  /store/shelf-export:
+    get:
+      tags:
+        - store
+      summary: Export the shelves, answering with the file or with the receipt of an export that was accepted
+      operationId: exportShelves
+      security: []
+      responses:
+        '200':
+          description: The exported file
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '202':
+          description: The export was accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationReceipt'
+
   /store/shelf-count:
     get:
       tags:
@@ -2513,6 +2542,9 @@ paths:
         - store
       summary: Create an account
       operationId: createAccount
+      # The author turns retries off, so a failed call is sent once whatever the caller sets (#941).
+      x-fern-retries:
+        disabled: true
       security: []
       requestBody:
         required: true

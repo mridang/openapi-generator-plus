@@ -29,11 +29,13 @@ pub mod paginator;
 /* The settings of one `request` call on the client. */
 pub mod api_http_response;
 pub mod api_result;
-pub mod api_stream_response;
 pub mod request_options;
 pub mod server_sent_event;
 pub mod sse_stream;
 pub mod stream_options;
+/* The request of an operation that was built and not sent. */
+pub mod api_stream_response;
+pub mod built_request;
 /* The call hook that runs around every operation call. It names no
  * OpenTelemetry type: the adapter is its own module. */
 pub mod call_hook;
@@ -101,8 +103,11 @@ pub use api_result::ApiResult;
 pub use api_stream_response::{ApiStreamResponse, BodyStream};
 pub use auth::Authenticator;
 pub use body_source::BodySource;
+pub use built_request::BuiltRequest;
 pub use byte_stream::ByteStream;
-pub use call_hook::{CallCancelled, CallHook, CallInfo, CallObserver, CallOutcome, RetryInfo};
+pub use call_hook::{
+    CallCancelled, CallHook, CallInfo, CallObserver, CallOutcome, RetryInfo, ShouldRetry,
+};
 pub use client::Client;
 pub use client::ClientTrait;
 pub use clock::{Clock, SystemClock};

@@ -11,6 +11,7 @@ if sys.version_info >= (3, 11):
 else:
     import tomli as tomllib
 
+from petstore_client import __version__
 from petstore_client.errors import OpenAPIException
 from petstore_client.transport_options import TransportOptions
 
@@ -60,6 +61,15 @@ class TestTransportOptions:
             project = tomllib.load(handle)["project"]
         opts = TransportOptions.builder().build()
         assert opts.user_agent == f"{project['name']}/{project['version']} (python)"
+
+    @pytest.mark.bhv("options940")
+    def test_the_version_constant_is_the_version_the_default_user_agent_names(
+        self,
+    ) -> None:
+        assert __version__ == "2.4.1"
+        expected = f"petstore-client/{__version__} (python)"
+        assert TransportOptions.builder().build().user_agent == expected
+        assert TransportOptions().user_agent == expected
 
     @pytest.mark.bhv("options019")
     def test_default_headers_defaults_to_empty_map(self) -> None:
@@ -631,6 +641,41 @@ class TestTransportOptionsBehaviours:
             assert str(exc_info.value) == message
             with pytest.raises(ValueError) as direct:
                 TransportOptions(idempotency_header=name)
+            assert str(direct.value) == message
+
+    @pytest.mark.bhv("retries962")
+    def test_an_attempt_header_is_off_by_default_and_a_name_that_is_not_a_valid_header_name_is_refused(
+        self,
+    ) -> None:
+        for off in (TransportOptions.builder().build(), TransportOptions()):
+            assert off.attempt_header is None
+            assert off.compress_requests is False
+
+        name = "X-Attempt-Number"
+        opts = (
+            TransportOptions.builder()
+            .attempt_header(name)
+            .compress_requests(True)
+            .build()
+        )
+        assert opts.attempt_header == name
+        assert opts.compress_requests is True
+        assert f"attempt_header='{name}', compress_requests=True" in repr(opts)
+
+        for name in (
+            "",
+            "Attempt Number",
+            "Attempt:",
+            "Attempt\r\nX-Evil",
+            "Attempt\n",
+            "Clé",
+        ):
+            message = f"Invalid attemptHeader: must be a valid HTTP header name (got '{name}')"
+            with pytest.raises(ValueError) as exc_info:
+                TransportOptions.builder().attempt_header(name)
+            assert str(exc_info.value) == message
+            with pytest.raises(ValueError) as direct:
+                TransportOptions(attempt_header=name)
             assert str(direct.value) == message
 
     @pytest.mark.bhv("transport802")

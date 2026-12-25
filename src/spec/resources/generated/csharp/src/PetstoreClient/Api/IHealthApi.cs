@@ -15,7 +15,7 @@ namespace PetstoreClient.Api;
 
 /// <summary>
 /// Contract of <see cref="HealthApi"/>: every operation of the Health API group and its
-/// <c>WithHttpInfo</c> variant. Depend on it instead of the class to substitute a hand-written
+/// <c>WithHttpInfo</c>, <c>AsRequest</c> and <c>WithStreamingResponse</c> variants. Depend on it instead of the class to substitute a hand-written
 /// fake in your own tests.
 /// </summary>
 public interface IHealthApi
@@ -32,6 +32,18 @@ public interface IHealthApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The request of the <c>PingHealth</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> PingHealthAsRequestAsync(
+        PingHealthOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>PingHealth</c> operation with its response body unread and undecoded.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> PingHealthWithStreamingResponseAsync(
+        PingHealthOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>ProbeHealth</c> operation.</summary>
     global::System.Threading.Tasks.Task<string> ProbeHealthAsync(
         ProbeHealthProbeParameter probe,
@@ -41,6 +53,20 @@ public interface IHealthApi
 
     /// <summary>The <c>ProbeHealth</c> operation with its status code, headers and body.</summary>
     global::System.Threading.Tasks.Task<ApiResult<string>> ProbeHealthWithHttpInfoAsync(
+        ProbeHealthProbeParameter probe,
+        ProbeHealthOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The request of the <c>ProbeHealth</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> ProbeHealthAsRequestAsync(
+        ProbeHealthProbeParameter probe,
+        ProbeHealthOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>ProbeHealth</c> operation with its response body unread and undecoded.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> ProbeHealthWithStreamingResponseAsync(
         ProbeHealthProbeParameter probe,
         ProbeHealthOptions? options = null,
         CancellationToken cancellationToken = default

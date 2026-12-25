@@ -39,21 +39,25 @@ defmodule PetstoreClient.Configuration do
     validation keywords of its schema (minLength, pattern, minimum, ...) before
     it is sent. Off by default; when on, a body that breaks one raises an
     `ArgumentError` and nothing is sent.
+  * `default_query_params` - Query parameters added to every request that does
+    not send them itself, by name.
   """
   @type t :: %__MODULE__{
           base_url: String.t(),
           default_headers: %{optional(String.t()) => String.t()},
           call_hook: PetstoreClient.CallHook.t() | nil,
-          validate_constraints: boolean()
+          validate_constraints: boolean(),
+          default_query_params: map() | [{String.t() | atom(), term()}]
         }
 
   @enforce_keys [:base_url]
   defstruct base_url: "/api/v3",
             default_headers: %{},
             call_hook: nil,
-            validate_constraints: false
+            validate_constraints: false,
+            default_query_params: %{}
 
-  # Default headers may carry credentials (for example Authorization), so the
+  # Default headers and query parameters may carry credentials (for example Authorization), so the
   # Inspect representation masks the sensitive ones as `***`. A hook may hold
   # anything, so it is shown as `:set`, never printed.
   defimpl Inspect do
@@ -61,6 +65,8 @@ defmodule PetstoreClient.Configuration do
       masked = %{
         config
         | default_headers: PetstoreClient.TransportOptions.redact_headers(config.default_headers),
+          default_query_params:
+            PetstoreClient.TransportOptions.redact_headers(config.default_query_params),
           call_hook: if(config.call_hook, do: :set)
       }
 
@@ -84,14 +90,22 @@ defmodule PetstoreClient.Configuration do
     * `:validate_constraints` - Whether every request body is checked against
       the validation keywords of its schema before it is sent. Defaults to
       `false`; when `true`, a body that breaks one raises an `ArgumentError`.
+    * `:default_query_params` - Query parameters that every request carries, for
+      example a tenant or an API version: a map from a name to a string, a
+      number, a boolean or a list of those (the name repeats); a `nil` value is
+      left out. A map is sent in the order of its names, a list of
+      `{name, value}` pairs in its order. A parameter the call sends itself, as a
+      documented parameter or in its raw query, wins over the default of the same
+      name. The defaults go to every URL the client calls, like a default header;
+      the OAuth2 token and OpenID Connect discovery requests do not carry them.
 
   ## Examples
 
       iex> PetstoreClient.Configuration.new()
-      %PetstoreClient.Configuration{base_url: "/api/v3", default_headers: %{}, call_hook: nil, validate_constraints: false}
+      %PetstoreClient.Configuration{base_url: "/api/v3", default_headers: %{}, call_hook: nil, validate_constraints: false, default_query_params: %{}}
 
       iex> PetstoreClient.Configuration.new(base_url: "https://custom.example.com")
-      %PetstoreClient.Configuration{base_url: "https://custom.example.com", default_headers: %{}, call_hook: nil, validate_constraints: false}
+      %PetstoreClient.Configuration{base_url: "https://custom.example.com", default_headers: %{}, call_hook: nil, validate_constraints: false, default_query_params: %{}}
 
   """
   @spec new(keyword()) :: t()
@@ -100,7 +114,8 @@ defmodule PetstoreClient.Configuration do
       base_url: Keyword.get(opts, :base_url, "/api/v3"),
       default_headers: Keyword.get(opts, :default_headers, %{}),
       call_hook: Keyword.get(opts, :call_hook),
-      validate_constraints: Keyword.get(opts, :validate_constraints, false)
+      validate_constraints: Keyword.get(opts, :validate_constraints, false),
+      default_query_params: Keyword.get(opts, :default_query_params) || %{}
     }
   end
 

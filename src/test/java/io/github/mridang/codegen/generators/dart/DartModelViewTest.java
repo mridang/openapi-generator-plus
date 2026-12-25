@@ -282,6 +282,29 @@ class DartModelViewTest {
   }
 
   @Test
+  void aUnionMatchesWhenEveryVariantCanBeTested() {
+    Map<String, Schema<?>> c = props(
+        "Cat", object(props("meow", string(null)), "meow"),
+        "Animal", oneOf(null, ref("Cat"), string(null)),
+        "Many", oneOf(null, ref("Cat"), array(string(null))));
+    assertThat(view(decide(c, "Animal"), new CodegenModel()).matches()).isEqualTo(List.of(Map.of("matchCases", List.of(
+        Map.of("name", "P:Cat", "typeText", "Cat"), Map.of("name", "P:String", "typeText", "String")))));
+    assertThat(view(decide(c, "Many"), new CodegenModel()).matches()).isEmpty();
+    assertThat(view(decide(c, "Cat"), new CodegenModel()).matches()).isEmpty();
+  }
+
+  @Test
+  void aFreeFormVariantMatchesOnlyAsTheLastOne() {
+    Map<String, Schema<?>> c = props(
+        "Cat", object(props("meow", string(null)), "meow"),
+        "OpenLast", oneOf(null, ref("Cat"), object(props())),
+        "OpenFirst", oneOf(null, object(props()), ref("Cat")));
+    assertThat(view(decide(c, "OpenLast"), new CodegenModel()).matches()).isEqualTo(List.of(Map.of("matchCases", List.of(
+        Map.of("name", "P:Cat", "typeText", "Cat"), Map.of("name", "P:Object", "typeText", "Object")))));
+    assertThat(view(decide(c, "OpenFirst"), new CodegenModel()).matches()).isEmpty();
+  }
+
+  @Test
   void anAnyOfIsDeclaredAsOne() {
     Schema<Object> any = new Schema<>();
     any.setAnyOf(List.of(ref("Cat"), ref("Dog")));

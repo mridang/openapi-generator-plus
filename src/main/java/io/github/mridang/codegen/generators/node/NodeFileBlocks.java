@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.model.DocExamples;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
@@ -59,7 +60,7 @@ final class NodeFileBlocks {
                 final List<String> lines = new ArrayList<>();
                 for (final Object entry : (List<?>) row.getOrDefault("pluralExamples", List.of())) {
                     final Map<?, ?> example = (Map<?, ?>) entry;
-                    lines.add(doc.line(example.get("summary") + " - " + example.get("value")));
+                    lines.add(doc.line(DocExamples.label(example) + " - " + example.get("value")));
                 }
                 exampleDocs.add(Map.of("descriptions", description, "lines", lines,
                         "deprecatedBlocks", OptionalBlock.when(deprecated)));

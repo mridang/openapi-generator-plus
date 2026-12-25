@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.java;
 
+import io.github.mridang.codegen.generators.model.ModelProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -304,6 +305,36 @@ public final class JavaModelView {
         return out;
     }
 
+    /**
+     * One case per variant of a union that has a {@code match} method, empty for any other model. A
+     * variant that extends the union is tested on the union itself, a wrapped one with its accessors.
+     */
+    public List<Map<String, Object>> matchCases() {
+        if (!decided().matchable()) {
+            return List.of();
+        }
+        final boolean derived = decided().variantsExtendIt();
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final DecidedModel.Variant variant : decided().variants()) {
+            final Map<String, Object> row = new HashMap<>();
+            row.put("name", variant.name());
+            row.put("typeText", variant.typeText());
+            row.put("test", derived
+                    ? "this instanceof " + variant.typeText() + " variant"
+                    : "is" + variant.name() + "()");
+            row.put("held", derived ? "variant" : "as" + variant.name() + "().orElseThrow()");
+            row.put("end", out.size() == decided().variants().size() - 1 ? ") {" : ",");
+            out.add(row);
+        }
+        return out;
+    }
+
+    /** The {@code match} method of a union, as a list that is empty for a model that has none. */
+    public List<Map<String, Object>> matches() {
+        final List<Map<String, Object>> cases = matchCases();
+        return cases.isEmpty() ? List.of() : List.of(Map.of("matchCases", cases));
+    }
+
     /** The test that a value is the variant: not null when any value, else an instance of its type. */
     static String holdsTest(boolean anyType, @Nullable String typeText, String subject) {
         return anyType ? subject + " != null" : subject + " instanceof " + Objects.toString(typeText, "");
@@ -380,8 +411,8 @@ public final class JavaModelView {
         row.put("examples", example == null || example.isEmpty() ? List.of() : List.of(docText.comment(example)));
         final Object plural = property.vendorExtensions.get("pluralExamples");
         row.put("namedExamples", plural instanceof Collection ? plural : List.of());
-        row.put("readOnlyNotes", when(field.notedReadOnly()));
-        row.put("writeOnlyNotes", when(field.notedWriteOnly()));
+        row.put("readOnlyNotes", ModelProse.readOnly(field.notedReadOnly()));
+        row.put("writeOnlyNotes", ModelProse.writeOnly(field.notedWriteOnly()));
         row.put("deprecations", when(field.notedDeprecated()));
         final boolean present = field.required() && !field.nullable();
         row.put("requiredValues", when(present));

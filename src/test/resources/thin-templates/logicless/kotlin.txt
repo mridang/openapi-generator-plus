@@ -31,6 +31,7 @@ template kotlin/auth/oauth/oauth2_client_credentials_authenticator.mustache
 template kotlin/auth/oauth/oauth2_device_authorization_authenticator.mustache
 template kotlin/auth/oauth/oauth2_implicit_authenticator.mustache
 template kotlin/auth/oauth/oauth2_password_authenticator.mustache
+template kotlin/auth/oauth/oauth2_token.mustache
 template kotlin/auth/oauth/oauth2_token_manager.mustache
 template kotlin/auth/oauth/openid_connect_authenticator.mustache
 template kotlin/auth/scheme_authenticator.mustache
@@ -99,6 +100,7 @@ template kotlin/page.mustache
 template kotlin/paginator.mustache
 template kotlin/patch_value.mustache
 template kotlin/per_call_options.mustache
+template kotlin/proguard_rules.mustache
 template kotlin/readme.mustache
 template kotlin/request_options.mustache
 template kotlin/root_exception.mustache
@@ -115,6 +117,7 @@ template kotlin/test/ApiKeyAuthenticatorTest.mustache
 template kotlin/test/ApiResultTest.mustache
 template kotlin/test/BaseApiFixtures.mustache
 template kotlin/test/BaseApiTest.mustache
+template kotlin/test/PaginatorTest.mustache
 template kotlin/test/BasicAuthenticatorTest.mustache
 template kotlin/test/BearerAuthenticatorTest.mustache
 template kotlin/test/CallHookTest.mustache
@@ -418,8 +421,17 @@ template kotlin/api/api_cursor_paged_head.mustache
 template kotlin/api/api_stream_only.mustache
 template kotlin/api/api_buffered_call.mustache
 template kotlin/api/api_interface_buffered_call.mustache
+template kotlin/api/api_request.mustache
+template kotlin/api/api_request_interface.mustache
+template kotlin/api/api_streaming_response.mustache
+template kotlin/api/api_streaming_response_interface.mustache
+template kotlin/built_request.mustache
+loop vendorExtensions.decided.when.opHasStreamingResponse
 template kotlin/api/content_type_selection.mustache
 template kotlin/models/written_equality.mustache
+template kotlin/code_samples.mustache
+template kotlin/reference.mustache
+template kotlin/reference_call.mustache
 loop vendorExtensions.kotlinOrdered
 loop nestedArguments
 loop argument.decidedSlot.slotLines.optionsImport
@@ -452,3 +464,13 @@ loop vendorExtensions.kt.selectsDocs
 loop vendorExtensions.kt.serverDocs
 loop vendorExtensions.kt.serverOverrides
 loop voidCallLines
+loop codeSamples
+loop entries
+loop referenceGroups
+loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls
+template kotlin/models/union_match.mustache
+loop ktMatches
+loop matchCases

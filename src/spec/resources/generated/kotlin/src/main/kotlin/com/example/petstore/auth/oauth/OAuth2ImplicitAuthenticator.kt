@@ -12,7 +12,6 @@ package com.example.petstore.auth.oauth
 import com.example.petstore.ApiClient
 import com.example.petstore.auth.HttpAwareAuthenticator
 import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 
 /**
  * Authenticator for the OAuth2 Implicit flow.
@@ -110,7 +109,7 @@ open class OAuth2ImplicitAuthenticator(
     // SDK emits byte-identical output.
     private fun encode(value: String): String =
         URLEncoder
-            .encode(value, StandardCharsets.UTF_8)
+            .encode(value, "UTF-8")
             .replace("+", "%20")
             .replace("*", "%2A")
             .replace("%7E", "~")

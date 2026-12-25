@@ -49,6 +49,25 @@ class Parcel {
     return v is Packet ? v : null;
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(Letter value) onLetter,
+    required R Function(Packet value) onPacket,
+  }) {
+    if (asLetter case final value?) {
+      return onLetter(value);
+    }
+    if (asPacket case final value?) {
+      return onPacket(value);
+    }
+    throw StateError('The Parcel union holds no declared variant');
+  }
+
   /// Converts this union type to a JSON value. A held value that is not one
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
@@ -58,7 +77,7 @@ class Parcel {
         'Cannot serialize Parcel: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is Letter || v is Packet || false)) {
       throw SerializationException(
         'Cannot serialize Parcel: ${v.runtimeType} is not a variant of Parcel',

@@ -334,7 +334,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
           if (calls.count == 1) {
             return new ApiHttpResponse(
                 200,
-                "{\"access_token\":\"at\",\"expires_in\":0}",
+                "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":0}",
                 ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
@@ -350,7 +350,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     assertEquals(400, ex.getStatusCode());
     assertEquals("invalid_grant", ex.getCode());
     String sent = java.util.Objects.requireNonNull(capturedBody.get());
-    assertTrue(sent.matches("(.*&)?refresh_token=(&.*)?"), "unexpected refresh body: " + sent);
+    assertTrue(sent.contains("&refresh_token=rt&"), "unexpected refresh body: " + sent);
+    assertEquals(2, calls.count);
   }
 
   @Test
@@ -612,9 +613,12 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
     auth.exchangeCode("a");
     auth.exchangeCode("b");
-    assertThrowsExactly(OAuth2ServerException.class, auth::getAuthHeaders);
+    RuntimeException refused =
+        assertThrowsExactly(
+            com.example.petstore.errors.OAuth2TokenException.class, auth::getAuthHeaders);
 
-    assertTrue(bodies.get(2).matches("(.*&)?refresh_token=(&.*)?"), bodies.get(2));
+    assertEquals("The access token has expired and no refresh token is held", refused.getMessage());
+    assertEquals(2, bodies.size());
   }
 
   @Test
@@ -812,7 +816,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
           bodies.add(body != null ? body.toString() : "");
           return new ApiHttpResponse(
               200,
-              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":3600}",
               ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
@@ -992,12 +996,11 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     auth.exchangeCode("code-1");
     auth.exchangeCode("code-2");
     auth.invalidateAccessToken();
+    /* The old refresh token is gone and the new session has none, so nothing is sent. */
     assertThrowsExactly(
-        com.example.petstore.errors.OAuth2ServerException.class, auth::getAuthHeaders);
+        com.example.petstore.errors.OAuth2TokenException.class, auth::getAuthHeaders);
 
-    String refresh = bodies.get(bodies.size() - 1);
-    assertTrue(refresh.contains("grant_type=refresh_token"), refresh);
-    assertFalse(refresh.contains("refresh_token=r1"), refresh);
+    assertEquals(2, bodies.size());
   }
 
   @Test
@@ -1035,5 +1038,44 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     assertEquals(43, first.length());
     assertTrue(first.matches("[A-Za-z0-9_-]{43}"), first);
     assertNotEquals(first, second);
+  }
+
+  @Test
+  @Tag("authoauthtwoauthcode950")
+  @DisplayName("a restored token needs no code exchange and a revoked one needs a new one")
+  void restoredTokenNeedsNoCodeExchangeAndARevokedOneNeedsANewOne() {
+    List<String> bodies = new java.util.ArrayList<>();
+    ApiClient client =
+        (method, url, headers, body) -> {
+          bodies.add(String.valueOf(body));
+          return new ApiHttpResponse(
+              200,
+              bodies.size() == 1
+                  ? "{\"access_token\":\"tok2\",\"refresh_token\":\"ref2\",\"expires_in\":3600}"
+                  : "",
+              ApiHttpResponse.ResponseHeaders.empty());
+        };
+    OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
+    auth.setApiClient(client);
+    auth.restoreToken(
+        new OAuth2Token(
+            new com.example.petstore.SecretString(""),
+            new com.example.petstore.SecretString("ref1"),
+            null,
+            List.of()));
+    List<OAuth2Token> saved = new java.util.ArrayList<>();
+    auth.setTokenListener(saved::add);
+
+    assertEquals(Map.of("Authorization", "Bearer tok2"), auth.getAuthHeaders());
+    assertEquals("ref2", java.util.Objects.requireNonNull(saved.get(0).refreshToken()).expose());
+    auth.revokeToken("https://auth.example.com/revoke");
+
+    assertEquals(
+        "client_id=my-client-id&client_secret=my-client-secret"
+            + "&token=ref2&token_type_hint=refresh_token",
+        bodies.get(1));
+    IllegalStateException after =
+        assertThrowsExactly(IllegalStateException.class, auth::getAuthHeaders);
+    assertEquals("Must call exchangeCode() before making API requests", after.getMessage());
   }
 }

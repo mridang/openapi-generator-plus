@@ -53,6 +53,25 @@ class TreatmentRecord {
   /// The retained [Medication], or null when no variant is one.
   Medication? get asMedication => valueOf<Medication>();
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(Surgery value) onSurgery,
+    required R Function(Medication value) onMedication,
+  }) {
+    if (asSurgery case final value?) {
+      return onSurgery(value);
+    }
+    if (asMedication case final value?) {
+      return onMedication(value);
+    }
+    throw StateError('The TreatmentRecord union holds no declared variant');
+  }
+
   /// Returns every variant that successfully decoded from the wire payload.
   /// For a co-satisfied anyOf this holds more than one element.
   List<Object?> get matchedInstances => List.unmodifiable(_values);
@@ -99,7 +118,7 @@ class TreatmentRecord {
 
   static Object? _encodeVariant(Object? v) {
     if (v == null) return null;
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     try {
       return (v as dynamic).toJson();
     } catch (_) {

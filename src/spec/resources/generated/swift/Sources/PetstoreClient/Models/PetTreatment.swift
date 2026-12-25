@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// PetTreatment A treatment that can match a medication, a surgery, or both
+/// A treatment that can match a medication, a surgery, or both
 public struct PetTreatment: Codable, @unchecked Sendable {
   /* anyOf is lossless: EVERY variant that successfully validates is retained,
      not just the first match. A payload co-satisfying several variants keeps
@@ -70,6 +70,29 @@ public struct PetTreatment: Codable, @unchecked Sendable {
   /// The first retained variant that is a `Surgery`, or nil when none is.
   public var asSurgery: Surgery? {
     return _values.lazy.compactMap { $0 as? Surgery }.first
+  }
+
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onMedication: Called with a `Medication`.
+  ///   - onSurgery: Called with a `Surgery`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onMedication: (Medication) throws -> R,
+    onSurgery: (Surgery) throws -> R
+  ) rethrows -> R {
+    if let value = asMedication {
+      return try onMedication(value)
+    }
+    if let value = asSurgery {
+      return try onSurgery(value)
+    }
+    preconditionFailure("The PetTreatment union holds no declared variant")
   }
 
   public init(from decoder: Decoder) throws {

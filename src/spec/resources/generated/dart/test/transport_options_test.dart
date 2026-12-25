@@ -264,7 +264,7 @@ void main() {
 
     test(
       'the version constant is the version the default user agent names',
-      tags: ['langdart107'],
+      tags: ['options940'],
       () {
         expect(sdkVersion, equals('2.4.1'));
         expect(
@@ -1054,6 +1054,54 @@ void main() {
                 'message',
                 equals(
                   "Invalid idempotencyHeader: must be a valid HTTP header name (got '$name')",
+                ),
+              ),
+            ),
+          );
+        }
+      },
+    );
+
+    test(
+      'an attempt header is off by default and a name that is not a valid header name is refused',
+      tags: ['retries962'],
+      () {
+        const name = 'X-Attempt-Number';
+        final plain = TransportOptionsBuilder()
+            .attemptHeader('X')
+            .attemptHeader(null)
+            .build();
+        for (final off in [TransportOptionsBuilder().build(), plain]) {
+          expect(off.attemptHeader, isNull);
+          expect(off.compressRequests, isFalse);
+        }
+
+        final on = TransportOptionsBuilder()
+            .attemptHeader(name)
+            .compressRequests(true)
+            .build();
+        expect(on.attemptHeader, equals(name));
+        expect(on.compressRequests, isTrue);
+        expect(
+          on.toString(),
+          contains('attemptHeader: $name, compressRequests: true'),
+        );
+
+        for (final invalid in [
+          '',
+          'Attempt Number',
+          'Attempt:',
+          'Attempt\r\nX-Evil',
+          'Attempt\n',
+        ]) {
+          expect(
+            () => TransportOptionsBuilder().attemptHeader(invalid),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                equals(
+                  "Invalid attemptHeader: must be a valid HTTP header name (got '$invalid')",
                 ),
               ),
             ),

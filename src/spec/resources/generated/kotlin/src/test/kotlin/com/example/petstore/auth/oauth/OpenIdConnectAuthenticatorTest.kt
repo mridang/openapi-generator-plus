@@ -16,6 +16,7 @@ import com.example.petstore.DefaultApiClient
 import com.example.petstore.FakeClock
 import com.example.petstore.FakeEngine
 import com.example.petstore.ResponseHeaders
+import com.example.petstore.SecretString
 import com.example.petstore.SystemClock
 import com.example.petstore.TransportOptions
 import com.example.petstore.auth.CredentialEnvironment
@@ -203,6 +204,34 @@ class OpenIdConnectAuthenticatorTest {
         assertTrue(url.startsWith("https://auth.example.com/authorize?"), url)
         assertEquals(listOf("/.well-known/openid-configuration", "/discovery/v2"), seen.map { it.url.encodedPath })
         assertTrue(seen.all { it.headers["Authorization"] == null }, "the identity provider got the default header")
+    }
+
+    @Test
+    @Tag("authoidc055")
+    @DisplayName("a discovery request answered with 503 is sent again under the retry settings of the transport")
+    fun aDiscoveryRequestAnsweredWith503IsSentAgainUnderTheRetrySettingsOfTheTransport() {
+        var sent = 0
+        val engine =
+            FakeEngine {
+                sent++
+                if (sent == 1) {
+                    respond("busy", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
+                } else {
+                    respond(
+                        """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
+                        HttpStatusCode.OK,
+                        headersOf("Content-Type", "application/json"),
+                    )
+                }
+            }
+        val auth = createAuthenticator()
+        val transport = TransportOptions.builder().maxRetries(1).build()
+        auth.setApiClient(DefaultApiClient(HttpClient(engine) { followRedirects = false }, transport))
+
+        val url = runBlocking { auth.buildAuthorizationUrl("my-state") }
+
+        assertTrue(url.startsWith("https://auth.example.com/authorize?"), url)
+        assertEquals(2, sent)
     }
 
     @Test
@@ -1245,4 +1274,28 @@ class OpenIdConnectAuthenticatorTest {
 
         assertThrows(IllegalStateException::class.java) { runBlocking { auth.getAuthHeaders() } }
     }
+
+    @Test
+    @Tag("authoidc950")
+    @DisplayName("a token restored before the first discovery lets the OpenID Connect authenticator authenticate without a code exchange, and a revoked one needs a new exchange")
+    fun aTokenRestoredBeforeTheFirstDiscoveryNeedsNoCodeExchangeAndARevokedOneNeedsANewOne() =
+        runBlocking<Unit> {
+            val client = FakeApiClient()
+            client.enqueue(
+                """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
+            )
+            client.enqueue("")
+            val auth = createAuthenticator()
+            auth.setApiClient(client)
+            auth.restoreToken(OAuth2Token(SecretString("saved")))
+
+            assertEquals(mapOf("Authorization" to "Bearer saved"), auth.getAuthHeaders())
+            auth.revokeToken("https://auth.example.com/revoke")
+
+            assertEquals(
+                "client_id=my-client-id&client_secret=my-client-secret&token=saved&token_type_hint=access_token",
+                client.lastBody,
+            )
+            assertThrowsExactly(IllegalStateException::class.java) { runBlocking { auth.getAuthHeaders() } }
+        }
 }

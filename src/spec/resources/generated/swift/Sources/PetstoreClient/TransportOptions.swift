@@ -116,6 +116,23 @@ public final class TransportOptions: Sendable {
   /// after a 401 send the same value.
   public let idempotencyHeader: String?
 
+  /// The name of the header that carries the number of the attempt, or `nil`
+  /// (the default) when it is not sent.
+  ///
+  /// When it is set, every send carries the number, `1` for the first and one
+  /// more for each retry. It is the ``RetryInfo/attempt`` a call hook is told
+  /// of. A header of that name in the default or the per-call headers is kept.
+  public let attemptHeader: String?
+
+  /// Whether the bodies the SDK serialises (JSON, forms and text) are sent
+  /// gzipped with `Content-Encoding: gzip`.
+  ///
+  /// False by default. A ``BodySource``, a multipart body and a call that
+  /// carries its own `Content-Encoding` header are never compressed. When the
+  /// server answers 415, the body is sent once more as it is, whatever the
+  /// method; that is not a retry.
+  public let compressRequests: Bool
+
   /// A caller-supplied `URLSession` to send requests through, or `nil` to
   /// have the SDK build its own.
   ///
@@ -123,7 +140,7 @@ public final class TransportOptions: Sendable {
   /// timeout, the `User-Agent`, the default headers and the request id are
   /// set per request. The caller owns the session's lifecycle, so
   /// ``DefaultApiClient/close()`` never invalidates it. A session cannot be
-  /// combined with the SDK's own proxy, TLS or redirect settings;
+  /// combined with the SDK's own proxy or TLS settings;
   /// ``TransportOptionsBuilder/build()`` rejects that combination.
   public let session: URLSession?
 
@@ -199,6 +216,8 @@ public final class TransportOptions: Sendable {
     defaultHeaders: [String: String],
     injectRequestID: Bool,
     idempotencyHeader: String?,
+    attemptHeader: String?,
+    compressRequests: Bool,
     session: URLSession?,
     maxRetries: Int,
     idleTimeout: Int?,
@@ -218,6 +237,8 @@ public final class TransportOptions: Sendable {
     self._defaultHeaders = defaultHeaders
     self.injectRequestID = injectRequestID
     self.idempotencyHeader = idempotencyHeader
+    self.attemptHeader = attemptHeader
+    self.compressRequests = compressRequests
     self.session = session
     self.maxRetries = maxRetries
     self.idleTimeout = idleTimeout
@@ -251,6 +272,8 @@ public final class TransportOptions: Sendable {
 /// - `followRedirects`: `true`
 /// - `injectRequestID`: `false`
 /// - `idempotencyHeader`: `nil` (no key is added)
+/// - `attemptHeader`: `nil` (no attempt number is sent)
+/// - `compressRequests`: `false`
 /// - `timeout`: `60000` (60 seconds)
 /// - `maxRetries`: `2`
 /// - `idleTimeout`: `60000` (60 seconds)
@@ -266,10 +289,12 @@ public final class TransportOptionsBuilder {
   private var timeout: Int? = 60000
   private var followRedirects: Bool = true
   private var maxRedirects: Int? = nil
-  private var userAgent: String? = "PetstoreClient/2.4.1 (swift)"
+  private var userAgent: String? = "PetstoreClient/\(Client.version) (swift)"
   private var defaultHeaders: [String: String] = [:]
   private var injectRequestID: Bool = false
   private var idempotencyHeader: String? = nil
+  private var attemptHeader: String? = nil
+  private var compressRequests: Bool = false
   private var session: URLSession? = nil
   private var maxRetries: Int = 2
   private var idleTimeout: Int? = 60000
@@ -370,14 +395,35 @@ public final class TransportOptionsBuilder {
     return self
   }
 
+  /// Name the header that carries the number of the attempt, such as
+  /// `X-Attempt-Number`, or `nil` to send none.
+  ///
+  /// See ``TransportOptions/attemptHeader``. ``build()`` refuses a name that
+  /// is not a valid header name.
+  @discardableResult
+  public func attemptHeader(_ val: String?) -> TransportOptionsBuilder {
+    self.attemptHeader = val
+    return self
+  }
+
+  /// Set whether the bodies the SDK serialises are sent gzipped (see
+  /// ``TransportOptions/compressRequests``). `false`, the default, sends them
+  /// as they are.
+  @discardableResult
+  public func compressRequests(_ val: Bool) -> TransportOptionsBuilder {
+    self.compressRequests = val
+    return self
+  }
+
   /// Send requests through a caller-supplied `URLSession`.
   ///
   /// The SDK keeps its timeout, `User-Agent`, default headers and request id
   /// on top of the session, and never invalidates it: the caller owns its
-  /// lifecycle. Do not combine it with ``proxy(_:)``, ``caCertPath(_:)``,
-  /// ``verifySsl(_:)`` set to false, ``followRedirects(_:)`` set to false or
-  /// ``maxRedirects(_:)``: those are properties of the session itself, and
-  /// ``build()`` rejects the conflict.
+  /// lifecycle. Do not combine it with ``proxy(_:)``, ``caCertPath(_:)`` or
+  /// ``verifySsl(_:)`` set to false: those are properties of the session
+  /// itself, and ``build()`` rejects the conflict. The SDK applies
+  /// ``followRedirects(_:)`` and ``maxRedirects(_:)`` to each request it
+  /// sends through the session.
   @discardableResult
   public func session(_ val: URLSession?) -> TransportOptionsBuilder {
     self.session = val
@@ -473,11 +519,12 @@ public final class TransportOptionsBuilder {
   ///   decoder name is not an HTTP token or is `identity`,
   ///   ``ConfigurationException/invalidIdempotencyHeader(_:)`` if
   ///   `idempotencyHeader` is not a valid header name,
+  ///   ``ConfigurationException/invalidAttemptHeader(_:)`` if
+  ///   `attemptHeader` is not a valid header name,
   ///   ``ConfigurationException/invalidArgument(_:)`` if `maxRetries`
   ///   is negative, and
   ///   ``ConfigurationException/invalidArgument(_:)`` if a supplied session is
-  ///   combined with a proxy, a CA certificate, disabled TLS verification
-  ///   or a redirect policy.
+  ///   combined with a proxy, a CA certificate or disabled TLS verification.
   public func build() throws -> TransportOptions {
     if let timeout = timeout, timeout <= 0 {
       throw ConfigurationException.invalidTimeout(timeout)
@@ -492,6 +539,9 @@ public final class TransportOptionsBuilder {
     }
     if let name = idempotencyHeader, name.isEmpty || !name.allSatisfy(tchar.contains) {
       throw ConfigurationException.invalidIdempotencyHeader(name)
+    }
+    if let name = attemptHeader, name.isEmpty || !name.allSatisfy(tchar.contains) {
+      throw ConfigurationException.invalidAttemptHeader(name)
     }
     if maxRetries < 0 {
       throw ConfigurationException.invalidMaxRetries(maxRetries)
@@ -519,19 +569,10 @@ public final class TransportOptionsBuilder {
       }
       parsedProxy = parsed
     }
-    if session != nil {
-      var conflicts: [String] = []
-      if parsedProxy != nil { conflicts.append("proxy") }
-      if caCertPath != nil { conflicts.append("caCertPath") }
-      if !verifySsl { conflicts.append("verifySsl(false)") }
-      if !followRedirects { conflicts.append("followRedirects(false)") }
-      if maxRedirects != nil { conflicts.append("maxRedirects") }
-      if !conflicts.isEmpty {
-        throw ConfigurationException.invalidArgument(
-          "a supplied URLSession conflicts with the SDK's own settings: "
-            + conflicts.joined(separator: ", ")
-            + "; configure them on the session instead")
-      }
+    if session != nil, parsedProxy != nil || caCertPath != nil || !verifySsl {
+      throw ConfigurationException.invalidArgument(
+        "A supplied URLSession owns its proxy and TLS settings; "
+          + "do not combine it with proxy, caCertPath or verifySsl(false)")
     }
     return assemble(proxy: parsedProxy)
   }
@@ -548,6 +589,8 @@ public final class TransportOptionsBuilder {
       defaultHeaders: defaultHeaders,
       injectRequestID: injectRequestID,
       idempotencyHeader: idempotencyHeader,
+      attemptHeader: attemptHeader,
+      compressRequests: compressRequests,
       session: session,
       maxRetries: maxRetries,
       idleTimeout: idleTimeout == 0 ? nil : idleTimeout,
@@ -578,7 +621,7 @@ extension TransportOptions: CustomStringConvertible, CustomDebugStringConvertibl
     }
     let headers = ApiException.compactJson(ApiException.maskingSecrets(defaultHeaders))
     return
-      "TransportOptions(proxy: \(shownProxy), defaultHeaders: \(headers), idempotencyHeader: \(idempotencyHeader ?? "nil"), maxRetries: \(maxRetries), idleTimeout: \(idleTimeout.map(String.init) ?? "nil"), maxResponseBytes: \(maxResponseBytes.map(String.init) ?? "nil"), contentDecoders: \(contentDecoderNames))"
+      "TransportOptions(proxy: \(shownProxy), defaultHeaders: \(headers), idempotencyHeader: \(idempotencyHeader ?? "nil"), attemptHeader: \(attemptHeader ?? "nil"), compressRequests: \(compressRequests), maxRetries: \(maxRetries), idleTimeout: \(idleTimeout.map(String.init) ?? "nil"), maxResponseBytes: \(maxResponseBytes.map(String.init) ?? "nil"), contentDecoders: \(contentDecoderNames))"
   }
 
   /// The same text as ``description``, so `String(reflecting:)` never shows a secret either.

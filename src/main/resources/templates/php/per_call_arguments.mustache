@@ -1,16 +1,18 @@
-            timeout: $options{{{vendorExtensions.phpView.optionsArrow}}}timeout,
-            headers: $options{{{vendorExtensions.phpView.optionsArrow}}}headers,
-            maxRetries: $options{{{vendorExtensions.phpView.optionsArrow}}}maxRetries,
-            rawQuery: {{{vendorExtensions.phpView.rawQueryPrefix}}}$options{{{vendorExtensions.phpView.optionsArrow}}}rawQuery,
-            extraBody: $options{{{vendorExtensions.phpView.optionsArrow}}}rawBody,
-            cancellationToken: $options{{{vendorExtensions.phpView.optionsArrow}}}cancellationToken,
-            operationId: '{{{vendorExtensions.decided.opIdLiteral}}}',
-            urlTemplate: '{{{vendorExtensions.decided.opUrlTemplate}}}',
-            securityRequirements: {{{vendorExtensions.phpSecurityRequirements}}},
-{{#vendorExtensions.phpView.errorMaps}}
-            errorSchemas: [
+            'timeout' => $options{{{vendorExtensions.phpView.optionsArrow}}}timeout,
+            'headers' => $options{{{vendorExtensions.phpView.optionsArrow}}}headers,
+            'maxRetries' => {{{vendorExtensions.phpView.maxRetriesArgument}}},
+            'rawQuery' => $options{{{vendorExtensions.phpView.optionsArrow}}}rawQuery,
+            'extraBody' => $options{{{vendorExtensions.phpView.optionsArrow}}}rawBody,
+            'securityRequirements' => {{{vendorExtensions.phpSecurityRequirements}}},
+            'errorSchemas' => [{{#vendorExtensions.phpView.errorMaps}}
+
 {{#vendorExtensions.decided.callErrorSchemaResponses}}
                 '{{{status}}}' => \{{{invokerPackage}}}\Errors\{{{schemaClassName}}}::fromErrorResponse(...),
 {{/vendorExtensions.decided.callErrorSchemaResponses}}
-            ],
-{{/vendorExtensions.phpView.errorMaps}}
+            {{/vendorExtensions.phpView.errorMaps}}],
+            'operationId' => '{{{vendorExtensions.decided.opIdLiteral}}}',
+            'urlTemplate' => '{{{vendorExtensions.decided.opUrlTemplate}}}',
+            'cancellationToken' => $options{{{vendorExtensions.phpView.optionsArrow}}}cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options{{{vendorExtensions.phpView.optionsArrow}}}requestUrl,
+            'shouldRetry' => $options{{{vendorExtensions.phpView.optionsArrow}}}shouldRetry,

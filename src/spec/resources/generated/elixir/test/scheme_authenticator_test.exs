@@ -365,6 +365,79 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
     assert_empty_variables_are_named(PetstoreClient.Auth.OAuth.SsoAuthAuthenticator)
   end
 
+  @tag bhv: "authscheme013"
+  test "an empty client credentials environment variable counts as unset and fails naming it" do
+    assert_empty_variables_are_named(
+      PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator
+    )
+  end
+
+  @tag bhv: "authscheme014"
+  test "an empty password scheme environment variable counts as unset and fails naming it" do
+    assert_empty_variables_are_named(PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator)
+  end
+
+  @tag bhv: "authscheme015"
+  test "an empty authorization code environment variable counts as unset and fails naming it" do
+    assert_empty_variables_are_named(
+      PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator
+    )
+  end
+
+  @tag bhv: "authscheme016"
+  test "an empty implicit scheme environment variable counts as unset and fails naming it" do
+    assert_empty_variables_are_named(PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator)
+  end
+
+  # The variables a generic authenticator once fell back to are set, and are not read.
+  @tag bhv: "langelixir130"
+  test "a generic OAuth 2 authenticator requires its credentials and reads no environment variable" do
+    names = [
+      "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD"
+    ]
+
+    saved = Map.new(names, fn name -> {name, System.get_env(name)} end)
+
+    on_exit(fn ->
+      Enum.each(saved, fn
+        {name, nil} -> System.delete_env(name)
+        {name, value} -> System.put_env(name, value)
+      end)
+    end)
+
+    Enum.each(names, &System.put_env(&1, "from-env"))
+    url = "https://auth.example.com"
+
+    calls = [
+      {"client_id", PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator,
+       [@host, nil, "secret", url, []]},
+      {"client_secret", PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator,
+       [@host, "id", nil, url, []]},
+      {"username", PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator,
+       [@host, "id", "secret", url, nil, "pass", []]},
+      {"password", PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator,
+       [@host, "id", "secret", url, "user", nil, []]},
+      {"client_id", PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator,
+       [@host, nil, "secret", url, url, url, []]},
+      {"client_id", PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator, [@host, nil, url, []]},
+      {"client_id", PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator,
+       [@host, nil, url, url, []]},
+      {"client_id", PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator,
+       [@host, url, nil, "secret", url, []]}
+    ]
+
+    for {field, module, args} <- calls do
+      assert_raise ArgumentError,
+                   "Missing the credential '#{field}': pass it as an argument",
+                   fn ->
+                     build(module, args)
+                   end
+    end
+  end
+
   @tag bhv: "authscheme700"
   test "a scheme that declares a metadata URL exposes it as a constant on its wrapper" do
     assert PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator.metadata_url() ==

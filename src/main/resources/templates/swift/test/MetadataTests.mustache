@@ -498,6 +498,17 @@ import Testing
             #expect(text.contains(name))
         }
     }
+
+    // bhv: metadata040
+    @Test("the Makefile has the target names that every SDK shares")
+    func testTheMakefileHasTheTargetNamesThatEverySDKShares() throws {
+        let file = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            .appendingPathComponent("Makefile")
+        let makefile = try String(contentsOf: file, encoding: .utf8)
+        for target in ["install", "build", "test", "lint", "format", "analyze", "docs", "clean"] {
+            #expect(makefile.contains("\n\(target):"))
+        }
+    }
 {{#swiftProject.when.examples}}
 
     // MARK: - Compiled examples
@@ -613,6 +624,19 @@ import Testing
         #expect(makefile.contains("\nexamples-run: examples\n"))
         #expect(makefile.contains("swift build --product Quickstart"))
         #expect(try rootFile("Package.swift").contains("path: \"examples\""))
+    }
+
+    // bhv: examples007
+    @Test("the reference has every operation and a call of each one that is not deprecated")
+    func testTheReferenceHasEveryOperationAndACallOfEachOneThatIsNotDeprecated() throws {
+        let operations = try rootFile("README.md").split(separator: "\n").filter {
+            $0.hasPrefix("| `") && $0.contains("` | `") && $0.contains(" /")
+        }
+        let sections = try rootFile("REFERENCE.md").components(separatedBy: "\n### ").dropFirst()
+        #expect(sections.count == operations.count)
+        for section in sections {
+            #expect(section.contains("\n```swift file\n") != section.contains("\nDeprecated: "))
+        }
     }
 {{/swiftProject.when.examples}}
 

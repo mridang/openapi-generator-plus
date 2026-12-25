@@ -50,7 +50,14 @@ final class BodySource implements \Stringable
 
     private const string MULTIPART = 'multipart';
 
-    private bool $taken = false;
+    /** @var \ArrayObject<int, true> The one send of a single-use body, shared by its copies as the stream is. */
+    private readonly \ArrayObject $sends;
+
+    /** The name of a file part, or null for the name of its field. */
+    private ?string $filename = null;
+
+    /** The media type of a file part, or null for the one the specification declares or the filename implies. */
+    private ?string $contentType = null;
 
     /**
      * @param \Closure(): mixed|null $factory opens a fresh stream for every send
@@ -65,6 +72,7 @@ final class BodySource implements \Stringable
         private readonly ?int $length,
         private readonly array $pieces = [],
     ) {
+        $this->sends = new \ArrayObject();
     }
 
     /**
@@ -149,6 +157,56 @@ final class BodySource implements \Stringable
     }
 
     /**
+     * A copy of the body that is sent under this name when it is a file part of a multipart body,
+     * instead of under the name of the field. The extension also picks the media type of the part,
+     * unless the specification declares one or {@see withContentType()} sets it. An empty name is no
+     * name. A raw binary body ignores it. A name with a CR, LF or NUL fails the call before anything is
+     * sent.
+     *
+     * @param string $filename the name of the file
+     */
+    public function withFilename(string $filename): self
+    {
+        $copy = clone $this;
+        $copy->filename = $filename === '' ? null : $filename;
+
+        return $copy;
+    }
+
+    /**
+     * A copy of the body that is sent with this media type when it is a file part of a multipart body.
+     * It replaces the type that the specification declares and the type of the filename. An empty type
+     * is no type. A raw binary body ignores it. A type with a CR, LF or NUL fails the call before
+     * anything is sent.
+     *
+     * @param string $contentType the media type, such as `application/pdf`
+     */
+    public function withContentType(string $contentType): self
+    {
+        $copy = clone $this;
+        $copy->contentType = $contentType === '' ? null : $contentType;
+
+        return $copy;
+    }
+
+    /**
+     * The name set with {@see withFilename()}, or null when there is none. A source made from a path does
+     * not take the name of its file.
+     */
+    public function filename(): ?string
+    {
+        return $this->filename;
+    }
+
+    /**
+     * The media type set with {@see withContentType()}, or null when there is none.
+     */
+    public function contentType(): ?string
+    {
+        return $this->contentType;
+    }
+
+    /**
      * Whether the body can be sent again, which is what a retry or a redirect needs.
      *
      * @return bool false only for {@see once()}
@@ -219,10 +277,10 @@ final class BodySource implements \Stringable
     public function chunks(int $size = 65536): \Generator
     {
         if ($this->kind === self::ONCE) {
-            if ($this->taken) {
+            if (count($this->sends) > 0) {
                 throw new \LogicException('A single use request body can be sent only once');
             }
-            $this->taken = true;
+            $this->sends->append(true);
         }
 
         return $this->read(max(1, $size));

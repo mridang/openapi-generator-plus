@@ -13,6 +13,8 @@ package com.example.petstore.api
 
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiResult
+import com.example.petstore.BuiltRequest
+import com.example.petstore.ByteStream
 import com.example.petstore.Configuration
 import com.example.petstore.JsonLinesStream
 import com.example.petstore.SseStream
@@ -27,6 +29,7 @@ import com.example.petstore.api.options.ExportOrderLinesOptions
 import com.example.petstore.api.options.ExportOrderPartsOptions
 import com.example.petstore.api.options.ExportOrdersOptions
 import com.example.petstore.api.options.ExportOrdersSequenceOptions
+import com.example.petstore.api.options.ExportShelvesOptions
 import com.example.petstore.api.options.FollowOrdersOptions
 import com.example.petstore.api.options.GetAuditTrailOptions
 import com.example.petstore.api.options.GetBySwatchOptions
@@ -75,6 +78,7 @@ import com.example.petstore.models.Category
 import com.example.petstore.models.CountShelvesResponse
 import com.example.petstore.models.Defaults
 import com.example.petstore.models.Department
+import com.example.petstore.models.ExportShelvesResponse
 import com.example.petstore.models.Memo
 import com.example.petstore.models.ModelFile2
 import com.example.petstore.models.NativeValues
@@ -130,7 +134,6 @@ class StoreApi :
 
     /**
      * Audit the shelves, answering with the slots or with a task that was accepted
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return AuditShelvesResponse
      * @throws ApiException if fails to make API call
      */
@@ -146,35 +149,12 @@ class StoreApi :
             )
         }
 
-    /** Same as [auditShelves] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun auditShelvesWithHttpInfo(options: AuditShelvesOptions?): ApiResult<AuditShelvesResponse> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
-        var path = "/store/shelf-audit"
-        val queryParams = mutableMapOf<String, Any?>()
-        val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            AuditShelvesResponse,
-        >(
-            "GET",
-            path,
-            queryParams,
-            headerParams,
-            null,
-            arrayOf("application/json"),
-            "application/json",
-            NoAuth,
-            "StoreApi.auditShelves",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
-            operationId = "auditShelves",
-            urlTemplate = "/store/shelf-audit",
+    /**
+     * Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
+     */
+    override suspend fun auditShelvesWithHttpInfo(options: AuditShelvesOptions?): ApiResult<AuditShelvesResponse> =
+        invokeForResult<AuditShelvesResponse>(
+            auditShelvesDescribed(options),
             decodeSuccess = { status, text ->
                 when {
                     status == 200 ->
@@ -185,11 +165,43 @@ class StoreApi :
                 }
             },
         )
+
+    /** Builds the request of [auditShelves] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun auditShelvesAsRequest(options: AuditShelvesOptions?): BuiltRequest = buildRequest(auditShelvesDescribed(options))
+
+    // Checks the arguments of auditShelves and describes its call, for every method that sends or builds it.
+    private fun auditShelvesDescribed(options: AuditShelvesOptions?): DescribedCall {
+        var path = "/store/shelf-audit"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return DescribedCall(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            listOf("application/json"),
+            "application/json",
+            NoAuth,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.auditShelves",
+            operationId = "auditShelves",
+            urlTemplate = "/store/shelf-audit",
+        )
     }
+
+    /** Same as [auditShelves] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun auditShelvesWithStreamingResponse(options: AuditShelvesOptions?): ByteStream = openStream(auditShelvesDescribed(options))
 
     /**
      * Checks the ticket audit log
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun auditr153(options: AUDITR153Options?) {
@@ -198,31 +210,40 @@ class StoreApi :
         )
     }
 
-    /** Same as [auditr153] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun auditr153WithHttpInfo(options: AUDITR153Options?): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Checks the ticket audit log, with its status code, headers and body.
+     */
+    override suspend fun auditr153WithHttpInfo(options: AUDITR153Options?): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            auditr153Described(options),
+        )
+
+    /** Builds the request of [auditr153] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun auditr153AsRequest(options: AUDITR153Options?): BuiltRequest = buildRequest(auditr153Described(options))
+
+    // Checks the arguments of auditr153 and describes its call, for every method that sends or builds it.
+    private fun auditr153Described(options: AUDITR153Options?): DescribedCall {
         var path = "/store/tickets/audits"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf(),
+            listOf(),
             "application/json",
             NoAuth,
-            "StoreApi.auditr153",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.auditr153",
             operationId = "AUDIT_r153",
             urlTemplate = "/store/tickets/audits",
         )
@@ -230,7 +251,6 @@ class StoreApi :
 
     /**
      * Count the shelves, answering with the counts or with a task that was accepted
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return CountShelvesResponse
      * @throws ApiException if fails to make API call
      */
@@ -246,35 +266,12 @@ class StoreApi :
             )
         }
 
-    /** Same as [countShelves] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun countShelvesWithHttpInfo(options: CountShelvesOptions?): ApiResult<CountShelvesResponse> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
-        var path = "/store/shelf-count"
-        val queryParams = mutableMapOf<String, Any?>()
-        val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            CountShelvesResponse,
-        >(
-            "GET",
-            path,
-            queryParams,
-            headerParams,
-            null,
-            arrayOf("application/json"),
-            "application/json",
-            NoAuth,
-            "StoreApi.countShelves",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
-            operationId = "countShelves",
-            urlTemplate = "/store/shelf-count",
+    /**
+     * Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
+     */
+    override suspend fun countShelvesWithHttpInfo(options: CountShelvesOptions?): ApiResult<CountShelvesResponse> =
+        invokeForResult<CountShelvesResponse>(
+            countShelvesDescribed(options),
             decodeSuccess = { status, text ->
                 when {
                     status == 200 ->
@@ -285,12 +282,44 @@ class StoreApi :
                 }
             },
         )
+
+    /** Builds the request of [countShelves] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun countShelvesAsRequest(options: CountShelvesOptions?): BuiltRequest = buildRequest(countShelvesDescribed(options))
+
+    // Checks the arguments of countShelves and describes its call, for every method that sends or builds it.
+    private fun countShelvesDescribed(options: CountShelvesOptions?): DescribedCall {
+        var path = "/store/shelf-count"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return DescribedCall(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            listOf("application/json"),
+            "application/json",
+            NoAuth,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.countShelves",
+            operationId = "countShelves",
+            urlTemplate = "/store/shelf-count",
+        )
     }
+
+    /** Same as [countShelves] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun countShelvesWithStreamingResponse(options: CountShelvesOptions?): ByteStream = openStream(countShelvesDescribed(options))
 
     /**
      * Create an account
      * @param account  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Account
      * @throws ApiException if fails to make API call
      */
@@ -310,48 +339,66 @@ class StoreApi :
             )
         }
 
-    /** Same as [createAccount] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Create an account, with its status code, headers and body.
+     */
     override suspend fun createAccountWithHttpInfo(
         account: Account,
         options: CreateAccountOptions?,
-    ): ApiResult<Account> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Account> =
+        invokeForResult<Account>(
+            createAccountDescribed(account, options),
+        )
+
+    /** Builds the request of [createAccount] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun createAccountAsRequest(
+        account: Account,
+        options: CreateAccountOptions?,
+    ): BuiltRequest = buildRequest(createAccountDescribed(account, options))
+
+    // Checks the arguments of createAccount and describes its call, for every method that sends or builds it.
+    private fun createAccountDescribed(
+        account: Account,
+        options: CreateAccountOptions?,
+    ): DescribedCall {
         requireNotNull(account) {
             "Missing the required parameter 'account' when calling StoreApi.createAccount"
         }
         var path = "/store/account"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Account,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             account,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.createAccount",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = 0,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.createAccount",
             operationId = "createAccount",
             urlTemplate = "/store/account",
         )
     }
 
+    /** Same as [createAccount] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun createAccountWithStreamingResponse(
+        account: Account,
+        options: CreateAccountOptions?,
+    ): ByteStream = openStream(createAccountDescribed(account, options))
+
     /**
      * Delete purchase order by ID
      * @param orderId ID of the order to delete (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -366,16 +413,28 @@ class StoreApi :
         )
     }
 
-    /** Same as [deleteOrder] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Delete purchase order by ID, with its status code, headers and body.
+     */
     override suspend fun deleteOrderWithHttpInfo(
         orderId: Long,
         options: DeleteOrderOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            deleteOrderDescribed(orderId, options),
+        )
+
+    /** Builds the request of [deleteOrder] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun deleteOrderAsRequest(
+        orderId: Long,
+        options: DeleteOrderOptions?,
+    ): BuiltRequest = buildRequest(deleteOrderDescribed(orderId, options))
+
+    // Checks the arguments of deleteOrder and describes its call, for every method that sends or builds it.
+    private fun deleteOrderDescribed(
+        orderId: Long,
+        options: DeleteOrderOptions?,
+    ): DescribedCall {
         requireNotNull(orderId) {
             "Missing the required parameter 'orderId' when calling StoreApi.deleteOrder"
         }
@@ -387,21 +446,24 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "DELETE",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf(),
+            listOf(),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "StoreApi.deleteOrder",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.deleteOrder",
             operationId = "deleteOrder",
             urlTemplate = "/store/order/{orderId}",
         )
@@ -409,7 +471,6 @@ class StoreApi :
 
     /**
      * Exports every order as JSON Lines, with an item schema beside the array schema
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -417,39 +478,48 @@ class StoreApi :
     override suspend fun exportOrderLinesStream(
         options: ExportOrderLinesOptions?,
         streamOptions: StreamOptions?,
-    ): JsonLinesStream<Order> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): JsonLinesStream<Order> =
+        invokeForJsonLines<Order>(
+            exportOrderLinesDescribed(options),
+            decoder = { objectSerializer.deserialize<Order>(it) },
+            streamOptions = streamOptions,
+        )
+
+    /** Builds the request of [exportOrderLinesStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun exportOrderLinesStreamAsRequest(
+        options: ExportOrderLinesOptions?,
+        streamOptions: StreamOptions?,
+    ): BuiltRequest = buildRequest(exportOrderLinesDescribed(options), streamOptions)
+
+    // Checks the arguments of exportOrderLines and describes its call, for every method that sends or builds it.
+    private fun exportOrderLinesDescribed(options: ExportOrderLinesOptions?): DescribedCall {
         var path = "/store/orders/lines"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForJsonLines<Order>(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/x-ndjson"),
+            listOf("application/x-ndjson"),
             "application/json",
             NoAuth,
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "exportOrderLines",
             urlTemplate = "/store/orders/lines",
-            decoder = { objectSerializer.deserialize<Order>(it) },
-            streamOptions = streamOptions,
         )
     }
 
     /**
      * Exports every order as a multipart/mixed body, one order per part
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -457,39 +527,48 @@ class StoreApi :
     override suspend fun exportOrderPartsStream(
         options: ExportOrderPartsOptions?,
         streamOptions: StreamOptions?,
-    ): JsonLinesStream<Order> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): JsonLinesStream<Order> =
+        invokeForJsonLines<Order>(
+            exportOrderPartsDescribed(options),
+            decoder = { objectSerializer.deserialize<Order>(it) },
+            streamOptions = streamOptions,
+        )
+
+    /** Builds the request of [exportOrderPartsStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun exportOrderPartsStreamAsRequest(
+        options: ExportOrderPartsOptions?,
+        streamOptions: StreamOptions?,
+    ): BuiltRequest = buildRequest(exportOrderPartsDescribed(options), streamOptions)
+
+    // Checks the arguments of exportOrderParts and describes its call, for every method that sends or builds it.
+    private fun exportOrderPartsDescribed(options: ExportOrderPartsOptions?): DescribedCall {
         var path = "/store/orders/parts"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForJsonLines<Order>(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("multipart/mixed"),
+            listOf("multipart/mixed"),
             "application/json",
             NoAuth,
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "exportOrderParts",
             urlTemplate = "/store/orders/parts",
-            decoder = { objectSerializer.deserialize<Order>(it) },
-            streamOptions = streamOptions,
         )
     }
 
     /**
      * Exports every order as JSON Lines
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -497,39 +576,48 @@ class StoreApi :
     override suspend fun exportOrdersStream(
         options: ExportOrdersOptions?,
         streamOptions: StreamOptions?,
-    ): JsonLinesStream<Order> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): JsonLinesStream<Order> =
+        invokeForJsonLines<Order>(
+            exportOrdersDescribed(options),
+            decoder = { objectSerializer.deserialize<Order>(it) },
+            streamOptions = streamOptions,
+        )
+
+    /** Builds the request of [exportOrdersStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun exportOrdersStreamAsRequest(
+        options: ExportOrdersOptions?,
+        streamOptions: StreamOptions?,
+    ): BuiltRequest = buildRequest(exportOrdersDescribed(options), streamOptions)
+
+    // Checks the arguments of exportOrders and describes its call, for every method that sends or builds it.
+    private fun exportOrdersDescribed(options: ExportOrdersOptions?): DescribedCall {
         var path = "/store/orders/export"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForJsonLines<Order>(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/x-ndjson"),
+            listOf("application/x-ndjson"),
             "application/json",
             NoAuth,
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "exportOrders",
             urlTemplate = "/store/orders/export",
-            decoder = { objectSerializer.deserialize<Order>(it) },
-            streamOptions = streamOptions,
         )
     }
 
     /**
      * Exports every order as a JSON text sequence
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -537,40 +625,117 @@ class StoreApi :
     override suspend fun exportOrdersSequenceStream(
         options: ExportOrdersSequenceOptions?,
         streamOptions: StreamOptions?,
-    ): JsonLinesStream<Order> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): JsonLinesStream<Order> =
+        invokeForJsonLines<Order>(
+            exportOrdersSequenceDescribed(options),
+            decoder = { objectSerializer.deserialize<Order>(it) },
+            recordSeparated = true,
+            streamOptions = streamOptions,
+        )
+
+    /** Builds the request of [exportOrdersSequenceStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun exportOrdersSequenceStreamAsRequest(
+        options: ExportOrdersSequenceOptions?,
+        streamOptions: StreamOptions?,
+    ): BuiltRequest = buildRequest(exportOrdersSequenceDescribed(options), streamOptions)
+
+    // Checks the arguments of exportOrdersSequence and describes its call, for every method that sends or builds it.
+    private fun exportOrdersSequenceDescribed(options: ExportOrdersSequenceOptions?): DescribedCall {
         var path = "/store/orders/sequence"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForJsonLines<Order>(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json-seq"),
+            listOf("application/json-seq"),
             "application/json",
             NoAuth,
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "exportOrdersSequence",
             urlTemplate = "/store/orders/sequence",
-            decoder = { objectSerializer.deserialize<Order>(it) },
-            recordSeparated = true,
-            streamOptions = streamOptions,
         )
     }
 
     /**
+     * Export the shelves, answering with the file or with the receipt of an export that was accepted
+     * @return ExportShelvesResponse
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun exportShelves(options: ExportShelvesOptions?): ExportShelvesResponse =
+        exportShelvesWithHttpInfo(
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for exportShelves but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /**
+     * Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+     */
+    override suspend fun exportShelvesWithHttpInfo(options: ExportShelvesOptions?): ApiResult<ExportShelvesResponse> =
+        invokeForResult<ExportShelvesResponse>(
+            exportShelvesDescribed(options),
+            decodeSuccess = { status, text ->
+                when {
+                    status == 200 ->
+                        ExportShelvesResponse(objectSerializer.deserialize<ByteArray>(text))
+                    status == 202 ->
+                        ExportShelvesResponse(objectSerializer.deserialize<ReservationReceipt>(text))
+                    else -> objectSerializer.deserialize<ExportShelvesResponse>(text)
+                }
+            },
+        )
+
+    /** Builds the request of [exportShelves] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun exportShelvesAsRequest(options: ExportShelvesOptions?): BuiltRequest = buildRequest(exportShelvesDescribed(options))
+
+    // Checks the arguments of exportShelves and describes its call, for every method that sends or builds it.
+    private fun exportShelvesDescribed(options: ExportShelvesOptions?): DescribedCall {
+        var path = "/store/shelf-export"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return DescribedCall(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            listOf("application/octet-stream", "application/json"),
+            "application/json",
+            NoAuth,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.exportShelves",
+            operationId = "exportShelves",
+            urlTemplate = "/store/shelf-export",
+        )
+    }
+
+    /** Same as [exportShelves] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun exportShelvesWithStreamingResponse(options: ExportShelvesOptions?): ByteStream = openStream(exportShelvesDescribed(options))
+
+    /**
      * Returns the latest order change, or streams the changes as server-sent events
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Order
      * @throws ApiException if fails to make API call
      */
@@ -586,41 +751,50 @@ class StoreApi :
             )
         }
 
-    /** Same as [followOrders] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun followOrdersWithHttpInfo(options: FollowOrdersOptions?): ApiResult<Order> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
+     */
+    override suspend fun followOrdersWithHttpInfo(options: FollowOrdersOptions?): ApiResult<Order> =
+        invokeForResult<Order>(
+            followOrdersDescribed(options),
+        )
+
+    /** Builds the request of [followOrders] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun followOrdersAsRequest(options: FollowOrdersOptions?): BuiltRequest = buildRequest(followOrdersDescribed(options))
+
+    // Checks the arguments of followOrders and describes its call, for every method that sends or builds it.
+    private fun followOrdersDescribed(options: FollowOrdersOptions?): DescribedCall {
         var path = "/store/orders/feed"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Order,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.followOrders",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.followOrders",
             operationId = "followOrders",
             urlTemplate = "/store/orders/feed",
         )
     }
 
+    /** Same as [followOrders] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun followOrdersWithStreamingResponse(options: FollowOrdersOptions?): ByteStream = openStream(followOrdersDescribed(options))
+
     /**
      * Returns the latest order change, or streams the changes as server-sent events
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -628,41 +802,50 @@ class StoreApi :
     override suspend fun followOrdersStream(
         options: FollowOrdersOptions?,
         streamOptions: StreamOptions?,
-    ): SseStream<Order> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): SseStream<Order> =
+        invokeForSse<Order>(
+            followOrdersStreamDescribed(options),
+            decoder = { objectSerializer.deserialize<Order>(it) },
+            terminator = null,
+            streamOptions = streamOptions,
+        )
+
+    /** Builds the request of [followOrdersStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun followOrdersStreamAsRequest(
+        options: FollowOrdersOptions?,
+        streamOptions: StreamOptions?,
+    ): BuiltRequest = buildRequest(followOrdersStreamDescribed(options), streamOptions)
+
+    // Checks the arguments of followOrders and describes its call, for every method that sends or builds it.
+    private fun followOrdersStreamDescribed(options: FollowOrdersOptions?): DescribedCall {
         var path = "/store/orders/feed"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForSse<Order>(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("text/event-stream"),
+            listOf("text/event-stream"),
             "application/json",
             NoAuth,
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "followOrders",
             urlTemplate = "/store/orders/feed",
-            decoder = { objectSerializer.deserialize<Order>(it) },
-            terminator = null,
-            streamOptions = streamOptions,
         )
     }
 
     /**
      * Read the audit trail, which needs a bearer token and an API key together
      * One security requirement that names two schemes, so a request carries both credentials.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -678,42 +861,52 @@ class StoreApi :
             )
         }
 
-    /** Same as [getAuditTrail] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getAuditTrailWithHttpInfo(options: GetAuditTrailOptions?): ApiResult<ApiResponse> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
+     */
+    override suspend fun getAuditTrailWithHttpInfo(options: GetAuditTrailOptions?): ApiResult<ApiResponse> =
+        invokeForResult<ApiResponse>(
+            getAuditTrailDescribed(options),
+        )
+
+    /** Builds the request of [getAuditTrail] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getAuditTrailAsRequest(options: GetAuditTrailOptions?): BuiltRequest = buildRequest(getAuditTrailDescribed(options))
+
+    // Checks the arguments of getAuditTrail and describes its call, for every method that sends or builds it.
+    private fun getAuditTrailDescribed(options: GetAuditTrailOptions?): DescribedCall {
         var path = "/store/audit"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            ApiResponse,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             requirementAuthenticator(arrayOf("petStoreBearer", "apiKeyHeader")),
-            "StoreApi.getAuditTrail",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getAuditTrail",
             operationId = "getAuditTrail",
             urlTemplate = "/store/audit",
         )
     }
 
+    /** Same as [getAuditTrail] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getAuditTrailWithStreamingResponse(options: GetAuditTrailOptions?): ByteStream = openStream(getAuditTrailDescribed(options))
+
     /**
      * Echoes a swatch supplied via path, query and header parameters.
      * @param pathSwatch  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Category
      * @throws ApiException if fails to make API call
      */
@@ -733,16 +926,28 @@ class StoreApi :
             )
         }
 
-    /** Same as [getBySwatch] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
+     */
     override suspend fun getBySwatchWithHttpInfo(
         pathSwatch: Swatch,
         options: GetBySwatchOptions?,
-    ): ApiResult<Category> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Category> =
+        invokeForResult<Category>(
+            getBySwatchDescribed(pathSwatch, options),
+        )
+
+    /** Builds the request of [getBySwatch] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getBySwatchAsRequest(
+        pathSwatch: Swatch,
+        options: GetBySwatchOptions?,
+    ): BuiltRequest = buildRequest(getBySwatchDescribed(pathSwatch, options))
+
+    // Checks the arguments of getBySwatch and describes its call, for every method that sends or builds it.
+    private fun getBySwatchDescribed(
+        pathSwatch: Swatch,
+        options: GetBySwatchOptions?,
+    ): DescribedCall {
         requireNotNull(pathSwatch) {
             "Missing the required parameter 'pathSwatch' when calling StoreApi.getBySwatch"
         }
@@ -760,31 +965,37 @@ class StoreApi :
         if (options?.preferredSwatch != null) {
             headerParams["Preferred-Swatch"] = ValueSerializer.serializeStyled("Preferred-Swatch", options!!.preferredSwatch, "header", "Swatch", null, "simple", false) as String
         }
-        return invokeApiForResult<
-            Category,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getBySwatch",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getBySwatch",
             operationId = "getBySwatch",
             urlTemplate = "/store/by-swatch/{pathSwatch}",
         )
     }
 
+    /** Same as [getBySwatch] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getBySwatchWithStreamingResponse(
+        pathSwatch: Swatch,
+        options: GetBySwatchOptions?,
+    ): ByteStream = openStream(getBySwatchDescribed(pathSwatch, options))
+
     /**
      * Returns a model exercising schema defaults on deserialize.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Defaults
      * @throws ApiException if fails to make API call
      */
@@ -800,41 +1011,50 @@ class StoreApi :
             )
         }
 
-    /** Same as [getDefaults] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getDefaultsWithHttpInfo(options: GetDefaultsOptions?): ApiResult<Defaults> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
+     */
+    override suspend fun getDefaultsWithHttpInfo(options: GetDefaultsOptions?): ApiResult<Defaults> =
+        invokeForResult<Defaults>(
+            getDefaultsDescribed(options),
+        )
+
+    /** Builds the request of [getDefaults] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getDefaultsAsRequest(options: GetDefaultsOptions?): BuiltRequest = buildRequest(getDefaultsDescribed(options))
+
+    // Checks the arguments of getDefaults and describes its call, for every method that sends or builds it.
+    private fun getDefaultsDescribed(options: GetDefaultsOptions?): DescribedCall {
         var path = "/store/defaults"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Defaults,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getDefaults",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getDefaults",
             operationId = "getDefaults",
             urlTemplate = "/store/defaults",
         )
     }
 
+    /** Same as [getDefaults] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getDefaultsWithStreamingResponse(options: GetDefaultsOptions?): ByteStream = openStream(getDefaultsDescribed(options))
+
     /**
      * Returns a department (mutual-recursion codegen fixture).
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Department
      * @throws ApiException if fails to make API call
      */
@@ -850,41 +1070,50 @@ class StoreApi :
             )
         }
 
-    /** Same as [getDepartment] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getDepartmentWithHttpInfo(options: GetDepartmentOptions?): ApiResult<Department> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
+     */
+    override suspend fun getDepartmentWithHttpInfo(options: GetDepartmentOptions?): ApiResult<Department> =
+        invokeForResult<Department>(
+            getDepartmentDescribed(options),
+        )
+
+    /** Builds the request of [getDepartment] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getDepartmentAsRequest(options: GetDepartmentOptions?): BuiltRequest = buildRequest(getDepartmentDescribed(options))
+
+    // Checks the arguments of getDepartment and describes its call, for every method that sends or builds it.
+    private fun getDepartmentDescribed(options: GetDepartmentOptions?): DescribedCall {
         var path = "/store/department"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Department,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getDepartment",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getDepartment",
             operationId = "getDepartment",
             urlTemplate = "/store/department",
         )
     }
 
+    /** Same as [getDepartment] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getDepartmentWithStreamingResponse(options: GetDepartmentOptions?): ByteStream = openStream(getDepartmentDescribed(options))
+
     /**
      * Returns categories grouped into an array of string-keyed maps.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Map<String, Category>>
      * @throws ApiException if fails to make API call
      */
@@ -900,41 +1129,50 @@ class StoreApi :
             )
         }
 
-    /** Same as [getGroupedCategories] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getGroupedCategoriesWithHttpInfo(options: GetGroupedCategoriesOptions?): ApiResult<List<Map<String, Category>>> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
+     */
+    override suspend fun getGroupedCategoriesWithHttpInfo(options: GetGroupedCategoriesOptions?): ApiResult<List<Map<String, Category>>> =
+        invokeForResult<List<Map<String, Category>>>(
+            getGroupedCategoriesDescribed(options),
+        )
+
+    /** Builds the request of [getGroupedCategories] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getGroupedCategoriesAsRequest(options: GetGroupedCategoriesOptions?): BuiltRequest = buildRequest(getGroupedCategoriesDescribed(options))
+
+    // Checks the arguments of getGroupedCategories and describes its call, for every method that sends or builds it.
+    private fun getGroupedCategoriesDescribed(options: GetGroupedCategoriesOptions?): DescribedCall {
         var path = "/store/grouped-categories"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            List<Map<String, Category>>,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getGroupedCategories",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getGroupedCategories",
             operationId = "getGroupedCategories",
             urlTemplate = "/store/grouped-categories",
         )
     }
 
+    /** Same as [getGroupedCategories] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getGroupedCategoriesWithStreamingResponse(options: GetGroupedCategoriesOptions?): ByteStream = openStream(getGroupedCategoriesDescribed(options))
+
     /**
      * Returns pet inventories by status
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Map<String, Int>
      * @throws ApiException if fails to make API call
      */
@@ -950,44 +1188,54 @@ class StoreApi :
             )
         }
 
-    /** Same as [getInventory] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getInventoryWithHttpInfo(options: GetInventoryOptions?): ApiResult<Map<String, Int>> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Returns pet inventories by status, with its status code, headers and body.
+     */
+    override suspend fun getInventoryWithHttpInfo(options: GetInventoryOptions?): ApiResult<Map<String, Int>> =
+        invokeForResult<Map<String, Int>>(
+            getInventoryDescribed(options),
+        )
+
+    /** Builds the request of [getInventory] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getInventoryAsRequest(options: GetInventoryOptions?): BuiltRequest = buildRequest(getInventoryDescribed(options))
+
+    // Checks the arguments of getInventory and describes its call, for every method that sends or builds it.
+    private fun getInventoryDescribed(options: GetInventoryOptions?): DescribedCall {
         var path = "/store/inventory"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Map<String, Int>,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getInventory",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getInventory",
             operationId = "getInventory",
             urlTemplate = "/store/inventory",
         )
     }
+
+    /** Same as [getInventory] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getInventoryWithStreamingResponse(options: GetInventoryOptions?): ByteStream = openStream(getInventoryDescribed(options))
 
     /**
      * Read a ledger entry, whose path parameter is named like a local of the generated method
      * The query parameter has the wire name of a path parameter, and the path parameter is named path.
      * @param accountId  (required)
      * @param pathParam  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -1009,17 +1257,31 @@ class StoreApi :
             )
         }
 
-    /** Same as [getLedgerEntry] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
+     */
     override suspend fun getLedgerEntryWithHttpInfo(
         accountId: String,
         pathParam: String,
         options: GetLedgerEntryOptions?,
-    ): ApiResult<ApiResponse> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<ApiResponse> =
+        invokeForResult<ApiResponse>(
+            getLedgerEntryDescribed(accountId, pathParam, options),
+        )
+
+    /** Builds the request of [getLedgerEntry] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getLedgerEntryAsRequest(
+        accountId: String,
+        pathParam: String,
+        options: GetLedgerEntryOptions?,
+    ): BuiltRequest = buildRequest(getLedgerEntryDescribed(accountId, pathParam, options))
+
+    // Checks the arguments of getLedgerEntry and describes its call, for every method that sends or builds it.
+    private fun getLedgerEntryDescribed(
+        accountId: String,
+        pathParam: String,
+        options: GetLedgerEntryOptions?,
+    ): DescribedCall {
         requireNotNull(accountId) {
             "Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry"
         }
@@ -1046,31 +1308,38 @@ class StoreApi :
             ValueSerializer.putQuery(queryParams, "accountId", ValueSerializer.serializeStyled("accountId", options!!.accountId2, "query", "string", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            ApiResponse,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "StoreApi.getLedgerEntry",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getLedgerEntry",
             operationId = "getLedgerEntry",
             urlTemplate = "/store/ledgers/{accountId}/{path}",
         )
     }
 
+    /** Same as [getLedgerEntry] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getLedgerEntryWithStreamingResponse(
+        accountId: String,
+        pathParam: String,
+        options: GetLedgerEntryOptions?,
+    ): ByteStream = openStream(getLedgerEntryDescribed(accountId, pathParam, options))
+
     /**
      * Returns a matrix as an array of integer arrays.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<List<Int>>
      * @throws ApiException if fails to make API call
      */
@@ -1086,37 +1355,47 @@ class StoreApi :
             )
         }
 
-    /** Same as [getMatrix] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getMatrixWithHttpInfo(options: GetMatrixOptions?): ApiResult<List<List<Int>>> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Returns a matrix as an array of integer arrays, with its status code, headers and body.
+     */
+    override suspend fun getMatrixWithHttpInfo(options: GetMatrixOptions?): ApiResult<List<List<Int>>> =
+        invokeForResult<List<List<Int>>>(
+            getMatrixDescribed(options),
+        )
+
+    /** Builds the request of [getMatrix] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getMatrixAsRequest(options: GetMatrixOptions?): BuiltRequest = buildRequest(getMatrixDescribed(options))
+
+    // Checks the arguments of getMatrix and describes its call, for every method that sends or builds it.
+    private fun getMatrixDescribed(options: GetMatrixOptions?): DescribedCall {
         var path = "/store/matrix"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            List<List<Int>>,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getMatrix",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getMatrix",
             operationId = "getMatrix",
             urlTemplate = "/store/matrix",
         )
     }
+
+    /** Same as [getMatrix] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getMatrixWithStreamingResponse(options: GetMatrixOptions?): ByteStream = openStream(getMatrixDescribed(options))
 
     /**
      * Reads a memo from the server its path declares
@@ -1127,8 +1406,7 @@ class StoreApi :
      * Extension x-audience: internal-tools
      * @param memoId The memo to address (required)
      * Example — Example: `m1`
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
-     * @param server the server to send the request to; when null the default server is used
+     * @param server The server to send the request to, or null for the default.
      * @return Memo
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1152,17 +1430,31 @@ class StoreApi :
             )
         }
 
-    /** Same as [getMemo] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Reads a memo from the server its path declares, with its status code, headers and body.
+     */
     override suspend fun getMemoWithHttpInfo(
         memoId: String,
         server: GetMemoServer?,
         options: GetMemoOptions?,
-    ): ApiResult<Memo> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Memo> =
+        invokeForResult<Memo>(
+            getMemoDescribed(memoId, server, options),
+        )
+
+    /** Builds the request of [getMemo] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getMemoAsRequest(
+        memoId: String,
+        server: GetMemoServer?,
+        options: GetMemoOptions?,
+    ): BuiltRequest = buildRequest(getMemoDescribed(memoId, server, options))
+
+    // Checks the arguments of getMemo and describes its call, for every method that sends or builds it.
+    private fun getMemoDescribed(
+        memoId: String,
+        server: GetMemoServer?,
+        options: GetMemoOptions?,
+    ): DescribedCall {
         requireNotNull(memoId) {
             "Missing the required parameter 'memoId' when calling StoreApi.getMemo"
         }
@@ -1183,31 +1475,38 @@ class StoreApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Memo,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getMemo",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getMemo",
             operationId = "getMemo",
             urlTemplate = "/store/memos/{memoId}",
         )
     }
 
+    /** Same as [getMemo] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getMemoWithStreamingResponse(
+        memoId: String,
+        server: GetMemoServer?,
+        options: GetMemoOptions?,
+    ): ByteStream = openStream(getMemoDescribed(memoId, server, options))
+
     /**
      * Reads one exact decimal as the whole response body.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return BigDecimal
      * @throws ApiException if fails to make API call
      */
@@ -1223,41 +1522,51 @@ class StoreApi :
             )
         }
 
-    /** Same as [getNativeAmount] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getNativeAmountWithHttpInfo(options: GetNativeAmountOptions?): ApiResult<BigDecimal> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Reads one exact decimal as the whole response body, with its status code, headers and body.
+     */
+    override suspend fun getNativeAmountWithHttpInfo(options: GetNativeAmountOptions?): ApiResult<BigDecimal> =
+        invokeForResult<BigDecimal>(
+            getNativeAmountDescribed(options),
+        )
+
+    /** Builds the request of [getNativeAmount] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getNativeAmountAsRequest(options: GetNativeAmountOptions?): BuiltRequest = buildRequest(getNativeAmountDescribed(options))
+
+    // Checks the arguments of getNativeAmount and describes its call, for every method that sends or builds it.
+    private fun getNativeAmountDescribed(options: GetNativeAmountOptions?): DescribedCall {
         var path = "/store/native-values/amount"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            BigDecimal,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getNativeAmount",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getNativeAmount",
             operationId = "getNativeAmount",
             urlTemplate = "/store/native-values/amount",
         )
     }
 
+    /** Same as [getNativeAmount] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getNativeAmountWithStreamingResponse(options: GetNativeAmountOptions?): ByteStream = openStream(getNativeAmountDescribed(options))
+
     /**
      * Reads values of the formats the SDKs type natively.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return NativeValues
      * @throws ApiException if fails to make API call
      */
@@ -1273,13 +1582,19 @@ class StoreApi :
             )
         }
 
-    /** Same as [getNativeValues] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getNativeValuesWithHttpInfo(options: GetNativeValuesOptions?): ApiResult<NativeValues> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Reads values of the formats the SDKs type natively, with its status code, headers and body.
+     */
+    override suspend fun getNativeValuesWithHttpInfo(options: GetNativeValuesOptions?): ApiResult<NativeValues> =
+        invokeForResult<NativeValues>(
+            getNativeValuesDescribed(options),
+        )
+
+    /** Builds the request of [getNativeValues] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getNativeValuesAsRequest(options: GetNativeValuesOptions?): BuiltRequest = buildRequest(getNativeValuesDescribed(options))
+
+    // Checks the arguments of getNativeValues and describes its call, for every method that sends or builds it.
+    private fun getNativeValuesDescribed(options: GetNativeValuesOptions?): DescribedCall {
         var path = "/store/native-values"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.address4 != null) {
@@ -1301,32 +1616,35 @@ class StoreApi :
         if (options?.xAddress6 != null) {
             headerParams["X-Address6"] = ValueSerializer.serializeStyled("X-Address6", options!!.xAddress6, "header", "string", null, "simple", false) as String
         }
-        return invokeApiForResult<
-            NativeValues,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getNativeValues",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getNativeValues",
             operationId = "getNativeValues",
             urlTemplate = "/store/native-values",
         )
     }
 
+    /** Same as [getNativeValues] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getNativeValuesWithStreamingResponse(options: GetNativeValuesOptions?): ByteStream = openStream(getNativeValuesDescribed(options))
+
     /**
      * Find purchase order by ID
      * @param orderId ID of order to return (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Order
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1348,16 +1666,28 @@ class StoreApi :
             )
         }
 
-    /** Same as [getOrderById] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Find purchase order by ID, with its status code, headers and body.
+     */
     override suspend fun getOrderByIdWithHttpInfo(
         orderId: Long,
         options: GetOrderByIdOptions?,
-    ): ApiResult<Order> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Order> =
+        invokeForResult<Order>(
+            getOrderByIdDescribed(orderId, options),
+        )
+
+    /** Builds the request of [getOrderById] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getOrderByIdAsRequest(
+        orderId: Long,
+        options: GetOrderByIdOptions?,
+    ): BuiltRequest = buildRequest(getOrderByIdDescribed(orderId, options))
+
+    // Checks the arguments of getOrderById and describes its call, for every method that sends or builds it.
+    private fun getOrderByIdDescribed(
+        orderId: Long,
+        options: GetOrderByIdOptions?,
+    ): DescribedCall {
         requireNotNull(orderId) {
             "Missing the required parameter 'orderId' when calling StoreApi.getOrderById"
         }
@@ -1369,32 +1699,39 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Order,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "StoreApi.getOrderById",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getOrderById",
             operationId = "getOrderById",
             urlTemplate = "/store/order/{orderId}",
         )
     }
 
+    /** Same as [getOrderById] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getOrderByIdWithStreamingResponse(
+        orderId: Long,
+        options: GetOrderByIdOptions?,
+    ): ByteStream = openStream(getOrderByIdDescribed(orderId, options))
+
     /**
      * Find purchase order by tracking id
      * @param trackingId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Order
      * @throws ApiException if fails to make API call
      */
@@ -1414,16 +1751,28 @@ class StoreApi :
             )
         }
 
-    /** Same as [getOrderByTrackingId] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Find purchase order by tracking id, with its status code, headers and body.
+     */
     override suspend fun getOrderByTrackingIdWithHttpInfo(
         trackingId: Uuid,
         options: GetOrderByTrackingIdOptions,
-    ): ApiResult<Order> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    ): ApiResult<Order> =
+        invokeForResult<Order>(
+            getOrderByTrackingIdDescribed(trackingId, options),
+        )
+
+    /** Builds the request of [getOrderByTrackingId] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getOrderByTrackingIdAsRequest(
+        trackingId: Uuid,
+        options: GetOrderByTrackingIdOptions,
+    ): BuiltRequest = buildRequest(getOrderByTrackingIdDescribed(trackingId, options))
+
+    // Checks the arguments of getOrderByTrackingId and describes its call, for every method that sends or builds it.
+    private fun getOrderByTrackingIdDescribed(
+        trackingId: Uuid,
+        options: GetOrderByTrackingIdOptions,
+    ): DescribedCall {
         requireNotNull(trackingId) {
             "Missing the required parameter 'trackingId' when calling StoreApi.getOrderByTrackingId"
         }
@@ -1443,31 +1792,38 @@ class StoreApi :
         ValueSerializer.putQuery(queryParams, "sessionId", ValueSerializer.serializeStyled("sessionId", options.sessionId, "query", "uuid", null, "form", true), false)
         ValueSerializer.putQuery(queryParams, "since", ValueSerializer.serializeStyled("since", options.since, "query", "string", null, "form", true), false)
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Order,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getOrderByTrackingId",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
+            operation = "StoreApi.getOrderByTrackingId",
             operationId = "getOrderByTrackingId",
             urlTemplate = "/store/order/by-tracking/{trackingId}",
         )
     }
 
+    /** Same as [getOrderByTrackingId] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getOrderByTrackingIdWithStreamingResponse(
+        trackingId: Uuid,
+        options: GetOrderByTrackingIdOptions,
+    ): ByteStream = openStream(getOrderByTrackingIdDescribed(trackingId, options))
+
     /**
      * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return StockItem
      * @throws ApiException if fails to make API call
      */
@@ -1483,44 +1839,53 @@ class StoreApi :
             )
         }
 
-    /** Same as [getStockItem] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getStockItemWithHttpInfo(options: GetStockItemOptions?): ApiResult<StockItem> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
+     */
+    override suspend fun getStockItemWithHttpInfo(options: GetStockItemOptions?): ApiResult<StockItem> =
+        invokeForResult<StockItem>(
+            getStockItemDescribed(options),
+        )
+
+    /** Builds the request of [getStockItem] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getStockItemAsRequest(options: GetStockItemOptions?): BuiltRequest = buildRequest(getStockItemDescribed(options))
+
+    // Checks the arguments of getStockItem and describes its call, for every method that sends or builds it.
+    private fun getStockItemDescribed(options: GetStockItemOptions?): DescribedCall {
         var path = "/store/stock-item"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.asOf != null) {
             ValueSerializer.putQuery(queryParams, "asOf", ValueSerializer.serializeStyled("asOf", options!!.asOf, "query", "string", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            StockItem,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getStockItem",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getStockItem",
             operationId = "getStockItem",
             urlTemplate = "/store/stock-item",
         )
     }
 
+    /** Same as [getStockItem] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getStockItemWithStreamingResponse(options: GetStockItemOptions?): ByteStream = openStream(getStockItemDescribed(options))
+
     /**
      * Returns a bare enum (value-type response codegen fixture).
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Swatch
      * @throws ApiException if fails to make API call
      */
@@ -1536,41 +1901,50 @@ class StoreApi :
             )
         }
 
-    /** Same as [getSwatch] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getSwatchWithHttpInfo(options: GetSwatchOptions?): ApiResult<Swatch> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
+     */
+    override suspend fun getSwatchWithHttpInfo(options: GetSwatchOptions?): ApiResult<Swatch> =
+        invokeForResult<Swatch>(
+            getSwatchDescribed(options),
+        )
+
+    /** Builds the request of [getSwatch] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getSwatchAsRequest(options: GetSwatchOptions?): BuiltRequest = buildRequest(getSwatchDescribed(options))
+
+    // Checks the arguments of getSwatch and describes its call, for every method that sends or builds it.
+    private fun getSwatchDescribed(options: GetSwatchOptions?): DescribedCall {
         var path = "/store/swatch"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Swatch,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getSwatch",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getSwatch",
             operationId = "getSwatch",
             urlTemplate = "/store/swatch",
         )
     }
 
+    /** Same as [getSwatch] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getSwatchWithStreamingResponse(options: GetSwatchOptions?): ByteStream = openStream(getSwatchDescribed(options))
+
     /**
      * Returns swatches grouped as an array of string-keyed enum maps.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Map<String, Swatch>>
      * @throws ApiException if fails to make API call
      */
@@ -1586,41 +1960,50 @@ class StoreApi :
             )
         }
 
-    /** Same as [getSwatchGroups] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getSwatchGroupsWithHttpInfo(options: GetSwatchGroupsOptions?): ApiResult<List<Map<String, Swatch>>> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
+     */
+    override suspend fun getSwatchGroupsWithHttpInfo(options: GetSwatchGroupsOptions?): ApiResult<List<Map<String, Swatch>>> =
+        invokeForResult<List<Map<String, Swatch>>>(
+            getSwatchGroupsDescribed(options),
+        )
+
+    /** Builds the request of [getSwatchGroups] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getSwatchGroupsAsRequest(options: GetSwatchGroupsOptions?): BuiltRequest = buildRequest(getSwatchGroupsDescribed(options))
+
+    // Checks the arguments of getSwatchGroups and describes its call, for every method that sends or builds it.
+    private fun getSwatchGroupsDescribed(options: GetSwatchGroupsOptions?): DescribedCall {
         var path = "/store/swatch-groups"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            List<Map<String, Swatch>>,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getSwatchGroups",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getSwatchGroups",
             operationId = "getSwatchGroups",
             urlTemplate = "/store/swatch-groups",
         )
     }
 
+    /** Same as [getSwatchGroups] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getSwatchGroupsWithStreamingResponse(options: GetSwatchGroupsOptions?): ByteStream = openStream(getSwatchGroupsDescribed(options))
+
     /**
      * Returns timestamps grouped as an array of string-keyed maps.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Map<String, OffsetDateTime>>
      * @throws ApiException if fails to make API call
      */
@@ -1636,41 +2019,50 @@ class StoreApi :
             )
         }
 
-    /** Same as [getTimestampGroups] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getTimestampGroupsWithHttpInfo(options: GetTimestampGroupsOptions?): ApiResult<List<Map<String, OffsetDateTime>>> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
+     */
+    override suspend fun getTimestampGroupsWithHttpInfo(options: GetTimestampGroupsOptions?): ApiResult<List<Map<String, OffsetDateTime>>> =
+        invokeForResult<List<Map<String, OffsetDateTime>>>(
+            getTimestampGroupsDescribed(options),
+        )
+
+    /** Builds the request of [getTimestampGroups] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getTimestampGroupsAsRequest(options: GetTimestampGroupsOptions?): BuiltRequest = buildRequest(getTimestampGroupsDescribed(options))
+
+    // Checks the arguments of getTimestampGroups and describes its call, for every method that sends or builds it.
+    private fun getTimestampGroupsDescribed(options: GetTimestampGroupsOptions?): DescribedCall {
         var path = "/store/timestamp-groups"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            List<Map<String, OffsetDateTime>>,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getTimestampGroups",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getTimestampGroups",
             operationId = "getTimestampGroups",
             urlTemplate = "/store/timestamp-groups",
         )
     }
 
+    /** Same as [getTimestampGroups] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getTimestampGroupsWithStreamingResponse(options: GetTimestampGroupsOptions?): ByteStream = openStream(getTimestampGroupsDescribed(options))
+
     /**
      * Returns a self-referential tree (recursive-type codegen fixture)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return TreeNode
      * @throws ApiException if fails to make API call
      */
@@ -1686,37 +2078,47 @@ class StoreApi :
             )
         }
 
-    /** Same as [getTree] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getTreeWithHttpInfo(options: GetTreeOptions?): ApiResult<TreeNode> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
+     */
+    override suspend fun getTreeWithHttpInfo(options: GetTreeOptions?): ApiResult<TreeNode> =
+        invokeForResult<TreeNode>(
+            getTreeDescribed(options),
+        )
+
+    /** Builds the request of [getTree] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getTreeAsRequest(options: GetTreeOptions?): BuiltRequest = buildRequest(getTreeDescribed(options))
+
+    // Checks the arguments of getTree and describes its call, for every method that sends or builds it.
+    private fun getTreeDescribed(options: GetTreeOptions?): DescribedCall {
         var path = "/store/tree"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            TreeNode,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getTree",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.getTree",
             operationId = "getTree",
             urlTemplate = "/store/tree",
         )
     }
+
+    /** Same as [getTree] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getTreeWithStreamingResponse(options: GetTreeOptions?): ByteStream = openStream(getTreeDescribed(options))
 
     /**
      * Reads a workspace
@@ -1724,7 +2126,7 @@ class StoreApi :
      * Response 200 example: Example
      * `{"accept":"* / *"}`
      * @param quote  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Workspace
      * @throws ApiException if fails to make API call
      */
@@ -1744,16 +2146,28 @@ class StoreApi :
             )
         }
 
-    /** Same as [getWorkspace] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Reads a workspace, with its status code, headers and body.
+     */
     override suspend fun getWorkspaceWithHttpInfo(
         quote: String,
         options: GetWorkspaceOptions,
-    ): ApiResult<Workspace> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    ): ApiResult<Workspace> =
+        invokeForResult<Workspace>(
+            getWorkspaceDescribed(quote, options),
+        )
+
+    /** Builds the request of [getWorkspace] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getWorkspaceAsRequest(
+        quote: String,
+        options: GetWorkspaceOptions,
+    ): BuiltRequest = buildRequest(getWorkspaceDescribed(quote, options))
+
+    // Checks the arguments of getWorkspace and describes its call, for every method that sends or builds it.
+    private fun getWorkspaceDescribed(
+        quote: String,
+        options: GetWorkspaceOptions,
+    ): DescribedCall {
         requireNotNull(quote) {
             "Missing the required parameter 'quote' when calling StoreApi.getWorkspace"
         }
@@ -1775,34 +2189,40 @@ class StoreApi :
             queryParams.putAll(ValueSerializer.serializeDeepObject("expand", options.expand))
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Workspace,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.getWorkspace",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
+            operation = "StoreApi.getWorkspace",
             operationId = "getWorkspace",
             urlTemplate = "/store/workspaces/{quote}",
         )
     }
+
+    /** Same as [getWorkspace] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getWorkspaceWithStreamingResponse(
+        quote: String,
+        options: GetWorkspaceOptions,
+    ): ByteStream = openStream(getWorkspaceDescribed(quote, options))
 
     /**
      * Checks that a memo exists with a HEAD request
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun headMemo(
@@ -1815,16 +2235,28 @@ class StoreApi :
         )
     }
 
-    /** Same as [headMemo] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Checks that a memo exists with a HEAD request, with its status code, headers and body.
+     */
     override suspend fun headMemoWithHttpInfo(
         memoId: String,
         options: HeadMemoOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            headMemoDescribed(memoId, options),
+        )
+
+    /** Builds the request of [headMemo] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun headMemoAsRequest(
+        memoId: String,
+        options: HeadMemoOptions?,
+    ): BuiltRequest = buildRequest(headMemoDescribed(memoId, options))
+
+    // Checks the arguments of headMemo and describes its call, for every method that sends or builds it.
+    private fun headMemoDescribed(
+        memoId: String,
+        options: HeadMemoOptions?,
+    ): DescribedCall {
         requireNotNull(memoId) {
             "Missing the required parameter 'memoId' when calling StoreApi.headMemo"
         }
@@ -1839,21 +2271,24 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "HEAD",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf(),
+            listOf(),
             "application/json",
             NoAuth,
-            "StoreApi.headMemo",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.headMemo",
             operationId = "headMemo",
             urlTemplate = "/store/memos/{memoId}/revisions",
         )
@@ -1861,7 +2296,6 @@ class StoreApi :
 
     /**
      * Reads a list of exact decimals as the whole response body.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<BigDecimal>
      * @throws ApiException if fails to make API call
      */
@@ -1877,41 +2311,51 @@ class StoreApi :
             )
         }
 
-    /** Same as [listNativeAmounts] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun listNativeAmountsWithHttpInfo(options: ListNativeAmountsOptions?): ApiResult<List<BigDecimal>> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Reads a list of exact decimals as the whole response body, with its status code, headers and body.
+     */
+    override suspend fun listNativeAmountsWithHttpInfo(options: ListNativeAmountsOptions?): ApiResult<List<BigDecimal>> =
+        invokeForResult<List<BigDecimal>>(
+            listNativeAmountsDescribed(options),
+        )
+
+    /** Builds the request of [listNativeAmounts] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun listNativeAmountsAsRequest(options: ListNativeAmountsOptions?): BuiltRequest = buildRequest(listNativeAmountsDescribed(options))
+
+    // Checks the arguments of listNativeAmounts and describes its call, for every method that sends or builds it.
+    private fun listNativeAmountsDescribed(options: ListNativeAmountsOptions?): DescribedCall {
         var path = "/store/native-values/amounts"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            List<BigDecimal>,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.listNativeAmounts",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.listNativeAmounts",
             operationId = "listNativeAmounts",
             urlTemplate = "/store/native-values/amounts",
         )
     }
 
+    /** Same as [listNativeAmounts] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun listNativeAmountsWithStreamingResponse(options: ListNativeAmountsOptions?): ByteStream = openStream(listNativeAmountsDescribed(options))
+
     /**
      * Looks an account up by a password-formatted query and header value
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Account
      * @throws ApiException if fails to make API call
      */
@@ -1927,13 +2371,19 @@ class StoreApi :
             )
         }
 
-    /** Same as [lookupAccount] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun lookupAccountWithHttpInfo(options: LookupAccountOptions): ApiResult<Account> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    /**
+     * Looks an account up by a password-formatted query and header value, with its status code, headers and body.
+     */
+    override suspend fun lookupAccountWithHttpInfo(options: LookupAccountOptions): ApiResult<Account> =
+        invokeForResult<Account>(
+            lookupAccountDescribed(options),
+        )
+
+    /** Builds the request of [lookupAccount] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun lookupAccountAsRequest(options: LookupAccountOptions): BuiltRequest = buildRequest(lookupAccountDescribed(options))
+
+    // Checks the arguments of lookupAccount and describes its call, for every method that sends or builds it.
+    private fun lookupAccountDescribed(options: LookupAccountOptions): DescribedCall {
         requireNotNull(options.passphrase) {
             "Missing the required parameter 'passphrase' when calling StoreApi.lookupAccount"
         }
@@ -1944,34 +2394,37 @@ class StoreApi :
         if (options.xAccountPin != null) {
             headerParams["X-Account-Pin"] = ValueSerializer.serializeStyled("X-Account-Pin", options.xAccountPin, "header", "string", null, "simple", false) as String
         }
-        return invokeApiForResult<
-            Account,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.lookupAccount",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
+            operation = "StoreApi.lookupAccount",
             operationId = "lookupAccount",
             urlTemplate = "/store/account/lookup",
         )
     }
+
+    /** Same as [lookupAccount] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun lookupAccountWithStreamingResponse(options: LookupAccountOptions): ByteStream = openStream(lookupAccountDescribed(options))
 
     /**
      * Lists the methods a memo accepts with an OPTIONS request
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun optionsMemo(
@@ -1984,16 +2437,28 @@ class StoreApi :
         )
     }
 
-    /** Same as [optionsMemo] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
+     */
     override suspend fun optionsMemoWithHttpInfo(
         memoId: String,
         options: OptionsMemoOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            optionsMemoDescribed(memoId, options),
+        )
+
+    /** Builds the request of [optionsMemo] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun optionsMemoAsRequest(
+        memoId: String,
+        options: OptionsMemoOptions?,
+    ): BuiltRequest = buildRequest(optionsMemoDescribed(memoId, options))
+
+    // Checks the arguments of optionsMemo and describes its call, for every method that sends or builds it.
+    private fun optionsMemoDescribed(
+        memoId: String,
+        options: OptionsMemoOptions?,
+    ): DescribedCall {
         requireNotNull(memoId) {
             "Missing the required parameter 'memoId' when calling StoreApi.optionsMemo"
         }
@@ -2008,21 +2473,24 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "OPTIONS",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf(),
+            listOf(),
             "application/json",
             NoAuth,
-            "StoreApi.optionsMemo",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.optionsMemo",
             operationId = "optionsMemo",
             urlTemplate = "/store/memos/{memoId}/revisions",
         )
@@ -2043,7 +2511,6 @@ class StoreApi :
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
      * @param memo The fields of the memo to change (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Memo
      * @throws ApiException if fails to make API call
      */
@@ -2065,17 +2532,31 @@ class StoreApi :
             )
         }
 
-    /** Same as [patchMemo] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Changes a memo with a PATCH request, with its status code, headers and body.
+     */
     override suspend fun patchMemoWithHttpInfo(
         memoId: String,
         memo: Memo,
         options: PatchMemoOptions?,
-    ): ApiResult<Memo> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Memo> =
+        invokeForResult<Memo>(
+            patchMemoDescribed(memoId, memo, options),
+        )
+
+    /** Builds the request of [patchMemo] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun patchMemoAsRequest(
+        memoId: String,
+        memo: Memo,
+        options: PatchMemoOptions?,
+    ): BuiltRequest = buildRequest(patchMemoDescribed(memoId, memo, options))
+
+    // Checks the arguments of patchMemo and describes its call, for every method that sends or builds it.
+    private fun patchMemoDescribed(
+        memoId: String,
+        memo: Memo,
+        options: PatchMemoOptions?,
+    ): DescribedCall {
         requireNotNull(memoId) {
             "Missing the required parameter 'memoId' when calling StoreApi.patchMemo"
         }
@@ -2093,32 +2574,39 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Memo,
-        >(
+        return DescribedCall(
             "PATCH",
             path,
             queryParams,
             headerParams,
             memo,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.patchMemo",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.patchMemo",
             operationId = "patchMemo",
             urlTemplate = "/store/memos/{memoId}/revisions",
         )
     }
 
+    /** Same as [patchMemo] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun patchMemoWithStreamingResponse(
+        memoId: String,
+        memo: Memo,
+        options: PatchMemoOptions?,
+    ): ByteStream = openStream(patchMemoDescribed(memoId, memo, options))
+
     /**
      * Place an order for a pet
      * @param order  (optional)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Order
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2139,44 +2627,63 @@ class StoreApi :
             )
         }
 
-    /** Same as [placeOrder] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Place an order for a pet, with its status code, headers and body.
+     */
     override suspend fun placeOrderWithHttpInfo(
         order: Order?,
         options: PlaceOrderOptions?,
-    ): ApiResult<Order> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Order> =
+        invokeForResult<Order>(
+            placeOrderDescribed(order, options),
+        )
+
+    /** Builds the request of [placeOrder] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun placeOrderAsRequest(
+        order: Order?,
+        options: PlaceOrderOptions?,
+    ): BuiltRequest = buildRequest(placeOrderDescribed(order, options))
+
+    // Checks the arguments of placeOrder and describes its call, for every method that sends or builds it.
+    private fun placeOrderDescribed(
+        order: Order?,
+        options: PlaceOrderOptions?,
+    ): DescribedCall {
         var path = "/store/order"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Order,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             order,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "StoreApi.placeOrder",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.placeOrder",
             operationId = "placeOrder",
             urlTemplate = "/store/order",
         )
     }
 
+    /** Same as [placeOrder] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun placeOrderWithStreamingResponse(
+        order: Order?,
+        options: PlaceOrderOptions?,
+    ): ByteStream = openStream(placeOrderDescribed(order, options))
+
     /**
      * Plan the shelves
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return ModelFile2
      * @throws ApiException if fails to make API call
      */
@@ -2192,13 +2699,19 @@ class StoreApi :
             )
         }
 
-    /** Same as [planShelves] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun planShelvesWithHttpInfo(options: PlanShelvesOptions): ApiResult<ModelFile2> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    /**
+     * Plan the shelves, with its status code, headers and body.
+     */
+    override suspend fun planShelvesWithHttpInfo(options: PlanShelvesOptions): ApiResult<ModelFile2> =
+        invokeForResult<ModelFile2>(
+            planShelvesDescribed(options),
+        )
+
+    /** Builds the request of [planShelves] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun planShelvesAsRequest(options: PlanShelvesOptions): BuiltRequest = buildRequest(planShelvesDescribed(options))
+
+    // Checks the arguments of planShelves and describes its call, for every method that sends or builds it.
+    private fun planShelvesDescribed(options: PlanShelvesOptions): DescribedCall {
         requireNotNull(options.slots) {
             "Missing the required parameter 'slots' when calling StoreApi.planShelves"
         }
@@ -2211,32 +2724,35 @@ class StoreApi :
         val formBody = mutableMapOf<String, Any?>()
         formBody["slots"] = options.slots
 
-        return invokeApiForResult<
-            ModelFile2,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             formBody,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/x-www-form-urlencoded",
             NoAuth,
-            "StoreApi.planShelves",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
+            operation = "StoreApi.planShelves",
             operationId = "planShelves",
             urlTemplate = "/store/shelf-plan",
         )
     }
 
+    /** Same as [planShelves] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun planShelvesWithStreamingResponse(options: PlanShelvesOptions): ByteStream = openStream(planShelvesDescribed(options))
+
     /**
      * Reserve stock, answering with the existing or a new reservation
      * Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ReserveStockResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2253,35 +2769,12 @@ class StoreApi :
             )
         }
 
-    /** Same as [reserveStock] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun reserveStockWithHttpInfo(options: ReserveStockOptions?): ApiResult<ReserveStockResponse> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
-        var path = "/store/reservation"
-        val queryParams = mutableMapOf<String, Any?>()
-        val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            ReserveStockResponse,
-        >(
-            "POST",
-            path,
-            queryParams,
-            headerParams,
-            null,
-            arrayOf("application/json"),
-            "application/json",
-            NoAuth,
-            "StoreApi.reserveStock",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
-            operationId = "reserveStock",
-            urlTemplate = "/store/reservation",
+    /**
+     * Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
+     */
+    override suspend fun reserveStockWithHttpInfo(options: ReserveStockOptions?): ApiResult<ReserveStockResponse> =
+        invokeForResult<ReserveStockResponse>(
+            reserveStockDescribed(options),
             decodeSuccess = { status, text ->
                 when {
                     status == 200 ->
@@ -2292,11 +2785,44 @@ class StoreApi :
                 }
             },
         )
+
+    /** Builds the request of [reserveStock] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun reserveStockAsRequest(options: ReserveStockOptions?): BuiltRequest = buildRequest(reserveStockDescribed(options))
+
+    // Checks the arguments of reserveStock and describes its call, for every method that sends or builds it.
+    private fun reserveStockDescribed(options: ReserveStockOptions?): DescribedCall {
+        var path = "/store/reservation"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return DescribedCall(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            listOf("application/json"),
+            "application/json",
+            NoAuth,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.reserveStock",
+            operationId = "reserveStock",
+            urlTemplate = "/store/reservation",
+        )
     }
+
+    /** Same as [reserveStock] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun reserveStockWithStreamingResponse(options: ReserveStockOptions?): ByteStream = openStream(reserveStockDescribed(options))
 
     /**
      * Searches the store; exercises content-encoded, Set and time-of-day parameters.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return List<Order>
      * @throws ApiException if fails to make API call
      */
@@ -2312,13 +2838,19 @@ class StoreApi :
             )
         }
 
-    /** Same as [searchStore] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun searchStoreWithHttpInfo(options: SearchStoreOptions?): ApiResult<List<Order>> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
+     */
+    override suspend fun searchStoreWithHttpInfo(options: SearchStoreOptions?): ApiResult<List<Order>> =
+        invokeForResult<List<Order>>(
+            searchStoreDescribed(options),
+        )
+
+    /** Builds the request of [searchStore] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun searchStoreAsRequest(options: SearchStoreOptions?): BuiltRequest = buildRequest(searchStoreDescribed(options))
+
+    // Checks the arguments of searchStore and describes its call, for every method that sends or builds it.
+    private fun searchStoreDescribed(options: SearchStoreOptions?): DescribedCall {
         var path = "/store/search"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.q != null) {
@@ -2334,32 +2866,35 @@ class StoreApi :
         if (options?.xFilter != null) {
             headerParams["X-Filter"] = ValueSerializer.serializeContent("X-Filter", options!!.xFilter, "header") as String
         }
-        return invokeApiForResult<
-            List<Order>,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.searchStore",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.searchStore",
             operationId = "searchStore",
             urlTemplate = "/store/search",
         )
     }
 
+    /** Same as [searchStore] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun searchStoreWithStreamingResponse(options: SearchStoreOptions?): ByteStream = openStream(searchStoreDescribed(options))
+
     /**
      * Submit an allowance whose schema uses every validation keyword
      * @param allowance  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun submitAllowance(
@@ -2372,37 +2907,52 @@ class StoreApi :
         )
     }
 
-    /** Same as [submitAllowance] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
+     */
     override suspend fun submitAllowanceWithHttpInfo(
         allowance: Allowance,
         options: SubmitAllowanceOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            submitAllowanceDescribed(allowance, options),
+        )
+
+    /** Builds the request of [submitAllowance] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun submitAllowanceAsRequest(
+        allowance: Allowance,
+        options: SubmitAllowanceOptions?,
+    ): BuiltRequest = buildRequest(submitAllowanceDescribed(allowance, options))
+
+    // Checks the arguments of submitAllowance and describes its call, for every method that sends or builds it.
+    private fun submitAllowanceDescribed(
+        allowance: Allowance,
+        options: SubmitAllowanceOptions?,
+    ): DescribedCall {
         requireNotNull(allowance) {
             "Missing the required parameter 'allowance' when calling StoreApi.submitAllowance"
         }
         var path = "/store/allowance"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             allowance,
-            arrayOf(),
+            listOf(),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "StoreApi.submitAllowance",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.submitAllowance",
             operationId = "submitAllowance",
             urlTemplate = "/store/allowance",
         )
@@ -2415,7 +2965,7 @@ class StoreApi :
      * The first line of the description and its second line.
      * `{}`
      * @param submitTicket  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return SubmitTicket
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a `AccessRefusal` body
@@ -2438,16 +2988,28 @@ class StoreApi :
             )
         }
 
-    /** Same as [submitTicket] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Submits a support ticket, with its status code, headers and body.
+     */
     override suspend fun submitTicketWithHttpInfo(
         submitTicket: SubmitTicket,
         options: SubmitTicketOptions?,
-    ): ApiResult<SubmitTicket> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<SubmitTicket> =
+        invokeForResult<SubmitTicket>(
+            submitTicketDescribed(submitTicket, options),
+        )
+
+    /** Builds the request of [submitTicket] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun submitTicketAsRequest(
+        submitTicket: SubmitTicket,
+        options: SubmitTicketOptions?,
+    ): BuiltRequest = buildRequest(submitTicketDescribed(submitTicket, options))
+
+    // Checks the arguments of submitTicket and describes its call, for every method that sends or builds it.
+    private fun submitTicketDescribed(
+        submitTicket: SubmitTicket,
+        options: SubmitTicketOptions?,
+    ): DescribedCall {
         requireNotNull(submitTicket) {
             "Missing the required parameter 'submitTicket' when calling StoreApi.submitTicket"
         }
@@ -2457,25 +3019,23 @@ class StoreApi :
         if (options?.xTicketChannel != null) {
             headerParams["X-Ticket-Channel"] = ValueSerializer.serializeStyled("X-Ticket-Channel", options!!.xTicketChannel, "header", "string", null, "simple", false) as String
         }
-        return invokeApiForResult<
-            SubmitTicket,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             submitTicket,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.submitTicket",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
-            operationId = "submitTicket",
-            urlTemplate = "/store/tickets",
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "403" to
@@ -2494,12 +3054,20 @@ class StoreApi :
                                 .fromErrorResponse(method, requestPath, status, headers, body)
                         },
                 ),
+            operation = "StoreApi.submitTicket",
+            operationId = "submitTicket",
+            urlTemplate = "/store/tickets",
         )
     }
 
+    /** Same as [submitTicket] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun submitTicketWithStreamingResponse(
+        submitTicket: SubmitTicket,
+        options: SubmitTicketOptions?,
+    ): ByteStream = openStream(submitTicketDescribed(submitTicket, options))
+
     /**
      * Submits the last ticket again
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun submitTicket_0(options: SubmitTicket0Options?) {
@@ -2508,31 +3076,40 @@ class StoreApi :
         )
     }
 
-    /** Same as [submitTicket_0] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun submitTicket_0WithHttpInfo(options: SubmitTicket0Options?): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    /**
+     * Submits the last ticket again, with its status code, headers and body.
+     */
+    override suspend fun submitTicket_0WithHttpInfo(options: SubmitTicket0Options?): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            submitTicket_0Described(options),
+        )
+
+    /** Builds the request of [submitTicket_0] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun submitTicket_0AsRequest(options: SubmitTicket0Options?): BuiltRequest = buildRequest(submitTicket_0Described(options))
+
+    // Checks the arguments of submitTicket_0 and describes its call, for every method that sends or builds it.
+    private fun submitTicket_0Described(options: SubmitTicket0Options?): DescribedCall {
         var path = "/store/tickets/resubmissions"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf(),
+            listOf(),
             "application/json",
             NoAuth,
-            "StoreApi.submitTicket_0",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.submitTicket_0",
             operationId = "SubmitTicket",
             urlTemplate = "/store/tickets/resubmissions",
         )
@@ -2541,7 +3118,6 @@ class StoreApi :
     /**
      * Reads the settings of a ticket
      * @param ticketCode  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return TicketSettings
      * @throws ApiException if fails to make API call
      */
@@ -2561,16 +3137,28 @@ class StoreApi :
             )
         }
 
-    /** Same as [ticketsSettings] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Reads the settings of a ticket, with its status code, headers and body.
+     */
     override suspend fun ticketsSettingsWithHttpInfo(
         ticketCode: String,
         options: TicketsSettingsOptions?,
-    ): ApiResult<TicketSettings> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<TicketSettings> =
+        invokeForResult<TicketSettings>(
+            ticketsSettingsDescribed(ticketCode, options),
+        )
+
+    /** Builds the request of [ticketsSettings] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun ticketsSettingsAsRequest(
+        ticketCode: String,
+        options: TicketsSettingsOptions?,
+    ): BuiltRequest = buildRequest(ticketsSettingsDescribed(ticketCode, options))
+
+    // Checks the arguments of ticketsSettings and describes its call, for every method that sends or builds it.
+    private fun ticketsSettingsDescribed(
+        ticketCode: String,
+        options: TicketsSettingsOptions?,
+    ): DescribedCall {
         requireNotNull(ticketCode) {
             "Missing the required parameter 'ticketCode' when calling StoreApi.ticketsSettings"
         }
@@ -2585,34 +3173,40 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            TicketSettings,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "StoreApi.ticketsSettings",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.ticketsSettings",
             operationId = "tickets/settings",
             urlTemplate = "/store/tickets/settings/{ticketCode}",
         )
     }
+
+    /** Same as [ticketsSettings] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun ticketsSettingsWithStreamingResponse(
+        ticketCode: String,
+        options: TicketsSettingsOptions?,
+    ): ByteStream = openStream(ticketsSettingsDescribed(ticketCode, options))
 
     /**
      * Echoes a memo request with a TRACE request
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun traceMemo(
@@ -2625,16 +3219,28 @@ class StoreApi :
         )
     }
 
-    /** Same as [traceMemo] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Echoes a memo request with a TRACE request, with its status code, headers and body.
+     */
     override suspend fun traceMemoWithHttpInfo(
         memoId: String,
         options: TraceMemoOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            traceMemoDescribed(memoId, options),
+        )
+
+    /** Builds the request of [traceMemo] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun traceMemoAsRequest(
+        memoId: String,
+        options: TraceMemoOptions?,
+    ): BuiltRequest = buildRequest(traceMemoDescribed(memoId, options))
+
+    // Checks the arguments of traceMemo and describes its call, for every method that sends or builds it.
+    private fun traceMemoDescribed(
+        memoId: String,
+        options: TraceMemoOptions?,
+    ): DescribedCall {
         requireNotNull(memoId) {
             "Missing the required parameter 'memoId' when calling StoreApi.traceMemo"
         }
@@ -2649,21 +3255,24 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "TRACE",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf(),
+            listOf(),
             "application/json",
             NoAuth,
-            "StoreApi.traceMemo",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
+            operation = "StoreApi.traceMemo",
             operationId = "traceMemo",
             urlTemplate = "/store/memos/{memoId}/revisions",
         )
@@ -2671,7 +3280,6 @@ class StoreApi :
 
     /**
      * Streams plain text notices as server-sent events
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -2679,40 +3287,49 @@ class StoreApi :
     override suspend fun watchNoticesStream(
         options: WatchNoticesOptions?,
         streamOptions: StreamOptions?,
-    ): SseStream<String> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): SseStream<String> =
+        invokeForSse<String>(
+            watchNoticesDescribed(options),
+            decoder = null,
+            terminator = null,
+            streamOptions = streamOptions,
+        )
+
+    /** Builds the request of [watchNoticesStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun watchNoticesStreamAsRequest(
+        options: WatchNoticesOptions?,
+        streamOptions: StreamOptions?,
+    ): BuiltRequest = buildRequest(watchNoticesDescribed(options), streamOptions)
+
+    // Checks the arguments of watchNotices and describes its call, for every method that sends or builds it.
+    private fun watchNoticesDescribed(options: WatchNoticesOptions?): DescribedCall {
         var path = "/store/notices"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForSse<String>(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("text/event-stream"),
+            listOf("text/event-stream"),
             "application/json",
             NoAuth,
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "watchNotices",
             urlTemplate = "/store/notices",
-            decoder = null,
-            terminator = null,
-            streamOptions = streamOptions,
         )
     }
 
     /**
      * Streams order changes as server-sent events whose data is JSON
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -2720,40 +3337,50 @@ class StoreApi :
     override suspend fun watchOrderEnvelopesStream(
         options: WatchOrderEnvelopesOptions?,
         streamOptions: StreamOptions?,
-    ): SseStream<Order> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): SseStream<Order> =
+        invokeForSse<Order>(
+            watchOrderEnvelopesDescribed(options),
+            decoder = { objectSerializer.deserialize<Order>(it) },
+            terminator = null,
+            streamOptions = streamOptions,
+        )
+
+    /** Builds the request of [watchOrderEnvelopesStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun watchOrderEnvelopesStreamAsRequest(
+        options: WatchOrderEnvelopesOptions?,
+        streamOptions: StreamOptions?,
+    ): BuiltRequest = buildRequest(watchOrderEnvelopesDescribed(options), streamOptions)
+
+    // Checks the arguments of watchOrderEnvelopes and describes its call, for every method that sends or builds it.
+    private fun watchOrderEnvelopesDescribed(options: WatchOrderEnvelopesOptions?): DescribedCall {
         var path = "/store/orders/envelopes"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForSse<Order>(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("text/event-stream"),
+            listOf("text/event-stream"),
             "application/json",
             NoAuth,
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "watchOrderEnvelopes",
             urlTemplate = "/store/orders/envelopes",
-            decoder = { objectSerializer.deserialize<Order>(it) },
-            terminator = null,
-            streamOptions = streamOptions,
         )
     }
 
     /**
      * Streams order changes as server-sent events
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -2761,37 +3388,47 @@ class StoreApi :
     override suspend fun watchOrdersStream(
         options: WatchOrdersOptions?,
         streamOptions: StreamOptions?,
-    ): SseStream<Order> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): SseStream<Order> =
+        invokeForSse<Order>(
+            watchOrdersDescribed(options),
+            decoder = { objectSerializer.deserialize<Order>(it) },
+            terminator = null,
+            streamOptions = streamOptions,
+        )
+
+    /** Builds the request of [watchOrdersStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun watchOrdersStreamAsRequest(
+        options: WatchOrdersOptions?,
+        streamOptions: StreamOptions?,
+    ): BuiltRequest = buildRequest(watchOrdersDescribed(options), streamOptions)
+
+    // Checks the arguments of watchOrders and describes its call, for every method that sends or builds it.
+    private fun watchOrdersDescribed(options: WatchOrdersOptions?): DescribedCall {
         var path = "/store/orders/events"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.status != null) {
             ValueSerializer.putQuery(queryParams, "status", ValueSerializer.serializeStyled("status", options!!.status, "query", "string", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForSse<Order>(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("text/event-stream"),
+            listOf("text/event-stream"),
             "application/json",
             NoAuth,
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "watchOrders",
             urlTemplate = "/store/orders/events",
-            decoder = { objectSerializer.deserialize<Order>(it) },
-            terminator = null,
-            streamOptions = streamOptions,
         )
     }
 }

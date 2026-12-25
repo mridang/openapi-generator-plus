@@ -51,6 +51,12 @@ public class StoreApi : BaseApi, IStoreApi
 
     private static readonly string[] ExportOrdersSequenceAccepts = ["application/json-seq"];
 
+    private static readonly string[] ExportShelvesAccepts =
+    [
+        "application/octet-stream",
+        "application/json",
+    ];
+
     private static readonly string[] FollowOrdersAccepts = ["application/json"];
 
     private static readonly string[] FollowOrdersStreamAccepts = ["text/event-stream"];
@@ -143,7 +149,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Checks the ticket audit log
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task AUDITR153Async(
@@ -159,9 +165,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Checks the ticket audit log (with HTTP info)
+    /// Checks the ticket audit log, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -170,37 +176,66 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<object?>(
+                AUDITR153Call(options),
+                null,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of AUDITR153 and describes its call. */
+    private ApiOperationCall AUDITR153Call(AUDITR153Options? options)
+    {
         string path = "/store/tickets/audits";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<object?>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                [],
-                "application/json",
-                null,
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.AUDITR153",
-                operationId: "AUDIT_r153",
-                urlTemplate: "/store/tickets/audits",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
-            )
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = [],
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.AUDITR153",
+                OperationId = "AUDIT_r153",
+                UrlTemplate = "/store/tickets/audits",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>AUDITR153</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> AUDITR153AsRequestAsync(
+        AUDITR153Options? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(AUDITR153Call(options), null, cancellationToken)
             .ConfigureAwait(false);
     }
 
     /// <summary>
     /// Audit the shelves, answering with the slots or with a task that was accepted
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[AuditShelvesResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -237,9 +272,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Audit the shelves, answering with the slots or with a task that was accepted (with HTTP info)
+    /// Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -250,24 +285,9 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/store/shelf-audit";
-
-        Dictionary<string, object?> queryParams = [];
-        Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<AuditShelvesResponse>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                AuditShelvesAccepts,
-                "application/json",
+        return await InvokeForResultAsync<AuditShelvesResponse>(
+                AuditShelvesCall(options),
                 typeof(AuditShelvesResponse),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.AuditShelves",
-                operationId: "auditShelves",
-                urlTemplate: "/store/shelf-audit",
                 decodeByStatus: (status, body) =>
                 {
                     if (status == 200)
@@ -299,19 +319,82 @@ public class StoreApi : BaseApi, IStoreApi
                     >(body);
                     return lastVariant is null ? null : new AuditShelvesResponse(lastVariant);
                 },
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+                cancellationToken: cancellationToken
             )
             .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of AuditShelves and describes its call. */
+    private ApiOperationCall AuditShelvesCall(AuditShelvesOptions? options)
+    {
+        string path = "/store/shelf-audit";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = AuditShelvesAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.AuditShelves",
+                OperationId = "auditShelves",
+                UrlTemplate = "/store/shelf-audit",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>AuditShelves</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> AuditShelvesAsRequestAsync(
+        AuditShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(AuditShelvesCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>AuditShelves</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> AuditShelvesWithStreamingResponseAsync(
+        AuditShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                AuditShelvesCall(options),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Count the shelves, answering with the counts or with a task that was accepted
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[CountShelvesResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -348,9 +431,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Count the shelves, answering with the counts or with a task that was accepted (with HTTP info)
+    /// Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -361,24 +444,9 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/store/shelf-count";
-
-        Dictionary<string, object?> queryParams = [];
-        Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<CountShelvesResponse>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                CountShelvesAccepts,
-                "application/json",
+        return await InvokeForResultAsync<CountShelvesResponse>(
+                CountShelvesCall(options),
                 typeof(CountShelvesResponse),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.CountShelves",
-                operationId: "countShelves",
-                urlTemplate: "/store/shelf-count",
                 decodeByStatus: (status, body) =>
                 {
                     if (status == 200)
@@ -410,20 +478,83 @@ public class StoreApi : BaseApi, IStoreApi
                     >(body);
                     return lastVariant is null ? null : new CountShelvesResponse(lastVariant);
                 },
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+                cancellationToken: cancellationToken
             )
             .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of CountShelves and describes its call. */
+    private ApiOperationCall CountShelvesCall(CountShelvesOptions? options)
+    {
+        string path = "/store/shelf-count";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = CountShelvesAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.CountShelves",
+                OperationId = "countShelves",
+                UrlTemplate = "/store/shelf-count",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>CountShelves</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> CountShelvesAsRequestAsync(
+        CountShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(CountShelvesCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>CountShelves</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> CountShelvesWithStreamingResponseAsync(
+        CountShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                CountShelvesCall(options),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Create an account
     /// </summary>
-    /// <param name="account"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="account"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Account]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -461,10 +592,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Create an account (with HTTP info)
+    /// Create an account, with its status code, headers and body.
     /// </summary>
-    /// <param name="account"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="account"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -476,38 +607,88 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<Account>(
+                CreateAccountCall(account, options),
+                typeof(Account),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of CreateAccount and describes its call. */
+    private ApiOperationCall CreateAccountCall(Account account, CreateAccountOptions? options)
+    {
         string path = "/store/account";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<Account>(
-                "POST",
-                path,
-                queryParams,
-                headerParams,
-                account,
-                CreateAccountAccepts,
-                "application/json",
-                typeof(Account),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.CreateAccount",
-                operationId: "createAccount",
-                urlTemplate: "/store/account",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "POST",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = account,
+                Accepts = CreateAccountAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.CreateAccount",
+                OperationId = "createAccount",
+                UrlTemplate = "/store/account",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = 0,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>CreateAccount</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> CreateAccountAsRequestAsync(
+        Account account,
+        CreateAccountOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(CreateAccountCall(account, options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>CreateAccount</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> CreateAccountWithStreamingResponseAsync(
+        Account account,
+        CreateAccountOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                CreateAccountCall(account, options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Delete purchase order by ID
     /// </summary>
-    /// <param name="orderId">ID of the order to delete</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="orderId">ID of the order to delete (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
@@ -527,10 +708,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Delete purchase order by ID (with HTTP info)
+    /// Delete purchase order by ID, with its status code, headers and body.
     /// </summary>
-    /// <param name="orderId">ID of the order to delete</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="orderId">ID of the order to delete (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -543,6 +724,17 @@ public class StoreApi : BaseApi, IStoreApi
         DeleteOrderOptions? options = null,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<object?>(
+                DeleteOrderCall(orderId, options),
+                null,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of DeleteOrder and describes its call. */
+    private ApiOperationCall DeleteOrderCall(long orderId, DeleteOrderOptions? options)
     {
         string path = "/store/order/{orderId}";
         path = path.Replace(
@@ -562,33 +754,52 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<object?>(
-                "DELETE",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                [],
-                "application/json",
-                null,
-                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.DeleteOrder",
-                operationId: "deleteOrder",
-                urlTemplate: "/store/order/{orderId}",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
-            )
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "DELETE",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = [],
+                ContentType = "application/json",
+                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                OperationName = "StoreApi.DeleteOrder",
+                OperationId = "deleteOrder",
+                UrlTemplate = "/store/order/{orderId}",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>DeleteOrder</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> DeleteOrderAsRequestAsync(
+        long orderId,
+        DeleteOrderOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(DeleteOrderCall(orderId, options), null, cancellationToken)
             .ConfigureAwait(false);
     }
 
     /// <summary>
     /// Exports every order as JSON Lines, with an item schema beside the array schema
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -601,29 +812,63 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForJsonLinesAsync<Order>(
+                ExportOrderLinesCall(options),
+                streamOptions: streamOptions,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of ExportOrderLines and describes its call. */
+    private ApiOperationCall ExportOrderLinesCall(ExportOrderLinesOptions? options)
+    {
         string path = "/store/orders/lines";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForJsonLinesAsync<Order>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                ExportOrderLinesAccepts,
-                "application/json",
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.ExportOrderLines",
-                operationId: "exportOrderLines",
-                urlTemplate: "/store/orders/lines",
-                streamOptions: streamOptions,
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = ExportOrderLinesAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.ExportOrderLines",
+                OperationId = "exportOrderLines",
+                UrlTemplate = "/store/orders/lines",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>ExportOrderLines</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> ExportOrderLinesStreamAsRequestAsync(
+        ExportOrderLinesOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                ExportOrderLinesCall(options),
+                streamOptions,
+                cancellationToken
             )
             .ConfigureAwait(false);
     }
@@ -631,7 +876,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Exports every order as a multipart/mixed body, one order per part
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -644,29 +889,63 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForJsonLinesAsync<Order>(
+                ExportOrderPartsCall(options),
+                streamOptions: streamOptions,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of ExportOrderParts and describes its call. */
+    private ApiOperationCall ExportOrderPartsCall(ExportOrderPartsOptions? options)
+    {
         string path = "/store/orders/parts";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForJsonLinesAsync<Order>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                ExportOrderPartsAccepts,
-                "application/json",
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.ExportOrderParts",
-                operationId: "exportOrderParts",
-                urlTemplate: "/store/orders/parts",
-                streamOptions: streamOptions,
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = ExportOrderPartsAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.ExportOrderParts",
+                OperationId = "exportOrderParts",
+                UrlTemplate = "/store/orders/parts",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>ExportOrderParts</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> ExportOrderPartsStreamAsRequestAsync(
+        ExportOrderPartsOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                ExportOrderPartsCall(options),
+                streamOptions,
+                cancellationToken
             )
             .ConfigureAwait(false);
     }
@@ -674,7 +953,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Exports every order as JSON Lines
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -687,37 +966,67 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForJsonLinesAsync<Order>(
+                ExportOrdersCall(options),
+                streamOptions: streamOptions,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of ExportOrders and describes its call. */
+    private ApiOperationCall ExportOrdersCall(ExportOrdersOptions? options)
+    {
         string path = "/store/orders/export";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForJsonLinesAsync<Order>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                ExportOrdersAccepts,
-                "application/json",
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.ExportOrders",
-                operationId: "exportOrders",
-                urlTemplate: "/store/orders/export",
-                streamOptions: streamOptions,
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
-            )
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = ExportOrdersAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.ExportOrders",
+                OperationId = "exportOrders",
+                UrlTemplate = "/store/orders/export",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>ExportOrders</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> ExportOrdersStreamAsRequestAsync(
+        ExportOrdersOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(ExportOrdersCall(options), streamOptions, cancellationToken)
             .ConfigureAwait(false);
     }
 
     /// <summary>
     /// Exports every order as a JSON text sequence
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -730,38 +1039,231 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForJsonLinesAsync<Order>(
+                ExportOrdersSequenceCall(options),
+                streamOptions: streamOptions,
+                recordSeparated: true,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of ExportOrdersSequence and describes its call. */
+    private ApiOperationCall ExportOrdersSequenceCall(ExportOrdersSequenceOptions? options)
+    {
         string path = "/store/orders/sequence";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForJsonLinesAsync<Order>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                ExportOrdersSequenceAccepts,
-                "application/json",
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.ExportOrdersSequence",
-                operationId: "exportOrdersSequence",
-                urlTemplate: "/store/orders/sequence",
-                streamOptions: streamOptions,
-                recordSeparated: true,
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = ExportOrdersSequenceAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.ExportOrdersSequence",
+                OperationId = "exportOrdersSequence",
+                UrlTemplate = "/store/orders/sequence",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>ExportOrdersSequence</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> ExportOrdersSequenceStreamAsRequestAsync(
+        ExportOrdersSequenceOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                ExportOrdersSequenceCall(options),
+                streamOptions,
+                cancellationToken
             )
             .ConfigureAwait(false);
     }
 
     /// <summary>
+    /// Export the shelves, answering with the file or with the receipt of an export that was accepted
+    /// </summary>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[ExportShelvesResponse]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ExportShelvesResponse> ExportShelvesAsync(
+        ExportShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<ExportShelvesResponse>> task =
+            ExportShelvesWithHttpInfoAsync(options, cancellationToken);
+        ApiResult<ExportShelvesResponse> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for ExportShelves but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+    /// </summary>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ExportShelvesResponse>
+    > ExportShelvesWithHttpInfoAsync(
+        ExportShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await InvokeForResultAsync<ExportShelvesResponse>(
+                ExportShelvesCall(options),
+                typeof(ExportShelvesResponse),
+                decodeByStatus: (status, body) =>
+                {
+                    if (status == 200)
+                    {
+                        byte[]? variant = Serializer.Deserialize<byte[]>(body);
+                        return variant is null ? null : new ExportShelvesResponse(variant);
+                    }
+                    if (status == 202)
+                    {
+                        ReservationReceipt? variant = Serializer.Deserialize<ReservationReceipt>(
+                            body
+                        );
+                        return variant is null ? null : new ExportShelvesResponse(variant);
+                    }
+                    /* An undeclared 2xx status names no schema: it decodes as the
+                       first declared success type that accepts the body, in
+                       declaration order. The last type's failure is the one raised. */
+                    try
+                    {
+                        byte[]? tried = Serializer.Deserialize<byte[]>(body);
+                        if (tried is not null)
+                        {
+                            return new ExportShelvesResponse(tried);
+                        }
+                    }
+                    catch (SerializationException) { }
+                    ReservationReceipt? lastVariant = Serializer.Deserialize<ReservationReceipt>(
+                        body
+                    );
+                    return lastVariant is null ? null : new ExportShelvesResponse(lastVariant);
+                },
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of ExportShelves and describes its call. */
+    private ApiOperationCall ExportShelvesCall(ExportShelvesOptions? options)
+    {
+        string path = "/store/shelf-export";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = ExportShelvesAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.ExportShelves",
+                OperationId = "exportShelves",
+                UrlTemplate = "/store/shelf-export",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>ExportShelves</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> ExportShelvesAsRequestAsync(
+        ExportShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(ExportShelvesCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>ExportShelves</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> ExportShelvesWithStreamingResponseAsync(
+        ExportShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                ExportShelvesCall(options),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return opened.Data!;
+    }
+
+    /// <summary>
     /// Returns the latest order change, or streams the changes as server-sent events
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -800,9 +1302,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns the latest order change, or streams the changes as server-sent events (with HTTP info)
+    /// Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -813,37 +1315,85 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<Order>(
+                FollowOrdersCall(options),
+                typeof(Order),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of FollowOrders and describes its call. */
+    private ApiOperationCall FollowOrdersCall(FollowOrdersOptions? options)
+    {
         string path = "/store/orders/feed";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<Order>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                FollowOrdersAccepts,
-                "application/json",
-                typeof(Order),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.FollowOrders",
-                operationId: "followOrders",
-                urlTemplate: "/store/orders/feed",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = FollowOrdersAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.FollowOrders",
+                OperationId = "followOrders",
+                UrlTemplate = "/store/orders/feed",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>FollowOrders</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> FollowOrdersAsRequestAsync(
+        FollowOrdersOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(FollowOrdersCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>FollowOrders</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> FollowOrdersWithStreamingResponseAsync(
+        FollowOrdersOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                FollowOrdersCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Returns the latest order change, or streams the changes as server-sent events
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -854,30 +1404,64 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForSseAsync<Order>(
+                FollowOrdersStreamCall(options),
+                terminator: null,
+                streamOptions: streamOptions,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of FollowOrders and describes its call. */
+    private ApiOperationCall FollowOrdersStreamCall(FollowOrdersOptions? options)
+    {
         string path = "/store/orders/feed";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForSseAsync<Order>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                FollowOrdersStreamAccepts,
-                "application/json",
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.FollowOrders",
-                operationId: "followOrders",
-                urlTemplate: "/store/orders/feed",
-                terminator: null,
-                streamOptions: streamOptions,
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = FollowOrdersStreamAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.FollowOrders",
+                OperationId = "followOrders",
+                UrlTemplate = "/store/orders/feed",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>FollowOrders</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> FollowOrdersStreamAsRequestAsync(
+        FollowOrdersOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                FollowOrdersStreamCall(options),
+                streamOptions,
+                cancellationToken
             )
             .ConfigureAwait(false);
     }
@@ -886,7 +1470,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Read the audit trail, which needs a bearer token and an API key together
     /// </summary>
     /// <remarks>One security requirement that names two schemes, so a request carries both credentials.</remarks>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -923,10 +1507,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Read the audit trail, which needs a bearer token and an API key together (with HTTP info)
+    /// Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
     /// </summary>
     /// <remarks>One security requirement that names two schemes, so a request carries both credentials.</remarks>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -937,38 +1521,88 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<ApiResponse>(
+                GetAuditTrailCall(options),
+                typeof(ApiResponse),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetAuditTrail and describes its call. */
+    private ApiOperationCall GetAuditTrailCall(GetAuditTrailOptions? options)
+    {
         string path = "/store/audit";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<ApiResponse>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetAuditTrailAccepts,
-                "application/json",
-                typeof(ApiResponse),
-                ResolveRequirementAuth(new List<string> { "petStoreBearer", "apiKeyHeader" }),
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetAuditTrail",
-                operationId: "getAuditTrail",
-                urlTemplate: "/store/audit",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetAuditTrailAccepts,
+                ContentType = "application/json",
+                Auth = ResolveRequirementAuth(
+                    new List<string> { "petStoreBearer", "apiKeyHeader" }
+                ),
+                OperationName = "StoreApi.GetAuditTrail",
+                OperationId = "getAuditTrail",
+                UrlTemplate = "/store/audit",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetAuditTrail</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetAuditTrailAsRequestAsync(
+        GetAuditTrailOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetAuditTrailCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetAuditTrail</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetAuditTrailWithStreamingResponseAsync(
+        GetAuditTrailOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetAuditTrailCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Echoes a swatch supplied via path, query and header parameters.
     /// </summary>
-    /// <param name="pathSwatch"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="pathSwatch"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Category]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1006,10 +1640,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Echoes a swatch supplied via path, query and header parameters. (with HTTP info)
+    /// Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
     /// </summary>
-    /// <param name="pathSwatch"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="pathSwatch"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1020,6 +1654,17 @@ public class StoreApi : BaseApi, IStoreApi
         GetBySwatchOptions? options = null,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<Category>(
+                GetBySwatchCall(pathSwatch, options),
+                typeof(Category),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetBySwatch and describes its call. */
+    private ApiOperationCall GetBySwatchCall(Swatch pathSwatch, GetBySwatchOptions? options)
     {
         string path = "/store/by-swatch/{pathSwatch}";
         path = path.Replace(
@@ -1067,33 +1712,76 @@ public class StoreApi : BaseApi, IStoreApi
                     false
                 )!;
         }
-        return await InvokeApiForResultAsync<Category>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetBySwatchAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetBySwatch",
+                OperationId = "getBySwatch",
+                UrlTemplate = "/store/by-swatch/{pathSwatch}",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetBySwatch</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetBySwatchAsRequestAsync(
+        Swatch pathSwatch,
+        GetBySwatchOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                GetBySwatchCall(pathSwatch, options),
                 null,
-                GetBySwatchAccepts,
-                "application/json",
-                typeof(Category),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetBySwatch",
-                operationId: "getBySwatch",
-                urlTemplate: "/store/by-swatch/{pathSwatch}",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+                cancellationToken
             )
             .ConfigureAwait(false);
     }
 
     /// <summary>
+    /// Performs the <c>GetBySwatch</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetBySwatchWithStreamingResponseAsync(
+        Swatch pathSwatch,
+        GetBySwatchOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetBySwatchCall(pathSwatch, options),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return opened.Data!;
+    }
+
+    /// <summary>
     /// Returns a model exercising schema defaults on deserialize.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Defaults]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1130,9 +1818,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns a model exercising schema defaults on deserialize. (with HTTP info)
+    /// Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1143,37 +1831,85 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<Defaults>(
+                GetDefaultsCall(options),
+                typeof(Defaults),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetDefaults and describes its call. */
+    private ApiOperationCall GetDefaultsCall(GetDefaultsOptions? options)
+    {
         string path = "/store/defaults";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<Defaults>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetDefaultsAccepts,
-                "application/json",
-                typeof(Defaults),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetDefaults",
-                operationId: "getDefaults",
-                urlTemplate: "/store/defaults",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetDefaultsAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetDefaults",
+                OperationId = "getDefaults",
+                UrlTemplate = "/store/defaults",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetDefaults</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetDefaultsAsRequestAsync(
+        GetDefaultsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetDefaultsCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetDefaults</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetDefaultsWithStreamingResponseAsync(
+        GetDefaultsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetDefaultsCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Returns a department (mutual-recursion codegen fixture).
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Department]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1210,9 +1946,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns a department (mutual-recursion codegen fixture). (with HTTP info)
+    /// Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1223,37 +1959,85 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<Department>(
+                GetDepartmentCall(options),
+                typeof(Department),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetDepartment and describes its call. */
+    private ApiOperationCall GetDepartmentCall(GetDepartmentOptions? options)
+    {
         string path = "/store/department";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<Department>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetDepartmentAccepts,
-                "application/json",
-                typeof(Department),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetDepartment",
-                operationId: "getDepartment",
-                urlTemplate: "/store/department",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetDepartmentAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetDepartment",
+                OperationId = "getDepartment",
+                UrlTemplate = "/store/department",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetDepartment</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetDepartmentAsRequestAsync(
+        GetDepartmentOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetDepartmentCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetDepartment</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetDepartmentWithStreamingResponseAsync(
+        GetDepartmentOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetDepartmentCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Returns categories grouped into an array of string-keyed maps.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, Category>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1292,9 +2076,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns categories grouped into an array of string-keyed maps. (with HTTP info)
+    /// Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1305,37 +2089,85 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<List<Dictionary<string, Category>>>(
+                GetGroupedCategoriesCall(options),
+                typeof(List<Dictionary<string, Category>>),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetGroupedCategories and describes its call. */
+    private ApiOperationCall GetGroupedCategoriesCall(GetGroupedCategoriesOptions? options)
+    {
         string path = "/store/grouped-categories";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<List<Dictionary<string, Category>>>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetGroupedCategoriesAccepts,
-                "application/json",
-                typeof(List<Dictionary<string, Category>>),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetGroupedCategories",
-                operationId: "getGroupedCategories",
-                urlTemplate: "/store/grouped-categories",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetGroupedCategoriesAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetGroupedCategories",
+                OperationId = "getGroupedCategories",
+                UrlTemplate = "/store/grouped-categories",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetGroupedCategories</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetGroupedCategoriesAsRequestAsync(
+        GetGroupedCategoriesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetGroupedCategoriesCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetGroupedCategories</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetGroupedCategoriesWithStreamingResponseAsync(
+        GetGroupedCategoriesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetGroupedCategoriesCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Returns pet inventories by status
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Dictionary<string, int>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1372,9 +2204,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns pet inventories by status (with HTTP info)
+    /// Returns pet inventories by status, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1385,40 +2217,88 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<Dictionary<string, int>>(
+                GetInventoryCall(options),
+                typeof(Dictionary<string, int>),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetInventory and describes its call. */
+    private ApiOperationCall GetInventoryCall(GetInventoryOptions? options)
+    {
         string path = "/store/inventory";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<Dictionary<string, int>>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetInventoryAccepts,
-                "application/json",
-                typeof(Dictionary<string, int>),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetInventory",
-                operationId: "getInventory",
-                urlTemplate: "/store/inventory",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetInventoryAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetInventory",
+                OperationId = "getInventory",
+                UrlTemplate = "/store/inventory",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetInventory</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetInventoryAsRequestAsync(
+        GetInventoryOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetInventoryCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetInventory</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetInventoryWithStreamingResponseAsync(
+        GetInventoryOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetInventoryCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Read a ledger entry, whose path parameter is named like a local of the generated method
     /// </summary>
     /// <remarks>The query parameter has the wire name of a path parameter, and the path parameter is named path.</remarks>
-    /// <param name="accountId"></param>
-    /// <param name="pathParam"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="accountId"> (required)</param>
+    /// <param name="pathParam"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1457,12 +2337,12 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Read a ledger entry, whose path parameter is named like a local of the generated method (with HTTP info)
+    /// Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
     /// </summary>
     /// <remarks>The query parameter has the wire name of a path parameter, and the path parameter is named path.</remarks>
-    /// <param name="accountId"></param>
-    /// <param name="pathParam"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="accountId"> (required)</param>
+    /// <param name="pathParam"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1473,6 +2353,21 @@ public class StoreApi : BaseApi, IStoreApi
         string pathParam,
         GetLedgerEntryOptions? options = null,
         CancellationToken cancellationToken = default
+    )
+    {
+        return await InvokeForResultAsync<ApiResponse>(
+                GetLedgerEntryCall(accountId, pathParam, options),
+                typeof(ApiResponse),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetLedgerEntry and describes its call. */
+    private ApiOperationCall GetLedgerEntryCall(
+        string accountId,
+        string pathParam,
+        GetLedgerEntryOptions? options
     )
     {
         if (string.IsNullOrEmpty(accountId))
@@ -1536,33 +2431,78 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<ApiResponse>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetLedgerEntryAccepts,
+                ContentType = "application/json",
+                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                OperationName = "StoreApi.GetLedgerEntry",
+                OperationId = "getLedgerEntry",
+                UrlTemplate = "/store/ledgers/{accountId}/{path}",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetLedgerEntry</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetLedgerEntryAsRequestAsync(
+        string accountId,
+        string pathParam,
+        GetLedgerEntryOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                GetLedgerEntryCall(accountId, pathParam, options),
                 null,
-                GetLedgerEntryAccepts,
-                "application/json",
-                typeof(ApiResponse),
-                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetLedgerEntry",
-                operationId: "getLedgerEntry",
-                urlTemplate: "/store/ledgers/{accountId}/{path}",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+                cancellationToken
             )
             .ConfigureAwait(false);
     }
 
     /// <summary>
+    /// Performs the <c>GetLedgerEntry</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetLedgerEntryWithStreamingResponseAsync(
+        string accountId,
+        string pathParam,
+        GetLedgerEntryOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetLedgerEntryCall(accountId, pathParam, options),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return opened.Data!;
+    }
+
+    /// <summary>
     /// Returns a matrix as an array of integer arrays.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<List<int>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1599,9 +2539,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns a matrix as an array of integer arrays. (with HTTP info)
+    /// Returns a matrix as an array of integer arrays, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1612,40 +2552,88 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<List<List<int>>>(
+                GetMatrixCall(options),
+                typeof(List<List<int>>),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetMatrix and describes its call. */
+    private ApiOperationCall GetMatrixCall(GetMatrixOptions? options)
+    {
         string path = "/store/matrix";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<List<List<int>>>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetMatrixAccepts,
-                "application/json",
-                typeof(List<List<int>>),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetMatrix",
-                operationId: "getMatrix",
-                urlTemplate: "/store/matrix",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetMatrixAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetMatrix",
+                OperationId = "getMatrix",
+                UrlTemplate = "/store/matrix",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetMatrix</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetMatrixAsRequestAsync(
+        GetMatrixOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetMatrixCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetMatrix</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetMatrixWithStreamingResponseAsync(
+        GetMatrixOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetMatrixCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Reads a memo from the server its path declares
     /// </summary>
-    /// <param name="memoId">The memo to address</param>
+    /// <param name="memoId">The memo to address (required)</param>
     /// <example>Example: m1</example>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -1697,11 +2685,11 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reads a memo from the server its path declares (with HTTP info)
+    /// Reads a memo from the server its path declares, with its status code, headers and body.
     /// </summary>
-    /// <param name="memoId">The memo to address</param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memoId">The memo to address (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -1719,6 +2707,21 @@ public class StoreApi : BaseApi, IStoreApi
         GetMemoServer? server = null,
         GetMemoOptions? options = null,
         CancellationToken cancellationToken = default
+    )
+    {
+        return await InvokeForResultAsync<Memo>(
+                GetMemoCall(memoId, server, options),
+                typeof(Memo),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetMemo and describes its call. */
+    private ApiOperationCall GetMemoCall(
+        string memoId,
+        GetMemoServer? server,
+        GetMemoOptions? options
     )
     {
         if (string.IsNullOrEmpty(memoId))
@@ -1757,33 +2760,78 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<Memo>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetMemoAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetMemo",
+                OperationId = "getMemo",
+                UrlTemplate = "/store/memos/{memoId}",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetMemo</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetMemoAsRequestAsync(
+        string memoId,
+        GetMemoServer? server = null,
+        GetMemoOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                GetMemoCall(memoId, server, options),
                 null,
-                GetMemoAccepts,
-                "application/json",
-                typeof(Memo),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetMemo",
-                operationId: "getMemo",
-                urlTemplate: "/store/memos/{memoId}",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+                cancellationToken
             )
             .ConfigureAwait(false);
     }
 
     /// <summary>
+    /// Performs the <c>GetMemo</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetMemoWithStreamingResponseAsync(
+        string memoId,
+        GetMemoServer? server = null,
+        GetMemoOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetMemoCall(memoId, server, options),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return opened.Data!;
+    }
+
+    /// <summary>
     /// Reads one exact decimal as the whole response body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[decimal]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1820,9 +2868,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reads one exact decimal as the whole response body. (with HTTP info)
+    /// Reads one exact decimal as the whole response body, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1833,37 +2881,85 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<decimal>(
+                GetNativeAmountCall(options),
+                typeof(decimal),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetNativeAmount and describes its call. */
+    private ApiOperationCall GetNativeAmountCall(GetNativeAmountOptions? options)
+    {
         string path = "/store/native-values/amount";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<decimal>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetNativeAmountAccepts,
-                "application/json",
-                typeof(decimal),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetNativeAmount",
-                operationId: "getNativeAmount",
-                urlTemplate: "/store/native-values/amount",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetNativeAmountAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetNativeAmount",
+                OperationId = "getNativeAmount",
+                UrlTemplate = "/store/native-values/amount",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetNativeAmount</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetNativeAmountAsRequestAsync(
+        GetNativeAmountOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetNativeAmountCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetNativeAmount</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetNativeAmountWithStreamingResponseAsync(
+        GetNativeAmountOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetNativeAmountCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Reads values of the formats the SDKs type natively.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[NativeValues]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1900,9 +2996,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reads values of the formats the SDKs type natively. (with HTTP info)
+    /// Reads values of the formats the SDKs type natively, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1912,6 +3008,17 @@ public class StoreApi : BaseApi, IStoreApi
         GetNativeValuesOptions? options = null,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<NativeValues>(
+                GetNativeValuesCall(options),
+                typeof(NativeValues),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetNativeValues and describes its call. */
+    private ApiOperationCall GetNativeValuesCall(GetNativeValuesOptions? options)
     {
         string path = "/store/native-values";
 
@@ -2005,34 +3112,71 @@ public class StoreApi : BaseApi, IStoreApi
                     false
                 )!;
         }
-        return await InvokeApiForResultAsync<NativeValues>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetNativeValuesAccepts,
-                "application/json",
-                typeof(NativeValues),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetNativeValues",
-                operationId: "getNativeValues",
-                urlTemplate: "/store/native-values",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetNativeValuesAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetNativeValues",
+                OperationId = "getNativeValues",
+                UrlTemplate = "/store/native-values",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetNativeValues</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetNativeValuesAsRequestAsync(
+        GetNativeValuesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetNativeValuesCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetNativeValues</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetNativeValuesWithStreamingResponseAsync(
+        GetNativeValuesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetNativeValuesCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Find purchase order by ID
     /// </summary>
-    /// <param name="orderId">ID of order to return</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="orderId">ID of order to return (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2075,10 +3219,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Find purchase order by ID (with HTTP info)
+    /// Find purchase order by ID, with its status code, headers and body.
     /// </summary>
-    /// <param name="orderId">ID of order to return</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="orderId">ID of order to return (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2091,6 +3235,17 @@ public class StoreApi : BaseApi, IStoreApi
         GetOrderByIdOptions? options = null,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<Order>(
+                GetOrderByIdCall(orderId, options),
+                typeof(Order),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetOrderById and describes its call. */
+    private ApiOperationCall GetOrderByIdCall(long orderId, GetOrderByIdOptions? options)
     {
         string path = "/store/order/{orderId}";
         path = path.Replace(
@@ -2110,34 +3265,73 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<Order>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetOrderByIdAccepts,
-                "application/json",
-                typeof(Order),
-                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetOrderById",
-                operationId: "getOrderById",
-                urlTemplate: "/store/order/{orderId}",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetOrderByIdAccepts,
+                ContentType = "application/json",
+                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                OperationName = "StoreApi.GetOrderById",
+                OperationId = "getOrderById",
+                UrlTemplate = "/store/order/{orderId}",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetOrderById</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetOrderByIdAsRequestAsync(
+        long orderId,
+        GetOrderByIdOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetOrderByIdCall(orderId, options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetOrderById</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetOrderByIdWithStreamingResponseAsync(
+        long orderId,
+        GetOrderByIdOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetOrderByIdCall(orderId, options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Find purchase order by tracking id
     /// </summary>
-    /// <param name="trackingId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="trackingId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2175,10 +3369,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Find purchase order by tracking id (with HTTP info)
+    /// Find purchase order by tracking id, with its status code, headers and body.
     /// </summary>
-    /// <param name="trackingId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="trackingId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2188,6 +3382,20 @@ public class StoreApi : BaseApi, IStoreApi
         Guid trackingId,
         GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
+    )
+    {
+        return await InvokeForResultAsync<Order>(
+                GetOrderByTrackingIdCall(trackingId, options),
+                typeof(Order),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetOrderByTrackingId and describes its call. */
+    private ApiOperationCall GetOrderByTrackingIdCall(
+        Guid trackingId,
+        GetOrderByTrackingIdOptions options
     )
     {
         if (options is null)
@@ -2264,33 +3472,76 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<Order>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetOrderByTrackingIdAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetOrderByTrackingId",
+                OperationId = "getOrderByTrackingId",
+                UrlTemplate = "/store/order/by-tracking/{trackingId}",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetOrderByTrackingId</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetOrderByTrackingIdAsRequestAsync(
+        Guid trackingId,
+        GetOrderByTrackingIdOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                GetOrderByTrackingIdCall(trackingId, options),
                 null,
-                GetOrderByTrackingIdAccepts,
-                "application/json",
-                typeof(Order),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetOrderByTrackingId",
-                operationId: "getOrderByTrackingId",
-                urlTemplate: "/store/order/by-tracking/{trackingId}",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+                cancellationToken
             )
             .ConfigureAwait(false);
     }
 
     /// <summary>
+    /// Performs the <c>GetOrderByTrackingId</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetOrderByTrackingIdWithStreamingResponseAsync(
+        Guid trackingId,
+        GetOrderByTrackingIdOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetOrderByTrackingIdCall(trackingId, options),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return opened.Data!;
+    }
+
+    /// <summary>
     /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[StockItem]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2327,9 +3578,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields. (with HTTP info)
+    /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2339,6 +3590,17 @@ public class StoreApi : BaseApi, IStoreApi
         GetStockItemOptions? options = null,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<StockItem>(
+                GetStockItemCall(options),
+                typeof(StockItem),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetStockItem and describes its call. */
+    private ApiOperationCall GetStockItemCall(GetStockItemOptions? options)
     {
         string path = "/store/stock-item";
 
@@ -2359,33 +3621,70 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<StockItem>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetStockItemAccepts,
-                "application/json",
-                typeof(StockItem),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetStockItem",
-                operationId: "getStockItem",
-                urlTemplate: "/store/stock-item",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetStockItemAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetStockItem",
+                OperationId = "getStockItem",
+                UrlTemplate = "/store/stock-item",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetStockItem</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetStockItemAsRequestAsync(
+        GetStockItemOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetStockItemCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetStockItem</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetStockItemWithStreamingResponseAsync(
+        GetStockItemOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetStockItemCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Returns a bare enum (value-type response codegen fixture).
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Swatch]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2424,9 +3723,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns a bare enum (value-type response codegen fixture). (with HTTP info)
+    /// Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2435,37 +3734,85 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<Swatch>(
+                GetSwatchCall(options),
+                typeof(Swatch),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetSwatch and describes its call. */
+    private ApiOperationCall GetSwatchCall(GetSwatchOptions? options)
+    {
         string path = "/store/swatch";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<Swatch>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetSwatchAccepts,
-                "application/json",
-                typeof(Swatch),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetSwatch",
-                operationId: "getSwatch",
-                urlTemplate: "/store/swatch",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetSwatchAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetSwatch",
+                OperationId = "getSwatch",
+                UrlTemplate = "/store/swatch",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetSwatch</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetSwatchAsRequestAsync(
+        GetSwatchOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetSwatchCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetSwatch</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetSwatchWithStreamingResponseAsync(
+        GetSwatchOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetSwatchCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Returns swatches grouped as an array of string-keyed enum maps.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, Swatch>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2504,9 +3851,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns swatches grouped as an array of string-keyed enum maps. (with HTTP info)
+    /// Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2517,37 +3864,85 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<List<Dictionary<string, Swatch>>>(
+                GetSwatchGroupsCall(options),
+                typeof(List<Dictionary<string, Swatch>>),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetSwatchGroups and describes its call. */
+    private ApiOperationCall GetSwatchGroupsCall(GetSwatchGroupsOptions? options)
+    {
         string path = "/store/swatch-groups";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<List<Dictionary<string, Swatch>>>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetSwatchGroupsAccepts,
-                "application/json",
-                typeof(List<Dictionary<string, Swatch>>),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetSwatchGroups",
-                operationId: "getSwatchGroups",
-                urlTemplate: "/store/swatch-groups",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetSwatchGroupsAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetSwatchGroups",
+                OperationId = "getSwatchGroups",
+                UrlTemplate = "/store/swatch-groups",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetSwatchGroups</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetSwatchGroupsAsRequestAsync(
+        GetSwatchGroupsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetSwatchGroupsCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetSwatchGroups</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetSwatchGroupsWithStreamingResponseAsync(
+        GetSwatchGroupsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetSwatchGroupsCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Returns timestamps grouped as an array of string-keyed maps.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, DateTimeOffset>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2589,9 +3984,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns timestamps grouped as an array of string-keyed maps. (with HTTP info)
+    /// Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2602,37 +3997,85 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<List<Dictionary<string, DateTimeOffset>>>(
+                GetTimestampGroupsCall(options),
+                typeof(List<Dictionary<string, DateTimeOffset>>),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetTimestampGroups and describes its call. */
+    private ApiOperationCall GetTimestampGroupsCall(GetTimestampGroupsOptions? options)
+    {
         string path = "/store/timestamp-groups";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<List<Dictionary<string, DateTimeOffset>>>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetTimestampGroupsAccepts,
-                "application/json",
-                typeof(List<Dictionary<string, DateTimeOffset>>),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetTimestampGroups",
-                operationId: "getTimestampGroups",
-                urlTemplate: "/store/timestamp-groups",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetTimestampGroupsAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetTimestampGroups",
+                OperationId = "getTimestampGroups",
+                UrlTemplate = "/store/timestamp-groups",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetTimestampGroups</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetTimestampGroupsAsRequestAsync(
+        GetTimestampGroupsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetTimestampGroupsCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetTimestampGroups</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetTimestampGroupsWithStreamingResponseAsync(
+        GetTimestampGroupsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetTimestampGroupsCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Returns a self-referential tree (recursive-type codegen fixture)
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[TreeNode]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2671,9 +4114,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Returns a self-referential tree (recursive-type codegen fixture) (with HTTP info)
+    /// Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2682,38 +4125,86 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<TreeNode>(
+                GetTreeCall(options),
+                typeof(TreeNode),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetTree and describes its call. */
+    private ApiOperationCall GetTreeCall(GetTreeOptions? options)
+    {
         string path = "/store/tree";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<TreeNode>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetTreeAccepts,
-                "application/json",
-                typeof(TreeNode),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetTree",
-                operationId: "getTree",
-                urlTemplate: "/store/tree",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetTreeAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetTree",
+                OperationId = "getTree",
+                UrlTemplate = "/store/tree",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetTree</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetTreeAsRequestAsync(
+        GetTreeOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetTreeCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetTree</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetTreeWithStreamingResponseAsync(
+        GetTreeOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetTreeCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Reads a workspace
     /// </summary>
-    /// <param name="quote"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="quote"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -2756,10 +4247,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reads a workspace (with HTTP info)
+    /// Reads a workspace, with its status code, headers and body.
     /// </summary>
-    /// <param name="quote"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="quote"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -2775,6 +4266,17 @@ public class StoreApi : BaseApi, IStoreApi
         GetWorkspaceOptions options,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<Workspace>(
+                GetWorkspaceCall(quote, options),
+                typeof(Workspace),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetWorkspace and describes its call. */
+    private ApiOperationCall GetWorkspaceCall(string quote, GetWorkspaceOptions options)
     {
         if (string.IsNullOrEmpty(quote))
         {
@@ -2839,36 +4341,75 @@ public class StoreApi : BaseApi, IStoreApi
             }
         }
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<Workspace>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetWorkspaceAccepts,
-                "application/json",
-                typeof(Workspace),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.GetWorkspace",
-                operationId: "getWorkspace",
-                urlTemplate: "/store/workspaces/{quote}",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetWorkspaceAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.GetWorkspace",
+                OperationId = "getWorkspace",
+                UrlTemplate = "/store/workspaces/{quote}",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetWorkspace</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetWorkspaceAsRequestAsync(
+        string quote,
+        GetWorkspaceOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetWorkspaceCall(quote, options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetWorkspace</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetWorkspaceWithStreamingResponseAsync(
+        string quote,
+        GetWorkspaceOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetWorkspaceCall(quote, options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Checks that a memo exists with a HEAD request
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
     /// <example>Example: m1</example>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task HeadMemoAsync(
@@ -2886,11 +4427,11 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Checks that a memo exists with a HEAD request (with HTTP info)
+    /// Checks that a memo exists with a HEAD request, with its status code, headers and body.
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2899,6 +4440,17 @@ public class StoreApi : BaseApi, IStoreApi
         HeadMemoOptions? options = null,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<object?>(
+                HeadMemoCall(memoId, options),
+                null,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of HeadMemo and describes its call. */
+    private ApiOperationCall HeadMemoCall(string memoId, HeadMemoOptions? options)
     {
         if (string.IsNullOrEmpty(memoId))
         {
@@ -2925,33 +4477,52 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<object?>(
-                "HEAD",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                [],
-                "application/json",
-                null,
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.HeadMemo",
-                operationId: "headMemo",
-                urlTemplate: "/store/memos/{memoId}/revisions",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
-            )
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "HEAD",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = [],
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.HeadMemo",
+                OperationId = "headMemo",
+                UrlTemplate = "/store/memos/{memoId}/revisions",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>HeadMemo</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> HeadMemoAsRequestAsync(
+        string memoId,
+        HeadMemoOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(HeadMemoCall(memoId, options), null, cancellationToken)
             .ConfigureAwait(false);
     }
 
     /// <summary>
     /// Reads a list of exact decimals as the whole response body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<decimal>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2988,9 +4559,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reads a list of exact decimals as the whole response body. (with HTTP info)
+    /// Reads a list of exact decimals as the whole response body, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3001,37 +4572,85 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<List<decimal>>(
+                ListNativeAmountsCall(options),
+                typeof(List<decimal>),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of ListNativeAmounts and describes its call. */
+    private ApiOperationCall ListNativeAmountsCall(ListNativeAmountsOptions? options)
+    {
         string path = "/store/native-values/amounts";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<List<decimal>>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                ListNativeAmountsAccepts,
-                "application/json",
-                typeof(List<decimal>),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.ListNativeAmounts",
-                operationId: "listNativeAmounts",
-                urlTemplate: "/store/native-values/amounts",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = ListNativeAmountsAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.ListNativeAmounts",
+                OperationId = "listNativeAmounts",
+                UrlTemplate = "/store/native-values/amounts",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>ListNativeAmounts</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> ListNativeAmountsAsRequestAsync(
+        ListNativeAmountsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(ListNativeAmountsCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>ListNativeAmounts</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> ListNativeAmountsWithStreamingResponseAsync(
+        ListNativeAmountsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                ListNativeAmountsCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Looks an account up by a password-formatted query and header value
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Account]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3068,9 +4687,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Looks an account up by a password-formatted query and header value (with HTTP info)
+    /// Looks an account up by a password-formatted query and header value, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3080,6 +4699,17 @@ public class StoreApi : BaseApi, IStoreApi
         LookupAccountOptions options,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<Account>(
+                LookupAccountCall(options),
+                typeof(Account),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of LookupAccount and describes its call. */
+    private ApiOperationCall LookupAccountCall(LookupAccountOptions options)
     {
         if (options is null)
         {
@@ -3129,36 +4759,73 @@ public class StoreApi : BaseApi, IStoreApi
                     false
                 )!;
         }
-        return await InvokeApiForResultAsync<Account>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                LookupAccountAccepts,
-                "application/json",
-                typeof(Account),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.LookupAccount",
-                operationId: "lookupAccount",
-                urlTemplate: "/store/account/lookup",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = LookupAccountAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.LookupAccount",
+                OperationId = "lookupAccount",
+                UrlTemplate = "/store/account/lookup",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>LookupAccount</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> LookupAccountAsRequestAsync(
+        LookupAccountOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(LookupAccountCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>LookupAccount</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> LookupAccountWithStreamingResponseAsync(
+        LookupAccountOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                LookupAccountCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Lists the methods a memo accepts with an OPTIONS request
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
     /// <example>Example: m1</example>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task OptionsMemoAsync(
@@ -3176,11 +4843,11 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Lists the methods a memo accepts with an OPTIONS request (with HTTP info)
+    /// Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3191,6 +4858,17 @@ public class StoreApi : BaseApi, IStoreApi
         OptionsMemoOptions? options = null,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<object?>(
+                OptionsMemoCall(memoId, options),
+                null,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of OptionsMemo and describes its call. */
+    private ApiOperationCall OptionsMemoCall(string memoId, OptionsMemoOptions? options)
     {
         if (string.IsNullOrEmpty(memoId))
         {
@@ -3217,26 +4895,45 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<object?>(
-                "OPTIONS",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                [],
-                "application/json",
-                null,
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.OptionsMemo",
-                operationId: "optionsMemo",
-                urlTemplate: "/store/memos/{memoId}/revisions",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
-            )
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "OPTIONS",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = [],
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.OptionsMemo",
+                OperationId = "optionsMemo",
+                UrlTemplate = "/store/memos/{memoId}/revisions",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>OptionsMemo</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> OptionsMemoAsRequestAsync(
+        string memoId,
+        OptionsMemoOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(OptionsMemoCall(memoId, options), null, cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -3244,10 +4941,10 @@ public class StoreApi : BaseApi, IStoreApi
     /// Changes a memo with a PATCH request
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
     /// <example>Example: m1</example>
-    /// <param name="memo">The fields of the memo to change</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memo">The fields of the memo to change (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -3307,12 +5004,12 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Changes a memo with a PATCH request (with HTTP info)
+    /// Changes a memo with a PATCH request, with its status code, headers and body.
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
-    /// <param name="memo">The fields of the memo to change</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
+    /// <param name="memo">The fields of the memo to change (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -3340,6 +5037,17 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<Memo>(
+                PatchMemoCall(memoId, memo, options),
+                typeof(Memo),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of PatchMemo and describes its call. */
+    private ApiOperationCall PatchMemoCall(string memoId, Memo memo, PatchMemoOptions? options)
+    {
         if (string.IsNullOrEmpty(memoId))
         {
             throw new ArgumentException(
@@ -3365,34 +5073,79 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<Memo>(
-                "PATCH",
-                path,
-                queryParams,
-                headerParams,
-                memo,
-                PatchMemoAccepts,
-                "application/json",
-                typeof(Memo),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.PatchMemo",
-                operationId: "patchMemo",
-                urlTemplate: "/store/memos/{memoId}/revisions",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "PATCH",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = memo,
+                Accepts = PatchMemoAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.PatchMemo",
+                OperationId = "patchMemo",
+                UrlTemplate = "/store/memos/{memoId}/revisions",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>PatchMemo</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> PatchMemoAsRequestAsync(
+        string memoId,
+        Memo memo,
+        PatchMemoOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                PatchMemoCall(memoId, memo, options),
+                null,
+                cancellationToken
             )
             .ConfigureAwait(false);
     }
 
     /// <summary>
+    /// Performs the <c>PatchMemo</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> PatchMemoWithStreamingResponseAsync(
+        string memoId,
+        Memo memo,
+        PatchMemoOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                PatchMemoCall(memoId, memo, options),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return opened.Data!;
+    }
+
+    /// <summary>
     /// Place an order for a pet
     /// </summary>
-    /// <param name="order"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="order"> (optional)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3434,10 +5187,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Place an order for a pet (with HTTP info)
+    /// Place an order for a pet, with its status code, headers and body.
     /// </summary>
-    /// <param name="order"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="order"> (optional)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3448,37 +5201,87 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<Order>(
+                PlaceOrderCall(order, options),
+                typeof(Order),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of PlaceOrder and describes its call. */
+    private ApiOperationCall PlaceOrderCall(Order? order, PlaceOrderOptions? options)
+    {
         string path = "/store/order";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<Order>(
-                "POST",
-                path,
-                queryParams,
-                headerParams,
-                order,
-                PlaceOrderAccepts,
-                "application/json",
-                typeof(Order),
-                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.PlaceOrder",
-                operationId: "placeOrder",
-                urlTemplate: "/store/order",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "POST",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = order,
+                Accepts = PlaceOrderAccepts,
+                ContentType = "application/json",
+                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                OperationName = "StoreApi.PlaceOrder",
+                OperationId = "placeOrder",
+                UrlTemplate = "/store/order",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>PlaceOrder</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> PlaceOrderAsRequestAsync(
+        Order? order = null,
+        PlaceOrderOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(PlaceOrderCall(order, options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>PlaceOrder</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> PlaceOrderWithStreamingResponseAsync(
+        Order? order = null,
+        PlaceOrderOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                PlaceOrderCall(order, options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Plan the shelves
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[File2]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3517,9 +5320,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Plan the shelves (with HTTP info)
+    /// Plan the shelves, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3527,6 +5330,17 @@ public class StoreApi : BaseApi, IStoreApi
         PlanShelvesOptions options,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<File2>(
+                PlanShelvesCall(options),
+                typeof(File2),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of PlanShelves and describes its call. */
+    private ApiOperationCall PlanShelvesCall(PlanShelvesOptions options)
     {
         if (options is null)
         {
@@ -3557,34 +5371,71 @@ public class StoreApi : BaseApi, IStoreApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["slots"] = options.Slots;
-        return await InvokeApiForResultAsync<File2>(
-                "POST",
-                path,
-                queryParams,
-                headerParams,
-                formBody,
-                PlanShelvesAccepts,
-                "application/x-www-form-urlencoded",
-                typeof(File2),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.PlanShelves",
-                operationId: "planShelves",
-                urlTemplate: "/store/shelf-plan",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "POST",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = formBody,
+                Accepts = PlanShelvesAccepts,
+                ContentType = "application/x-www-form-urlencoded",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.PlanShelves",
+                OperationId = "planShelves",
+                UrlTemplate = "/store/shelf-plan",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>PlanShelves</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> PlanShelvesAsRequestAsync(
+        PlanShelvesOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(PlanShelvesCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>PlanShelves</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> PlanShelvesWithStreamingResponseAsync(
+        PlanShelvesOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                PlanShelvesCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Reserve stock, answering with the existing or a new reservation
     /// </summary>
     /// <remarks>Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.</remarks>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ReserveStockResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3622,10 +5473,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reserve stock, answering with the existing or a new reservation (with HTTP info)
+    /// Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
     /// </summary>
     /// <remarks>Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.</remarks>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3637,24 +5488,9 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/store/reservation";
-
-        Dictionary<string, object?> queryParams = [];
-        Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<ReserveStockResponse>(
-                "POST",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                ReserveStockAccepts,
-                "application/json",
+        return await InvokeForResultAsync<ReserveStockResponse>(
+                ReserveStockCall(options),
                 typeof(ReserveStockResponse),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.ReserveStock",
-                operationId: "reserveStock",
-                urlTemplate: "/store/reservation",
                 decodeByStatus: (status, body) =>
                 {
                     if (status == 200)
@@ -3686,19 +5522,82 @@ public class StoreApi : BaseApi, IStoreApi
                     );
                     return lastVariant is null ? null : new ReserveStockResponse(lastVariant);
                 },
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+                cancellationToken: cancellationToken
             )
             .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of ReserveStock and describes its call. */
+    private ApiOperationCall ReserveStockCall(ReserveStockOptions? options)
+    {
+        string path = "/store/reservation";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "POST",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = ReserveStockAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.ReserveStock",
+                OperationId = "reserveStock",
+                UrlTemplate = "/store/reservation",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>ReserveStock</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> ReserveStockAsRequestAsync(
+        ReserveStockOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(ReserveStockCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>ReserveStock</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> ReserveStockWithStreamingResponseAsync(
+        ReserveStockOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                ReserveStockCall(options),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Order>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3735,9 +5634,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Searches the store; exercises content-encoded, Set and time-of-day parameters. (with HTTP info)
+    /// Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3747,6 +5646,17 @@ public class StoreApi : BaseApi, IStoreApi
         SearchStoreOptions? options = null,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<List<Order>>(
+                SearchStoreCall(options),
+                typeof(List<Order>),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of SearchStore and describes its call. */
+    private ApiOperationCall SearchStoreCall(SearchStoreOptions? options)
     {
         string path = "/store/search";
 
@@ -3793,34 +5703,71 @@ public class StoreApi : BaseApi, IStoreApi
         {
             headerParams["X-Filter"] = SerializeContentParameter(options.XFilter, "header");
         }
-        return await InvokeApiForResultAsync<List<Order>>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                SearchStoreAccepts,
-                "application/json",
-                typeof(List<Order>),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.SearchStore",
-                operationId: "searchStore",
-                urlTemplate: "/store/search",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = SearchStoreAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.SearchStore",
+                OperationId = "searchStore",
+                UrlTemplate = "/store/search",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>SearchStore</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> SearchStoreAsRequestAsync(
+        SearchStoreOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(SearchStoreCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>SearchStore</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> SearchStoreWithStreamingResponseAsync(
+        SearchStoreOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                SearchStoreCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Submit an allowance whose schema uses every validation keyword
     /// </summary>
-    /// <param name="allowance"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="allowance"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task SubmitAllowanceAsync(
@@ -3835,10 +5782,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Submit an allowance whose schema uses every validation keyword (with HTTP info)
+    /// Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
     /// </summary>
-    /// <param name="allowance"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="allowance"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3850,29 +5797,66 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<object?>(
+                SubmitAllowanceCall(allowance, options),
+                null,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of SubmitAllowance and describes its call. */
+    private ApiOperationCall SubmitAllowanceCall(
+        Allowance allowance,
+        SubmitAllowanceOptions? options
+    )
+    {
         string path = "/store/allowance";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<object?>(
-                "POST",
-                path,
-                queryParams,
-                headerParams,
-                allowance,
-                [],
-                "application/json",
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "POST",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = allowance,
+                Accepts = [],
+                ContentType = "application/json",
+                Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                OperationName = "StoreApi.SubmitAllowance",
+                OperationId = "submitAllowance",
+                UrlTemplate = "/store/allowance",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>SubmitAllowance</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> SubmitAllowanceAsRequestAsync(
+        Allowance allowance,
+        SubmitAllowanceOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                SubmitAllowanceCall(allowance, options),
                 null,
-                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.SubmitAllowance",
-                operationId: "submitAllowance",
-                urlTemplate: "/store/allowance",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+                cancellationToken
             )
             .ConfigureAwait(false);
     }
@@ -3880,8 +5864,8 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Submits a support ticket
     /// </summary>
-    /// <param name="submitTicket"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="submitTicket"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -3928,10 +5912,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Submits a support ticket (with HTTP info)
+    /// Submits a support ticket, with its status code, headers and body.
     /// </summary>
-    /// <param name="submitTicket"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="submitTicket"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -3952,6 +5936,20 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<SubmitTicket>(
+                SubmitTicketCall(submitTicket, options),
+                typeof(SubmitTicket),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of SubmitTicket and describes its call. */
+    private ApiOperationCall SubmitTicketCall(
+        SubmitTicket submitTicket,
+        SubmitTicketOptions? options
+    )
+    {
         string path = "/store/tickets";
 
         Dictionary<string, object?> queryParams = [];
@@ -3969,39 +5967,82 @@ public class StoreApi : BaseApi, IStoreApi
                     false
                 )!;
         }
-        return await InvokeApiForResultAsync<SubmitTicket>(
-                "POST",
-                path,
-                queryParams,
-                headerParams,
-                submitTicket,
-                SubmitTicketAccepts,
-                "application/json",
-                typeof(SubmitTicket),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.SubmitTicket",
-                operationId: "submitTicket",
-                urlTemplate: "/store/tickets",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery,
-                errorSchemas: new Dictionary<string, ErrorFactory>
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "POST",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = submitTicket,
+                Accepts = SubmitTicketAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.SubmitTicket",
+                OperationId = "submitTicket",
+                UrlTemplate = "/store/tickets",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
                 {
                     ["403"] = AccessRefusalException.FromErrorResponse,
                     ["501"] = NotImplementedModelException.FromErrorResponse,
                     ["503"] = ResponseTooLargeModelException.FromErrorResponse,
-                }
+                },
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>SubmitTicket</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> SubmitTicketAsRequestAsync(
+        SubmitTicket submitTicket,
+        SubmitTicketOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                SubmitTicketCall(submitTicket, options),
+                null,
+                cancellationToken
             )
             .ConfigureAwait(false);
     }
 
     /// <summary>
+    /// Performs the <c>SubmitTicket</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> SubmitTicketWithStreamingResponseAsync(
+        SubmitTicket submitTicket,
+        SubmitTicketOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                SubmitTicketCall(submitTicket, options),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return opened.Data!;
+    }
+
+    /// <summary>
     /// Submits the last ticket again
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task SubmitTicket_0Async(
@@ -4015,9 +6056,9 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Submits the last ticket again (with HTTP info)
+    /// Submits the last ticket again, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4028,38 +6069,67 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<object?>(
+                SubmitTicket_0Call(options),
+                null,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of SubmitTicket_0 and describes its call. */
+    private ApiOperationCall SubmitTicket_0Call(SubmitTicket0Options? options)
+    {
         string path = "/store/tickets/resubmissions";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<object?>(
-                "POST",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                [],
-                "application/json",
-                null,
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.SubmitTicket_0",
-                operationId: "SubmitTicket",
-                urlTemplate: "/store/tickets/resubmissions",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
-            )
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "POST",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = [],
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.SubmitTicket_0",
+                OperationId = "SubmitTicket",
+                UrlTemplate = "/store/tickets/resubmissions",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>SubmitTicket_0</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> SubmitTicket_0AsRequestAsync(
+        SubmitTicket0Options? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(SubmitTicket_0Call(options), null, cancellationToken)
             .ConfigureAwait(false);
     }
 
     /// <summary>
     /// Reads the settings of a ticket
     /// </summary>
-    /// <param name="ticketCode"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="ticketCode"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[TicketSettings]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4097,10 +6167,10 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Reads the settings of a ticket (with HTTP info)
+    /// Reads the settings of a ticket, with its status code, headers and body.
     /// </summary>
-    /// <param name="ticketCode"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="ticketCode"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4111,6 +6181,17 @@ public class StoreApi : BaseApi, IStoreApi
         TicketsSettingsOptions? options = null,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<TicketSettings>(
+                TicketsSettingsCall(ticketCode, options),
+                typeof(TicketSettings),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of TicketsSettings and describes its call. */
+    private ApiOperationCall TicketsSettingsCall(string ticketCode, TicketsSettingsOptions? options)
     {
         if (string.IsNullOrEmpty(ticketCode))
         {
@@ -4137,36 +6218,79 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<TicketSettings>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = TicketsSettingsAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.TicketsSettings",
+                OperationId = "tickets/settings",
+                UrlTemplate = "/store/tickets/settings/{ticketCode}",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>TicketsSettings</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> TicketsSettingsAsRequestAsync(
+        string ticketCode,
+        TicketsSettingsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                TicketsSettingsCall(ticketCode, options),
                 null,
-                TicketsSettingsAccepts,
-                "application/json",
-                typeof(TicketSettings),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.TicketsSettings",
-                operationId: "tickets/settings",
-                urlTemplate: "/store/tickets/settings/{ticketCode}",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+                cancellationToken
             )
             .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>TicketsSettings</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> TicketsSettingsWithStreamingResponseAsync(
+        string ticketCode,
+        TicketsSettingsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                TicketsSettingsCall(ticketCode, options),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Echoes a memo request with a TRACE request
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
     /// <example>Example: m1</example>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task TraceMemoAsync(
@@ -4184,11 +6308,11 @@ public class StoreApi : BaseApi, IStoreApi
     }
 
     /// <summary>
-    /// Echoes a memo request with a TRACE request (with HTTP info)
+    /// Echoes a memo request with a TRACE request, with its status code, headers and body.
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
-    /// <param name="memoId">The memo whose revisions are read or changed</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4197,6 +6321,17 @@ public class StoreApi : BaseApi, IStoreApi
         TraceMemoOptions? options = null,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<object?>(
+                TraceMemoCall(memoId, options),
+                null,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of TraceMemo and describes its call. */
+    private ApiOperationCall TraceMemoCall(string memoId, TraceMemoOptions? options)
     {
         if (string.IsNullOrEmpty(memoId))
         {
@@ -4223,33 +6358,52 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<object?>(
-                "TRACE",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                [],
-                "application/json",
-                null,
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.TraceMemo",
-                operationId: "traceMemo",
-                urlTemplate: "/store/memos/{memoId}/revisions",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
-            )
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "TRACE",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = [],
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.TraceMemo",
+                OperationId = "traceMemo",
+                UrlTemplate = "/store/memos/{memoId}/revisions",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>TraceMemo</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> TraceMemoAsRequestAsync(
+        string memoId,
+        TraceMemoOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(TraceMemoCall(memoId, options), null, cancellationToken)
             .ConfigureAwait(false);
     }
 
     /// <summary>
     /// Streams plain text notices as server-sent events
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -4260,39 +6414,69 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForSseAsync<string>(
+                WatchNoticesCall(options),
+                terminator: null,
+                text: true,
+                streamOptions: streamOptions,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of WatchNotices and describes its call. */
+    private ApiOperationCall WatchNoticesCall(WatchNoticesOptions? options)
+    {
         string path = "/store/notices";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForSseAsync<string>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                WatchNoticesAccepts,
-                "application/json",
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.WatchNotices",
-                operationId: "watchNotices",
-                urlTemplate: "/store/notices",
-                terminator: null,
-                text: true,
-                streamOptions: streamOptions,
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
-            )
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = WatchNoticesAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.WatchNotices",
+                OperationId = "watchNotices",
+                UrlTemplate = "/store/notices",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>WatchNotices</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> WatchNoticesStreamAsRequestAsync(
+        WatchNoticesOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(WatchNoticesCall(options), streamOptions, cancellationToken)
             .ConfigureAwait(false);
     }
 
     /// <summary>
     /// Streams order changes as server-sent events whose data is JSON
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -4305,30 +6489,64 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForSseAsync<Order>(
+                WatchOrderEnvelopesCall(options),
+                terminator: null,
+                streamOptions: streamOptions,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of WatchOrderEnvelopes and describes its call. */
+    private ApiOperationCall WatchOrderEnvelopesCall(WatchOrderEnvelopesOptions? options)
+    {
         string path = "/store/orders/envelopes";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForSseAsync<Order>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                WatchOrderEnvelopesAccepts,
-                "application/json",
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.WatchOrderEnvelopes",
-                operationId: "watchOrderEnvelopes",
-                urlTemplate: "/store/orders/envelopes",
-                terminator: null,
-                streamOptions: streamOptions,
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = WatchOrderEnvelopesAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.WatchOrderEnvelopes",
+                OperationId = "watchOrderEnvelopes",
+                UrlTemplate = "/store/orders/envelopes",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>WatchOrderEnvelopes</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> WatchOrderEnvelopesStreamAsRequestAsync(
+        WatchOrderEnvelopesOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                WatchOrderEnvelopesCall(options),
+                streamOptions,
+                cancellationToken
             )
             .ConfigureAwait(false);
     }
@@ -4336,7 +6554,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Streams order changes as server-sent events
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -4346,6 +6564,18 @@ public class StoreApi : BaseApi, IStoreApi
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForSseAsync<Order>(
+                WatchOrdersCall(options),
+                terminator: null,
+                streamOptions: streamOptions,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of WatchOrders and describes its call. */
+    private ApiOperationCall WatchOrdersCall(WatchOrdersOptions? options)
     {
         string path = "/store/orders/events";
 
@@ -4366,27 +6596,45 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForSseAsync<Order>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                WatchOrdersAccepts,
-                "application/json",
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "StoreApi.WatchOrders",
-                operationId: "watchOrders",
-                urlTemplate: "/store/orders/events",
-                terminator: null,
-                streamOptions: streamOptions,
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
-            )
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = WatchOrdersAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "StoreApi.WatchOrders",
+                OperationId = "watchOrders",
+                UrlTemplate = "/store/orders/events",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>WatchOrders</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> WatchOrdersStreamAsRequestAsync(
+        WatchOrdersOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(WatchOrdersCall(options), streamOptions, cancellationToken)
             .ConfigureAwait(false);
     }
 }

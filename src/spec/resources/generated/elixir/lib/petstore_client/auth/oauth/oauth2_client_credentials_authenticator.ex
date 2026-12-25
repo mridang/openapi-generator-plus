@@ -64,23 +64,20 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator do
   ## Parameters
 
     * `host` - API base URL.
-    * `client_id` - OAuth2 client ID. `nil` reads it from the environment variable
-      `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`.
-    * `client_secret` - OAuth2 client secret. `nil` reads it from the environment variable
-      `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET`.
+    * `client_id` - OAuth2 client ID.
+    * `client_secret` - OAuth2 client secret.
     * `token_url` - Token endpoint URL.
     * `scopes` - Requested scopes.
     * `opts` - Keyword list. Supported options:
       * `:client_auth_method` - `:body` (default) or `:basic` per RFC 6749 §2.3.1.
 
   """
-  @spec new(String.t(), String.t() | nil, String.t() | nil, String.t(), [String.t()], keyword()) ::
-          t()
+  @spec new(String.t(), String.t(), String.t(), String.t(), [String.t()], keyword()) :: t()
   def new(host, client_id, client_secret, token_url, scopes, opts \\ []) do
-    client_id = PetstoreClient.Auth.BaseAuthenticator.credential(client_id, "CLIENT_ID")
+    client_id = PetstoreClient.Auth.BaseAuthenticator.required_argument(client_id, "client_id")
 
     client_secret =
-      PetstoreClient.Auth.BaseAuthenticator.credential(client_secret, "CLIENT_SECRET")
+      PetstoreClient.Auth.BaseAuthenticator.required_argument(client_secret, "client_secret")
 
     {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
 
@@ -108,6 +105,73 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator do
   @impl PetstoreClient.Auth.HttpAwareAuthenticator
   def close(%__MODULE__{} = self) do
     PetstoreClient.Auth.OAuth.OAuth2TokenManager.stop(self.token_manager)
+  end
+
+  @doc """
+  Set fields to add to every token request, refreshes included, such as the
+  audience some servers require. A field the grant itself sends keeps its value.
+  Every copy of the authenticator sees them.
+  """
+  @spec set_token_params(t(), %{optional(String.t()) => String.t()}) :: t()
+  def set_token_params(%__MODULE__{} = self, params) do
+    :ok =
+      PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_token_params(self.token_manager, params)
+
+    self
+  end
+
+  @doc """
+  Set the function told of every token this authenticator obtains, by a grant or a
+  refresh, so that it can be saved for a later process. `nil` removes it. See
+  `t:PetstoreClient.Auth.OAuth.OAuth2Token.listener/0`.
+  """
+  @spec set_token_listener(t(), PetstoreClient.Auth.OAuth.OAuth2Token.listener() | nil) :: t()
+  def set_token_listener(%__MODULE__{} = self, listener) do
+    :ok =
+      PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_token_listener(
+        self.token_manager,
+        listener
+      )
+
+    self
+  end
+
+  @doc """
+  Make the authenticator use a token saved earlier, as if it had obtained it
+  itself.
+  """
+  @spec restore_token(t(), PetstoreClient.Auth.OAuth.OAuth2Token.t()) :: t()
+  def restore_token(%__MODULE__{} = self, token) do
+    :ok = PetstoreClient.Auth.OAuth.OAuth2TokenManager.restore_token(self.token_manager, token)
+    self
+  end
+
+  @doc """
+  Revoke the held tokens at `revocation_url` (RFC 7009) and forget them, for a
+  sign-out. It sends the refresh
+  token, which ends its access tokens too, or the access token when there is no
+  refresh token. A refusal raises `PetstoreClient.Errors.OAuth2ServerException`, and the
+  token is then kept.
+
+  The `:cancellation_token` option takes a `PetstoreClient.CancellationToken` that stops
+  the request.
+  """
+  @spec revoke_token(t(), String.t(), keyword()) :: :ok
+  def revoke_token(%__MODULE__{} = self, revocation_url, opts \\ []) do
+    {params, extra_headers} =
+      PetstoreClient.Auth.OAuth.ClientAuthMethod.credentials(
+        self.client_auth_method,
+        self.client_id,
+        self.client_secret
+      )
+
+    PetstoreClient.Auth.OAuth.OAuth2TokenManager.revoke_token(
+      self.token_manager,
+      revocation_url,
+      params,
+      extra_headers,
+      opts
+    )
   end
 
   @doc """
@@ -163,22 +227,13 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator do
   @impl PetstoreClient.Auth.Authenticator
   def auth_headers(%__MODULE__{} = self, context) do
     {params, extra_headers} =
-      case self.client_auth_method do
-        :basic ->
-          # RFC 6749 §2.3.1: form-urlencode the client_id and client_secret
-          # separately before joining with ':' and base64-encoding.
-          encoded_id = URI.encode_www_form(self.client_id)
-          encoded_secret = URI.encode_www_form(self.client_secret)
-          credentials = Base.encode64("#{encoded_id}:#{encoded_secret}")
-          {%{"grant_type" => "client_credentials"}, %{"Authorization" => "Basic #{credentials}"}}
+      PetstoreClient.Auth.OAuth.ClientAuthMethod.credentials(
+        self.client_auth_method,
+        self.client_id,
+        self.client_secret
+      )
 
-        _ ->
-          {%{
-             "grant_type" => "client_credentials",
-             "client_id" => self.client_id,
-             "client_secret" => self.client_secret
-           }, %{}}
-      end
+    params = Map.put(params, "grant_type", "client_credentials")
 
     params =
       if self.scopes != [] do

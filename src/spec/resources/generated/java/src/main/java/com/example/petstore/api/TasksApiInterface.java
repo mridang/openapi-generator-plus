@@ -11,6 +11,8 @@
 package com.example.petstore.api;
 
 import com.example.petstore.ApiResult;
+import com.example.petstore.BuiltRequest;
+import com.example.petstore.ByteStream;
 import com.example.petstore.api.options.GetCurrentTaskOptions;
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.models.Task;
@@ -28,8 +30,7 @@ public interface TasksApiInterface {
    * Calls getCurrentTask.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Task}
    * @throws ApiException if fails to make API call
@@ -42,8 +43,7 @@ public interface TasksApiInterface {
    * Calls getCurrentTask.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Task}
    * @throws ApiException if fails to make API call
@@ -55,18 +55,71 @@ public interface TasksApiInterface {
   /**
    * Calls getCurrentTask.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Task}
    * @throws ApiException if fails to make API call
    */
   Task getCurrentTask(@Nullable GetCurrentTaskOptions options);
 
   /**
-   * Calls getCurrentTask.
+   * Calls getCurrentTask, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Task}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Task> getCurrentTaskWithHttpInfo(@Nullable GetCurrentTaskOptions options);
+
+  /**
+   * Calls getCurrentTask.
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getCurrentTaskAsRequest(@Nullable GetCurrentTaskOptions options);
+
+  /**
+   * Calls getCurrentTask.
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getCurrentTaskAsRequest() {
+    return getCurrentTaskAsRequest(null);
+  }
+
+  /**
+   * Calls getCurrentTask.
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getCurrentTaskWithStreamingResponse(@Nullable GetCurrentTaskOptions options);
+
+  /**
+   * Calls getCurrentTask.
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getCurrentTaskWithStreamingResponse() {
+    return getCurrentTaskWithStreamingResponse(null);
+  }
 }

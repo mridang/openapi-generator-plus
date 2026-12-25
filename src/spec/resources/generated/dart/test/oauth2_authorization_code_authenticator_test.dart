@@ -56,13 +56,13 @@ class _FakeApiClient implements ApiClient {
 
 OAuth2AuthorizationCodeAuthenticator _createAuthenticator() {
   return OAuth2AuthorizationCodeAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'my-client-id',
-    clientSecret: 'my-client-secret',
-    authorizationUrl: 'https://auth.example.com/authorize',
-    tokenUrl: 'https://auth.example.com/token',
-    redirectUri: 'https://app.example.com/callback',
-    scopes: ['read', 'write'],
+    'https://api.example.com',
+    'my-client-id',
+    'my-client-secret',
+    'https://auth.example.com/authorize',
+    'https://auth.example.com/token',
+    'https://app.example.com/callback',
+    ['read', 'write'],
   );
 }
 
@@ -606,13 +606,13 @@ void main() {
       tags: ['authoauthtwoauthcode005'],
       () {
         final auth = OAuth2AuthorizationCodeAuthenticator(
-          host: 'https://api.example.com',
-          clientId: 'my-client-id',
-          clientSecret: 'my-client-secret',
-          authorizationUrl: 'https://x.auth0.com/authorize?audience=api',
-          tokenUrl: 'https://x.auth0.com/oauth/token',
-          redirectUri: 'https://app.example.com/callback',
-          scopes: ['read'],
+          'https://api.example.com',
+          'my-client-id',
+          'my-client-secret',
+          'https://x.auth0.com/authorize?audience=api',
+          'https://x.auth0.com/oauth/token',
+          'https://app.example.com/callback',
+          ['read'],
         );
 
         final url = auth.buildAuthorizationUrl();
@@ -830,13 +830,14 @@ void main() {
         );
         client.enqueue('{"access_token":"tok2","expires_in":3600}');
         final auth = OAuth2AuthorizationCodeAuthenticator(
-          host: 'https://api.example.com',
-          clientId: 'my-client-id',
-          clientSecret: 'my-client-secret',
-          authorizationUrl: 'https://auth.example.com/authorize',
-          tokenUrl: 'https://auth.example.com/token',
+          'https://api.example.com',
+          'my-client-id',
+          'my-client-secret',
+          'https://auth.example.com/authorize',
+          'https://auth.example.com/token',
+          'https://app.example.com/callback',
+          const [],
           refreshUrl: 'https://auth.example.com/oauth/refresh',
-          redirectUri: 'https://app.example.com/callback',
         );
         auth.setApiClient(client);
 
@@ -1044,6 +1045,56 @@ void main() {
           again.exchangeCode('bad-code'),
           throwsA(
             isA<OAuth2ServerException>().having((e) => e.code, 'code', isNull),
+          ),
+        );
+      },
+    );
+  });
+
+  group('OAuth2AuthorizationCodeAuthenticator saved tokens', () {
+    test(
+      'a restored token lets the authorization code authenticator authenticate without a code exchange, and a revoked one needs a new exchange',
+      tags: ['authoauthtwoauthcode950'],
+      () async {
+        final client = _FakeApiClient()
+          ..enqueue(
+            '{"access_token":"tok2","refresh_token":"ref2","expires_in":3600}',
+          )
+          ..enqueue('');
+        final saved = <String?>[];
+        final auth = _createAuthenticator()
+          ..setApiClient(client)
+          ..restoreToken(
+            const OAuth2Token(
+              accessToken: SecretString(''),
+              refreshToken: SecretString('ref1'),
+            ),
+          )
+          ..setTokenListener(
+            (token) => saved.add(token.refreshToken?.expose()),
+          );
+
+        expect(
+          await auth.authHeadersAsync(),
+          equals({'Authorization': 'Bearer tok2'}),
+        );
+        expect(saved, equals(['ref2']));
+        await auth.revokeToken('https://auth.example.com/revoke');
+
+        expect(
+          client.lastBody,
+          equals(
+            'client_id=my-client-id&client_secret=my-client-secret&token=ref2&token_type_hint=refresh_token',
+          ),
+        );
+        await expectLater(
+          auth.authHeadersAsync(),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              equals('Must call exchangeCode() before making API requests'),
+            ),
           ),
         );
       },

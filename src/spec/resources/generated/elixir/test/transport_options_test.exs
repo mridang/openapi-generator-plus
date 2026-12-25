@@ -642,7 +642,7 @@ defmodule PetstoreClient.TransportOptionsTest do
 
   @tag bhv: "transport078"
   test "a caller HTTP client or connection is refused at construction when a proxy is also configured" do
-    assert_raise ArgumentError, ~r/conflicts with the SDK's own proxy\/TLS settings/, fn ->
+    assert_raise ArgumentError, ~r/owns its proxy and TLS settings/, fn ->
       PetstoreClient.TransportOptions.new(
         proxy: "http://proxy:8080",
         req_options: [connect_options: [timeout: 1]]
@@ -652,7 +652,7 @@ defmodule PetstoreClient.TransportOptionsTest do
 
   @tag bhv: "transport079"
   test "turning off certificate verification fails at construction on a client that cannot honour it" do
-    assert_raise ArgumentError, ~r/conflicts with the SDK's own proxy\/TLS settings/, fn ->
+    assert_raise ArgumentError, ~r/owns its proxy and TLS settings/, fn ->
       PetstoreClient.TransportOptions.new(
         verify_ssl: false,
         req_options: [connect_options: [timeout: 1]]
@@ -662,7 +662,7 @@ defmodule PetstoreClient.TransportOptionsTest do
 
   @tag bhv: "transport080"
   test "a proxy setting the client cannot apply fails construction rather than being dropped" do
-    assert_raise ArgumentError, ~r/conflicts with the SDK's own proxy\/TLS settings/, fn ->
+    assert_raise ArgumentError, ~r/owns its proxy and TLS settings/, fn ->
       PetstoreClient.TransportOptions.new(
         proxy: "http://proxy:8080",
         req_options: [finch: MyFinch]
@@ -671,10 +671,31 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "lifecycle041"
-  test "supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict" do
-    assert_raise ArgumentError, ~r/conflicts with the SDK's own proxy\/TLS settings/, fn ->
-      PetstoreClient.TransportOptions.new(verify_ssl: false, req_options: [finch: MyFinch])
+  test "supplying your own HTTP client with SDK proxy or TLS settings is a conflict" do
+    for setting <- [
+          [proxy: "http://proxy:8080"],
+          [ca_cert_path: "/tmp/ca.pem"],
+          [verify_ssl: false]
+        ],
+        supplied <- [[finch: MyFinch], [connect_options: [timeout: 1]]] do
+      error =
+        assert_raise ArgumentError, fn ->
+          PetstoreClient.TransportOptions.new([req_options: supplied] ++ setting)
+        end
+
+      assert error.message ==
+               "A supplied Req connection owns its proxy and TLS settings; " <>
+                 "do not combine it with proxy, ca_cert_path or verify_ssl: false"
     end
+
+    opts =
+      PetstoreClient.TransportOptions.new(
+        follow_redirects: false,
+        max_redirects: 3,
+        req_options: [finch: MyFinch]
+      )
+
+    assert opts.max_redirects == 3
   end
 
   @tag bhv: "misc042"
@@ -686,14 +707,14 @@ defmodule PetstoreClient.TransportOptionsTest do
 
   @tag bhv: "lifecycle024"
   test "a supplied HTTP client conflicts with sdk proxy and tls settings" do
-    assert_raise ArgumentError, ~r/conflicts with the SDK's own proxy\/TLS settings/, fn ->
+    assert_raise ArgumentError, ~r/owns its proxy and TLS settings/, fn ->
       PetstoreClient.TransportOptions.new(
         proxy: "http://proxy:8080",
         req_options: [finch: MyFinch]
       )
     end
 
-    assert_raise ArgumentError, ~r/conflicts with the SDK's own proxy\/TLS settings/, fn ->
+    assert_raise ArgumentError, ~r/owns its proxy and TLS settings/, fn ->
       PetstoreClient.TransportOptions.new(
         verify_ssl: false,
         req_options: [connect_options: [timeout: 1]]
@@ -725,6 +746,33 @@ defmodule PetstoreClient.TransportOptionsTest do
     assert_raise ArgumentError,
                  "Invalid idempotencyHeader: must be a valid HTTP header name (got '5')",
                  fn -> PetstoreClient.TransportOptions.new(idempotency_header: 5) end
+  end
+
+  @tag bhv: "retries962"
+  test "an attempt header is off by default and a name that is not a valid header name is refused" do
+    off = PetstoreClient.TransportOptions.new()
+    assert off.attempt_header == nil
+    assert off.compress_requests == false
+
+    on =
+      PetstoreClient.TransportOptions.new(
+        attempt_header: "X-Attempt-Number",
+        compress_requests: true
+      )
+
+    assert on.attempt_header == "X-Attempt-Number"
+    assert inspect(on) =~ ~s(attempt_header: "X-Attempt-Number")
+    assert inspect(on) =~ "compress_requests: true"
+
+    for name <- ["", "Attempt Number", "Attempt:", "Attempt\r\nX-Evil", "Attempt\n", "Essai é"] do
+      assert_raise ArgumentError,
+                   "Invalid attemptHeader: must be a valid HTTP header name (got '#{name}')",
+                   fn -> PetstoreClient.TransportOptions.new(attempt_header: name) end
+    end
+
+    assert_raise ArgumentError,
+                 "Invalid compressRequests: must be a boolean (got nil)",
+                 fn -> PetstoreClient.TransportOptions.new(compress_requests: nil) end
   end
 
   @tag bhv: "misc134"

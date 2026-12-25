@@ -76,4 +76,32 @@ public abstract record AdoptionResult
             );
         }
     }
+
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onApprovedAdoption">Called with the held <c>ApprovedAdoption</c>.</param>
+    /// <param name="onRejectedAdoption">Called with the held <c>RejectedAdoption</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<ApprovedAdoption, TResult> onApprovedAdoption,
+        Func<RejectedAdoption, TResult> onRejectedAdoption
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onApprovedAdoption);
+        ArgumentNullException.ThrowIfNull(onRejectedAdoption);
+        if (this is ApprovedAdoption heldApprovedAdoption)
+        {
+            return onApprovedAdoption(heldApprovedAdoption);
+        }
+        if (this is RejectedAdoption heldRejectedAdoption)
+        {
+            return onRejectedAdoption(heldRejectedAdoption);
+        }
+        throw new InvalidOperationException("The AdoptionResult union holds no declared variant");
+    }
 }

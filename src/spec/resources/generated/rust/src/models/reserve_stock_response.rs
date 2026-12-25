@@ -12,7 +12,7 @@
 use super::Reservation;
 use super::ReservationReceipt;
 
-/// ReserveStockResponse One of the success responses of reserveStock.
+/// One of the success responses of reserveStock.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(untagged)]
 pub enum ReserveStockResponse {
@@ -38,5 +38,21 @@ impl<'de> serde::Deserialize<'de> for ReserveStockResponse {
         Err(D::Error::custom(
             "data did not match any variant of untagged enum ReserveStockResponse",
         ))
+    }
+}
+
+impl ReserveStockResponse {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_reservation: impl FnOnce(&Reservation) -> R,
+        on_reservation_receipt: impl FnOnce(&ReservationReceipt) -> R,
+    ) -> R {
+        match self {
+            ReserveStockResponse::Reservation(value) => on_reservation(value),
+            ReserveStockResponse::ReservationReceipt(value) => on_reservation_receipt(value),
+        }
     }
 }

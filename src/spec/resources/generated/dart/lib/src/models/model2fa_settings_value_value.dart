@@ -53,6 +53,27 @@ class Model2faSettingsValueValue {
   /// The retained [Tagged], or null when no variant is one.
   Tagged? get asTagged => valueOf<Tagged>();
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(Note value) onNote,
+    required R Function(Tagged value) onTagged,
+  }) {
+    if (asNote case final value?) {
+      return onNote(value);
+    }
+    if (asTagged case final value?) {
+      return onTagged(value);
+    }
+    throw StateError(
+      'The Model2faSettingsValueValue union holds no declared variant',
+    );
+  }
+
   /// Returns every variant that successfully decoded from the wire payload.
   /// For a co-satisfied anyOf this holds more than one element.
   List<Object?> get matchedInstances => List.unmodifiable(_values);
@@ -99,7 +120,7 @@ class Model2faSettingsValueValue {
 
   static Object? _encodeVariant(Object? v) {
     if (v == null) return null;
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     try {
       return (v as dynamic).toJson();
     } catch (_) {

@@ -1586,6 +1586,25 @@ func TestClient_TheRequestMethodRefusesAnUnknownHTTPMethodAndAPathThatNeitherSta
 	}
 }
 
+// The request method sends the default query parameters, also to an absolute URL, and its own query wins over a default of the same name.
+// bhv: options972
+func TestClient_TheRequestMethodSendsTheDefaultQueryParametersAndLetsItsOwnQueryWin(t *testing.T) {
+	t.Parallel()
+	client, calls, address := newUndocumentedClient(t, nil, answerJSON(`{}`), {{packageName}}.WithDefaultQueryParams(map[string]any{"version": 2, "tenant": "one"}))
+
+	if _, err := client.Request(context.Background(), "GET", "/x", map[string]any{"version": 3}, nil, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, err := client.Request(context.Background(), "GET", address+"/y", nil, nil, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	got := calls()
+	if len(got) != 2 || got[0].rawQuery != "version=3&tenant=one" || got[1].path != "/y" || got[1].rawQuery != "tenant=one&version=2" {
+		t.Errorf("expected the queries version=3&tenant=one and tenant=one&version=2, got %v", got)
+	}
+}
+
 // The request method reports the call to the call hook with the operation id request and the path as the URL template.
 // bhv: options811
 func TestClient_TheRequestMethodReportsTheCallToTheCallHookWithTheOperationIdRequestAndThePathAsTheURLTemplate(t *testing.T) {
@@ -1665,5 +1684,57 @@ func TestClient_TheRequestMethodSendsAnAbsoluteURLAsItIsAndAPathWithAQueryKeepsI
 	}
 	if got := calls(); len(got) != 1 || got[0].path != "/v1/things" || got[0].rawQuery != "a=1&b=2" {
 		t.Errorf("expected the path to keep its query and append the given one, got %+v", got)
+	}
+}
+
+// The request method sends an absolute URL on another origin than the base URL without the credential of the client, and never treats a URL that hides its host behind user information as the base URL.
+// bhv: options950
+func TestClient_TheRequestMethodSendsAnAbsoluteURLOnAnotherOriginWithoutTheCredentialOfTheClient(t *testing.T) {
+	t.Parallel()
+	client, calls, address := newUndocumentedClient(t, nil, answerJSON(`{}`))
+	_, otherCalls, otherAddress := newUndocumentedClient(t, nil, answerJSON(`{}`))
+
+	if _, err := client.Request(context.Background(), "GET", otherAddress+"/elsewhere", nil, map[string]string{"X-Probe": "1"}, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	/* A transport may refuse such a URL, so only what arrived is checked. */
+	_, _ = client.Request(context.Background(), "GET", strings.Replace(address, "://", "://user@", 1)+"/hidden", nil, nil, nil)
+
+	got := otherCalls()
+	if len(got) != 1 || got[0].header.Get("X-Probe") != "1" {
+		t.Fatalf("expected one request with the header of the call, got %+v", got)
+	}
+	if leaked := got[0].header.Get("Authorization"); leaked != "" {
+		t.Errorf("expected no credential on another origin, got %q", leaked)
+	}
+	for _, hidden := range calls() {
+		if hidden.header.Get("Authorization") == "Bearer test-token" {
+			t.Errorf("expected no credential for a URL with user information, got %+v", hidden)
+		}
+	}
+}
+
+// The request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows, and to no other.
+// bhv: options951
+func TestClient_TheRequestMethodSendsTheCredentialOfTheClientToTheOriginOfTheBaseURLAndToTheOriginsTheCallAllows(t *testing.T) {
+	t.Parallel()
+	client, calls, address := newUndocumentedClient(t, nil, answerJSON(`{}`))
+	_, otherCalls, otherAddress := newUndocumentedClient(t, nil, answerJSON(`{}`))
+
+	if _, err := client.Request(context.Background(), "GET", address+"/v1/things", nil, nil, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	for _, origin := range []string{otherAddress, "https://files.example.com"} {
+		if _, err := client.Request(context.Background(), "GET", otherAddress+"/elsewhere", nil, nil, nil, {{packageName}}.WithCredentialOrigins(origin)); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	}
+
+	if got := calls(); len(got) != 1 || got[0].header.Get("Authorization") != "Bearer test-token" {
+		t.Errorf("expected the credential on the origin of the base URL, got %+v", got)
+	}
+	got := otherCalls()
+	if len(got) != 2 || got[0].header.Get("Authorization") != "Bearer test-token" || got[1].header.Get("Authorization") != "" {
+		t.Errorf("expected the credential for the allowed origin only, got %+v", got)
 	}
 }

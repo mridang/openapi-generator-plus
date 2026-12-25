@@ -415,8 +415,8 @@ void main() {
 
   group('Makefile', () {
     test(
-      'the Makefile has the shared install build and analyze targets',
-      tags: ['langdart112'],
+      'the Makefile has the target names that every SDK shares',
+      tags: ['metadata040'],
       () {
         final makefile = io.File(
           '${Directory.current.path}/Makefile',
@@ -1041,6 +1041,26 @@ void main() {
           contains('dart analyze --fatal-warnings --fatal-infos examples\n'),
         );
         expect(makefile, contains('dart run examples/quickstart.dart'));
+      },
+    );
+
+    test(
+      'the reference has every operation and a call of each one that is not deprecated',
+      tags: ['examples007'],
+      () {
+        final operations = RegExp(
+          r'^\| `\w+` \| `[A-Z]+ ',
+          multiLine: true,
+        ).allMatches(rootFile('README.md'));
+        final sections = rootFile('REFERENCE.md').split('\n### ').skip(1);
+
+        expect(sections, hasLength(operations.length));
+        for (final section in sections) {
+          expect(
+            section.contains('\n```dart file\n'),
+            isNot(section.contains('\nDeprecated: ')),
+          );
+        }
       },
     );
   });

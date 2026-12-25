@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// Tag Tags are deprecated, use categories instead
+/// Tags are deprecated, use categories instead
 @available(*, deprecated, message: "This schema is deprecated.")
 public struct Tag: Codable, Sendable, Equatable, Hashable {
   public let id: Int64?

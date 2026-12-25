@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// Tally A count per label, or a medication
+/// A count per label, or a medication
 public struct Tally: Codable, @unchecked Sendable {
   private let _value: Any
 
@@ -53,6 +53,29 @@ public struct Tally: Codable, @unchecked Sendable {
   /// The held value as a `Medication`, or nil when this union holds another variant.
   public var asMedication: Medication? {
     return _value as? Medication
+  }
+
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onStringIntMap: Called with a `[String: Int]`.
+  ///   - onMedication: Called with a `Medication`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onStringIntMap: ([String: Int]) throws -> R,
+    onMedication: (Medication) throws -> R
+  ) rethrows -> R {
+    if let value = asStringIntMap {
+      return try onStringIntMap(value)
+    }
+    if let value = asMedication {
+      return try onMedication(value)
+    }
+    preconditionFailure("The Tally union holds no declared variant")
   }
 
   public init(from decoder: Decoder) throws {

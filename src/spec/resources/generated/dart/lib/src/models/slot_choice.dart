@@ -49,6 +49,25 @@ class SlotChoice {
     return v is NumberChoice ? v : null;
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(TextChoice value) onTextChoice,
+    required R Function(NumberChoice value) onNumberChoice,
+  }) {
+    if (asTextChoice case final value?) {
+      return onTextChoice(value);
+    }
+    if (asNumberChoice case final value?) {
+      return onNumberChoice(value);
+    }
+    throw StateError('The SlotChoice union holds no declared variant');
+  }
+
   /// Converts this union type to a JSON value. A held value that is not one
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
@@ -58,7 +77,7 @@ class SlotChoice {
         'Cannot serialize SlotChoice: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is TextChoice || v is NumberChoice || false)) {
       throw SerializationException(
         'Cannot serialize SlotChoice: ${v.runtimeType} is not a variant of SlotChoice',

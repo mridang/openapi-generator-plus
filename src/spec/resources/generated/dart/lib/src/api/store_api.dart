@@ -9,6 +9,8 @@
 
 import '../api_result.dart';
 import '../auth/authenticator.dart';
+import '../built_request.dart';
+import '../byte_stream.dart';
 import '../json_lines_stream.dart';
 import '../sse_stream.dart';
 import '../stream_options.dart';
@@ -27,6 +29,7 @@ import '../models/category.dart';
 import '../models/count_shelves_response.dart';
 import '../models/defaults.dart';
 import '../models/department.dart';
+import '../models/export_shelves_response.dart';
 import '../models/file2.dart';
 import '../models/memo.dart';
 import '../models/native_values.dart';
@@ -40,8 +43,8 @@ import '../models/ticket_settings.dart';
 import '../models/tree_node.dart';
 import '../models/workspace.dart';
 import '../models/shelf_counts.dart';
-import '../models/reservation.dart';
 import '../models/reservation_receipt.dart';
+import '../models/reservation.dart';
 import 'options/audit_shelves_options.dart';
 import 'options/auditr153_options.dart';
 import 'options/count_shelves_options.dart';
@@ -51,6 +54,7 @@ import 'options/export_order_lines_options.dart';
 import 'options/export_order_parts_options.dart';
 import 'options/export_orders_options.dart';
 import 'options/export_orders_sequence_options.dart';
+import 'options/export_shelves_options.dart';
 import 'options/follow_orders_options.dart';
 import 'options/get_audit_trail_options.dart';
 import 'options/get_by_swatch_options.dart';
@@ -107,31 +111,74 @@ class GetMemoServerMemos extends GetMemoServer {
 }
 
 /// The contract of [StoreApi]: every operation of the Store API group and its
-/// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests.
+/// `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the
+/// class to substitute a hand-written fake in your own tests.
 abstract interface class StoreApiInterface {
+  /// The `auditShelves` operation.
   Future<AuditShelvesResponse> auditShelves(AuditShelvesOptions? options);
 
+  /// The `auditShelves` operation with its status code, headers and body.
   Future<ApiResult<AuditShelvesResponse>> auditShelvesWithHttpInfo(
     AuditShelvesOptions? options,
   );
+
+  Future<BuiltRequest> auditShelvesAsRequest(AuditShelvesOptions? options);
+
+  Future<ByteStream> auditShelvesWithStreamingResponse(
+    AuditShelvesOptions? options,
+  );
+
+  /// The `auditr153` operation.
   Future<void> auditr153(AUDITR153Options? options);
 
+  /// The `auditr153` operation with its status code, headers and body.
   Future<ApiResult<void>> auditr153WithHttpInfo(AUDITR153Options? options);
+
+  Future<BuiltRequest> auditr153AsRequest(AUDITR153Options? options);
+
+  /// The `countShelves` operation.
   Future<CountShelvesResponse> countShelves(CountShelvesOptions? options);
 
+  /// The `countShelves` operation with its status code, headers and body.
   Future<ApiResult<CountShelvesResponse>> countShelvesWithHttpInfo(
     CountShelvesOptions? options,
   );
+
+  Future<BuiltRequest> countShelvesAsRequest(CountShelvesOptions? options);
+
+  Future<ByteStream> countShelvesWithStreamingResponse(
+    CountShelvesOptions? options,
+  );
+
+  /// The `createAccount` operation.
   Future<Account> createAccount(Account account, CreateAccountOptions? options);
 
+  /// The `createAccount` operation with its status code, headers and body.
   Future<ApiResult<Account>> createAccountWithHttpInfo(
     Account account,
     CreateAccountOptions? options,
   );
+
+  Future<BuiltRequest> createAccountAsRequest(
+    Account account,
+    CreateAccountOptions? options,
+  );
+
+  Future<ByteStream> createAccountWithStreamingResponse(
+    Account account,
+    CreateAccountOptions? options,
+  );
+
+  /// The `deleteOrder` operation.
   Future<void> deleteOrder(int orderId, DeleteOrderOptions? options);
 
+  /// The `deleteOrder` operation with its status code, headers and body.
   Future<ApiResult<void>> deleteOrderWithHttpInfo(
+    int orderId,
+    DeleteOrderOptions? options,
+  );
+
+  Future<BuiltRequest> deleteOrderAsRequest(
     int orderId,
     DeleteOrderOptions? options,
   );
@@ -139,7 +186,17 @@ abstract interface class StoreApiInterface {
     ExportOrderLinesOptions? options, [
     StreamOptions? streamOptions,
   ]);
+
+  Future<BuiltRequest> exportOrderLinesStreamAsRequest(
+    ExportOrderLinesOptions? options, [
+    StreamOptions? streamOptions,
+  ]);
   Future<JsonLinesStream<Order>> exportOrderPartsStream(
+    ExportOrderPartsOptions? options, [
+    StreamOptions? streamOptions,
+  ]);
+
+  Future<BuiltRequest> exportOrderPartsStreamAsRequest(
     ExportOrderPartsOptions? options, [
     StreamOptions? streamOptions,
   ]);
@@ -147,217 +204,596 @@ abstract interface class StoreApiInterface {
     ExportOrdersOptions? options, [
     StreamOptions? streamOptions,
   ]);
+
+  Future<BuiltRequest> exportOrdersStreamAsRequest(
+    ExportOrdersOptions? options, [
+    StreamOptions? streamOptions,
+  ]);
   Future<JsonLinesStream<Order>> exportOrdersSequenceStream(
     ExportOrdersSequenceOptions? options, [
     StreamOptions? streamOptions,
   ]);
+
+  Future<BuiltRequest> exportOrdersSequenceStreamAsRequest(
+    ExportOrdersSequenceOptions? options, [
+    StreamOptions? streamOptions,
+  ]);
+
+  /// The `exportShelves` operation.
+  Future<ExportShelvesResponse> exportShelves(ExportShelvesOptions? options);
+
+  /// The `exportShelves` operation with its status code, headers and body.
+  Future<ApiResult<ExportShelvesResponse>> exportShelvesWithHttpInfo(
+    ExportShelvesOptions? options,
+  );
+
+  Future<BuiltRequest> exportShelvesAsRequest(ExportShelvesOptions? options);
+
+  Future<ByteStream> exportShelvesWithStreamingResponse(
+    ExportShelvesOptions? options,
+  );
+
+  /// The `followOrders` operation.
   Future<Order> followOrders(FollowOrdersOptions? options);
 
+  /// The `followOrders` operation with its status code, headers and body.
   Future<ApiResult<Order>> followOrdersWithHttpInfo(
+    FollowOrdersOptions? options,
+  );
+
+  Future<BuiltRequest> followOrdersAsRequest(FollowOrdersOptions? options);
+
+  Future<ByteStream> followOrdersWithStreamingResponse(
     FollowOrdersOptions? options,
   );
   Future<SseStream<Order>> followOrdersStream(
     FollowOrdersOptions? options, [
     StreamOptions? streamOptions,
   ]);
+
+  Future<BuiltRequest> followOrdersStreamAsRequest(
+    FollowOrdersOptions? options, [
+    StreamOptions? streamOptions,
+  ]);
+
+  /// The `getAuditTrail` operation.
   Future<ApiResponse> getAuditTrail(GetAuditTrailOptions? options);
 
+  /// The `getAuditTrail` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> getAuditTrailWithHttpInfo(
     GetAuditTrailOptions? options,
   );
+
+  Future<BuiltRequest> getAuditTrailAsRequest(GetAuditTrailOptions? options);
+
+  Future<ByteStream> getAuditTrailWithStreamingResponse(
+    GetAuditTrailOptions? options,
+  );
+
+  /// The `getBySwatch` operation.
   Future<Category> getBySwatch(Swatch pathSwatch, GetBySwatchOptions? options);
 
+  /// The `getBySwatch` operation with its status code, headers and body.
   Future<ApiResult<Category>> getBySwatchWithHttpInfo(
     Swatch pathSwatch,
     GetBySwatchOptions? options,
   );
+
+  Future<BuiltRequest> getBySwatchAsRequest(
+    Swatch pathSwatch,
+    GetBySwatchOptions? options,
+  );
+
+  Future<ByteStream> getBySwatchWithStreamingResponse(
+    Swatch pathSwatch,
+    GetBySwatchOptions? options,
+  );
+
+  /// The `getDefaults` operation.
   Future<Defaults> getDefaults(GetDefaultsOptions? options);
 
+  /// The `getDefaults` operation with its status code, headers and body.
   Future<ApiResult<Defaults>> getDefaultsWithHttpInfo(
     GetDefaultsOptions? options,
   );
+
+  Future<BuiltRequest> getDefaultsAsRequest(GetDefaultsOptions? options);
+
+  Future<ByteStream> getDefaultsWithStreamingResponse(
+    GetDefaultsOptions? options,
+  );
+
+  /// The `getDepartment` operation.
   Future<Department> getDepartment(GetDepartmentOptions? options);
 
+  /// The `getDepartment` operation with its status code, headers and body.
   Future<ApiResult<Department>> getDepartmentWithHttpInfo(
     GetDepartmentOptions? options,
   );
+
+  Future<BuiltRequest> getDepartmentAsRequest(GetDepartmentOptions? options);
+
+  Future<ByteStream> getDepartmentWithStreamingResponse(
+    GetDepartmentOptions? options,
+  );
+
+  /// The `getGroupedCategories` operation.
   Future<List<Map<String, Category>>> getGroupedCategories(
     GetGroupedCategoriesOptions? options,
   );
 
+  /// The `getGroupedCategories` operation with its status code, headers and body.
   Future<ApiResult<List<Map<String, Category>>>>
   getGroupedCategoriesWithHttpInfo(GetGroupedCategoriesOptions? options);
+
+  Future<BuiltRequest> getGroupedCategoriesAsRequest(
+    GetGroupedCategoriesOptions? options,
+  );
+
+  Future<ByteStream> getGroupedCategoriesWithStreamingResponse(
+    GetGroupedCategoriesOptions? options,
+  );
+
+  /// The `getInventory` operation.
   Future<Map<String, int>> getInventory(GetInventoryOptions? options);
 
+  /// The `getInventory` operation with its status code, headers and body.
   Future<ApiResult<Map<String, int>>> getInventoryWithHttpInfo(
     GetInventoryOptions? options,
   );
+
+  Future<BuiltRequest> getInventoryAsRequest(GetInventoryOptions? options);
+
+  Future<ByteStream> getInventoryWithStreamingResponse(
+    GetInventoryOptions? options,
+  );
+
+  /// The `getLedgerEntry` operation.
   Future<ApiResponse> getLedgerEntry(
     String accountId,
     String pathParam,
     GetLedgerEntryOptions? options,
   );
 
+  /// The `getLedgerEntry` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> getLedgerEntryWithHttpInfo(
     String accountId,
     String pathParam,
     GetLedgerEntryOptions? options,
   );
+
+  Future<BuiltRequest> getLedgerEntryAsRequest(
+    String accountId,
+    String pathParam,
+    GetLedgerEntryOptions? options,
+  );
+
+  Future<ByteStream> getLedgerEntryWithStreamingResponse(
+    String accountId,
+    String pathParam,
+    GetLedgerEntryOptions? options,
+  );
+
+  /// The `getMatrix` operation.
   Future<List<List<int>>> getMatrix(GetMatrixOptions? options);
 
+  /// The `getMatrix` operation with its status code, headers and body.
   Future<ApiResult<List<List<int>>>> getMatrixWithHttpInfo(
     GetMatrixOptions? options,
   );
+
+  Future<BuiltRequest> getMatrixAsRequest(GetMatrixOptions? options);
+
+  Future<ByteStream> getMatrixWithStreamingResponse(GetMatrixOptions? options);
+
+  /// The `getMemo` operation.
   Future<Memo> getMemo(
     String memoId,
     GetMemoServer? server,
     GetMemoOptions? options,
   );
 
+  /// The `getMemo` operation with its status code, headers and body.
   Future<ApiResult<Memo>> getMemoWithHttpInfo(
     String memoId,
     GetMemoServer? server,
     GetMemoOptions? options,
   );
+
+  Future<BuiltRequest> getMemoAsRequest(
+    String memoId,
+    GetMemoServer? server,
+    GetMemoOptions? options,
+  );
+
+  Future<ByteStream> getMemoWithStreamingResponse(
+    String memoId,
+    GetMemoServer? server,
+    GetMemoOptions? options,
+  );
+
+  /// The `getNativeAmount` operation.
   Future<Decimal> getNativeAmount(GetNativeAmountOptions? options);
 
+  /// The `getNativeAmount` operation with its status code, headers and body.
   Future<ApiResult<Decimal>> getNativeAmountWithHttpInfo(
     GetNativeAmountOptions? options,
   );
+
+  Future<BuiltRequest> getNativeAmountAsRequest(
+    GetNativeAmountOptions? options,
+  );
+
+  Future<ByteStream> getNativeAmountWithStreamingResponse(
+    GetNativeAmountOptions? options,
+  );
+
+  /// The `getNativeValues` operation.
   Future<NativeValues> getNativeValues(GetNativeValuesOptions? options);
 
+  /// The `getNativeValues` operation with its status code, headers and body.
   Future<ApiResult<NativeValues>> getNativeValuesWithHttpInfo(
     GetNativeValuesOptions? options,
   );
+
+  Future<BuiltRequest> getNativeValuesAsRequest(
+    GetNativeValuesOptions? options,
+  );
+
+  Future<ByteStream> getNativeValuesWithStreamingResponse(
+    GetNativeValuesOptions? options,
+  );
+
+  /// The `getOrderById` operation.
   Future<Order> getOrderById(int orderId, GetOrderByIdOptions? options);
 
+  /// The `getOrderById` operation with its status code, headers and body.
   Future<ApiResult<Order>> getOrderByIdWithHttpInfo(
     int orderId,
     GetOrderByIdOptions? options,
   );
+
+  Future<BuiltRequest> getOrderByIdAsRequest(
+    int orderId,
+    GetOrderByIdOptions? options,
+  );
+
+  Future<ByteStream> getOrderByIdWithStreamingResponse(
+    int orderId,
+    GetOrderByIdOptions? options,
+  );
+
+  /// The `getOrderByTrackingId` operation.
   Future<Order> getOrderByTrackingId(
     UuidValue trackingId,
     GetOrderByTrackingIdOptions options,
   );
 
+  /// The `getOrderByTrackingId` operation with its status code, headers and body.
   Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(
     UuidValue trackingId,
     GetOrderByTrackingIdOptions options,
   );
+
+  Future<BuiltRequest> getOrderByTrackingIdAsRequest(
+    UuidValue trackingId,
+    GetOrderByTrackingIdOptions options,
+  );
+
+  Future<ByteStream> getOrderByTrackingIdWithStreamingResponse(
+    UuidValue trackingId,
+    GetOrderByTrackingIdOptions options,
+  );
+
+  /// The `getStockItem` operation.
   Future<StockItem> getStockItem(GetStockItemOptions? options);
 
+  /// The `getStockItem` operation with its status code, headers and body.
   Future<ApiResult<StockItem>> getStockItemWithHttpInfo(
     GetStockItemOptions? options,
   );
+
+  Future<BuiltRequest> getStockItemAsRequest(GetStockItemOptions? options);
+
+  Future<ByteStream> getStockItemWithStreamingResponse(
+    GetStockItemOptions? options,
+  );
+
+  /// The `getSwatch` operation.
   Future<Swatch> getSwatch(GetSwatchOptions? options);
 
+  /// The `getSwatch` operation with its status code, headers and body.
   Future<ApiResult<Swatch>> getSwatchWithHttpInfo(GetSwatchOptions? options);
+
+  Future<BuiltRequest> getSwatchAsRequest(GetSwatchOptions? options);
+
+  Future<ByteStream> getSwatchWithStreamingResponse(GetSwatchOptions? options);
+
+  /// The `getSwatchGroups` operation.
   Future<List<Map<String, Swatch>>> getSwatchGroups(
     GetSwatchGroupsOptions? options,
   );
 
+  /// The `getSwatchGroups` operation with its status code, headers and body.
   Future<ApiResult<List<Map<String, Swatch>>>> getSwatchGroupsWithHttpInfo(
     GetSwatchGroupsOptions? options,
   );
+
+  Future<BuiltRequest> getSwatchGroupsAsRequest(
+    GetSwatchGroupsOptions? options,
+  );
+
+  Future<ByteStream> getSwatchGroupsWithStreamingResponse(
+    GetSwatchGroupsOptions? options,
+  );
+
+  /// The `getTimestampGroups` operation.
   Future<List<Map<String, DateTime>>> getTimestampGroups(
     GetTimestampGroupsOptions? options,
   );
 
+  /// The `getTimestampGroups` operation with its status code, headers and body.
   Future<ApiResult<List<Map<String, DateTime>>>> getTimestampGroupsWithHttpInfo(
     GetTimestampGroupsOptions? options,
   );
+
+  Future<BuiltRequest> getTimestampGroupsAsRequest(
+    GetTimestampGroupsOptions? options,
+  );
+
+  Future<ByteStream> getTimestampGroupsWithStreamingResponse(
+    GetTimestampGroupsOptions? options,
+  );
+
+  /// The `getTree` operation.
   Future<TreeNode> getTree(GetTreeOptions? options);
 
+  /// The `getTree` operation with its status code, headers and body.
   Future<ApiResult<TreeNode>> getTreeWithHttpInfo(GetTreeOptions? options);
+
+  Future<BuiltRequest> getTreeAsRequest(GetTreeOptions? options);
+
+  Future<ByteStream> getTreeWithStreamingResponse(GetTreeOptions? options);
+
+  /// The `getWorkspace` operation.
   Future<Workspace> getWorkspace(String quote, GetWorkspaceOptions options);
 
+  /// The `getWorkspace` operation with its status code, headers and body.
   Future<ApiResult<Workspace>> getWorkspaceWithHttpInfo(
     String quote,
     GetWorkspaceOptions options,
   );
+
+  Future<BuiltRequest> getWorkspaceAsRequest(
+    String quote,
+    GetWorkspaceOptions options,
+  );
+
+  Future<ByteStream> getWorkspaceWithStreamingResponse(
+    String quote,
+    GetWorkspaceOptions options,
+  );
+
+  /// The `headMemo` operation.
   Future<void> headMemo(String memoId, HeadMemoOptions? options);
 
+  /// The `headMemo` operation with its status code, headers and body.
   Future<ApiResult<void>> headMemoWithHttpInfo(
     String memoId,
     HeadMemoOptions? options,
   );
+
+  Future<BuiltRequest> headMemoAsRequest(
+    String memoId,
+    HeadMemoOptions? options,
+  );
+
+  /// The `listNativeAmounts` operation.
   Future<List<Decimal>> listNativeAmounts(ListNativeAmountsOptions? options);
 
+  /// The `listNativeAmounts` operation with its status code, headers and body.
   Future<ApiResult<List<Decimal>>> listNativeAmountsWithHttpInfo(
     ListNativeAmountsOptions? options,
   );
+
+  Future<BuiltRequest> listNativeAmountsAsRequest(
+    ListNativeAmountsOptions? options,
+  );
+
+  Future<ByteStream> listNativeAmountsWithStreamingResponse(
+    ListNativeAmountsOptions? options,
+  );
+
+  /// The `lookupAccount` operation.
   Future<Account> lookupAccount(LookupAccountOptions options);
 
+  /// The `lookupAccount` operation with its status code, headers and body.
   Future<ApiResult<Account>> lookupAccountWithHttpInfo(
     LookupAccountOptions options,
   );
+
+  Future<BuiltRequest> lookupAccountAsRequest(LookupAccountOptions options);
+
+  Future<ByteStream> lookupAccountWithStreamingResponse(
+    LookupAccountOptions options,
+  );
+
+  /// The `optionsMemo` operation.
   Future<void> optionsMemo(String memoId, OptionsMemoOptions? options);
 
+  /// The `optionsMemo` operation with its status code, headers and body.
   Future<ApiResult<void>> optionsMemoWithHttpInfo(
     String memoId,
     OptionsMemoOptions? options,
   );
+
+  Future<BuiltRequest> optionsMemoAsRequest(
+    String memoId,
+    OptionsMemoOptions? options,
+  );
+
+  /// The `patchMemo` operation.
   Future<Memo> patchMemo(String memoId, Memo memo, PatchMemoOptions? options);
 
+  /// The `patchMemo` operation with its status code, headers and body.
   Future<ApiResult<Memo>> patchMemoWithHttpInfo(
     String memoId,
     Memo memo,
     PatchMemoOptions? options,
   );
+
+  Future<BuiltRequest> patchMemoAsRequest(
+    String memoId,
+    Memo memo,
+    PatchMemoOptions? options,
+  );
+
+  Future<ByteStream> patchMemoWithStreamingResponse(
+    String memoId,
+    Memo memo,
+    PatchMemoOptions? options,
+  );
+
+  /// The `placeOrder` operation.
   Future<Order> placeOrder(Order? order, PlaceOrderOptions? options);
 
+  /// The `placeOrder` operation with its status code, headers and body.
   Future<ApiResult<Order>> placeOrderWithHttpInfo(
     Order? order,
     PlaceOrderOptions? options,
   );
+
+  Future<BuiltRequest> placeOrderAsRequest(
+    Order? order,
+    PlaceOrderOptions? options,
+  );
+
+  Future<ByteStream> placeOrderWithStreamingResponse(
+    Order? order,
+    PlaceOrderOptions? options,
+  );
+
+  /// The `planShelves` operation.
   Future<File2> planShelves(PlanShelvesOptions options);
 
+  /// The `planShelves` operation with its status code, headers and body.
   Future<ApiResult<File2>> planShelvesWithHttpInfo(PlanShelvesOptions options);
+
+  Future<BuiltRequest> planShelvesAsRequest(PlanShelvesOptions options);
+
+  Future<ByteStream> planShelvesWithStreamingResponse(
+    PlanShelvesOptions options,
+  );
+
+  /// The `reserveStock` operation.
   Future<ReserveStockResponse> reserveStock(ReserveStockOptions? options);
 
+  /// The `reserveStock` operation with its status code, headers and body.
   Future<ApiResult<ReserveStockResponse>> reserveStockWithHttpInfo(
     ReserveStockOptions? options,
   );
+
+  Future<BuiltRequest> reserveStockAsRequest(ReserveStockOptions? options);
+
+  Future<ByteStream> reserveStockWithStreamingResponse(
+    ReserveStockOptions? options,
+  );
+
+  /// The `searchStore` operation.
   Future<List<Order>> searchStore(SearchStoreOptions? options);
 
+  /// The `searchStore` operation with its status code, headers and body.
   Future<ApiResult<List<Order>>> searchStoreWithHttpInfo(
     SearchStoreOptions? options,
   );
+
+  Future<BuiltRequest> searchStoreAsRequest(SearchStoreOptions? options);
+
+  Future<ByteStream> searchStoreWithStreamingResponse(
+    SearchStoreOptions? options,
+  );
+
+  /// The `submitAllowance` operation.
   Future<void> submitAllowance(
     Allowance allowance,
     SubmitAllowanceOptions? options,
   );
 
+  /// The `submitAllowance` operation with its status code, headers and body.
   Future<ApiResult<void>> submitAllowanceWithHttpInfo(
     Allowance allowance,
     SubmitAllowanceOptions? options,
   );
+
+  Future<BuiltRequest> submitAllowanceAsRequest(
+    Allowance allowance,
+    SubmitAllowanceOptions? options,
+  );
+
+  /// The `submitTicket` operation.
   Future<SubmitTicket> submitTicket(
     SubmitTicket submitTicket,
     SubmitTicketOptions? options,
   );
 
+  /// The `submitTicket` operation with its status code, headers and body.
   Future<ApiResult<SubmitTicket>> submitTicketWithHttpInfo(
     SubmitTicket submitTicket,
     SubmitTicketOptions? options,
   );
+
+  Future<BuiltRequest> submitTicketAsRequest(
+    SubmitTicket submitTicket,
+    SubmitTicketOptions? options,
+  );
+
+  Future<ByteStream> submitTicketWithStreamingResponse(
+    SubmitTicket submitTicket,
+    SubmitTicketOptions? options,
+  );
+
+  /// The `submitTicket_0` operation.
   Future<void> submitTicket_0(SubmitTicket0Options? options);
 
+  /// The `submitTicket_0` operation with its status code, headers and body.
   Future<ApiResult<void>> submitTicket_0WithHttpInfo(
     SubmitTicket0Options? options,
   );
+
+  Future<BuiltRequest> submitTicket_0AsRequest(SubmitTicket0Options? options);
+
+  /// The `ticketsSettings` operation.
   Future<TicketSettings> ticketsSettings(
     String ticketCode,
     TicketsSettingsOptions? options,
   );
 
+  /// The `ticketsSettings` operation with its status code, headers and body.
   Future<ApiResult<TicketSettings>> ticketsSettingsWithHttpInfo(
     String ticketCode,
     TicketsSettingsOptions? options,
   );
+
+  Future<BuiltRequest> ticketsSettingsAsRequest(
+    String ticketCode,
+    TicketsSettingsOptions? options,
+  );
+
+  Future<ByteStream> ticketsSettingsWithStreamingResponse(
+    String ticketCode,
+    TicketsSettingsOptions? options,
+  );
+
+  /// The `traceMemo` operation.
   Future<void> traceMemo(String memoId, TraceMemoOptions? options);
 
+  /// The `traceMemo` operation with its status code, headers and body.
   Future<ApiResult<void>> traceMemoWithHttpInfo(
+    String memoId,
+    TraceMemoOptions? options,
+  );
+
+  Future<BuiltRequest> traceMemoAsRequest(
     String memoId,
     TraceMemoOptions? options,
   );
@@ -365,11 +801,26 @@ abstract interface class StoreApiInterface {
     WatchNoticesOptions? options, [
     StreamOptions? streamOptions,
   ]);
+
+  Future<BuiltRequest> watchNoticesStreamAsRequest(
+    WatchNoticesOptions? options, [
+    StreamOptions? streamOptions,
+  ]);
   Future<SseStream<Order>> watchOrderEnvelopesStream(
     WatchOrderEnvelopesOptions? options, [
     StreamOptions? streamOptions,
   ]);
+
+  Future<BuiltRequest> watchOrderEnvelopesStreamAsRequest(
+    WatchOrderEnvelopesOptions? options, [
+    StreamOptions? streamOptions,
+  ]);
   Future<SseStream<Order>> watchOrdersStream(
+    WatchOrdersOptions? options, [
+    StreamOptions? streamOptions,
+  ]);
+
+  Future<BuiltRequest> watchOrdersStreamAsRequest(
     WatchOrdersOptions? options, [
     StreamOptions? streamOptions,
   ]);
@@ -386,7 +837,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   });
 
   /// Audit the shelves, answering with the slots or with a task that was accepted
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<AuditShelvesResponse> auditShelves(
     AuditShelvesOptions? options,
@@ -409,38 +860,14 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the auditShelves operation and returns the full API result.
+  /// Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
   @override
   Future<ApiResult<AuditShelvesResponse>> auditShelvesWithHttpInfo(
     AuditShelvesOptions? options,
   ) async {
-    var path = '/store/shelf-audit';
-
-    final queryParams = <String, Object?>{};
-
-    final headerParams = <String, String>{};
-
-    final Object? requestBody = null;
-
-    return invokeApiForResult<AuditShelvesResponse>(
-      method: 'GET',
-      operation: 'StoreApi.auditShelves',
-      operationId: 'auditShelves',
-      urlTemplate: '/store/shelf-audit',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
+    return invokeForResult<AuditShelvesResponse>(
+      _auditShelvesCall(options),
       returnType: 'AuditShelvesResponse',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
       deserializeByStatus: (body, statusCode) {
         if (statusCode == 200) {
           return AuditShelvesResponse(
@@ -482,18 +909,87 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  /// Builds the request of [auditShelves] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> auditShelvesAsRequest(
+    AuditShelvesOptions? options,
+  ) async {
+    return invokeForRequest(_auditShelvesCall(options));
+  }
+
+  /* Checks the arguments of auditShelves and describes its call. */
+  OperationCall _auditShelvesCall(AuditShelvesOptions? options) {
+    var path = '/store/shelf-audit';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.auditShelves',
+        operationId: 'auditShelves',
+        urlTemplate: '/store/shelf-audit',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
+    );
+  }
+
+  /// Performs [auditShelves] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> auditShelvesWithStreamingResponse(
+    AuditShelvesOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_auditShelvesCall(options));
+  }
+
   /// Checks the ticket audit log
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> auditr153(AUDITR153Options? options) async {
     await auditr153WithHttpInfo(options);
   }
 
-  /// Performs the auditr153 operation and returns the full API result.
+  /// Checks the ticket audit log, with its status code, headers and body.
   @override
   Future<ApiResult<void>> auditr153WithHttpInfo(
     AUDITR153Options? options,
   ) async {
+    return invokeForResult<void>(_auditr153Call(options), returnType: '');
+  }
+
+  /// Builds the request of [auditr153] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> auditr153AsRequest(AUDITR153Options? options) async {
+    return invokeForRequest(_auditr153Call(options));
+  }
+
+  /* Checks the arguments of auditr153 and describes its call. */
+  OperationCall _auditr153Call(AUDITR153Options? options) {
     var path = '/store/tickets/audits';
 
     final queryParams = <String, Object?>{};
@@ -502,30 +998,34 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<void>(
-      method: 'GET',
-      operation: 'StoreApi.auditr153',
-      operationId: 'AUDIT_r153',
-      urlTemplate: '/store/tickets/audits',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: 'application/json',
-      returnType: '',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.auditr153',
+        operationId: 'AUDIT_r153',
+        urlTemplate: '/store/tickets/audits',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
   /// Count the shelves, answering with the counts or with a task that was accepted
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<CountShelvesResponse> countShelves(
     CountShelvesOptions? options,
@@ -548,38 +1048,14 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the countShelves operation and returns the full API result.
+  /// Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
   @override
   Future<ApiResult<CountShelvesResponse>> countShelvesWithHttpInfo(
     CountShelvesOptions? options,
   ) async {
-    var path = '/store/shelf-count';
-
-    final queryParams = <String, Object?>{};
-
-    final headerParams = <String, String>{};
-
-    final Object? requestBody = null;
-
-    return invokeApiForResult<CountShelvesResponse>(
-      method: 'GET',
-      operation: 'StoreApi.countShelves',
-      operationId: 'countShelves',
-      urlTemplate: '/store/shelf-count',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
+    return invokeForResult<CountShelvesResponse>(
+      _countShelvesCall(options),
       returnType: 'CountShelvesResponse',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
       deserializeByStatus: (body, statusCode) {
         if (statusCode == 200) {
           return CountShelvesResponse(
@@ -619,8 +1095,64 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  /// Builds the request of [countShelves] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> countShelvesAsRequest(
+    CountShelvesOptions? options,
+  ) async {
+    return invokeForRequest(_countShelvesCall(options));
+  }
+
+  /* Checks the arguments of countShelves and describes its call. */
+  OperationCall _countShelvesCall(CountShelvesOptions? options) {
+    var path = '/store/shelf-count';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.countShelves',
+        operationId: 'countShelves',
+        urlTemplate: '/store/shelf-count',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
+    );
+  }
+
+  /// Performs [countShelves] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> countShelvesWithStreamingResponse(
+    CountShelvesOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_countShelvesCall(options));
+  }
+
   /// Create an account
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Account> createAccount(
     Account account,
@@ -644,12 +1176,35 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the createAccount operation and returns the full API result.
+  /// Create an account, with its status code, headers and body.
   @override
   Future<ApiResult<Account>> createAccountWithHttpInfo(
     Account account,
     CreateAccountOptions? options,
   ) async {
+    return invokeForResult<Account>(
+      _createAccountCall(account, options),
+      returnType: 'Account',
+      deserialize: (body) => deserialize(body, Account.fromJson) as Account,
+    );
+  }
+
+  /// Builds the request of [createAccount] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> createAccountAsRequest(
+    Account account,
+    CreateAccountOptions? options,
+  ) async {
+    return invokeForRequest(_createAccountCall(account, options));
+  }
+
+  /* Checks the arguments of createAccount and describes its call. */
+  OperationCall _createAccountCall(
+    Account account,
+    CreateAccountOptions? options,
+  ) {
     var path = '/store/account';
 
     final queryParams = <String, Object?>{};
@@ -658,32 +1213,46 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object requestBody = account;
 
-    return invokeApiForResult<Account>(
-      method: 'POST',
-      operation: 'StoreApi.createAccount',
-      operationId: 'createAccount',
-      urlTemplate: '/store/account',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Account',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserialize(body, Account.fromJson) as Account,
+    return atRequestUrl(
+      OperationCall(
+        method: 'POST',
+        operation: 'StoreApi.createAccount',
+        operationId: 'createAccount',
+        urlTemplate: '/store/account',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: 0,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [createAccount] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> createAccountWithStreamingResponse(
+    Account account,
+    CreateAccountOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_createAccountCall(account, options));
+  }
+
   /// Delete purchase order by ID
-  /// `orderId` ID of the order to delete
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `orderId` ID of the order to delete (required)
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @override
@@ -691,7 +1260,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     await deleteOrderWithHttpInfo(orderId, options);
   }
 
-  /// Performs the deleteOrder operation and returns the full API result.
+  /// Delete purchase order by ID, with its status code, headers and body.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @override
@@ -699,6 +1268,25 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     int orderId,
     DeleteOrderOptions? options,
   ) async {
+    return invokeForResult<void>(
+      _deleteOrderCall(orderId, options),
+      returnType: '',
+    );
+  }
+
+  /// Builds the request of [deleteOrder] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> deleteOrderAsRequest(
+    int orderId,
+    DeleteOrderOptions? options,
+  ) async {
+    return invokeForRequest(_deleteOrderCall(orderId, options));
+  }
+
+  /* Checks the arguments of deleteOrder and describes its call. */
+  OperationCall _deleteOrderCall(int orderId, DeleteOrderOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -733,30 +1321,34 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<void>(
-      method: 'DELETE',
-      operation: 'StoreApi.deleteOrder',
-      operationId: 'deleteOrder',
-      urlTemplate: '/store/order/{orderId}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: 'application/json',
-      returnType: '',
-      auth: auth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
+    return atRequestUrl(
+      OperationCall(
+        method: 'DELETE',
+        operation: 'StoreApi.deleteOrder',
+        operationId: 'deleteOrder',
+        urlTemplate: '/store/order/{orderId}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: 'application/json',
+        auth: auth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
   /// Exports every order as JSON Lines, with an item schema beside the array schema
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
   @override
@@ -764,6 +1356,28 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     ExportOrderLinesOptions? options, [
     StreamOptions? streamOptions,
   ]) async {
+    return invokeForJsonLines<Order>(
+      _exportOrderLinesCall(options, streamOptions),
+      decoder: (data) => deserialize(data, Order.fromJson) as Order,
+    );
+  }
+
+  /// Builds the request of [exportOrderLinesStream] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> exportOrderLinesStreamAsRequest(
+    ExportOrderLinesOptions? options, [
+    StreamOptions? streamOptions,
+  ]) async {
+    return invokeForRequest(_exportOrderLinesCall(options, streamOptions));
+  }
+
+  /* Checks the arguments of exportOrderLinesStream and describes its call. */
+  OperationCall _exportOrderLinesCall(
+    ExportOrderLinesOptions? options,
+    StreamOptions? streamOptions,
+  ) {
     var path = '/store/orders/lines';
 
     final queryParams = <String, Object?>{};
@@ -771,31 +1385,37 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     final headerParams = <String, String>{};
 
     final Object? requestBody = null;
-    return invokeApiForJsonLines<Order>(
-      method: 'GET',
-      operation: 'StoreApi.exportOrderLines',
-      operationId: 'exportOrderLines',
-      urlTemplate: '/store/orders/lines',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/x-ndjson'],
-      contentType: 'application/json',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      decoder: (data) => deserialize(data, Order.fromJson) as Order,
-      streamOptions: streamOptions,
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.exportOrderLines',
+        operationId: 'exportOrderLines',
+        urlTemplate: '/store/orders/lines',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/x-ndjson'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        eventStream: false,
+        streamOptions: streamOptions,
+      ),
     );
   }
 
   /// Exports every order as a multipart/mixed body, one order per part
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
   @override
@@ -803,6 +1423,28 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     ExportOrderPartsOptions? options, [
     StreamOptions? streamOptions,
   ]) async {
+    return invokeForJsonLines<Order>(
+      _exportOrderPartsCall(options, streamOptions),
+      decoder: (data) => deserialize(data, Order.fromJson) as Order,
+    );
+  }
+
+  /// Builds the request of [exportOrderPartsStream] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> exportOrderPartsStreamAsRequest(
+    ExportOrderPartsOptions? options, [
+    StreamOptions? streamOptions,
+  ]) async {
+    return invokeForRequest(_exportOrderPartsCall(options, streamOptions));
+  }
+
+  /* Checks the arguments of exportOrderPartsStream and describes its call. */
+  OperationCall _exportOrderPartsCall(
+    ExportOrderPartsOptions? options,
+    StreamOptions? streamOptions,
+  ) {
     var path = '/store/orders/parts';
 
     final queryParams = <String, Object?>{};
@@ -810,31 +1452,37 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     final headerParams = <String, String>{};
 
     final Object? requestBody = null;
-    return invokeApiForJsonLines<Order>(
-      method: 'GET',
-      operation: 'StoreApi.exportOrderParts',
-      operationId: 'exportOrderParts',
-      urlTemplate: '/store/orders/parts',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['multipart/mixed'],
-      contentType: 'application/json',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      decoder: (data) => deserialize(data, Order.fromJson) as Order,
-      streamOptions: streamOptions,
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.exportOrderParts',
+        operationId: 'exportOrderParts',
+        urlTemplate: '/store/orders/parts',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['multipart/mixed'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        eventStream: false,
+        streamOptions: streamOptions,
+      ),
     );
   }
 
   /// Exports every order as JSON Lines
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
   @override
@@ -842,6 +1490,28 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     ExportOrdersOptions? options, [
     StreamOptions? streamOptions,
   ]) async {
+    return invokeForJsonLines<Order>(
+      _exportOrdersCall(options, streamOptions),
+      decoder: (data) => deserialize(data, Order.fromJson) as Order,
+    );
+  }
+
+  /// Builds the request of [exportOrdersStream] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> exportOrdersStreamAsRequest(
+    ExportOrdersOptions? options, [
+    StreamOptions? streamOptions,
+  ]) async {
+    return invokeForRequest(_exportOrdersCall(options, streamOptions));
+  }
+
+  /* Checks the arguments of exportOrdersStream and describes its call. */
+  OperationCall _exportOrdersCall(
+    ExportOrdersOptions? options,
+    StreamOptions? streamOptions,
+  ) {
     var path = '/store/orders/export';
 
     final queryParams = <String, Object?>{};
@@ -849,31 +1519,37 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     final headerParams = <String, String>{};
 
     final Object? requestBody = null;
-    return invokeApiForJsonLines<Order>(
-      method: 'GET',
-      operation: 'StoreApi.exportOrders',
-      operationId: 'exportOrders',
-      urlTemplate: '/store/orders/export',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/x-ndjson'],
-      contentType: 'application/json',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      decoder: (data) => deserialize(data, Order.fromJson) as Order,
-      streamOptions: streamOptions,
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.exportOrders',
+        operationId: 'exportOrders',
+        urlTemplate: '/store/orders/export',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/x-ndjson'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        eventStream: false,
+        streamOptions: streamOptions,
+      ),
     );
   }
 
   /// Exports every order as a JSON text sequence
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
   @override
@@ -881,6 +1557,29 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     ExportOrdersSequenceOptions? options, [
     StreamOptions? streamOptions,
   ]) async {
+    return invokeForJsonLines<Order>(
+      _exportOrdersSequenceCall(options, streamOptions),
+      recordSeparated: true,
+      decoder: (data) => deserialize(data, Order.fromJson) as Order,
+    );
+  }
+
+  /// Builds the request of [exportOrdersSequenceStream] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> exportOrdersSequenceStreamAsRequest(
+    ExportOrdersSequenceOptions? options, [
+    StreamOptions? streamOptions,
+  ]) async {
+    return invokeForRequest(_exportOrdersSequenceCall(options, streamOptions));
+  }
+
+  /* Checks the arguments of exportOrdersSequenceStream and describes its call. */
+  OperationCall _exportOrdersSequenceCall(
+    ExportOrdersSequenceOptions? options,
+    StreamOptions? streamOptions,
+  ) {
     var path = '/store/orders/sequence';
 
     final queryParams = <String, Object?>{};
@@ -888,32 +1587,158 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     final headerParams = <String, String>{};
 
     final Object? requestBody = null;
-    return invokeApiForJsonLines<Order>(
-      method: 'GET',
-      operation: 'StoreApi.exportOrdersSequence',
-      operationId: 'exportOrdersSequence',
-      urlTemplate: '/store/orders/sequence',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json-seq'],
-      contentType: 'application/json',
-      recordSeparated: true,
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      decoder: (data) => deserialize(data, Order.fromJson) as Order,
-      streamOptions: streamOptions,
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.exportOrdersSequence',
+        operationId: 'exportOrdersSequence',
+        urlTemplate: '/store/orders/sequence',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json-seq'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        eventStream: false,
+        streamOptions: streamOptions,
+      ),
     );
   }
 
+  /// Export the shelves, answering with the file or with the receipt of an export that was accepted
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  @override
+  Future<ExportShelvesResponse> exportShelves(
+    ExportShelvesOptions? options,
+  ) async {
+    final result = await exportShelvesWithHttpInfo(options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as ExportShelvesResponse` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: 'Expected a response body for exportShelves but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+  @override
+  Future<ApiResult<ExportShelvesResponse>> exportShelvesWithHttpInfo(
+    ExportShelvesOptions? options,
+  ) async {
+    return invokeForResult<ExportShelvesResponse>(
+      _exportShelvesCall(options),
+      returnType: 'ExportShelvesResponse',
+      deserializeByStatus: (body, statusCode) {
+        if (statusCode == 200) {
+          return ExportShelvesResponse(
+            decodeBody(body, (e) => decodeBase64(e as String)),
+          );
+        }
+        if (statusCode == 202) {
+          return ExportShelvesResponse(
+            deserialize(body, ReservationReceipt.fromJson)
+                as ReservationReceipt,
+          );
+        }
+        final failures = <SerializationException>[];
+        try {
+          return ExportShelvesResponse(
+            decodeBody(body, (e) => decodeBase64(e as String)),
+          );
+        } on SerializationException catch (e) {
+          failures.add(e);
+        }
+        try {
+          return ExportShelvesResponse(
+            deserialize(body, ReservationReceipt.fromJson)
+                as ReservationReceipt,
+          );
+        } on SerializationException catch (e) {
+          failures.add(e);
+        }
+        throw failures.last;
+      },
+    );
+  }
+
+  /// Builds the request of [exportShelves] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> exportShelvesAsRequest(
+    ExportShelvesOptions? options,
+  ) async {
+    return invokeForRequest(_exportShelvesCall(options));
+  }
+
+  /* Checks the arguments of exportShelves and describes its call. */
+  OperationCall _exportShelvesCall(ExportShelvesOptions? options) {
+    var path = '/store/shelf-export';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.exportShelves',
+        operationId: 'exportShelves',
+        urlTemplate: '/store/shelf-export',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/octet-stream', 'application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
+    );
+  }
+
+  /// Performs [exportShelves] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> exportShelvesWithStreamingResponse(
+    ExportShelvesOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_exportShelvesCall(options));
+  }
+
   /// Returns the latest order change, or streams the changes as server-sent events
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Order> followOrders(FollowOrdersOptions? options) async {
     final result = await followOrdersWithHttpInfo(options);
@@ -934,11 +1759,30 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the followOrders operation and returns the full API result.
+  /// Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
   @override
   Future<ApiResult<Order>> followOrdersWithHttpInfo(
     FollowOrdersOptions? options,
   ) async {
+    return invokeForResult<Order>(
+      _followOrdersCall(options),
+      returnType: 'Order',
+      deserialize: (body) => deserialize(body, Order.fromJson) as Order,
+    );
+  }
+
+  /// Builds the request of [followOrders] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> followOrdersAsRequest(
+    FollowOrdersOptions? options,
+  ) async {
+    return invokeForRequest(_followOrdersCall(options));
+  }
+
+  /* Checks the arguments of followOrders and describes its call. */
+  OperationCall _followOrdersCall(FollowOrdersOptions? options) {
     var path = '/store/orders/feed';
 
     final queryParams = <String, Object?>{};
@@ -947,31 +1791,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Order>(
-      method: 'GET',
-      operation: 'StoreApi.followOrders',
-      operationId: 'followOrders',
-      urlTemplate: '/store/orders/feed',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Order',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserialize(body, Order.fromJson) as Order,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.followOrders',
+        operationId: 'followOrders',
+        urlTemplate: '/store/orders/feed',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [followOrders] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> followOrdersWithStreamingResponse(
+    FollowOrdersOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_followOrdersCall(options));
+  }
+
   /// Returns the latest order change, or streams the changes as server-sent events
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
   @override
@@ -979,6 +1836,28 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     FollowOrdersOptions? options, [
     StreamOptions? streamOptions,
   ]) async {
+    return invokeForSse<Order>(
+      _followOrdersStreamCall(options, streamOptions),
+      decoder: (data) => deserialize(data, Order.fromJson) as Order,
+    );
+  }
+
+  /// Builds the request of [followOrdersStream] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> followOrdersStreamAsRequest(
+    FollowOrdersOptions? options, [
+    StreamOptions? streamOptions,
+  ]) async {
+    return invokeForRequest(_followOrdersStreamCall(options, streamOptions));
+  }
+
+  /* Checks the arguments of followOrdersStream and describes its call. */
+  OperationCall _followOrdersStreamCall(
+    FollowOrdersOptions? options,
+    StreamOptions? streamOptions,
+  ) {
     var path = '/store/orders/feed';
 
     final queryParams = <String, Object?>{};
@@ -986,32 +1865,38 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     final headerParams = <String, String>{};
 
     final Object? requestBody = null;
-    return invokeApiForSse<Order>(
-      method: 'GET',
-      operation: 'StoreApi.followOrders',
-      operationId: 'followOrders',
-      urlTemplate: '/store/orders/feed',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['text/event-stream'],
-      contentType: 'application/json',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      decoder: (data) => deserialize(data, Order.fromJson) as Order,
-      streamOptions: streamOptions,
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.followOrders',
+        operationId: 'followOrders',
+        urlTemplate: '/store/orders/feed',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['text/event-stream'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        eventStream: true,
+        streamOptions: streamOptions,
+      ),
     );
   }
 
   /// Read the audit trail, which needs a bearer token and an API key together
   /// One security requirement that names two schemes, so a request carries both credentials.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<ApiResponse> getAuditTrail(GetAuditTrailOptions? options) async {
     final result = await getAuditTrailWithHttpInfo(options);
@@ -1032,11 +1917,31 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getAuditTrail operation and returns the full API result.
+  /// Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
   @override
   Future<ApiResult<ApiResponse>> getAuditTrailWithHttpInfo(
     GetAuditTrailOptions? options,
   ) async {
+    return invokeForResult<ApiResponse>(
+      _getAuditTrailCall(options),
+      returnType: 'ApiResponse',
+      deserialize: (body) =>
+          deserialize(body, ApiResponse.fromJson) as ApiResponse,
+    );
+  }
+
+  /// Builds the request of [getAuditTrail] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getAuditTrailAsRequest(
+    GetAuditTrailOptions? options,
+  ) async {
+    return invokeForRequest(_getAuditTrailCall(options));
+  }
+
+  /* Checks the arguments of getAuditTrail and describes its call. */
+  OperationCall _getAuditTrailCall(GetAuditTrailOptions? options) {
     final Authenticator? auth = requirementAuthenticator(const <List<String>>[
       ['petStoreBearer', 'apiKeyHeader'],
     ]);
@@ -1049,32 +1954,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<ApiResponse>(
-      method: 'GET',
-      operation: 'StoreApi.getAuditTrail',
-      operationId: 'getAuditTrail',
-      urlTemplate: '/store/audit',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'ApiResponse',
-      auth: auth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) =>
-          deserialize(body, ApiResponse.fromJson) as ApiResponse,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getAuditTrail',
+        operationId: 'getAuditTrail',
+        urlTemplate: '/store/audit',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: auth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [getAuditTrail] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getAuditTrailWithStreamingResponse(
+    GetAuditTrailOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getAuditTrailCall(options));
+  }
+
   /// Echoes a swatch supplied via path, query and header parameters.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Category> getBySwatch(
     Swatch pathSwatch,
@@ -1098,12 +2015,35 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getBySwatch operation and returns the full API result.
+  /// Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
   @override
   Future<ApiResult<Category>> getBySwatchWithHttpInfo(
     Swatch pathSwatch,
     GetBySwatchOptions? options,
   ) async {
+    return invokeForResult<Category>(
+      _getBySwatchCall(pathSwatch, options),
+      returnType: 'Category',
+      deserialize: (body) => deserialize(body, Category.fromJson) as Category,
+    );
+  }
+
+  /// Builds the request of [getBySwatch] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getBySwatchAsRequest(
+    Swatch pathSwatch,
+    GetBySwatchOptions? options,
+  ) async {
+    return invokeForRequest(_getBySwatchCall(pathSwatch, options));
+  }
+
+  /* Checks the arguments of getBySwatch and describes its call. */
+  OperationCall _getBySwatchCall(
+    Swatch pathSwatch,
+    GetBySwatchOptions? options,
+  ) {
     var path = '/store/by-swatch/{pathSwatch}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1151,31 +2091,45 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Category>(
-      method: 'GET',
-      operation: 'StoreApi.getBySwatch',
-      operationId: 'getBySwatch',
-      urlTemplate: '/store/by-swatch/{pathSwatch}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Category',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserialize(body, Category.fromJson) as Category,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getBySwatch',
+        operationId: 'getBySwatch',
+        urlTemplate: '/store/by-swatch/{pathSwatch}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [getBySwatch] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getBySwatchWithStreamingResponse(
+    Swatch pathSwatch,
+    GetBySwatchOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getBySwatchCall(pathSwatch, options));
+  }
+
   /// Returns a model exercising schema defaults on deserialize.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Defaults> getDefaults(GetDefaultsOptions? options) async {
     final result = await getDefaultsWithHttpInfo(options);
@@ -1196,11 +2150,28 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getDefaults operation and returns the full API result.
+  /// Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
   @override
   Future<ApiResult<Defaults>> getDefaultsWithHttpInfo(
     GetDefaultsOptions? options,
   ) async {
+    return invokeForResult<Defaults>(
+      _getDefaultsCall(options),
+      returnType: 'Defaults',
+      deserialize: (body) => deserialize(body, Defaults.fromJson) as Defaults,
+    );
+  }
+
+  /// Builds the request of [getDefaults] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getDefaultsAsRequest(GetDefaultsOptions? options) async {
+    return invokeForRequest(_getDefaultsCall(options));
+  }
+
+  /* Checks the arguments of getDefaults and describes its call. */
+  OperationCall _getDefaultsCall(GetDefaultsOptions? options) {
     var path = '/store/defaults';
 
     final queryParams = <String, Object?>{};
@@ -1209,31 +2180,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Defaults>(
-      method: 'GET',
-      operation: 'StoreApi.getDefaults',
-      operationId: 'getDefaults',
-      urlTemplate: '/store/defaults',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Defaults',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserialize(body, Defaults.fromJson) as Defaults,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getDefaults',
+        operationId: 'getDefaults',
+        urlTemplate: '/store/defaults',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [getDefaults] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getDefaultsWithStreamingResponse(
+    GetDefaultsOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getDefaultsCall(options));
+  }
+
   /// Returns a department (mutual-recursion codegen fixture).
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Department> getDepartment(GetDepartmentOptions? options) async {
     final result = await getDepartmentWithHttpInfo(options);
@@ -1254,11 +2238,31 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getDepartment operation and returns the full API result.
+  /// Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
   @override
   Future<ApiResult<Department>> getDepartmentWithHttpInfo(
     GetDepartmentOptions? options,
   ) async {
+    return invokeForResult<Department>(
+      _getDepartmentCall(options),
+      returnType: 'Department',
+      deserialize: (body) =>
+          deserialize(body, Department.fromJson) as Department,
+    );
+  }
+
+  /// Builds the request of [getDepartment] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getDepartmentAsRequest(
+    GetDepartmentOptions? options,
+  ) async {
+    return invokeForRequest(_getDepartmentCall(options));
+  }
+
+  /* Checks the arguments of getDepartment and describes its call. */
+  OperationCall _getDepartmentCall(GetDepartmentOptions? options) {
     var path = '/store/department';
 
     final queryParams = <String, Object?>{};
@@ -1267,32 +2271,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Department>(
-      method: 'GET',
-      operation: 'StoreApi.getDepartment',
-      operationId: 'getDepartment',
-      urlTemplate: '/store/department',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Department',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) =>
-          deserialize(body, Department.fromJson) as Department,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getDepartment',
+        operationId: 'getDepartment',
+        urlTemplate: '/store/department',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [getDepartment] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getDepartmentWithStreamingResponse(
+    GetDepartmentOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getDepartmentCall(options));
+  }
+
   /// Returns categories grouped into an array of string-keyed maps.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<List<Map<String, Category>>> getGroupedCategories(
     GetGroupedCategoriesOptions? options,
@@ -1316,37 +2332,13 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getGroupedCategories operation and returns the full API result.
+  /// Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
   @override
   Future<ApiResult<List<Map<String, Category>>>>
   getGroupedCategoriesWithHttpInfo(GetGroupedCategoriesOptions? options) async {
-    var path = '/store/grouped-categories';
-
-    final queryParams = <String, Object?>{};
-
-    final headerParams = <String, String>{};
-
-    final Object? requestBody = null;
-
-    return invokeApiForResult<List<Map<String, Category>>>(
-      method: 'GET',
-      operation: 'StoreApi.getGroupedCategories',
-      operationId: 'getGroupedCategories',
-      urlTemplate: '/store/grouped-categories',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
+    return invokeForResult<List<Map<String, Category>>>(
+      _getGroupedCategoriesCall(options),
       returnType: 'List<Map<String, Category>>',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
@@ -1359,8 +2351,66 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  /// Builds the request of [getGroupedCategories] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getGroupedCategoriesAsRequest(
+    GetGroupedCategoriesOptions? options,
+  ) async {
+    return invokeForRequest(_getGroupedCategoriesCall(options));
+  }
+
+  /* Checks the arguments of getGroupedCategories and describes its call. */
+  OperationCall _getGroupedCategoriesCall(
+    GetGroupedCategoriesOptions? options,
+  ) {
+    var path = '/store/grouped-categories';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getGroupedCategories',
+        operationId: 'getGroupedCategories',
+        urlTemplate: '/store/grouped-categories',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
+    );
+  }
+
+  /// Performs [getGroupedCategories] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getGroupedCategoriesWithStreamingResponse(
+    GetGroupedCategoriesOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getGroupedCategoriesCall(options));
+  }
+
   /// Returns pet inventories by status
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Map<String, int>> getInventory(GetInventoryOptions? options) async {
     final result = await getInventoryWithHttpInfo(options);
@@ -1381,11 +2431,32 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getInventory operation and returns the full API result.
+  /// Returns pet inventories by status, with its status code, headers and body.
   @override
   Future<ApiResult<Map<String, int>>> getInventoryWithHttpInfo(
     GetInventoryOptions? options,
   ) async {
+    return invokeForResult<Map<String, int>>(
+      _getInventoryCall(options),
+      returnType: 'Map<String, int>',
+      deserialize: (body) =>
+          deserializeMapFromJson(body, (Object? e) => readInt32(e))
+              as Map<String, int>,
+    );
+  }
+
+  /// Builds the request of [getInventory] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getInventoryAsRequest(
+    GetInventoryOptions? options,
+  ) async {
+    return invokeForRequest(_getInventoryCall(options));
+  }
+
+  /* Checks the arguments of getInventory and describes its call. */
+  OperationCall _getInventoryCall(GetInventoryOptions? options) {
     var path = '/store/inventory';
 
     final queryParams = <String, Object?>{};
@@ -1394,34 +2465,45 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Map<String, int>>(
-      method: 'GET',
-      operation: 'StoreApi.getInventory',
-      operationId: 'getInventory',
-      urlTemplate: '/store/inventory',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Map<String, int>',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) =>
-          deserializeMapFromJson(body, (Object? e) => readInt32(e))
-              as Map<String, int>,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getInventory',
+        operationId: 'getInventory',
+        urlTemplate: '/store/inventory',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
+  }
+
+  /// Performs [getInventory] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getInventoryWithStreamingResponse(
+    GetInventoryOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getInventoryCall(options));
   }
 
   /// Read a ledger entry, whose path parameter is named like a local of the generated method
   /// The query parameter has the wire name of a path parameter, and the path parameter is named path.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<ApiResponse> getLedgerEntry(
     String accountId,
@@ -1451,13 +2533,39 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getLedgerEntry operation and returns the full API result.
+  /// Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
   @override
   Future<ApiResult<ApiResponse>> getLedgerEntryWithHttpInfo(
     String accountId,
     String pathParam,
     GetLedgerEntryOptions? options,
   ) async {
+    return invokeForResult<ApiResponse>(
+      _getLedgerEntryCall(accountId, pathParam, options),
+      returnType: 'ApiResponse',
+      deserialize: (body) =>
+          deserialize(body, ApiResponse.fromJson) as ApiResponse,
+    );
+  }
+
+  /// Builds the request of [getLedgerEntry] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getLedgerEntryAsRequest(
+    String accountId,
+    String pathParam,
+    GetLedgerEntryOptions? options,
+  ) async {
+    return invokeForRequest(_getLedgerEntryCall(accountId, pathParam, options));
+  }
+
+  /* Checks the arguments of getLedgerEntry and describes its call. */
+  OperationCall _getLedgerEntryCall(
+    String accountId,
+    String pathParam,
+    GetLedgerEntryOptions? options,
+  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -1539,32 +2647,48 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<ApiResponse>(
-      method: 'GET',
-      operation: 'StoreApi.getLedgerEntry',
-      operationId: 'getLedgerEntry',
-      urlTemplate: '/store/ledgers/{accountId}/{path}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'ApiResponse',
-      auth: auth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) =>
-          deserialize(body, ApiResponse.fromJson) as ApiResponse,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getLedgerEntry',
+        operationId: 'getLedgerEntry',
+        urlTemplate: '/store/ledgers/{accountId}/{path}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: auth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
+    );
+  }
+
+  /// Performs [getLedgerEntry] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getLedgerEntryWithStreamingResponse(
+    String accountId,
+    String pathParam,
+    GetLedgerEntryOptions? options,
+  ) async {
+    return invokeForStreamingResponse(
+      _getLedgerEntryCall(accountId, pathParam, options),
     );
   }
 
   /// Returns a matrix as an array of integer arrays.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<List<List<int>>> getMatrix(GetMatrixOptions? options) async {
     final result = await getMatrixWithHttpInfo(options);
@@ -1585,38 +2709,14 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getMatrix operation and returns the full API result.
+  /// Returns a matrix as an array of integer arrays, with its status code, headers and body.
   @override
   Future<ApiResult<List<List<int>>>> getMatrixWithHttpInfo(
     GetMatrixOptions? options,
   ) async {
-    var path = '/store/matrix';
-
-    final queryParams = <String, Object?>{};
-
-    final headerParams = <String, String>{};
-
-    final Object? requestBody = null;
-
-    return invokeApiForResult<List<List<int>>>(
-      method: 'GET',
-      operation: 'StoreApi.getMatrix',
-      operationId: 'getMatrix',
-      urlTemplate: '/store/matrix',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
+    return invokeForResult<List<List<int>>>(
+      _getMatrixCall(options),
       returnType: 'List<List<int>>',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
@@ -1626,10 +2726,64 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  /// Builds the request of [getMatrix] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getMatrixAsRequest(GetMatrixOptions? options) async {
+    return invokeForRequest(_getMatrixCall(options));
+  }
+
+  /* Checks the arguments of getMatrix and describes its call. */
+  OperationCall _getMatrixCall(GetMatrixOptions? options) {
+    var path = '/store/matrix';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getMatrix',
+        operationId: 'getMatrix',
+        urlTemplate: '/store/matrix',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
+    );
+  }
+
+  /// Performs [getMatrix] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getMatrixWithStreamingResponse(
+    GetMatrixOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getMatrixCall(options));
+  }
+
   /// Reads a memo from the server its path declares
-  /// `memoId` The memo to address
-  /// `server` the server to send the request to, or null for the default
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `memoId` The memo to address (required)
+  /// `server` The server to send the request to, or null for the default.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// ### `memoId` — Example
   ///
   /// ```json
@@ -1668,7 +2822,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getMemo operation and returns the full API result.
+  /// Reads a memo from the server its path declares, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   /// Throws `ServerException` on HTTP 5XX.
   @override
@@ -1677,6 +2831,31 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     GetMemoServer? server,
     GetMemoOptions? options,
   ) async {
+    return invokeForResult<Memo>(
+      _getMemoCall(memoId, server, options),
+      returnType: 'Memo',
+      deserialize: (body) => deserialize(body, Memo.fromJson) as Memo,
+    );
+  }
+
+  /// Builds the request of [getMemo] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getMemoAsRequest(
+    String memoId,
+    GetMemoServer? server,
+    GetMemoOptions? options,
+  ) async {
+    return invokeForRequest(_getMemoCall(memoId, server, options));
+  }
+
+  /* Checks the arguments of getMemo and describes its call. */
+  OperationCall _getMemoCall(
+    String memoId,
+    GetMemoServer? server,
+    GetMemoOptions? options,
+  ) {
     if (memoId == '') {
       throw ArgumentError(
         "Missing the required parameter 'memoId' when calling StoreApi.getMemo",
@@ -1718,31 +2897,48 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Memo>(
-      method: 'GET',
-      operation: 'StoreApi.getMemo',
-      operationId: 'getMemo',
-      urlTemplate: '/store/memos/{memoId}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Memo',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserialize(body, Memo.fromJson) as Memo,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getMemo',
+        operationId: 'getMemo',
+        urlTemplate: '/store/memos/{memoId}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [getMemo] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  /// Throws `NotFoundException` on HTTP 404.
+  /// Throws `ServerException` on HTTP 5XX.
+  @override
+  Future<ByteStream> getMemoWithStreamingResponse(
+    String memoId,
+    GetMemoServer? server,
+    GetMemoOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getMemoCall(memoId, server, options));
+  }
+
   /// Reads one exact decimal as the whole response body.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) async {
     final result = await getNativeAmountWithHttpInfo(options);
@@ -1764,11 +2960,30 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getNativeAmount operation and returns the full API result.
+  /// Reads one exact decimal as the whole response body, with its status code, headers and body.
   @override
   Future<ApiResult<Decimal>> getNativeAmountWithHttpInfo(
     GetNativeAmountOptions? options,
   ) async {
+    return invokeForResult<Decimal>(
+      _getNativeAmountCall(options),
+      returnType: 'Decimal',
+      deserialize: (body) => readDecimalBody(body),
+    );
+  }
+
+  /// Builds the request of [getNativeAmount] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getNativeAmountAsRequest(
+    GetNativeAmountOptions? options,
+  ) async {
+    return invokeForRequest(_getNativeAmountCall(options));
+  }
+
+  /* Checks the arguments of getNativeAmount and describes its call. */
+  OperationCall _getNativeAmountCall(GetNativeAmountOptions? options) {
     var path = '/store/native-values/amount';
 
     final queryParams = <String, Object?>{};
@@ -1777,31 +2992,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Decimal>(
-      method: 'GET',
-      operation: 'StoreApi.getNativeAmount',
-      operationId: 'getNativeAmount',
-      urlTemplate: '/store/native-values/amount',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Decimal',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => readDecimalBody(body),
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getNativeAmount',
+        operationId: 'getNativeAmount',
+        urlTemplate: '/store/native-values/amount',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [getNativeAmount] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getNativeAmountWithStreamingResponse(
+    GetNativeAmountOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getNativeAmountCall(options));
+  }
+
   /// Reads values of the formats the SDKs type natively.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<NativeValues> getNativeValues(GetNativeValuesOptions? options) async {
     final result = await getNativeValuesWithHttpInfo(options);
@@ -1823,11 +3051,31 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getNativeValues operation and returns the full API result.
+  /// Reads values of the formats the SDKs type natively, with its status code, headers and body.
   @override
   Future<ApiResult<NativeValues>> getNativeValuesWithHttpInfo(
     GetNativeValuesOptions? options,
   ) async {
+    return invokeForResult<NativeValues>(
+      _getNativeValuesCall(options),
+      returnType: 'NativeValues',
+      deserialize: (body) =>
+          deserialize(body, NativeValues.fromJson) as NativeValues,
+    );
+  }
+
+  /// Builds the request of [getNativeValues] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getNativeValuesAsRequest(
+    GetNativeValuesOptions? options,
+  ) async {
+    return invokeForRequest(_getNativeValuesCall(options));
+  }
+
+  /* Checks the arguments of getNativeValues and describes its call. */
+  OperationCall _getNativeValuesCall(GetNativeValuesOptions? options) {
     var path = '/store/native-values';
 
     final queryParams = <String, Object?>{};
@@ -1910,33 +3158,45 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<NativeValues>(
-      method: 'GET',
-      operation: 'StoreApi.getNativeValues',
-      operationId: 'getNativeValues',
-      urlTemplate: '/store/native-values',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'NativeValues',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) =>
-          deserialize(body, NativeValues.fromJson) as NativeValues,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getNativeValues',
+        operationId: 'getNativeValues',
+        urlTemplate: '/store/native-values',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [getNativeValues] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getNativeValuesWithStreamingResponse(
+    GetNativeValuesOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getNativeValuesCall(options));
+  }
+
   /// Find purchase order by ID
-  /// `orderId` ID of order to return
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `orderId` ID of order to return (required)
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @override
@@ -1959,7 +3219,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getOrderById operation and returns the full API result.
+  /// Find purchase order by ID, with its status code, headers and body.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @override
@@ -1967,6 +3227,26 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     int orderId,
     GetOrderByIdOptions? options,
   ) async {
+    return invokeForResult<Order>(
+      _getOrderByIdCall(orderId, options),
+      returnType: 'Order',
+      deserialize: (body) => deserialize(body, Order.fromJson) as Order,
+    );
+  }
+
+  /// Builds the request of [getOrderById] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getOrderByIdAsRequest(
+    int orderId,
+    GetOrderByIdOptions? options,
+  ) async {
+    return invokeForRequest(_getOrderByIdCall(orderId, options));
+  }
+
+  /* Checks the arguments of getOrderById and describes its call. */
+  OperationCall _getOrderByIdCall(int orderId, GetOrderByIdOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -2001,31 +3281,47 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Order>(
-      method: 'GET',
-      operation: 'StoreApi.getOrderById',
-      operationId: 'getOrderById',
-      urlTemplate: '/store/order/{orderId}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Order',
-      auth: auth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserialize(body, Order.fromJson) as Order,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getOrderById',
+        operationId: 'getOrderById',
+        urlTemplate: '/store/order/{orderId}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: auth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [getOrderById] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  /// Throws `BadRequestException` on HTTP 400.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ByteStream> getOrderByIdWithStreamingResponse(
+    int orderId,
+    GetOrderByIdOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getOrderByIdCall(orderId, options));
+  }
+
   /// Find purchase order by tracking id
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Order> getOrderByTrackingId(
     UuidValue trackingId,
@@ -2050,12 +3346,35 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getOrderByTrackingId operation and returns the full API result.
+  /// Find purchase order by tracking id, with its status code, headers and body.
   @override
   Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(
     UuidValue trackingId,
     GetOrderByTrackingIdOptions options,
   ) async {
+    return invokeForResult<Order>(
+      _getOrderByTrackingIdCall(trackingId, options),
+      returnType: 'Order',
+      deserialize: (body) => deserialize(body, Order.fromJson) as Order,
+    );
+  }
+
+  /// Builds the request of [getOrderByTrackingId] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getOrderByTrackingIdAsRequest(
+    UuidValue trackingId,
+    GetOrderByTrackingIdOptions options,
+  ) async {
+    return invokeForRequest(_getOrderByTrackingIdCall(trackingId, options));
+  }
+
+  /* Checks the arguments of getOrderByTrackingId and describes its call. */
+  OperationCall _getOrderByTrackingIdCall(
+    UuidValue trackingId,
+    GetOrderByTrackingIdOptions options,
+  ) {
     ArgumentError.checkNotNull(options.sessionId, 'sessionId');
 
     ArgumentError.checkNotNull(options.since, 'since');
@@ -2115,32 +3434,48 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Order>(
-      method: 'GET',
-      operation: 'StoreApi.getOrderByTrackingId',
-      operationId: 'getOrderByTrackingId',
-      urlTemplate: '/store/order/by-tracking/{trackingId}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Order',
-      auth: noAuth,
-      timeout: options.timeout,
-      callHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      extraBody: options.rawBody,
-      cancellationToken: options.cancellationToken,
-      deserialize: (body) => deserialize(body, Order.fromJson) as Order,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getOrderByTrackingId',
+        operationId: 'getOrderByTrackingId',
+        urlTemplate: '/store/order/by-tracking/{trackingId}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options.timeout,
+        callHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
+        rawQuery: options.rawQuery,
+        extraBody: options.rawBody,
+        requestUrl: options.requestUrl,
+        cancellationToken: options.cancellationToken,
+      ),
+    );
+  }
+
+  /// Performs [getOrderByTrackingId] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getOrderByTrackingIdWithStreamingResponse(
+    UuidValue trackingId,
+    GetOrderByTrackingIdOptions options,
+  ) async {
+    return invokeForStreamingResponse(
+      _getOrderByTrackingIdCall(trackingId, options),
     );
   }
 
   /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-  /// `asOf` Only consider stock as of this instant
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `asOf` Only consider stock as of this instant (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<StockItem> getStockItem(GetStockItemOptions? options) async {
     final result = await getStockItemWithHttpInfo(options);
@@ -2161,11 +3496,30 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getStockItem operation and returns the full API result.
+  /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
   @override
   Future<ApiResult<StockItem>> getStockItemWithHttpInfo(
     GetStockItemOptions? options,
   ) async {
+    return invokeForResult<StockItem>(
+      _getStockItemCall(options),
+      returnType: 'StockItem',
+      deserialize: (body) => deserialize(body, StockItem.fromJson) as StockItem,
+    );
+  }
+
+  /// Builds the request of [getStockItem] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getStockItemAsRequest(
+    GetStockItemOptions? options,
+  ) async {
+    return invokeForRequest(_getStockItemCall(options));
+  }
+
+  /* Checks the arguments of getStockItem and describes its call. */
+  OperationCall _getStockItemCall(GetStockItemOptions? options) {
     var path = '/store/stock-item';
 
     final queryParams = <String, Object?>{};
@@ -2188,31 +3542,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<StockItem>(
-      method: 'GET',
-      operation: 'StoreApi.getStockItem',
-      operationId: 'getStockItem',
-      urlTemplate: '/store/stock-item',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'StockItem',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserialize(body, StockItem.fromJson) as StockItem,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getStockItem',
+        operationId: 'getStockItem',
+        urlTemplate: '/store/stock-item',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [getStockItem] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getStockItemWithStreamingResponse(
+    GetStockItemOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getStockItemCall(options));
+  }
+
   /// Returns a bare enum (value-type response codegen fixture).
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Swatch> getSwatch(GetSwatchOptions? options) async {
     final result = await getSwatchWithHttpInfo(options);
@@ -2233,11 +3600,28 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getSwatch operation and returns the full API result.
+  /// Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
   @override
   Future<ApiResult<Swatch>> getSwatchWithHttpInfo(
     GetSwatchOptions? options,
   ) async {
+    return invokeForResult<Swatch>(
+      _getSwatchCall(options),
+      returnType: 'Swatch',
+      deserialize: (body) => Swatch.fromJson(deserializeRaw(body) as String),
+    );
+  }
+
+  /// Builds the request of [getSwatch] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getSwatchAsRequest(GetSwatchOptions? options) async {
+    return invokeForRequest(_getSwatchCall(options));
+  }
+
+  /* Checks the arguments of getSwatch and describes its call. */
+  OperationCall _getSwatchCall(GetSwatchOptions? options) {
     var path = '/store/swatch';
 
     final queryParams = <String, Object?>{};
@@ -2246,31 +3630,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Swatch>(
-      method: 'GET',
-      operation: 'StoreApi.getSwatch',
-      operationId: 'getSwatch',
-      urlTemplate: '/store/swatch',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Swatch',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => Swatch.fromJson(deserializeRaw(body) as String),
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getSwatch',
+        operationId: 'getSwatch',
+        urlTemplate: '/store/swatch',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [getSwatch] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getSwatchWithStreamingResponse(
+    GetSwatchOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getSwatchCall(options));
+  }
+
   /// Returns swatches grouped as an array of string-keyed enum maps.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<List<Map<String, Swatch>>> getSwatchGroups(
     GetSwatchGroupsOptions? options,
@@ -2294,38 +3691,14 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getSwatchGroups operation and returns the full API result.
+  /// Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
   @override
   Future<ApiResult<List<Map<String, Swatch>>>> getSwatchGroupsWithHttpInfo(
     GetSwatchGroupsOptions? options,
   ) async {
-    var path = '/store/swatch-groups';
-
-    final queryParams = <String, Object?>{};
-
-    final headerParams = <String, String>{};
-
-    final Object? requestBody = null;
-
-    return invokeApiForResult<List<Map<String, Swatch>>>(
-      method: 'GET',
-      operation: 'StoreApi.getSwatchGroups',
-      operationId: 'getSwatchGroups',
-      urlTemplate: '/store/swatch-groups',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
+    return invokeForResult<List<Map<String, Swatch>>>(
+      _getSwatchGroupsCall(options),
       returnType: 'List<Map<String, Swatch>>',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
@@ -2338,8 +3711,64 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  /// Builds the request of [getSwatchGroups] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getSwatchGroupsAsRequest(
+    GetSwatchGroupsOptions? options,
+  ) async {
+    return invokeForRequest(_getSwatchGroupsCall(options));
+  }
+
+  /* Checks the arguments of getSwatchGroups and describes its call. */
+  OperationCall _getSwatchGroupsCall(GetSwatchGroupsOptions? options) {
+    var path = '/store/swatch-groups';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getSwatchGroups',
+        operationId: 'getSwatchGroups',
+        urlTemplate: '/store/swatch-groups',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
+    );
+  }
+
+  /// Performs [getSwatchGroups] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getSwatchGroupsWithStreamingResponse(
+    GetSwatchGroupsOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getSwatchGroupsCall(options));
+  }
+
   /// Returns timestamps grouped as an array of string-keyed maps.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<List<Map<String, DateTime>>> getTimestampGroups(
     GetTimestampGroupsOptions? options,
@@ -2363,38 +3792,14 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getTimestampGroups operation and returns the full API result.
+  /// Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
   @override
   Future<ApiResult<List<Map<String, DateTime>>>> getTimestampGroupsWithHttpInfo(
     GetTimestampGroupsOptions? options,
   ) async {
-    var path = '/store/timestamp-groups';
-
-    final queryParams = <String, Object?>{};
-
-    final headerParams = <String, String>{};
-
-    final Object? requestBody = null;
-
-    return invokeApiForResult<List<Map<String, DateTime>>>(
-      method: 'GET',
-      operation: 'StoreApi.getTimestampGroups',
-      operationId: 'getTimestampGroups',
-      urlTemplate: '/store/timestamp-groups',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
+    return invokeForResult<List<Map<String, DateTime>>>(
+      _getTimestampGroupsCall(options),
       returnType: 'List<Map<String, DateTime>>',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
@@ -2407,8 +3812,64 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  /// Builds the request of [getTimestampGroups] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getTimestampGroupsAsRequest(
+    GetTimestampGroupsOptions? options,
+  ) async {
+    return invokeForRequest(_getTimestampGroupsCall(options));
+  }
+
+  /* Checks the arguments of getTimestampGroups and describes its call. */
+  OperationCall _getTimestampGroupsCall(GetTimestampGroupsOptions? options) {
+    var path = '/store/timestamp-groups';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getTimestampGroups',
+        operationId: 'getTimestampGroups',
+        urlTemplate: '/store/timestamp-groups',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
+    );
+  }
+
+  /// Performs [getTimestampGroups] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getTimestampGroupsWithStreamingResponse(
+    GetTimestampGroupsOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getTimestampGroupsCall(options));
+  }
+
   /// Returns a self-referential tree (recursive-type codegen fixture)
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<TreeNode> getTree(GetTreeOptions? options) async {
     final result = await getTreeWithHttpInfo(options);
@@ -2429,11 +3890,28 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getTree operation and returns the full API result.
+  /// Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
   @override
   Future<ApiResult<TreeNode>> getTreeWithHttpInfo(
     GetTreeOptions? options,
   ) async {
+    return invokeForResult<TreeNode>(
+      _getTreeCall(options),
+      returnType: 'TreeNode',
+      deserialize: (body) => deserialize(body, TreeNode.fromJson) as TreeNode,
+    );
+  }
+
+  /// Builds the request of [getTree] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getTreeAsRequest(GetTreeOptions? options) async {
+    return invokeForRequest(_getTreeCall(options));
+  }
+
+  /* Checks the arguments of getTree and describes its call. */
+  OperationCall _getTreeCall(GetTreeOptions? options) {
     var path = '/store/tree';
 
     final queryParams = <String, Object?>{};
@@ -2442,31 +3920,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<TreeNode>(
-      method: 'GET',
-      operation: 'StoreApi.getTree',
-      operationId: 'getTree',
-      urlTemplate: '/store/tree',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'TreeNode',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserialize(body, TreeNode.fromJson) as TreeNode,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getTree',
+        operationId: 'getTree',
+        urlTemplate: '/store/tree',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [getTree] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getTreeWithStreamingResponse(
+    GetTreeOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getTreeCall(options));
+  }
+
   /// Reads a workspace
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -2495,12 +3986,32 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the getWorkspace operation and returns the full API result.
+  /// Reads a workspace, with its status code, headers and body.
   @override
   Future<ApiResult<Workspace>> getWorkspaceWithHttpInfo(
     String quote,
     GetWorkspaceOptions options,
   ) async {
+    return invokeForResult<Workspace>(
+      _getWorkspaceCall(quote, options),
+      returnType: 'Workspace',
+      deserialize: (body) => deserialize(body, Workspace.fromJson) as Workspace,
+    );
+  }
+
+  /// Builds the request of [getWorkspace] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getWorkspaceAsRequest(
+    String quote,
+    GetWorkspaceOptions options,
+  ) async {
+    return invokeForRequest(_getWorkspaceCall(quote, options));
+  }
+
+  /* Checks the arguments of getWorkspace and describes its call. */
+  OperationCall _getWorkspaceCall(String quote, GetWorkspaceOptions options) {
     if (quote == '') {
       throw ArgumentError(
         "Missing the required parameter 'quote' when calling StoreApi.getWorkspace",
@@ -2553,33 +4064,47 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Workspace>(
-      method: 'GET',
-      operation: 'StoreApi.getWorkspace',
-      operationId: 'getWorkspace',
-      urlTemplate: '/store/workspaces/{quote}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Workspace',
-      auth: noAuth,
-      timeout: options.timeout,
-      callHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      extraBody: options.rawBody,
-      cancellationToken: options.cancellationToken,
-      deserialize: (body) => deserialize(body, Workspace.fromJson) as Workspace,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.getWorkspace',
+        operationId: 'getWorkspace',
+        urlTemplate: '/store/workspaces/{quote}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options.timeout,
+        callHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
+        rawQuery: options.rawQuery,
+        extraBody: options.rawBody,
+        requestUrl: options.requestUrl,
+        cancellationToken: options.cancellationToken,
+      ),
     );
+  }
+
+  /// Performs [getWorkspace] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getWorkspaceWithStreamingResponse(
+    String quote,
+    GetWorkspaceOptions options,
+  ) async {
+    return invokeForStreamingResponse(_getWorkspaceCall(quote, options));
   }
 
   /// Checks that a memo exists with a HEAD request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
-  /// `memoId` The memo whose revisions are read or changed
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `memoId` The memo whose revisions are read or changed (required)
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// ### `memoId` — Example
   ///
   /// ```json
@@ -2590,12 +4115,31 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     await headMemoWithHttpInfo(memoId, options);
   }
 
-  /// Performs the headMemo operation and returns the full API result.
+  /// Checks that a memo exists with a HEAD request, with its status code, headers and body.
   @override
   Future<ApiResult<void>> headMemoWithHttpInfo(
     String memoId,
     HeadMemoOptions? options,
   ) async {
+    return invokeForResult<void>(
+      _headMemoCall(memoId, options),
+      returnType: '',
+    );
+  }
+
+  /// Builds the request of [headMemo] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> headMemoAsRequest(
+    String memoId,
+    HeadMemoOptions? options,
+  ) async {
+    return invokeForRequest(_headMemoCall(memoId, options));
+  }
+
+  /* Checks the arguments of headMemo and describes its call. */
+  OperationCall _headMemoCall(String memoId, HeadMemoOptions? options) {
     if (memoId == '') {
       throw ArgumentError(
         "Missing the required parameter 'memoId' when calling StoreApi.headMemo",
@@ -2631,30 +4175,34 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<void>(
-      method: 'HEAD',
-      operation: 'StoreApi.headMemo',
-      operationId: 'headMemo',
-      urlTemplate: '/store/memos/{memoId}/revisions',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: 'application/json',
-      returnType: '',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
+    return atRequestUrl(
+      OperationCall(
+        method: 'HEAD',
+        operation: 'StoreApi.headMemo',
+        operationId: 'headMemo',
+        urlTemplate: '/store/memos/{memoId}/revisions',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
   /// Reads a list of exact decimals as the whole response body.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<List<Decimal>> listNativeAmounts(
     ListNativeAmountsOptions? options,
@@ -2678,11 +4226,32 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the listNativeAmounts operation and returns the full API result.
+  /// Reads a list of exact decimals as the whole response body, with its status code, headers and body.
   @override
   Future<ApiResult<List<Decimal>>> listNativeAmountsWithHttpInfo(
     ListNativeAmountsOptions? options,
   ) async {
+    return invokeForResult<List<Decimal>>(
+      _listNativeAmountsCall(options),
+      returnType: 'List<Decimal>',
+      deserialize: (body) =>
+          deserializeArrayFromJson(body, (Object? e) => readDecimalValue(e))
+              as List<Decimal>,
+    );
+  }
+
+  /// Builds the request of [listNativeAmounts] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> listNativeAmountsAsRequest(
+    ListNativeAmountsOptions? options,
+  ) async {
+    return invokeForRequest(_listNativeAmountsCall(options));
+  }
+
+  /* Checks the arguments of listNativeAmounts and describes its call. */
+  OperationCall _listNativeAmountsCall(ListNativeAmountsOptions? options) {
     var path = '/store/native-values/amounts';
 
     final queryParams = <String, Object?>{};
@@ -2691,33 +4260,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<List<Decimal>>(
-      method: 'GET',
-      operation: 'StoreApi.listNativeAmounts',
-      operationId: 'listNativeAmounts',
-      urlTemplate: '/store/native-values/amounts',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'List<Decimal>',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) =>
-          deserializeArrayFromJson(body, (Object? e) => readDecimalValue(e))
-              as List<Decimal>,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.listNativeAmounts',
+        operationId: 'listNativeAmounts',
+        urlTemplate: '/store/native-values/amounts',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [listNativeAmounts] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> listNativeAmountsWithStreamingResponse(
+    ListNativeAmountsOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_listNativeAmountsCall(options));
+  }
+
   /// Looks an account up by a password-formatted query and header value
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Account> lookupAccount(LookupAccountOptions options) async {
     final result = await lookupAccountWithHttpInfo(options);
@@ -2738,11 +4318,30 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the lookupAccount operation and returns the full API result.
+  /// Looks an account up by a password-formatted query and header value, with its status code, headers and body.
   @override
   Future<ApiResult<Account>> lookupAccountWithHttpInfo(
     LookupAccountOptions options,
   ) async {
+    return invokeForResult<Account>(
+      _lookupAccountCall(options),
+      returnType: 'Account',
+      deserialize: (body) => deserialize(body, Account.fromJson) as Account,
+    );
+  }
+
+  /// Builds the request of [lookupAccount] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> lookupAccountAsRequest(
+    LookupAccountOptions options,
+  ) async {
+    return invokeForRequest(_lookupAccountCall(options));
+  }
+
+  /* Checks the arguments of lookupAccount and describes its call. */
+  OperationCall _lookupAccountCall(LookupAccountOptions options) {
     ArgumentError.checkNotNull(options.passphrase, 'passphrase');
 
     var path = '/store/account/lookup';
@@ -2770,33 +4369,46 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Account>(
-      method: 'GET',
-      operation: 'StoreApi.lookupAccount',
-      operationId: 'lookupAccount',
-      urlTemplate: '/store/account/lookup',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Account',
-      auth: noAuth,
-      timeout: options.timeout,
-      callHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      extraBody: options.rawBody,
-      cancellationToken: options.cancellationToken,
-      deserialize: (body) => deserialize(body, Account.fromJson) as Account,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.lookupAccount',
+        operationId: 'lookupAccount',
+        urlTemplate: '/store/account/lookup',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options.timeout,
+        callHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
+        rawQuery: options.rawQuery,
+        extraBody: options.rawBody,
+        requestUrl: options.requestUrl,
+        cancellationToken: options.cancellationToken,
+      ),
     );
+  }
+
+  /// Performs [lookupAccount] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> lookupAccountWithStreamingResponse(
+    LookupAccountOptions options,
+  ) async {
+    return invokeForStreamingResponse(_lookupAccountCall(options));
   }
 
   /// Lists the methods a memo accepts with an OPTIONS request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
-  /// `memoId` The memo whose revisions are read or changed
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `memoId` The memo whose revisions are read or changed (required)
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// ### `memoId` — Example
   ///
   /// ```json
@@ -2807,12 +4419,31 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     await optionsMemoWithHttpInfo(memoId, options);
   }
 
-  /// Performs the optionsMemo operation and returns the full API result.
+  /// Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
   @override
   Future<ApiResult<void>> optionsMemoWithHttpInfo(
     String memoId,
     OptionsMemoOptions? options,
   ) async {
+    return invokeForResult<void>(
+      _optionsMemoCall(memoId, options),
+      returnType: '',
+    );
+  }
+
+  /// Builds the request of [optionsMemo] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> optionsMemoAsRequest(
+    String memoId,
+    OptionsMemoOptions? options,
+  ) async {
+    return invokeForRequest(_optionsMemoCall(memoId, options));
+  }
+
+  /* Checks the arguments of optionsMemo and describes its call. */
+  OperationCall _optionsMemoCall(String memoId, OptionsMemoOptions? options) {
     if (memoId == '') {
       throw ArgumentError(
         "Missing the required parameter 'memoId' when calling StoreApi.optionsMemo",
@@ -2848,33 +4479,37 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<void>(
-      method: 'OPTIONS',
-      operation: 'StoreApi.optionsMemo',
-      operationId: 'optionsMemo',
-      urlTemplate: '/store/memos/{memoId}/revisions',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: 'application/json',
-      returnType: '',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
+    return atRequestUrl(
+      OperationCall(
+        method: 'OPTIONS',
+        operation: 'StoreApi.optionsMemo',
+        operationId: 'optionsMemo',
+        urlTemplate: '/store/memos/{memoId}/revisions',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
   /// Changes a memo with a PATCH request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
-  /// `memoId` The memo whose revisions are read or changed
-  /// `memo` The fields of the memo to change
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `memoId` The memo whose revisions are read or changed (required)
+  /// `memo` The fields of the memo to change (required)
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// ### `memoId` — Example
   ///
   /// ```json
@@ -2921,13 +4556,38 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the patchMemo operation and returns the full API result.
+  /// Changes a memo with a PATCH request, with its status code, headers and body.
   @override
   Future<ApiResult<Memo>> patchMemoWithHttpInfo(
     String memoId,
     Memo memo,
     PatchMemoOptions? options,
   ) async {
+    return invokeForResult<Memo>(
+      _patchMemoCall(memoId, memo, options),
+      returnType: 'Memo',
+      deserialize: (body) => deserialize(body, Memo.fromJson) as Memo,
+    );
+  }
+
+  /// Builds the request of [patchMemo] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> patchMemoAsRequest(
+    String memoId,
+    Memo memo,
+    PatchMemoOptions? options,
+  ) async {
+    return invokeForRequest(_patchMemoCall(memoId, memo, options));
+  }
+
+  /* Checks the arguments of patchMemo and describes its call. */
+  OperationCall _patchMemoCall(
+    String memoId,
+    Memo memo,
+    PatchMemoOptions? options,
+  ) {
     if (memoId == '') {
       throw ArgumentError(
         "Missing the required parameter 'memoId' when calling StoreApi.patchMemo",
@@ -2963,31 +4623,46 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object requestBody = memo;
 
-    return invokeApiForResult<Memo>(
-      method: 'PATCH',
-      operation: 'StoreApi.patchMemo',
-      operationId: 'patchMemo',
-      urlTemplate: '/store/memos/{memoId}/revisions',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Memo',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserialize(body, Memo.fromJson) as Memo,
+    return atRequestUrl(
+      OperationCall(
+        method: 'PATCH',
+        operation: 'StoreApi.patchMemo',
+        operationId: 'patchMemo',
+        urlTemplate: '/store/memos/{memoId}/revisions',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [patchMemo] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> patchMemoWithStreamingResponse(
+    String memoId,
+    Memo memo,
+    PatchMemoOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_patchMemoCall(memoId, memo, options));
+  }
+
   /// Place an order for a pet
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<Order> placeOrder(Order? order, PlaceOrderOptions? options) async {
@@ -3009,13 +4684,33 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the placeOrder operation and returns the full API result.
+  /// Place an order for a pet, with its status code, headers and body.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<ApiResult<Order>> placeOrderWithHttpInfo(
     Order? order,
     PlaceOrderOptions? options,
   ) async {
+    return invokeForResult<Order>(
+      _placeOrderCall(order, options),
+      returnType: 'Order',
+      deserialize: (body) => deserialize(body, Order.fromJson) as Order,
+    );
+  }
+
+  /// Builds the request of [placeOrder] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> placeOrderAsRequest(
+    Order? order,
+    PlaceOrderOptions? options,
+  ) async {
+    return invokeForRequest(_placeOrderCall(order, options));
+  }
+
+  /* Checks the arguments of placeOrder and describes its call. */
+  OperationCall _placeOrderCall(Order? order, PlaceOrderOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -3029,31 +4724,46 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = order;
 
-    return invokeApiForResult<Order>(
-      method: 'POST',
-      operation: 'StoreApi.placeOrder',
-      operationId: 'placeOrder',
-      urlTemplate: '/store/order',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Order',
-      auth: auth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserialize(body, Order.fromJson) as Order,
+    return atRequestUrl(
+      OperationCall(
+        method: 'POST',
+        operation: 'StoreApi.placeOrder',
+        operationId: 'placeOrder',
+        urlTemplate: '/store/order',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: auth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [placeOrder] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  /// Throws `BadRequestException` on HTTP 400.
+  @override
+  Future<ByteStream> placeOrderWithStreamingResponse(
+    Order? order,
+    PlaceOrderOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_placeOrderCall(order, options));
+  }
+
   /// Plan the shelves
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<File2> planShelves(PlanShelvesOptions options) async {
     final result = await planShelvesWithHttpInfo(options);
@@ -3074,11 +4784,28 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the planShelves operation and returns the full API result.
+  /// Plan the shelves, with its status code, headers and body.
   @override
   Future<ApiResult<File2>> planShelvesWithHttpInfo(
     PlanShelvesOptions options,
   ) async {
+    return invokeForResult<File2>(
+      _planShelvesCall(options),
+      returnType: 'File2',
+      deserialize: (body) => deserialize(body, File2.fromJson) as File2,
+    );
+  }
+
+  /// Builds the request of [planShelves] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> planShelvesAsRequest(PlanShelvesOptions options) async {
+    return invokeForRequest(_planShelvesCall(options));
+  }
+
+  /* Checks the arguments of planShelves and describes its call. */
+  OperationCall _planShelvesCall(PlanShelvesOptions options) {
     ArgumentError.checkNotNull(options.slots, 'slots');
 
     var path = '/store/shelf-plan';
@@ -3108,32 +4835,45 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     formBody['slots'] = options.slots;
     final Object requestBody = formBody;
 
-    return invokeApiForResult<File2>(
-      method: 'POST',
-      operation: 'StoreApi.planShelves',
-      operationId: 'planShelves',
-      urlTemplate: '/store/shelf-plan',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/x-www-form-urlencoded',
-      returnType: 'File2',
-      auth: noAuth,
-      timeout: options.timeout,
-      callHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      extraBody: options.rawBody,
-      cancellationToken: options.cancellationToken,
-      deserialize: (body) => deserialize(body, File2.fromJson) as File2,
+    return atRequestUrl(
+      OperationCall(
+        method: 'POST',
+        operation: 'StoreApi.planShelves',
+        operationId: 'planShelves',
+        urlTemplate: '/store/shelf-plan',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/x-www-form-urlencoded',
+        auth: noAuth,
+        timeout: options.timeout,
+        callHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
+        rawQuery: options.rawQuery,
+        extraBody: options.rawBody,
+        requestUrl: options.requestUrl,
+        cancellationToken: options.cancellationToken,
+      ),
     );
+  }
+
+  /// Performs [planShelves] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> planShelvesWithStreamingResponse(
+    PlanShelvesOptions options,
+  ) async {
+    return invokeForStreamingResponse(_planShelvesCall(options));
   }
 
   /// Reserve stock, answering with the existing or a new reservation
   /// Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<ReserveStockResponse> reserveStock(
@@ -3157,39 +4897,15 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the reserveStock operation and returns the full API result.
+  /// Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<ApiResult<ReserveStockResponse>> reserveStockWithHttpInfo(
     ReserveStockOptions? options,
   ) async {
-    var path = '/store/reservation';
-
-    final queryParams = <String, Object?>{};
-
-    final headerParams = <String, String>{};
-
-    final Object? requestBody = null;
-
-    return invokeApiForResult<ReserveStockResponse>(
-      method: 'POST',
-      operation: 'StoreApi.reserveStock',
-      operationId: 'reserveStock',
-      urlTemplate: '/store/reservation',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
+    return invokeForResult<ReserveStockResponse>(
+      _reserveStockCall(options),
       returnType: 'ReserveStockResponse',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
       deserializeByStatus: (body, statusCode) {
         if (statusCode == 200) {
           return ReserveStockResponse(
@@ -3223,9 +4939,66 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  /// Builds the request of [reserveStock] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> reserveStockAsRequest(
+    ReserveStockOptions? options,
+  ) async {
+    return invokeForRequest(_reserveStockCall(options));
+  }
+
+  /* Checks the arguments of reserveStock and describes its call. */
+  OperationCall _reserveStockCall(ReserveStockOptions? options) {
+    var path = '/store/reservation';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'POST',
+        operation: 'StoreApi.reserveStock',
+        operationId: 'reserveStock',
+        urlTemplate: '/store/reservation',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
+    );
+  }
+
+  /// Performs [reserveStock] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  /// Throws `BadRequestException` on HTTP 400.
+  @override
+  Future<ByteStream> reserveStockWithStreamingResponse(
+    ReserveStockOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_reserveStockCall(options));
+  }
+
   /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
-  /// `q` JSON-encoded query parameter (OAS `content`, not `schema`)
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `q` JSON-encoded query parameter (OAS `content`, not `schema`) (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<List<Order>> searchStore(SearchStoreOptions? options) async {
     final result = await searchStoreWithHttpInfo(options);
@@ -3246,11 +5019,29 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the searchStore operation and returns the full API result.
+  /// Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
   @override
   Future<ApiResult<List<Order>>> searchStoreWithHttpInfo(
     SearchStoreOptions? options,
   ) async {
+    return invokeForResult<List<Order>>(
+      _searchStoreCall(options),
+      returnType: 'List<Order>',
+      deserialize: (body) =>
+          deserializeList(body, Order.fromJson) as List<Order>,
+    );
+  }
+
+  /// Builds the request of [searchStore] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> searchStoreAsRequest(SearchStoreOptions? options) async {
+    return invokeForRequest(_searchStoreCall(options));
+  }
+
+  /* Checks the arguments of searchStore and describes its call. */
+  OperationCall _searchStoreCall(SearchStoreOptions? options) {
     var path = '/store/search';
 
     final queryParams = <String, Object?>{};
@@ -3285,32 +5076,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<List<Order>>(
-      method: 'GET',
-      operation: 'StoreApi.searchStore',
-      operationId: 'searchStore',
-      urlTemplate: '/store/search',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'List<Order>',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) =>
-          deserializeList(body, Order.fromJson) as List<Order>,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.searchStore',
+        operationId: 'searchStore',
+        urlTemplate: '/store/search',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [searchStore] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> searchStoreWithStreamingResponse(
+    SearchStoreOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_searchStoreCall(options));
+  }
+
   /// Submit an allowance whose schema uses every validation keyword
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> submitAllowance(
     Allowance allowance,
@@ -3319,12 +5122,34 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     await submitAllowanceWithHttpInfo(allowance, options);
   }
 
-  /// Performs the submitAllowance operation and returns the full API result.
+  /// Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
   @override
   Future<ApiResult<void>> submitAllowanceWithHttpInfo(
     Allowance allowance,
     SubmitAllowanceOptions? options,
   ) async {
+    return invokeForResult<void>(
+      _submitAllowanceCall(allowance, options),
+      returnType: '',
+    );
+  }
+
+  /// Builds the request of [submitAllowance] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> submitAllowanceAsRequest(
+    Allowance allowance,
+    SubmitAllowanceOptions? options,
+  ) async {
+    return invokeForRequest(_submitAllowanceCall(allowance, options));
+  }
+
+  /* Checks the arguments of submitAllowance and describes its call. */
+  OperationCall _submitAllowanceCall(
+    Allowance allowance,
+    SubmitAllowanceOptions? options,
+  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -3338,30 +5163,34 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object requestBody = allowance;
 
-    return invokeApiForResult<void>(
-      method: 'POST',
-      operation: 'StoreApi.submitAllowance',
-      operationId: 'submitAllowance',
-      urlTemplate: '/store/allowance',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: 'application/json',
-      returnType: '',
-      auth: auth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
+    return atRequestUrl(
+      OperationCall(
+        method: 'POST',
+        operation: 'StoreApi.submitAllowance',
+        operationId: 'submitAllowance',
+        urlTemplate: '/store/allowance',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: 'application/json',
+        auth: auth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
   /// Submits a support ticket
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Request body example: A ticket that refers to an external schema URL.
   /// The first line of the description and its second line.
@@ -3394,7 +5223,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the submitTicket operation and returns the full API result.
+  /// Submits a support ticket, with its status code, headers and body.
   /// Throws `AccessRefusalException` on HTTP 403 with a `AccessRefusal` body.
   /// Throws `NotImplementedModelException` on HTTP 501 with a `NotImplemented` body.
   /// Throws `ResponseTooLargeModelException` on HTTP 503 with a `ResponseTooLarge` body.
@@ -3403,6 +5232,30 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     SubmitTicket submitTicket,
     SubmitTicketOptions? options,
   ) async {
+    return invokeForResult<SubmitTicket>(
+      _submitTicketCall(submitTicket, options),
+      returnType: 'SubmitTicket',
+      deserialize: (body) =>
+          deserialize(body, SubmitTicket.fromJson) as SubmitTicket,
+    );
+  }
+
+  /// Builds the request of [submitTicket] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> submitTicketAsRequest(
+    SubmitTicket submitTicket,
+    SubmitTicketOptions? options,
+  ) async {
+    return invokeForRequest(_submitTicketCall(submitTicket, options));
+  }
+
+  /* Checks the arguments of submitTicket and describes its call. */
+  OperationCall _submitTicketCall(
+    SubmitTicket submitTicket,
+    SubmitTicketOptions? options,
+  ) {
     var path = '/store/tickets';
 
     final queryParams = <String, Object?>{};
@@ -3415,47 +5268,78 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object requestBody = submitTicket;
 
-    return invokeApiForResult<SubmitTicket>(
-      method: 'POST',
-      operation: 'StoreApi.submitTicket',
-      operationId: 'submitTicket',
-      urlTemplate: '/store/tickets',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'SubmitTicket',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      errorSchemas: const {
-        '403': AccessRefusalException.fromErrorResponse,
-        '501': NotImplementedModelException.fromErrorResponse,
-        '503': ResponseTooLargeModelException.fromErrorResponse,
-      },
-      deserialize: (body) =>
-          deserialize(body, SubmitTicket.fromJson) as SubmitTicket,
+    return atRequestUrl(
+      OperationCall(
+        method: 'POST',
+        operation: 'StoreApi.submitTicket',
+        operationId: 'submitTicket',
+        urlTemplate: '/store/tickets',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        errorSchemas: const {
+          '403': AccessRefusalException.fromErrorResponse,
+          '501': NotImplementedModelException.fromErrorResponse,
+          '503': ResponseTooLargeModelException.fromErrorResponse,
+        },
+      ),
     );
   }
 
+  /// Performs [submitTicket] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  /// Throws `AccessRefusalException` on HTTP 403 with a `AccessRefusal` body.
+  /// Throws `NotImplementedModelException` on HTTP 501 with a `NotImplemented` body.
+  /// Throws `ResponseTooLargeModelException` on HTTP 503 with a `ResponseTooLarge` body.
+  @override
+  Future<ByteStream> submitTicketWithStreamingResponse(
+    SubmitTicket submitTicket,
+    SubmitTicketOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_submitTicketCall(submitTicket, options));
+  }
+
   /// Submits the last ticket again
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> submitTicket_0(SubmitTicket0Options? options) async {
     await submitTicket_0WithHttpInfo(options);
   }
 
-  /// Performs the submitTicket_0 operation and returns the full API result.
+  /// Submits the last ticket again, with its status code, headers and body.
   @override
   Future<ApiResult<void>> submitTicket_0WithHttpInfo(
     SubmitTicket0Options? options,
   ) async {
+    return invokeForResult<void>(_submitTicket_0Call(options), returnType: '');
+  }
+
+  /// Builds the request of [submitTicket_0] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> submitTicket_0AsRequest(
+    SubmitTicket0Options? options,
+  ) async {
+    return invokeForRequest(_submitTicket_0Call(options));
+  }
+
+  /* Checks the arguments of submitTicket_0 and describes its call. */
+  OperationCall _submitTicket_0Call(SubmitTicket0Options? options) {
     var path = '/store/tickets/resubmissions';
 
     final queryParams = <String, Object?>{};
@@ -3464,30 +5348,34 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<void>(
-      method: 'POST',
-      operation: 'StoreApi.submitTicket_0',
-      operationId: 'SubmitTicket',
-      urlTemplate: '/store/tickets/resubmissions',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: 'application/json',
-      returnType: '',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
+    return atRequestUrl(
+      OperationCall(
+        method: 'POST',
+        operation: 'StoreApi.submitTicket_0',
+        operationId: 'SubmitTicket',
+        urlTemplate: '/store/tickets/resubmissions',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
   /// Reads the settings of a ticket
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<TicketSettings> ticketsSettings(
     String ticketCode,
@@ -3512,12 +5400,36 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return data;
   }
 
-  /// Performs the ticketsSettings operation and returns the full API result.
+  /// Reads the settings of a ticket, with its status code, headers and body.
   @override
   Future<ApiResult<TicketSettings>> ticketsSettingsWithHttpInfo(
     String ticketCode,
     TicketsSettingsOptions? options,
   ) async {
+    return invokeForResult<TicketSettings>(
+      _ticketsSettingsCall(ticketCode, options),
+      returnType: 'TicketSettings',
+      deserialize: (body) =>
+          deserialize(body, TicketSettings.fromJson) as TicketSettings,
+    );
+  }
+
+  /// Builds the request of [ticketsSettings] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> ticketsSettingsAsRequest(
+    String ticketCode,
+    TicketsSettingsOptions? options,
+  ) async {
+    return invokeForRequest(_ticketsSettingsCall(ticketCode, options));
+  }
+
+  /* Checks the arguments of ticketsSettings and describes its call. */
+  OperationCall _ticketsSettingsCall(
+    String ticketCode,
+    TicketsSettingsOptions? options,
+  ) {
     if (ticketCode == '') {
       throw ArgumentError(
         "Missing the required parameter 'ticketCode' when calling StoreApi.ticketsSettings",
@@ -3553,34 +5465,49 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<TicketSettings>(
-      method: 'GET',
-      operation: 'StoreApi.ticketsSettings',
-      operationId: 'tickets/settings',
-      urlTemplate: '/store/tickets/settings/{ticketCode}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'TicketSettings',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) =>
-          deserialize(body, TicketSettings.fromJson) as TicketSettings,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.ticketsSettings',
+        operationId: 'tickets/settings',
+        urlTemplate: '/store/tickets/settings/{ticketCode}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
+    );
+  }
+
+  /// Performs [ticketsSettings] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> ticketsSettingsWithStreamingResponse(
+    String ticketCode,
+    TicketsSettingsOptions? options,
+  ) async {
+    return invokeForStreamingResponse(
+      _ticketsSettingsCall(ticketCode, options),
     );
   }
 
   /// Echoes a memo request with a TRACE request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
-  /// `memoId` The memo whose revisions are read or changed
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `memoId` The memo whose revisions are read or changed (required)
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// ### `memoId` — Example
   ///
   /// ```json
@@ -3591,12 +5518,31 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     await traceMemoWithHttpInfo(memoId, options);
   }
 
-  /// Performs the traceMemo operation and returns the full API result.
+  /// Echoes a memo request with a TRACE request, with its status code, headers and body.
   @override
   Future<ApiResult<void>> traceMemoWithHttpInfo(
     String memoId,
     TraceMemoOptions? options,
   ) async {
+    return invokeForResult<void>(
+      _traceMemoCall(memoId, options),
+      returnType: '',
+    );
+  }
+
+  /// Builds the request of [traceMemo] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> traceMemoAsRequest(
+    String memoId,
+    TraceMemoOptions? options,
+  ) async {
+    return invokeForRequest(_traceMemoCall(memoId, options));
+  }
+
+  /* Checks the arguments of traceMemo and describes its call. */
+  OperationCall _traceMemoCall(String memoId, TraceMemoOptions? options) {
     if (memoId == '') {
       throw ArgumentError(
         "Missing the required parameter 'memoId' when calling StoreApi.traceMemo",
@@ -3632,30 +5578,34 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<void>(
-      method: 'TRACE',
-      operation: 'StoreApi.traceMemo',
-      operationId: 'traceMemo',
-      urlTemplate: '/store/memos/{memoId}/revisions',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: 'application/json',
-      returnType: '',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
+    return atRequestUrl(
+      OperationCall(
+        method: 'TRACE',
+        operation: 'StoreApi.traceMemo',
+        operationId: 'traceMemo',
+        urlTemplate: '/store/memos/{memoId}/revisions',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
   /// Streams plain text notices as server-sent events
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
   @override
@@ -3663,6 +5613,25 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     WatchNoticesOptions? options, [
     StreamOptions? streamOptions,
   ]) async {
+    return invokeForSse<String>(_watchNoticesCall(options, streamOptions));
+  }
+
+  /// Builds the request of [watchNoticesStream] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> watchNoticesStreamAsRequest(
+    WatchNoticesOptions? options, [
+    StreamOptions? streamOptions,
+  ]) async {
+    return invokeForRequest(_watchNoticesCall(options, streamOptions));
+  }
+
+  /* Checks the arguments of watchNoticesStream and describes its call. */
+  OperationCall _watchNoticesCall(
+    WatchNoticesOptions? options,
+    StreamOptions? streamOptions,
+  ) {
     var path = '/store/notices';
 
     final queryParams = <String, Object?>{};
@@ -3670,30 +5639,37 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     final headerParams = <String, String>{};
 
     final Object? requestBody = null;
-    return invokeApiForSse<String>(
-      method: 'GET',
-      operation: 'StoreApi.watchNotices',
-      operationId: 'watchNotices',
-      urlTemplate: '/store/notices',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['text/event-stream'],
-      contentType: 'application/json',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      streamOptions: streamOptions,
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.watchNotices',
+        operationId: 'watchNotices',
+        urlTemplate: '/store/notices',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['text/event-stream'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        eventStream: true,
+        streamOptions: streamOptions,
+      ),
     );
   }
 
   /// Streams order changes as server-sent events whose data is JSON
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
   @override
@@ -3701,6 +5677,28 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     WatchOrderEnvelopesOptions? options, [
     StreamOptions? streamOptions,
   ]) async {
+    return invokeForSse<Order>(
+      _watchOrderEnvelopesCall(options, streamOptions),
+      decoder: (data) => deserialize(data, Order.fromJson) as Order,
+    );
+  }
+
+  /// Builds the request of [watchOrderEnvelopesStream] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> watchOrderEnvelopesStreamAsRequest(
+    WatchOrderEnvelopesOptions? options, [
+    StreamOptions? streamOptions,
+  ]) async {
+    return invokeForRequest(_watchOrderEnvelopesCall(options, streamOptions));
+  }
+
+  /* Checks the arguments of watchOrderEnvelopesStream and describes its call. */
+  OperationCall _watchOrderEnvelopesCall(
+    WatchOrderEnvelopesOptions? options,
+    StreamOptions? streamOptions,
+  ) {
     var path = '/store/orders/envelopes';
 
     final queryParams = <String, Object?>{};
@@ -3708,31 +5706,37 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     final headerParams = <String, String>{};
 
     final Object? requestBody = null;
-    return invokeApiForSse<Order>(
-      method: 'GET',
-      operation: 'StoreApi.watchOrderEnvelopes',
-      operationId: 'watchOrderEnvelopes',
-      urlTemplate: '/store/orders/envelopes',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['text/event-stream'],
-      contentType: 'application/json',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      decoder: (data) => deserialize(data, Order.fromJson) as Order,
-      streamOptions: streamOptions,
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.watchOrderEnvelopes',
+        operationId: 'watchOrderEnvelopes',
+        urlTemplate: '/store/orders/envelopes',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['text/event-stream'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        eventStream: true,
+        streamOptions: streamOptions,
+      ),
     );
   }
 
   /// Streams order changes as server-sent events
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
   @override
@@ -3740,6 +5744,28 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     WatchOrdersOptions? options, [
     StreamOptions? streamOptions,
   ]) async {
+    return invokeForSse<Order>(
+      _watchOrdersCall(options, streamOptions),
+      decoder: (data) => deserialize(data, Order.fromJson) as Order,
+    );
+  }
+
+  /// Builds the request of [watchOrdersStream] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> watchOrdersStreamAsRequest(
+    WatchOrdersOptions? options, [
+    StreamOptions? streamOptions,
+  ]) async {
+    return invokeForRequest(_watchOrdersCall(options, streamOptions));
+  }
+
+  /* Checks the arguments of watchOrdersStream and describes its call. */
+  OperationCall _watchOrdersCall(
+    WatchOrdersOptions? options,
+    StreamOptions? streamOptions,
+  ) {
     var path = '/store/orders/events';
 
     final queryParams = <String, Object?>{};
@@ -3761,26 +5787,32 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     final headerParams = <String, String>{};
 
     final Object? requestBody = null;
-    return invokeApiForSse<Order>(
-      method: 'GET',
-      operation: 'StoreApi.watchOrders',
-      operationId: 'watchOrders',
-      urlTemplate: '/store/orders/events',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['text/event-stream'],
-      contentType: 'application/json',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      decoder: (data) => deserialize(data, Order.fromJson) as Order,
-      streamOptions: streamOptions,
+
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'StoreApi.watchOrders',
+        operationId: 'watchOrders',
+        urlTemplate: '/store/orders/events',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['text/event-stream'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        eventStream: true,
+        streamOptions: streamOptions,
+      ),
     );
   }
 }

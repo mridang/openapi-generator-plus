@@ -1,5 +1,8 @@
 package io.github.mridang.codegen.generators.java;
 
+import java.util.regex.Pattern;
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
+import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
@@ -83,16 +86,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 CodegenConstants.ARTIFACT_ID_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.ARTIFACT_VERSION,
                 CodegenConstants.ARTIFACT_VERSION_DESC));
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "Source repository URL, written to the pom scm and url elements and the README"));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "Project homepage URL (defaults to repositoryUrl)"));
-        cliOptions.add(CliOption.newString("authors",
-                "Comma-separated author names, written to the pom developers"));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "Documentation URL, written to the README"));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "Issue tracker URL, written to the pom issueManagement and the README"));
     }
 
     /**
@@ -456,6 +449,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("reflect_config.mustache", nativeImageFolder, "reflect-config.json");
             filePlan.add("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".java");
             filePlan.add("api_exception.mustache", errorsFolder, "ApiException.java");
@@ -496,6 +490,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             filePlan.add(
                 "api_stream_response.mustache", invokerFolder, "ApiStreamResponse.java");
             filePlan.add("body_source.mustache", invokerFolder, "BodySource.java");
+            filePlan.add("built_request.mustache", invokerFolder, "BuiltRequest.java");
             filePlan.add(
                     "cancellation_token.mustache", invokerFolder, "CancellationToken.java");
             filePlan.add("clock.mustache", invokerFolder, "Clock.java");
@@ -513,7 +508,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             filePlan.add("sse_stream.mustache", invokerFolder, "SseStream.java");
             filePlan.add("paginator.mustache", invokerFolder, "Paginator.java");
             filePlan.add("page.mustache", invokerFolder, "Page.java");
-            filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.java");
+            filePlan.add("paginator_factory.mustache", apiFolder, "PaginatorFactory.java");
+            filePlan.add("link_header.mustache", apiFolder, "LinkHeader.java");
             filePlan.add("base_api.mustache", apiFolder, "BaseApi.java");
             filePlan.add("configuration.mustache", invokerFolder, "Configuration.java");
             filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.java");
@@ -770,22 +766,12 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 versionFromOptionOrSpec(
                         CodegenConstants.ARTIFACT_VERSION, "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isMavenVersion);
         additionalProperties.put("artifactVersion", artifactVersion);
-        // The homepage defaults to the repository, and the comma-separated authors become a
-        // list the pom renders as one developer each (F894).
-        final Object repositoryUrl = additionalProperties.get("repositoryUrl");
-        if (repositoryUrl != null
-                && !String.valueOf(repositoryUrl).isBlank()
-                && additionalProperties.get("homepageUrl") == null) {
-            additionalProperties.put("homepageUrl", repositoryUrl);
+        // The authors become a list the pom renders as one developer each (F894).
+        final List<Map<String, String>> authorList = new ArrayList<>();
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
+            authorList.add(Map.of("name", name));
         }
-        final Object authors = additionalProperties.get("authors");
-        if (authors != null && !String.valueOf(authors).isBlank()) {
-            final List<Map<String, String>> authorList = new ArrayList<>();
-            for (final String author : String.valueOf(authors).split(",", -1)) {
-                if (!author.isBlank()) {
-                    authorList.add(Map.of("name", author.strip()));
-                }
-            }
+        if (!authorList.isEmpty()) {
             additionalProperties.put("authorList", authorList);
         }
         // The User-Agent product token is the published Maven artifactId, the
@@ -861,6 +847,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                             "test/api/PetApiTest.mustache", testApiFolder, "PetApiTest.java");
             filePlan.add(
                             "test/api/StoreApiTest.mustache", testApiFolder, "StoreApiTest.java");
+            filePlan.add("test/PaginatorTest.mustache", testApiFolder, "PaginatorTest.java");
             filePlan.add(
                             "test/OpenTelemetryCallHookTest.mustache",
                             testFolder,
@@ -1313,5 +1300,64 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     protected String serverEnumValueSuffix() {
         return ".getValue()";
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        final Set<String> models = generatedModelNames();
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("*?", "null")
+                .bodyAfterRequiredOptions()
+                .everyStreamArgument()
+                .parameter("*", "%{type} %{name}")
+                .options("new %{type}(%{fields})", "%{value}")
+                .literals(this::callerText)
+                .imports((values, types) -> referenceImports(values, types, models));
+    }
+
+    /** The types of the class library an example imports instead of writing their package. */
+    private static final Pattern LIBRARY_TYPE = Pattern.compile("(?<![\\w.])((?:java|kotlin)\\.[a-z.]+\\.)([A-Z]\\w*)");
+
+    /** A literal with the library types it names written without their package. */
+    private String callerText(String text) {
+        return ReferenceSyntax.outsideStrings(text, plain -> LIBRARY_TYPE.matcher(plain).replaceAll(match -> {
+            final String name = match.group(2);
+            if (generatedModelNames().contains(name)) {
+                return java.util.regex.Matcher.quoteReplacement(match.group());
+            }
+            libraryTypes.put(name, match.group(1) + name);
+            return name;
+        }));
+    }
+
+    /** The library types the examples name so far, by their simple name. */
+    private final Map<String, String> libraryTypes = new HashMap<>();
+
+    /** The import lines of an example: the models, the Options classes and the library types it names. */
+    private List<String> referenceImports(List<String> values, List<String> types, Set<String> models) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        final List<String> lines = new ArrayList<>();
+        ReferenceSyntax.namesIn(code, models::contains)
+                .forEach(name -> lines.add("import " + modelPackage() + "." + name + ";"));
+        ReferenceSyntax.namesIn(code, name -> !models.contains(name) && importMapping.containsKey(name)
+                        && !importMapping.get(name).contains("{"))
+                .forEach(name -> lines.add("import " + importMapping.get(name) + ";"));
+        ReferenceSyntax.namesIn(types, name -> !models.contains(name) && name.endsWith("Options"))
+                .forEach(name -> lines.add("import " + apiPackage() + ".options." + name + ";"));
+        ReferenceSyntax.namesIn(code, name -> !models.contains(name) && libraryTypes.containsKey(name))
+                .forEach(name -> lines.add("import " + libraryTypes.get(name) + ";"));
+        ReferenceSyntax.namesIn(types, List.of("BodySource", "SecretString")::contains)
+                .forEach(name -> lines.add("import " + invokerPackage + "." + name + ";"));
+        return lines;
+    }
+
+    @Override
+    protected Map<String, String> referenceForms() {
+        return Map.of(
+                "new java.util.ArrayList<>(java.util.List.of({0}))", "java.util.List.of({0})",
+                "new java.util.LinkedHashSet<>(java.util.List.of({0}))", "java.util.Set.of({0})",
+                "new java.util.HashMap<>(java.util.Map.ofEntries({0}))", "java.util.Map.ofEntries({0})");
     }
 }

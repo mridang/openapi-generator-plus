@@ -15,7 +15,7 @@ namespace PetstoreClient.Api;
 
 /// <summary>
 /// Contract of <see cref="DocumentsApi"/>: every operation of the Documents API group and its
-/// <c>WithHttpInfo</c> variant. Depend on it instead of the class to substitute a hand-written
+/// <c>WithHttpInfo</c>, <c>AsRequest</c> and <c>WithStreamingResponse</c> variants. Depend on it instead of the class to substitute a hand-written
 /// fake in your own tests.
 /// </summary>
 public interface IDocumentsApi
@@ -28,6 +28,18 @@ public interface IDocumentsApi
 
     /// <summary>The <c>SearchDocuments</c> operation with its status code, headers and body.</summary>
     global::System.Threading.Tasks.Task<ApiResult<DocumentShapes>> SearchDocumentsWithHttpInfoAsync(
+        SearchDocumentsOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The request of the <c>SearchDocuments</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> SearchDocumentsAsRequestAsync(
+        SearchDocumentsOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>SearchDocuments</c> operation with its response body unread and undecoded.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> SearchDocumentsWithStreamingResponseAsync(
         SearchDocumentsOptions? options = null,
         CancellationToken cancellationToken = default
     );

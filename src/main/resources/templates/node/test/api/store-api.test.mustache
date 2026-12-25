@@ -9,7 +9,7 @@ import { Configuration } from '../../src/configuration{{importFileExtension}}';
 import { DefaultApiClient } from '../../src/default-api-client{{importFileExtension}}';
 import { TransportOptions } from '../../src/transport-options{{importFileExtension}}';
 import { Account, Availability, Defaults, DefaultsModeEnum, Order, OrderStatusEnum, Category, PhotoMetadata, PhotoMetadataLocation, Priority, ReservationReceipt, ReserveStockResponse, Swatch, TreeNode } from '../../src/models/index{{importFileExtension}}';
-import { BadGatewayException, BadRequestException, ClientException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, SerializationException, UnauthorizedException, UnprocessableEntityException } from '../../src/errors/index{{importFileExtension}}';
+import { BadGatewayException, BadRequestException, ClientException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, SerializationException, ServiceUnavailableException, UnauthorizedException, UnprocessableEntityException } from '../../src/errors/index{{importFileExtension}}';
 
 import { Decimal, uuid, type UUID } from '../../src/brand{{importFileExtension}}';
 import { ValueSerializer } from '../../src/value-serializer{{importFileExtension}}';
@@ -455,6 +455,29 @@ describe('StoreApi response shapes', () => {
     }
   });
 
+  // bhv: serialization861
+  test('a binary success body beside a JSON one is the bytes member of the union', async () => {
+    const receipt = '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}';
+    for (const [status, type, body] of [
+      [200, 'application/octet-stream', 'shelf'],
+      [203, 'application/octet-stream', 'shelf'],
+      [202, 'application/json', receipt],
+      [203, 'application/json', receipt],
+    ] as const) {
+      const { api, close } = await createMockServer(status, type, body);
+      try {
+        const result = await api.exportShelves();
+        if (body === receipt) {
+          expect(result).toMatchObject({ receiptCode: 'R-1' });
+        } else {
+          expect(result).toEqual(new TextEncoder().encode('shelf'));
+        }
+      } finally {
+        close();
+      }
+    }
+  });
+
   // bhv: misc080
   test('a response body is decoded with the schema of its own status code so other bodies are refused', async () => {
     const { api: mockApi, close } = await createMockServer(
@@ -791,6 +814,53 @@ describe('StoreApi named-enum parameters', () => {
     } finally {
       server.close();
     }
+  });
+});
+
+describe('StoreApi retries of one call', () => {
+  let hits: number;
+  let server: http.Server;
+  let store: StoreApi;
+
+  /* A server that answers 503 to every request and counts them. */
+  beforeEach(async () => {
+    hits = 0;
+    server = http.createServer((req, res) => {
+      hits++;
+      req.resume();
+      req.on('end', () => {
+        res.writeHead(503, { 'Retry-After': '0' });
+        res.end();
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as { port: number };
+    store = new StoreApi(new DefaultApiClient(), Configuration.builder().baseUrl(`http://127.0.0.1:${port}`).build());
+  });
+
+  afterEach(async () => {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  });
+
+  // bhv: retries976
+  test('an operation whose document turns retries off is sent once whatever max retries and shouldRetry say', async () => {
+    const account = new Account({ username: 'u', password: new {{secretTypeName}}('p') });
+
+    await expect(store.createAccount(account, { maxRetries: 3, shouldRetry: () => true })).rejects.toThrow(
+      ServiceUnavailableException,
+    );
+    expect(hits).toBe(1);
+  });
+
+  // bhv: retries977
+  test('the shouldRetry of the per call options decides for that call only', async () => {
+    await expect(store.getBySwatch(Swatch.Blue, undefined, { shouldRetry: () => false })).rejects.toThrow(
+      ServiceUnavailableException,
+    );
+    expect(hits).toBe(1);
+    await expect(store.getBySwatch(Swatch.Blue)).rejects.toThrow(ServiceUnavailableException);
+    expect(hits).toBe(4);
   });
 });
 

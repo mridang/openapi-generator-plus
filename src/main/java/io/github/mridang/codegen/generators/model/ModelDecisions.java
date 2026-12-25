@@ -177,8 +177,10 @@ public final class ModelDecisions {
         Map<ModelId, List<String>> memberNames = new HashMap<>();
         Map<ModelId, List<String>> variantNames = new HashMap<>();
         List<Map.Entry<ModelId, Model>> models = new ArrayList<>(graph.models().entrySet());
+        Set<ModelId> extending = descriptor.unionMembers().isEmpty() ? Set.of() : discriminatedVariants(graph);
         List<List<String>> names = GenerationPool.shared().map(models,
-                e -> partNames(e.getKey(), e.getValue(), typeNames, printer, descriptor, input));
+                e -> partNames(e.getKey(), e.getValue(), typeNames, printer, descriptor, input,
+                        extending.contains(e.getKey()) ? descriptor.unionMembers() : Set.of()));
         for (int i = 0; i < models.size(); i++) {
             Model m = models.get(i).getValue();
             Map<ModelId, List<String>> target = m instanceof ObjectModel ? fieldNames
@@ -230,12 +232,27 @@ public final class ModelDecisions {
         }
     }
 
+    /** The models that are a variant of a {@code oneOf} with a discriminator, which a language may make their base. */
+    private static Set<ModelId> discriminatedVariants(ModelGraph graph) {
+        Set<ModelId> variants = new HashSet<>();
+        for (Model model : graph.models().values()) {
+            if (model instanceof UnionModel union && union.discriminator() != null && !union.inclusive()) {
+                for (Model.Variant variant : union.variants()) {
+                    if (variant.type() instanceof TypeNode.Ref ref) {
+                        variants.add(ref.target());
+                    }
+                }
+            }
+        }
+        return variants;
+    }
+
     /**
      * The names of the parts of one model: the fields of an object, the members of an enum or the variants
      * of a union. They depend on that model and the type names alone, so the models are named in parallel.
      */
     private static List<String> partNames(ModelId id, Model m, Map<ModelId, String> typeNames, TypePrinter printer,
-            ModelDescriptor descriptor, PipelineInput input) {
+            ModelDescriptor descriptor, PipelineInput input, Set<String> unionMembers) {
         if (m instanceof ObjectModel objectModel) {
             List<Model.Field> fields = objectModel.fields();
             List<String> bases = new ArrayList<>(fields.size());
@@ -251,6 +268,7 @@ public final class ModelDecisions {
                     }
                 }
             }
+            bases.replaceAll(base -> unionMembers.contains(base) ? base + "Value" : base);
             List<String> composed = new ArrayList<>();
             for (String name : descriptor.composedNamesClaimFields()
                     ? objectModel.composedNames() : Collections.<String>emptyList()) {

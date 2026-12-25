@@ -9,6 +9,8 @@
 
 import '../api_result.dart';
 import '../auth/authenticator.dart';
+import '../built_request.dart';
+import '../byte_stream.dart';
 import 'base_api.dart';
 import '../object_serializer.dart';
 import '../value_serializer.dart';
@@ -28,42 +30,119 @@ import 'options/get_upstream_options.dart';
 import 'options/take_lock_options.dart';
 
 /// The contract of [ProblemsApi]: every operation of the Problems API group and its
-/// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests.
+/// `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the
+/// class to substitute a hand-written fake in your own tests.
 abstract interface class ProblemsApiInterface {
+  /// The `getFallback` operation.
   Future<Result> getFallback(String fallbackId, GetFallbackOptions? options);
 
+  /// The `getFallback` operation with its status code, headers and body.
   Future<ApiResult<Result>> getFallbackWithHttpInfo(
     String fallbackId,
     GetFallbackOptions? options,
   );
+
+  Future<BuiltRequest> getFallbackAsRequest(
+    String fallbackId,
+    GetFallbackOptions? options,
+  );
+
+  Future<ByteStream> getFallbackWithStreamingResponse(
+    String fallbackId,
+    GetFallbackOptions? options,
+  );
+
+  /// The `getMember` operation.
   Future<Result> getMember(String memberId, GetMemberOptions? options);
 
+  /// The `getMember` operation with its status code, headers and body.
   Future<ApiResult<Result>> getMemberWithHttpInfo(
     String memberId,
     GetMemberOptions? options,
   );
+
+  Future<BuiltRequest> getMemberAsRequest(
+    String memberId,
+    GetMemberOptions? options,
+  );
+
+  Future<ByteStream> getMemberWithStreamingResponse(
+    String memberId,
+    GetMemberOptions? options,
+  );
+
+  /// The `getProject` operation.
   Future<Result> getProject(String projectId, GetProjectOptions? options);
 
+  /// The `getProject` operation with its status code, headers and body.
   Future<ApiResult<Result>> getProjectWithHttpInfo(
     String projectId,
     GetProjectOptions? options,
   );
+
+  Future<BuiltRequest> getProjectAsRequest(
+    String projectId,
+    GetProjectOptions? options,
+  );
+
+  Future<ByteStream> getProjectWithStreamingResponse(
+    String projectId,
+    GetProjectOptions? options,
+  );
+
+  /// The `getRange` operation.
   Future<Result> getRange(String rangeId, GetRangeOptions? options);
 
+  /// The `getRange` operation with its status code, headers and body.
   Future<ApiResult<Result>> getRangeWithHttpInfo(
     String rangeId,
     GetRangeOptions? options,
   );
+
+  Future<BuiltRequest> getRangeAsRequest(
+    String rangeId,
+    GetRangeOptions? options,
+  );
+
+  Future<ByteStream> getRangeWithStreamingResponse(
+    String rangeId,
+    GetRangeOptions? options,
+  );
+
+  /// The `getUpstream` operation.
   Future<Result> getUpstream(String upstreamId, GetUpstreamOptions? options);
 
+  /// The `getUpstream` operation with its status code, headers and body.
   Future<ApiResult<Result>> getUpstreamWithHttpInfo(
     String upstreamId,
     GetUpstreamOptions? options,
   );
+
+  Future<BuiltRequest> getUpstreamAsRequest(
+    String upstreamId,
+    GetUpstreamOptions? options,
+  );
+
+  Future<ByteStream> getUpstreamWithStreamingResponse(
+    String upstreamId,
+    GetUpstreamOptions? options,
+  );
+
+  /// The `takeLock` operation.
   Future<Result> takeLock(String lockId, TakeLockOptions? options);
 
+  /// The `takeLock` operation with its status code, headers and body.
   Future<ApiResult<Result>> takeLockWithHttpInfo(
+    String lockId,
+    TakeLockOptions? options,
+  );
+
+  Future<BuiltRequest> takeLockAsRequest(
+    String lockId,
+    TakeLockOptions? options,
+  );
+
+  Future<ByteStream> takeLockWithStreamingResponse(
     String lockId,
     TakeLockOptions? options,
   );
@@ -80,7 +159,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   });
 
   /// Read a fallback, declaring a default response
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `UnexpectedFailureException` on HTTP default with a `UnexpectedFailure` body.
   @override
   Future<Result> getFallback(
@@ -105,13 +184,36 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return data;
   }
 
-  /// Performs the getFallback operation and returns the full API result.
+  /// Read a fallback, declaring a default response, with its status code, headers and body.
   /// Throws `UnexpectedFailureException` on HTTP default with a `UnexpectedFailure` body.
   @override
   Future<ApiResult<Result>> getFallbackWithHttpInfo(
     String fallbackId,
     GetFallbackOptions? options,
   ) async {
+    return invokeForResult<Result>(
+      _getFallbackCall(fallbackId, options),
+      returnType: 'Result',
+      deserialize: (body) => deserialize(body, Result.fromJson) as Result,
+    );
+  }
+
+  /// Builds the request of [getFallback] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getFallbackAsRequest(
+    String fallbackId,
+    GetFallbackOptions? options,
+  ) async {
+    return invokeForRequest(_getFallbackCall(fallbackId, options));
+  }
+
+  /* Checks the arguments of getFallback and describes its call. */
+  OperationCall _getFallbackCall(
+    String fallbackId,
+    GetFallbackOptions? options,
+  ) {
     if (fallbackId == '') {
       throw ArgumentError(
         "Missing the required parameter 'fallbackId' when calling ProblemsApi.getFallback",
@@ -147,34 +249,49 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Result>(
-      method: 'GET',
-      operation: 'ProblemsApi.getFallback',
-      operationId: 'getFallback',
-      urlTemplate: '/fallbacks/{fallbackId}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Result',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      errorSchemas: const {
-        'default': UnexpectedFailureException.fromErrorResponse,
-      },
-      deserialize: (body) => deserialize(body, Result.fromJson) as Result,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'ProblemsApi.getFallback',
+        operationId: 'getFallback',
+        urlTemplate: '/fallbacks/{fallbackId}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        errorSchemas: const {
+          'default': UnexpectedFailureException.fromErrorResponse,
+        },
+      ),
     );
   }
 
+  /// Performs [getFallback] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  /// Throws `UnexpectedFailureException` on HTTP default with a `UnexpectedFailure` body.
+  @override
+  Future<ByteStream> getFallbackWithStreamingResponse(
+    String fallbackId,
+    GetFallbackOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getFallbackCall(fallbackId, options));
+  }
+
   /// Read a member, declaring a 404 with a different schema
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `MemberNotFoundException` on HTTP 404 with a `MemberNotFound` body.
   @override
   Future<Result> getMember(String memberId, GetMemberOptions? options) async {
@@ -196,13 +313,33 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return data;
   }
 
-  /// Performs the getMember operation and returns the full API result.
+  /// Read a member, declaring a 404 with a different schema, with its status code, headers and body.
   /// Throws `MemberNotFoundException` on HTTP 404 with a `MemberNotFound` body.
   @override
   Future<ApiResult<Result>> getMemberWithHttpInfo(
     String memberId,
     GetMemberOptions? options,
   ) async {
+    return invokeForResult<Result>(
+      _getMemberCall(memberId, options),
+      returnType: 'Result',
+      deserialize: (body) => deserialize(body, Result.fromJson) as Result,
+    );
+  }
+
+  /// Builds the request of [getMember] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getMemberAsRequest(
+    String memberId,
+    GetMemberOptions? options,
+  ) async {
+    return invokeForRequest(_getMemberCall(memberId, options));
+  }
+
+  /* Checks the arguments of getMember and describes its call. */
+  OperationCall _getMemberCall(String memberId, GetMemberOptions? options) {
     if (memberId == '') {
       throw ArgumentError(
         "Missing the required parameter 'memberId' when calling ProblemsApi.getMember",
@@ -238,32 +375,47 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Result>(
-      method: 'GET',
-      operation: 'ProblemsApi.getMember',
-      operationId: 'getMember',
-      urlTemplate: '/members/{memberId}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Result',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      errorSchemas: const {'404': MemberNotFoundException.fromErrorResponse},
-      deserialize: (body) => deserialize(body, Result.fromJson) as Result,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'ProblemsApi.getMember',
+        operationId: 'getMember',
+        urlTemplate: '/members/{memberId}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        errorSchemas: const {'404': MemberNotFoundException.fromErrorResponse},
+      ),
     );
   }
 
+  /// Performs [getMember] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  /// Throws `MemberNotFoundException` on HTTP 404 with a `MemberNotFound` body.
+  @override
+  Future<ByteStream> getMemberWithStreamingResponse(
+    String memberId,
+    GetMemberOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getMemberCall(memberId, options));
+  }
+
   /// Read a project, declaring a 404 with its own schema
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `ProjectNotFoundException` on HTTP 404 with a `ProjectNotFound` body.
   @override
   Future<Result> getProject(
@@ -288,13 +440,33 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return data;
   }
 
-  /// Performs the getProject operation and returns the full API result.
+  /// Read a project, declaring a 404 with its own schema, with its status code, headers and body.
   /// Throws `ProjectNotFoundException` on HTTP 404 with a `ProjectNotFound` body.
   @override
   Future<ApiResult<Result>> getProjectWithHttpInfo(
     String projectId,
     GetProjectOptions? options,
   ) async {
+    return invokeForResult<Result>(
+      _getProjectCall(projectId, options),
+      returnType: 'Result',
+      deserialize: (body) => deserialize(body, Result.fromJson) as Result,
+    );
+  }
+
+  /// Builds the request of [getProject] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getProjectAsRequest(
+    String projectId,
+    GetProjectOptions? options,
+  ) async {
+    return invokeForRequest(_getProjectCall(projectId, options));
+  }
+
+  /* Checks the arguments of getProject and describes its call. */
+  OperationCall _getProjectCall(String projectId, GetProjectOptions? options) {
     if (projectId == '') {
       throw ArgumentError(
         "Missing the required parameter 'projectId' when calling ProblemsApi.getProject",
@@ -330,32 +502,47 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Result>(
-      method: 'GET',
-      operation: 'ProblemsApi.getProject',
-      operationId: 'getProject',
-      urlTemplate: '/projects/{projectId}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Result',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      errorSchemas: const {'404': ProjectNotFoundException.fromErrorResponse},
-      deserialize: (body) => deserialize(body, Result.fromJson) as Result,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'ProblemsApi.getProject',
+        operationId: 'getProject',
+        urlTemplate: '/projects/{projectId}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        errorSchemas: const {'404': ProjectNotFoundException.fromErrorResponse},
+      ),
     );
   }
 
+  /// Performs [getProject] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  /// Throws `ProjectNotFoundException` on HTTP 404 with a `ProjectNotFound` body.
+  @override
+  Future<ByteStream> getProjectWithStreamingResponse(
+    String projectId,
+    GetProjectOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getProjectCall(projectId, options));
+  }
+
   /// Read a range, declaring one schema for every 4XX status
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `RejectedRequestException` on HTTP 4XX with a `RejectedRequest` body.
   @override
   Future<Result> getRange(String rangeId, GetRangeOptions? options) async {
@@ -377,13 +564,33 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return data;
   }
 
-  /// Performs the getRange operation and returns the full API result.
+  /// Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
   /// Throws `RejectedRequestException` on HTTP 4XX with a `RejectedRequest` body.
   @override
   Future<ApiResult<Result>> getRangeWithHttpInfo(
     String rangeId,
     GetRangeOptions? options,
   ) async {
+    return invokeForResult<Result>(
+      _getRangeCall(rangeId, options),
+      returnType: 'Result',
+      deserialize: (body) => deserialize(body, Result.fromJson) as Result,
+    );
+  }
+
+  /// Builds the request of [getRange] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getRangeAsRequest(
+    String rangeId,
+    GetRangeOptions? options,
+  ) async {
+    return invokeForRequest(_getRangeCall(rangeId, options));
+  }
+
+  /* Checks the arguments of getRange and describes its call. */
+  OperationCall _getRangeCall(String rangeId, GetRangeOptions? options) {
     if (rangeId == '') {
       throw ArgumentError(
         "Missing the required parameter 'rangeId' when calling ProblemsApi.getRange",
@@ -419,32 +626,47 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Result>(
-      method: 'GET',
-      operation: 'ProblemsApi.getRange',
-      operationId: 'getRange',
-      urlTemplate: '/ranges/{rangeId}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Result',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      errorSchemas: const {'4XX': RejectedRequestException.fromErrorResponse},
-      deserialize: (body) => deserialize(body, Result.fromJson) as Result,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'ProblemsApi.getRange',
+        operationId: 'getRange',
+        urlTemplate: '/ranges/{rangeId}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        errorSchemas: const {'4XX': RejectedRequestException.fromErrorResponse},
+      ),
     );
   }
 
+  /// Performs [getRange] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  /// Throws `RejectedRequestException` on HTTP 4XX with a `RejectedRequest` body.
+  @override
+  Future<ByteStream> getRangeWithStreamingResponse(
+    String rangeId,
+    GetRangeOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getRangeCall(rangeId, options));
+  }
+
   /// Read an upstream, declaring one schema for every 5XX status
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `UpstreamFailureException` on HTTP 5XX with a `UpstreamFailure` body.
   @override
   Future<Result> getUpstream(
@@ -469,13 +691,36 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return data;
   }
 
-  /// Performs the getUpstream operation and returns the full API result.
+  /// Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
   /// Throws `UpstreamFailureException` on HTTP 5XX with a `UpstreamFailure` body.
   @override
   Future<ApiResult<Result>> getUpstreamWithHttpInfo(
     String upstreamId,
     GetUpstreamOptions? options,
   ) async {
+    return invokeForResult<Result>(
+      _getUpstreamCall(upstreamId, options),
+      returnType: 'Result',
+      deserialize: (body) => deserialize(body, Result.fromJson) as Result,
+    );
+  }
+
+  /// Builds the request of [getUpstream] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getUpstreamAsRequest(
+    String upstreamId,
+    GetUpstreamOptions? options,
+  ) async {
+    return invokeForRequest(_getUpstreamCall(upstreamId, options));
+  }
+
+  /* Checks the arguments of getUpstream and describes its call. */
+  OperationCall _getUpstreamCall(
+    String upstreamId,
+    GetUpstreamOptions? options,
+  ) {
     if (upstreamId == '') {
       throw ArgumentError(
         "Missing the required parameter 'upstreamId' when calling ProblemsApi.getUpstream",
@@ -511,32 +756,47 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Result>(
-      method: 'GET',
-      operation: 'ProblemsApi.getUpstream',
-      operationId: 'getUpstream',
-      urlTemplate: '/upstreams/{upstreamId}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Result',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      errorSchemas: const {'5XX': UpstreamFailureException.fromErrorResponse},
-      deserialize: (body) => deserialize(body, Result.fromJson) as Result,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'ProblemsApi.getUpstream',
+        operationId: 'getUpstream',
+        urlTemplate: '/upstreams/{upstreamId}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        errorSchemas: const {'5XX': UpstreamFailureException.fromErrorResponse},
+      ),
     );
   }
 
+  /// Performs [getUpstream] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  /// Throws `UpstreamFailureException` on HTTP 5XX with a `UpstreamFailure` body.
+  @override
+  Future<ByteStream> getUpstreamWithStreamingResponse(
+    String upstreamId,
+    GetUpstreamOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getUpstreamCall(upstreamId, options));
+  }
+
   /// Take a lock, declaring one schema under two statuses
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `StateConflictException` on HTTP 409 with a `StateConflict` body.
   /// Throws `StateConflictException` on HTTP 423 with a `StateConflict` body.
   @override
@@ -559,7 +819,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return data;
   }
 
-  /// Performs the takeLock operation and returns the full API result.
+  /// Take a lock, declaring one schema under two statuses, with its status code, headers and body.
   /// Throws `StateConflictException` on HTTP 409 with a `StateConflict` body.
   /// Throws `StateConflictException` on HTTP 423 with a `StateConflict` body.
   @override
@@ -567,6 +827,26 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     String lockId,
     TakeLockOptions? options,
   ) async {
+    return invokeForResult<Result>(
+      _takeLockCall(lockId, options),
+      returnType: 'Result',
+      deserialize: (body) => deserialize(body, Result.fromJson) as Result,
+    );
+  }
+
+  /// Builds the request of [takeLock] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> takeLockAsRequest(
+    String lockId,
+    TakeLockOptions? options,
+  ) async {
+    return invokeForRequest(_takeLockCall(lockId, options));
+  }
+
+  /* Checks the arguments of takeLock and describes its call. */
+  OperationCall _takeLockCall(String lockId, TakeLockOptions? options) {
     if (lockId == '') {
       throw ArgumentError(
         "Missing the required parameter 'lockId' when calling ProblemsApi.takeLock",
@@ -602,30 +882,46 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Result>(
-      method: 'PUT',
-      operation: 'ProblemsApi.takeLock',
-      operationId: 'takeLock',
-      urlTemplate: '/locks/{lockId}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Result',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      errorSchemas: const {
-        '409': StateConflictException.fromErrorResponse,
-        '423': StateConflictException.fromErrorResponse,
-      },
-      deserialize: (body) => deserialize(body, Result.fromJson) as Result,
+    return atRequestUrl(
+      OperationCall(
+        method: 'PUT',
+        operation: 'ProblemsApi.takeLock',
+        operationId: 'takeLock',
+        urlTemplate: '/locks/{lockId}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+        errorSchemas: const {
+          '409': StateConflictException.fromErrorResponse,
+          '423': StateConflictException.fromErrorResponse,
+        },
+      ),
     );
+  }
+
+  /// Performs [takeLock] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  /// Throws `StateConflictException` on HTTP 409 with a `StateConflict` body.
+  /// Throws `StateConflictException` on HTTP 423 with a `StateConflict` body.
+  @override
+  Future<ByteStream> takeLockWithStreamingResponse(
+    String lockId,
+    TakeLockOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_takeLockCall(lockId, options));
   }
 }

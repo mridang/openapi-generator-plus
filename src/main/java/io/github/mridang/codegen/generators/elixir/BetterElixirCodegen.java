@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.elixir;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
+import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
@@ -22,8 +24,6 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -146,8 +146,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         final DecidedOperationView view =
                 (DecidedOperationView) Objects.requireNonNull(op.vendorExtensions.get("decided"));
         return new ElixirOperationBlocks(op, view, moduleName, additionalProperties,
-                text -> docText().line(text), optionsName, optionsRequired(op),
-                Boolean.TRUE.equals(view.opHasOptionsParam()));
+                text -> docText().line(text), optionsName, optionsRequired(op));
     }
 
     /** Decides the blocks of an API group's header: its tag documentation and its server types. */
@@ -519,16 +518,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 CodegenConstants.MODULE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
                 "Version of the generated Elixir package (default: 1.0.0).").defaultValue("1.0.0"));
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "Source repository of the package, written to the Hex links and the docs source URL."));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "Home page of the package, written to the Hex links and the docs home page."));
-        cliOptions.add(CliOption.newString("authors",
-                "Comma-separated names of the package authors, written to the Hex maintainers."));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "Where the package is documented, written to the Hex links."));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "Where issues are reported, written to the Hex links."));
     }
 
     @Override
@@ -724,6 +713,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("api_module.mustache", apiDir, "api_module.ex");
             filePlan.add("models_module.mustache", modelsDir, "models_module.ex");
             filePlan.add("configuration.mustache", libDir, "configuration.ex");
@@ -776,6 +766,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             filePlan.add("call_hook.mustache", libDir, "call_hook.ex");
             filePlan.add("api_response.mustache", libDir, "api_http_response.ex");
             filePlan.add("api_result.mustache", libDir, "api_result.ex");
+            filePlan.add("built_request.mustache", libDir, "built_request.ex");
             filePlan.add("api_stream_response.mustache", libDir, "api_stream_response.ex");
             filePlan.add("body_source.mustache", libDir, "body_source.ex");
             filePlan.add("byte_stream.mustache", libDir, "byte_stream.ex");
@@ -819,11 +810,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     protected String httpInfoSuffix() {
         return "_with_http_info";
-    }
-
-    @Override
-    protected String pageFetchPattern() {
-        return "%s_page";
     }
 
     @Override
@@ -913,9 +899,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             filePlan.add(
                             "test/page_test.mustache", "test", "page_test.exs");
             filePlan.add(
-                            "test/paginator_test.mustache",
+                            "test/paginator_unit_test.mustache",
                             "test",
-                            "paginator_test.exs");
+                            "paginator_unit_test.exs");
         });
 
         filePlan.when(FileCondition.TESTS, () -> {
@@ -939,6 +925,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                             "object_serializer_test.exs");
             filePlan.add(
                             "test/base_api_test.mustache", "test", "base_api_test.exs");
+            filePlan.add("test/paginator_test.mustache", "test", "paginator_test.exs");
             filePlan.add(
                             "test/client_test.mustache",
                             "test",
@@ -963,24 +950,12 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
      * URLs. Every spec value is written through {@link ElixirModelDescriptor}.
      */
     private void putManifestProperties() {
-        final List<String> names = new ArrayList<>();
-        final Object authors = additionalProperties.get("authors");
-        if (authors instanceof Collection) {
-            for (final Object author : (Collection<?>) authors) {
-                names.add(String.valueOf(author));
-            }
-        } else if (authors != null) {
-            names.addAll(Arrays.asList(String.valueOf(authors).split(",")));
-        }
         final List<Map<String, String>> authorList = new ArrayList<>();
-        for (final String name : names) {
-            final String trimmed = name.trim();
-            if (!trimmed.isEmpty()) {
-                final Map<String, String> author = new HashMap<>();
-                author.put("text", trimmed);
-                author.put("literal", ElixirModelDescriptor.DESCRIPTOR.stringLiteral(trimmed));
-                authorList.add(author);
-            }
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
+            final Map<String, String> author = new HashMap<>();
+            author.put("text", name);
+            author.put("literal", ElixirModelDescriptor.DESCRIPTOR.stringLiteral(name));
+            authorList.add(author);
         }
         additionalProperties.put("authorList", authorList);
         additionalProperties.put("hasAuthors", !authorList.isEmpty());
@@ -1121,7 +1096,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             if (entry instanceof Map) {
                 final Map<?, ?> example = (Map<?, ?>) entry;
                 final Map<String, Object> doc = new HashMap<>();
-                doc.put("summary", io.github.mridang.codegen.generators.model.DocText.heredoc(Objects.toString(example.get("summary"), "")));
+                doc.put("summary", io.github.mridang.codegen.generators.model.DocText.heredoc(
+                        io.github.mridang.codegen.generators.model.DocExamples.label(example)));
                 doc.put("value", io.github.mridang.codegen.generators.model.DocText.heredoc(Objects.toString(example.get("value"), "")));
                 docs.add(doc);
             }
@@ -1619,5 +1595,15 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     protected String interfaceName(String className) {
         return className + "Behaviour";
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("*?", "nil")
+                .parameter("*", "%{name}")
+                .options("%" + additionalProperties.get("moduleName") + ".Api.Options.%{type}{%{fields}}",
+                        "%{name}: %{value}");
     }
 }

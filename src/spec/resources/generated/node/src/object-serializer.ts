@@ -132,6 +132,7 @@ const NESTED_MODELS: Readonly<
   EnumFlags: [],
   Environment: [],
   EpisodeEntry: [],
+  ExportShelvesResponse: [],
   File: [],
   File2: [],
   FormatDefaults: [],

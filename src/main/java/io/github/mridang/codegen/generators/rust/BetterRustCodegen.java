@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
@@ -102,16 +103,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         cliOptions.add(CliOption.newString("modelsPerCrate",
                 "Splits an SDK with more models than this into crates of at most this many (default: split above"
                         + " 3000 models, into crates of about 2600)."));
-        cliOptions.add(CliOption.newString(OPTION_REPOSITORY_URL,
-                "Source repository URL, written to the manifest and README."));
-        cliOptions.add(CliOption.newString(OPTION_HOMEPAGE_URL,
-                "Project homepage URL, written to the manifest and README."));
-        cliOptions.add(CliOption.newString(OPTION_AUTHORS,
-                "Comma-separated author names, written to the manifest."));
-        cliOptions.add(CliOption.newString(OPTION_DOCUMENTATION_URL,
-                "Documentation URL, written to the manifest and README (optional)."));
-        cliOptions.add(CliOption.newString(OPTION_ISSUE_TRACKER_URL,
-                "Issue tracker URL, written to the manifest and README (optional)."));
     }
 
     /** One entry per per-scheme authenticator, for the generated environment-variable tests. */
@@ -270,6 +261,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                             "object_serializer_test.rs");
             filePlan.add(
                             "test/base_api_test.mustache", "tests", "base_api_test.rs");
+            filePlan.add("test/paginator_test.mustache", "tests", "paginator_test.rs");
             filePlan.add(
                             "test/metadata_test.mustache", "tests", "metadata_test.rs");
             filePlan.add(
@@ -314,6 +306,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         
                 filePlan.add("readme.mustache", "", "README.md");
                 filePlan.add("skills.mustache", "", "SKILLS.md");
+                filePlan.add("reference.mustache", "", "REFERENCE.md");
                 filePlan.add("configuration.mustache", "src", "configuration.rs");
                 filePlan.add(
                         "errors/configuration_error.mustache",
@@ -434,6 +427,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "open_telemetry_call_hook.rs");
                 filePlan.add("api_response.mustache", "src", "api_http_response.rs");
                 filePlan.add("api_result.mustache", "src", "api_result.rs");
+                filePlan.add("built_request.mustache", "src", "built_request.rs");
                 filePlan.add(
                         "api_stream_response.mustache", "src", "api_stream_response.rs");
                 filePlan.add("body_source.mustache", "src", "body_source.rs");
@@ -724,7 +718,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .form("baseOptionsLine", "*", "")
                 .form("baseOptionsLine", "options", "let base_options: Option<%{type}> = options.cloned();")
                 .form("pageOptionsLine", "*", "")
-                .form("pageOptionsLine", "options", "let page_options = base_options.clone();")
+                .form("pageOptionsLine", "options", "let mut page_options = base_options.clone();")
                 .form("exampleDeclare", "*", "")
                 .form("exampleDeclare", "path", "%{name}: %{type},")
                 .form("exampleDeclare", "body", "%{name}: %{type},")
@@ -1492,5 +1486,40 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected String interfaceName(String className) {
         return className + "Trait";
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        final Set<String> models = generatedModelNames();
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("options", "Some(&%{value})")
+                .argument("*?", "None")
+                .argument("options?", "None")
+                .literals(text -> ReferenceSyntax.outsideStrings(text,
+                        plain -> plain.replace("crate::", packageName + "::")).replace("\"the default is a", "\"the value is a"))
+                .everyArgument()
+                .types(text -> text.replace("crate::secret_string::", "").replace("crate::", packageName + "::"))
+                .order("path", "body", "server", "options")
+                .fieldValue((parameter, value) -> parameter.isNullable ? "Some(" + value + ")" : value)
+                .streamTail("None")
+                .mediaTypeTail("None")
+                .parameter("*", "%{name}: %{type}")
+                .options("%{type}::new(%{fields})", "%{value}")
+                .imports((values, types) -> referenceImports(values, types, models));
+    }
+
+    /** The use lines of an example: the models, the Options types and the body source it names. */
+    private List<String> referenceImports(List<String> values, List<String> types, Set<String> models) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        final List<String> lines = new ArrayList<>();
+        ReferenceSyntax.namesIn(code, this::isModelOrItsEnum)
+                .forEach(name -> lines.add("use " + packageName + "::models::" + name + ";"));
+        ReferenceSyntax.namesIn(types, name -> !models.contains(name) && name.endsWith("Options"))
+                .forEach(name -> lines.add("use " + packageName + "::api::options::" + name + ";"));
+        ReferenceSyntax.namesIn(types, List.of("BodySource", "SecretString")::contains)
+                .forEach(name -> lines.add("use " + packageName + "::" + name + ";"));
+        return lines;
     }
 }

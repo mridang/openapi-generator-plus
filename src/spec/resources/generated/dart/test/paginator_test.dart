@@ -14,6 +14,7 @@ import 'dart:io' as io;
 import 'package:test/test.dart';
 import 'package:petstore_client/petstore_client.dart';
 import 'package:petstore_client/src/link_header.dart';
+import 'package:petstore_client/src/paginator.dart' show PaginatorFactory;
 
 /// One request a paged-list server saw: the path, the decoded query and the
 /// headers (lower-cased names).
@@ -1172,7 +1173,7 @@ void main() {
       tags: ['pagination033'],
       () async {
         final asked = <String?>[];
-        final pages = Paginator.ofLink<String, List<String>>(
+        final pages = PaginatorFactory.ofLink<String, List<String>>(
           baseUrl: 'http://localhost/items',
           fetch: (url) async {
             asked.add(url);
@@ -1240,7 +1241,7 @@ void main() {
       () async {
         for (final next in ['', '  ']) {
           var requests = 0;
-          final pages = Paginator.ofNextUrl<String, List<String>>(
+          final pages = PaginatorFactory.ofNextUrl<String, List<String>>(
             baseUrl: 'http://localhost/items',
             fetch: (_) async {
               requests++;
@@ -1266,7 +1267,7 @@ void main() {
       tags: ['pagination035'],
       () async {
         final urls = <String?>[];
-        final pages = Paginator.ofNextUrl<String, List<String>>(
+        final pages = PaginatorFactory.ofNextUrl<String, List<String>>(
           baseUrl: 'http://localhost/items',
           fetch: (url) async {
             urls.add(url);
@@ -1340,6 +1341,38 @@ void main() {
           await origin.close();
           await elsewhere.close();
         }
+      },
+    );
+
+    test(
+      'a request url is the first page only and the next pages are found as the document says',
+      tags: ['pagination960'],
+      () async {
+        final server = await _catalogServer(3, 1);
+        addTearDown(server.close);
+        final catalog = _petApi(server).listPetCatalogPages(
+          ListPetCatalogOptions(
+            requestUrl: '${server.url}/saved/list?cursor=c1',
+          ),
+        );
+        /* Every read starts again from the URL. */
+        for (var read = 0; read < 2; read++) {
+          expect(await _namesOf(catalog.items()), equals(['p1-0', 'p2-0']));
+        }
+        expect(_paramsSeen(server, 'cursor'), equals(['c1', 'c2', 'c1', 'c2']));
+        final paths = [for (final request in server.seen) request.path];
+        expect([paths[0], paths[2]], equals(['/saved/list', '/saved/list']));
+        expect(paths[1], isNot(equals('/saved/list')));
+
+        final links = await _nextUrlServer(3);
+        addTearDown(links.close);
+        final linked = _petApi(links).listPetNextUrlPages(
+          ListPetNextUrlOptions(requestUrl: '${links.url}/saved/feed?p=1'),
+        );
+        expect(await _namesOf(linked.items()), equals(['f1', 'f2']));
+        expect([
+          for (final request in links.seen) request.path,
+        ], equals(['/saved/feed', '/pet/next']));
       },
     );
   });

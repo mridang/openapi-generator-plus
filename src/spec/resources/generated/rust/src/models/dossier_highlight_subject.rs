@@ -12,7 +12,7 @@
 use super::DossierLetter;
 use super::DossierParcel;
 
-/// DossierHighlightSubject The thing that was highlighted
+/// The thing that was highlighted
 #[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(untagged)]
 pub enum DossierHighlightSubject {
@@ -36,5 +36,21 @@ impl<'de> serde::Deserialize<'de> for DossierHighlightSubject {
         Err(D::Error::custom(
             "data did not match any variant of untagged enum DossierHighlightSubject",
         ))
+    }
+}
+
+impl DossierHighlightSubject {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_dossier_letter: impl FnOnce(&DossierLetter) -> R,
+        on_dossier_parcel: impl FnOnce(&DossierParcel) -> R,
+    ) -> R {
+        match self {
+            DossierHighlightSubject::DossierLetter(value) => on_dossier_letter(value),
+            DossierHighlightSubject::DossierParcel(value) => on_dossier_parcel(value),
+        }
     }
 }

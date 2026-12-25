@@ -129,6 +129,34 @@ public record DossierSeconds
             .FirstOrDefault();
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onDecimal">Called with the held <c>decimal</c>.</param>
+    /// <param name="onDecimal2">Called with the held <c>decimal</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<decimal, TResult> onDecimal,
+        Func<decimal, TResult> onDecimal2
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onDecimal);
+        ArgumentNullException.ThrowIfNull(onDecimal2);
+        if (AsDecimal() is { } heldDecimal)
+        {
+            return onDecimal(heldDecimal);
+        }
+        if (AsDecimal2() is { } heldDecimal2)
+        {
+            return onDecimal2(heldDecimal2);
+        }
+        throw new InvalidOperationException("The DossierSeconds union holds no declared variant");
+    }
+
     internal sealed class DossierSecondsConverter : JsonConverter<DossierSeconds>
     {
         public override DossierSeconds? Read(

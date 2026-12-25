@@ -1,4 +1,5 @@
 {{>api_info}}
+import 'dart:js_interop';
 import 'dart:typed_data';
 
 import 'package:http/browser_client.dart';
@@ -64,6 +65,16 @@ class DefaultApiClient extends AbstractApiClient {
   Set<String> get runtimeDecodedEncodings =>
       const {'gzip', 'x-gzip', 'deflate', 'br', 'zstd'};
 
+  /// Compresses a request body with the `CompressionStream` of the browser.
+  @override
+  Future<Uint8List> compressBytes(Uint8List bytes) async {
+    final compressed = _Blob([bytes.toJS].toJS)
+        .stream()
+        .pipeThrough(_CompressionStream('gzip'));
+    final buffer = await _Response(compressed).arrayBuffer().toDart;
+    return buffer.toDart.asUint8List();
+  }
+
   /// On the web the browser's fetch layer has already decoded any declared
   /// `Content-Encoding`, so the bytes here are plaintext and are returned
   /// unchanged. The native transport's gzip-lie hardening is not available in
@@ -74,4 +85,27 @@ class DefaultApiClient extends AbstractApiClient {
   Uint8List decompressBytes(Uint8List bytes, String contentEncoding) {
     return bytes;
   }
+}
+
+/* The parts of the web platform that compress a body. */
+@JS('Blob')
+extension type _Blob._(JSObject _) implements JSObject {
+  external _Blob(JSArray<JSAny> parts);
+  external _ReadableStream stream();
+}
+
+@JS('CompressionStream')
+extension type _CompressionStream._(JSObject _) implements JSObject {
+  external _CompressionStream(String format);
+}
+
+@JS('ReadableStream')
+extension type _ReadableStream._(JSObject _) implements JSObject {
+  external _ReadableStream pipeThrough(_CompressionStream transform);
+}
+
+@JS('Response')
+extension type _Response._(JSObject _) implements JSObject {
+  external _Response(_ReadableStream body);
+  external JSPromise<JSArrayBuffer> arrayBuffer();
 }

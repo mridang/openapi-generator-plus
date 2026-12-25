@@ -13,11 +13,13 @@ from typing import Any, Dict, Mapping, Optional, Protocol
 from pydantic import StrictStr
 
 from petstore_client.models.result import Result
+from petstore_client.byte_stream import ByteStream
 
 from ..api_client import ApiClient
 from ..api_result import ApiResult
 from ..configuration import Configuration
-from .base_api import BaseApi
+from ..built_request import BuiltRequest
+from .base_api import BaseApi, _ApiCall
 from .base_api import NO_AUTH
 from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
@@ -32,7 +34,7 @@ from .options.take_lock_options import TakeLockOptions
 
 class ProblemsApiProtocol(Protocol):
     """The contract of :class:`ProblemsApi`: every operation of the Problems API group and its
-    ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
+    variants. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
 
@@ -52,6 +54,22 @@ class ProblemsApiProtocol(Protocol):
         """The ``get_fallback`` operation with its status code, headers and body."""
         ...
 
+    async def get_fallback_as_request(
+        self,
+        fallback_id: StrictStr,
+        options: Optional[GetFallbackOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_fallback`` operation, not sent."""
+        ...
+
+    async def get_fallback_with_streaming_response(
+        self,
+        fallback_id: StrictStr,
+        options: Optional[GetFallbackOptions] = None,
+    ) -> ByteStream:
+        """The ``get_fallback`` operation with its unread response body."""
+        ...
+
     async def get_member(
         self,
         member_id: StrictStr,
@@ -66,6 +84,22 @@ class ProblemsApiProtocol(Protocol):
         options: Optional[GetMemberOptions] = None,
     ) -> "ApiResult[Result]":
         """The ``get_member`` operation with its status code, headers and body."""
+        ...
+
+    async def get_member_as_request(
+        self,
+        member_id: StrictStr,
+        options: Optional[GetMemberOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_member`` operation, not sent."""
+        ...
+
+    async def get_member_with_streaming_response(
+        self,
+        member_id: StrictStr,
+        options: Optional[GetMemberOptions] = None,
+    ) -> ByteStream:
+        """The ``get_member`` operation with its unread response body."""
         ...
 
     async def get_project(
@@ -84,6 +118,22 @@ class ProblemsApiProtocol(Protocol):
         """The ``get_project`` operation with its status code, headers and body."""
         ...
 
+    async def get_project_as_request(
+        self,
+        project_id: StrictStr,
+        options: Optional[GetProjectOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_project`` operation, not sent."""
+        ...
+
+    async def get_project_with_streaming_response(
+        self,
+        project_id: StrictStr,
+        options: Optional[GetProjectOptions] = None,
+    ) -> ByteStream:
+        """The ``get_project`` operation with its unread response body."""
+        ...
+
     async def get_range(
         self,
         range_id: StrictStr,
@@ -98,6 +148,22 @@ class ProblemsApiProtocol(Protocol):
         options: Optional[GetRangeOptions] = None,
     ) -> "ApiResult[Result]":
         """The ``get_range`` operation with its status code, headers and body."""
+        ...
+
+    async def get_range_as_request(
+        self,
+        range_id: StrictStr,
+        options: Optional[GetRangeOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_range`` operation, not sent."""
+        ...
+
+    async def get_range_with_streaming_response(
+        self,
+        range_id: StrictStr,
+        options: Optional[GetRangeOptions] = None,
+    ) -> ByteStream:
+        """The ``get_range`` operation with its unread response body."""
         ...
 
     async def get_upstream(
@@ -116,6 +182,22 @@ class ProblemsApiProtocol(Protocol):
         """The ``get_upstream`` operation with its status code, headers and body."""
         ...
 
+    async def get_upstream_as_request(
+        self,
+        upstream_id: StrictStr,
+        options: Optional[GetUpstreamOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_upstream`` operation, not sent."""
+        ...
+
+    async def get_upstream_with_streaming_response(
+        self,
+        upstream_id: StrictStr,
+        options: Optional[GetUpstreamOptions] = None,
+    ) -> ByteStream:
+        """The ``get_upstream`` operation with its unread response body."""
+        ...
+
     async def take_lock(
         self,
         lock_id: StrictStr,
@@ -130,6 +212,22 @@ class ProblemsApiProtocol(Protocol):
         options: Optional[TakeLockOptions] = None,
     ) -> "ApiResult[Result]":
         """The ``take_lock`` operation with its status code, headers and body."""
+        ...
+
+    async def take_lock_as_request(
+        self,
+        lock_id: StrictStr,
+        options: Optional[TakeLockOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``take_lock`` operation, not sent."""
+        ...
+
+    async def take_lock_with_streaming_response(
+        self,
+        lock_id: StrictStr,
+        options: Optional[TakeLockOptions] = None,
+    ) -> ByteStream:
+        """The ``take_lock`` operation with its unread response body."""
         ...
 
 
@@ -154,7 +252,7 @@ class ProblemsApi(BaseApi):
     ) -> Result:
         """Read a fallback, declaring a default response
         :param fallback_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: Result
         :raises ApiException: if fails to make API call
         :raises UnexpectedFailureException: on HTTP default with a ``UnexpectedFailure`` body
@@ -182,13 +280,25 @@ class ProblemsApi(BaseApi):
         fallback_id: StrictStr,
         options: Optional[GetFallbackOptions] = None,
     ) -> "ApiResult[Result]":
-        """Read a fallback, declaring a default response (with HTTP info)
+        """Read a fallback, declaring a default response, with its status code, headers and body.
         :param fallback_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises UnexpectedFailureException: on HTTP default with a ``UnexpectedFailure`` body
         """
+        call = self._get_fallback_call(
+            fallback_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_fallback_call(
+        self,
+        fallback_id: StrictStr,
+        options: Optional[GetFallbackOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_fallback`` and describe its call."""
         if fallback_id is None or fallback_id == "":
             raise ValueError(
                 "Missing the required parameter 'fallbackId' when calling ProblemsApi.get_fallback"
@@ -208,7 +318,7 @@ class ProblemsApi(BaseApi):
         body = None
         from .. import errors as _errors
 
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -217,7 +327,7 @@ class ProblemsApi(BaseApi):
             ["application/json"],
             "application/json",
             "Result",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_fallback",
             operation_id="getFallback",
             url_template="/fallbacks/{fallbackId}",
@@ -227,6 +337,44 @@ class ProblemsApi(BaseApi):
             },
         )
 
+    async def get_fallback_as_request(
+        self,
+        fallback_id: StrictStr,
+        options: Optional[GetFallbackOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_fallback`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_fallback_call(
+            fallback_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_fallback_with_streaming_response(
+        self,
+        fallback_id: StrictStr,
+        options: Optional[GetFallbackOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_fallback`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_fallback_call(
+            fallback_id,
+            options=options,
+        )
+        return await self._open_stream(call)
+
     async def get_member(
         self,
         member_id: StrictStr,
@@ -234,7 +382,7 @@ class ProblemsApi(BaseApi):
     ) -> Result:
         """Read a member, declaring a 404 with a different schema
         :param member_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: Result
         :raises ApiException: if fails to make API call
         :raises MemberNotFoundException: on HTTP 404 with a ``MemberNotFound`` body
@@ -262,13 +410,25 @@ class ProblemsApi(BaseApi):
         member_id: StrictStr,
         options: Optional[GetMemberOptions] = None,
     ) -> "ApiResult[Result]":
-        """Read a member, declaring a 404 with a different schema (with HTTP info)
+        """Read a member, declaring a 404 with a different schema, with its status code, headers and body.
         :param member_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises MemberNotFoundException: on HTTP 404 with a ``MemberNotFound`` body
         """
+        call = self._get_member_call(
+            member_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_member_call(
+        self,
+        member_id: StrictStr,
+        options: Optional[GetMemberOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_member`` and describe its call."""
         if member_id is None or member_id == "":
             raise ValueError(
                 "Missing the required parameter 'memberId' when calling ProblemsApi.get_member"
@@ -288,7 +448,7 @@ class ProblemsApi(BaseApi):
         body = None
         from .. import errors as _errors
 
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -297,7 +457,7 @@ class ProblemsApi(BaseApi):
             ["application/json"],
             "application/json",
             "Result",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_member",
             operation_id="getMember",
             url_template="/members/{memberId}",
@@ -307,6 +467,44 @@ class ProblemsApi(BaseApi):
             },
         )
 
+    async def get_member_as_request(
+        self,
+        member_id: StrictStr,
+        options: Optional[GetMemberOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_member`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_member_call(
+            member_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_member_with_streaming_response(
+        self,
+        member_id: StrictStr,
+        options: Optional[GetMemberOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_member`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_member_call(
+            member_id,
+            options=options,
+        )
+        return await self._open_stream(call)
+
     async def get_project(
         self,
         project_id: StrictStr,
@@ -314,7 +512,7 @@ class ProblemsApi(BaseApi):
     ) -> Result:
         """Read a project, declaring a 404 with its own schema
         :param project_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: Result
         :raises ApiException: if fails to make API call
         :raises ProjectNotFoundException: on HTTP 404 with a ``ProjectNotFound`` body
@@ -342,13 +540,25 @@ class ProblemsApi(BaseApi):
         project_id: StrictStr,
         options: Optional[GetProjectOptions] = None,
     ) -> "ApiResult[Result]":
-        """Read a project, declaring a 404 with its own schema (with HTTP info)
+        """Read a project, declaring a 404 with its own schema, with its status code, headers and body.
         :param project_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises ProjectNotFoundException: on HTTP 404 with a ``ProjectNotFound`` body
         """
+        call = self._get_project_call(
+            project_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_project_call(
+        self,
+        project_id: StrictStr,
+        options: Optional[GetProjectOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_project`` and describe its call."""
         if project_id is None or project_id == "":
             raise ValueError(
                 "Missing the required parameter 'projectId' when calling ProblemsApi.get_project"
@@ -368,7 +578,7 @@ class ProblemsApi(BaseApi):
         body = None
         from .. import errors as _errors
 
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -377,7 +587,7 @@ class ProblemsApi(BaseApi):
             ["application/json"],
             "application/json",
             "Result",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_project",
             operation_id="getProject",
             url_template="/projects/{projectId}",
@@ -387,6 +597,44 @@ class ProblemsApi(BaseApi):
             },
         )
 
+    async def get_project_as_request(
+        self,
+        project_id: StrictStr,
+        options: Optional[GetProjectOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_project`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_project_call(
+            project_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_project_with_streaming_response(
+        self,
+        project_id: StrictStr,
+        options: Optional[GetProjectOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_project`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_project_call(
+            project_id,
+            options=options,
+        )
+        return await self._open_stream(call)
+
     async def get_range(
         self,
         range_id: StrictStr,
@@ -394,7 +642,7 @@ class ProblemsApi(BaseApi):
     ) -> Result:
         """Read a range, declaring one schema for every 4XX status
         :param range_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: Result
         :raises ApiException: if fails to make API call
         :raises RejectedRequestException: on HTTP 4XX with a ``RejectedRequest`` body
@@ -422,13 +670,25 @@ class ProblemsApi(BaseApi):
         range_id: StrictStr,
         options: Optional[GetRangeOptions] = None,
     ) -> "ApiResult[Result]":
-        """Read a range, declaring one schema for every 4XX status (with HTTP info)
+        """Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
         :param range_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises RejectedRequestException: on HTTP 4XX with a ``RejectedRequest`` body
         """
+        call = self._get_range_call(
+            range_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_range_call(
+        self,
+        range_id: StrictStr,
+        options: Optional[GetRangeOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_range`` and describe its call."""
         if range_id is None or range_id == "":
             raise ValueError(
                 "Missing the required parameter 'rangeId' when calling ProblemsApi.get_range"
@@ -448,7 +708,7 @@ class ProblemsApi(BaseApi):
         body = None
         from .. import errors as _errors
 
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -457,7 +717,7 @@ class ProblemsApi(BaseApi):
             ["application/json"],
             "application/json",
             "Result",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_range",
             operation_id="getRange",
             url_template="/ranges/{rangeId}",
@@ -467,6 +727,44 @@ class ProblemsApi(BaseApi):
             },
         )
 
+    async def get_range_as_request(
+        self,
+        range_id: StrictStr,
+        options: Optional[GetRangeOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_range`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_range_call(
+            range_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_range_with_streaming_response(
+        self,
+        range_id: StrictStr,
+        options: Optional[GetRangeOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_range`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_range_call(
+            range_id,
+            options=options,
+        )
+        return await self._open_stream(call)
+
     async def get_upstream(
         self,
         upstream_id: StrictStr,
@@ -474,7 +772,7 @@ class ProblemsApi(BaseApi):
     ) -> Result:
         """Read an upstream, declaring one schema for every 5XX status
         :param upstream_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: Result
         :raises ApiException: if fails to make API call
         :raises UpstreamFailureException: on HTTP 5XX with a ``UpstreamFailure`` body
@@ -502,13 +800,25 @@ class ProblemsApi(BaseApi):
         upstream_id: StrictStr,
         options: Optional[GetUpstreamOptions] = None,
     ) -> "ApiResult[Result]":
-        """Read an upstream, declaring one schema for every 5XX status (with HTTP info)
+        """Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
         :param upstream_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises UpstreamFailureException: on HTTP 5XX with a ``UpstreamFailure`` body
         """
+        call = self._get_upstream_call(
+            upstream_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_upstream_call(
+        self,
+        upstream_id: StrictStr,
+        options: Optional[GetUpstreamOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_upstream`` and describe its call."""
         if upstream_id is None or upstream_id == "":
             raise ValueError(
                 "Missing the required parameter 'upstreamId' when calling ProblemsApi.get_upstream"
@@ -528,7 +838,7 @@ class ProblemsApi(BaseApi):
         body = None
         from .. import errors as _errors
 
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -537,7 +847,7 @@ class ProblemsApi(BaseApi):
             ["application/json"],
             "application/json",
             "Result",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_upstream",
             operation_id="getUpstream",
             url_template="/upstreams/{upstreamId}",
@@ -547,6 +857,44 @@ class ProblemsApi(BaseApi):
             },
         )
 
+    async def get_upstream_as_request(
+        self,
+        upstream_id: StrictStr,
+        options: Optional[GetUpstreamOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_upstream`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_upstream_call(
+            upstream_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_upstream_with_streaming_response(
+        self,
+        upstream_id: StrictStr,
+        options: Optional[GetUpstreamOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_upstream`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_upstream_call(
+            upstream_id,
+            options=options,
+        )
+        return await self._open_stream(call)
+
     async def take_lock(
         self,
         lock_id: StrictStr,
@@ -554,7 +902,7 @@ class ProblemsApi(BaseApi):
     ) -> Result:
         """Take a lock, declaring one schema under two statuses
         :param lock_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: Result
         :raises ApiException: if fails to make API call
         :raises StateConflictException: on HTTP 409 with a ``StateConflict`` body
@@ -583,14 +931,26 @@ class ProblemsApi(BaseApi):
         lock_id: StrictStr,
         options: Optional[TakeLockOptions] = None,
     ) -> "ApiResult[Result]":
-        """Take a lock, declaring one schema under two statuses (with HTTP info)
+        """Take a lock, declaring one schema under two statuses, with its status code, headers and body.
         :param lock_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises StateConflictException: on HTTP 409 with a ``StateConflict`` body
         :raises StateConflictException: on HTTP 423 with a ``StateConflict`` body
         """
+        call = self._take_lock_call(
+            lock_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _take_lock_call(
+        self,
+        lock_id: StrictStr,
+        options: Optional[TakeLockOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``take_lock`` and describe its call."""
         if lock_id is None or lock_id == "":
             raise ValueError(
                 "Missing the required parameter 'lockId' when calling ProblemsApi.take_lock"
@@ -610,7 +970,7 @@ class ProblemsApi(BaseApi):
         body = None
         from .. import errors as _errors
 
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "PUT",
             path,
             query_params,
@@ -619,7 +979,7 @@ class ProblemsApi(BaseApi):
             ["application/json"],
             "application/json",
             "Result",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="take_lock",
             operation_id="takeLock",
             url_template="/locks/{lockId}",
@@ -629,3 +989,41 @@ class ProblemsApi(BaseApi):
                 "423": _errors.StateConflictException.from_error_response,
             },
         )
+
+    async def take_lock_as_request(
+        self,
+        lock_id: StrictStr,
+        options: Optional[TakeLockOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``take_lock`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._take_lock_call(
+            lock_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def take_lock_with_streaming_response(
+        self,
+        lock_id: StrictStr,
+        options: Optional[TakeLockOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``take_lock`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._take_lock_call(
+            lock_id,
+            options=options,
+        )
+        return await self._open_stream(call)

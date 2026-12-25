@@ -1,11 +1,13 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
+import io.github.mridang.codegen.rules.MultipleSuccessResponsesRule;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
@@ -115,18 +117,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
         setEnumUnknownDefaultCase(true);
 
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "URL of the source repository, written to the package manifest and the README."));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "URL of the project home page, written to the package manifest and the README."));
-        cliOptions.add(CliOption.newString("authors",
-                "Authors of the package, written to the package manifest and the README."));
-        cliOptions.add(CliOption.newString("license",
-                "SPDX identifier of the package license (default: MIT). Same as licenseId."));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "URL of the documentation, written to the README."));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "URL of the issue tracker, written to the package manifest and the README."));
+        cliOptions.add(CliOption.newString("npmName",
+                "Name of the npm package, which also starts the default User-Agent (default: openapi-typescript-client)."));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
                 "Version of the generated npm package (default: 1.0.0).").defaultValue("1.0.0"));
     }
@@ -199,6 +191,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("clock.mustache", "src", "clock.ts");
             filePlan.add("api_client.mustache", "src", "api-client.ts");
             filePlan.add("abstract_api_client.mustache", "src", "abstract-api-client.ts");
@@ -220,6 +213,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add("json_lines_stream.mustache", "src", "json-lines-stream.ts");
             filePlan.add("sse_stream.mustache", "src", "sse-stream.ts");
             filePlan.add("api_result.mustache", "src", "api-result.ts");
+            filePlan.add("built_request.mustache", "src", "built-request.ts");
             filePlan.add("configuration.mustache", "src", "configuration.ts");
             filePlan.add("transport_options.mustache", "src", "transport-options.ts");
             filePlan.add("server_configuration.mustache", "src", "server-configuration.ts");
@@ -373,24 +367,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     @Override
     public void processOpts() {
-        // `license` is the SPDX identifier under its package-metadata name; the shared
-        // option that fills the manifest is `licenseId`, which wins when both are given.
-        if (additionalProperties.containsKey("license") && !additionalProperties.containsKey("licenseId")) {
-            additionalProperties.put("licenseId", additionalProperties.get("license"));
-        }
         super.processOpts();
         for (final String key : List.of("repositoryUrl", "homepageUrl", "authors", "issueTrackerUrl")) {
             final Object value = additionalProperties.get(key);
-            if (value != null && !value.toString().isBlank()) {
-                additionalProperties.put(key + "Json", jsonStringBody(value.toString().strip()));
-            } else {
-                additionalProperties.remove(key);
-            }
-        }
-        for (final String key : List.of("documentationUrl")) {
-            final Object value = additionalProperties.get(key);
-            if (value == null || value.toString().isBlank()) {
-                additionalProperties.remove(key);
+            if (value != null) {
+                additionalProperties.put(key + "Json", jsonStringBody(value.toString()));
             }
         }
         additionalProperties.put("perSchemeAuthExports", perSchemeAuthExports);
@@ -944,6 +925,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             return "ObjectSerializer.deserializeMap(" + source + ", "
                     + elementDecoder(mapOf.value(), generated) + ")";
         }
+        if (node instanceof TypeNode.Scalar scalar && scalar.kind() == TypeNode.ScalarKind.BYTES) {
+            return "ObjectSerializer.deserializeLeaf<Uint8Array>(" + source + ", 'byte')";
+        }
         return source + " as " + type;
     }
 
@@ -1220,6 +1204,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<String> cursor = new ArrayList<>();
         final List<String> offset = new ArrayList<>();
         final List<String> pageNumber = new ArrayList<>();
+        final List<String> page = new ArrayList<>();
         for (final Object entry : declared instanceof List ? (List<?>) declared : List.of()) {
             final Map<?, ?> field = (Map<?, ?>) entry;
             final String name = String.valueOf(field.get("name"));
@@ -1227,9 +1212,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             args.add(name);
             final boolean options = Boolean.TRUE.equals(field.get("isOptions"));
             final String spread = "{ ...options, " + cursorOption + ": ";
-            cursor.add(options ? spread + "cursor }" : name);
-            offset.add(options ? spread + "offset }" : name);
-            pageNumber.add(options ? spread + "pageNumber }" : name);
+            cursor.add(options ? spread + "cursor }" : pageArgument(name, "cursor", cursorOption));
+            offset.add(options ? spread + "offset }" : pageArgument(name, "offset", cursorOption));
+            pageNumber.add(options ? spread + "pageNumber }" : pageArgument(name, "pageNumber", cursorOption));
+            page.add("requestOptions".equals(name) ? "BaseApi.followPage(requestOptions, pageUrl)" : name);
         }
         text.put("signature", String.join(", ", signature));
         text.put("signatureLead", signature.stream().map(part -> part + ", ").collect(Collectors.joining()));
@@ -1238,7 +1224,18 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         text.put("argsCursor", String.join(", ", cursor));
         text.put("argsOffset", String.join(", ", offset));
         text.put("argsPageNumber", String.join(", ", pageNumber));
+        text.put("argsPage", String.join(", ", page));
         text.put("result", op.returnType == null || op.returnType.isEmpty() ? "void" : op.returnType);
+    }
+
+    /**
+     * One argument of a page request: the per-call options lose their {@code requestUrl} after the first
+     * page, which is the one that asks for the value the caller gave; any other argument is repeated.
+     */
+    private static String pageArgument(String name, String value, String cursorOption) {
+        return "requestOptions".equals(name)
+                ? "BaseApi.pageOptions(requestOptions, " + value + " === (options?." + cursorOption + " ?? undefined))"
+                : name;
     }
 
     /** The arguments of the request call that follow from the body and the declared error responses. */
@@ -1627,6 +1624,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (op.returnType == null || op.returnType.isEmpty()) {
             return "undefined";
         }
+        if (op.vendorExtensions.containsKey(MultipleSuccessResponsesRule.X_SUCCESS_RESPONSES)) {
+            return "'union'";
+        }
         final CodegenProperty property = op.returnProperty;
         if (property == null) {
             return "'model'";
@@ -1634,7 +1634,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (property.isBinary || property.isFile) {
             return "'binary'";
         }
-        if (property.isByteArray || !property.isString || property.isEnumRef) {
+        if (property.isByteArray) {
+            return "'byte'";
+        }
+        if (!property.isString || property.isEnumRef) {
             return "'model'";
         }
         return "'string'";
@@ -2527,5 +2530,33 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected String scopeStringLiteral(final String name) {
         return stringLiteralBody(name, '"');
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("*?", "undefined")
+                .parameter("*", "%{name}: %{type}")
+                .options("{ %{fields} }", "%{name}: %{value}")
+                .fieldType(BetterNodeCodegen::referenceFieldType)
+                .literals(text -> DECODED_BYTES.matcher(text).replaceAll("new Uint8Array(Buffer.from($1, 'base64'))"))
+                .names(this::referenceNames);
+    }
+
+    private static final Pattern DECODED_BYTES = Pattern.compile("decodeBase64\\(('[^']*')\\)");
+
+    /** The type of a parameter of an example: a file is passed as a body source. */
+    private static String referenceFieldType(CodegenParameter parameter) {
+        return parameter.isBinary || parameter.isFile || (parameter.items != null && parameter.items.isBinary)
+                ? parameter.dataType.replace("Uint8Array", "BodySource") : parameter.dataType;
+    }
+
+    /** The names an example imports: the models and the classes of the package it uses. */
+    private List<String> referenceNames(List<String> values, List<String> types) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types.stream().filter(type -> !type.endsWith("Options")).toList());
+        final Set<String> exported = Set.of("BodySource", "SecretString", "Decimal", "URI", "UUID");
+        return ReferenceSyntax.namesIn(code, name -> exported.contains(name) || isModelOrItsEnum(name));
     }
 }

@@ -108,6 +108,29 @@ public class TicketSettingsPace {
         : java.util.Optional.empty();
   }
 
+  /**
+   * Calls the function of the variant this union holds and returns its result. There is one
+   * function per variant, so a variant that the document gains later is a compile error here and
+   * never a case that is silently missed. The first declared variant that holds is the one called.
+   *
+   * @param onTicketMood called with a {@code TicketMood}
+   * @param onTicketTempo called with a {@code TicketTempo}
+   * @param <R> the type of the result
+   * @return what the called function returned
+   * @throws IllegalStateException if this union holds no declared variant
+   */
+  public <R> R match(
+      java.util.function.Function<? super TicketMood, ? extends R> onTicketMood,
+      java.util.function.Function<? super TicketTempo, ? extends R> onTicketTempo) {
+    if (isTicketMood()) {
+      return onTicketMood.apply(asTicketMood().orElseThrow());
+    }
+    if (isTicketTempo()) {
+      return onTicketTempo.apply(asTicketTempo().orElseThrow());
+    }
+    throw new IllegalStateException("The TicketSettingsPace union holds no declared variant");
+  }
+
   /* Value equality on the wrapped variant, so two unions decoded from the
    * same JSON compare equal (byte[] and List variants by content). */
   @Override

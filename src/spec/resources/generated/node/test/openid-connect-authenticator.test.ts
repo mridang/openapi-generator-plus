@@ -23,6 +23,7 @@ import type { ApiClient } from "../src/api-client.js";
 import { DefaultApiClient } from "../src/default-api-client.js";
 import { TransportOptions } from "../src/transport-options.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
+import { SecretString } from "../src/secret-string.js";
 import { FakeClock } from "./fake-clock.js";
 
 /* The clock of the current test, replaced before each test so that time moved
@@ -575,7 +576,7 @@ describe("OpenIdConnectAuthenticator", () => {
     expect((error as Error).cause).toBeUndefined();
   });
 
-  // bhv: langnode206
+  // bhv: authoidc055
   test("the discovery request is retried under the retry settings of the transport", async () => {
     const answers = [
       { status: 503, body: "busy" },
@@ -1430,5 +1431,47 @@ describe("OpenIdConnectAuthenticator id_token validation", () => {
         Object.keys(request.headers).map((key) => key.toLowerCase()),
       ).not.toContain("x-default");
     }
+  });
+});
+
+describe("OpenIdConnectAuthenticator saved tokens", () => {
+  // bhv: authoidc950
+  test("a token restored before the first discovery lets the OpenID Connect authenticator authenticate without a code exchange and a revoked one needs a new exchange", async () => {
+    const auth = new OpenIdConnectAuthenticator(
+      "https://api.example.com",
+      "https://auth.example.com/.well-known/openid-configuration",
+      "my-client-id",
+      "my-client-secret",
+      "https://myapp.example.com/callback",
+      ["openid"],
+    );
+    const client = new MockApiClient();
+    client.responses = [
+      {
+        statusCode: 200,
+        body: JSON.stringify({
+          issuer: "https://auth.example.com",
+          authorization_endpoint: "https://auth.example.com/authorize",
+          token_endpoint: "https://auth.example.com/token",
+        }),
+        headers: new ResponseHeaders({ "cache-control": "max-age=3600" }),
+      },
+      { statusCode: 200, body: "", headers: new ResponseHeaders({}) },
+    ];
+    auth.setApiClient(client);
+    auth.restoreToken({ accessToken: new SecretString("saved") });
+
+    expect(await auth.getAuthHeadersAsync()).toEqual({
+      Authorization: "Bearer saved",
+    });
+    await auth.revokeToken("https://auth.example.com/revoke");
+
+    expect(client.lastBody).toBe(
+      "client_id=my-client-id&client_secret=my-client-secret&token=saved&token_type_hint=access_token",
+    );
+    await expect(auth.getAuthHeadersAsync()).rejects.toThrow(
+      "Must call exchangeCode() before making API requests",
+    );
+    expect(client.callCount).toBe(2);
   });
 });

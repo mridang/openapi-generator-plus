@@ -1245,3 +1245,48 @@ func TestStoreApi_AStreamingMediaTypeGetsAStreamMethodAndAJSONLinesOnlyOperation
 		t.Errorf("expected the carriers, got %v and %v", export.Type.Out(0), notices.Type.Out(0))
 	}
 }
+
+// newUnavailableStoreApi answers every request with a 503 that asks for no wait, counts
+// them, and keeps the default retries.
+func newUnavailableStoreApi(t *testing.T) (*petstore.StoreApi, *atomic.Int32) {
+	t.Helper()
+	hits := &atomic.Int32{}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		hits.Add(1)
+		w.Header().Set("Retry-After", "0")
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	t.Cleanup(server.Close)
+	config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
+	return petstore.NewStoreApi(petstore.NewDefaultApiClient(nil), config, nil, petstore.Credentials{}), hits
+}
+
+// An operation whose document turns retries off is sent once, whatever max retries and shouldRetry say.
+// bhv: retries976
+func TestStoreApi_AnOperationWhoseDocumentTurnsRetriesOffIsSentOnceWhateverMaxRetriesAndShouldRetrySay(t *testing.T) {
+	t.Parallel()
+	api, hits := newUnavailableStoreApi(t)
+	password := secret.NewSecretString("p")
+
+	_, err := api.CreateAccount(context.Background(), models.Account{Username: "u", Password: &password},
+		petstore.WithMaxRetries(3), petstore.WithShouldRetry(func(petstore.RetryInfo, bool) bool { return true }))
+	var unavailable *pkgerrors.ServiceUnavailableException
+	if !errors.As(err, &unavailable) || hits.Load() != 1 {
+		t.Errorf("expected one request and a *ServiceUnavailableException, got %d and %v", hits.Load(), err)
+	}
+}
+
+// The shouldRetry of the per-call options decides for that call only.
+// bhv: retries977
+func TestStoreApi_TheShouldRetryOfThePerCallOptionsDecidesForThatCallOnly(t *testing.T) {
+	t.Parallel()
+	api, hits := newUnavailableStoreApi(t)
+
+	_, err := api.GetBySwatch(context.Background(), models.SwatchRed, nil, petstore.WithShouldRetry(func(petstore.RetryInfo, bool) bool { return false }))
+	if err == nil || hits.Load() != 1 {
+		t.Errorf("expected one request and its error, got %d and %v", hits.Load(), err)
+	}
+	if _, err := api.GetBySwatch(context.Background(), models.SwatchRed, nil); err == nil || hits.Load() != 4 {
+		t.Errorf("expected three more requests and an error, got %d in total and %v", hits.Load(), err)
+	}
+}

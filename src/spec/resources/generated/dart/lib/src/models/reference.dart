@@ -52,6 +52,25 @@ class Reference {
     return v is String ? v : null;
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(int value) onInt,
+    required R Function(String value) onString,
+  }) {
+    if (asInt case final value?) {
+      return onInt(value);
+    }
+    if (asString case final value?) {
+      return onString(value);
+    }
+    throw StateError('The Reference union holds no declared variant');
+  }
+
   /// Converts this union type back to its JSON wire value. A union that holds
   /// nothing, or a value that is not one of its variants, fails with a
   /// [SerializationException] naming the union.
@@ -62,7 +81,7 @@ class Reference {
         'Cannot serialize Reference: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is int || v is String || false)) {
       throw SerializationException(
         'Cannot serialize Reference: ${v.runtimeType} is not a variant of Reference',

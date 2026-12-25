@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.dart;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.model.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -151,27 +152,41 @@ class BetterDartCodegenTest {
   }
 
   @Test
-  void anOAuthAuthenticatorNamesItsOwnVariables() {
+  void anOAuthWrapperReadsItsVariablesAndPassesTheCredentialsInOrder() {
+    final SchemeAuthSpec password =
+        new SchemeAuthSpec(
+            "o",
+            "O",
+            "Password",
+            "OAuth2PasswordAuthenticator",
+            true,
+            List.of("host", "clientId", "clientSecret", "username", "password"),
+            null,
+            null,
+            "https://auth.example.com/token",
+            null,
+            null,
+            null,
+            Map.of("read", ""));
+    final List<Map<String, Object>> entries =
+        List.of(
+            entry("o", "clientId", "P_O_CLIENT_ID"),
+            entry("o", "clientSecret", "P_O_CLIENT_SECRET"),
+            entry("o", "username", "P_O_USERNAME"),
+            entry("o", "password", "P_O_PASSWORD"));
+
     assertThat(
-            BetterDartCodegen.environmentArguments(
-                "OAuth2PasswordAuthenticator",
-                List.of(
-                    entry("o", "clientId", "P_O_CLIENT_ID"),
-                    entry("o", "clientSecret", "P_O_CLIENT_SECRET"),
-                    entry("o", "username", "P_O_USERNAME"),
-                    entry("o", "password", "P_O_PASSWORD"))))
-        .extracting(a -> a.get("argName") + "=" + a.get("envName"))
-        .containsExactly(
-            "clientIdVariable=P_O_CLIENT_ID",
-            "clientSecretVariable=P_O_CLIENT_SECRET",
-            "usernameVariable=P_O_USERNAME",
-            "passwordVariable=P_O_PASSWORD");
-    assertThat(
-            BetterDartCodegen.environmentArguments(
-                "OpenIdConnectAuthenticator",
-                List.of(entry("s", "redirectUri", "P_S_REDIRECT_URI"))))
-        .extracting(a -> a.get("argName") + "=" + a.get("envName"))
-        .containsExactly("redirectUriVariable=P_S_REDIRECT_URI");
+            DartSchemeArguments.SUPER.joined(
+                password, BetterDartCodegen.environmentNames(entries)))
+        .isEqualTo(
+            "host, requireCredential(clientId, 'P_O_CLIENT_ID', 'clientId', environment),"
+                + " requireCredential(clientSecret, 'P_O_CLIENT_SECRET', 'clientSecret', environment),"
+                + " 'https://auth.example.com/token',"
+                + " requireCredential(username, 'P_O_USERNAME', 'username', environment),"
+                + " requireCredential(password, 'P_O_PASSWORD', 'password', environment), ['read']");
+    assertThat(BetterDartCodegen.environmentArguments("OAuth2PasswordAuthenticator", entries))
+        .isEmpty();
+    assertThat(BetterDartCodegen.environmentNames(null)).isEmpty();
     assertThat(BetterDartCodegen.environmentArguments("BearerAuthenticator", null)).isEmpty();
   }
 

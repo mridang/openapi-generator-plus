@@ -96,10 +96,11 @@ import 'package:petstore_client/petstore_client.dart';
 
 Client newClient() {
   final authenticator = OAuth2ClientCredentialsAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'client-id',
-    clientSecret: 'client-secret',
-    tokenUrl: 'https://auth.example.com/token',
+    'https://api.example.com',
+    'client-id',
+    'client-secret',
+    'https://auth.example.com/token',
+    const [],
   );
   return Client(authenticator: authenticator);
 }
@@ -112,13 +113,13 @@ import 'package:petstore_client/petstore_client.dart';
 
 Client newClient() {
   final authenticator = OAuth2AuthorizationCodeAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'client-id',
-    clientSecret: 'client-secret',
-    authorizationUrl: 'https://auth.example.com/authorize',
-    tokenUrl: 'https://auth.example.com/token',
-    redirectUri: 'https://app.example.com/callback',
-    scopes: ['read'],
+    'https://api.example.com',
+    'client-id',
+    'client-secret',
+    'https://auth.example.com/authorize',
+    'https://auth.example.com/token',
+    'https://app.example.com/callback',
+    ['read'],
   );
   return Client(authenticator: authenticator);
 }
@@ -131,12 +132,13 @@ import 'package:petstore_client/petstore_client.dart';
 
 Client newClient() {
   final authenticator = OAuth2PasswordAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'client-id',
-    clientSecret: 'client-secret',
-    tokenUrl: 'https://auth.example.com/token',
-    username: 'username',
-    password: 'password',
+    'https://api.example.com',
+    'client-id',
+    'client-secret',
+    'https://auth.example.com/token',
+    'username',
+    'password',
+    const [],
   );
   return Client(authenticator: authenticator);
 }
@@ -151,10 +153,10 @@ import 'package:petstore_client/petstore_client.dart';
 
 Client newClient() {
   final authenticator = OAuth2ImplicitAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'client-id',
-    authorizationUrl: 'https://auth.example.com/authorize',
-    scopes: ['read'],
+    'https://api.example.com',
+    'client-id',
+    'https://auth.example.com/authorize',
+    ['read'],
   );
   authenticator.setAccessToken('your-access-token');
   return Client(authenticator: authenticator);
@@ -168,12 +170,12 @@ import 'package:petstore_client/petstore_client.dart';
 
 Client newClient() {
   final authenticator = OpenIdConnectAuthenticator(
-    host: 'https://api.example.com',
-    openIdConnectUrl: 'https://auth.example.com/.well-known/openid-configuration',
-    clientId: 'client-id',
-    clientSecret: 'client-secret',
-    redirectUri: 'https://app.example.com/callback',
-    scopes: ['openid'],
+    'https://api.example.com',
+    'https://auth.example.com/.well-known/openid-configuration',
+    'client-id',
+    'client-secret',
+    'https://app.example.com/callback',
+    ['openid'],
   );
   return Client(authenticator: authenticator);
 }
@@ -185,7 +187,7 @@ Client takes one optional credential for each security scheme of the API, named 
 
 ### Credentials from the environment
 
-An authenticator reads a credential you do not pass from an environment variable, once, when it is built. An empty value counts as unset, an explicit argument wins, and a credential found nowhere fails the build of the authenticator with `ArgumentError`. Pass `environment:` a map where there is no process environment, such as the browser.
+The authenticator generated for a security scheme reads a credential you do not pass from an environment variable, once, when it is built. An empty value counts as unset, an explicit argument wins, and a credential found nowhere fails the build of the authenticator with `ArgumentError`. Pass `environment:` a map where there is no process environment, such as the browser.
 
 | Security scheme | Credential | Environment variable |
 |---|---|---|
@@ -249,6 +251,10 @@ The authorization code and OpenID Connect flows use PKCE with S256 (RFC 7636). `
 
 The token manager caches the access token in memory and refreshes it before its declared expiry, by one safety margin of `60` seconds or half of the token's lifetime, whichever is smaller. The margin avoids a race where a token returned by `/token` could be rejected by the API moments later because the clocks of the two services drift. A token valid for 60 seconds is therefore reused for 30 seconds. A token response without `expires_in` is cached until the API answers 401 or the token is invalidated.
 
+#### Saving and revoking a token
+
+An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `setTokenListener` hands you after every grant and refresh, and give it to `restoreToken` before the first call. `setTokenParams` adds parameters such as `audience` to every token request. `revokeToken` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
 #### Client authentication method
 
 OAuth2 clients can transmit their `client_id` and `client_secret` to the token endpoint two ways (RFC 6749 §2.3.1):
@@ -263,10 +269,11 @@ import 'package:petstore_client/petstore_client.dart';
 
 OAuth2ClientCredentialsAuthenticator newAuthenticator() {
   return OAuth2ClientCredentialsAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'client-id',
-    clientSecret: 'client-secret',
-    tokenUrl: 'https://auth.example.com/token',
+    'https://api.example.com',
+    'client-id',
+    'client-secret',
+    'https://auth.example.com/token',
+    const [],
     clientAuthMethod: ClientAuthMethod.basic,
   );
 }
@@ -391,7 +398,7 @@ TransportOptions newTransport() {
 }
 ```
 
-Network errors before a response for GET, HEAD, OPTIONS, TRACE, PUT, DELETE and QUERY (TLS and certificate failures are never retried, and POST and PATCH are sent once), and statuses 408, 409, 429 and 500-599 (not 501) are retried with a backoff of 0.5 s doubling to 8 s with 25% jitter; `Retry-After` (at most 60 s) is honoured, the request timeout is never extended, and a single-use body, or a multipart body with a single-use file part, is never retried.
+Network errors before a response for GET, HEAD, OPTIONS, TRACE, PUT, DELETE and QUERY (TLS and certificate failures are never retried, and POST and PATCH are sent once), and statuses 408, 409, 429 and 500-599 (not 501) are retried with a backoff of 0.5 s doubling to 8 s with 25% jitter; `Retry-After` (at most 60 s) is honoured, the request timeout is never extended, and a single-use body, or a multipart body with a single-use file part, is never retried. `shouldRetry` in the per-call options is given each failed attempt and the decision of the SDK, and its answer decides for that call. An operation whose document sets `x-fern-retries` with `disabled: true` is sent once.
 
 The `clock` argument of the client's constructor injects the clock the SDK reads time from and waits on: an implementation of `Clock` with `now()`, `elapsed()` and `sleep(duration)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. A call hook reads the same clock: `CallInfo.clock` is that clock, and `CallOutcome.duration` is measured on it. `TransportOptions.builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
@@ -524,7 +531,9 @@ Future<void> searchDocumentsCancelled(Client client) async {
 
 ### Per-call options
 
-Every operation takes an options object as its trailing argument, `null` when nothing is set. Besides any query, header, form or cookie parameters it carries `timeout` (milliseconds, end to end), `headers` (replace a header already set), `maxRetries` (`0` turns retries off), `rawQuery`, `rawBody` and `cancellationToken` for that call only. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+`Client(authenticator: authenticator, defaultQueryParams: map)` sets query parameters for every request; one the call sends itself wins.
+
+Every operation takes an options object as its trailing argument, `null` when nothing is set. Besides any query, header, form or cookie parameters it carries `timeout` (milliseconds, end to end), `headers` (replace a header already set), `maxRetries` (`0` turns retries off), `rawQuery`, `rawBody`, `omitHeaders`, `requestUrl`, `shouldRetry` and `cancellationToken` for that call only. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
@@ -542,7 +551,7 @@ Future<void> searchDocumentsWithinTwoSeconds(Client client) async {
 
 ### Undocumented fields and endpoints
 
-Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response. An absolute URL gets the credential of the client only when its scheme, host and port are those of the base URL; `credentialOrigins` allows other origins for one call.
 
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
@@ -569,6 +578,16 @@ Future<Object?> fetchStatus(Client client) async {
   return result.data;
 }
 ```
+
+### Request controls
+
+- **Leave out a default header.** `omitHeaders: ['X-Team']` in the per-call options sends one call as if neither the configuration nor the transport options held a default header of that name, in any case. A header you set on the call itself, and the credential, are still sent.
+- **Call a URL the server returned.** `requestUrl: url` in the per-call options runs an operation against an absolute `http` or `https` URL, such as a saved link or a delta link, and still returns its typed result. The URL takes the place of the base URL, the path and the documented query, so the path and query arguments of that call are not sent. The credential is sent only to the origin (scheme, host and port) of the base URL; your default headers are sent wherever the call goes. On a `...Pages` method the URL is the first page.
+- **Build a request without sending it.** Every operation has an `...AsRequest` variant that returns a `BuiltRequest` with `method`, `url`, `headers` and `body`, for a batch or a sender of your own. It holds the credential, so do not log its headers. Nothing is sent, and the call hook is not called.
+- **Read any response as a stream.** Every operation that returns a decoded body has a `...WithStreamingResponse` variant that returns a `ByteStream` as soon as the headers arrive, with the body unread and undecoded. Close it when you are done.
+- **Name an uploaded file.** `BodySource.ofFile('scan.pdf').withFilename('invoice.pdf').withContentType('application/pdf')` sets the filename and the media type of a multipart file part. Without them the part is sent under the name of its field.
+- **Number the attempts.** `TransportOptions.builder().attemptHeader('X-Attempt-Number')` sends the number of the attempt on every send, `1` for the first, so a server can tell a retry from a first attempt. It is off by default.
+- **Compress request bodies.** `TransportOptions.builder().compressRequests(true)` sends JSON, form and text bodies gzipped. Streamed and multipart bodies are sent as they are, and a body that a server refuses with 415 is sent once more uncompressed. It is off by default.
 
 ### Raw responses, timeouts and the request id
 

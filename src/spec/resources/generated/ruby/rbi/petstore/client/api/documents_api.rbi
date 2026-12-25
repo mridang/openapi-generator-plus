@@ -22,6 +22,12 @@ module Petstore::Client
         ).returns(::Petstore::Client::ApiResult[Models::DocumentShapes])
       end
       def search_documents_with_http_info(options = T.unsafe(nil)); end
+
+      sig { params(options: T.nilable(Options::SearchDocumentsOptions)).returns(::Petstore::Client::ByteStream) }
+      def search_documents_with_streaming_response(options = T.unsafe(nil)); end
+
+      sig { params(options: T.nilable(Options::SearchDocumentsOptions)).returns(::Petstore::Client::BuiltRequest) }
+      def search_documents_as_request(options = T.unsafe(nil)); end
     end
   end
 end

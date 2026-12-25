@@ -25,6 +25,7 @@ public final class DecidedOperationView {
     private final Function<String, Object> decided;
     private UnaryOperator<String> signatureType = UnaryOperator.identity();
     private UnaryOperator<String> docProse = UnaryOperator.identity();
+    private UnaryOperator<String> deprecationDoc = UnaryOperator.identity();
     private UnaryOperator<String> docBlock = UnaryOperator.identity();
     private UnaryOperator<String> literalBody = UnaryOperator.identity();
 
@@ -42,6 +43,45 @@ public final class DecidedOperationView {
     /** Whether the operation is deprecated. */
     public boolean opDeprecated() {
         return operation.isDeprecated;
+    }
+
+    /** The text of the deprecation marker as the language writes prose in documentation. */
+    public String opDeprecationDoc() {
+        return deprecationDoc.apply(deprecationMessage());
+    }
+
+    /** The text of the deprecation marker as the body of a string literal. */
+    public String opDeprecationLiteral() {
+        return literalBody.apply(deprecationMessage());
+    }
+
+    /**
+     * Gives the view the language's spelling of the deprecation text in a documentation comment, which is
+     * one line of text the document wrote.
+     *
+     * @param spelling the spelling of the text
+     * @return this view
+     */
+    public DecidedOperationView withDeprecationSpelling(UnaryOperator<String> spelling) {
+        this.deprecationDoc = spelling;
+        return this;
+    }
+
+    /** The text of the deprecation marker as the document has it. */
+    String deprecationMessage() {
+        final Object message = decided.apply("deprecationMessage");
+        return message == null ? LifecycleNotes.DEPRECATED : String.valueOf(message);
+    }
+
+    /**
+     * The view the generator gave an operation, or a view without decisions when it gave none.
+     *
+     * @param operation the operation
+     * @return the view
+     */
+    public static DecidedOperationView of(CodegenOperation operation) {
+        return operation.vendorExtensions.get("decided") instanceof DecidedOperationView view
+                ? view : new DecidedOperationView(operation, key -> null);
     }
 
     /** The printed return type, or null when the operation returns nothing. */
@@ -69,6 +109,26 @@ public final class DecidedOperationView {
     /** The summary of the operation as the language writes prose in documentation. */
     public String opSummaryDoc() {
         return docProse.apply(operation.summary == null ? "" : operation.summary);
+    }
+
+    /** The summary of the method that returns the full result, as the language writes prose in documentation. */
+    public String opHttpInfoSummaryDoc() {
+        return docProse.apply(OperationProse.withHttpInfo(operation.summary, operation.operationId));
+    }
+
+    /** The description of the options argument, the same in every SDK. */
+    public String opOptionsDoc() {
+        return OperationProse.options(takesParameters());
+    }
+
+    /** The description of the options argument of a method that reads a list page by page. */
+    public String opPageOptionsDoc() {
+        return OperationProse.pageOptions(takesParameters());
+    }
+
+    private boolean takesParameters() {
+        return !operation.queryParams.isEmpty() || !operation.headerParams.isEmpty()
+                || !operation.formParams.isEmpty() || !operation.cookieParams.isEmpty();
     }
 
     /** The notes of the operation as the language writes prose in documentation, or null when it has none. */
@@ -242,6 +302,12 @@ public final class DecidedOperationView {
     @Nullable
     public Object opStreamIsModel() {
         return decided.apply("streamIsModel");
+    }
+
+    /** The decided {@code hasStreamingResponse} of the operation. */
+    @Nullable
+    public Object opHasStreamingResponse() {
+        return decided.apply("hasStreamingResponse");
     }
 
     /** The decided {@code hasPagesMethod} of the operation. */
@@ -513,6 +579,11 @@ public final class DecidedOperationView {
     public String callSpecOperationId() {
         final String original = operation.operationIdOriginal;
         return original == null || original.isEmpty() ? operation.operationId : original;
+    }
+
+    /** Whether the document turns retries off for the operation, whatever the caller asks for (D1102). */
+    public boolean callNeverRetries() {
+        return RetrySwitch.isOff(operation.vendorExtensions);
     }
 
     /** Whether the call takes per-call settings from an options object, required or not. */

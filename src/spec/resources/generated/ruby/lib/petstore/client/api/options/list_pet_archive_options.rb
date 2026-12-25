@@ -15,7 +15,7 @@ module Petstore::Client
       # Options for the list_pet_archive operation.
       #
       # The optional +timeout+ (milliseconds), +headers+, +max_retries+,
-      # +raw_query+ and +raw_body+ members apply to this call alone: a
+      # +raw_query+, +raw_body+, +omit_headers+, +request_url+ and +should_retry+ members apply to this call alone: a
       # +timeout+ replaces the client's end-to-end timeout, +headers+ are sent
       # in addition to (and win over) the client's default headers, and
       # +max_retries+ replaces the client's retry count. When nil, the client's
@@ -29,17 +29,38 @@ module Petstore::Client
       # level of a JSON object body after the documented properties, for a
       # field the specification does not declare. A key named like a documented
       # property replaces its value.
+      #
+      # +omit_headers+: The names of default headers to leave out of this call, in
+      # any case: it is sent as if neither the configuration nor the transport
+      # options held them. A header the call sets itself, and the credential of the
+      # client, are still sent.
+      #
+      # +request_url+: An absolute http or https URL that the server returned, sent
+      # to in place of the base URL, the path and the documented query. The
+      # credential of the client is sent only when the URL has the origin (scheme,
+      # host and port) of the base URL. On a +_pages+ method it is the first page.
+      #
+      # +should_retry+: Decides whether a failed attempt is sent again. It is
+      # called with the {RetryInfo} of the attempt that failed and whether the
+      # SDK would retry it by its own rule, before each retry that is still
+      # possible, and its answer decides: +false+ stops, +true+ retries. It is
+      # not called when no retry is left, when the body can be sent only once,
+      # when the timeout leaves no time for the wait, or after a timeout or a 401. What
+      # it raises ends the call.
       # @param cursor [String]
       class ListPetArchiveOptions
-        attr_reader :cursor, :timeout, :headers, :max_retries, :raw_query, :raw_body
+        attr_reader :cursor, :timeout, :headers, :max_retries, :raw_query, :raw_body, :omit_headers, :request_url, :should_retry
 
-        def initialize(cursor: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil)
+        def initialize(cursor: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil, omit_headers: nil, request_url: nil, should_retry: nil)
           @cursor = cursor
           @timeout = timeout
           @headers = headers&.dup&.freeze
           @max_retries = max_retries
           @raw_query = raw_query
           @raw_body = raw_body
+          @omit_headers = omit_headers&.dup&.freeze
+          @request_url = request_url
+          @should_retry = should_retry
           freeze
         end
       end

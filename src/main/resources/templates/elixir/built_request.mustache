@@ -1,0 +1,45 @@
+{{>api_info}}
+
+defmodule {{moduleName}}.BuiltRequest do
+  @moduledoc """
+  The finished request of an operation that was not sent. The `_as_request` function of an operation
+  returns one, for a batch, a sender of your own or a look at what would go out. Its four values are
+  the arguments of `send_request/5` of `#{inspect({{moduleName}}.ApiClient)}`: the transport adds its
+  own default headers, `User-Agent`, `Accept-Encoding` and request id when it sends them.
+
+  The headers hold the credential of the call. `inspect/1` and `to_string/1` show the method and the
+  URL without its query, never a header or the body.
+  """
+
+  @typedoc """
+  * `method` - The HTTP method, as an atom such as `:get`.
+  * `url` - The full URL, the query included.
+  * `headers` - The headers of the call, the credential included.
+  * `body` - A binary with the serialised body, a `#{inspect({{moduleName}}.BodySource)}` for a binary
+    or multipart body, or `nil` for none.
+  """
+  @type t :: %__MODULE__{
+          method: atom(),
+          url: String.t(),
+          headers: %{optional(String.t()) => String.t()},
+          body: binary() | {{moduleName}}.BodySource.t() | nil
+        }
+
+  @enforce_keys [:method, :url]
+  defstruct [:method, :url, :body, headers: %{}]
+
+  @doc false
+  @spec describe(t()) :: String.t()
+  def describe(%__MODULE__{method: method, url: url}) do
+    shown = {{moduleName}}.DefaultApiClient.redact_url(url)
+    "BuiltRequest[method: #{method |> to_string() |> String.upcase()}, url: #{shown}]"
+  end
+end
+
+defimpl Inspect, for: {{moduleName}}.BuiltRequest do
+  def inspect(request, _opts), do: {{moduleName}}.BuiltRequest.describe(request)
+end
+
+defimpl String.Chars, for: {{moduleName}}.BuiltRequest do
+  def to_string(request), do: {{moduleName}}.BuiltRequest.describe(request)
+end

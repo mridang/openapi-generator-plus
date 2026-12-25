@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// AdoptionResult The decision on an adoption, discriminated by outcome
+/// The decision on an adoption, discriminated by outcome
 public struct AdoptionResult: Codable, @unchecked Sendable {
   private let _value: Any
 
@@ -53,6 +53,29 @@ public struct AdoptionResult: Codable, @unchecked Sendable {
   /// The held value as a `RejectedAdoption`, or nil when this union holds another variant.
   public var asRejectedAdoption: RejectedAdoption? {
     return _value as? RejectedAdoption
+  }
+
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onApprovedAdoption: Called with a `ApprovedAdoption`.
+  ///   - onRejectedAdoption: Called with a `RejectedAdoption`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onApprovedAdoption: (ApprovedAdoption) throws -> R,
+    onRejectedAdoption: (RejectedAdoption) throws -> R
+  ) rethrows -> R {
+    if let value = asApprovedAdoption {
+      return try onApprovedAdoption(value)
+    }
+    if let value = asRejectedAdoption {
+      return try onRejectedAdoption(value)
+    }
+    preconditionFailure("The AdoptionResult union holds no declared variant")
   }
 
   public init(from decoder: Decoder) throws {

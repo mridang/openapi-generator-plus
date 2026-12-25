@@ -224,6 +224,24 @@ import Testing
     #expect(result.asReservationReceipt?.receiptCode == "C1")
   }
 
+  /* The bytes of a 200 and the receipt of a 202 are the two members of one result. */
+  // bhv: serialization861
+  @Test("a binary success body beside a JSON one is the bytes member of the union")
+  func testABinarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion() async throws {
+    for status in [200, 203] {
+      let file = try await storeApiForMock(
+        statusCode: status, body: "c2hlbGY=", contentType: "application/octet-stream"
+      ).exportShelves()
+      #expect(file.asData == Data("shelf".utf8))
+    }
+    for status in [202, 203] {
+      let accepted = try await storeApiForMock(
+        statusCode: status, body: "{\"receiptCode\":\"R-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}"
+      ).exportShelves()
+      #expect(accepted.asReservationReceipt?.receiptCode == "R-1")
+    }
+  }
+
   /* Per-call options are values: changing a copy of a field leaves the built options as they were. */
   // bhv: options063
   @Test("a built per call options object cannot have its fields changed")
@@ -383,6 +401,48 @@ import Testing
 
     #expect(mockClient.lastURL == "https://example.com/store/by-swatch/blue")
     #expect(mockClient.lastHeaders["Preferred-Swatch"] == nil)
+  }
+
+  private func storeApi(_ server: LoopbackServer) -> StoreApi {
+    let config = ConfigurationBuilder().baseURL(server.origin).build()
+    return StoreApi(apiClient: DefaultApiClient(), config: config)
+  }
+
+  // bhv: retries976
+  @Test(
+    "an operation whose document turns retries off is sent once whatever max retries and shouldRetry say"
+  )
+  func testAnOperationWhoseDocumentTurnsRetriesOffIsSentOnceWhateverMaxRetriesAndShouldRetrySay()
+    async throws
+  {
+    let server = try LoopbackServer { _, _ in
+      LoopbackResponse(status: 503, headers: ["Retry-After": "0"])
+    }
+    defer { server.stop() }
+    let api = storeApi(server)
+    await #expect(throws: ApiException.self) {
+      try await api.createAccount(
+        account: Account(username: "u", password: "p"),
+        options: CreateAccountOptions(maxRetries: 3, shouldRetry: { _, _ in true }))
+    }
+    #expect(server.requests.count == 1)
+  }
+
+  // bhv: retries977
+  @Test("the shouldRetry of the per call options decides for that call only")
+  func testTheShouldRetryOfThePerCallOptionsDecidesForThatCallOnly() async throws {
+    let server = try LoopbackServer { _, _ in
+      LoopbackResponse(status: 503, headers: ["Retry-After": "0"])
+    }
+    defer { server.stop() }
+    let api = storeApi(server)
+    await #expect(throws: ApiException.self) {
+      try await api.getBySwatch(
+        pathSwatch: .blue, options: GetBySwatchOptions(shouldRetry: { _, _ in false }))
+    }
+    #expect(server.requests.count == 1)
+    await #expect(throws: ApiException.self) { try await api.getBySwatch(pathSwatch: .blue) }
+    #expect(server.requests.count == 4)
   }
 
   /* An operation under a path item that declares its own servers is sent to the server chosen from them. */

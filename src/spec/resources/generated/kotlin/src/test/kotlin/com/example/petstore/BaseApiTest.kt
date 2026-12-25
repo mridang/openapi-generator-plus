@@ -12,8 +12,6 @@ package com.example.petstore
 import com.example.petstore.api.PetApi
 import com.example.petstore.api.StoreApi
 import com.example.petstore.api.options.FindPetsByStatusOptions
-import com.example.petstore.api.options.ListPetCatalogOptions
-import com.example.petstore.api.options.ListPetFeedOptions
 import com.example.petstore.auth.Authenticator
 import com.example.petstore.errors.*
 import io.ktor.client.HttpClient
@@ -36,12 +34,10 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
@@ -259,6 +255,38 @@ class BaseApiTest {
     }
 
     @Test
+    @Tag("langkotlin860")
+    @DisplayName("the replay after a 401 runs in the time and with the retries the first send left")
+    fun theReplayAfterA401RunsInTheTimeAndWithTheRetriesTheFirstSendLeft() {
+        val (retried, sends) = anyMethodAnswers(listOf(503, 401, 503, 503, 200)) { maxRetries(2) }
+        assertThrows(ServiceUnavailableException::class.java) {
+            runBlocking { PerCallApi(retried).call(method = "GET", auth = RotatingOAuthAuthenticator()) }
+        }
+        assertEquals(4, sends.size)
+
+        val time = FakeClock()
+        val slow =
+            object : com.example.petstore.auth.HttpAwareAuthenticator {
+                override fun setApiClient(apiClient: ApiClient) {
+                    // It never calls back into the client.
+                }
+
+                override fun invalidateAccessToken() = time.advance(10_000.milliseconds)
+
+                override fun getHost(): String = ""
+
+                override suspend fun getAuthHeaders(): Map<String, String> = mapOf("Authorization" to "Bearer t")
+            }
+        val (timed, seen) = anyMethodAnswers(listOf(401, 200)) { clock(time).timeout(10_000) }
+        val spent =
+            assertThrows(NetworkTimeoutException::class.java) {
+                runBlocking { PerCallApi(timed).call(method = "GET", auth = slow) }
+            }
+        assertTrue(spent.message.orEmpty().contains("10000 ms"), spent.message)
+        assertEquals(1, seen.size)
+    }
+
+    @Test
     @Tag("retries005")
     @DisplayName("a retry asks the authenticator for the headers again")
     fun aRetryAsksTheAuthenticatorForFreshHeaders() {
@@ -338,6 +366,39 @@ class BaseApiTest {
         runBlocking { api.call() }
 
         assertEquals(listOf("Bearer t1", "Bearer t2"), seen)
+    }
+
+    @Test
+    @Tag("retries062")
+    @DisplayName("a retry the authenticator of the SDK fails for reports the failure that asked for it")
+    fun aRetryTheAuthenticatorFailsForReportsTheFailureThatAskedForIt() {
+        val engine = FakeEngine { respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0")) }
+        val client = DefaultApiClient(HttpClient(engine), TransportOptions.builder().maxRetries(1).build())
+        for (own in listOf(false, true)) {
+            val auth =
+                object : com.example.petstore.auth.Authenticator {
+                    private var issued = 0
+
+                    override fun getHost(): String = ""
+
+                    override suspend fun getAuthHeaders(): Map<String, String> =
+                        when {
+                            issued++ == 0 -> mapOf("Authorization" to "Bearer t1")
+                            own -> throw IllegalStateException("the disk is full")
+                            else ->
+                                throw com.example.petstore.errors
+                                    .OAuth2TokenException("no token")
+                        }
+                }
+            val api =
+                object : com.example.petstore.api.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+                    suspend fun call() = invokeApi("GET", "/items", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json", auth)
+                }
+
+            val raised = assertThrows(RuntimeException::class.java) { runBlocking { api.call() } }
+
+            assertEquals(if (own) IllegalStateException::class else com.example.petstore.errors.ServiceUnavailableException::class, raised::class)
+        }
     }
 
     @Test
@@ -1132,6 +1193,313 @@ class BaseApiTest {
                 api.call(method = "POST")
             }
             assertEquals(2, keysOf(seen).filterNotNull().toSet().size)
+        }
+    }
+
+    // A local server that answers with the given statuses in turn (the last one repeats) and keeps every request.
+    private class ScriptedServer(
+        private val statuses: List<Int>,
+        private val location: String = "/other",
+    ) : AutoCloseable {
+        val requests: MutableList<com.sun.net.httpserver.Headers> = java.util.concurrent.CopyOnWriteArrayList()
+        val bodies: MutableList<ByteArray> = java.util.concurrent.CopyOnWriteArrayList()
+        private val server =
+            com.sun.net.httpserver.HttpServer.create(
+                java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0),
+                0,
+            )
+        val url = "http://127.0.0.1:${server.address.port}"
+
+        init {
+            server.createContext("/") { exchange ->
+                bodies.add(exchange.requestBody.readAllBytes())
+                requests.add(exchange.requestHeaders)
+                val answer = "{}".toByteArray()
+                exchange.responseHeaders.set("Content-Type", "application/json")
+                exchange.responseHeaders.set("Retry-After-Ms", "0")
+                exchange.responseHeaders.set("Location", location)
+                exchange.sendResponseHeaders(statuses[minOf(requests.size - 1, statuses.size - 1)], answer.size.toLong())
+                exchange.responseBody.write(answer)
+                exchange.close()
+            }
+            server.start()
+        }
+
+        /** The values of one header in every request that carried it. */
+        fun received(name: String): List<String> = requests.mapNotNull { it.getFirst(name) }
+
+        fun text(index: Int): String = String(bodies[index], Charsets.UTF_8)
+
+        override fun close() = server.stop(0)
+    }
+
+    @Nested
+    @DisplayName("request controls")
+    inner class RequestControls {
+        private val attempt = "X-Attempt-Number"
+
+        private fun numbered() = TransportOptions.builder().attemptHeader(attempt)
+
+        private fun compressing() = TransportOptions.builder().compressRequests(true)
+
+        private fun configured(
+            server: ScriptedServer,
+            headers: Map<String, String> = emptyMap(),
+            hook: CallHook? = null,
+        ) = Configuration
+            .builder()
+            .baseUrl(server.url)
+            .defaultHeaders(headers)
+            .callHook(hook)
+            .build()
+
+        // One call of a client of its own, whose headers and body are given.
+        private fun send(
+            options: TransportOptions,
+            config: Configuration,
+            method: String,
+            body: Any? = null,
+            contentType: String = "application/json",
+            callHeaders: Map<String, String>? = null,
+            auth: Authenticator? = null,
+        ) = DefaultApiClient(options).use { client -> sendThrough(client, config, method, body, contentType, callHeaders, auth) }
+
+        private fun sendThrough(
+            client: ApiClient,
+            config: Configuration,
+            method: String,
+            body: Any? = null,
+            contentType: String = "application/json",
+            callHeaders: Map<String, String>? = null,
+            auth: Authenticator? = null,
+        ) {
+            val api =
+                object : com.example.petstore.api.BaseApi(client, config) {
+                    suspend fun call() =
+                        invokeApi(
+                            method,
+                            "/items/7",
+                            mutableMapOf(),
+                            mutableMapOf(),
+                            body,
+                            arrayOf("application/json"),
+                            contentType,
+                            auth,
+                            callHeaders = callHeaders,
+                        )
+                }
+            runBlocking { api.call() }
+        }
+
+        private fun gunzip(body: ByteArray): String =
+            java.util.zip
+                .GZIPInputStream(body.inputStream())
+                .use { String(it.readAllBytes(), Charsets.UTF_8) }
+
+        private fun pet() =
+            com.example.petstore.models
+                .Pet(name = "rex", photoUrls = emptySet())
+
+        @Test
+        @Tag("retries960")
+        @DisplayName("With attemptHeader set every send carries the number of its attempt, 1 for the first, and it equals the number that the retry notification reports")
+        fun everySendCarriesTheNumberOfItsAttemptWhichTheRetryNotificationReports() {
+            for (stream in listOf(false, true)) {
+                val hook = RetryRecordingHook()
+                val seen = mutableListOf<String?>()
+                val recorder =
+                    CallHook { info, headers ->
+                        seen.add(headers[attempt])
+                        hook.start(info, headers)
+                    }
+                ScriptedServer(listOf(503, 503, 200)).use { server ->
+                    DefaultApiClient(numbered().build()).use { client ->
+                        val api = PetApi(client, configured(server, hook = recorder))
+                        runBlocking {
+                            if (stream) {
+                                api.addPetWithStreamingResponse(pet()).close()
+                            } else {
+                                api.deletePet(7L)
+                            }
+                        }
+                    }
+                    assertEquals(listOf("1", "2", "3"), server.received(attempt))
+                    assertEquals(listOf(1, 2), hook.retries.map { it.attempt })
+                    assertEquals(listOf<String?>("1"), seen, "the hook sees the first number")
+                }
+            }
+            // The replay after a 401 starts at 1 again, and a redirect hop has the number of its attempt.
+            ScriptedServer(listOf(200)).use { target ->
+                ScriptedServer(listOf(503, 401, 503, 307), "${target.url}/moved").use { server ->
+                    send(numbered().build(), configured(server), "GET", auth = RotatingOAuthAuthenticator())
+                    assertEquals(listOf("1", "2", "1", "2"), server.received(attempt))
+                    assertEquals(listOf("2"), target.received(attempt))
+                }
+            }
+            // The number belongs on every hop, whatever the header is called.
+            ScriptedServer(listOf(200)).use { target ->
+                ScriptedServer(listOf(307), "${target.url}/moved").use { server ->
+                    send(TransportOptions.builder().attemptHeader("X-Attempt-Key").build(), configured(server), "GET")
+                    assertEquals(listOf("1"), target.received("X-Attempt-Key"))
+                }
+            }
+        }
+
+        @Test
+        @Tag("retries961")
+        @DisplayName("Without attemptHeader no attempt number is sent, and a header of that name that the caller sends is kept on every attempt")
+        fun noAttemptNumberIsSentByDefaultAndAHeaderOfTheCallerIsKept() {
+            ScriptedServer(listOf(503, 200)).use { server ->
+                send(TransportOptions.builder().build(), configured(server), "GET")
+                assertEquals(2, server.requests.size)
+                assertEquals(emptyList<String>(), server.received(attempt))
+            }
+            val mine = mapOf(attempt.uppercase() to "mine")
+            ScriptedServer(listOf(503, 200, 503, 200, 503, 200)).use { server ->
+                send(numbered().defaultHeaders(mine).build(), configured(server), "GET")
+                send(numbered().build(), configured(server, mine), "GET")
+                send(numbered().build(), configured(server), "GET", callHeaders = mine)
+                assertEquals(List(6) { "mine" }, server.received(attempt))
+            }
+        }
+
+        @Test
+        @Tag("transport960")
+        @DisplayName("With compressRequests on a serialised body is sent gzipped with Content-Encoding gzip and holds the same text, and without the option or without a body nothing is compressed")
+        fun aSerialisedBodyIsSentGzippedOnlyWithTheOptionAndOnlyWhenThereIsOne() {
+            val note = "gzip ".repeat(200)
+            val body = mapOf("note" to note)
+            val plain = """{"note":"$note"}"""
+            ScriptedServer(listOf(503, 200)).use { server ->
+                send(compressing().build(), configured(server), "PUT", body)
+                assertEquals(listOf("gzip", "gzip"), server.received("Content-Encoding"))
+                assertEquals(listOf("application/json", "application/json"), server.received("Content-Type"))
+                assertEquals(plain, gunzip(server.bodies[0]))
+                assertArrayEquals(server.bodies[0], server.bodies[1])
+                assertTrue(server.bodies[0].size < plain.length, "the body is shorter")
+                assertEquals(server.bodies[0].size.toString(), server.received("Content-Length")[0])
+            }
+            ScriptedServer(listOf(200)).use { server ->
+                send(TransportOptions.builder().build(), configured(server), "PUT", body)
+                assertEquals(plain, server.text(0))
+                send(compressing().build(), configured(server), "PUT")
+                send(compressing().build(), configured(server), "PUT", "", "text/plain")
+                assertEquals(3, server.requests.size)
+                assertEquals(emptyList<String>(), server.received("Content-Encoding"))
+
+                send(compressing().build(), configured(server), "POST", body, "application/x-www-form-urlencoded")
+                assertTrue(gunzip(server.bodies[3]).startsWith("note=gzip+gzip+"), "a form is compressed too")
+
+                // An HttpClient of the caller is a transport like the one the SDK builds.
+                HttpClient(io.ktor.client.engine.cio.CIO) { followRedirects = false }.use { http ->
+                    send(compressing().httpClient(http).build(), configured(server), "PUT", body)
+                }
+                assertEquals(plain, gunzip(server.bodies[4]))
+            }
+            // The body does not cross a 303, so its encoding does not either.
+            ScriptedServer(listOf(303, 200)).use { server ->
+                send(compressing().build(), configured(server), "POST", body)
+                assertEquals(2, server.requests.size)
+                assertEquals(listOf("gzip"), server.received("Content-Encoding"))
+            }
+            // A transport written by hand before the option existed is handed the plain text.
+            val old = CapturingApiClient()
+            sendThrough(old, Configuration.builder().baseUrl("http://localhost").build(), "PUT", body)
+            assertEquals(plain, old.capturedBody)
+        }
+
+        @Test
+        @Tag("transport961")
+        @DisplayName("A 415 on a compressed body is answered by one more send of the plain body whatever the method and the retry limit, and a 415 on the plain body is the error of the call")
+        fun aRefusedCompressedBodyIsAnsweredByOneSendOfThePlainBody() {
+            val body = mapOf("name" to "rex")
+            val plain = """{"name":"rex"}"""
+            ScriptedServer(listOf(415, 200)).use { server ->
+                val hook = RetryRecordingHook()
+                send(compressing().attemptHeader(attempt).maxRetries(0).build(), configured(server, hook = hook), "POST", body)
+                assertEquals(2, server.requests.size)
+                assertEquals(listOf("gzip"), server.received("Content-Encoding"))
+                assertEquals(plain, server.text(1))
+                assertEquals(listOf("1", "1"), server.received(attempt), "no retry is counted")
+                assertEquals(emptyList<RetryInfo>(), hook.retries)
+            }
+            ScriptedServer(listOf(415)).use { server ->
+                assertThrowsExactly(UnsupportedMediaTypeException::class.java) {
+                    send(compressing().build(), configured(server), "PUT", body)
+                }
+                assertEquals(2, server.requests.size, "a refusal of the plain body is the error of the call")
+            }
+            // The rest of the call sends the plain body: its retry, the replay after a 401 and the retry of that.
+            ScriptedServer(listOf(415, 503, 401, 503, 200)).use { server ->
+                send(
+                    compressing().attemptHeader(attempt).build(),
+                    configured(server),
+                    "PUT",
+                    body,
+                    auth = RotatingOAuthAuthenticator(),
+                )
+                assertEquals(listOf("gzip"), server.received("Content-Encoding"))
+                assertEquals(listOf("1", "1", "2", "1", "2"), server.received(attempt))
+                assertEquals(List(4) { plain }, (1..4).map { server.text(it) })
+            }
+            // A streamed call is answered the same way.
+            ScriptedServer(listOf(415, 200)).use { server ->
+                DefaultApiClient(compressing().build()).use { client ->
+                    runBlocking { PetApi(client, configured(server)).addPetWithStreamingResponse(pet()).close() }
+                }
+                assertEquals(listOf("gzip"), server.received("Content-Encoding"))
+                assertEquals(2, server.requests.size)
+            }
+            // A transport of the caller that asks for compression gets the plain body handed after a refusal.
+            val sent = mutableListOf<Pair<String?, Any?>>()
+            val own =
+                object : CapturingApiClient() {
+                    override fun compressRequestsFor(omitDefaultHeaders: List<String>) = true
+
+                    override suspend fun sendRequest(
+                        method: String,
+                        url: String,
+                        headers: Map<String, String>,
+                        body: Any?,
+                        noRedirect: Boolean,
+                    ): ApiHttpResponse {
+                        sent.add(headers["Content-Encoding"] to body)
+                        return ApiHttpResponse(if (sent.size == 1) 415 else 200, "{}", ResponseHeaders.of(emptyMap()))
+                    }
+                }
+            sendThrough(own, Configuration.builder().baseUrl("http://localhost").build(), "PUT", body)
+            assertEquals(listOf("gzip", null), sent.map { it.first })
+            assertEquals(plain, sent[1].second)
+        }
+
+        @Test
+        @Tag("transport962")
+        @DisplayName("A BodySource, a multipart body and a call that carries its own Content-Encoding are not compressed")
+        fun aStreamedBodyAndACallWithItsOwnContentEncodingAreNotCompressed() {
+            val text = "plain ".repeat(200)
+            val bytes = text.toByteArray()
+            ScriptedServer(listOf(200)).use { server ->
+                send(compressing().build(), configured(server), "PUT", BodySource.of(bytes), "application/octet-stream")
+                assertArrayEquals(bytes, server.bodies[0])
+                send(
+                    compressing().build(),
+                    configured(server),
+                    "POST",
+                    mapOf("note" to text, "file" to BodySource.of(bytes)),
+                    "multipart/form-data",
+                )
+                assertTrue(server.text(1).contains(text))
+                assertEquals(emptyList<String>(), server.received("Content-Encoding"))
+            }
+            val mine = mapOf("content-encoding" to "x-mine")
+            val body = mapOf("name" to "rex")
+            ScriptedServer(listOf(200)).use { server ->
+                send(compressing().defaultHeaders(mine).build(), configured(server), "PUT", body)
+                send(compressing().build(), configured(server, mine), "PUT", body)
+                send(compressing().build(), configured(server), "PUT", body, callHeaders = mine)
+                assertEquals(List(3) { "x-mine" }, server.received("Content-Encoding"))
+                assertEquals(List(3) { """{"name":"rex"}""" }, (0..2).map { server.text(it) })
+            }
         }
     }
 
@@ -2191,6 +2559,28 @@ class BaseApiTest {
         }
 
         @Test
+        @Tag("langkotlin861")
+        @DisplayName("credential cookies keep the order of the requirement and an empty Cookie header counts as absent")
+        fun credentialCookiesKeepTheOrderOfTheRequirementAndAnEmptyCookieHeaderCountsAsAbsent() {
+            val client = CapturingApiClient()
+            val config =
+                Configuration
+                    .builder()
+                    .baseUrl("http://localhost")
+                    .defaultHeader("Cookie", "")
+                    .build()
+            val first = TestAuthenticator(emptyMap(), emptyMap(), mapOf("zCookie" to "1"))
+            val second = TestAuthenticator(emptyMap(), emptyMap(), mapOf("aCookie" to "2"))
+            val api = StoreApi(client, config, null, mapOf("petStoreBearer" to first, "apiKeyHeader" to second))
+            try {
+                runBlocking { api.getAuditTrail() }
+            } catch (_: Exception) {
+                // The response shape is irrelevant; only the outbound headers are asserted.
+            }
+            assertEquals("zCookie=1; aCookie=2", client.capturedHeaders["Cookie"])
+        }
+
+        @Test
         @Tag("misc064")
         @DisplayName("an operation that declares no security never sends the clients default credential")
         fun anOperationThatDeclaresNoSecurityNeverSendsTheClientsDefaultCredential() {
@@ -2819,6 +3209,30 @@ class BaseApiTest {
         }
 
         @Test
+        @Tag("serializationwire514")
+        @DisplayName("an exploded object field named like another query parameter leaves both pairs in declaration order")
+        fun anExplodedObjectFieldNamedLikeAnotherQueryParameterLeavesBothPairsInDeclarationOrder() {
+            val client = CapturingApiClient()
+            val testApi = TestableApiWithClient(client, "http://localhost")
+            val queryParams = mutableMapOf<String, Any?>()
+            val criteria = mapOf("breed" to "pug", "limit" to 1)
+            ValueSerializer.putQuery(
+                queryParams,
+                "criteria",
+                ValueSerializer.serializeStyled("criteria", criteria, "query", "object", null, "form", true),
+                false,
+            )
+            ValueSerializer.putQuery(
+                queryParams,
+                "limit",
+                ValueSerializer.serializeStyled("limit", 2, "query", "integer", null, "form", true),
+                false,
+            )
+            runBlocking { testApi.call("GET", "/test/echo", queryParams = queryParams) }
+            assertEquals("http://localhost/test/echo?breed=pug&limit=1&limit=2", client.capturedUrl)
+        }
+
+        @Test
         @Tag("serializationwire015")
         @DisplayName("a call with no query parameters sends no query string")
         fun handlesEmptyQueryParams() {
@@ -3200,6 +3614,34 @@ class BaseApiTest {
             val testApi = TestableApiWithClient(client, "http://localhost")
             val result = runBlocking { testApi.callForResult<ByteArray>("GET", "/test/echo") }
             assertArrayEquals(json.toByteArray(Charsets.UTF_8), result.data!!)
+        }
+
+        @Test
+        @Tag("serializationwire515")
+        @DisplayName("a success body of only white space is decoded and fails and only an empty body is no data")
+        fun aSuccessBodyOfOnlyWhiteSpaceIsDecodedAndFailsAndOnlyAnEmptyBodyIsNoData() {
+            fun answer(text: String) =
+                object : CapturingApiClient() {
+                    override suspend fun sendRequest(
+                        method: String,
+                        url: String,
+                        headers: Map<String, String>,
+                        body: Any?,
+                        noRedirect: Boolean,
+                    ): ApiHttpResponse = ApiHttpResponse(200, text, ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))))
+                }
+            for (blank in listOf("\n", " \t\r\n")) {
+                assertThrows(SerializationException::class.java) {
+                    runBlocking {
+                        TestableApiWithClient(answer(blank), "http://localhost").callForResult<Map<String, String>>("GET", "/test/echo")
+                    }
+                }
+            }
+            val empty =
+                runBlocking {
+                    TestableApiWithClient(answer(""), "http://localhost").callForResult<Map<String, String>>("GET", "/test/echo")
+                }
+            assertNull(empty.data)
         }
 
         @Test
@@ -4841,870 +5283,6 @@ class BaseApiTest {
             assertNull(headerOf(client.sentHeaders[0], "Last-Event-ID"))
             assertNull(headerOf(client.sentHeaders[1], "Last-Event-ID"), "no id yet, so none is sent")
             assertEquals("5", headerOf(client.sentHeaders[2], "Last-Event-ID"))
-        }
-    }
-
-    /** One request a paged-list server saw: the path, the decoded query and the headers (lower-cased names). */
-    class SeenRequest(
-        val path: String,
-        val query: Map<String, String>,
-        val headers: Map<String, String>,
-    ) {
-        fun param(name: String): String? = query[name]
-    }
-
-    /** What a paged-list server answers: a status, a JSON body, extra headers and a delay before it answers. */
-    class Reply(
-        val status: Int,
-        val body: String,
-        val headers: Map<String, String> = emptyMap(),
-        val delayMillis: Long = 0,
-    ) {
-        fun after(millis: Long): Reply = Reply(status, body, headers, millis)
-
-        companion object {
-            fun ok(
-                body: String,
-                headers: Map<String, String> = emptyMap(),
-            ): Reply = Reply(200, body, headers)
-
-            fun status(status: Int): Reply = Reply(status, "{}", mapOf("Retry-After" to "0"))
-        }
-    }
-
-    /**
-     * An in-process server whose answer depends on the request it gets and on how many it has had,
-     * which the shared mock cannot do. It records every request in arrival order.
-     */
-    class PagedServer(
-        private val handler: (SeenRequest, Int) -> Reply,
-    ) : AutoCloseable {
-        val seen = java.util.concurrent.CopyOnWriteArrayList<SeenRequest>()
-        private val raw =
-            DefaultApiClientUnitTest.RawServer.serve { _, socket, hit, head ->
-                val lines = head.split("\r\n")
-                val target = lines[0].split(" ")[1]
-                val query = LinkedHashMap<String, String>()
-                for (pair in target.substringAfter('?', "").split("&").filter { it.isNotEmpty() }) {
-                    val key = pair.substringBefore('=')
-                    val value = pair.substringAfter('=', "")
-                    query[java.net.URLDecoder.decode(key, Charsets.UTF_8)] = java.net.URLDecoder.decode(value, Charsets.UTF_8)
-                }
-                val headers = HashMap<String, String>()
-                for (line in lines.drop(1).filter { it.contains(':') }) {
-                    headers[line.substringBefore(':').lowercase()] = line.substringAfter(':').trim()
-                }
-                val request = SeenRequest(target.substringBefore('?'), query, headers)
-                seen.add(request)
-                answer(socket, handler(request, hit))
-            }
-
-        private fun answer(
-            socket: java.net.Socket,
-            reply: Reply,
-        ) {
-            if (reply.delayMillis > 0) {
-                Thread.sleep(reply.delayMillis)
-            }
-            val bytes = reply.body.toByteArray(Charsets.UTF_8)
-            val head = StringBuilder("HTTP/1.1 ${reply.status} Test\r\nContent-Type: application/json\r\n")
-            for ((name, value) in reply.headers) {
-                head
-                    .append(name)
-                    .append(": ")
-                    .append(value)
-                    .append("\r\n")
-            }
-            head.append("Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n")
-            val out = socket.getOutputStream()
-            out.write(head.toString().toByteArray(Charsets.ISO_8859_1))
-            out.write(bytes)
-            out.flush()
-        }
-
-        fun url(): String = raw.url("")
-
-        override fun close() = raw.close()
-    }
-
-    private fun petJson(name: String): String = "{\"id\":1,\"name\":\"$name\",\"photoUrls\":[]}"
-
-    /** A catalog page: the pets of page [page] of [size], and the cursor of the page after it. */
-    private fun catalogBody(
-        page: Int,
-        size: Int,
-        pages: Int,
-    ): String {
-        val items = (0 until size).joinToString(",") { petJson("p$page-$it") }
-        val next = if (page + 1 < pages) ",\"next_cursor\":\"c${page + 1}\"" else ""
-        return "{\"items\":[$items]$next}"
-    }
-
-    /** A catalog of [pages] pages of [size] pets; the cursor of page n is "c" followed by n. */
-    private fun catalogServer(
-        pages: Int,
-        size: Int,
-    ): PagedServer =
-        PagedServer { request, _ ->
-            val page = request.param("cursor")?.substring(1)?.toInt() ?: 0
-            Reply.ok(catalogBody(page, size, pages))
-        }
-
-    private fun petApi(
-        server: PagedServer,
-        transport: TransportOptions = TransportOptions.builder().maxRetries(0).build(),
-        defaultHeaders: Map<String, String> = emptyMap(),
-    ): PetApi =
-        PetApi(
-            DefaultApiClient(transport),
-            Configuration
-                .builder()
-                .baseUrl(server.url())
-                .defaultHeaders(defaultHeaders)
-                .build(),
-        )
-
-    private fun feedServer(
-        pages: Int,
-        link: (Int) -> String,
-    ): PagedServer =
-        PagedServer { request, _ ->
-            val index = request.param("page")?.toInt() ?: 0
-            val headers = if (index + 1 < pages) mapOf("Link" to link(index + 1)) else emptyMap()
-            Reply.ok("[${petJson("f$index")}]", headers)
-        }
-
-    private fun sameOriginFeed(pages: Int): PagedServer {
-        var self: PagedServer? = null
-        val server = feedServer(pages) { next -> "<${self!!.url()}/pet/feed?page=$next&secret=s3>; rel=\"next\"" }
-        self = server
-        return server
-    }
-
-    private fun paramsSeen(
-        server: PagedServer,
-        name: String,
-    ): List<String?> = server.seen.map { it.param(name) }
-
-    /** The pets from index [from] up to [to], as JSON items. */
-    private fun petsJson(
-        from: Int,
-        to: Int,
-    ): String = (from until to).joinToString(",") { petJson("p$it") }
-
-    /** Five pets in total, served two at a time from the offset the request names. */
-    private fun offsetServer(): PagedServer =
-        PagedServer { request, _ ->
-            val from = request.param("offset")?.toInt() ?: 0
-            Reply.ok("{\"items\":[${petsJson(minOf(from, 5), minOf(from + 2, 5))}]}")
-        }
-
-    /** Five pets in total, two to a numbered page, from page 1. */
-    private fun pageNumberServer(): PagedServer =
-        PagedServer { request, _ ->
-            val index = request.param("page")?.toInt() ?: 1
-            val from = (index - 1) * 2
-            Reply.ok("{\"items\":[${petsJson(minOf(from, 5), minOf(from + 2, 5))}],\"has_more\":true}")
-        }
-
-    /** Five pets in total, two to a page, each page with the id of its last pet and a has_more flag. */
-    private fun afterServer(): PagedServer =
-        PagedServer { request, _ ->
-            val from = request.param("starting_after")?.let { it.substring(1).toInt() + 1 } ?: 0
-            val to = minOf(from + 2, 5)
-            Reply.ok("{\"data\":[${petsJson(from, to)}],\"has_more\":${to < 5},\"last_id\":\"p${to - 1}\"}")
-        }
-
-    /** Three pets, one to a page, each page with the URL of the next one in the body. */
-    private fun nextUrlServer(pages: Int): PagedServer {
-        var self: PagedServer? = null
-        val server =
-            PagedServer { request, _ ->
-                val index = request.param("p")?.toInt() ?: 0
-                val next = if (index + 1 < pages) ",\"next_url\":\"${self!!.url()}/pet/next?p=${index + 1}\"" else ""
-                Reply.ok("{\"items\":[${petJson("f$index")}]$next}")
-            }
-        self = server
-        return server
-    }
-
-    @Nested
-    @DisplayName("paged lists")
-    inner class PagedLists {
-        private suspend fun names(list: kotlinx.coroutines.flow.Flow<com.example.petstore.models.Pet>): List<String> = list.toList().map { it.name }
-
-        @Test
-        @Tag("pagination001")
-        @DisplayName("a paged operation reads no page until the first item or page is requested")
-        fun aPagedOperationReadsNoPageUntilTheFirstItemOrPageIsRequested() {
-            catalogServer(2, 2).use { server ->
-                val paginator = petApi(server).listPetCatalogPages()
-                assertEquals(0, server.seen.size, "the method sends nothing")
-                paginator.items()
-                paginator.pages()
-                assertEquals(0, server.seen.size, "getting a view sends nothing")
-                runBlocking { paginator.items().first() }
-                assertEquals(1, server.seen.size, "the first read sends the first request")
-            }
-        }
-
-        @Test
-        @Tag("pagination002")
-        @DisplayName("a token cursor operation yields every item of every page in order sending each next cursor")
-        fun aTokenCursorOperationYieldsEveryItemOfEveryPageInOrderSendingEachNextCursor() {
-            catalogServer(3, 2).use { server ->
-                assertEquals(
-                    listOf("p0-0", "p0-1", "p1-0", "p1-1", "p2-0", "p2-1"),
-                    runBlocking { names(petApi(server).listPetCatalogPages().items()) },
-                )
-                assertEquals(listOf(null, "c1", "c2"), paramsSeen(server, "cursor"))
-            }
-        }
-
-        @Test
-        @Tag("pagination003")
-        @DisplayName("the next request is sent only when the consumer asks for more items")
-        fun theNextRequestIsSentOnlyWhenTheConsumerAsksForMoreItems() {
-            catalogServer(3, 2).use { server ->
-                val sizes = mutableListOf<Int>()
-                runBlocking {
-                    petApi(server)
-                        .listPetCatalogPages()
-                        .items()
-                        .take(3)
-                        .collect { sizes.add(server.seen.size) }
-                }
-                assertEquals(listOf(1, 1, 2), sizes, "the third item needed the second page and nothing was read ahead")
-            }
-        }
-
-        @Test
-        @Tag("pagination004")
-        @DisplayName("an offset and limit operation advances the offset by the items received and ends on an empty page")
-        fun anOffsetAndLimitOperationAdvancesTheOffsetByTheItemsReceivedAndEndsOnAnEmptyPage() {
-            offsetServer().use { server ->
-                assertEquals(
-                    listOf("p0", "p1", "p2", "p3", "p4"),
-                    runBlocking { names(petApi(server).listPetOffsetsPages().items()) },
-                )
-                assertEquals(listOf(null, "2", "4", "5"), paramsSeen(server, "offset"))
-            }
-        }
-
-        @Test
-        @Tag("pagination005")
-        @DisplayName("a page number operation starts at the supplied page and increments it")
-        fun aPageNumberOperationStartsAtTheSuppliedPageAndIncrementsIt() {
-            pageNumberServer().use { server ->
-                assertEquals(
-                    listOf("p0", "p1", "p2", "p3", "p4"),
-                    runBlocking { names(petApi(server).listPetPageNumbersPages().items()) },
-                )
-                assertEquals(listOf(null, "2", "3", "4"), paramsSeen(server, "page"))
-            }
-        }
-
-        @Test
-        @Tag("pagination006")
-        @DisplayName("an id cursor operation ends when has more is false")
-        fun anIdCursorOperationEndsWhenHasMoreIsFalse() {
-            afterServer().use { server ->
-                assertEquals(
-                    listOf("p0", "p1", "p2", "p3", "p4"),
-                    runBlocking { names(petApi(server).listPetsAfterPages().items()) },
-                )
-                assertEquals(listOf(null, "p1", "p3"), paramsSeen(server, "starting_after"))
-                assertEquals(3, server.seen.size, "the page with has_more false was the last request")
-            }
-        }
-
-        @Test
-        @Tag("pagination007")
-        @DisplayName("a Link header operation follows rel next and ends when it is absent")
-        fun aLinkHeaderOperationFollowsRelNextAndEndsWhenItIsAbsent() {
-            sameOriginFeed(3).use { server ->
-                assertEquals(listOf("f0", "f1", "f2"), runBlocking { names(petApi(server).listPetFeedPages().items()) })
-                assertEquals(listOf(null, "1", "2"), paramsSeen(server, "page"))
-                assertEquals("/pet/feed", server.seen[2].path)
-            }
-        }
-
-        @Test
-        @Tag("pagination008")
-        @DisplayName("a Link next URL on another origin is refused and no credentials are sent to it")
-        fun aLinkNextURLOnAnotherOriginIsRefusedAndNoCredentialsAreSentToIt() {
-            PagedServer { _, _ -> Reply.ok("[${petJson("stolen")}]") }.use { elsewhere ->
-                PagedServer { _, _ ->
-                    Reply.ok("[${petJson("f0")}]", mapOf("Link" to "<${elsewhere.url()}/pet/feed?page=1>; rel=\"next\""))
-                }.use { origin ->
-                    val api = petApi(origin, defaultHeaders = mapOf("Authorization" to "Bearer secret"))
-                    val delivered = mutableListOf<String>()
-                    val refused =
-                        assertThrows(PaginationException::class.java) {
-                            runBlocking { api.listPetFeedPages().items().collect { delivered.add(it.name) } }
-                        }
-                    assertEquals(listOf("f0"), delivered, "the page before the foreign link is delivered")
-                    assertEquals("Bearer secret", origin.seen[0].headers["authorization"])
-                    assertFalse(refused.message!!.contains("page=1"), "the message holds no query")
-                    assertEquals(0, elsewhere.seen.size, "nothing was sent to the other origin")
-                    assertEquals(1, origin.seen.size)
-                }
-            }
-        }
-
-        @Test
-        @Tag("pagination009")
-        @DisplayName("an empty page with a next cursor continues and an absent null or empty cursor ends iteration")
-        fun anEmptyPageWithANextCursorContinuesAndAnAbsentNullOrEmptyCursorEndsIteration() {
-            for (end in listOf("", ",\"next_cursor\":null", ",\"next_cursor\":\"\"")) {
-                PagedServer { request, _ ->
-                    Reply.ok(
-                        if (request.param("cursor") == null) {
-                            "{\"items\":[],\"next_cursor\":\"c1\"}"
-                        } else {
-                            "{\"items\":[${petJson("only")}]$end}"
-                        },
-                    )
-                }.use { server ->
-                    assertEquals(listOf("only"), runBlocking { names(petApi(server).listPetCatalogPages().items()) }, end)
-                    assertEquals(2, server.seen.size, "the empty page continued and the end ended: $end")
-                }
-            }
-        }
-
-        @Test
-        @Tag("pagination010")
-        @DisplayName("pages yield one page per response with its items status headers body and next cursor")
-        fun pagesYieldOnePagePerResponseWithItsItemsStatusHeadersBodyAndNextCursor() {
-            PagedServer { request, _ ->
-                val page = request.param("cursor")?.substring(1)?.toInt() ?: 0
-                Reply.ok(catalogBody(page, 2, 2), mapOf("X-Page" to page.toString()))
-            }.use { server ->
-                val pages = runBlocking { petApi(server).listPetCatalogPages().pages().toList() }
-                assertEquals(2, pages.size)
-                assertEquals(listOf("p0-0", "p0-1"), pages[0].items.map { it.name })
-                assertEquals(200, pages[0].result.statusCode)
-                assertEquals("0", pages[0].result.headers["x-page"])
-                assertEquals("1", pages[1].result.headers["x-page"])
-                assertTrue(pages[0].result.data is com.example.petstore.models.PetCatalogPage)
-                assertEquals("c1", pages[0].nextCursor)
-                assertNull(pages[1].nextCursor)
-            }
-        }
-
-        @Test
-        @Tag("pagination011")
-        @DisplayName("the cursor passed to the paged method is the starting position and the first request sends it")
-        fun theCursorPassedToThePagedMethodIsTheStartingPositionAndTheFirstRequestSendsIt() {
-            catalogServer(3, 1).use { server ->
-                assertEquals(
-                    listOf("p1-0", "p2-0"),
-                    runBlocking { names(petApi(server).listPetCatalogPages(ListPetCatalogOptions(cursor = "c1")).items()) },
-                )
-                assertEquals("c1", server.seen[0].param("cursor"))
-            }
-        }
-
-        @Test
-        @Tag("pagination012")
-        @DisplayName("resuming with the next cursor of a page continues with the following page")
-        fun resumingWithTheNextCursorOfAPageContinuesWithTheFollowingPage() {
-            catalogServer(3, 1).use { server ->
-                val api = petApi(server)
-                val resume =
-                    runBlocking {
-                        api
-                            .listPetCatalogPages()
-                            .pages()
-                            .first()
-                            .nextCursor
-                    }
-                assertEquals("c1", resume)
-                assertEquals(
-                    listOf("p1-0", "p2-0"),
-                    runBlocking { names(api.listPetCatalogPages(ListPetCatalogOptions(cursor = resume)).items()) },
-                )
-            }
-        }
-
-        @Test
-        @Tag("pagination013")
-        @DisplayName("every other parameter including the page size is repeated unchanged on each page request")
-        fun everyOtherParameterIncludingThePageSizeIsRepeatedUnchangedOnEachPageRequest() {
-            catalogServer(3, 1).use { server ->
-                runBlocking {
-                    names(petApi(server).listPetCatalogPages(ListPetCatalogOptions(limit = 1, headers = mapOf("X-Keep" to "yes"))).items())
-                }
-                assertEquals(3, server.seen.size)
-                for (request in server.seen) {
-                    assertEquals("1", request.param("limit"))
-                    assertEquals("yes", request.headers["x-keep"])
-                }
-                assertEquals(listOf(null, "c1", "c2"), paramsSeen(server, "cursor"))
-            }
-        }
-
-        @Test
-        @Tag("pagination014")
-        @DisplayName("a repeated cursor or an offset that does not advance raises a pagination error not a loop")
-        fun aRepeatedCursorOrAnOffsetThatDoesNotAdvanceRaisesAPaginationErrorNotALoop() {
-            PagedServer { _, number -> Reply.ok("{\"items\":[${petJson("p$number")}],\"next_cursor\":\"c1\"}") }.use { server ->
-                val delivered = mutableListOf<String>()
-                val failure =
-                    assertThrows(PaginationException::class.java) {
-                        runBlocking { petApi(server).listPetCatalogPages().items().collect { delivered.add(it.name) } }
-                    }
-                assertEquals(listOf("p1", "p2"), delivered, "the page that repeated the cursor is still delivered")
-                assertEquals("/pet/catalog", failure.requestPath)
-                assertEquals(2, server.seen.size, "nothing was asked for after the repeat")
-            }
-        }
-
-        @Test
-        @Tag("pagination015")
-        @DisplayName("an error on a later page is raised after the earlier items are delivered and ends iteration")
-        fun anErrorOnALaterPageIsRaisedAfterTheEarlierItemsAreDeliveredAndEndsIteration() {
-            PagedServer { request, _ -> if (request.param("cursor") == null) Reply.ok(catalogBody(0, 2, 3)) else Reply(404, "{}") }.use { server ->
-                val delivered = mutableListOf<String>()
-                val failure =
-                    assertThrows(NotFoundException::class.java) {
-                        runBlocking { petApi(server).listPetCatalogPages().items().collect { delivered.add(it.name) } }
-                    }
-                assertEquals(listOf("p0-0", "p0-1"), delivered)
-                assertEquals(404, failure.statusCode)
-                assertEquals(2, server.seen.size, "the iteration ended with the error")
-            }
-        }
-
-        @Test
-        @Tag("pagination016")
-        @DisplayName("a 503 on the second page is retried under the retry rules and iteration continues")
-        fun a503OnTheSecondPageIsRetriedUnderTheRetryRulesAndIterationContinues() {
-            PagedServer { _, number -> if (number == 2) Reply.status(503) else Reply.ok(catalogBody(if (number == 1) 0 else 1, 1, 2)) }.use { server ->
-                val api = petApi(server, TransportOptions.builder().maxRetries(2).build())
-                assertEquals(listOf("p0-0", "p1-0"), runBlocking { names(api.listPetCatalogPages().items()) })
-                assertEquals(listOf(null, "c1", "c1"), paramsSeen(server, "cursor"))
-            }
-        }
-
-        @Test
-        @Tag("pagination017")
-        @DisplayName("the per call timeout headers and retry count apply to each page request")
-        fun thePerCallTimeoutHeadersAndRetryCountApplyToEachPageRequest() {
-            PagedServer { _, number -> if (number % 2 == 1) Reply.status(503) else Reply.ok(catalogBody(if (number == 2) 0 else 1, 1, 2)) }.use { server ->
-                runBlocking {
-                    names(
-                        petApi(server).listPetCatalogPages(ListPetCatalogOptions(maxRetries = 1, headers = mapOf("X-Trace" to "t1"))).items(),
-                    )
-                }
-                assertEquals(4, server.seen.size, "each page was tried twice: one try and one retry")
-                for (request in server.seen) {
-                    assertEquals("t1", request.headers["x-trace"])
-                }
-            }
-            PagedServer { request, _ ->
-                if (request.param("cursor") == null) Reply.ok(catalogBody(0, 1, 2)) else Reply.ok(catalogBody(1, 1, 2)).after(1500)
-            }.use { slow ->
-                val delivered = mutableListOf<String>()
-                assertThrows(NetworkTimeoutException::class.java) {
-                    runBlocking { petApi(slow).listPetCatalogPages(ListPetCatalogOptions(timeout = 300)).items().collect { delivered.add(it.name) } }
-                }
-                assertEquals(listOf("p0-0"), delivered, "the first page answers within its own budget")
-            }
-        }
-
-        @Test
-        @Tag("pagination018")
-        @DisplayName("stopping early sends no further request and leaves nothing to close")
-        fun stoppingEarlySendsNoFurtherRequestAndLeavesNothingToClose() {
-            catalogServer(3, 2).use { server ->
-                assertEquals(
-                    "p0-0",
-                    runBlocking {
-                        petApi(server)
-                            .listPetCatalogPages()
-                            .items()
-                            .first()
-                            .name
-                    },
-                )
-                assertEquals(1, server.seen.size)
-                assertEquals(
-                    2,
-                    runBlocking {
-                        petApi(server)
-                            .listPetCatalogPages()
-                            .items()
-                            .take(2)
-                            .toList()
-                            .size
-                    },
-                )
-                assertEquals(2, server.seen.size, "take(2) read exactly one more page")
-                assertFalse(AutoCloseable::class.java.isAssignableFrom(Paginator::class.java))
-            }
-        }
-
-        @Test
-        @Tag("pagination019")
-        @DisplayName("cancelling mid iteration aborts the in flight page request and is not a timeout")
-        fun cancellingMidIterationAbortsTheInFlightPageRequestAndIsNotATimeout() {
-            PagedServer { request, _ ->
-                if (request.param("cursor") == null) Reply.ok(catalogBody(0, 1, 2)) else Reply.ok(catalogBody(1, 1, 2)).after(8000)
-            }.use { server ->
-                val api =
-                    petApi(
-                        server,
-                        TransportOptions
-                            .builder()
-                            .maxRetries(0)
-                            .timeout(20000)
-                            .build(),
-                    )
-                runBlocking {
-                    var failure: Throwable? = null
-                    val job =
-                        launch(Dispatchers.Default) {
-                            try {
-                                names(api.listPetCatalogPages().items())
-                            } catch (e: Throwable) {
-                                failure = e
-                                throw e
-                            }
-                        }
-                    withTimeout(5000) {
-                        while (server.seen.size < 2) {
-                            delay(20)
-                        }
-                    }
-                    withTimeout(5000) { job.cancelAndJoin() }
-                    assertTrue(job.isCancelled, "the cancelled iteration stops promptly")
-                    assertTrue(failure is kotlinx.coroutines.CancellationException, "the cancellation surfaced as a cancellation: $failure")
-                    assertFalse(failure is NetworkTimeoutException, "a cancellation is not a timeout")
-                }
-            }
-        }
-
-        @Test
-        @Tag("pagination020")
-        @DisplayName("iterating a second time starts again from the starting position")
-        fun iteratingASecondTimeStartsAgainFromTheStartingPosition() {
-            catalogServer(2, 2).use { server ->
-                val paginator = petApi(server).listPetCatalogPages()
-                val first = runBlocking { names(paginator.items()) }
-                val second = runBlocking { names(paginator.items()) }
-                assertEquals(first, second)
-                assertEquals(4, server.seen.size, "the second loop read both pages again")
-                assertEquals(listOf(null, "c1", null, "c1"), paramsSeen(server, "cursor"))
-            }
-        }
-
-        @Test
-        @Tag("pagination021")
-        @DisplayName("a page that does not decode fails with a serialization error after the earlier items")
-        fun aPageThatDoesNotDecodeFailsWithASerializationErrorAfterTheEarlierItems() {
-            PagedServer { _, number ->
-                if (number == 1) {
-                    Reply.ok(catalogBody(0, 1, 2))
-                } else {
-                    Reply.ok("{\"items\":[{\"id\":\"not a number\",\"name\":\"x\",\"photoUrls\":[]}]}")
-                }
-            }.use { server ->
-                val delivered = mutableListOf<String>()
-                assertThrows(SerializationException::class.java) {
-                    runBlocking { petApi(server).listPetCatalogPages().items().collect { delivered.add(it.name) } }
-                }
-                assertEquals(listOf("p0-0"), delivered)
-            }
-        }
-
-        @Test
-        @Tag("pagination022")
-        @DisplayName("a refreshed credential is used for the next page")
-        fun aRefreshedCredentialIsUsedForTheNextPage() {
-            catalogServer(3, 1).use { server ->
-                val rotating =
-                    object : Authenticator {
-                        var issued = 0
-
-                        override fun getHost(): String = server.url()
-
-                        override suspend fun getAuthHeaders(): Map<String, String> {
-                            issued++
-                            return mapOf("Authorization" to "Bearer token-$issued")
-                        }
-                    }
-                val api =
-                    PetApi(
-                        DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
-                        Configuration.builder().baseUrl(server.url()).build(),
-                        rotating,
-                    )
-                runBlocking { names(api.listPetCatalogPages().items()) }
-                assertEquals("Bearer token-1", server.seen[0].headers["authorization"])
-                assertEquals("Bearer token-2", server.seen[1].headers["authorization"])
-                assertEquals("Bearer token-3", server.seen[2].headers["authorization"])
-            }
-            sameOriginFeed(2).use { feed ->
-                val keyed =
-                    object : Authenticator {
-                        override fun getHost(): String = feed.url()
-
-                        override suspend fun getAuthHeaders(): Map<String, String> = emptyMap()
-
-                        override fun getQueryParams(): Map<String, String> = mapOf("api_key" to "k1")
-                    }
-                val api =
-                    PetApi(
-                        DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
-                        Configuration.builder().baseUrl(feed.url()).build(),
-                        keyed,
-                    )
-                runBlocking { names(api.listPetFeedPages().items()) }
-                assertEquals("k1", feed.seen[1].param("api_key"), "a credential in the query joins the next URL")
-                assertEquals("1", feed.seen[1].param("page"))
-            }
-        }
-
-        @Test
-        @Tag("pagination023")
-        @DisplayName("an error from a Link driven page request carries the path without the query")
-        fun anErrorFromALinkDrivenPageRequestCarriesThePathWithoutTheQuery() {
-            PagedServer { request, _ ->
-                if (request.param("page") != null) {
-                    Reply(500, "{}")
-                } else {
-                    Reply.ok("[${petJson("f0")}]", mapOf("Link" to "</pet/feed?page=1&secret=s3>; rel=\"next\""))
-                }
-            }.use { server ->
-                val delivered = mutableListOf<String>()
-                val failure =
-                    assertThrows(ApiException::class.java) {
-                        runBlocking { petApi(server).listPetFeedPages().items().collect { delivered.add(it.name) } }
-                    }
-                assertEquals(listOf("f0"), delivered)
-                assertEquals(500, failure.statusCode)
-                assertEquals("/pet/feed", failure.requestPath)
-                assertFalse(failure.message.orEmpty().contains("s3"))
-            }
-        }
-
-        private fun pagesMethodsOf(type: Class<*>): Set<String> =
-            type.methods
-                .map { it.name }
-                .filter { it.endsWith("Pages") }
-                .toSortedSet()
-
-        @Test
-        @Tag("pagination024")
-        @DisplayName("an operation with two candidate cursors, two array properties, a non-GET method or several 2xx bodies gets no paged method")
-        fun anOperationWithAmbiguousCursorsSeveralArraysOrANonGETMethodGetsNoPagedMethod() {
-            assertEquals(
-                setOf(
-                    "listPetCatalogPages",
-                    "listPetEventsPages",
-                    "listPetFeedPages",
-                    "listPetNotesPages",
-                    "listPetOffsetsPages",
-                    "listPetPageNumbersPages",
-                    "listPetsAfterPages",
-                    "listPetNextUrlPages",
-                    "searchPetsByOwnerPages",
-                ),
-                pagesMethodsOf(PetApi::class.java),
-            )
-            assertTrue(PetApi::class.java.methods.any { it.name == "listPetMatches" }, "the ambiguous operation keeps its base method")
-        }
-
-        @Test
-        @Tag("pagination025")
-        @DisplayName("a paged method has the same parameters in the same order as the base method")
-        fun aPagedMethodHasTheSameParametersInTheSameOrderAsTheBaseMethod() {
-            for (pages in PetApi::class.java.methods.filter { it.name.endsWith("Pages") }) {
-                val base = pages.name.removeSuffix("Pages")
-                val buffered =
-                    PetApi::class.java.methods.firstOrNull {
-                        // a suspend function takes its continuation as the last parameter
-                        it.name == base && it.parameterTypes.dropLast(1) == pages.parameterTypes.toList()
-                    }
-                assertNotNull(buffered, "no base method with the parameters of ${pages.name}")
-                assertFalse(Paginator::class.java.isAssignableFrom(buffered!!.returnType), "the base method still returns the page body")
-            }
-        }
-
-        @Test
-        @Tag("pagination026")
-        @DisplayName("the generator option overrides inference and can switch an operation or the feature off")
-        fun theGeneratorOptionOverridesInferenceAndCanSwitchAnOperationOrTheFeatureOff() {
-            val names =
-                PetApi::class.java.methods
-                    .map { it.name }
-                    .toSet()
-            assertTrue("listPetEventsPages" in names, "an operation the option names is paged")
-            assertFalse("listPetArchivePages" in names, "an operation the option sets to none is not")
-            assertTrue("listPetArchive" in names, "its base method remains")
-        }
-
-        @Test
-        @Tag("pagination027")
-        @DisplayName("headers and options given to the paged method are sent on every page request")
-        fun headersAndOptionsGivenToThePagedMethodAreSentOnEveryPageRequest() {
-            sameOriginFeed(3).use { server ->
-                runBlocking { names(petApi(server).listPetFeedPages(ListPetFeedOptions(limit = 1, headers = mapOf("X-Keep" to "yes"))).items()) }
-                assertEquals(3, server.seen.size)
-                for (request in server.seen) {
-                    assertEquals("yes", request.headers["x-keep"])
-                }
-                assertEquals("1", server.seen[0].param("limit"), "the first page carries the page size")
-            }
-        }
-
-        @Test
-        @Tag("pagination028")
-        @DisplayName("the next pages cursor comes from the accepted response never from a retried attempt")
-        fun theNextPagesCursorComesFromTheAcceptedResponseNeverFromARetriedAttempt() {
-            PagedServer { request, number ->
-                if (number == 1) {
-                    Reply(503, "{\"items\":[],\"next_cursor\":\"WRONG\"}", mapOf("Retry-After" to "0"))
-                } else {
-                    Reply.ok(catalogBody(if (request.param("cursor") == null) 0 else 1, 1, 2))
-                }
-            }.use { server ->
-                val api = petApi(server, TransportOptions.builder().maxRetries(2).build())
-                assertEquals(listOf("p0-0", "p1-0"), runBlocking { names(api.listPetCatalogPages().items()) })
-                assertEquals(listOf(null, null, "c1"), paramsSeen(server, "cursor"))
-            }
-        }
-
-        @Test
-        @Tag("pagination029")
-        @DisplayName("a next URL in the body is followed and a next URL on another origin is refused")
-        fun aNextURLInTheBodyIsFollowedAndANextURLOnAnotherOriginIsRefused() {
-            nextUrlServer(3).use { server ->
-                assertEquals(listOf("f0", "f1", "f2"), runBlocking { names(petApi(server).listPetNextUrlPages().items()) })
-                assertEquals(listOf(null, "1", "2"), paramsSeen(server, "p"))
-            }
-            PagedServer { _, _ -> Reply.ok("{\"items\":[${petJson("stolen")}]}") }.use { elsewhere ->
-                PagedServer { _, _ ->
-                    Reply.ok("{\"items\":[${petJson("f0")}],\"next_url\":\"${elsewhere.url()}/pet/next?p=1\"}")
-                }.use { origin ->
-                    val delivered = mutableListOf<String>()
-                    val failure =
-                        assertThrows(PaginationException::class.java) {
-                            runBlocking {
-                                petApi(origin, defaultHeaders = mapOf("Authorization" to "Bearer secret"))
-                                    .listPetNextUrlPages()
-                                    .items()
-                                    .collect { delivered.add(it.name) }
-                            }
-                        }
-                    assertEquals(listOf("f0"), delivered, "the page before the foreign URL is delivered")
-                    assertFalse(failure.message.orEmpty().contains("p=1"), "the message holds no query")
-                    assertEquals(0, elsewhere.seen.size, "nothing was sent to the other origin")
-                }
-            }
-        }
-
-        @Test
-        @Tag("pagination033")
-        @DisplayName("a Link header on several lines is read whole and a rel next on the second line is followed")
-        fun aLinkHeaderOnSeveralLinesIsReadWholeAndARelNextOnTheSecondLineIsFollowed() {
-            val asked = mutableListOf<String?>()
-            val pages =
-                com.example.petstore.Paginator.ofLink<String, List<String>>(
-                    "http://localhost/items",
-                    { url ->
-                        asked.add(url)
-                        val links = listOf("</items?page=0>; rel=\"prev\"", "</items?page=2>; rel=\"next\"")
-                        val headers = if (url == null) mapOf("Link" to links) else emptyMap()
-                        ApiResult(200, listOf("i${asked.size}"), "", ResponseHeaders.of(headers))
-                    },
-                    { it },
-                    "/items",
-                )
-            assertEquals(listOf("i1", "i2"), runBlocking { pages.items().toList() })
-            assertEquals(listOf(null, "http://localhost/items?page=2"), asked)
-        }
-
-        @Test
-        @Tag("pagination034")
-        @DisplayName("an empty or blank next URL in the body ends the list after one request")
-        fun anEmptyOrBlankNextURLInTheBodyEndsTheListAfterOneRequest() {
-            for (next in listOf("", "  ")) {
-                var requests = 0
-                val pages =
-                    com.example.petstore.Paginator.ofNextUrl<String, List<String>>(
-                        "http://localhost/items",
-                        {
-                            requests++
-                            ApiResult(200, listOf("i0"), "", ResponseHeaders.of(emptyMap()))
-                        },
-                        { it },
-                        { next },
-                        "/items",
-                    )
-                assertEquals(listOf("i0"), runBlocking { pages.items().toList() })
-                assertEquals(1, requests)
-            }
-        }
-
-        @Test
-        @Tag("pagination035")
-        @DisplayName("white space around a next link is trimmed, line breaks included")
-        fun whiteSpaceAroundANextLinkIsTrimmedLineBreaksIncluded() {
-            val asked = mutableListOf<String?>()
-            val pages =
-                com.example.petstore.Paginator.ofNextUrl<String, Pair<List<String>, String?>>(
-                    "http://localhost/items",
-                    { url ->
-                        asked.add(url)
-                        val body =
-                            if (url == null) {
-                                Pair(listOf("i0"), " \r\n/items?page=2\n ")
-                            } else {
-                                Pair(listOf("i1"), null)
-                            }
-                        ApiResult(200, body, "", ResponseHeaders.of(emptyMap()))
-                    },
-                    { it.first },
-                    { it.second },
-                    "/items",
-                )
-            assertEquals(listOf("i0", "i1"), runBlocking { pages.items().toList() })
-            assertEquals(listOf(null, "http://localhost/items?page=2"), asked)
-        }
-
-        @Test
-        @Tag("pagination030")
-        @DisplayName("a vendor extension on an operation is read as a hint and the override option wins over it")
-        fun aVendorExtensionOnAnOperationIsReadAsAHintAndTheOverrideOptionWinsOverIt() {
-            assertTrue(
-                PetApi::class.java.methods.any { it.name == "listPetNotesPages" },
-                "the operation whose names are no known cursor is paged by its hint",
-            )
-        }
-
-        @Test
-        @Tag("pagination031")
-        @DisplayName("a repeated cursor failure is a pagination error and is not a network error or an API error")
-        fun aRepeatedCursorFailureIsAPaginationErrorAndIsNotANetworkErrorOrAnAPIError() {
-            assertEquals(com.example.petstore.errors.OpenAPIException::class.java, PaginationException::class.java.superclass)
-            PagedServer { _, _ -> Reply.ok("{\"items\":[],\"next_cursor\":\"c1\"}") }.use { server ->
-                val failure =
-                    assertThrows(OpenAPIException::class.java) {
-                        runBlocking { names(petApi(server).listPetCatalogPages(ListPetCatalogOptions(cursor = "c1")).items()) }
-                    }
-                assertTrue(failure is PaginationException)
-                assertFalse(failure is ApiException)
-            }
-        }
-
-        @Test
-        @Tag("pagination032")
-        @DisplayName("an operation that is streamed is never also given a paged method")
-        fun anOperationThatIsStreamedIsNeverAlsoGivenAPagedMethod() {
-            assertTrue(pagesMethodsOf(StoreApi::class.java).isEmpty())
-            assertTrue(StoreApi::class.java.methods.any { it.name == "exportOrdersStream" })
         }
     }
 

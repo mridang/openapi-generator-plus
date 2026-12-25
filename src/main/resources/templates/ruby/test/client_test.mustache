@@ -251,7 +251,7 @@ describe 'Client' do
     keywords = {{moduleName}}::{{clientClassName}}.instance_method(:initialize).parameters
                                                   .filter_map { |kind, name| name if kind == :key }
 
-    _(keywords).must_equal %i[{{#rubyClientSchemes}}{{argName}} {{/rubyClientSchemes}}call_hook clock]
+    _(keywords).must_equal %i[{{#rubyClientSchemes}}{{argName}} {{/rubyClientSchemes}}call_hook default_query_params clock]
   end
 
   # bhv: lifecycle030
@@ -610,9 +610,9 @@ describe 'Client' do
     [server, seen]
   end
 
-  def request_client(server, transport = nil, call_hook: nil)
+  def request_client(server, transport = nil, call_hook: nil, default_query_params: {})
     authenticator = {{moduleName}}::Auth::BearerAuthenticator.new(server.url(''), 'test-token')
-    {{moduleName}}::{{clientClassName}}.new(authenticator, transport, call_hook: call_hook)
+    {{moduleName}}::{{clientClassName}}.new(authenticator, transport, call_hook: call_hook, default_query_params: default_query_params)
   end
 
   def json_reply(status, body, *extra)
@@ -709,6 +709,19 @@ describe 'Client' do
     server&.close
   end
 
+  # bhv: options972
+  it 'the request method sends the default query parameters and lets its own query win' do
+    server, seen = request_server(json_reply(200, '{}'))
+    client = request_client(server, nil, default_query_params: { 'tenant' => 'one', 'version' => 2 })
+
+    client.request('GET', '/x', { 'version' => 3 })
+    client.request('GET', server.url('/y'))
+
+    _(seen.map { |head, _body| head.lines.first.to_s.split[1] }).must_equal ['/x?version=3&tenant=one', '/y?tenant=one&version=2']
+  ensure
+    server&.close
+  end
+
   # bhv: options811
   it 'the request method reports the call to the call hook with the operation id request and the path as the URL template' do
     server, = request_server(json_reply(200, '{}'))
@@ -761,6 +774,43 @@ describe 'Client' do
     _(other_seen.fetch(0).first).must_match(%r{\AGET /abs/path\?x=1&y=2 HTTP/1\.1\r\n})
     _(seen.fetch(0).first).must_match(%r{\AGET /p\?a=1&b=2 HTTP/1\.1\r\n})
     _(seen.length).must_equal 1
+  ensure
+    server&.close
+    other&.close
+  end
+
+  # bhv: options950
+  it 'the request method sends an absolute URL on another origin than the base URL without the credential of the client, and never treats a URL that hides its host behind user information as the base URL' do
+    server, seen = request_server(json_reply(200, '{}'))
+    other, other_seen = request_server(json_reply(200, '{}'))
+    client = request_client(server)
+
+    client.request('GET', other.url('/elsewhere'), nil, { 'X-Probe' => '1' })
+    client.request('GET', server.url('/hidden').sub('://', '://user@'))
+
+    _(other_seen.length).must_equal 1
+    _(other_seen.fetch(0).first).must_match(/^x-probe: 1\r$/i)
+    (seen + other_seen).map(&:first).each { |head| _(head).wont_match(/^authorization: bearer/i) }
+  ensure
+    server&.close
+    other&.close
+  end
+
+  # bhv: options951
+  it 'the request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows, and to no other' do
+    server, seen = request_server(json_reply(200, '{}'))
+    other, other_seen = request_server(json_reply(200, '{}'))
+    client = request_client(server)
+
+    client.request('GET', server.url('/v1/things'))
+    [other.url(''), 'https://files.example.com', 'not a url'].each_case do |origin|
+      options = {{moduleName}}::RequestOptions.new(credential_origins: [origin])
+      client.request('GET', other.url('/elsewhere'), nil, nil, nil, options)
+    end
+
+    credential = /^authorization: bearer test-token\r$/i
+    _(seen.map { |head, _body| head.match?(credential) }).must_equal [true]
+    _(other_seen.map { |head, _body| head.match?(credential) }).must_equal [true, false, false]
   ensure
     server&.close
     other&.close

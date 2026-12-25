@@ -43,6 +43,7 @@ import com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator;
 import com.example.petstore.auth.oauth.SsoAuthAuthenticator;
 import com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -112,6 +113,9 @@ import javax.annotation.Nullable;
  * spells it the same way. */
 public final class Client implements ClientInterface {
 
+  /** The version of this SDK, which the default User-Agent and the telemetry scope carry. */
+  public static final String VERSION = "2.4.1";
+
   private final ApiClient apiClient;
 
   /** Sends the requests of {@link #request}, through the same pipeline as the API groups. */
@@ -164,7 +168,7 @@ public final class Client implements ClientInterface {
    * @throws IllegalArgumentException if a configured custom CA certificate cannot be read or parsed
    */
   public Client(Authenticator authenticator, TransportOptions transportOptions) {
-    this(hostOf(authenticator), authenticator, Map.of(), transportOptions, null);
+    this(hostOf(authenticator), authenticator, Map.of(), transportOptions, null, Map.of());
   }
 
   private Client(
@@ -172,7 +176,8 @@ public final class Client implements ClientInterface {
       @Nullable Authenticator authenticator,
       Map<String, Authenticator> schemeAuthenticators,
       TransportOptions transportOptions,
-      @Nullable CallHook callHook) {
+      @Nullable CallHook callHook,
+      Map<String, Object> defaultQueryParams) {
     ApiClient apiClient = new DefaultApiClient(transportOptions);
     this.apiClient = apiClient;
 
@@ -185,7 +190,12 @@ public final class Client implements ClientInterface {
       }
     }
 
-    Configuration config = Configuration.builder().baseUrl(host).callHook(callHook).build();
+    Configuration config =
+        Configuration.builder()
+            .baseUrl(host)
+            .callHook(callHook)
+            .defaultQueryParams(defaultQueryParams)
+            .build();
     this.requester = new Requester(apiClient, config, authenticator, schemeAuthenticators);
     this.adoptions = new AdoptionsApi(apiClient, config, authenticator, schemeAuthenticators);
     this.documents = new DocumentsApi(apiClient, config, authenticator, schemeAuthenticators);
@@ -220,6 +230,7 @@ public final class Client implements ClientInterface {
     private final Map<String, Authenticator> schemes = new LinkedHashMap<>();
     @Nullable private TransportOptions transportOptions;
     @Nullable private CallHook callHook;
+    private final Map<String, Object> defaultQueryParams = new LinkedHashMap<>();
 
     private Builder(String host) {
       this.host = Objects.requireNonNull(host, "host");
@@ -451,6 +462,18 @@ public final class Client implements ClientInterface {
     }
 
     /**
+     * Sets query parameters that every request of the client carries, for example a tenant or an
+     * API version. A parameter the call sends itself under the same name wins.
+     *
+     * @param params the values by name: a string, number or boolean, or a list of them
+     * @return this builder
+     */
+    public Builder defaultQueryParams(Map<String, ?> params) {
+      this.defaultQueryParams.putAll(params);
+      return this;
+    }
+
+    /**
      * Creates the client.
      *
      * @return the configured client
@@ -460,7 +483,8 @@ public final class Client implements ClientInterface {
     public Client build() {
       TransportOptions transport =
           transportOptions != null ? transportOptions : TransportOptions.builder().build();
-      return new Client(host, null, new LinkedHashMap<>(schemes), transport, callHook);
+      return new Client(
+          host, null, new LinkedHashMap<>(schemes), transport, callHook, defaultQueryParams);
     }
 
     private Builder scheme(String schemeId, @Nullable Authenticator authenticator) {
@@ -562,13 +586,15 @@ public final class Client implements ClientInterface {
 
   /**
    * Sends a request to an endpoint the document does not describe. It goes through the same
-   * authentication, default headers, call hook, retries, redirects, timeout and errors as a
-   * documented operation, and the call hook sees the operation id {@code request} and the path as
-   * the URL template. A non-2xx answer raises the typed error of its status.
+   * authentication, default headers and query parameters, call hook, retries, redirects, timeout
+   * and errors as a documented operation, and the call hook sees the operation id {@code request}
+   * and the path as the URL template. A non-2xx answer raises the typed error of its status.
    *
    * @param method one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
    * @param path a path that starts with {@code /}, which is joined to the base URL, or an absolute
-   *     {@code http} or {@code https} URL, which is used as it is
+   *     {@code http} or {@code https} URL, which is used as it is and gets the credential of the
+   *     client only when its scheme, host and port are those of the base URL or of one of the
+   *     {@code credentialOrigins} of the options
    * @param query query values by name: a string, number or boolean, or a list of them (the key
    *     repeats); a {@code null} value is left out; {@code null} for none
    * @param headers request headers, which win over the default headers, or {@code null}
@@ -594,7 +620,10 @@ public final class Client implements ClientInterface {
         headers,
         body,
         options == null ? null : options.timeout(),
-        options == null ? null : options.maxRetries());
+        options == null ? null : options.maxRetries(),
+        options == null ? List.of() : options.credentialOrigins(),
+        options == null ? null : options.omitHeaders(),
+        options == null ? null : options.shouldRetry());
   }
 
   /** The API class behind {@link #request}: it holds no operation, only the shared pipeline. */
@@ -615,8 +644,21 @@ public final class Client implements ClientInterface {
         @Nullable Map<String, String> headers,
         @Nullable Object body,
         @Nullable Integer timeoutMillis,
-        @Nullable Integer maxRetries) {
-      return invokeRequest(method, path, query, headers, body, timeoutMillis, maxRetries);
+        @Nullable Integer maxRetries,
+        List<String> credentialOrigins,
+        @Nullable List<String> omitHeaders,
+        @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry) {
+      return invokeRequest(
+          method,
+          path,
+          query,
+          headers,
+          body,
+          timeoutMillis,
+          maxRetries,
+          credentialOrigins,
+          omitHeaders,
+          shouldRetry);
     }
   }
 

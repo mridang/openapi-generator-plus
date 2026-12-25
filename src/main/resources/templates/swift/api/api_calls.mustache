@@ -16,7 +16,10 @@
 {{/vendorExtensions.swiftView.discardedResultLines}}
     }
 
-    /// Performs the {{operationId}} operation and returns the full API result.
+    /// {{{vendorExtensions.swiftView.httpInfoSummary}}}
+{{#vendorExtensions.swiftView.externalDocs}}
+    /// See {{{url}}} {{{prose}}}
+{{/vendorExtensions.swiftView.externalDocs}}
 {{>api/operation_doc_throws}}
 {{>api/deprecation}}
     public func {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
@@ -27,7 +30,7 @@
     /* One page of the list: the first when `pageURL` is nil, else the URL the Link header or the body named. */
     func {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.swiftView.signature}}pageURL: String?) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
 {{/vendorExtensions.swiftView.when.pageRequests}}
-{{>api/operation_prelude}}
+        let params = try {{vendorExtensions.swiftView.paramsName}}({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeArgument}}}{{{vendorExtensions.swiftView.pageUrlArgument}}})
 
 {{#vendorExtensions.swiftView.returns}}
 {{#vendorExtensions.swiftView.when.hasMultiple2xx}}
@@ -66,6 +69,10 @@
         {{{.}}}
 {{/vendorExtensions.swiftView.emptyResultCalls}}
     }
+{{>api/api_request}}
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/api_streaming_response}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
 {{#vendorExtensions.swiftView.when.hasPagesMethod}}
 {{>api/operation_pages}}
 {{/vendorExtensions.swiftView.when.hasPagesMethod}}

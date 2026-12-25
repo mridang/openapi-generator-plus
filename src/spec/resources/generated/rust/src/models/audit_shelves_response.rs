@@ -11,7 +11,7 @@
 
 use super::ShelfSlot;
 
-/// AuditShelvesResponse One of the success responses of auditShelves.
+/// One of the success responses of auditShelves.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 #[serde(untagged)]
 pub enum AuditShelvesResponse {
@@ -42,5 +42,25 @@ impl<'de> serde::Deserialize<'de> for AuditShelvesResponse {
         Err(D::Error::custom(
             "data did not match any variant of untagged enum AuditShelvesResponse",
         ))
+    }
+}
+
+impl AuditShelvesResponse {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_vec_shelf_slot: impl FnOnce(&Vec<ShelfSlot>) -> R,
+        on_std_collections_hash_map_string_crate_json_value_json_value: impl FnOnce(
+            &std::collections::HashMap<String, crate::json_value::JsonValue>,
+        ) -> R,
+    ) -> R {
+        match self {
+            AuditShelvesResponse::VecShelfSlot(value) => on_vec_shelf_slot(value),
+            AuditShelvesResponse::StdCollectionsHashMapStringCrateJsonValueJsonValue(value) => {
+                on_std_collections_hash_map_string_crate_json_value_json_value(value)
+            }
+        }
     }
 }

@@ -103,7 +103,7 @@ class BetterElixirCodegenTest {
     for (final String bound :
         new String[] {
           "api", "opts", "options", "auth", "path", "server", "call", "timeout", "headers",
-          "max_retries"
+          "max_retries", "raw_query", "omit_headers", "request_url", "should_retry"
         }) {
       assertThat(codegen.toParamName(bound)).isEqualTo(bound + "_param");
     }

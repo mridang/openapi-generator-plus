@@ -15,7 +15,7 @@ namespace PetstoreClient.Api;
 
 /// <summary>
 /// Contract of <see cref="AdoptionsApi"/>: every operation of the Adoptions API group and its
-/// <c>WithHttpInfo</c> variant. Depend on it instead of the class to substitute a hand-written
+/// <c>WithHttpInfo</c>, <c>AsRequest</c> and <c>WithStreamingResponse</c> variants. Depend on it instead of the class to substitute a hand-written
 /// fake in your own tests.
 /// </summary>
 public interface IAdoptionsApi
@@ -34,16 +34,52 @@ public interface IAdoptionsApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The request of the <c>CreateAdoption</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> CreateAdoptionAsRequestAsync(
+        Adoption adoption,
+        CreateAdoptionOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>CreateAdoption</c> operation with its response body unread and undecoded.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> CreateAdoptionWithStreamingResponseAsync(
+        Adoption adoption,
+        CreateAdoptionOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>FindPetsByStatus</c> operation.</summary>
-    [Obsolete("This operation is deprecated.")]
+    [Obsolete(
+        "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     global::System.Threading.Tasks.Task<List<Pet>> FindPetsByStatusAsync(
         FindPetsByStatusOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>FindPetsByStatus</c> operation with its status code, headers and body.</summary>
-    [Obsolete("This operation is deprecated.")]
+    [Obsolete(
+        "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     global::System.Threading.Tasks.Task<ApiResult<List<Pet>>> FindPetsByStatusWithHttpInfoAsync(
+        FindPetsByStatusOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The request of the <c>FindPetsByStatus</c> operation, built and not sent.</summary>
+    [Obsolete(
+        "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    global::System.Threading.Tasks.Task<BuiltRequest> FindPetsByStatusAsRequestAsync(
+        FindPetsByStatusOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>FindPetsByStatus</c> operation with its response body unread and undecoded.</summary>
+    [Obsolete(
+        "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    global::System.Threading.Tasks.Task<ByteStream> FindPetsByStatusWithStreamingResponseAsync(
         FindPetsByStatusOptions? options = null,
         CancellationToken cancellationToken = default
     );
@@ -62,6 +98,20 @@ public interface IAdoptionsApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The request of the <c>GetAdoption</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> GetAdoptionAsRequestAsync(
+        Guid adoptionId,
+        GetAdoptionOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>GetAdoption</c> operation with its response body unread and undecoded.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> GetAdoptionWithStreamingResponseAsync(
+        Guid adoptionId,
+        GetAdoptionOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>UploadAdoptionContract</c> operation.</summary>
     global::System.Threading.Tasks.Task UploadAdoptionContractAsync(
         Guid adoptionId,
@@ -72,6 +122,14 @@ public interface IAdoptionsApi
 
     /// <summary>The <c>UploadAdoptionContract</c> operation with its status code, headers and body.</summary>
     global::System.Threading.Tasks.Task<ApiResult<object?>> UploadAdoptionContractWithHttpInfoAsync(
+        Guid adoptionId,
+        BodySource body,
+        UploadAdoptionContractOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The request of the <c>UploadAdoptionContract</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> UploadAdoptionContractAsRequestAsync(
         Guid adoptionId,
         BodySource body,
         UploadAdoptionContractOptions? options = null,

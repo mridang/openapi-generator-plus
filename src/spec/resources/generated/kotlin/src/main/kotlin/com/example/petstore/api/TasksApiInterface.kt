@@ -12,12 +12,14 @@
 package com.example.petstore.api
 
 import com.example.petstore.ApiResult
+import com.example.petstore.BuiltRequest
+import com.example.petstore.ByteStream
 import com.example.petstore.api.options.GetCurrentTaskOptions
 import com.example.petstore.models.Task
 
 /**
  * TasksApiInterface is the contract of [TasksApi]: every operation of the Tasks
- * API group and its `WithHttpInfo` variant. Depend on it instead of the class to substitute a
+ * API group and its variants. Depend on it instead of the class to substitute a
  * hand-written fake in your own tests. A fake overrides the full form of each operation; the
  * default values of the parameters live here, so an override does not restate them.
  */
@@ -27,4 +29,10 @@ interface TasksApiInterface {
 
     /** The `getCurrentTask` operation with its status code, headers and body. */
     suspend fun getCurrentTaskWithHttpInfo(options: GetCurrentTaskOptions? = null): ApiResult<Task>
+
+    /** The request that `getCurrentTask` would send first, built and not sent. */
+    suspend fun getCurrentTaskAsRequest(options: GetCurrentTaskOptions? = null): BuiltRequest
+
+    /** The `getCurrentTask` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getCurrentTaskWithStreamingResponse(options: GetCurrentTaskOptions? = null): ByteStream
 }

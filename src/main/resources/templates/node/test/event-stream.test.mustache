@@ -123,20 +123,18 @@ async function parts(text: string, contentType = 'multipart/mixed; boundary=XYZ'
 
 describe('the line splitter and the JSON Lines stream', () => {
   // bhv: langnode204
-  test('a stream exposes its counters, its closed flag and its last event id', async () => {
+  test('a stream exposes its last event id and its text form carries its counter', async () => {
     const items = new JsonLinesStream<string>(bytes('a\nb\n'), (line) => line, 1024, 'GET', '/items');
-    expect([items.linesRead, items.closed]).toEqual([0, false]);
+    expect(String(items)).toBe('JsonLinesStream{statusCode=200, linesRead=0}');
     await items.next();
-    expect([items.linesRead, items.closed]).toEqual([1, false]);
+    expect(String(items)).toBe('JsonLinesStream{statusCode=200, linesRead=1}');
     await items.close();
-    expect([items.linesRead, items.closed]).toEqual([1, true]);
 
     const events = await sse(new Script('id: 7\ndata: a\n\ndata: b\n\n'), { ...fast, lastEventId: '3', maxReconnects: 0 });
-    expect([events.eventsDelivered, events.closed, events.lastEventId]).toEqual([0, false, '3']);
+    expect([String(events), events.lastEventId]).toEqual(['SseStream{statusCode=200, eventsDelivered=0, lastEventId=3}', '3']);
     await events.next();
-    expect([events.eventsDelivered, events.closed, events.lastEventId]).toEqual([1, false, '7']);
+    expect([String(events), events.lastEventId]).toEqual(['SseStream{statusCode=200, eventsDelivered=1, lastEventId=7}', '7']);
     await events.close();
-    expect([events.eventsDelivered, events.closed, events.lastEventId]).toEqual([1, true, '7']);
   });
 
   // bhv: streaming002

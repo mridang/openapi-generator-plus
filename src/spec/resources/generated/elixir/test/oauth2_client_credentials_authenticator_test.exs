@@ -47,81 +47,22 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
   describe "OAuth2ClientCredentialsAuthenticator" do
     @tag bhv: "auth004"
     test "an authenticator with no credential source is refused at construction" do
-      id = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID"
-      secret = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET"
-
-      on_exit(fn ->
-        System.delete_env(id)
-        System.delete_env(secret)
-      end)
-
-      System.put_env(id, "env-client")
-      System.put_env(secret, "env-secret")
-
-      auth =
-        PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
-          "https://api.example.com",
-          nil,
-          nil,
-          "https://auth.example.com/token",
-          []
-        )
-
-      assert auth.client_id == "env-client"
-      assert auth.client_secret == "env-secret"
-
-      explicit =
-        PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
-          "https://api.example.com",
-          "my-client-id",
-          nil,
-          "https://auth.example.com/token",
-          []
-        )
-
-      assert explicit.client_id == "my-client-id"
-
-      System.put_env(secret, "")
-
-      assert_raise ArgumentError,
-                   "Missing the credential 'client_secret': pass it, or set the environment variable #{secret}",
-                   fn ->
-                     PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
-                       "https://api.example.com",
-                       "my-client-id",
-                       nil,
-                       "https://auth.example.com/token",
-                       []
-                     )
-                   end
-    end
-
-    # The authenticator generated for the spec's client credentials scheme
-    # carries the scopes the spec declares for that flow.
-    @tag bhv: "authscheme013"
-    test "an empty client credentials environment variable counts as unset and fails naming it" do
-      id = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID"
-      secret = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET"
-
-      on_exit(fn ->
-        System.delete_env(id)
-        System.delete_env(secret)
-      end)
-
-      System.put_env(id, "env-client")
-      System.put_env(secret, "")
-
-      assert_raise ArgumentError,
-                   "Missing the credential 'client_secret': pass it, or set the environment variable #{secret}",
-                   fn ->
-                     PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
-                       "https://api.example.com",
-                       nil,
-                       nil,
-                       "https://auth.example.com/token",
-                       []
-                     )
-                   end
+      for {client_id, client_secret, field} <- [
+            {nil, "my-client-secret", "client_id"},
+            {"my-client-id", nil, "client_secret"}
+          ] do
+        assert_raise ArgumentError,
+                     "Missing the credential '#{field}': pass it as an argument",
+                     fn ->
+                       PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
+                         "https://api.example.com",
+                         client_id,
+                         client_secret,
+                         "https://auth.example.com/token",
+                         []
+                       )
+                     end
+      end
     end
 
     @tag bhv: "langelixir017"
@@ -606,6 +547,22 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
 
       refute inspect(auth) =~ "my-client-secret"
       assert inspect(auth) =~ ~s(client_secret: "***")
+
+      saved = %PetstoreClient.Auth.OAuth.OAuth2Token{
+        access_token: PetstoreClient.SecretString.new("access-secret"),
+        refresh_token: PetstoreClient.SecretString.new("refresh-secret")
+      }
+
+      auth
+      |> PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_token_params(%{
+        "assertion" => "param-secret"
+      })
+      |> PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.restore_token(saved)
+
+      state = :sys.get_state(auth.token_manager)
+      assert state.access_token == "access-secret"
+      assert inspect(state) =~ "OAuth2TokenManager"
+      refute inspect(state) =~ "-secret"
     end
 
     @tag bhv: "authoauthtwoauthcode025"
@@ -682,6 +639,86 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
              )
 
       assert String.contains?(FakeApiClient.last_body(fake_client), "scope=read+write")
+    end
+
+    @tag bhv: "authoauthtwoclientcred950"
+    test "the client credentials authenticator sends its token parameters hands its token to the listener and revokes it with its own client authentication" do
+      fake_client =
+        FakeApiClient.new([
+          %PetstoreClient.ApiHttpResponse{
+            status_code: 200,
+            body: ~s({"access_token":"tok1","expires_in":3600})
+          },
+          %PetstoreClient.ApiHttpResponse{status_code: 200, body: ""}
+        ])
+
+      test_pid = self()
+
+      auth =
+        %{create_authenticator() | client_auth_method: :basic}
+        |> PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_api_client(
+          fake_client
+        )
+        |> PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_token_params(%{
+          "audience" => "a"
+        })
+        |> PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_token_listener(
+          &send(test_pid, {:saved, PetstoreClient.SecretString.expose(&1.access_token)})
+        )
+
+      PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.auth_headers(auth)
+      assert_received {:saved, "tok1"}
+      assert String.ends_with?(FakeApiClient.last_body(fake_client), "&audience=a")
+
+      assert PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.revoke_token(
+               auth,
+               "https://auth.example.com/revoke"
+             ) == :ok
+
+      assert FakeApiClient.last_url(fake_client) == "https://auth.example.com/revoke"
+      assert FakeApiClient.last_body(fake_client) == "token=tok1&token_type_hint=access_token"
+
+      assert FakeApiClient.last_headers(fake_client)["Authorization"] ==
+               "Basic " <> Base.encode64("my-client-id:my-client-secret")
+    end
+
+    @tag bhv: "authintegration950"
+    test "an error of the token listener on the renewal after a 401 reaches the caller" do
+      {:ok, tokens} = Agent.start_link(fn -> 0 end)
+
+      adapter = fn request ->
+        response =
+          if request.url.path == "/token" do
+            number = Agent.get_and_update(tokens, &{&1 + 1, &1 + 1})
+            Req.Response.new(status: 200, body: ~s({"access_token":"tok#{number}"}))
+          else
+            Req.Response.new(status: 401, body: "")
+          end
+
+        {request, response}
+      end
+
+      auth =
+        PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
+          "http://request.invalid",
+          "id",
+          "sec",
+          "http://request.invalid/token",
+          []
+        )
+        |> PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_token_listener(
+          fn token ->
+            if PetstoreClient.SecretString.expose(token.access_token) == "tok2",
+              do: raise("the disk is full")
+          end
+        )
+
+      transport = PetstoreClient.TransportOptions.new(req_options: [adapter: adapter])
+      client = PetstoreClient.Client.new(auth, transport)
+
+      assert_raise RuntimeError, "the disk is full", fn ->
+        PetstoreClient.Client.request(client, :get, "/v1/things")
+      end
     end
   end
 end

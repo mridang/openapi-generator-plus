@@ -29,6 +29,9 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
         return _value as? {{{typeText}}}
     }
 {{/variants}}
+{{#matches}}
+{{>models/union_match}}
+{{/matches}}
 
     public init(from decoder: Decoder) throws {
 {{#mappings}}

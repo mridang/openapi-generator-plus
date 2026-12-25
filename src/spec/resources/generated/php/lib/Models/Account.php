@@ -24,14 +24,14 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  */
 class Account implements \Ds\Hashable, \Stringable
 {
-    /** Read only: the server sets this value. */
+    /** Read-only: set by the server, and still sent and received like any other property. */
     #[SerializedName('id')]
     public readonly ?int $id;
 
     #[SerializedName('username')]
     public readonly string $username;
 
-    /** @writeOnly */
+    /** Write-only: never returned by the server, and still sent and received like any other property. */
     #[SerializedName('password')]
     public readonly ?SecretString $password;
 

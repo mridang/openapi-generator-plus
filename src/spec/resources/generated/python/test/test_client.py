@@ -320,6 +320,7 @@ class TestClientSchemeCredentials:
             "pool_manager",
             "call_hook",
             "clock",
+            "default_query_params",
             "pet_store_basic",
             "admin_basic",
             "archive_digest",
@@ -1096,6 +1097,8 @@ class TestMocking:
         assert "export_order_parts_stream" in store_listed
         assert "export_orders_stream" in store_listed
         assert "export_orders_sequence_stream" in store_listed
+        assert "export_shelves" in store_listed
+        assert "export_shelves_with_http_info" in store_listed
         assert "follow_orders" in store_listed
         assert "follow_orders_with_http_info" in store_listed
         assert "follow_orders_stream" in store_listed
@@ -1480,6 +1483,31 @@ class TestRequest:
             assert sent["headers"]["x-default"] == "d"
             assert sent["headers"]["x-over"] == "call"
 
+    @pytest.mark.bhv("options960")
+    async def test_the_request_method_leaves_out_a_default_header_named_in_omit_headers(
+        self,
+    ) -> None:
+        with _Answering((200, _JSON, b"{}")) as server:
+            client = self._client(
+                server,
+                transport_options=TransportOptions.builder()
+                .default_header("X-Default", "d")
+                .build(),
+            )
+            await client.request(
+                "GET", "/items", options=RequestOptions(omit_headers=["x-default"])
+            )
+            await client.request("GET", "/items")
+            with pytest.raises(
+                ValueError, match="Invalid omit headers: must be a list of header names"
+            ):
+                RequestOptions(omit_headers="X-Default")
+
+        assert ["x-default" in sent["headers"] for sent in server.requests] == [
+            False,
+            True,
+        ]
+
     @pytest.mark.bhv("options809")
     async def test_the_request_method_raises_the_typed_error_of_the_status_for_a_non_2xx_answer_the_same_type_a_documented_call_raises(
         self,
@@ -1513,6 +1541,23 @@ class TestRequest:
         assert str(path.value) == "The path must start with '/' or be an absolute URL"
         assert str(scheme.value) == "The path must start with '/' or be an absolute URL"
         assert server.requests == []
+
+    @pytest.mark.bhv("options972")
+    async def test_the_request_method_sends_the_default_query_parameters_and_lets_its_own_query_win(
+        self,
+    ) -> None:
+        with _Answering() as server:
+            client = self._client(
+                server, default_query_params={"tenant": "one", "version": 2}
+            )
+
+            await client.request("GET", "/x", {"version": 3})
+            await client.request("GET", server.url + "/y")
+
+        assert [sent["path"] for sent in server.requests] == [
+            "/x?version=3&tenant=one",
+            "/y?tenant=one&version=2",
+        ]
 
     @pytest.mark.bhv("options811")
     async def test_the_request_method_reports_the_call_to_the_call_hook_with_the_operation_id_request_and_the_path_as_the_url_template(
@@ -1577,4 +1622,50 @@ class TestRequest:
         assert [sent["path"] for sent in base.requests] == [
             "/rel?a=1&b=two",
             "/plain?c=3",
+        ]
+
+    @pytest.mark.bhv("options950")
+    async def test_the_request_method_sends_an_absolute_url_on_another_origin_than_the_base_url_without_the_credential_of_the_client_and_never_treats_a_url_that_hides_its_host_behind_user_information_as_the_base_url(
+        self,
+    ) -> None:
+        with _Answering() as base, _Answering() as other:
+            client = self._client(base)
+
+            await client.request(
+                "GET", f"{other.url}/elsewhere", headers={"X-Probe": "1"}
+            )
+            await client.request("GET", base.url.replace("://", "://user@") + "/hidden")
+
+        assert [sent["headers"].get("x-probe") for sent in other.requests] == ["1"]
+        for sent in [*other.requests, *base.requests]:
+            assert sent["headers"].get("authorization") != "Bearer test-token"
+
+    @pytest.mark.bhv("options951")
+    async def test_the_request_method_sends_the_credential_of_the_client_to_an_absolute_url_on_the_origin_of_the_base_url_and_to_the_origins_the_call_allows_and_to_no_other(
+        self,
+    ) -> None:
+        with _Answering() as base, _Answering() as other:
+            client = self._client(base)
+
+            await client.request("GET", f"{base.url}/v1/things")
+            for origin in (
+                other.url,
+                "https://files.example.com",
+                "not a url",
+                "https://h:port",
+            ):
+                await client.request(
+                    "GET",
+                    f"{other.url}/elsewhere",
+                    options=RequestOptions(credential_origins=[origin]),
+                )
+
+        assert [sent["headers"].get("authorization") for sent in base.requests] == [
+            "Bearer test-token"
+        ]
+        assert [sent["headers"].get("authorization") for sent in other.requests] == [
+            "Bearer test-token",
+            None,
+            None,
+            None,
         ]

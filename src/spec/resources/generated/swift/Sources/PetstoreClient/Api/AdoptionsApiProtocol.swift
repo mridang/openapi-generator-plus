@@ -9,28 +9,76 @@
 
 import Foundation
 
-/// The contract of ``AdoptionsApi``: every operation of the Adoptions API group and its
-/// `WithHTTPInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests. A fake implements the full form of each operation; the forms that leave out
-/// the optional parameters are provided by the extension below.
+/// The contract of ``AdoptionsApi``: every operation of the Adoptions API group with its
+/// `WithHTTPInfo` variant, the `AsRequest` method that builds its request and the
+/// `WithStreamingResponse` method that hands over its unread response. Depend on it instead of the class
+/// to substitute a hand-written fake in your own tests. A fake implements the full form of each
+/// operation; the forms that leave out the optional parameters are provided by the extension below.
 public protocol AdoptionsApiProtocol: Sendable {
+  /// The `createAdoption` operation.
   func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> Adoption
+  /// The `createAdoption` operation with its status code, headers and body.
   func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?) async throws
     -> ApiResult<Adoption>
-  @available(*, deprecated, message: "This operation is deprecated.")
+  /// The request of the `createAdoption` operation, built and not sent.
+  func createAdoptionAsRequest(adoption: Adoption, options: CreateAdoptionOptions?) async throws
+    -> BuiltRequest
+  /// The `createAdoption` operation with its body unread and undecoded.
+  func createAdoptionWithStreamingResponse(adoption: Adoption, options: CreateAdoptionOptions?)
+    async throws -> ByteStream
+  /// The `findPetsByStatus` operation.
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet]
-  @available(*, deprecated, message: "This operation is deprecated.")
+  /// The `findPetsByStatus` operation with its status code, headers and body.
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions?) async throws -> ApiResult<
     [Pet]
   >
+  /// The request of the `findPetsByStatus` operation, built and not sent.
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
+  func findPetsByStatusAsRequest(options: FindPetsByStatusOptions?) async throws -> BuiltRequest
+  /// The `findPetsByStatus` operation with its body unread and undecoded.
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
+  func findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions?) async throws
+    -> ByteStream
+  /// The `getAdoption` operation.
   func getAdoption(adoptionId: UUID, options: GetAdoptionOptions?) async throws -> AdoptionResult
+  /// The `getAdoption` operation with its status code, headers and body.
   func getAdoptionWithHTTPInfo(adoptionId: UUID, options: GetAdoptionOptions?) async throws
     -> ApiResult<AdoptionResult>
+  /// The request of the `getAdoption` operation, built and not sent.
+  func getAdoptionAsRequest(adoptionId: UUID, options: GetAdoptionOptions?) async throws
+    -> BuiltRequest
+  /// The `getAdoption` operation with its body unread and undecoded.
+  func getAdoptionWithStreamingResponse(adoptionId: UUID, options: GetAdoptionOptions?) async throws
+    -> ByteStream
+  /// The `uploadAdoptionContract` operation.
   func uploadAdoptionContract(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?) async throws
+  /// The `uploadAdoptionContract` operation with its status code, headers and body.
   func uploadAdoptionContractWithHTTPInfo(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?
   ) async throws -> ApiResult<Void>
+  /// The request of the `uploadAdoptionContract` operation, built and not sent.
+  func uploadAdoptionContractAsRequest(
+    adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?
+  ) async throws -> BuiltRequest
 }
 
 extension AdoptionsApiProtocol {
@@ -45,16 +93,54 @@ extension AdoptionsApiProtocol {
     try await self.createAdoptionWithHTTPInfo(adoption: adoption, options: nil)
   }
 
+  /// The `createAdoptionAsRequest` operation with every optional parameter left out.
+  public func createAdoptionAsRequest(adoption: Adoption) async throws -> BuiltRequest {
+    try await self.createAdoptionAsRequest(adoption: adoption, options: nil)
+  }
+
+  /// The `createAdoptionWithStreamingResponse` operation with every optional parameter left out.
+  public func createAdoptionWithStreamingResponse(adoption: Adoption) async throws -> ByteStream {
+    try await self.createAdoptionWithStreamingResponse(adoption: adoption, options: nil)
+  }
+
   /// The `findPetsByStatus` operation with every optional parameter left out.
-  @available(*, deprecated, message: "This operation is deprecated.")
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   public func findPetsByStatus() async throws -> [Pet] {
     try await self.findPetsByStatus(options: nil)
   }
 
   /// The `findPetsByStatusWithHTTPInfo` operation with every optional parameter left out.
-  @available(*, deprecated, message: "This operation is deprecated.")
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   public func findPetsByStatusWithHTTPInfo() async throws -> ApiResult<[Pet]> {
     try await self.findPetsByStatusWithHTTPInfo(options: nil)
+  }
+
+  /// The `findPetsByStatusAsRequest` operation with every optional parameter left out.
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
+  public func findPetsByStatusAsRequest() async throws -> BuiltRequest {
+    try await self.findPetsByStatusAsRequest(options: nil)
+  }
+
+  /// The `findPetsByStatusWithStreamingResponse` operation with every optional parameter left out.
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
+  public func findPetsByStatusWithStreamingResponse() async throws -> ByteStream {
+    try await self.findPetsByStatusWithStreamingResponse(options: nil)
   }
 
   /// The `getAdoption` operation with every optional parameter left out.
@@ -65,6 +151,16 @@ extension AdoptionsApiProtocol {
   /// The `getAdoptionWithHTTPInfo` operation with every optional parameter left out.
   public func getAdoptionWithHTTPInfo(adoptionId: UUID) async throws -> ApiResult<AdoptionResult> {
     try await self.getAdoptionWithHTTPInfo(adoptionId: adoptionId, options: nil)
+  }
+
+  /// The `getAdoptionAsRequest` operation with every optional parameter left out.
+  public func getAdoptionAsRequest(adoptionId: UUID) async throws -> BuiltRequest {
+    try await self.getAdoptionAsRequest(adoptionId: adoptionId, options: nil)
+  }
+
+  /// The `getAdoptionWithStreamingResponse` operation with every optional parameter left out.
+  public func getAdoptionWithStreamingResponse(adoptionId: UUID) async throws -> ByteStream {
+    try await self.getAdoptionWithStreamingResponse(adoptionId: adoptionId, options: nil)
   }
 
   /// The `uploadAdoptionContract` operation with every optional parameter left out.
@@ -78,5 +174,12 @@ extension AdoptionsApiProtocol {
   {
     try await self.uploadAdoptionContractWithHTTPInfo(
       adoptionId: adoptionId, body: body, options: nil)
+  }
+
+  /// The `uploadAdoptionContractAsRequest` operation with every optional parameter left out.
+  public func uploadAdoptionContractAsRequest(adoptionId: UUID, body: BodySource) async throws
+    -> BuiltRequest
+  {
+    try await self.uploadAdoptionContractAsRequest(adoptionId: adoptionId, body: body, options: nil)
   }
 }

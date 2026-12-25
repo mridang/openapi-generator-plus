@@ -935,6 +935,21 @@ async fn the_request_method_refuses_an_unknown_http_method_and_a_path_that_neith
 }
 
 #[tokio::test]
+/* bhv: options972 */
+async fn the_request_method_sends_the_default_query_parameters_and_lets_its_own_query_win() {
+    let (server, _) = answering_server(200, "application/json", "{}");
+    let client = client_of(&server)
+        .with_default_query_params(vec![("tenant".to_string(), json("\"one\"")), ("version".to_string(), json("2"))]);
+
+    let query = vec![("version".to_string(), json("3"))];
+    client.request("GET", "/x", Some(query.as_slice()), None, None, None).await.expect("a result");
+    client.request("GET", &server.url("/y"), None, None, None, None).await.expect("a result");
+
+    assert!(server.heads()[0].starts_with("GET /x?version=3&tenant=one HTTP/1.1"), "{}", server.heads()[0]);
+    assert!(server.heads()[1].starts_with("GET /y?tenant=one&version=2 HTTP/1.1"), "{}", server.heads()[1]);
+}
+
+#[tokio::test]
 /* bhv: options811 */
 async fn the_request_method_reports_the_call_to_the_call_hook_with_the_operation_id_request_and_the_path_as_the_url_template() {
     use std::collections::HashMap;
@@ -1026,4 +1041,55 @@ async fn the_request_method_sends_an_absolute_url_as_it_is_and_a_path_with_a_que
     assert!(other.heads()[0].starts_with("GET /abs?x=1&b=2 HTTP/1.1"), "{}", other.heads()[0]);
     assert!(base.heads()[0].starts_with("GET /search?a=1&b=2 HTTP/1.1"), "{}", base.heads()[0]);
     assert_eq!(1, base.hits());
+}
+
+#[tokio::test]
+/* bhv: options950 */
+async fn the_request_method_sends_an_absolute_url_on_another_origin_without_the_credential_of_the_client() {
+    let (base, _) = answering_server(200, "application/json", "{}");
+    let (other, _) = answering_server(200, "application/json", "{}");
+    let client = client_of(&base);
+    let headers = std::collections::HashMap::from([("X-Probe".to_string(), "1".to_string())]);
+
+    client
+        .request("GET", &other.url("/elsewhere"), None, Some(&headers), None, None)
+        .await
+        .expect("the call to another origin");
+    /* A transport may refuse such a URL, so only what arrived is checked. */
+    let hidden = base.url("/hidden").replacen("://", "://user@", 1);
+    let _ = client.request("GET", &hidden, None, None, None, None).await;
+
+    assert_eq!(1, other.hits());
+    assert_eq!(Some("1".to_string()), header_of(&other.heads()[0], "x-probe"));
+    assert_eq!(None, header_of(&other.heads()[0], "authorization"));
+    for head in base.heads() {
+        assert_ne!(Some("Bearer test-token".to_string()), header_of(&head, "authorization"), "{head}");
+    }
+}
+
+#[tokio::test]
+/* bhv: options951 */
+async fn the_request_method_sends_the_credential_of_the_client_to_the_origin_of_the_base_url_and_to_the_origins_the_call_allows() {
+    let (base, _) = answering_server(200, "application/json", "{}");
+    let (other, _) = answering_server(200, "application/json", "{}");
+    let client = client_of(&base);
+
+    client
+        .request("GET", &base.url("/v1/things"), None, None, None, None)
+        .await
+        .expect("the call to the base URL");
+    for origin in [other.url(""), "https://files.example.com".to_string()] {
+        let options = {{packageName}}::RequestOptions::new().credential_origins([origin]);
+        client
+            .request("GET", &other.url("/elsewhere"), None, None, None, Some(options))
+            .await
+            .expect("the call to another origin");
+    }
+
+    let credential = Some("Bearer test-token".to_string());
+    assert_eq!(1, base.hits());
+    assert_eq!(credential, header_of(&base.heads()[0], "authorization"));
+    assert_eq!(2, other.hits());
+    assert_eq!(credential, header_of(&other.heads()[0], "authorization"));
+    assert_eq!(None, header_of(&other.heads()[1], "authorization"));
 }

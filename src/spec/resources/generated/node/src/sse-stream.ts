@@ -160,16 +160,6 @@ export class SseStream<T>
     return this.lastId;
   }
 
-  /** The number of events delivered so far, over every connection. */
-  get eventsDelivered(): number {
-    return this.delivered;
-  }
-
-  /** Whether the stream has ended or was closed. */
-  get closed(): boolean {
-    return this.done;
-  }
-
   /** Sends the request and checks that the answer is an event stream. */
   private static async connectTo(
     opener: (lastEventId: string) => Promise<ByteStream>,

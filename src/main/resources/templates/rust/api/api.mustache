@@ -5,7 +5,8 @@ use std::future::Future;
 use std::sync::Arc;
 
 use crate::api::base_api::BaseApi;
-use crate::api::base_api::InvokeApiParams;
+use crate::api::base_api::CallAuth;
+use crate::api::base_api::OperationCall;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
 {{#rustApi.bodySourceImportLines}}
@@ -167,6 +168,12 @@ impl {{classname}} {
         self.base = self.base.with_call_hook(hook);
         self
     }
+
+    /// Sets the default query parameters of this API.
+    pub(crate) fn with_default_query_params(mut self, params: Vec<(String, crate::json_value::JsonValue)>) -> Self {
+        self.base = self.base.with_default_query_params(params);
+        self
+    }
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
 
@@ -243,39 +250,22 @@ impl {{classname}} {
 {{/vendorExtensions.rust.contentTypeParameterLines}}
         stream_options: Option<&StreamOptions>,
     ) -> Result<{{{returnType}}}, crate::Error> {
-        self.{{vendorExtensions.op.helperName}}_invoke(
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotLines.forward}}
-            {{{.}}}
-{{/decidedSlot.slotLines.forward}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotLines.forwardServer}}
-            {{{.}}}
-{{/decidedSlot.slotLines.forwardServer}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotLines.forwardOptions}}
-            {{{.}}}
-{{/decidedSlot.slotLines.forwardOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-
-            {{{vendorExtensions.rust.contentTypeArgument}}}
-            stream_options,
-        )
-        .await
-        .map_err(crate::Error::from)
+        let call =
+{{>api/api_prepared_call}}
+        Ok(self.{{vendorExtensions.op.helperName}}_invoke(call, stream_options).await?)
     }
+
+{{>api/api_request}}
 {{/vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.when.bufferedCall}}
 {{>api/api_buffered_call}}
 {{/vendorExtensions.rust.when.bufferedCall}}
 
-    /// Shared implementation for the {{operationId}} operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn {{vendorExtensions.op.helperName}}_invoke(
+    /// Checks the arguments of the {{operationId}} operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn {{vendorExtensions.op.helperName}}_prepared_call(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
 {{#decidedSlot.slotLines.declare}}
@@ -294,16 +284,7 @@ impl {{classname}} {
 {{/vendorExtensions.decided.opSignatureArgs}}
 
         request_content_type: Option<&str>,
-{{#vendorExtensions.rust.pageUrlParameterLines}}
-        {{{.}}}
-{{/vendorExtensions.rust.pageUrlParameterLines}}
-{{#vendorExtensions.rust.when.opStreamOnly}}
-        stream_options: Option<&StreamOptions>,
-    ) -> Result<{{{returnType}}}, Box<dyn std::error::Error + Send + Sync>> {
-{{/vendorExtensions.rust.when.opStreamOnly}}
-{{#vendorExtensions.rust.bufferedSignatureLines}}
-    {{{.}}}
-{{/vendorExtensions.rust.bufferedSignatureLines}}
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
 {{#vendorExtensions.rust.when.multipleConsumes}}
 {{>api/api_multiple_consumes}}
 {{/vendorExtensions.rust.when.multipleConsumes}}
@@ -319,7 +300,6 @@ impl {{classname}} {
 {{#vendorExtensions.op.scopedCalls}}
         let credential = self.base.authenticator_for_scoped_alternatives(&[{{#vendorExtensions.rust.securityAlternatives}}&[{{#schemes}}"{{schemeId}}"{{{separator}}}{{/schemes}}]{{{separator}}}{{/vendorExtensions.rust.securityAlternatives}}], &[{{#schemes}}("{{{schemeLiteral}}}", &[{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]){{{separator}}}{{/schemes}}]);
 {{/vendorExtensions.op.scopedCalls}}
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 {{/vendorExtensions.rust.when.callNamesSchemes}}
 {{#pathParams}}
 {{#vendorExtensions.rust.when.requiredString}}
@@ -503,19 +483,11 @@ impl {{classname}} {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 {{/vendorExtensions.rust.when.noBodyFlag}}
 
-{{#vendorExtensions.rust.when.urlPagedFlag}}
-        /* A page after the first is the URL the Link header or the body named: it replaces
-         * the path, and its own query replaces the query of the operation. */
-        if let Some(url) = page_url {
-            path = url.to_string();
-            query_params.clear();
-        }
-{{/vendorExtensions.rust.when.urlPagedFlag}}
         let ordered_multipart = {{{vendorExtensions.rust.orderedMultipart}}};
-        let {{{vendorExtensions.rust.paramsBinding}}} = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "{{vendorExtensions.op.callName}}",
             method: "{{httpMethod}}",
-            path: &path,
+            path,
             operation_id: "{{{vendorExtensions.decided.opIdLiteral}}}",
             url_template: "{{{vendorExtensions.decided.opUrlTemplate}}}",
             query_params,
@@ -525,9 +497,9 @@ impl {{classname}} {
             multipart,
             ordered_multipart,
             accepts: vec![{{#vendorExtensions.rust.produces}}"{{{mediaType}}}"{{{separator}}}{{/vendorExtensions.rust.produces}}],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "{{{vendorExtensions.rust.returnTypeName}}}",
-            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            call: {{{vendorExtensions.rust.callSettings}}},
 {{#vendorExtensions.rust.when.opHasErrorSchemaResponses}}
             error_schemas: &[
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
@@ -539,43 +511,47 @@ impl {{classname}} {
             {{{.}}}
 {{/vendorExtensions.rust.emptyErrorSchemaLines}}
 {{#vendorExtensions.rust.when.callNamesSchemes}}
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
 {{/vendorExtensions.rust.when.callNamesSchemes}}
 {{#vendorExtensions.rust.when.securityNone}}
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). Pass the no-auth
-             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
-             * than falling back to the client-level authenticator, which would
-             * leak the client credential on reflect-style endpoints. */
-            auth: Some(crate::api::base_api::no_auth_sentinel()),
+             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
+             * suppress auth entirely rather than fall back to the client-level
+             * authenticator, which would leak the client credential on
+             * reflect-style endpoints. */
+            auth: CallAuth::NoAuth,
 {{/vendorExtensions.rust.when.securityNone}}
 {{#vendorExtensions.rust.when.securityInherited}}
             /* This operation names no scheme the client can hold a credential
-             * for; pass None so BaseApi falls back to the client-level
-             * authenticator. */
-            auth: None,
+             * for, so BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::Inherit,
 {{/vendorExtensions.rust.when.securityInherited}}
-        };
-{{#vendorExtensions.rust.when.urlPagedFlag}}
-        /* The URL a Link header or a body named already holds the whole query. */
-        if page_url.is_some() {
-            params.call.raw_query = None;
-        }
-{{/vendorExtensions.rust.when.urlPagedFlag}}
+        })
+    }
 
+    /// Sends a prepared call of the {{operationId}} operation and reads its response.
+    async fn {{vendorExtensions.op.helperName}}_invoke(
+        &self,
+        mut call: OperationCall,
+{{#vendorExtensions.rust.when.opStreamOnly}}
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<{{{returnType}}}, Box<dyn std::error::Error + Send + Sync>> {
+{{/vendorExtensions.rust.when.opStreamOnly}}
+{{#vendorExtensions.rust.bufferedSignatureLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.bufferedSignatureLines}}
 {{#vendorExtensions.rust.when.opStreamsBinary}}
         /* A binary response is returned as a stream, not read yet; the call
          * returns once the response headers have arrived. */
-        self.base.invoke_api_for_stream(params).await
+        self.base.invoke_api_for_stream(call.params()).await
 {{/vendorExtensions.rust.when.opStreamsBinary}}
 {{#vendorExtensions.rust.when.opStreamsJsonLines}}
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(params, stream_options, {{{vendorExtensions.rust.untypedStreamFlag}}}, {{vendorExtensions.decided.opStreamRecordSeparated}})
+            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(call.params(), stream_options, {{{vendorExtensions.rust.untypedStreamFlag}}}, {{vendorExtensions.decided.opStreamRecordSeparated}})
             .await
 {{/vendorExtensions.rust.when.opStreamsJsonLines}}
 {{#vendorExtensions.rust.when.opStreamsSse}}
@@ -584,13 +560,7 @@ impl {{classname}} {
          * the first connection have arrived. */
         self.base
             .invoke_api_for_sse::<{{{vendorExtensions.op.streamItem}}}>(
-                params,
-{{#vendorExtensions.rust.credentialLines}}
-                {{{.}}}
-{{/vendorExtensions.rust.credentialLines}}
-{{#vendorExtensions.rust.absentCredentialLines}}
-                {{{.}}}
-{{/vendorExtensions.rust.absentCredentialLines}}
+                call,
                 stream_options,
                 {{{rustApi.terminatorArgument}}},
                 {{{vendorExtensions.rust.untypedStreamFlag}}},
@@ -602,9 +572,9 @@ impl {{classname}} {
          * the variant the ACTUAL status code declares. A 2xx status the
          * operation does not declare falls back to the union's own decoding. */
         self.base
-            .invoke_api_for_status_union::<{{{returnType}}}, _>(params, |status, body| match status {
+            .invoke_api_for_status_union::<{{{returnType}}}, _>(call.params(), |status, body| match status {
 {{#vendorExtensions.rust.statusArms}}
-                {{pattern}} => Ok(object_serializer::deserialize::<{{{returnType}}}>(body)?
+                {{pattern}} => Ok(object_serializer::{{{deserializer}}}(body)?
                     .map({{{vendorExtensions.op.successUnionType}}}::{{variantName}})),
 {{/vendorExtensions.rust.statusArms}}
                 _ => object_serializer::deserialize::<{{{vendorExtensions.decided.opReturns}}}>(body),
@@ -626,12 +596,13 @@ impl {{classname}} {
 }
 
 /// The contract of [`{{classname}}`]: every operation of the {{baseName}} API group and its
-/// `_with_http_info` variant. Depend on it (`fn f<A: {{apiInterfaceName}}>(api: &A)`) to substitute a
+/// variants. Depend on it (`fn f<A: {{apiInterfaceName}}>(api: &A)`) to substitute a
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait {{apiInterfaceName}} {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
+    /// The `{{operationId}}` operation as a stream; it has no buffered form.
 {{#vendorExtensions.rust.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.rust.deprecationLines}}
@@ -662,6 +633,7 @@ pub trait {{apiInterfaceName}} {
 {{#vendorExtensions.rust.when.bufferedCall}}
 {{>api/api_interface_buffered_call}}
 {{/vendorExtensions.rust.when.bufferedCall}}
+{{>api/api_interface_companions}}
 {{/operation}}
 }
 
@@ -722,6 +694,7 @@ impl {{apiInterfaceName}} for {{classname}} {
 {{#vendorExtensions.rust.when.bufferedCall}}
 {{>api/api_group_buffered_call}}
 {{/vendorExtensions.rust.when.bufferedCall}}
+{{>api/api_group_companions}}
 {{/operation}}
 }
 {{/rustApi.groups}}

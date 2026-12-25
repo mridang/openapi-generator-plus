@@ -61,6 +61,10 @@ var ErrInvalidMaxRetries = errors.New("invalid maxRetries")
 // idempotency header is not a valid HTTP header name. Match it with errors.Is.
 var ErrInvalidIdempotencyHeader = errors.New("invalid idempotencyHeader")
 
+// ErrInvalidAttemptHeader is returned by Build when the name of the attempt
+// number header is not a valid HTTP header name. Match it with errors.Is.
+var ErrInvalidAttemptHeader = errors.New("invalid attemptHeader")
+
 // ErrInvalidMaxRedirects is returned by Build when the redirect limit is
 // negative. Match it with errors.Is.
 var ErrInvalidMaxRedirects = errors.New("invalid maxRedirects")
@@ -131,6 +135,8 @@ type TransportOptions struct {
 	defaultHeaders    map[string]string
 	injectRequestID   bool
 	idempotencyHeader string // empty when the option is off
+	attemptHeader     string // empty when the option is off
+	compressRequests  bool
 	maxRetries        int
 	jitter            bool
 	idleTimeout       *int
@@ -154,6 +160,8 @@ const DefaultIdleTimeout = 60000
 //   - followRedirects: true
 //   - injectRequestID: false
 //   - idempotencyHeader: empty (no key is added); call IdempotencyHeader to name one
+//   - attemptHeader: empty (no attempt number is sent); call AttemptHeader to name one
+//   - compressRequests: false
 //   - maxRetries: 2 (DefaultMaxRetries); call MaxRetries(0) to disable retries
 //   - timeout: 60000 (60 seconds); call Timeout with an explicit value to
 //     override it, or with nil for no timeout
@@ -167,7 +175,7 @@ const DefaultIdleTimeout = 60000
 func NewTransportOptionsBuilder() *TransportOptionsBuilder {
 	defaultTimeout := 60000
 	defaultIdleTimeout := DefaultIdleTimeout
-	defaultUserAgent := "petstore/2.4.1 (go)"
+	defaultUserAgent := "petstore/" + Version + " (go)"
 	return &TransportOptionsBuilder{
 		verifySsl:       true,
 		followRedirects: true,
@@ -258,6 +266,18 @@ func (t *TransportOptions) InjectRequestID() bool { return t.injectRequestID }
 // redirect and the replay after a 401 sends the same value.
 func (t *TransportOptions) IdempotencyHeader() string { return t.idempotencyHeader }
 
+// AttemptHeader returns the name of the header that carries the attempt number,
+// or an empty string when it is not sent (the default).
+//
+// Every send carries the number, 1 for the first and one more for each retry. It
+// is the Attempt of the RetryInfo a call hook is told of. A header of this name in
+// the default or the per-call headers is kept.
+func (t *TransportOptions) AttemptHeader() string { return t.attemptHeader }
+
+// CompressRequests reports whether request bodies are sent gzipped (see
+// CompressRequests on the builder).
+func (t *TransportOptions) CompressRequests() bool { return t.compressRequests }
+
 // MaxRetries returns how many times a failed request is retried.
 //
 // A request is retried after a network error that happened before a response
@@ -327,6 +347,8 @@ type TransportOptionsBuilder struct {
 	defaultHeaders    map[string]string
 	injectRequestID   bool
 	idempotencyHeader *string // nil when the option is off
+	attemptHeader     *string // nil when the option is off
+	compressRequests  bool
 	maxRetries        int
 	jitter            bool
 	idleTimeout       *int
@@ -498,6 +520,28 @@ func (b *TransportOptionsBuilder) IdempotencyHeader(name string) *TransportOptio
 	return b
 }
 
+// AttemptHeader names the header that carries the number of the attempt (see
+// TransportOptions.AttemptHeader), such as "X-Attempt-Number".
+//
+// Do not call it to send no attempt number (the default). Build rejects a name
+// that is not a valid HTTP header name with ErrInvalidAttemptHeader.
+func (b *TransportOptionsBuilder) AttemptHeader(name string) *TransportOptionsBuilder {
+	b.attemptHeader = &name
+	return b
+}
+
+// CompressRequests sets whether the bodies the SDK serialises (JSON, forms and
+// text) are sent gzipped with Content-Encoding: gzip. False, the default, sends
+// them as they are.
+//
+// A BodySource, a multipart body and a call that carries its own Content-Encoding
+// header are never compressed. When the server answers 415, the body is sent once more
+// as it is, whatever the method; that is not a retry.
+func (b *TransportOptionsBuilder) CompressRequests(val bool) *TransportOptionsBuilder {
+	b.compressRequests = val
+	return b
+}
+
 // MaxRetries sets how many times a failed request is retried (see
 // TransportOptions.MaxRetries for what is retried and how long it waits).
 //
@@ -613,6 +657,13 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 			return nil, fmt.Errorf("%w: must be a valid HTTP header name (got '%s')", ErrInvalidIdempotencyHeader, idempotencyHeader)
 		}
 	}
+	attemptHeader := ""
+	if b.attemptHeader != nil {
+		attemptHeader = *b.attemptHeader
+		if !isHTTPToken(attemptHeader) {
+			return nil, fmt.Errorf("%w: must be a valid HTTP header name (got '%s')", ErrInvalidAttemptHeader, attemptHeader)
+		}
+	}
 	if b.maxRetries < 0 {
 		return nil, fmt.Errorf("%w: must be a non-negative integer (got %d)", ErrInvalidMaxRetries, b.maxRetries)
 	}
@@ -623,15 +674,15 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 		return nil, fmt.Errorf("%w: must be a non-negative integer (got %d)", ErrInvalidMaxRedirects, *b.maxRedirects)
 	}
 	if b.httpClient != nil || b.roundTripper != nil {
-		switch {
-		case b.httpClient != nil && b.roundTripper != nil:
+		if b.httpClient != nil && b.roundTripper != nil {
 			return nil, fmt.Errorf("%w: supply either an HttpClient or a RoundTripper, not both", ErrTransportConflict)
-		case b.proxy != nil:
-			return nil, fmt.Errorf("%w: Proxy cannot be combined with a supplied transport; configure the proxy on it", ErrTransportConflict)
-		case b.caCertPath != "":
-			return nil, fmt.Errorf("%w: CACertPath cannot be combined with a supplied transport; configure TLS on it", ErrTransportConflict)
-		case !b.verifySsl:
-			return nil, fmt.Errorf("%w: VerifySsl(false) cannot be combined with a supplied transport; configure TLS on it", ErrTransportConflict)
+		}
+		if b.proxy != nil || b.caCertPath != "" || !b.verifySsl {
+			supplied := "HttpClient"
+			if b.roundTripper != nil {
+				supplied = "RoundTripper"
+			}
+			return nil, fmt.Errorf("%w: A supplied %s owns its proxy and TLS settings; do not combine it with Proxy, CACertPath or VerifySsl(false)", ErrTransportConflict, supplied)
 		}
 	}
 	var caCertPool *x509.CertPool
@@ -680,6 +731,8 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 		defaultHeaders:    headers,
 		injectRequestID:   b.injectRequestID,
 		idempotencyHeader: idempotencyHeader,
+		attemptHeader:     attemptHeader,
+		compressRequests:  b.compressRequests,
 		maxRetries:        b.maxRetries,
 		jitter:            b.jitter,
 		idleTimeout:       idleTimeout,
@@ -703,8 +756,8 @@ func defaultTransportOptions() *TransportOptions {
 // secrets held in the default headers, so credentials never leak into logs.
 func (t TransportOptions) String() string {
 	return fmt.Sprintf(
-		"TransportOptions{verifySsl: %t, caCertPath: %q, proxy: %s, followRedirects: %t, defaultHeaders: %s, injectRequestID: %t, idempotencyHeader: %q, maxRetries: %d, maxResponseBytes: %s, contentDecoders: %v}",
-		t.verifySsl, t.caCertPath, redactedProxy(t.proxy), t.followRedirects, redactedHeaders(t.defaultHeaders), t.injectRequestID, t.idempotencyHeader, t.maxRetries, shownMaxResponseBytes(t.maxResponseBytes), t.decoderNames,
+		"TransportOptions{verifySsl: %t, caCertPath: %q, proxy: %s, followRedirects: %t, defaultHeaders: %s, injectRequestID: %t, idempotencyHeader: %q, attemptHeader: %q, compressRequests: %t, maxRetries: %d, maxResponseBytes: %s, contentDecoders: %v}",
+		t.verifySsl, t.caCertPath, redactedProxy(t.proxy), t.followRedirects, redactedHeaders(t.defaultHeaders), t.injectRequestID, t.idempotencyHeader, t.attemptHeader, t.compressRequests, t.maxRetries, shownMaxResponseBytes(t.maxResponseBytes), t.decoderNames,
 	)
 }
 

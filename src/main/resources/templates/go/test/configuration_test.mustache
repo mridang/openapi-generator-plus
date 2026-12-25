@@ -542,3 +542,19 @@ func TestConfiguration_ChangingTheHeadersReturnedFromAConfigurationDoesNotChange
 		t.Errorf("expected the held header to stay %q, got %q", "original", got)
 	}
 }
+
+// The text form of a configuration masks the value of a default query parameter whose name is sensitive.
+// bhv: options973
+func TestConfiguration_TheTextFormOfAConfigurationMasksADefaultQueryParameterWhoseNameIsSensitive(t *testing.T) {
+	t.Parallel()
+	config := {{packageName}}.NewConfigurationBuilder().DefaultQueryParams(map[string]any{"tenant": "shown-value", "api_key": "hidden-value"}).Build()
+	for _, text := range []string{config.String(), fmt.Sprintf("%#v", config)} {
+		if !strings.Contains(text, "shown-value") || strings.Contains(text, "hidden-value") {
+			t.Errorf("expected only the sensitive value to be masked, got %s", text)
+		}
+	}
+	config.DefaultQueryParams()["tenant"] = "changed"
+	if got := config.DefaultQueryParams()["tenant"]; got != "shown-value" {
+		t.Errorf("expected the held value to stay, got %v", got)
+	}
+}

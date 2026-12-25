@@ -13,6 +13,7 @@ package com.example.petstore.api
 
 import com.example.petstore.*
 import com.example.petstore.FakeEngine
+import com.example.petstore.api.options.CreateAccountOptions
 import com.example.petstore.api.options.GetBySwatchOptions
 import com.example.petstore.api.options.GetInventoryOptions
 import com.example.petstore.api.options.GetMemo404ResponseHeaders
@@ -337,6 +338,48 @@ class StoreApiTest {
             assertEquals("p", created.password?.expose())
         }
 
+        private fun unavailableStoreApi(hit: () -> Unit): StoreApi {
+            val engine =
+                FakeEngine { _ ->
+                    hit()
+                    respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
+                }
+            // The constructor that takes only a Ktor client turns the retries off, so the options are passed too.
+            val apiClient = DefaultApiClient(HttpClient(engine) { followRedirects = false }, TransportOptions.builder().build())
+            return StoreApi(apiClient, Configuration.builder().baseUrl("http://localhost").build())
+        }
+
+        @Test
+        @Tag("retries976")
+        @DisplayName("an operation whose document turns retries off is sent once whatever max retries and shouldRetry say")
+        fun anOperationWhoseDocumentTurnsRetriesOffIsSentOnce() {
+            var hits = 0
+            val api = unavailableStoreApi { hits++ }
+            val account = Account(username = "u", password = SecretString("p"))
+
+            assertThrows(ApiException::class.java) {
+                runBlocking {
+                    api.createAccount(account, CreateAccountOptions(maxRetries = 3, shouldRetry = { _, _ -> true }))
+                }
+            }
+            assertEquals(1, hits)
+        }
+
+        @Test
+        @Tag("retries977")
+        @DisplayName("the shouldRetry of the per call options decides for that call only")
+        fun theShouldRetryOfThePerCallOptionsDecidesForThatCallOnly() {
+            var hits = 0
+            val api = unavailableStoreApi { hits++ }
+
+            assertThrows(ApiException::class.java) {
+                runBlocking { api.getBySwatch(Swatch.BLUE, GetBySwatchOptions(shouldRetry = { _, _ -> false })) }
+            }
+            assertEquals(1, hits)
+            assertThrows(ApiException::class.java) { runBlocking { api.getBySwatch(Swatch.BLUE) } }
+            assertEquals(4, hits)
+        }
+
         @Test
         @Tag("operations113")
         @DisplayName("get Swatch decodes a bare enum")
@@ -487,6 +530,23 @@ class StoreApiTest {
                 }
             assertTrue(held.actualInstance is Reservation)
             assertTrue(created.actualInstance is ReservationReceipt)
+        }
+
+        @Test
+        @Tag("serialization861")
+        @DisplayName("a binary success body beside a JSON one is the bytes member of the union")
+        fun aBinarySuccessBodyBesideAJsonOneIsTheBytesMemberOfTheUnion() {
+            for (status in listOf(HttpStatusCode.OK, HttpStatusCode.NonAuthoritativeInformation)) {
+                val engine = FakeEngine { respond("shelf", status, headersOf("Content-Type", "application/octet-stream")) }
+                val api = StoreApi(DefaultApiClient(HttpClient(engine)), Configuration.builder().baseUrl("http://localhost").build())
+                val file = runBlocking { api.exportShelves() }
+                assertEquals("shelf", String(file.actualInstance as ByteArray, Charsets.UTF_8))
+            }
+            val receipt = """{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}"""
+            for (status in listOf(HttpStatusCode.Accepted, HttpStatusCode.NonAuthoritativeInformation)) {
+                val accepted = runBlocking { capturingStoreApi(receipt, status).exportShelves() }
+                assertTrue(accepted.actualInstance is ReservationReceipt)
+            }
         }
 
         @Test

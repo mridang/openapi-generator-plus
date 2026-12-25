@@ -51,6 +51,25 @@ class AdoptionResult {
     return v is RejectedAdoption ? v : null;
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(ApprovedAdoption value) onApprovedAdoption,
+    required R Function(RejectedAdoption value) onRejectedAdoption,
+  }) {
+    if (asApprovedAdoption case final value?) {
+      return onApprovedAdoption(value);
+    }
+    if (asRejectedAdoption case final value?) {
+      return onRejectedAdoption(value);
+    }
+    throw StateError('The AdoptionResult union holds no declared variant');
+  }
+
   /// Converts this union type to a JSON value. A held value that is not one
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
@@ -60,7 +79,7 @@ class AdoptionResult {
         'Cannot serialize AdoptionResult: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is ApprovedAdoption || v is RejectedAdoption || false)) {
       throw SerializationException(
         'Cannot serialize AdoptionResult: ${v.runtimeType} is not a variant of AdoptionResult',

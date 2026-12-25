@@ -88,6 +88,14 @@ public class TransportOptionsTest
         Assert.Equal("{{{userAgentDefault}}}", opts.UserAgent);
     }
 
+    [Fact(DisplayName = "the version constant is the version the default user agent names")]
+    [Trait("bhv", "options940")]
+    public void TheVersionConstantIsTheVersionTheDefaultUserAgentNames()
+    {
+        Assert.Equal("{{{packageVersion}}}", {{clientClassName}}.SdkVersion);
+        Assert.Contains("/" + {{clientClassName}}.SdkVersion + " ", TransportOptions.Builder().Build().UserAgent, StringComparison.Ordinal);
+    }
+
     [Fact(DisplayName = "max retries is set by the builder and by the constructor 0 disabling retries")]
     [Trait("bhv", "options027")]
     public void MaxRetriesIsSetByTheBuilderAndByTheConstructor0DisablingRetries()
@@ -95,7 +103,7 @@ public class TransportOptionsTest
         var fromBuilder = TransportOptions.Builder().MaxRetries(0).Build();
         var fromConstructor = new TransportOptions(
             true, null, null, 10000, true, null, null, new Dictionary<string, string>(),
-            false, null, null, null, 3, null, null, new Dictionary<string, Func<byte[], byte[]>>(),
+            false, null, null, false, null, null, 3, null, null, new Dictionary<string, Func<byte[], byte[]>>(),
             TimeProvider.System, true, CancellationToken.None);
 
         Assert.Equal(0, fromBuilder.MaxRetries);
@@ -120,6 +128,27 @@ public class TransportOptionsTest
         Assert.Equal(
             "{{idempotency.exampleHeader}}",
             TransportOptions.Builder().IdempotencyHeader("{{idempotency.exampleHeader}}").Build().IdempotencyHeader);
+    }
+
+    [Theory(DisplayName = "an attempt header name that is not a valid header name is refused")]
+    [Trait("bhv", "retries962")]
+    [InlineData("")]
+    [InlineData("Attempt Number")]
+    [InlineData("Attempt:")]
+    [InlineData("Attempt\r\nX-Evil")]
+    public void AnAttemptHeaderNameThatIsNotAValidHeaderNameIsRefused(string name)
+    {
+        var refused = Assert.Throws<ArgumentException>(
+            () => TransportOptions.Builder().AttemptHeader(name).Build());
+
+        Assert.StartsWith(
+            $"Invalid attemptHeader: must be a valid HTTP header name (got '{name}')", refused.Message, StringComparison.Ordinal);
+        var off = TransportOptions.Builder().Build();
+        Assert.Null(off.AttemptHeader);
+        Assert.False(off.CompressRequests);
+        var on = TransportOptions.Builder().AttemptHeader("{{requestControls.exampleAttemptHeader}}").CompressRequests(true).Build();
+        Assert.Contains(
+            "AttemptHeader={{requestControls.exampleAttemptHeader}}, CompressRequests=True", on.ToString(), StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "inspect masks the proxy password and sensitive default headers")]
@@ -618,13 +647,32 @@ public class TransportOptionsTest
             TransportOptions.Builder().HttpMessageHandler(handler).VerifySsl(false).Build());
     }
 
-    [Fact(DisplayName = "supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict")]
+    [Fact(DisplayName = "supplying your own HTTP client with SDK proxy or TLS settings is a conflict")]
     [Trait("bhv", "lifecycle041")]
-    public void SupplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict()
+    public void SupplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict()
     {
+        using var client = new HttpClient();
         using var handler = new HttpClientHandler { AllowAutoRedirect = false };
-        Assert.Throws<ArgumentException>(() =>
-            TransportOptions.Builder().HttpMessageHandler(handler).Proxy("http://proxy.example.com:8080").Build());
+        TransportOptionsBuilder[] conflicts =
+        [
+            TransportOptions.Builder().Proxy("http://proxy.example.com:8080"),
+            TransportOptions.Builder().CaCertPath("/tmp/ca.pem"),
+            TransportOptions.Builder().VerifySsl(false),
+        ];
+        foreach (var builder in conflicts)
+        {
+            var clientError = Assert.Throws<ArgumentException>(() => builder.HttpClient(client).Build());
+            Assert.Equal(
+                "A supplied HttpClient owns its proxy and TLS settings; do not combine it with Proxy, CaCertPath or VerifySsl(false)",
+                clientError.Message);
+            var handlerError = Assert.Throws<ArgumentException>(() =>
+                builder.HttpClient(null).HttpMessageHandler(handler).Build());
+            Assert.Equal(
+                "A supplied HttpMessageHandler owns its proxy and TLS settings; do not combine it with Proxy, CaCertPath or VerifySsl(false)",
+                handlerError.Message);
+        }
+        var options = TransportOptions.Builder().HttpMessageHandler(handler).FollowRedirects(false).MaxRedirects(3).Build();
+        Assert.Equal(3, options.MaxRedirects);
     }
 
     [Fact(DisplayName = "a transport that follows redirects on its own is refused since the SDK manages redirects")]

@@ -125,12 +125,6 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
   /// The headers of the current connection (see [ResponseHeaders]).
   ResponseHeaders get headers => _current.headers;
 
-  /// How many events have been delivered so far.
-  int get eventsDelivered => _delivered;
-
-  /// Whether the stream was closed, by [close] or by the end of its events.
-  bool get isClosed => _closed;
-
   /// The last event id seen, which a reconnect sends; empty when none.
   String get lastEventId => _lastEventId;
 

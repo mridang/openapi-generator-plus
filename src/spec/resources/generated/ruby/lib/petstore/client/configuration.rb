@@ -48,22 +48,32 @@ module Petstore::Client
     # @return [Boolean]
     attr_reader :validate_constraints
 
+    # Query parameters added to every request, in the order of the Hash. One the
+    # call sends itself, as a documented parameter or in its raw query, wins
+    # over the default of the same name.
+    # @return [Hash{String => Object}]
+    attr_reader :default_query_params
+
     # @api private
-    def initialize(base_url:, default_headers:, call_hook: nil, validate_constraints: false)
+    def initialize(base_url:, default_headers:, call_hook: nil, validate_constraints: false, default_query_params: {})
       @base_url = base_url
       @default_headers = default_headers.freeze
       @call_hook = call_hook
       @validate_constraints = validate_constraints
+      @default_query_params = default_query_params.dup.freeze
       freeze
     end
 
     # A readable form of the configuration that never reveals secrets: the
-    # value of a sensitive default header (Authorization, Proxy-Authorization,
-    # Cookie, or a name containing key, token or secret) prints as +***+.
+    # value of a sensitive default header or default query parameter
+    # (Authorization, Proxy-Authorization, Cookie, or a name containing key,
+    # token or secret) prints as +***+.
     # @return [String]
     def inspect
       headers = ::Petstore::Client::TransportOptions.redact_headers(@default_headers)
-      "#<#{self.class.name} base_url=#{@base_url.inspect} default_headers=#{headers.inspect}>"
+      query = ::Petstore::Client::TransportOptions.redact_headers(@default_query_params.transform_keys(&:to_s))
+      "#<#{self.class.name} base_url=#{@base_url.inspect} default_headers=#{headers.inspect} " \
+        "default_query_params=#{query.inspect}>"
     end
     alias to_s inspect
 
@@ -89,6 +99,7 @@ module Petstore::Client
         @default_headers = {} # : Hash[String, String]
         @call_hook = nil
         @validate_constraints = false
+        @default_query_params = {} # : Hash[String, untyped]
       end
 
       # Set the base URL for all API requests.
@@ -113,6 +124,20 @@ module Petstore::Client
       # @return [self]
       def default_headers(headers)
         @default_headers.merge!(headers)
+        self
+      end
+
+      # Set query parameters that every request carries, for example a tenant or
+      # an API version. A parameter the call sends itself, as a documented
+      # parameter or in its raw query, wins over the default of the same name.
+      # The defaults go to every URL the client calls, like a default header;
+      # the OAuth2 token and OpenID Connect discovery requests do not carry them.
+      # @param params [Hash{String => Object}] the values by name, sent in the
+      #   order of the Hash: a string, number or boolean, or a list of them (the
+      #   name repeats); a +nil+ value is left out
+      # @return [self]
+      def default_query_params(params)
+        @default_query_params.merge!(params)
         self
       end
 
@@ -160,7 +185,8 @@ module Petstore::Client
           base_url: @base_url,
           default_headers: @default_headers.dup,
           call_hook: @call_hook,
-          validate_constraints: @validate_constraints
+          validate_constraints: @validate_constraints,
+          default_query_params: @default_query_params
         )
       end
     end

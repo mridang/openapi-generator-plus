@@ -1,19 +1,17 @@
-          {{{vendorExtensions.rubyOp.authenticatorArgument}}}{{#vendorExtensions.rubyOp.rawBodies}},
-          raw_body: true{{/vendorExtensions.rubyOp.rawBodies}},
+{{#vendorExtensions.rubyOp.rawBodies}}
+              raw_body: true,
+{{/vendorExtensions.rubyOp.rawBodies}}
 {{#vendorExtensions.rubyOp.typedErrorBlocks}}
-          error_schemas: {
+              error_schemas: {
 {{#vendorExtensions.rubyOp.errorSchemas}}
-            '{{{status}}}' => ::{{{moduleName}}}::Errors::{{{schemaClassName}}}{{separator}}
+                '{{{status}}}' => ::{{{moduleName}}}::Errors::{{{schemaClassName}}}{{separator}}
 {{/vendorExtensions.rubyOp.errorSchemas}}
-          },
+              },
 {{/vendorExtensions.rubyOp.typedErrorBlocks}}
-          operation_id: '{{vendorExtensions.op.callName}}',
-          spec_operation_id: '{{{vendorExtensions.decided.opIdLiteral}}}',
-          url_template: '{{{vendorExtensions.decided.opUrlTemplate}}}',
-          request_options: options{{#vendorExtensions.rubyOp.streamOnlyBlocks}},
-          item_type: {{{vendorExtensions.rubyOp.itemLiteral}}},
-{{#vendorExtensions.rubyOp.sseBlocks}}
-          terminator: {{{vendorExtensions.rubyOp.terminatorLiteral}}},
-{{/vendorExtensions.rubyOp.sseBlocks}}
-          stream_options: stream_options{{#vendorExtensions.rubyOp.recordSeparators}},
-          record_separated: true{{/vendorExtensions.rubyOp.recordSeparators}}{{/vendorExtensions.rubyOp.streamOnlyBlocks}}
+              operation_id: '{{vendorExtensions.op.callName}}',
+              spec_operation_id: '{{{vendorExtensions.decided.opIdLiteral}}}',
+              url_template: '{{{vendorExtensions.decided.opUrlTemplate}}}',
+{{#vendorExtensions.rubyOp.maxRetriesArgument}}
+              max_retries: {{{.}}},
+{{/vendorExtensions.rubyOp.maxRetriesArgument}}
+              request_options: options

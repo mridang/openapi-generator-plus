@@ -12,7 +12,7 @@ from types import TracebackType
 from typing import Optional, Type
 
 from petstore_client.api_http_response import ResponseHeaders
-from petstore_client.api_stream_response import StreamBody
+from petstore_client.api_stream_response import _AsyncStreamBody, StreamBody
 
 _CHUNK_SIZE = 65536
 """The most bytes one step of ``async for`` hands out."""
@@ -86,7 +86,10 @@ class ByteStream:
         if size == 0:
             return b""
         try:
-            data = await asyncio.to_thread(self._source.read, size)
+            if isinstance(self._source, _AsyncStreamBody):
+                data = await self._source._read_async(size)
+            else:
+                data = await asyncio.to_thread(self._source.read, size)
         except asyncio.CancelledError:
             self.close()
             raise

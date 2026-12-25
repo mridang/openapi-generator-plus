@@ -1,13 +1,18 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.model.DocExamples;
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
+import io.github.mridang.codegen.generators.operation.RetrySwitch;
+import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -82,6 +87,8 @@ public final class PhpOperationView {
 
     private void describe(Map<String, Object> out) {
         out.put("summary", DocText.Unescape.DOUBLE_QUOTED.apply(Objects.toString(op.summary, "")));
+        out.put("httpInfoSummary",
+                DocText.Unescape.DOUBLE_QUOTED.apply(OperationProse.withHttpInfo(op.summary, op.operationId)));
         out.put("notes", op.notes == null || op.notes.isEmpty() ? List.of() : List.of(text.comment(op.notes)));
         out.put("scopeNotes", OptionalBlock.of(
                 flag("hasScopeSummary") ? Objects.toString(decorators.get("scopesNote"), "") : null));
@@ -139,6 +146,13 @@ public final class PhpOperationView {
                 method.add(parameterTag(body, contract, orNull, bare, true));
                 info.add(parameterTag(body, contract, orNull, bare, false));
             }
+            if (op.servers != null && !op.servers.isEmpty()) {
+                final Map<String, Object> server = Map.of("tags", List.of(true),
+                        "type", Objects.toString(decorators.get("serverClassName"), ""), "orNull", "|null", "name", "server",
+                        "descriptions", List.of(OperationProse.server("null")), "deprecatedNote", "", "examples", List.of());
+                method.add(server);
+                info.add(server);
+            }
             out.put(contract ? "interfaceMethodTags" : "methodTags", method);
             out.put(contract ? "interfaceInfoTags" : "infoTags", info);
         }
@@ -174,13 +188,13 @@ public final class PhpOperationView {
         row.put("descriptions", described
                 ? List.of(text.line(DocText.Unescape.DOUBLE_QUOTED.apply(p.description)))
                 : List.of());
-        row.put("deprecatedNote", described && method && p.isDeprecated ? " (deprecated)" : "");
+        row.put("deprecatedNote", described ? OperationProse.parameterNote(p) : "");
         final List<String> examples = new ArrayList<>();
         final Object named = p.vendorExtensions.get("pluralExamples");
         if (method && named instanceof List) {
             for (final Object element : (List<?>) named) {
                 final Map<?, ?> example = (Map<?, ?>) element;
-                examples.add(text.comment(field(example, "value") + " " + field(example, "summary")));
+                examples.add(text.comment(field(example, "value") + " " + DocExamples.label(example)));
             }
         }
         row.put("examples", examples);
@@ -224,10 +238,17 @@ public final class PhpOperationView {
         out.put("leadingPageParameters", pageParameters.toString());
 
         final boolean multipleConsumes = flag("hasMultipleConsumes");
+        final String callName = callName();
+        final String call = "$this->" + callName + "(" + String.join(", ", forwarded)
+                + (multipleConsumes ? ", $requestContentType" : "") + ")";
+        out.put("callName", callName);
+        out.put("callExpression", call);
+        out.put("sentCall", OptionalBlock.isSet(pagination().get("isUrlPaged")) ? "$call" : call);
         out.put("contentTypeFallback", multipleConsumes ? "$requestContentType ?? " : "");
         out.put("contentTypeForward", multipleConsumes ? ", $requestContentType" : "");
         out.put("contentTypeParameter", multipleConsumes ? ", ?string $requestContentType = null" : "");
         out.put("optionsArrow", flag("hasOptionsParam") && flag("optionsParamRequired") ? "->" : "?->");
+        out.put("maxRetriesArgument", RetrySwitch.isOff(op.vendorExtensions) ? "0" : "$options" + out.get("optionsArrow") + "maxRetries");
         final boolean anonymous = flag("securityNone");
         out.put("authArgument", anonymous ? "NoAuth::instance()" : "null");
         out.put("authenticatedNotes", OptionalBlock.when(!anonymous));
@@ -235,8 +256,11 @@ public final class PhpOperationView {
         out.put("produces", mediaTypes(op.produces));
         final boolean rawBody = op.bodyParam != null && op.bodyParam.isBinary;
         out.put("rawBodies", OptionalBlock.when(rawBody));
+        out.put("rawBodyLiteral", String.valueOf(rawBody));
 
         final boolean sse = flag("streamsSse");
+        out.put("requestStreamArguments",
+                flag("streamOnly") ? ", " + sse + ", $streamOptions" : "");
         out.put("streamInvoker", sse ? "invokeApiForSse" : flag("streamsJsonLines") ? "invokeApiForJsonLines" : "");
         out.put("itemTypeArgument", itemTypeArgument());
         final boolean terminated = sseTerminator != null && !sseTerminator.isEmpty();
@@ -247,6 +271,12 @@ public final class PhpOperationView {
         final boolean binary = flag("streamsBinary");
         out.put("resultInvoker", binary ? "invokeApiForStream" : "invokeApiForResult");
         out.put("returnTypes", !returns() || binary ? List.of() : List.of(returnTypeSpelling(op)));
+        for (final Object element : list("successResponses")) {
+            @SuppressWarnings("unchecked")
+            final Map<String, Object> row = (Map<String, Object>) element;
+            final boolean bytes = row.get("member") instanceof SuccessResponses.Member member && member.isBytes();
+            row.put("deserializedType", bytes ? "byte" : Objects.toString(row.get("returnType"), ""));
+        }
         out.put("successMaps", OptionalBlock.when(!binary && flag("hasMultiple2xx")));
         out.put("errorMaps", OptionalBlock.when(flag("hasErrorSchemaResponses")));
     }
@@ -349,13 +379,37 @@ public final class PhpOperationView {
         return p.required && !p.isUuid && OptionalBlock.isSet(p.vendorExtensions.get("phpStringTyped"));
     }
 
-    private void pages(Map<String, Object> out) {
+    private Map<?, ?> pagination() {
         final Object value = decorators.get("pagination");
-        final Map<?, ?> pagination = value instanceof Map ? (Map<?, ?>) value : Map.of();
+        return value instanceof Map ? (Map<?, ?>) value : Map.of();
+    }
+
+    /**
+     * The name of the private method that checks the arguments of the operation and describes its call. PHP
+     * compares method names without case, so a suffix alone could give it the name of another operation.
+     */
+    private String callName() {
+        final String method = Objects.toString(decorators.get("helperName"), Objects.toString(op.operationId, ""));
+        return method.isEmpty() ? "" : "callOf" + method.substring(0, 1).toUpperCase(Locale.ROOT) + method.substring(1);
+    }
+
+    /**
+     * An argument as the fetch of one page passes it on. The first page takes the options as the caller gave
+     * them, because a request URL names the first page only (D966), and every later one a copy with its cursor.
+     */
+    private static String forwarded(Map<?, ?> argument, String kind, Map<?, ?> pagination) {
+        final String later = field(argument, "phpForward" + kind);
+        final String start = field(pagination, "requestParamName");
+        return !OptionalBlock.isSet(argument.get("isOptions")) || start.isEmpty()
+                ? later
+                : "$page" + kind + " === $pageOptions->" + start + " ? $pageOptions : " + later;
+    }
+
+    private void pages(Map<String, Object> out) {
+        final Map<?, ?> pagination = pagination();
         out.put("paged", OptionalBlock.when(returns() && flag("hasPagesMethod")));
         final boolean urlPaged = OptionalBlock.isSet(pagination.get("isUrlPaged"));
         out.put("urlPaged", OptionalBlock.when(urlPaged));
-        out.put("rawQueryPrefix", urlPaged ? "$pageUrl !== null ? null : " : "");
         for (final String style : List.of("Token", "Id", "Offset", "Page", "Link", "Body")) {
             out.put("paged" + style, OptionalBlock.when(OptionalBlock.isSet(pagination.get("is" + style))));
         }
@@ -379,7 +433,7 @@ public final class PhpOperationView {
             final Map<?, ?> argument = (Map<?, ?>) element;
             parameters.add(field(argument, "phpPagedParameter"));
             for (final String kind : List.of("Cursor", "Offset", "Number")) {
-                forwards.computeIfAbsent(kind, k -> new ArrayList<>()).add(field(argument, "phpForward" + kind));
+                forwards.computeIfAbsent(kind, k -> new ArrayList<>()).add(forwarded(argument, kind, pagination));
             }
             leadingUrl.append(field(argument, "phpForwardUrl")).append(", ");
             if (OptionalBlock.isSet(argument.get("isOptions"))) {

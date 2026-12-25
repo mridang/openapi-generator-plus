@@ -152,6 +152,7 @@ class SwiftOperationViewTest {
     @Test
     void aUrlPagedOperationRequestsThePageUrl() {
         assertEquals(1, view.when().getOrDefault("plainRequests", java.util.List.of()).size());
+        assertEquals(0, view.when().getOrDefault("pageRequests", java.util.List.of()).size());
         decorators.put("pagination", Map.of("isUrlPaged", true));
         assertEquals(1, view.when().getOrDefault("pageRequests", java.util.List.of()).size());
         assertEquals(0, view.when().getOrDefault("plainRequests", java.util.List.of()).size());
@@ -366,11 +367,51 @@ class SwiftOperationViewTest {
     }
 
     @Test
+    void theRetryCountIsTheOneOfTheOptionsUnlessTheDocumentTurnsRetriesOff() {
+        decorators.put("hasOptionsObject", true);
+        assertEquals("options?.maxRetries", view.optionsArguments().get(0).get("maxRetries"));
+        operation.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+        assertEquals("0", view.optionsArguments().get(0).get("maxRetries"));
+    }
+
+    @Test
     void theRawQueryArgumentReadsThePageRequestOnlyWhenItIsOne() {
         decorators.put("hasOptionsObject", true);
         decorators.put("optionsParamRequired", true);
         assertEquals("options.rawQuery", view.optionsArguments().get(0).get("rawQuery"));
         decorators.put("pagination", Map.of("isUrlPaged", true));
         assertEquals("pageURL != nil ? nil : options.rawQuery", view.optionsArguments().get(0).get("rawQuery"));
+    }
+
+    @Test
+    void theRequestUrlArgumentIsTheUrlOfThePageBeforeTheOneOfTheOptions() {
+        decorators.put("hasOptionsObject", true);
+        assertEquals("options?.requestUrl", view.optionsArguments().get(0).get("requestUrl"));
+        assertEquals("", view.pageUrlParameter());
+        assertEquals("", view.pageUrlArgument());
+        decorators.put("pagination", Map.of("isUrlPaged", true));
+        assertEquals("pageURL ?? options?.requestUrl", view.optionsArguments().get(0).get("requestUrl"));
+        assertEquals(", pageURL: String? = nil", view.pageUrlParameter());
+        assertEquals(", pageURL: pageURL", view.pageUrlArgument());
+    }
+
+    @Test
+    void theMethodThatDescribesACallIsNamedAfterTheOperationOrItsStreamTwin() {
+        operation.operationId = "getPet";
+        assertEquals("getPetParams", view.paramsName());
+        decorators.put("helperName", "GetPetStream");
+        assertEquals("getPetStreamParams", view.paramsName());
+    }
+
+    @Test
+    void theStreamSettingsArePassedOnlyByAnOperationThatOnlyStreams() {
+        operation.vendorExtensions.put("decided", new io.github.mridang.codegen.generators.operation.DecidedOperationView(operation, decorators::get));
+        assertEquals("", view.streamOptionsParameter() + view.streamOptionsRequirement()
+                + view.streamOptionsNil() + view.streamOptionsArgument());
+        decorators.put("streamOnly", true);
+        assertEquals("streamOptions: StreamOptions? = nil", view.streamOptionsParameter());
+        assertEquals("streamOptions: StreamOptions?", view.streamOptionsRequirement());
+        assertEquals("streamOptions: nil", view.streamOptionsNil());
+        assertEquals(", streamOptions: streamOptions", view.streamOptionsArgument());
     }
 }

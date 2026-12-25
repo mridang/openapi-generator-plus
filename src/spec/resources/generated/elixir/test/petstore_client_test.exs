@@ -1,7 +1,7 @@
 defmodule PetstoreClientTest do
   use ExUnit.Case, async: true
 
-  @tag bhv: "langelixir120"
+  @tag bhv: "options940"
   test "the SDK exposes its version and the default user agent carries it" do
     version = PetstoreClient.version()
 

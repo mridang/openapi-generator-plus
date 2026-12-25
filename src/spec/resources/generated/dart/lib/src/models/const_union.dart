@@ -49,6 +49,25 @@ class ConstUnion {
     return v is ConstChildB ? v : null;
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(ConstChildA value) onConstChildA,
+    required R Function(ConstChildB value) onConstChildB,
+  }) {
+    if (asConstChildA case final value?) {
+      return onConstChildA(value);
+    }
+    if (asConstChildB case final value?) {
+      return onConstChildB(value);
+    }
+    throw StateError('The ConstUnion union holds no declared variant');
+  }
+
   /// Converts this union type to a JSON value. A held value that is not one
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
@@ -58,7 +77,7 @@ class ConstUnion {
         'Cannot serialize ConstUnion: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is ConstChildA || v is ConstChildB || false)) {
       throw SerializationException(
         'Cannot serialize ConstUnion: ${v.runtimeType} is not a variant of ConstUnion',

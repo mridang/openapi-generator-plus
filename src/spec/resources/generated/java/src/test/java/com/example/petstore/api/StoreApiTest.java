@@ -305,6 +305,83 @@ class StoreApiTest {
     assertThat(result.password.expose()).isEqualTo("p");
   }
 
+  private static HttpServer unavailable(java.util.concurrent.atomic.AtomicInteger hits)
+      throws java.io.IOException {
+    HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          hits.incrementAndGet();
+          exchange.getRequestBody().readAllBytes();
+          exchange.getResponseHeaders().add("Retry-After", "0");
+          exchange.sendResponseHeaders(503, -1);
+          exchange.close();
+        });
+    server.start();
+    return server;
+  }
+
+  @Test
+  @Tag("retries976")
+  @DisplayName(
+      "an operation whose document turns retries off is sent once whatever max retries and"
+          + " shouldRetry say")
+  void anOperationWhoseDocumentTurnsRetriesOffIsSentOnce() throws Exception {
+    var hits = new java.util.concurrent.atomic.AtomicInteger();
+    HttpServer server = unavailable(hits);
+    try {
+      StoreApi store =
+          new StoreApi(
+              new DefaultApiClient(),
+              Configuration.builder()
+                  .baseUrl("http://localhost:" + server.getAddress().getPort())
+                  .build());
+      com.example.petstore.models.Account account =
+          com.example.petstore.models.Account.builder().username("u").password("p").build();
+
+      assertThatThrownBy(
+              () ->
+                  store.createAccount(
+                      account,
+                      new com.example.petstore.api.options.CreateAccountOptions()
+                          .maxRetries(3)
+                          .shouldRetry((retry, byDefault) -> true)))
+          .isInstanceOf(com.example.petstore.errors.ApiException.class);
+      assertThat(hits.get()).isEqualTo(1);
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("retries977")
+  @DisplayName("the shouldRetry of the per call options decides for that call only")
+  void theShouldRetryOfThePerCallOptionsDecidesForThatCallOnly() throws Exception {
+    var hits = new java.util.concurrent.atomic.AtomicInteger();
+    HttpServer server = unavailable(hits);
+    try {
+      StoreApi store =
+          new StoreApi(
+              new DefaultApiClient(),
+              Configuration.builder()
+                  .baseUrl("http://localhost:" + server.getAddress().getPort())
+                  .build());
+
+      assertThatThrownBy(
+              () ->
+                  store.getBySwatch(
+                      Swatch.BLUE,
+                      new GetBySwatchOptions().shouldRetry((retry, byDefault) -> false)))
+          .isInstanceOf(com.example.petstore.errors.ApiException.class);
+      assertThat(hits.get()).isEqualTo(1);
+      assertThatThrownBy(() -> store.getBySwatch(Swatch.BLUE))
+          .isInstanceOf(com.example.petstore.errors.ApiException.class);
+      assertThat(hits.get()).isEqualTo(4);
+    } finally {
+      server.stop(0);
+    }
+  }
+
   @Test
   @Tag("operations107")
   @DisplayName("get by swatch omits the optional query parameter and header when they are not set")
@@ -896,6 +973,27 @@ class StoreApiTest {
 
     assertThat(created.getActualInstance())
         .isInstanceOf(com.example.petstore.models.ReservationReceipt.class);
+  }
+
+  @Test
+  @Tag("serialization861")
+  @DisplayName("a binary success body beside a JSON one is the bytes member of the union")
+  void binarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion() throws Exception {
+    for (int status : new int[] {200, 203}) {
+      com.example.petstore.models.ExportShelvesResponse file =
+          newStoreApiForMock(status, "application/octet-stream", "shelf").exportShelves();
+      assertThat(file.getActualInstance()).isEqualTo("shelf".getBytes(StandardCharsets.UTF_8));
+    }
+    for (int status : new int[] {202, 203}) {
+      com.example.petstore.models.ExportShelvesResponse accepted =
+          newStoreApiForMock(
+                  status,
+                  "application/json",
+                  "{\"receiptCode\":\"R-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}")
+              .exportShelves();
+      assertThat(accepted.getActualInstance())
+          .isInstanceOf(com.example.petstore.models.ReservationReceipt.class);
+    }
   }
 
   @Test

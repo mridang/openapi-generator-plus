@@ -12,7 +12,7 @@
 use super::Medication;
 use super::Surgery;
 
-/// PetTreatment A treatment that can match a medication, a surgery, or both
+/// A treatment that can match a medication, a surgery, or both
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub struct PetTreatment {
     /// The `Medication` view of this anyOf, present when the payload
@@ -89,5 +89,32 @@ impl<'de> serde::Deserialize<'de> for PetTreatment {
             ));
         }
         Ok(composite)
+    }
+}
+
+impl PetTreatment {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed. The first declared
+    /// variant that holds is the one called.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigurationException::InvalidState`](crate::errors::ConfigurationException::InvalidState)
+    /// if this union was built with no variant; a decoded one always holds one.
+    pub fn match_with<R>(
+        &self,
+        on_medication: impl FnOnce(&Medication) -> R,
+        on_surgery: impl FnOnce(&Surgery) -> R,
+    ) -> Result<R, crate::errors::ConfigurationException> {
+        if let Some(value) = &self.medication {
+            return Ok(on_medication(value));
+        }
+        if let Some(value) = &self.surgery {
+            return Ok(on_surgery(value));
+        }
+        Err(crate::errors::ConfigurationException::InvalidState(
+            "The PetTreatment union holds no declared variant".to_string(),
+        ))
     }
 }

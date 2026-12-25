@@ -9,6 +9,8 @@
 
 import '../api_result.dart';
 import '../auth/authenticator.dart';
+import '../built_request.dart';
+import '../byte_stream.dart';
 import 'base_api.dart';
 import '../object_serializer.dart';
 import '../value_serializer.dart';
@@ -18,18 +20,39 @@ import 'options/ping_health_options.dart';
 import 'options/probe_health_options.dart';
 
 /// The contract of [HealthApi]: every operation of the Health API group and its
-/// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests.
+/// `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the
+/// class to substitute a hand-written fake in your own tests.
 abstract interface class HealthApiInterface {
+  /// The `pingHealth` operation.
   Future<String> pingHealth(PingHealthOptions? options);
 
+  /// The `pingHealth` operation with its status code, headers and body.
   Future<ApiResult<String>> pingHealthWithHttpInfo(PingHealthOptions? options);
+
+  Future<BuiltRequest> pingHealthAsRequest(PingHealthOptions? options);
+
+  Future<ByteStream> pingHealthWithStreamingResponse(
+    PingHealthOptions? options,
+  );
+
+  /// The `probeHealth` operation.
   Future<String> probeHealth(
     ProbeHealthProbeParameter probe,
     ProbeHealthOptions? options,
   );
 
+  /// The `probeHealth` operation with its status code, headers and body.
   Future<ApiResult<String>> probeHealthWithHttpInfo(
+    ProbeHealthProbeParameter probe,
+    ProbeHealthOptions? options,
+  );
+
+  Future<BuiltRequest> probeHealthAsRequest(
+    ProbeHealthProbeParameter probe,
+    ProbeHealthOptions? options,
+  );
+
+  Future<ByteStream> probeHealthWithStreamingResponse(
     ProbeHealthProbeParameter probe,
     ProbeHealthOptions? options,
   );
@@ -46,7 +69,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
   });
 
   /// Reports that the service is up, with a body that names no model
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -72,11 +95,28 @@ class HealthApi extends BaseApi implements HealthApiInterface {
     return data;
   }
 
-  /// Performs the pingHealth operation and returns the full API result.
+  /// Reports that the service is up, with a body that names no model, with its status code, headers and body.
   @override
   Future<ApiResult<String>> pingHealthWithHttpInfo(
     PingHealthOptions? options,
   ) async {
+    return invokeForResult<String>(
+      _pingHealthCall(options),
+      returnType: 'String',
+      deserialize: (body) => deserializeRaw(body) as String,
+    );
+  }
+
+  /// Builds the request of [pingHealth] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> pingHealthAsRequest(PingHealthOptions? options) async {
+    return invokeForRequest(_pingHealthCall(options));
+  }
+
+  /* Checks the arguments of pingHealth and describes its call. */
+  OperationCall _pingHealthCall(PingHealthOptions? options) {
     var path = '/health/ping';
 
     final queryParams = <String, Object?>{};
@@ -85,31 +125,44 @@ class HealthApi extends BaseApi implements HealthApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<String>(
-      method: 'GET',
-      operation: 'HealthApi.pingHealth',
-      operationId: 'pingHealth',
-      urlTemplate: '/health/ping',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['text/plain'],
-      contentType: 'application/json',
-      returnType: 'String',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserializeRaw(body) as String,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'HealthApi.pingHealth',
+        operationId: 'pingHealth',
+        urlTemplate: '/health/ping',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['text/plain'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [pingHealth] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> pingHealthWithStreamingResponse(
+    PingHealthOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_pingHealthCall(options));
+  }
+
   /// Probes one component, whose path parameter is an inline union with no schema name
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -138,12 +191,35 @@ class HealthApi extends BaseApi implements HealthApiInterface {
     return data;
   }
 
-  /// Performs the probeHealth operation and returns the full API result.
+  /// Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
   @override
   Future<ApiResult<String>> probeHealthWithHttpInfo(
     ProbeHealthProbeParameter probe,
     ProbeHealthOptions? options,
   ) async {
+    return invokeForResult<String>(
+      _probeHealthCall(probe, options),
+      returnType: 'String',
+      deserialize: (body) => deserializeRaw(body) as String,
+    );
+  }
+
+  /// Builds the request of [probeHealth] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> probeHealthAsRequest(
+    ProbeHealthProbeParameter probe,
+    ProbeHealthOptions? options,
+  ) async {
+    return invokeForRequest(_probeHealthCall(probe, options));
+  }
+
+  /* Checks the arguments of probeHealth and describes its call. */
+  OperationCall _probeHealthCall(
+    ProbeHealthProbeParameter probe,
+    ProbeHealthOptions? options,
+  ) {
     var path = '/health/probe/{probe}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -173,26 +249,40 @@ class HealthApi extends BaseApi implements HealthApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<String>(
-      method: 'GET',
-      operation: 'HealthApi.probeHealth',
-      operationId: 'probeHealth',
-      urlTemplate: '/health/probe/{probe}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['text/plain'],
-      contentType: 'application/json',
-      returnType: 'String',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserializeRaw(body) as String,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'HealthApi.probeHealth',
+        operationId: 'probeHealth',
+        urlTemplate: '/health/probe/{probe}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['text/plain'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
+  }
+
+  /// Performs [probeHealth] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> probeHealthWithStreamingResponse(
+    ProbeHealthProbeParameter probe,
+    ProbeHealthOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_probeHealthCall(probe, options));
   }
 }

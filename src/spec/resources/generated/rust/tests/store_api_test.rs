@@ -758,8 +758,9 @@ fn operations_without_a_body_do_not_mention_a_content_type_selector() {
 /* bhv: langrust051 */
 fn parameter_description_text_keeps_its_backtick_markup() {
     let source = include_str!("../src/api/store_api.rs");
-    assert!(source
-        .contains("    /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`)\n"));
+    assert!(source.contains(
+        "    /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`) (optional)\n"
+    ));
 }
 
 /* F1062: an operation with several 2xx schemas decodes the body as the variant
@@ -1455,6 +1456,32 @@ async fn operations_declaring_different_body_types_per_success_status_decode_eac
 }
 
 #[tokio::test]
+/* bhv: serialization861 */
+async fn a_binary_success_body_beside_a_json_one_is_the_bytes_member_of_the_union() {
+    for status in [200, 203] {
+        let file = new_store_api_for_mock(status, "application/octet-stream", "shelf")
+            .export_shelves(None)
+            .await
+            .expect("a file must decode");
+        assert!(
+            matches!(&file, ExportShelvesResponse::VecU8(bytes) if bytes.as_slice() == b"shelf"),
+            "{file:?}"
+        );
+    }
+    for status in [202, 203] {
+        let receipt = r#"{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}"#;
+        let accepted = new_store_api_for_mock(status, "application/json", receipt)
+            .export_shelves(None)
+            .await
+            .expect("a receipt must decode");
+        assert!(
+            matches!(accepted, ExportShelvesResponse::ReservationReceipt(_)),
+            "{accepted:?}"
+        );
+    }
+}
+
+#[tokio::test]
 /* bhv: misc080 */
 async fn a_response_body_is_decoded_with_the_schema_of_its_own_status_code_so_other_bodies_are_refused(
 ) {
@@ -1582,4 +1609,67 @@ async fn a_patch_head_options_or_trace_operation_is_sent_with_its_own_http_metho
         *client.methods.lock().unwrap(),
         vec!["PATCH", "HEAD", "OPTIONS", "TRACE"]
     );
+}
+
+/// A store API with the default retries on a server that answers every request with a 503 that
+/// asks for no wait, and the number of requests it got.
+fn new_store_api_unavailable() -> (StoreApi, Arc<std::sync::atomic::AtomicUsize>) {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
+    let base_url = format!("http://{}", listener.local_addr().expect("local address"));
+    let hits = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counted = hits.clone();
+    thread::spawn(move || {
+        for stream in listener.incoming() {
+            let mut stream = stream.expect("a connection");
+            let mut buf = [0u8; 4096];
+            let _ = stream.read(&mut buf);
+            counted.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let _ = std::io::Write::write_all(
+                &mut stream,
+                b"HTTP/1.1 503 Service Unavailable\r\nRetry-After: 0\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            );
+        }
+    });
+    let config = ConfigurationBuilder::new().base_url(&base_url).build();
+    (
+        StoreApi::new(Arc::new(DefaultApiClient::new(None)), config, None),
+        hits,
+    )
+}
+
+#[tokio::test]
+/* bhv: retries976 */
+async fn an_operation_whose_document_turns_retries_off_is_sent_once_whatever_max_retries_and_should_retry_say(
+) {
+    let (api, hits) = new_store_api_unavailable();
+    let options = CreateAccountOptions::new()
+        .max_retries(3)
+        .should_retry(|_, _| true);
+
+    let err = api
+        .create_account(Account::new("u".to_string()), Some(&options))
+        .await
+        .expect_err("a 503");
+
+    assert!(
+        matches!(err, petstore::errors::Error::ServiceUnavailable(_)),
+        "{err:?}"
+    );
+    assert_eq!(1, hits.load(std::sync::atomic::Ordering::SeqCst));
+}
+
+#[tokio::test]
+/* bhv: retries977 */
+async fn the_should_retry_of_the_per_call_options_decides_for_that_call_only() {
+    let (api, hits) = new_store_api_unavailable();
+    let options = GetBySwatchOptions::new().should_retry(|_, _| false);
+
+    api.get_by_swatch(Swatch::Blue, Some(&options))
+        .await
+        .expect_err("a 503");
+    assert_eq!(1, hits.load(std::sync::atomic::Ordering::SeqCst));
+    api.get_by_swatch(Swatch::Blue, None)
+        .await
+        .expect_err("a 503");
+    assert_eq!(4, hits.load(std::sync::atomic::Ordering::SeqCst));
 }

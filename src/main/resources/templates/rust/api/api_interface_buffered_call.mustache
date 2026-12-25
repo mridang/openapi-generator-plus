@@ -1,3 +1,4 @@
+    /// The `{{operationId}}` operation.
 {{#vendorExtensions.rust.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.rust.deprecationLines}}
@@ -23,6 +24,7 @@
         {{{.}}}
 {{/vendorExtensions.rust.contentTypeParameterLines}}
     ) -> impl Future<Output = Result<{{{vendorExtensions.rust.resultPayload}}}, crate::Error>>;
+    /// The `{{operationId}}` operation with its status code, headers and body.
 {{#vendorExtensions.rust.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.rust.deprecationLines}}
@@ -49,6 +51,7 @@
 {{/vendorExtensions.rust.contentTypeParameterLines}}
     ) -> impl Future<Output = Result<ApiResult<{{{vendorExtensions.rust.resultPayload}}}>, crate::Error>>;
 {{#vendorExtensions.rust.when.opHasPagesMethod}}
+    /// The items of the `{{operationId}}` operation, read page by page.
 {{#vendorExtensions.rust.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.rust.deprecationLines}}

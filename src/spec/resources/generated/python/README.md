@@ -67,6 +67,8 @@ def make_transport() -> TransportOptions:
 
 A request is retried after a network error that happened before a response arrived, and after a 408, 409, 429 or 5xx response (not 501). The wait starts at 0.5 s, doubles up to 8 s and is shortened by up to 25% at random; a `Retry-After` header (seconds or an HTTP date, at most 60 s) replaces it. A `Retry-After-Ms` header (milliseconds, at most 60 seconds) is read before it, and an `X-Should-Retry` header of `true` or `false` overrides the status list for a status of 400 or more. Retries never extend the request timeout: when the next wait would outlast what is left of it, the last failure is reported, and a timeout itself is not retried. A single-use `BodySource`, or a multipart body with a single-use file part, is never retried, and every retry is a new request with freshly built authentication headers.
 
+`should_retry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `False` stops, `True` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `max_retries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout or for a 401, which the credential renewal answers. An error it raises ends the call. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
+
 The `clock` argument of the client's constructor injects the clock the SDK reads time from and waits on: an object with `now()`, `monotonic()`, `sleep(seconds)` and `asleep(seconds)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder().jitter(False)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 ### Idempotency key
@@ -82,6 +84,10 @@ transport = TransportOptions.builder().idempotency_header("Idempotency-Key").bui
 ### Expired tokens
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+
+### Saving and revoking a token
+
+An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `set_token_listener` hands you after every grant and refresh, and give it to `restore_token` before the first call. `set_token_params` adds parameters such as `audience` to every token request. `revoke_token` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
 
 ### Request id
 
@@ -175,7 +181,8 @@ The generator finds a paged operation by its names and shape. The operation must
 
 ### Custom HTTP client
 
-Pass a `urllib3.PoolManager` you built to the client
+`TransportOptions.builder().pool_manager(pool)` sends every request through a
+`urllib3.PoolManager` you built. The client takes it as an argument as well
 (`Client(authenticator, pool_manager=pool)`; `with_token` and
 `with_authenticator` take it too). The SDK defaults (timeout, redirect policy,
 user agent, request id, default headers) are applied on top of it, and the SDK
@@ -207,7 +214,7 @@ A new operation in the API adds a method to the interface, so a fake that implem
 
 ### Per-call options
 
-Every operation takes an optional `options` argument, an Options object that also carries five settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off), `raw_query` and `raw_body`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+Every operation takes an optional `options` argument, an Options object that also carries eight settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off), `raw_query`, `raw_body`, `omit_headers`, `request_url` (see Request controls) and `should_retry`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```python file
 from petstore_client.api.options import SearchDocumentsOptions
@@ -221,7 +228,7 @@ A custom `ApiClient` owns its own timeout, so only the headers, the retry budget
 
 ### Undocumented fields and endpoints
 
-Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response. An absolute URL gets the credential of the client only when its scheme, host and port are those of the base URL; `credential_origins` allows other origins for one call.
 
 ```python file
 from petstore_client.api.options import SearchDocumentsOptions
@@ -238,6 +245,16 @@ async def call(client: Client) -> object:
     result = await client.request('POST', '/items/7/label', query={'dryRun': True}, body={'label': 'north'}, options=RequestOptions(timeout=2000))
     return result.data
 ```
+
+### Request controls
+
+- **Leave out a default header.** `omit_headers=['X-Team']` in the per-call options sends one call as if neither the configuration nor the transport options held a default header of that name, in any case. A header you set on the call itself, and the credential, are still sent.
+- **Call a URL the server returned.** `request_url=url` in the per-call options runs an operation against an absolute `http` or `https` URL, such as a saved link or a delta link, and still returns its typed result. The URL takes the place of the base URL, the path and the documented query, so the path and query arguments of that call are not sent. The credential is sent only to the origin (scheme, host and port) of the base URL; your default headers are sent wherever the call goes. On a `..._pages` method the URL is the first page.
+- **Build a request without sending it.** Every operation has an `..._as_request` variant that returns a `BuiltRequest` with `method`, `url`, `headers` and `body`, for a batch or a sender of your own. It holds the credential, so do not log its headers. Nothing is sent, and the call hook is not called.
+- **Read any response as a stream.** Every operation that returns a decoded body has a `..._with_streaming_response` variant that returns a `ByteStream` as soon as the headers arrive, with the body unread and undecoded. Close it when you are done.
+- **Name an uploaded file.** `BodySource.of_file('scan.pdf').with_filename('invoice.pdf').with_content_type('application/pdf')` sets the filename and the media type of a multipart file part. Without them the part is sent under the name of its field.
+- **Number the attempts.** `TransportOptions.builder().attempt_header('X-Attempt-Number')` sends the number of the attempt on every send, `1` for the first, so a server can tell a retry from a first attempt. It is off by default.
+- **Compress request bodies.** `TransportOptions.builder().compress_requests(True)` sends JSON, form and text bodies gzipped. Streamed and multipart bodies are sent as they are, and a body that a server refuses with 415 is sent once more uncompressed. It is off by default.
 
 ### Hooks and telemetry
 
@@ -295,6 +312,8 @@ class RetryLoggingHook:
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+`REFERENCE.md` has an example of every operation.
 
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
@@ -377,6 +396,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `export_order_parts` | `GET /store/orders/parts` | none |
 | `export_orders` | `GET /store/orders/export` | none |
 | `export_orders_sequence` | `GET /store/orders/sequence` | none |
+| `export_shelves` | `GET /store/shelf-export` | none |
 | `follow_orders` | `GET /store/orders/feed` | none |
 | `follow_orders` | `GET /store/orders/feed` | none |
 | `get_audit_trail` | `GET /store/audit` | none |
@@ -527,7 +547,11 @@ The SDK writes no log lines. To log requests, pass your own `urllib3.PoolManager
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
 
-`TransportOptions.builder()` sets `timeout` (milliseconds, one end-to-end budget across redirects and retries; `None` or at least 1), `proxy`, `verify_ssl`, `ca_cert_path`, `follow_redirects`, `max_redirects`, `user_agent`, `default_headers`, `inject_request_id`, `max_retries`, `idle_timeout` and `max_response_bytes`. The proxy is exactly what you configure: `HTTP_PROXY` and `NO_PROXY` are ignored.
+`TransportOptions.builder()` sets `timeout` (milliseconds, one end-to-end budget across redirects and retries; `None` or at least 1), `proxy`, `verify_ssl`, `ca_cert_path`, `follow_redirects`, `max_redirects`, `user_agent`, `default_headers`, `inject_request_id`, `max_retries`, `idle_timeout`, `max_response_bytes` and `async_transport`. The proxy is exactly what you configure: `HTTP_PROXY` and `NO_PROXY` are ignored.
+
+### Default query parameters
+
+`Client(authenticator, default_query_params=params)` (or `Configuration.builder().default_query_params(params)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the OAuth2 token endpoint or the OpenID Connect discovery document.
 
 ### Versioning
 
@@ -608,6 +632,24 @@ Fails when a dependency has a known vulnerability (`pip-audit --skip-editable`, 
 matching the strict-type-coercion contract of the other SDKs.
 `AwareDatetime` rejects naive datetimes — RFC 3339 mandates a timezone
 offset.
+
+**Async transport.** By default a call is sent with urllib3 on a worker thread, so the thread
+pool of the event loop bounds how many calls run at once. For many calls at the same time,
+install the `httpx` extra (`pip install "petstore-client[httpx]"`) and turn on `async_transport`,
+which sends on the event loop itself. Everything else of the SDK stays the same.
+
+```python statements
+from petstore_client.client import Client
+from petstore_client.transport_options import TransportOptions
+
+options = TransportOptions.builder().async_transport(True).build()
+client = Client.with_token("https://api.example.com", "my-token", options)
+```
+
+A connection belongs to the event loop that opened it, so open and close the client inside that
+loop: `with` goes inside the coroutine you pass to `asyncio.run`, not around the call.
+`async_transport` cannot be combined with your own `pool_manager`. Token requests of an OAuth
+authenticator still use urllib3 on a worker thread.
 
 ## Caveats
 

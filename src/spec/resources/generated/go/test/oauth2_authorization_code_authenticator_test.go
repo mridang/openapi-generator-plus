@@ -26,6 +26,7 @@ import (
 	"petstore/pkg/auth"
 	"petstore/pkg/auth/oauth"
 	apierrors "petstore/pkg/errors"
+	"petstore/pkg/secret"
 )
 
 // fakeAuthCodeClient implements auth.ApiClient for auth code tests.
@@ -1038,5 +1039,37 @@ func TestOAuth2AuthorizationCodeAuthenticator_AGeneratedPKCEVerifierIs43Unreserv
 	second := challengeOf(createAuthCodeAuthenticator().BuildAuthorizationURL("s"))
 	if len(first) != 43 || first == second {
 		t.Errorf("expected a 43-character challenge that differs per call, got %q and %q", first, second)
+	}
+}
+
+// A restored token lets the authorization code authenticator authenticate without a code exchange, and a revoked one needs a new exchange.
+// bhv: authoauthtwoauthcode950
+func TestOAuth2AuthorizationCodeAuthenticator_ARestoredTokenNeedsNoCodeExchangeAndARevokedOneNeedsANewOne(t *testing.T) {
+	t.Parallel()
+	client := &recordingTokenClient{responses: []fakeResponse{
+		{body: `{"access_token":"tok2","refresh_token":"ref2","expires_in":3600}`, statusCode: 200},
+		{body: "", statusCode: 200},
+	}}
+	authObj := createAuthCodeAuthenticator()
+	authObj.SetApiClient(client)
+	authObj.RestoreToken(oauth.OAuth2Token{RefreshToken: secret.NewSecretString("ref1")})
+	var saved []string
+	authObj.SetTokenListener(func(_ context.Context, token oauth.OAuth2Token) error {
+		saved = append(saved, token.RefreshToken.Expose())
+		return nil
+	})
+
+	headers, err := authObj.AuthHeadersOrError()
+	if err != nil || headers["Authorization"] != "Bearer tok2" || strings.Join(saved, " ") != "ref2" {
+		t.Errorf("expected the refreshed and saved token, got %v and %v (%v)", headers, saved, err)
+	}
+	if err := authObj.RevokeToken("https://auth.example.com/revoke"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := client.requests[1].body; got != "client_id=my-client-id&client_secret=my-client-secret&token=ref2&token_type_hint=refresh_token" {
+		t.Errorf("unexpected revocation %q", got)
+	}
+	if _, err := authObj.AuthHeadersOrError(); !errors.Is(err, oauth.ErrAuthCodeNotExchanged) {
+		t.Errorf("expected ErrAuthCodeNotExchanged, got %v", err)
 	}
 }

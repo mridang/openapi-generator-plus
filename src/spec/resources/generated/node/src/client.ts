@@ -9,8 +9,8 @@
 
 import type { ApiClient, RequestOptions } from "./api-client.js";
 import type { ApiResult } from "./api-result.js";
-import type { Authenticator } from "./auth/authenticator.js";
-import { BaseApi } from "./api/base-api.js";
+import { NO_AUTH, type Authenticator } from "./auth/authenticator.js";
+import { BaseApi, presentQuery } from "./api/base-api.js";
 import { isHttpAwareAuthenticator } from "./auth/http-aware-authenticator.js";
 import { BearerAuthenticator } from "./auth/bearer-authenticator.js";
 import type { CallHook } from "./call-hook.js";
@@ -44,12 +44,19 @@ import type { TasksApiInterface } from "./api/tasks-api.js";
  * - `callHook` -- a hook that runs around every operation call: it can edit
  *   the request headers before the send and observe the status or the error
  *   afterwards. Use `chain` to combine several hooks.
+ * - `defaultQueryParams` -- query parameters that every request carries, for
+ *   example a tenant or an API version; one the call sends itself wins.
  *
  * The client-level cancellation is set on the transport options with
  * `TransportOptions.builder().cancellationToken(signal)`.
  */
 export interface ClientOptions {
   readonly callHook?: CallHook;
+  /**
+   * Query parameters added to every request, by name: a string, number or boolean, or a list of
+   * them. A parameter the call sends itself under the same name wins.
+   */
+  readonly defaultQueryParams?: Readonly<Record<string, unknown>>;
   /**
    * The clock the client reads time from and waits on: token expiry, OIDC discovery, the
    * per-call deadline, retry backoff and event stream reconnects. The system clock by default.
@@ -151,7 +158,7 @@ const METHODS: ReadonlySet<string> = new Set(
 
 /**
  * The generic call of {@link Client.request}: the pipeline of a documented operation
- * (the client's authenticator, the default headers, the call hook, retries, redirects, the
+ * (the client's authenticator, the default headers and query parameters, the call hook, retries, redirects, the
  * timeout and cancellation) for an endpoint the document does not describe.
  */
 class UndocumentedApi extends BaseApi {
@@ -181,7 +188,7 @@ class UndocumentedApi extends BaseApi {
     query: Record<string, unknown> | undefined,
     headers: Record<string, string> | undefined,
     body: unknown,
-    options: RequestOptions | undefined,
+    options: Omit<RequestOptions, "requestUrl"> | undefined,
   ): Promise<ApiResult<unknown>> {
     if (!METHODS.has(method.toUpperCase())) {
       throw new TypeError(`Unsupported HTTP method '${method}'`);
@@ -193,22 +200,21 @@ class UndocumentedApi extends BaseApi {
     if (!accepted) {
       throw new TypeError("The path must start with '/' or be an absolute URL");
     }
-    const queryParams: Record<string, unknown> = {};
-    for (const [name, value] of Object.entries(query ?? {})) {
-      queryParams[name] = Array.isArray(value)
-        ? value.filter((item) => item != null)
-        : value;
-    }
+    const allowed = BaseApi.credentialAllowed(
+      path,
+      this.config.baseUrl,
+      options?.credentialOrigins ?? [],
+    );
     const result = await this.invokeApiForResult<unknown>(
       method.toUpperCase(),
       path,
-      queryParams,
+      presentQuery(query ?? {}),
       {},
       body ?? null,
       ["application/json"],
       "application/json",
       null,
-      undefined,
+      allowed ? undefined : NO_AUTH,
       false,
       undefined,
       "request",
@@ -456,6 +462,7 @@ export class Client implements ClientInterface {
     const config = Configuration.builder()
       .baseUrl(host.getHost())
       .callHook(clientOptions?.callHook)
+      .defaultQueryParams(clientOptions?.defaultQueryParams ?? {})
       .build();
     this.adoptions = new AdoptionsApi(
       apiClient,
@@ -480,17 +487,20 @@ export class Client implements ClientInterface {
 
   /**
    * Sends a request to an endpoint the document does not describe. It goes through the same
-   * authentication (the client's default authenticator), default headers, call hook (with the
+   * authentication (the client's default authenticator), default headers and query parameters, call hook (with the
    * operation id `request` and the path as the URL template), retries, redirects, timeout and
    * errors as a documented call, and returns the status, the headers, the raw body and the decoded
    * JSON of the response (`data` is absent unless the response is JSON with a body).
+   *
+   * An absolute URL gets the credential of the client only when its scheme, host and port are
+   * those of the base URL or of an origin given with `credentialOrigins`.
    *
    * @param method one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
    * @param path a path that starts with `/` (joined to the base URL) or an absolute http or https URL
    * @param query query values: a string, number or boolean, or a list of them (the key repeats); `null` is left out
    * @param headers extra request headers; they replace a default header of the same name
    * @param body any JSON value, sent as `application/json` unless `headers` names a content type; `null` sends no body
-   * @param options per-call options: `signal`, `timeout` and `maxRetries` (and `headers`, `rawQuery`, `rawBody`)
+   * @param options per-call options: `signal`, `timeout`, `maxRetries`, `credentialOrigins`, `omitHeaders` and `shouldRetry` (and `headers`, `rawQuery`, `rawBody`)
    * @returns the status code, the lower-cased headers, the raw body and the decoded JSON
    * @throws TypeError if the method or the path is not accepted; an `ApiException` of its status otherwise
    */
@@ -500,7 +510,7 @@ export class Client implements ClientInterface {
     query?: Record<string, unknown>,
     headers?: Record<string, string>,
     body?: unknown,
-    options?: RequestOptions,
+    options?: Omit<RequestOptions, "requestUrl">,
   ): Promise<ApiResult<unknown>> {
     return await this.#undocumented.send(
       method,

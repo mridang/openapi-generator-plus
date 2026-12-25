@@ -36,12 +36,15 @@ package com.example.petstore
  * @property validateConstraints Whether every request body is checked against the validation keywords
  *   of its schema before it is sent. Off by default; when on, a body that breaks one is refused with an
  *   [IllegalArgumentException] and nothing is sent.
+ * @property defaultQueryParams The query parameters added to every request that does not send them
+ *   itself, by name, in the order they are sent.
  */
 class Configuration private constructor(
     val baseUrl: String,
     val defaultHeaders: Map<String, String>,
     val callHook: CallHook? = null,
     val validateConstraints: Boolean = false,
+    val defaultQueryParams: Map<String, Any?> = emptyMap(),
 ) {
     companion object {
         /**
@@ -70,6 +73,7 @@ class Configuration private constructor(
         private val defaultHeaders: MutableMap<String, String> = mutableMapOf()
         private var callHook: CallHook? = null
         private var validateConstraints: Boolean = false
+        private val defaultQueryParams: MutableMap<String, Any?> = mutableMapOf()
 
         /**
          * Set the base URL for all API requests.
@@ -126,6 +130,22 @@ class Configuration private constructor(
             }
 
         /**
+         * Set query parameters that every request carries, for example a tenant or an API version.
+         *
+         * A parameter the call sends itself, as a documented parameter or in its raw query, wins over
+         * the default of the same name. The defaults go to every URL the client calls, like a default
+         * header; the OAuth2 token and OpenID Connect discovery requests do not carry them.
+         *
+         * @param params the values by name, sent in the order of the map: a string, number or boolean,
+         *   or a list of them (the name repeats); a null value is left out
+         * @return this builder
+         */
+        fun defaultQueryParams(params: Map<String, Any?>): Builder =
+            apply {
+                defaultQueryParams.putAll(params)
+            }
+
+        /**
          * Set the hook that runs around every operation call.
          *
          * @param callHook the hook, or `null` for none
@@ -150,21 +170,31 @@ class Configuration private constructor(
          *
          * @return the configured instance
          */
-        fun build(): Configuration = Configuration(baseUrl, java.util.Collections.unmodifiableMap(defaultHeaders.toMap()), callHook, validateConstraints)
+        fun build(): Configuration =
+            Configuration(
+                baseUrl,
+                java.util.Collections.unmodifiableMap(defaultHeaders.toMap()),
+                callHook,
+                validateConstraints,
+                java.util.Collections.unmodifiableMap(defaultQueryParams.toMap()),
+            )
     }
 
     /**
-     * A redacted string form: a default header that carries a credential (see
+     * A redacted string form: a default header or query parameter that carries a credential (see
      * [DefaultApiClient.isSensitiveHeader]) prints as `***`, so logging a configuration
      * never leaks the API key, token or cookie it holds (S15).
      *
-     * @return the string form with the sensitive header values masked
+     * @return the string form with the sensitive values masked
      */
     override fun toString(): String {
-        val headers =
-            defaultHeaders.entries.joinToString(", ", "{", "}") { (name, value) ->
-                "$name=" + if (DefaultApiClient.isSensitiveHeader(name)) "***" else value
-            }
-        return "Configuration(baseUrl=$baseUrl, defaultHeaders=$headers)"
+        val headers = masked(defaultHeaders)
+        val query = masked(defaultQueryParams)
+        return "Configuration(baseUrl=$baseUrl, defaultHeaders=$headers, defaultQueryParams=$query)"
     }
+
+    private fun masked(values: Map<String, Any?>): String =
+        values.entries.joinToString(", ", "{", "}") { (name, value) ->
+            "$name=" + if (DefaultApiClient.isSensitiveHeader(name)) "***" else value
+        }
 }

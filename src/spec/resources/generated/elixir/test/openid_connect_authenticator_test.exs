@@ -695,7 +695,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert expiry <= System.monotonic_time(:millisecond) + 31_536_000 * 1000
     end
 
-    @tag bhv: "langelixir126"
+    @tag bhv: "authoidc055"
     test "a 503 on the discovery request is retried under the retry settings of the transport" do
       {:ok, agent} = Agent.start_link(fn -> 0 end)
       transport = PetstoreClient.TransportOptions.new(max_retries: 2)
@@ -1552,6 +1552,40 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert_raise RuntimeError, "Must call exchange_code() before making API requests", fn ->
         PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.auth_headers(auth)
       end
+    end
+  end
+
+  @tag bhv: "authoidc950"
+  test "a token restored before the first discovery needs no code exchange and a revoked one needs a new one" do
+    fake_client =
+      FakeApiClient.new([
+        issuer_discovery(),
+        %PetstoreClient.ApiHttpResponse{status_code: 200, body: ""}
+      ])
+
+    saved = %PetstoreClient.Auth.OAuth.OAuth2Token{
+      access_token: PetstoreClient.SecretString.new("saved")
+    }
+
+    auth =
+      create_authenticator()
+      |> PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.restore_token(saved)
+      |> PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(fake_client)
+
+    assert PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.auth_headers(auth) == %{
+             "Authorization" => "Bearer saved"
+           }
+
+    assert PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.revoke_token(
+             auth,
+             "https://auth.example.com/revoke"
+           ) == :ok
+
+    assert FakeApiClient.last_body(fake_client) ==
+             "client_id=my-client-id&client_secret=my-client-secret&token=saved&token_type_hint=access_token"
+
+    assert_raise RuntimeError, "Must call exchange_code() before making API requests", fn ->
+      PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.auth_headers(auth)
     end
   end
 

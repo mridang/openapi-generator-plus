@@ -23,5 +23,9 @@ defmodule Fake{{classname}} do
     raise failure()
   end
 {{/vendorExtensions.ex.when.opStreamOnly}}
+{{>test/fake_group_request}}
+{{#vendorExtensions.ex.when.opHasStreamingResponse}}
+{{>test/fake_group_streaming_response}}
+{{/vendorExtensions.ex.when.opHasStreamingResponse}}
 {{/operation}}
 end

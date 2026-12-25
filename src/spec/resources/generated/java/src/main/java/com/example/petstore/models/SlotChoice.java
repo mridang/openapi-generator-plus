@@ -108,6 +108,29 @@ public class SlotChoice {
         : java.util.Optional.empty();
   }
 
+  /**
+   * Calls the function of the variant this union holds and returns its result. There is one
+   * function per variant, so a variant that the document gains later is a compile error here and
+   * never a case that is silently missed. The first declared variant that holds is the one called.
+   *
+   * @param onTextChoice called with a {@code TextChoice}
+   * @param onNumberChoice called with a {@code NumberChoice}
+   * @param <R> the type of the result
+   * @return what the called function returned
+   * @throws IllegalStateException if this union holds no declared variant
+   */
+  public <R> R match(
+      java.util.function.Function<? super TextChoice, ? extends R> onTextChoice,
+      java.util.function.Function<? super NumberChoice, ? extends R> onNumberChoice) {
+    if (isTextChoice()) {
+      return onTextChoice.apply(asTextChoice().orElseThrow());
+    }
+    if (isNumberChoice()) {
+      return onNumberChoice.apply(asNumberChoice().orElseThrow());
+    }
+    throw new IllegalStateException("The SlotChoice union holds no declared variant");
+  }
+
   /* Value equality on the wrapped variant, so two unions decoded from the
    * same JSON compare equal (byte[] and List variants by content). */
   @Override

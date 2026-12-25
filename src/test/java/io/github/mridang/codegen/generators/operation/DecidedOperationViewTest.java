@@ -213,6 +213,14 @@ class DecidedOperationViewTest {
   }
 
   @Test
+  void anOperationNeverRetriesOnlyWhenTheDocumentSaysSo() {
+    final CodegenOperation once = new CodegenOperation();
+    assertFalse(new DecidedOperationView(once, decided::get).callNeverRetries());
+    once.vendorExtensions.put("x-fern-retries", java.util.Map.of("disabled", true));
+    assertTrue(new DecidedOperationView(once, decided::get).callNeverRetries());
+  }
+
+  @Test
   void flagsReadTheDecoratorThatDecidesThem() {
     decided.put("streamOnly", true);
     decided.put("securityNone", true);

@@ -181,6 +181,26 @@ defmodule PetstoreClient.Api.StoreApiTest do
              PetstoreClient.Api.StoreApi.reserve_stock(created)
   end
 
+  @tag bhv: "serialization861"
+  test "a binary success body beside a JSON one is the bytes member of the union" do
+    for status <- [200, 203] do
+      file = new_store_api_for_mock(status, "application/octet-stream", "shelf")
+      assert {:ok, "shelf"} = PetstoreClient.Api.StoreApi.export_shelves(file)
+    end
+
+    for status <- [202, 203] do
+      accepted =
+        new_store_api_for_mock(
+          status,
+          "application/json",
+          ~s({"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"})
+        )
+
+      assert {:ok, %PetstoreClient.Models.ReservationReceipt{receipt_code: "R-1"}} =
+               PetstoreClient.Api.StoreApi.export_shelves(accepted)
+    end
+  end
+
   @tag bhv: "misc080"
   test "a response body is decoded with the schema of its own status code so other bodies are refused" do
     existing =
@@ -902,6 +922,71 @@ defmodule PetstoreClient.Api.StoreApiTest do
     assert Jason.decode!(StubApiClient.captured(name).body)["password"] == "p"
 
     Agent.stop(name)
+  end
+
+  # A store API whose transport answers every request with a 503 and reports it here.
+  defp unavailable_api do
+    test_pid = self()
+
+    adapter = fn request ->
+      send(test_pid, :sent)
+      {request, Req.Response.new(status: 503, headers: [{"retry-after", "0"}])}
+    end
+
+    transport = PetstoreClient.TransportOptions.new(req_options: [adapter: adapter])
+    config = PetstoreClient.Configuration.new(base_url: "http://store.invalid")
+    PetstoreClient.Api.StoreApi.new(PetstoreClient.DefaultApiClient.new(transport), config)
+  end
+
+  defp sent(count \\ 0) do
+    receive do
+      :sent -> sent(count + 1)
+    after
+      0 -> count
+    end
+  end
+
+  @tag bhv: "retries976"
+  test "an operation whose document turns retries off is sent once whatever max retries and should_retry say" do
+    api = unavailable_api()
+    account = %PetstoreClient.Models.Account{username: "u", password: "p"}
+    always = fn _retry, _by_default -> true end
+
+    options = %PetstoreClient.Api.Options.CreateAccountOptions{
+      max_retries: 3,
+      should_retry: always
+    }
+
+    assert {:error, %{status_code: 503}} =
+             PetstoreClient.Api.StoreApi.create_account(api, account, options)
+
+    assert sent() == 1
+
+    assert {:error, %{status_code: 503}} =
+             PetstoreClient.Api.StoreApi.create_account(api, account, nil,
+               max_retries: 3,
+               should_retry: always
+             )
+
+    assert sent() == 1
+  end
+
+  @tag bhv: "retries977"
+  test "the should_retry of the per call options decides for that call only" do
+    api = unavailable_api()
+    swatch = PetstoreClient.Models.Swatch.blue()
+
+    options = %PetstoreClient.Api.Options.GetBySwatchOptions{
+      should_retry: fn _retry, _by_default -> false end
+    }
+
+    assert {:error, %{status_code: 503}} =
+             PetstoreClient.Api.StoreApi.get_by_swatch(api, swatch, options)
+
+    assert sent() == 1
+
+    assert {:error, %{status_code: 503}} = PetstoreClient.Api.StoreApi.get_by_swatch(api, swatch)
+    assert sent() == 3
   end
 
   @tag bhv: "misc011"

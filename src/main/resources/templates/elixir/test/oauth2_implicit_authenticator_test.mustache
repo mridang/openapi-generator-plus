@@ -11,24 +11,6 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
   end
 
   describe "OAuth2ImplicitAuthenticator" do
-    @tag bhv: "authscheme016"
-    test "an empty implicit scheme environment variable counts as unset and fails naming it" do
-      name = "{{envClientIdVariable}}"
-      on_exit(fn -> System.delete_env(name) end)
-      System.put_env(name, "")
-
-      assert_raise ArgumentError,
-                   "Missing the credential 'client_id': pass it, or set the environment variable #{name}",
-                   fn ->
-                     {{moduleName}}.Auth.OAuth.OAuth2ImplicitAuthenticator.new(
-                       "https://api.example.com",
-                       nil,
-                       "https://auth.example.com/authorize",
-                       ["read", "write"]
-                     )
-                   end
-    end
-
     @tag bhv: "authoauthtwoimplicit006"
     test "generated scheme wrapper uses its spec url and scopes" do
       auth =

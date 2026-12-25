@@ -49,6 +49,25 @@ class TreatmentChoice {
     return v is Surgery ? v : null;
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(Medication value) onMedication,
+    required R Function(Surgery value) onSurgery,
+  }) {
+    if (asMedication case final value?) {
+      return onMedication(value);
+    }
+    if (asSurgery case final value?) {
+      return onSurgery(value);
+    }
+    throw StateError('The TreatmentChoice union holds no declared variant');
+  }
+
   /// Converts this union type to a JSON value. A held value that is not one
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {
@@ -58,7 +77,7 @@ class TreatmentChoice {
         'Cannot serialize TreatmentChoice: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is Medication || v is Surgery || false)) {
       throw SerializationException(
         'Cannot serialize TreatmentChoice: ${v.runtimeType} is not a variant of TreatmentChoice',

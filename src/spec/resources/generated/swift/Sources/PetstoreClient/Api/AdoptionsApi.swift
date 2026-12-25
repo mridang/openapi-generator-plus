@@ -27,7 +27,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Parameters:
   ///   - adoption: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws
     -> Adoption
   {
@@ -43,9 +43,18 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     return data
   }
 
-  /// Performs the createAdoption operation and returns the full API result.
+  /// Create an adoption request, with its status code, headers and body.
   public func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions? = nil)
     async throws -> ApiResult<Adoption>
+  {
+    let params = try createAdoptionParams(adoption: adoption, options: options)
+
+    return try await invokeAPIForResult(params, as: Adoption.self)
+  }
+
+  /* Checks the arguments of createAdoption and describes its call. */
+  private func createAdoptionParams(adoption: Adoption, options: CreateAdoptionOptions?) throws
+    -> InvokeAPIParams
   {
 
     let path = "/adoptions"
@@ -55,50 +64,62 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = adoption
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Adoption",
-      auth: schemeAuthenticator(["adoptionAuth"], scopes: ["adoptionAuth": ["adoptions:write"]]),
-      operation: "AdoptionsApi.createAdoption",
-      operationId: "createAdoption",
-      urlTemplate: "/adoptions",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Adoption",
+        auth: schemeAuthenticator(["adoptionAuth"], scopes: ["adoptionAuth": ["adoptions:write"]]),
+        operation: "AdoptionsApi.createAdoption",
+        operationId: "createAdoption",
+        urlTemplate: "/adoptions",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Adoption.self)
+  /// Builds the request of createAdoption and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func createAdoptionAsRequest(adoption: Adoption, options: CreateAdoptionOptions? = nil)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(createAdoptionParams(adoption: adoption, options: options))
+  }
+
+  /// Performs the createAdoption operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func createAdoptionWithStreamingResponse(
+    adoption: Adoption, options: CreateAdoptionOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(createAdoptionParams(adoption: adoption, options: options))
   }
 
   /// Finds Pets by status
   /// See https://example.com/docs/filtering Find out more about filtering
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
-  ///
-  /// ### `status` — Available only
-  /// Show only pets currently in stock
-  /// ```json
-  /// available
-  /// ```
-  ///
-  /// ### `status` — Sold pets
-  /// Show pets that have been sold
-  /// ```json
-  /// sold
-  /// ```
-  @available(*, deprecated, message: "This operation is deprecated.")
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   public func findPetsByStatus(options: FindPetsByStatusOptions? = nil) async throws -> [Pet] {
     let result = try await findPetsByStatusWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -112,14 +133,31 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     return data
   }
 
-  /// Performs the findPetsByStatus operation and returns the full API result.
+  /// Finds Pets by status, with its status code, headers and body.
+  /// See https://example.com/docs/filtering Find out more about filtering
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
-  @available(*, deprecated, message: "This operation is deprecated.")
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   public func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions? = nil) async throws
     -> ApiResult<[Pet]>
   {
+    let params = try findPetsByStatusParams(options: options)
+
+    return try await invokeAPIForResult(params, as: [Pet].self)
+  }
+
+  /* Checks the arguments of findPetsByStatus and describes its call. */
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
+  private func findPetsByStatusParams(options: FindPetsByStatusOptions?) throws -> InvokeAPIParams {
 
     let path = "/pet/findByStatus"
 
@@ -157,27 +195,60 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     }
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "[Pet]",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "AdoptionsApi.findPetsByStatus",
-      operationId: "findPetsByStatus",
-      urlTemplate: "/pet/findByStatus",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "[Pet]",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "AdoptionsApi.findPetsByStatus",
+        operationId: "findPetsByStatus",
+        urlTemplate: "/pet/findByStatus",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: [Pet].self)
+  /// Builds the request of findPetsByStatus and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
+  public func findPetsByStatusAsRequest(options: FindPetsByStatusOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(findPetsByStatusParams(options: options))
+  }
+
+  /// Performs the findPetsByStatus operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
+  public func findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions? = nil)
+    async throws -> ByteStream
+  {
+    return try await openedStream(findPetsByStatusParams(options: options))
   }
 
   /// Fetch the decision on an adoption
@@ -185,7 +256,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Parameters:
   ///   - adoptionId: The adoptionId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -204,12 +275,21 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     return data
   }
 
-  /// Performs the getAdoption operation and returns the full API result.
+  /// Fetch the decision on an adoption, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
   public func getAdoptionWithHTTPInfo(adoptionId: UUID, options: GetAdoptionOptions? = nil)
     async throws -> ApiResult<AdoptionResult>
+  {
+    let params = try getAdoptionParams(adoptionId: adoptionId, options: options)
+
+    return try await invokeAPIForResult(params, as: AdoptionResult.self)
+  }
+
+  /* Checks the arguments of getAdoption and describes its call. */
+  private func getAdoptionParams(adoptionId: UUID, options: GetAdoptionOptions?) throws
+    -> InvokeAPIParams
   {
     try ValueSerializer.requirePathParam(
       "adoptionId", adoptionId, operation: "AdoptionsApi.getAdoption")
@@ -240,28 +320,51 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "AdoptionResult",
-      auth: schemeAuthenticator(
-        ["adoptionClientAuth"], scopes: ["adoptionClientAuth": ["adoptions:read"]]),
-      operation: "AdoptionsApi.getAdoption",
-      operationId: "getAdoption",
-      urlTemplate: "/adoptions/{adoptionId}",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "AdoptionResult",
+        auth: schemeAuthenticator(
+          ["adoptionClientAuth"], scopes: ["adoptionClientAuth": ["adoptions:read"]]),
+        operation: "AdoptionsApi.getAdoption",
+        operationId: "getAdoption",
+        urlTemplate: "/adoptions/{adoptionId}",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: AdoptionResult.self)
+  /// Builds the request of getAdoption and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getAdoptionAsRequest(adoptionId: UUID, options: GetAdoptionOptions? = nil)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(getAdoptionParams(adoptionId: adoptionId, options: options))
+  }
+
+  /// Performs the getAdoption operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func getAdoptionWithStreamingResponse(adoptionId: UUID, options: GetAdoptionOptions? = nil)
+    async throws -> ByteStream
+  {
+    return try await openedStream(getAdoptionParams(adoptionId: adoptionId, options: options))
   }
 
   /// Upload the signed adoption contract
@@ -269,7 +372,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   /// - Parameters:
   ///   - adoptionId: The adoptionId path parameter.
   ///   - body: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -281,13 +384,23 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     _ = result
   }
 
-  /// Performs the uploadAdoptionContract operation and returns the full API result.
+  /// Upload the signed adoption contract, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
   public func uploadAdoptionContractWithHTTPInfo(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions? = nil
   ) async throws -> ApiResult<Void> {
+    let params = try uploadAdoptionContractParams(
+      adoptionId: adoptionId, body: body, options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of uploadAdoptionContract and describes its call. */
+  private func uploadAdoptionContractParams(
+    adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?
+  ) throws -> InvokeAPIParams {
     try ValueSerializer.requirePathParam(
       "adoptionId", adoptionId, operation: "AdoptionsApi.uploadAdoptionContract")
 
@@ -305,27 +418,39 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = body
-    let params = InvokeAPIParams(
-      method: "PUT",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "application/octet-stream",
-      returnType: "",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "AdoptionsApi.uploadAdoptionContract",
-      operationId: "uploadAdoptionContract",
-      urlTemplate: "/adoptions/{adoptionId}/contract",
-      rawBody: true,
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "PUT",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "application/octet-stream",
+        returnType: "",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "AdoptionsApi.uploadAdoptionContract",
+        operationId: "uploadAdoptionContract",
+        urlTemplate: "/adoptions/{adoptionId}/contract",
+        rawBody: true,
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of uploadAdoptionContract and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func uploadAdoptionContractAsRequest(
+    adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      uploadAdoptionContractParams(adoptionId: adoptionId, body: body, options: options))
   }
 }

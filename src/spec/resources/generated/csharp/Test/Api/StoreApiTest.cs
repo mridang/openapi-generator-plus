@@ -221,6 +221,28 @@ public class StoreApiTest
         );
     }
 
+    [Fact(DisplayName = "a binary success body beside a JSON one is the bytes member of the union")]
+    [Trait("bhv", "serialization861")]
+    public async global::System.Threading.Tasks.Task ABinarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion()
+    {
+        foreach (int status in new[] { 200, 203 })
+        {
+            var file = await NewStoreApiForMock(status, "application/octet-stream", "c2hlbGY=")
+                .ExportShelvesAsync();
+            Assert.Equal("shelf"u8.ToArray(), file.AsByte());
+        }
+        foreach (int status in new[] { 202, 203 })
+        {
+            var accepted = await NewStoreApiForMock(
+                    status,
+                    "application/json",
+                    "{\"receiptCode\":\"R-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}"
+                )
+                .ExportShelvesAsync();
+            Assert.Equal("R-1", accepted.AsReservationReceipt()?.ReceiptCode);
+        }
+    }
+
     [Fact(DisplayName = "getting an order that is not found raises the not found error")]
     [Trait("bhv", "operations106")]
     public async global::System.Threading.Tasks.Task GettingAnOrderThatIsNotFoundRaisesTheNotFoundError()
@@ -823,6 +845,60 @@ public class StoreApiTest
             client.SentBody!.ToString(),
             StringComparison.Ordinal
         );
+    }
+
+    private static RawServer UnavailableServer()
+    {
+        return RawServer.Serve(
+            async (_, socket, _, head) =>
+            {
+                _ = await RawServer.ReadUploadAsync(socket, head);
+                await RawServer.HeadAsync(socket, 503, "Retry-After: 0", "Content-Length: 0");
+            }
+        );
+    }
+
+    [Fact(
+        DisplayName = "an operation whose document turns retries off is sent once whatever max retries and shouldRetry say"
+    )]
+    [Trait("bhv", "retries976")]
+    public async global::System.Threading.Tasks.Task AnOperationWhoseDocumentTurnsRetriesOffIsSentOnce()
+    {
+        using RawServer server = UnavailableServer();
+        var api = new StoreApi(
+            new DefaultApiClient(),
+            Configuration.Builder().BaseUrl(server.Url("")).Build()
+        );
+
+        await Assert.ThrowsAnyAsync<ApiException>(() =>
+            api.CreateAccountAsync(
+                new Account("u") { Password = "p" },
+                new CreateAccountOptions { MaxRetries = 3, ShouldRetry = (_, _) => true }
+            )
+        );
+
+        Assert.Single(server.Heads);
+    }
+
+    [Fact(DisplayName = "the shouldRetry of the per call options decides for that call only")]
+    [Trait("bhv", "retries977")]
+    public async global::System.Threading.Tasks.Task TheShouldRetryOfThePerCallOptionsDecidesForThatCallOnly()
+    {
+        using RawServer server = UnavailableServer();
+        var api = new StoreApi(
+            new DefaultApiClient(),
+            Configuration.Builder().BaseUrl(server.Url("")).Build()
+        );
+
+        await Assert.ThrowsAnyAsync<ApiException>(() =>
+            api.GetBySwatchAsync(
+                Swatch.Blue,
+                new GetBySwatchOptions { ShouldRetry = (_, _) => false }
+            )
+        );
+        Assert.Single(server.Heads);
+        await Assert.ThrowsAnyAsync<ApiException>(() => api.GetBySwatchAsync(Swatch.Blue));
+        Assert.Equal(4, server.Heads.Count);
     }
 
     [Fact(DisplayName = "get department decodes the mutually recursive models")]

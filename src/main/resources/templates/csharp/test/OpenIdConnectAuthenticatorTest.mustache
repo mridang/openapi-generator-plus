@@ -82,6 +82,32 @@ public class OpenIdConnectAuthenticatorTest
         }
     }
 
+    /* Answers the first discovery request with 503 and every later one with the document. */
+    private sealed class BusyDiscoveryHandler : HttpMessageHandler
+    {
+        public int Sent { get; private set; }
+
+        protected override {{builtin.Task}}<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            Sent++;
+            if (Sent == 1)
+            {
+                var busy = new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("busy") };
+                busy.Headers.TryAddWithoutValidation("Retry-After", "0");
+                return {{builtin.Task}}.FromResult(busy);
+            }
+            return {{builtin.Task}}.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\"," +
+                    "\"token_endpoint\":\"https://auth.example.com/token\"}"),
+            });
+        }
+    }
+
     private static OpenIdConnectAuthenticator CreateAuthenticator(
         string discoveryUrl = "https://auth.example.com/.well-known/openid-configuration")
     {
@@ -159,6 +185,20 @@ public class OpenIdConnectAuthenticatorTest
         Assert.StartsWith("https://auth.example.com/authorize?", url.ToString(), StringComparison.Ordinal);
         Assert.Equal(2, handler.Requests.Count);
         Assert.All(handler.Requests, request => Assert.Null(request.Authorization));
+    }
+
+    [Fact(DisplayName = "a discovery request answered with 503 is sent again under the retry settings of the transport")]
+    [Trait("bhv", "authoidc055")]
+    public async {{builtin.Task}} ADiscoveryRequestAnsweredWith503IsSentAgainUnderTheRetrySettingsOfTheTransport()
+    {
+        var handler = new BusyDiscoveryHandler();
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(new DefaultApiClient(new HttpClient(handler), TransportOptions.Builder().MaxRetries(1).Build()));
+
+        {{builtin.Uri}} url = await auth.BuildAuthorizationUrlAsync("my-state");
+
+        Assert.StartsWith("https://auth.example.com/authorize?", url.ToString(), StringComparison.Ordinal);
+        Assert.Equal(2, handler.Sent);
     }
 
     [Fact(DisplayName = "the OpenID Connect authenticator fetches the discovery document")]
@@ -1281,6 +1321,29 @@ public class OpenIdConnectAuthenticatorTest
             nonce => IdToken(Claims(nonce, "nonce", "\"replayed\"")));
         await Assert.ThrowsAsync<OAuth2TokenException>(() => auth.ExchangeCodeAsync("oidc-code"));
 
+        await Assert.ThrowsAsync<InvalidOperationException>(() => auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact(DisplayName = "a token restored before the first discovery lets the OpenID Connect authenticator authenticate without a code exchange, and a revoked one needs a new exchange")]
+    [Trait("bhv", "authoidc950")]
+    public async {{builtin.Task}} ATokenRestoredBeforeTheFirstDiscoveryNeedsNoCodeExchangeAndARevokedOneNeedsANewOne()
+    {
+        var client = new FakeApiClient();
+        client.EnqueueWithCacheControl(
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\",\"token_endpoint\":\"https://auth.example.com/token\"}",
+            "max-age=3600");
+        client.Enqueue("");
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(client);
+        auth.RestoreToken(new OAuth2Token { AccessToken = "saved" });
+
+        var headers = await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+        await auth.RevokeTokenAsync(new {{builtin.Uri}}("https://auth.example.com/revoke"), TestContext.Current.CancellationToken);
+
+        Assert.Equal("Bearer saved", headers["Authorization"]);
+        Assert.Equal(
+            "client_id=my-client-id&client_secret=my-client-secret&token=saved&token_type_hint=access_token",
+            client.LastBody);
         await Assert.ThrowsAsync<InvalidOperationException>(() => auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken));
     }
 }

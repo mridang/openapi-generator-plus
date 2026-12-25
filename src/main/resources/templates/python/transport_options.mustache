@@ -4,8 +4,9 @@ import math
 import re
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Any, Callable, Dict, Mapping, Optional
+from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple
 
+from {{packageName}} import __version__
 from {{packageName}}.cancellation_token import CancellationToken
 from urllib.parse import urlparse, urlsplit
 
@@ -156,6 +157,23 @@ def _assert_valid_idempotency_header(idempotency_header: Optional[str]) -> None:
         )
 
 
+def _assert_valid_attempt_header(attempt_header: Optional[str]) -> None:
+    """Reject an attempt number header name that is not ``None`` or an HTTP token (D962).
+
+    Shared by the constructor and the builder so a ``TransportOptions`` built
+    directly cannot carry a name the builder would have refused.
+
+    Raises:
+        ValueError: If the name is not a valid header name.
+    """
+    if attempt_header is None:
+        return
+    if not isinstance(attempt_header, str) or _TOKEN.fullmatch(attempt_header) is None:
+        raise ValueError(
+            f"Invalid attemptHeader: must be a valid HTTP header name (got '{attempt_header}')"
+        )
+
+
 def _assert_valid_max_redirects(max_redirects: Optional[int]) -> None:
     """Reject a redirect budget that is not ``None`` or a whole number of at least zero.
 
@@ -172,6 +190,31 @@ def _assert_valid_max_redirects(max_redirects: Optional[int]) -> None:
             f'Invalid maxRedirects: must be a non-negative integer (got {max_redirects})'
         )
 
+
+def _assert_pool_manager_compatible(
+    pool_manager: Optional[Any],
+    proxy: Optional[str],
+    ca_cert_path: Optional[str],
+    verify_ssl: bool,
+) -> None:
+    """Reject a supplied pool manager combined with a proxy or TLS setting it owns (D421).
+
+    Shared by the options and by the ``pool_manager`` argument of the client,
+    which meets the options only when the client is made (D1000).
+
+    Raises:
+        ValueError: If a pool manager comes with a proxy, a CA bundle or
+            disabled TLS verification.
+    """
+    if pool_manager is None:
+        return
+    if proxy is not None or ca_cert_path is not None or not verify_ssl:
+        raise ValueError(
+            'A supplied PoolManager owns its proxy and TLS settings; '
+            'do not combine it with proxy, ca_cert_path or verify_ssl(False)'
+        )
+
+_CONTROL_CHARACTER = re.compile(r'[\x00-\x1f\x7f]')
 
 _RAW_QUERY = re.compile(r"(?:[A-Za-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*")
 
@@ -209,30 +252,82 @@ def _assert_valid_raw_body(raw_body: Optional[Mapping[str, Any]]) -> None:
         raise ValueError('Invalid raw body: must be a mapping with string keys')
 
 
+def _assert_valid_request_url(request_url: Optional[str]) -> None:
+    """Reject a per-call request URL that is not an absolute ``http`` or ``https`` URL (D966).
+
+    The value is never echoed, because it can hold a secret.
+
+    Raises:
+        ValueError: If the URL has another scheme, no host or a control character.
+    """
+    if request_url is None:
+        return
+    valid = isinstance(request_url, str) and request_url.startswith(('http://', 'https://'))
+    if valid:
+        try:
+            parsed = urlsplit(request_url)
+            # Reading the port checks it.
+            valid = bool(parsed.hostname) and (parsed.port is None or parsed.port >= 0)
+        except ValueError:
+            valid = False
+    if not valid or _CONTROL_CHARACTER.search(request_url) is not None:
+        raise ValueError('{{{requestControls.requestUrlMessage}}}')
+
+
+def _validated_omit_headers(omit_headers: Optional[Sequence[str]]) -> Optional[Tuple[str, ...]]:
+    """A read-only copy of the names of the default headers that a call leaves out (D961).
+
+    Raises:
+        ValueError: If the value is not a list of names. A single string is refused too,
+            because it would be read as a list of its characters.
+    """
+    if omit_headers is None:
+        return None
+    if isinstance(omit_headers, str) or not all(isinstance(name, str) for name in omit_headers):
+        raise ValueError('Invalid omit headers: must be a list of header names')
+    return tuple(omit_headers)
+
+
+def _assert_valid_should_retry(should_retry: Any) -> None:
+    """Reject a retry decision that cannot be called.
+
+    Raises:
+        ValueError: If the decision is neither ``None`` nor callable.
+    """
+    if should_retry is not None and not callable(should_retry):
+        raise ValueError('Invalid shouldRetry: must be a function')
+
+
 def _validated_call_headers(
     timeout: Optional[int],
     headers: Optional[Mapping[str, str]],
     max_retries: Optional[int],
     raw_query: Optional[str] = None,
     raw_body: Optional[Mapping[str, Any]] = None,
+    request_url: Optional[str] = None,
+    should_retry: Any = None,
 ) -> Optional[Mapping[str, str]]:
     """Validate the per-call settings of an Options object and freeze its headers.
 
     The rules are the transport's own: the timeout is ``None`` or at least one
     millisecond, the retry budget a whole number of at least zero. The raw query
     holds only URL query characters and complete percent-encodings. The raw body
-    is a mapping with string keys.
+    is a mapping with string keys. The request URL is an absolute ``http`` or
+    ``https`` URL. The retry decision is callable.
 
     Raises:
         ValueError: If the timeout or the retry budget is out of range, the
-            raw query holds a character that is not allowed in a URL query, or
-            the raw body is not a mapping with string keys.
+            raw query holds a character that is not allowed in a URL query,
+            the raw body is not a mapping with string keys, the request URL is
+            not an absolute URL, or the retry decision is not callable.
     """
     _assert_valid_timeout(timeout)
     if max_retries is not None:
         _assert_valid_max_retries(max_retries)
     _assert_valid_raw_query(raw_query)
     _assert_valid_raw_body(raw_body)
+    _assert_valid_request_url(request_url)
+    _assert_valid_should_retry(should_retry)
     return None if headers is None else MappingProxyType(dict(headers))
 
 
@@ -249,7 +344,7 @@ def _is_sensitive_header(name: str) -> bool:
     )
 
 
-def _redact_headers(headers: Mapping[str, str]) -> Dict[str, str]:
+def _redact_headers(headers: Mapping[str, Any]) -> Dict[str, Any]:
     """Copy of ``headers`` with every credential-bearing value replaced by ``{{secretPlaceholder}}``."""
     return {
         name: _REDACTED if _is_sensitive_header(name) else value
@@ -336,7 +431,7 @@ class TransportOptions:
     uses the HTTP client's built-in default.
     """
 
-    user_agent: Optional[str] = '{{userAgentDefault}}'
+    user_agent: Optional[str] = f'{{userAgentProduct}}/{__version__} (python)'
     """Custom ``User-Agent`` header value.
 
     When set, this value is sent as the ``User-Agent`` header on every
@@ -433,9 +528,48 @@ class TransportOptions:
     headers, is kept.
     """
 
+    pool_manager: Optional[Any] = field(default=None, compare=False)
+    """The ``urllib3.PoolManager`` you own that carries the requests, or ``None`` for the SDK's own (the default).
+
+    The SDK applies its timeout, redirect policy, user agent and default headers
+    on top of it and never closes it. It owns its proxy and TLS settings, so
+    combining it with :attr:`proxy`, :attr:`ca_cert_path` or a false
+    :attr:`verify_ssl` raises :class:`ValueError`.
+    """
+
+    async_transport: bool = False
+    """Whether calls are sent on the event loop with httpx instead of with urllib3 on worker threads.
+
+    With ``False`` (the default) a call occupies a worker thread until its response is read, so
+    the thread pool of the event loop bounds how many calls run at once. With ``True`` a call
+    waits on the event loop, and only the connections bound it. It needs httpx, which
+    ``pip install {{projectName}}[httpx]`` adds. A call behaves the same with both. It is
+    read by :class:`{{clientClassName}}` and cannot be combined with its ``pool_manager``.
+    """
+
+    attempt_header: Optional[str] = None
+    """The name of the header that carries the attempt number, or ``None`` for none (the default).
+
+    When set, such as to ``{{{requestControls.exampleAttemptHeader}}}``, every send carries the number of its
+    attempt: ``1`` for the first and one more for each retry. It is the ``attempt`` of the
+    :class:`RetryInfo` a call hook is told of. A header of that name you send yourself, in
+    the default or the per-call headers, is kept.
+    """
+
+    compress_requests: bool = False
+    """Whether the bodies the SDK serialises (JSON, forms and text) are sent gzipped with ``Content-Encoding: gzip``.
+
+    A :class:`BodySource`, a multipart body and a call that carries its own
+    ``Content-Encoding`` header are never compressed. When the server answers {{{requestControls.plainBodyStatus}}},
+    the body is sent once more as it is, whatever the method; that is not a retry.
+    """
+
     def __post_init__(self) -> None:
-        """Validate the proxy, the timeout, the retry count, the redirect budget, the body limit, the idempotency header name and the content decoder names, and make default_headers and content_decoders immutable MappingProxyTypes."""
+        """Validate the proxy, the supplied pool manager, the timeout, the retry count, the redirect budget, the body limit, the names of the idempotency and attempt headers and the content decoder names, and make default_headers and content_decoders immutable MappingProxyTypes."""
         _assert_valid_proxy(self.proxy)
+        _assert_pool_manager_compatible(
+            self.pool_manager, self.proxy, self.ca_cert_path, self.verify_ssl
+        )
         _assert_valid_timeout(self.timeout)
         _assert_valid_max_retries(self.max_retries)
         _assert_valid_idle_timeout(self.idle_timeout)
@@ -444,6 +578,7 @@ class TransportOptions:
         _assert_valid_max_redirects(self.max_redirects)
         _assert_valid_max_response_bytes(self.max_response_bytes)
         _assert_valid_idempotency_header(self.idempotency_header)
+        _assert_valid_attempt_header(self.attempt_header)
         if not isinstance(self.default_headers, MappingProxyType):
             object.__setattr__(self, 'default_headers', MappingProxyType(dict(self.default_headers)))
         object.__setattr__(
@@ -467,7 +602,8 @@ class TransportOptions:
             f'max_retries={self.max_retries!r}, jitter={self.jitter!r}, idle_timeout={self.idle_timeout!r}, '
             f'max_response_bytes={self.max_response_bytes!r}, '
             f'content_decoders={list(self.content_decoders)!r}, '
-            f'idempotency_header={self.idempotency_header!r})'
+            f'idempotency_header={self.idempotency_header!r}, async_transport={self.async_transport!r}, '
+            f'attempt_header={self.attempt_header!r}, compress_requests={self.compress_requests!r})'
         )
 
     @classmethod
@@ -495,6 +631,8 @@ class TransportOptionsBuilder:
     - ``max_response_bytes`` -- ``None`` (no limit)
     - ``content_decoders`` -- none
     - ``idempotency_header`` -- ``None`` (no key is added)
+    - ``attempt_header`` -- ``None`` (no attempt number is sent)
+    - ``compress_requests`` -- ``False``
     - ``user_agent`` -- a package-specific default string
     - All other fields -- ``None`` or empty
 
@@ -514,7 +652,7 @@ class TransportOptionsBuilder:
         self._timeout: Optional[int] = {{transportDefaults.timeoutMillis}}
         self._follow_redirects: bool = True
         self._max_redirects: Optional[int] = None
-        self._user_agent: Optional[str] = '{{userAgentDefault}}'
+        self._user_agent: Optional[str] = f'{{userAgentProduct}}/{__version__} (python)'
         self._default_headers: Dict[str, str] = {}
         self._inject_request_id: bool = False
         self._max_retries: int = {{transportDefaults.maxRetries}}
@@ -522,8 +660,12 @@ class TransportOptionsBuilder:
         self._idle_timeout: Optional[int] = {{transportDefaults.timeoutMillis}}
         self._max_response_bytes: Optional[int] = None
         self._content_decoders: Dict[str, Callable[[bytes], bytes]] = {}
+        self._async_transport: bool = False
         self._cancellation_token: Optional[CancellationToken] = None
         self._idempotency_header: Optional[str] = None
+        self._pool_manager: Optional[Any] = None
+        self._attempt_header: Optional[str] = None
+        self._compress_requests: bool = False
 
     def verify_ssl(self, verify_ssl: bool) -> 'TransportOptionsBuilder':
         """Enable or disable TLS certificate verification.
@@ -768,11 +910,78 @@ class TransportOptionsBuilder:
         self._idempotency_header = idempotency_header
         return self
 
+    def pool_manager(self, pool_manager: Optional[Any]) -> 'TransportOptionsBuilder':
+        """Send every request through a ``urllib3.PoolManager`` you own.
+
+        The SDK applies its timeout, redirect policy, user agent and default
+        headers on top of it and never closes it: you own its lifecycle. Its
+        proxy and TLS settings are its own, so combining it with
+        :meth:`proxy`, :meth:`ca_cert_path` or ``verify_ssl(False)`` makes
+        :meth:`build` raise :class:`ValueError`.
+
+        Args:
+            pool_manager: The pool manager, or ``None`` for the SDK's own.
+
+        Returns:
+            This builder.
+        """
+        self._pool_manager = pool_manager
+        return self
+
+    def async_transport(self, async_transport: bool) -> 'TransportOptionsBuilder':
+        """Set whether calls are sent on the event loop with httpx.
+
+        Args:
+            async_transport: ``True`` sends with httpx, which
+                ``pip install {{projectName}}[httpx]`` adds; ``False`` (the default)
+                sends with urllib3 on worker threads.
+
+        Returns:
+            This builder.
+        """
+        self._async_transport = async_transport
+        return self
+
+    def attempt_header(self, attempt_header: Optional[str]) -> 'TransportOptionsBuilder':
+        """Name the header that carries the number of the attempt.
+
+        See :attr:`TransportOptions.attempt_header` for the numbers it carries.
+
+        Args:
+            attempt_header: The header name, such as ``{{{requestControls.exampleAttemptHeader}}}``, or
+                ``None`` to send no attempt number (the default).
+
+        Raises:
+            ValueError: If the name is not a valid header name.
+
+        Returns:
+            This builder.
+        """
+        _assert_valid_attempt_header(attempt_header)
+        self._attempt_header = attempt_header
+        return self
+
+    def compress_requests(self, compress_requests: bool) -> 'TransportOptionsBuilder':
+        """Send the bodies the SDK serialises gzipped (see :attr:`TransportOptions.compress_requests`).
+
+        Args:
+            compress_requests: ``True`` to compress, ``False`` (the default) to send them as they are.
+
+        Returns:
+            This builder.
+        """
+        self._compress_requests = compress_requests
+        return self
+
     def build(self) -> TransportOptions:
         """Build and return an immutable :class:`TransportOptions` instance.
 
         Returns:
             The configured transport options.
+
+        Raises:
+            ValueError: If a supplied pool manager is combined with a proxy, a
+                CA bundle or disabled TLS verification.
         """
         return TransportOptions(
             verify_ssl=self._verify_ssl,
@@ -791,4 +1000,8 @@ class TransportOptionsBuilder:
             content_decoders=self._content_decoders,
             cancellation_token=self._cancellation_token,
             idempotency_header=self._idempotency_header,
+            pool_manager=self._pool_manager,
+            async_transport=self._async_transport,
+            attempt_header=self._attempt_header,
+            compress_requests=self._compress_requests,
         )

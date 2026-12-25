@@ -46,13 +46,11 @@
 {{/namedExamples}}
 {{#readOnlyNotes}}
   ///
-  /// This property is read-only; it is still sent and received like any
-  /// other property.
+  /// {{{.}}}
 {{/readOnlyNotes}}
 {{#writeOnlyNotes}}
   ///
-  /// This property is write-only; it is still sent and received like any
-  /// other property.
+  /// {{{.}}}
 {{/writeOnlyNotes}}
 {{#deprecations}}
   @Deprecated('This property is deprecated.')
@@ -361,6 +359,9 @@ class {{classname}} {
 {{#variants}}
 {{>union_variant}}
 {{/variants}}
+{{#vendorExtensions.dartModel.matches}}
+{{>models/union_match}}
+{{/vendorExtensions.dartModel.matches}}
 
   /// Converts this union type back to its JSON wire value. A union that holds
   /// nothing, or a value that is not one of its variants, fails with a
@@ -372,7 +373,7 @@ class {{classname}} {
       throw SerializationException('Cannot serialize {{classname}}: it holds no variant');
     }
 {{/typeChecks}}
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
 {{#typeChecks}}
     if (!({{#variants}}v is {{{typeText}}} || {{/variants}}false)) {
       throw SerializationException(
@@ -456,6 +457,9 @@ class {{classname}} {
 {{#variants}}
 {{>union_variant}}
 {{/variants}}
+{{#vendorExtensions.dartModel.matches}}
+{{>models/union_match}}
+{{/vendorExtensions.dartModel.matches}}
 
   /// Converts this union type to a JSON value. A held value that is not one
   /// of the variants fails with a [SerializationException] naming the union.
@@ -466,7 +470,7 @@ class {{classname}} {
       throw SerializationException('Cannot serialize {{classname}}: it holds no variant');
     }
 {{/typeChecks}}
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
 {{#typeChecks}}
     if (!({{#variants}}v is {{{typeText}}} || {{/variants}}false)) {
       throw SerializationException(
@@ -611,6 +615,9 @@ class {{classname}} {
   {{{typeText}}}? get as{{{accessorName}}} => valueOf<{{{typeText}}}>();
 {{/accessors}}
 {{/variants}}
+{{#vendorExtensions.dartModel.matches}}
+{{>models/union_match}}
+{{/vendorExtensions.dartModel.matches}}
 
   /// Converts this union type back to its JSON wire value. A union that holds
   /// nothing, or a value that is not one of its variants, fails with a
@@ -622,7 +629,7 @@ class {{classname}} {
       throw SerializationException('Cannot serialize {{classname}}: it holds no variant');
     }
 {{/typeChecks}}
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
 {{#typeChecks}}
     if (!({{#variants}}v is {{{typeText}}} || {{/variants}}false)) {
       throw SerializationException(
@@ -718,6 +725,9 @@ class {{classname}} {
 {{#variants}}
 {{>union_variant_values}}
 {{/variants}}
+{{#vendorExtensions.dartModel.matches}}
+{{>models/union_match}}
+{{/vendorExtensions.dartModel.matches}}
 
   /// Returns every variant that successfully decoded from the wire payload.
   /// For a co-satisfied anyOf this holds more than one element.
@@ -765,7 +775,7 @@ class {{classname}} {
 
   static Object? _encodeVariant(Object? v) {
     if (v == null) return null;
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     try {
       return (v as dynamic).toJson();
     } catch (_) {

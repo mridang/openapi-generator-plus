@@ -108,6 +108,29 @@ public class AliasOfUnion {
         : java.util.Optional.empty();
   }
 
+  /**
+   * Calls the function of the variant this union holds and returns its result. There is one
+   * function per variant, so a variant that the document gains later is a compile error here and
+   * never a case that is silently missed. The first declared variant that holds is the one called.
+   *
+   * @param onString called with a {@code String}
+   * @param onNote called with a {@code Note}
+   * @param <R> the type of the result
+   * @return what the called function returned
+   * @throws IllegalStateException if this union holds no declared variant
+   */
+  public <R> R match(
+      java.util.function.Function<? super String, ? extends R> onString,
+      java.util.function.Function<? super Note, ? extends R> onNote) {
+    if (isString()) {
+      return onString.apply(asString().orElseThrow());
+    }
+    if (isNote()) {
+      return onNote.apply(asNote().orElseThrow());
+    }
+    throw new IllegalStateException("The AliasOfUnion union holds no declared variant");
+  }
+
   /* Value equality on the wrapped variant, so two unions decoded from the
    * same JSON compare equal (byte[] and List variants by content). */
   @Override

@@ -91,6 +91,25 @@ class Parcel(
     /** The held variant as a [Packet], or null when this union holds another variant. */
     fun asPacket(): Packet? = actualInstance as? Packet
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onLetter called with the held [Letter]
+     * @param onPacket called with the held [Packet]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onLetter: (Letter) -> R,
+        onPacket: (Packet) -> R,
+    ): R {
+        asLetter()?.let { return onLetter(it) }
+        asPacket()?.let { return onPacket(it) }
+        throw IllegalStateException("The Parcel union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [Letter] as this union. */
         fun fromLetter(value: Letter): Parcel = Parcel(value)

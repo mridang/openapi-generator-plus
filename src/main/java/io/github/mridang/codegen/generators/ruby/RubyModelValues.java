@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.ruby;
 
+import io.github.mridang.codegen.generators.model.ModelProse;
 import static io.github.mridang.codegen.generators.ruby.RubyClientValues.list;
 import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
@@ -391,8 +392,8 @@ final class RubyModelValues {
         row.put("storedSignatureType", text(field.storedSignatureType()));
         row.put("readerType", readerType(field.storedSignatureType(), !field.required()));
         row.put("deprecations", when(field.deprecated()));
-        row.put("readOnlyBlocks", when(field.readOnly()));
-        row.put("writeOnlyBlocks", when(field.writeOnly()));
+        row.put("readOnlyBlocks", ModelProse.readOnly(field.notedReadOnly()));
+        row.put("writeOnlyBlocks", ModelProse.writeOnly(field.notedWriteOnly()));
         row.put("emptyDefaults", OptionalBlock.of(field.emptyDefault() ? text(field.unfrozenDefaultText()) : null));
         final boolean tuple = field.shape() != null && field.shape().tuple();
         row.put("instanceTypes", when(tuple));

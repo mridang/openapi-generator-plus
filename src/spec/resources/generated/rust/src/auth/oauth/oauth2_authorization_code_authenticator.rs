@@ -18,6 +18,7 @@ use std::sync::Arc;
 
 use crate::api_client::ApiClient;
 use crate::auth::http_aware_authenticator::HttpAwareAuthenticator;
+use crate::auth::oauth::oauth2_token::{OAuth2Token, TokenListener};
 use crate::auth::oauth::oauth2_token_manager::{IdTokenCheck, OAuth2TokenManager};
 use crate::auth::Authenticator;
 use crate::errors::oauth2_authorization_code_exception::OAuth2AuthorizationCodeException;
@@ -111,9 +112,42 @@ impl OAuth2AuthorizationCodeAuthenticator {
         }
     }
 
-    /// Returns the token manager holding this authenticator's session.
-    pub(crate) fn token_manager(&self) -> Arc<OAuth2TokenManager> {
-        Arc::clone(&self.token_manager)
+    /// Sets fields to add to every token request, refreshes included, such as
+    /// the `audience` some servers require. A field the grant itself sends keeps
+    /// its value.
+    pub fn set_token_params(&self, params: HashMap<String, String>) {
+        self.token_manager.set_token_params(params);
+    }
+
+    /// Sets the function told of every token this authenticator obtains, by a
+    /// grant or a refresh, so that it can be saved for a later process. `None`
+    /// removes it.
+    pub fn set_token_listener(&self, listener: Option<TokenListener>) {
+        self.token_manager.set_token_listener(listener);
+    }
+
+    /// Makes the authenticator use a token saved earlier, as if it had obtained
+    /// it itself. No code exchange is needed then.
+    pub async fn restore_token(&self, token: OAuth2Token) {
+        self.token_manager.restore_token(token).await;
+    }
+
+    /// Revokes the held tokens at `revocation_url` (RFC 7009) and forgets them,
+    /// for a sign-out: a new code must be exchanged before the next request. It
+    /// sends the refresh token, which ends its access tokens too, or the access
+    /// token when there is no refresh token. A refusal is an
+    /// [`OAuth2ServerException`](crate::errors::oauth2_server_exception::OAuth2ServerException),
+    /// and the token is then kept.
+    pub async fn revoke_token(
+        &self,
+        revocation_url: &str,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+        let mut params = HashMap::new();
+        params.insert("client_id".to_string(), self.client_id.clone());
+        params.insert("client_secret".to_string(), self.client_secret.clone());
+        self.token_manager
+            .revoke_token(revocation_url, &params, &HashMap::new())
+            .await
     }
 
     /// Builds the authorization URL to redirect the user to.
@@ -265,22 +299,9 @@ impl Authenticator for OAuth2AuthorizationCodeAuthenticator {
                     as Box<dyn Error + Send + Sync>);
             }
 
+            /* With no refresh token held, the manager serves the cached token while it
+             * is valid and otherwise fails without sending a request. */
             let refresh_token = self.token_manager.refresh_token().await;
-            if refresh_token.is_empty() {
-                /* Nothing to refresh with: serve the cached token while it is valid, and
-                 * otherwise fail without sending a refresh grant with an empty token. */
-                let token = self
-                    .token_manager
-                    .cached_access_token()
-                    .await
-                    .ok_or_else(|| {
-                        Box::new(OAuth2AuthorizationCodeException::NoRefreshToken)
-                            as Box<dyn Error + Send + Sync>
-                    })?;
-                let mut headers = HashMap::new();
-                headers.insert("Authorization".to_string(), format!("Bearer {}", token));
-                return Ok(headers);
-            }
             let mut params = HashMap::new();
             params.insert("grant_type".to_string(), "refresh_token".to_string());
             params.insert("refresh_token".to_string(), refresh_token);

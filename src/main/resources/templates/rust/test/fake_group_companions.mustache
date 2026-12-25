@@ -1,0 +1,26 @@
+
+{{#vendorExtensions.rust.allowDeprecatedLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.allowDeprecatedLines}}
+    fn {{vendorExtensions.op.asRequestName}}(
+        &self,
+{{>api/api_declared_arguments}}
+    ) -> impl Future<Output = Result<{{packageName}}::BuiltRequest, {{packageName}}::Error>> {
+        self.calls.lock().expect("calls lock").push(format!("{{vendorExtensions.op.asRequestName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormat}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormatOptions}}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgument}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgumentOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+
+{{#vendorExtensions.rust.allowDeprecatedLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.allowDeprecatedLines}}
+    fn {{vendorExtensions.op.streamingResponseName}}(
+        &self,
+{{>api/api_declared_arguments}}
+    ) -> impl Future<Output = Result<{{packageName}}::ByteStream, {{packageName}}::Error>> {
+        self.calls.lock().expect("calls lock").push(format!("{{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormat}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormatOptions}}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgument}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgumentOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}

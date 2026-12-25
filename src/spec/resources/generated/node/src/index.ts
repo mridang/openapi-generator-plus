@@ -58,6 +58,7 @@ export { SseStream } from "./sse-stream.js";
 export type { ServerSentEvent } from "./server-sent-event.js";
 export type { StreamOptions } from "./stream-options.js";
 export type { ApiResult } from "./api-result.js";
+export { BuiltRequest } from "./built-request.js";
 export { ResponseHeaders } from "./response-headers.js";
 export { DefaultApiClient } from "#transport";
 
@@ -134,4 +135,5 @@ export { PkceAuthAuthorizationCodeAuthenticator } from "./auth/oauth/pkce-auth-a
 export { AdoptionClientAuthClientCredentialsAuthenticator } from "./auth/oauth/adoption-client-auth-client-credentials-authenticator.js";
 export { SsoAuthAuthenticator } from "./auth/oauth/sso-auth-authenticator.js";
 export { PartnerAuthClientCredentialsAuthenticator } from "./auth/oauth/partner-auth-client-credentials-authenticator.js";
+export type { OAuth2Token, TokenListener } from "./auth/oauth/oauth2-token.js";
 export { ClientAuthMethod } from "./auth/oauth/client-auth-method.js";

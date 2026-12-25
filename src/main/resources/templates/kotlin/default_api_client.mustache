@@ -25,13 +25,16 @@ import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.ByteWriteChannel
 import io.ktor.utils.io.readAvailable
 import io.ktor.utils.io.writeFully
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 
 /**
  * Default implementation of [ApiClient] using Ktor.
  *
  * Applies transport-level settings from [TransportOptions]: TLS
  * verification, custom CA certificates, proxy routing, timeouts, redirect
- * handling, `User-Agent` injection, `X-Request-ID` injection, the idempotency header name,
+ * handling, `User-Agent` injection, `X-Request-ID` injection, the idempotency and attempt header
+ * names, the compression of request bodies,
  * and transport-level default headers.
  *
  * Header merge order (lowest to highest priority):
@@ -175,7 +178,21 @@ class DefaultApiClient internal constructor(
 
     /** [TransportOptions.idempotencyHeader], or null when a default header of that name is the key. */
     override val idempotencyHeader: String?
-        get() = transportOptions.idempotencyHeader?.takeUnless { hasHeader(transportOptions.defaultHeaders, it) }
+        get() = idempotencyHeaderFor(emptyList())
+
+    override fun idempotencyHeaderFor(omitDefaultHeaders: List<String>): String? =
+        transportOptions.idempotencyHeader?.takeUnless { hasHeader(defaultHeadersWithout(omitDefaultHeaders), it) }
+
+    /** [TransportOptions.attemptHeader], or null when a default header of that name is sent instead. */
+    override fun attemptHeaderFor(omitDefaultHeaders: List<String>): String? =
+        transportOptions.attemptHeader?.takeUnless { hasHeader(defaultHeadersWithout(omitDefaultHeaders), it) }
+
+    /** [TransportOptions.compressRequests], unless a default header already names a `Content-Encoding`. */
+    override fun compressRequestsFor(omitDefaultHeaders: List<String>): Boolean =
+        transportOptions.compressRequests && !hasHeader(defaultHeadersWithout(omitDefaultHeaders), "Content-Encoding")
+
+    private fun defaultHeadersWithout(omitted: List<String>): Map<String, String> =
+        withoutHeaders(transportOptions.defaultHeaders, omitted)
 
     /**
      * Send an HTTP request and return the response, sending it again after a retryable failure.
@@ -324,50 +341,118 @@ class DefaultApiClient internal constructor(
         // `timeout` is one end-to-end budget for the whole call: every attempt, every redirect
         // hop, the body read and every wait between retries draw from it.
         val callSettings = kotlin.coroutines.coroutineContext[CallSettings]
-        val budget = TimeoutBudget(clock, callSettings?.timeout ?: transportOptions.timeout)
+        // The replay after a 401 is a second send of the same call, so it goes on with the budget
+        // and the retries that the first one left (D137, D1061).
+        val spent = callSettings?.spent
+        val budget =
+            spent?.timeout
+                ?: TimeoutBudget(clock, callSettings?.timeout ?: transportOptions.timeout).also { spent?.timeout = it }
         /* A single-use body has been read to its end by the first request, so there is nothing to
          * send again: it is never retried and the first outcome is reported unchanged. */
-        val maxRetries = if (!isReplayableRequestBody(body)) 0 else callSettings?.maxRetries ?: transportOptions.maxRetries
+        val retryLimit = if (!isReplayableRequestBody(body)) 0 else callSettings?.maxRetries ?: transportOptions.maxRetries
+        val maxRetries = maxOf(retryLimit - (spent?.retriesUsed ?: 0), 0)
+        val shouldRetry = callSettings?.shouldRetry
         var attempt = 0
         var attemptHeaders = headers
+        var attemptBody = body
+        var plainBody = callSettings?.plainBody
         while (true) {
-            /* A retry is sent with the headers the call rebuilds now, so a credential refreshed
-             * since the first attempt is the one that goes out (the first attempt keeps the headers
-             * it was given). */
-            if (attempt > 0) {
-                callSettings?.retryHeaders?.let { attemptHeaders = it() }
-            }
+            var failure: NetworkException? = null
             val response =
                 try {
-                    sendOnce(method, url, attemptHeaders, body, noRedirect, noDefaultHeaders, budget, stream)
+                    sendOnce(method, url, attemptHeaders, attemptBody, noRedirect, noDefaultHeaders, budget, stream)
                 } catch (e: NetworkTimeoutException) {
                     throw e
                 } catch (e: NetworkException) {
                     // A dropped connection is retried only for an idempotent method, since the
                     // server may already have acted on a POST or PATCH. A TLS or certificate
                     // failure is never retried.
-                    if (!RetryPolicy.isIdempotentMethod(method) || isTlsFailure(e)) throw e
-                    val pause = retryPause(attempt, maxRetries, null, budget) ?: throw e
-                    callSettings?.retryListener?.invoke(retryInfo(attempt, pause, 0, e))
-                    clock.sleep(pause.milliseconds)
-                    attempt++
-                    continue
-                }
-            val pause =
-                if (RetryPolicy.shouldRetry(response.statusCode, response.headers["x-should-retry"])) {
-                    retryPause(attempt, maxRetries, response.headers["retry-after"], budget, response.headers["retry-after-ms"])
-                } else {
+                    // The caller's shouldRetry may decide otherwise, but not for a TLS failure (D1101).
+                    if ((shouldRetry == null && !RetryPolicy.isIdempotentMethod(method)) || isTlsFailure(e)) throw e
+                    failure = e
                     null
                 }
-            if (pause == null) {
-                return response
+            val plain = plainBody
+            if (plain != null && response?.statusCode == {{{requestControls.plainBodyStatus}}}) {
+                /* D963: the server refused the compressed body without acting on the request, so the
+                 * same attempt is sent once more, at once, with the plain body. It is no retry: every
+                 * method and a maxRetries of 0 allow it, and nobody is told. */
+                plainBody = null
+                response.discard()
+                attemptBody = plain()
+                attemptHeaders = withoutHeaders(attemptHeaders, CONTENT_ENCODING)
+            } else {
+                val answered = response?.headers
+                val byDefault =
+                    if (response == null) {
+                        RetryPolicy.isIdempotentMethod(method)
+                    } else {
+                        RetryPolicy.shouldRetry(response.statusCode, response.headers["x-should-retry"])
+                    }
+                // A 401 is answered by the renewal of the credential and never by the caller (D1101).
+                val decision = shouldRetry.takeUnless { response?.statusCode == 401 }
+                val pause =
+                    if (byDefault || (decision != null && (response == null || response.statusCode >= 400))) {
+                        retryPause(attempt, maxRetries, answered?.get("retry-after"), budget, answered?.get("retry-after-ms"))
+                    } else {
+                        null
+                    }
+                if (pause == null) {
+                    return response ?: throw checkNotNull(failure)
+                }
+                val retry = retryInfo(attempt, pause, response?.statusCode ?: 0, failure)
+                var reported = false
+                try {
+                    if (decision != null && !decision(retry, byDefault)) {
+                        reported = true
+                        return response ?: throw checkNotNull(failure)
+                    }
+                    callSettings?.recordRetry(retry)
+                    clock.sleep(pause.milliseconds)
+                    attempt++
+                    val next = nextHeaders(callSettings, attemptHeaders, attempt + 1)
+                    if (next == null) {
+                        reported = true
+                        return response ?: throw checkNotNull(failure)
+                    }
+                    val plainSent = callSettings?.plainBody != null && plainBody == null
+                    attemptHeaders = if (plainSent) withoutHeaders(next, CONTENT_ENCODING) else next
+                } finally {
+                    if (!reported) {
+                        response?.discard()
+                    }
+                }
             }
-            response.discard()
-            callSettings?.retryListener?.invoke(retryInfo(attempt, pause, response.statusCode, null))
-            clock.sleep(pause.milliseconds)
-            attempt++
         }
     }
+
+    /**
+     * The headers of the attempt with this [number], counted from 1: those the call rebuilds now, so a
+     * credential refreshed since the first attempt is the one that goes out, else [current], with the
+     * number in the header the call names for it. Null when the SDK failed to obtain the
+     * credential, which leaves the failure that asked for the retry as the answer. Any other error is
+     * the caller's own, of a token listener or a token provider, and is thrown unchanged.
+     */
+    private suspend fun nextHeaders(
+        settings: CallSettings?,
+        current: Map<String, String>,
+        number: Int,
+    ): Map<String, String>? {
+        val rebuilt =
+            try {
+                settings?.retryHeaders?.invoke() ?: current
+            } catch (_: {{invokerPackage}}.errors.{{rootErrorClassName}}) {
+                return null
+            }
+        return numberAttempt(rebuilt, settings?.attemptHeader, number)
+    }
+
+    /** The headers with the number of an attempt in the header named [name]; unchanged without a name. */
+    private fun numberAttempt(
+        headers: Map<String, String>,
+        name: String?,
+        number: Int,
+    ): Map<String, String> = if (name == null) headers else withoutHeaders(headers, listOf(name)) + (name to number.toString())
 
     /** What an observer is told of the retry after attempt number [attempt], counted from 0 here and from 1 there. */
     private fun retryInfo(attempt: Int, pause: Long, statusCode: Int, error: Throwable?): RetryInfo =
@@ -388,13 +473,17 @@ class DefaultApiClient internal constructor(
     }
 
     /**
-     * Whether a redirect to another origin drops the header. The idempotency key belongs to the call
-     * and is no credential, so every hop sends it although its name may contain `key` (D450); a name
-     * in [SENSITIVE_HEADER_NAMES] is always dropped.
+     * Whether a redirect to another origin drops the header. The idempotency key and the attempt number
+     * belong to the call and are no credential, so every hop sends them although a name may contain `key`
+     * (D450, D962); a name in [SENSITIVE_HEADER_NAMES] is always dropped.
      */
     private fun isStrippedAcrossOrigins(name: String): Boolean =
         isSensitiveHeader(name) &&
-            (!name.equals(transportOptions.idempotencyHeader, ignoreCase = true) || name.lowercase() in SENSITIVE_HEADER_NAMES)
+            (!belongsToCall(name) || name.lowercase() in SENSITIVE_HEADER_NAMES)
+
+    private fun belongsToCall(name: String): Boolean =
+        name.equals(transportOptions.idempotencyHeader, ignoreCase = true) ||
+            name.equals(transportOptions.attemptHeader, ignoreCase = true)
 
     /** True when a transport failure was a TLS handshake or certificate error anywhere in its causes. */
     private fun isTlsFailure(e: Throwable): Boolean {
@@ -444,9 +533,10 @@ class DefaultApiClient internal constructor(
         val mergedHeaders = mutableMapOf<String, String>()
         /* A request to the identity provider (another origin) is sent without the caller's default
          * headers (an API Authorization or key header), so they are not handed to it (F860). A
-         * refusal of redirects alone keeps them. */
+         * refusal of redirects alone keeps them. A call leaves out the ones it names (D961). */
         if (!noDefaultHeaders) {
-            mergedHeaders.putAll(transportOptions.defaultHeaders)
+            val omitted = kotlin.coroutines.coroutineContext[CallSettings]?.omitHeaders.orEmpty()
+            mergedHeaders.putAll(defaultHeadersWithout(omitted))
         }
         for ((name, value) in headers) {
             // Header names are case-insensitive: a later layer replaces the earlier one.
@@ -612,7 +702,8 @@ class DefaultApiClient internal constructor(
                         redirectHeaders.keys
                             .filter {
                                 it.equals("content-type", ignoreCase = true) ||
-                                    it.equals("content-length", ignoreCase = true)
+                                    it.equals("content-length", ignoreCase = true) ||
+                                    it.equals("content-encoding", ignoreCase = true)
                             }
                             .toList()
                             .forEach { redirectHeaders.remove(it) }
@@ -854,30 +945,10 @@ class DefaultApiClient internal constructor(
             body == null && method in listOf("POST", "PUT", "PATCH") ->
                 builder.setBody(ByteArray(0))
             body == null -> builder.setBody(NoBody)
-            body is ValueSerializer.OrderedParts -> {
-                val parts = MultipartWriter()
-                for (wrapped in body.parts) {
-                    appendUnnamedPart(parts, ValueSerializer.unwrapFormValue(wrapped), wrapped as? ValueSerializer.EncodedPart)
-                }
-                builder.setBody(parts.build(declaredMultipartType(mergedHeaders["Content-Type"])))
-            }
-            body is Map<*, *> -> {
-                val formFields = body as Map<String, Any?>
-                val parts = MultipartWriter()
-                for ((fieldName, wrapped) in formFields) {
-                    // A field whose Encoding Object declares the part's Content-Type or headers arrives wrapped.
-                    val encoding = wrapped as? ValueSerializer.EncodedPart
-                    val value = ValueSerializer.unwrapFormValue(wrapped)
-                    when (value) {
-                        is List<*> ->
-                            value.forEach { item ->
-                                appendFormField(parts, fieldName, item, encoding)
-                            }
-                        else -> appendFormField(parts, fieldName, value, encoding)
-                    }
-                }
-                builder.setBody(parts.build(declaredMultipartType(mergedHeaders["Content-Type"])))
-            }
+            body is ValueSerializer.OrderedParts || body is Map<*, *> ->
+                builder.setBody(
+                    MultipartForm(objectSerializer).write(body).build(declaredMultipartType(mergedHeaders["Content-Type"])),
+                )
             body is ByteArray -> {
                 // A type:string format:binary request body (e.g. an upload
                 // with image/jpeg) must stream the raw bytes unchanged and keep
@@ -920,174 +991,6 @@ class DefaultApiClient internal constructor(
             is BodySource -> body.length() == 0L
             else -> false
         }
-
-    /** Appends one unnamed part of an ordered multipart body, with the encoding of its position (D287). */
-    private fun appendUnnamedPart(
-        parts: MultipartWriter,
-        value: Any?,
-        encoding: ValueSerializer.EncodedPart?,
-    ) {
-        if (encoding != null && isNestedMultipart(encoding)) {
-            appendNestedPart(parts, null, value, encoding)
-            return
-        }
-        val declaredType = encoding?.contentType
-        val partHeaders = encoding?.headers.orEmpty()
-        when (value) {
-            null -> {}
-            is BodySource -> parts.filePart(null, null, declaredType ?: "application/octet-stream", value, partHeaders)
-            is ByteArray -> parts.part(null, null, declaredType ?: "application/octet-stream", value, partHeaders)
-            is String, is Number, is Boolean, is Enum<*>, is java.time.temporal.TemporalAccessor,
-            is java.time.Duration, is java.net.URI, is {{secretTypeName}},
-            -> parts.part(null, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
-            else -> parts.part(
-                null,
-                null,
-                declaredType ?: ContentType.Application.Json.toString(),
-                objectSerializer.serialize(value).toByteArray(Charsets.UTF_8),
-                partHeaders,
-            )
-        }
-    }
-
-    /** Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (#69). */
-    private fun isNestedMultipart(encoding: ValueSerializer.EncodedPart): Boolean =
-        encoding.nested != null && encoding.contentType?.lowercase()?.startsWith("multipart/") == true
-
-    /**
-     * Appends a part whose nested encoding applies (#69). A positional nested body writes one unnamed part per item
-     * with its position's encoding. A named nested body writes each property of its JSON form with the encoding
-     * declared for it; a binary property is sent as its base64 text (a recorded limit, D287).
-     */
-    private fun appendNestedPart(
-        parts: MultipartWriter,
-        name: String?,
-        value: Any?,
-        encoding: ValueSerializer.EncodedPart,
-    ) {
-        val nested = encoding.nested ?: return
-        val contentType = encoding.contentType ?: return
-        parts.nested(name, contentType, encoding.headers) { inner ->
-            if (nested.prefix.isNotEmpty() || nested.item != null) {
-                val items = value as? List<*>
-                    ?: throw IllegalArgumentException("A nested positional encoding needs a list value")
-                items.forEachIndexed { index, item ->
-                    if (item == null) return@forEachIndexed
-                    val position = if (index < nested.prefix.size) nested.prefix[index] else nested.item
-                    appendUnnamedPart(
-                        inner,
-                        item,
-                        position?.let { ValueSerializer.EncodedPart(item, it.contentType, it.headers, it.nested) },
-                    )
-                }
-            } else {
-                val json = objectSerializer.parseToJsonElement(objectSerializer.serialize(value)) as? kotlinx.serialization.json.JsonObject
-                    ?: throw IllegalArgumentException("A nested named encoding needs an object value")
-                for ((key, element) in json) {
-                    val declared = nested.named[key]
-                    val items = if (element is kotlinx.serialization.json.JsonArray) element.toList() else listOf(element)
-                    for (item in items) {
-                        if (item is kotlinx.serialization.json.JsonNull) continue
-                        val text: String
-                        val type: String?
-                        if (item is kotlinx.serialization.json.JsonPrimitive) {
-                            text = item.content
-                            type = null
-                        } else {
-                            text = item.toString()
-                            type = "application/json"
-                        }
-                        appendFormField(
-                            inner,
-                            key,
-                            text,
-                            ValueSerializer.EncodedPart(
-                                text,
-                                declared?.contentType ?: type,
-                                declared?.headers ?: emptyMap(),
-                            ),
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    private fun appendFormField(
-        parts: MultipartWriter,
-        fieldName: String,
-        value: Any?,
-        encoding: ValueSerializer.EncodedPart? = null,
-    ) {
-        if (encoding != null && isNestedMultipart(encoding)) {
-            validateMultipartFieldName(fieldName)
-            appendNestedPart(parts, fieldName, value, encoding)
-            return
-        }
-        /* The declared part Content-Type replaces the one chosen below (a text part that had
-         * none gets it); the declared part headers follow it in declaration order. */
-        val declaredType = encoding?.contentType
-        val partHeaders = encoding?.headers.orEmpty()
-        // Validate the field name on every branch (string, number,
-        // boolean, JSON, binary) before it lands in Content-Disposition, so
-        // CR/LF/NUL are rejected even when the value is not a ByteArray.
-        validateMultipartFieldName(fieldName)
-        when (value) {
-            is BodySource -> {
-                // A file part is streamed from its source when the body is sent, never read whole.
-                validateMultipartFilename(fieldName)
-                parts.filePart(
-                    fieldName,
-                    buildFilenameDirective(fieldName),
-                    declaredType ?: contentTypeForFilename(fieldName).toString(),
-                    value,
-                    partHeaders,
-                )
-            }
-            is ByteArray -> {
-                validateMultipartFilename(fieldName)
-                // Best-effort per-part MIME sniffing from the filename extension.
-                // Servers that read per-part Content-Type (e.g. for image processing)
-                // need this rather than a blanket application/octet-stream.
-                parts.part(
-                    fieldName,
-                    buildFilenameDirective(fieldName),
-                    declaredType ?: contentTypeForFilename(fieldName).toString(),
-                    value,
-                    partHeaders,
-                )
-            }
-            null -> {}
-            // Every primitive (string, number, boolean, enum, date, date-time,
-            // duration, uri, uuid) is a plain text part carrying the canonical
-            // stringify form; only an object or model becomes a JSON part.
-            is String, is Number, is Boolean, is Enum<*>, is java.time.temporal.TemporalAccessor,
-            is java.time.Duration, is java.net.URI, is {{secretTypeName}},
-            -> parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
-            else -> if (value::class.qualifiedName == "kotlin.uuid.Uuid") {
-                parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
-            } else {
-                // Serialize the object part through the SDK's configured
-                // ObjectSerializer, NOT a bare Json instance: the configured
-                // serializer carries the contextual SerializersModule
-                // (OffsetDateTime, BigDecimal, Duration, Uuid, KtorUrl, ...),
-                // so models with those field types render as real JSON. The
-                // encoding exception is intentionally NOT swallowed into a
-                // toString() fallback — that fallback emitted the data-class
-                // toString() as the JSON part, silently corrupting the body.
-                // A genuine serialization failure must surface, not produce
-                // invalid JSON.
-                val json = objectSerializer.serialize(value)
-                parts.part(
-                    fieldName,
-                    null,
-                    declaredType ?: ContentType.Application.Json.toString(),
-                    json.toByteArray(Charsets.UTF_8),
-                    partHeaders,
-                )
-            }
-        }
-    }
 
     /**
      * Closes the Ktor [HttpClient] this SDK built and releases its connection
@@ -1566,16 +1469,39 @@ private fun openDecoder(
  * (the per-call `timeout` and `maxRetries` of an operation's options, and the `idleTimeout` of a
  * stream call's [StreamOptions]), and [DefaultApiClient] reads it; another [ApiClient]
  * implementation keeps its own settings. [retryHeaders] gives the headers of each retry, so a
- * credential that was refreshed since the first attempt is the one a retry sends.
+ * credential that was refreshed since the first attempt is the one a retry sends. [omitHeaders]
+ * names the default headers of the transport to leave out, [attemptHeader] the header in which each
+ * retry writes its number, and [plainBody], set for a gzipped body, gives the text to send in its place
+ * when the server answers {{{requestControls.plainBodyStatus}}}; it is asked once at most. The sends of one
+ * call share one [spent], so the replay after a 401 has the time and the retries the first send left.
+ * [shouldRetry] is asked before each retry that is still possible, before [retryListener] is told of
+ * it, and its answer replaces the rule of the SDK (D1101).
  */
 internal class CallSettings(
     val timeout: Long?,
     val maxRetries: Int?,
     val idleTimeout: Long? = null,
     val retryHeaders: (suspend () -> Map<String, String>)? = null,
-    val retryListener: ((RetryInfo) -> Unit)? = null,
+    private val retryListener: ((RetryInfo) -> Unit)? = null,
+    val omitHeaders: List<String> = emptyList(),
+    val attemptHeader: String? = null,
+    val plainBody: (() -> Any)? = null,
+    val spent: CallBudget = CallBudget(),
+    val shouldRetry: ((RetryInfo, Boolean) -> Boolean)? = null,
 ) : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
+    /** Counts one retry of the call and tells the listener of it. */
+    fun recordRetry(retry: RetryInfo) {
+        spent.retriesUsed++
+        retryListener?.invoke(retry)
+    }
+
     internal companion object Key : kotlin.coroutines.CoroutineContext.Key<CallSettings>
+}
+
+/** What the sends of one call have used of it: the [timeout] that the first send started and the retries so far. */
+internal class CallBudget {
+    var timeout: TimeoutBudget? = null
+    var retriesUsed: Int = 0
 }
 
 /**
@@ -1895,11 +1821,12 @@ internal class MultipartWriter {
         if (escapedName != null) head.append("; name=\"").append(escapedName).append('"')
         if (filenameDirective != null) head.append("; ").append(filenameDirective)
         head.append("\r\n")
-        if (contentType != null) head.append("Content-Type: ").append(contentType).append("\r\n")
+        if (contentType != null) {
+            requireOneLine("Content-Type", contentType)
+            head.append("Content-Type: ").append(contentType).append("\r\n")
+        }
         for ((headerName, headerValue) in headers) {
-            require(headerValue.none { it == '\r' || it == '\n' || it == '\u0000' }) {
-                "multipart part header $headerName must not contain CR, LF, or NUL characters"
-            }
+            requireOneLine(headerName, headerValue)
             head.append(headerName).append(": ").append(headerValue).append("\r\n")
         }
         head.append("\r\n")
@@ -1924,16 +1851,260 @@ internal class MultipartWriter {
         segments.add("\r\n".toByteArray(Charsets.UTF_8))
     }
 
+    private fun requireOneLine(
+        headerName: String,
+        headerValue: String,
+    ) {
+        require(headerValue.none { it == '\r' || it == '\n' || it == '\u0000' }) {
+            "multipart part header $headerName must not contain CR, LF, or NUL characters"
+        }
+    }
+
+    /** The given multipart type with the boundary of this body, for the `Content-Type` header. */
+    fun contentType(type: ContentType): ContentType = type.withParameter("boundary", boundary)
+
     /** Closes the body and returns it as request content with the given multipart type. */
     fun build(type: ContentType): io.ktor.http.content.OutgoingContent {
-        segments.add("--$boundary--\r\n".toByteArray(Charsets.UTF_8))
-        val contentType = type.withParameter("boundary", boundary)
-        if (segments.none { it is BodySource }) {
-            val out = java.io.ByteArrayOutputStream()
-            for (segment in segments) out.write(segment as ByteArray)
-            return io.ktor.http.content.ByteArrayContent(out.toByteArray(), contentType)
+        val closed = closed()
+        val whole = inMemory(closed) ?: return MultipartBodyContent(closed, contentType(type))
+        return io.ktor.http.content.ByteArrayContent(whole, contentType(type))
+    }
+
+    /** Closes the body and returns it as one source; it is single use when one of its file parts is. */
+    fun source(): BodySource {
+        val closed = closed()
+        return inMemory(closed)?.let { BodySource.of(it) }
+            ?: BodySource.ofParts(lengthOf(closed), closed.none { it is BodySource && !it.isReplayable }) {
+                flow {
+                    for (segment in closed) {
+                        if (segment is BodySource) emitAll(segment.chunks()) else emit(segment as ByteArray)
+                    }
+                }
+            }
+    }
+
+    private fun closed(): List<Any> = segments + "--$boundary--\r\n".toByteArray(Charsets.UTF_8)
+
+    /** The segments as one array, or null when a file part has to be read from its source. */
+    private fun inMemory(closed: List<Any>): ByteArray? {
+        if (closed.any { it is BodySource }) {
+            return null
         }
-        return MultipartBodyContent(segments.toList(), contentType)
+        val out = java.io.ByteArrayOutputStream()
+        for (segment in closed) out.write(segment as ByteArray)
+        return out.toByteArray()
+    }
+}
+
+/**
+ * Encodes the parts of a multipart body with a [MultipartWriter], for the transport and for a
+ * [BuiltRequest]. An object part is rendered by the serializer the rest of the SDK uses.
+ */
+internal class MultipartForm(
+    private val objectSerializer: ObjectSerializer,
+) {
+    /** Writes a form (a map of fields) or an ordered list of unnamed parts, leaving the body open. */
+    fun write(body: Any): MultipartWriter {
+        val parts = MultipartWriter()
+        if (body is ValueSerializer.OrderedParts) {
+            for (wrapped in body.parts) {
+                appendUnnamedPart(parts, ValueSerializer.unwrapFormValue(wrapped), wrapped as? ValueSerializer.EncodedPart)
+            }
+            return parts
+        }
+        for ((fieldName, wrapped) in body as Map<String, Any?>) {
+            // A field whose Encoding Object declares the part's Content-Type or headers arrives wrapped.
+            val encoding = wrapped as? ValueSerializer.EncodedPart
+            when (val value = ValueSerializer.unwrapFormValue(wrapped)) {
+                is List<*> ->
+                    value.forEach { item ->
+                        appendFormField(parts, fieldName, item, encoding)
+                    }
+                else -> appendFormField(parts, fieldName, value, encoding)
+            }
+        }
+        return parts
+    }
+
+    /** Appends one unnamed part of an ordered multipart body, with the encoding of its position (D287). */
+    private fun appendUnnamedPart(
+        parts: MultipartWriter,
+        value: Any?,
+        encoding: ValueSerializer.EncodedPart?,
+    ) {
+        if (encoding != null && isNestedMultipart(encoding)) {
+            appendNestedPart(parts, null, value, encoding)
+            return
+        }
+        val declaredType = encoding?.contentType
+        val partHeaders = encoding?.headers.orEmpty()
+        when (value) {
+            null -> {}
+            is BodySource -> {
+                val filename = value.filename
+                validateMultipartFilename(filename)
+                parts.filePart(
+                    null,
+                    filename?.let { buildFilenameDirective(it) },
+                    value.contentType ?: declaredType ?: contentTypeForFilename(filename.orEmpty()).toString(),
+                    value,
+                    partHeaders,
+                )
+            }
+            is ByteArray -> parts.part(null, null, declaredType ?: "application/octet-stream", value, partHeaders)
+            is String, is Number, is Boolean, is Enum<*>, is java.time.temporal.TemporalAccessor,
+            is java.time.Duration, is java.net.URI, is {{secretTypeName}},
+            -> parts.part(null, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
+            else -> parts.part(
+                null,
+                null,
+                declaredType ?: ContentType.Application.Json.toString(),
+                objectSerializer.serialize(value).toByteArray(Charsets.UTF_8),
+                partHeaders,
+            )
+        }
+    }
+
+    /** Whether a part's declared Content-Type is multipart, the only type a nested encoding applies to (#69). */
+    private fun isNestedMultipart(encoding: ValueSerializer.EncodedPart): Boolean =
+        encoding.nested != null && encoding.contentType?.lowercase()?.startsWith("multipart/") == true
+
+    /**
+     * Appends a part whose nested encoding applies (#69). A positional nested body writes one unnamed part per item
+     * with its position's encoding. A named nested body writes each property of its JSON form with the encoding
+     * declared for it; a binary property is sent as its base64 text (a recorded limit, D287).
+     */
+    private fun appendNestedPart(
+        parts: MultipartWriter,
+        name: String?,
+        value: Any?,
+        encoding: ValueSerializer.EncodedPart,
+    ) {
+        val nested = encoding.nested ?: return
+        val contentType = encoding.contentType ?: return
+        parts.nested(name, contentType, encoding.headers) { inner ->
+            if (nested.prefix.isNotEmpty() || nested.item != null) {
+                val items = value as? List<*>
+                    ?: throw IllegalArgumentException("A nested positional encoding needs a list value")
+                items.forEachIndexed { index, item ->
+                    if (item == null) return@forEachIndexed
+                    val position = if (index < nested.prefix.size) nested.prefix[index] else nested.item
+                    appendUnnamedPart(
+                        inner,
+                        item,
+                        position?.let { ValueSerializer.EncodedPart(item, it.contentType, it.headers, it.nested) },
+                    )
+                }
+            } else {
+                val json = objectSerializer.parseToJsonElement(objectSerializer.serialize(value)) as? kotlinx.serialization.json.JsonObject
+                    ?: throw IllegalArgumentException("A nested named encoding needs an object value")
+                for ((key, element) in json) {
+                    val declared = nested.named[key]
+                    val items = if (element is kotlinx.serialization.json.JsonArray) element.toList() else listOf(element)
+                    for (item in items) {
+                        if (item is kotlinx.serialization.json.JsonNull) continue
+                        val text: String
+                        val type: String?
+                        if (item is kotlinx.serialization.json.JsonPrimitive) {
+                            text = item.content
+                            type = null
+                        } else {
+                            text = item.toString()
+                            type = "application/json"
+                        }
+                        appendFormField(
+                            inner,
+                            key,
+                            text,
+                            ValueSerializer.EncodedPart(
+                                text,
+                                declared?.contentType ?: type,
+                                declared?.headers ?: emptyMap(),
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+    private fun appendFormField(
+        parts: MultipartWriter,
+        fieldName: String,
+        value: Any?,
+        encoding: ValueSerializer.EncodedPart? = null,
+    ) {
+        if (encoding != null && isNestedMultipart(encoding)) {
+            validateMultipartFieldName(fieldName)
+            appendNestedPart(parts, fieldName, value, encoding)
+            return
+        }
+        /* The declared part Content-Type replaces the one chosen below (a text part that had
+         * none gets it); the declared part headers follow it in declaration order. */
+        val declaredType = encoding?.contentType
+        val partHeaders = encoding?.headers.orEmpty()
+        // Validate the field name on every branch (string, number,
+        // boolean, JSON, binary) before it lands in Content-Disposition, so
+        // CR/LF/NUL are rejected even when the value is not a ByteArray.
+        validateMultipartFieldName(fieldName)
+        when (value) {
+            is BodySource -> {
+                // A file part is streamed from its source when the body is sent, never read whole.
+                // D960: the source names the part and its type; the field name is the fallback.
+                val filename = value.filename ?: fieldName
+                validateMultipartFilename(filename)
+                parts.filePart(
+                    fieldName,
+                    buildFilenameDirective(filename),
+                    value.contentType ?: declaredType ?: contentTypeForFilename(filename).toString(),
+                    value,
+                    partHeaders,
+                )
+            }
+            is ByteArray -> {
+                validateMultipartFilename(fieldName)
+                // Best-effort per-part MIME sniffing from the filename extension.
+                // Servers that read per-part Content-Type (e.g. for image processing)
+                // need this rather than a blanket application/octet-stream.
+                parts.part(
+                    fieldName,
+                    buildFilenameDirective(fieldName),
+                    declaredType ?: contentTypeForFilename(fieldName).toString(),
+                    value,
+                    partHeaders,
+                )
+            }
+            null -> {}
+            // Every primitive (string, number, boolean, enum, date, date-time,
+            // duration, uri, uuid) is a plain text part carrying the canonical
+            // stringify form; only an object or model becomes a JSON part.
+            is String, is Number, is Boolean, is Enum<*>, is java.time.temporal.TemporalAccessor,
+            is java.time.Duration, is java.net.URI, is {{secretTypeName}},
+            -> parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
+            else -> if (value is kotlin.uuid.Uuid) {
+                parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
+            } else {
+                // Serialize the object part through the SDK's configured
+                // ObjectSerializer, NOT a bare Json instance: the configured
+                // serializer carries the contextual SerializersModule
+                // (OffsetDateTime, BigDecimal, Duration, Uuid, KtorUrl, ...),
+                // so models with those field types render as real JSON. The
+                // encoding exception is intentionally NOT swallowed into a
+                // toString() fallback — that fallback emitted the data-class
+                // toString() as the JSON part, silently corrupting the body.
+                // A genuine serialization failure must surface, not produce
+                // invalid JSON.
+                val json = objectSerializer.serialize(value)
+                parts.part(
+                    fieldName,
+                    null,
+                    declaredType ?: ContentType.Application.Json.toString(),
+                    json.toByteArray(Charsets.UTF_8),
+                    partHeaders,
+                )
+            }
+        }
     }
 }
 
@@ -1947,19 +2118,7 @@ private class MultipartBodyContent(
     private val segments: List<Any>,
     override val contentType: ContentType,
 ) : OutgoingContent.WriteChannelContent() {
-    override val contentLength: Long? =
-        run {
-            var total = 0L
-            for (segment in segments) {
-                when (segment) {
-                    is ByteArray -> total += segment.size
-                    is BodySource -> {
-                        total += segment.length() ?: return@run null
-                    }
-                }
-            }
-            total
-        }
+    override val contentLength: Long? = lengthOf(segments)
 
     override suspend fun writeTo(channel: ByteWriteChannel) {
         for (segment in segments) {
@@ -1974,6 +2133,15 @@ private class MultipartBodyContent(
         }
         channel.flush()
     }
+}
+
+/** The bytes of all segments of a multipart body, or null when a file part does not know its length. */
+private fun lengthOf(segments: List<Any>): Long? {
+    var total = 0L
+    for (segment in segments) {
+        total += if (segment is BodySource) segment.length() ?: return null else (segment as ByteArray).size.toLong()
+    }
+    return total
 }
 
 /**
@@ -2170,7 +2338,7 @@ internal fun buildProxyAuthHeader(proxyUrl: String?): String? {
     if (rawUserInfo.isEmpty()) return null
     // URLDecoder is form decoding and turns a literal '+' into a space; in a
     // URI userinfo '+' is a plain sub-delim (RFC 3986 section 3.2.1).
-    val decoded = java.net.URLDecoder.decode(rawUserInfo.replace("+", "%2B"), Charsets.UTF_8)
+    val decoded = java.net.URLDecoder.decode(rawUserInfo.replace("+", "%2B"), "UTF-8")
     val encoded = java.util.Base64.getEncoder()
         .encodeToString(decoded.toByteArray(Charsets.UTF_8))
     return "Basic $encoded"
@@ -2259,6 +2427,20 @@ private val urlWithQuery = Regex("""(https?://[^\s?#,\]\)]*)[?#][^\s,\]\)]*""", 
  * exceptions print the request URL, which can hold a query-parameter API key (F861).
  */
 internal fun redactUrlsInMessage(message: String): String = urlWithQuery.replace(message, "$1")
+
+/** The name of the header that a plain body is sent without. */
+private val CONTENT_ENCODING = listOf("Content-Encoding")
+
+/** The headers without those that [names] lists, in any letter case. */
+internal fun withoutHeaders(
+    headers: Map<String, String>,
+    names: List<String>?,
+): Map<String, String> =
+    if (names.isNullOrEmpty()) {
+        headers
+    } else {
+        headers.filterKeys { header -> names.none { it.equals(header, ignoreCase = true) } }
+    }
 
 /** True when [headers] holds [name] under any ASCII letter case (RFC 9110 section 5.1). */
 private fun hasHeader(

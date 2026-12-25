@@ -60,9 +60,9 @@ public class PhpFormattingSpec extends AbstractFormattingSpec implements PhpSpec
         .as("php PetApi.php should list plural examples under their parameter")
         .contains(
             """
-            triple quotes.
-                 * @example 1 Small breed ID
-                 * @example 42 Large breed ID
+            triple quotes. (required)
+                 * @example 1 Small breed ID (A common small-breed pet identifier)
+                 * @example 42 Large breed ID (A common large-breed pet identifier)
             """);
   }
 
@@ -73,7 +73,7 @@ public class PhpFormattingSpec extends AbstractFormattingSpec implements PhpSpec
     String src = java.nio.file.Files.readString(options);
     assertThat(src)
         .as("php FindPetsByStatusOptions.php should keep the examples of `status`")
-        .contains("@example available Available only")
-        .contains("@example sold Sold pets");
+        .contains("@example available Available only (Show only pets currently in stock)")
+        .contains("@example sold Sold pets (Show pets that have been sold)");
   }
 }

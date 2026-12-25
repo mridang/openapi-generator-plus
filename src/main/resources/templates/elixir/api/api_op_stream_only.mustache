@@ -28,10 +28,10 @@
   {{/vendorExtensions.ex.bodyParameters}}
 {{#vendorExtensions.ex.when.optionsDocs}}
   
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`){{{vendorExtensions.ex.optionalParamsDoc}}}.
+    * `options` - Optional per-call settings (`timeout`, `headers`, `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url`, `should_retry`){{{vendorExtensions.ex.optionalParamsDoc}}}.
 {{/vendorExtensions.ex.when.optionsDocs}}
   
-    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body` and `:cancellation_token`, and the stream settings {{{vendorExtensions.ex.streamOptionsDoc}}}
+    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:request_url`, `:cancellation_token` and `:should_retry`, and the stream settings {{{vendorExtensions.ex.streamOptionsDoc}}}
 {{#vendorExtensions.ex.examplesSpacer}}
 
 {{/vendorExtensions.ex.examplesSpacer}}
@@ -71,7 +71,7 @@
 
 {{#vendorExtensions.ex.when.opStreamsSse}}
     {{moduleName}}.SseStream.open(
-      fn request_opts -> {{vendorExtensions.ex.streamOpenName}}(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
+      fn request_opts -> {{moduleName}}.Api.BaseApi.invoke(api, {{vendorExtensions.ex.callParamsName}}(api{{{vendorExtensions.elixirText.argNames}}}, request_opts)) end,
       opts,
       decoder: {{{vendorExtensions.ex.typedDataDecoder}}},
       terminator: {{{vendorExtensions.ex.terminator}}},

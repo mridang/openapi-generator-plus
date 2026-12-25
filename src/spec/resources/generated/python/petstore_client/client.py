@@ -36,6 +36,27 @@ def _from_environment(variable: str) -> Optional[str]:
     return os.environ.get(variable) or None
 
 
+def _new_api_client(
+    transport_options: TransportOptions,
+    pool_manager: Optional[Any],
+    clock: Optional[Clock],
+) -> DefaultApiClient:
+    """The transport the options ask for: urllib3, or httpx when ``async_transport`` is on."""
+    if not transport_options.async_transport:
+        return DefaultApiClient(transport_options, pool_manager, clock)
+    if pool_manager is not None or transport_options.pool_manager is not None:
+        raise ValueError(
+            "A caller-supplied pool_manager sends with urllib3; remove it or turn async_transport off"
+        )
+    try:
+        from petstore_client._httpx_api_client import HttpxApiClient
+    except ImportError as error:
+        raise ImportError(
+            'async_transport needs httpx: install it with pip install "petstore-client[httpx]"'
+        ) from error
+    return HttpxApiClient(transport_options, clock)
+
+
 class ClientProtocol(Protocol):
     """The contract of :class:`Client`: every API group typed as its group protocol,
     plus ``close`` and the context-manager methods. Depend on it instead of the class to
@@ -99,18 +120,21 @@ class ClientProtocol(Protocol):
         """Send a request the specification does not describe.
 
         It goes through the same pipeline as a documented call: the authenticator of
-        the client, the default headers, the call hook (operation id ``request``, the
+        the client, the default headers and query parameters, the call hook (operation id ``request``, the
         path as the URL template), retries, redirects, the timeout and cancellation.
 
         Args:
             method: One of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case.
             path: A path that starts with ``/`` (joined to the base URL) or an absolute
-                ``http://`` or ``https://`` URL (used as it is).
+                ``http://`` or ``https://`` URL (used as it is). An absolute URL gets the
+                credential of the client only when its scheme, host and port are those of
+                the base URL or of one of ``credential_origins``.
             query: Query values, each a string, number, boolean or a list of those (the
                 key repeats); a ``None`` value is left out.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON; ``None`` sends no body.
-            options: The ``timeout`` and ``max_retries`` of this call.
+            options: The ``timeout``, ``max_retries``, ``credential_origins``,
+                ``omit_headers`` and ``should_retry`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON
@@ -167,6 +191,7 @@ class Client:
         pool_manager: Optional[Any] = None,
         call_hook: Optional[CallHook] = None,
         clock: Optional[Clock] = None,
+        default_query_params: Optional[Mapping[str, Any]] = None,
         *,
         pet_store_basic: Optional[Authenticator] = None,
         admin_basic: Optional[Authenticator] = None,
@@ -211,12 +236,17 @@ class Client:
                 (timeout, redirects, user agent, default headers) are applied
                 on top of it and the SDK never closes it. It cannot be
                 combined with a proxy or TLS setting in ``transport_options``;
-                a conflict raises :class:`ValueError`.
+                a conflict raises :class:`ValueError`. So does combining it with
+                ``async_transport``, which does not send with urllib3.
             call_hook: A :class:`CallHook` that runs around every operation
                 call: it can edit the request headers and observe the outcome.
             clock: The source of time the client reads and waits on (token
                 expiry, the OIDC discovery cache, deadlines, retry backoff and
                 polling). ``None`` uses :class:`SystemClock`; tests pass a fake.
+            default_query_params: Query parameters that every request of the
+                client carries, for example a tenant or an API version: a string,
+                number or boolean, or a list of them, by name. A parameter the
+                call sends itself under the same name wins.
             pet_store_basic: The credential of the ``petStoreBasic`` security scheme.
             admin_basic: The credential of the ``adminBasic`` security scheme.
             archive_digest: The credential of the ``archiveDigest`` security scheme.
@@ -240,6 +270,7 @@ class Client:
 
         Raises:
             ValueError: If no credential is given at all.
+            ImportError: If ``async_transport`` is on and httpx is not installed.
         """
         schemes: Dict[str, Authenticator] = {}
         if pet_store_basic is not None:
@@ -291,7 +322,7 @@ class Client:
         if transport_options is None:
             transport_options = TransportOptions.builder().build()
 
-        api_client = DefaultApiClient(transport_options, pool_manager, clock)
+        api_client = _new_api_client(transport_options, pool_manager, clock)
         self._api_client = api_client
 
         for credential in credentials:
@@ -302,6 +333,7 @@ class Client:
             Configuration.builder()
             .base_url(credentials[0].get_host())
             .call_hook(call_hook)
+            .default_query_params(default_query_params or {})
             .build()
         )
         # API operations for the AdoptionsApi group.
@@ -343,18 +375,21 @@ class Client:
         """Send a request the specification does not describe.
 
         It goes through the same pipeline as a documented call: the authenticator of
-        the client, the default headers, the call hook (operation id ``request``, the
+        the client, the default headers and query parameters, the call hook (operation id ``request``, the
         path as the URL template), retries, redirects, the timeout and cancellation.
 
         Args:
             method: One of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case.
             path: A path that starts with ``/`` (joined to the base URL) or an absolute
-                ``http://`` or ``https://`` URL (used as it is).
+                ``http://`` or ``https://`` URL (used as it is). An absolute URL gets the
+                credential of the client only when its scheme, host and port are those of
+                the base URL or of one of ``credential_origins``.
             query: Query values, each a string, number, boolean or a list of those (the
                 key repeats); a ``None`` value is left out.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON; ``None`` sends no body.
-            options: The ``timeout`` and ``max_retries`` of this call.
+            options: The ``timeout``, ``max_retries``, ``credential_origins``,
+                ``omit_headers`` and ``should_retry`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON
@@ -378,6 +413,7 @@ class Client:
         token_provider: Optional[Callable[[], str]] = None,
         call_hook: Optional[CallHook] = None,
         clock: Optional[Clock] = None,
+        default_query_params: Optional[Mapping[str, Any]] = None,
     ) -> "Client":
         """Creates a client authenticated with a Bearer token.
 
@@ -398,6 +434,7 @@ class Client:
                 It replaces ``access_token`` and the environment variable.
             call_hook: Optional :class:`CallHook` around every operation call.
             clock: Optional :class:`Clock`; ``None`` uses :class:`SystemClock`.
+            default_query_params: Optional query parameters that every request carries.
 
         Returns:
             Configured client instance.
@@ -433,7 +470,14 @@ class Client:
                     "or set SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
                 )
             authenticator = BearerAuthenticator(resolved_host, resolved_token)
-        return cls(authenticator, transport_options, pool_manager, call_hook, clock)
+        return cls(
+            authenticator,
+            transport_options,
+            pool_manager,
+            call_hook,
+            clock,
+            default_query_params,
+        )
 
     @classmethod
     def with_authenticator(
@@ -443,6 +487,7 @@ class Client:
         pool_manager: Optional[Any] = None,
         call_hook: Optional[CallHook] = None,
         clock: Optional[Clock] = None,
+        default_query_params: Optional[Mapping[str, Any]] = None,
     ) -> "Client":
         """Creates a client from a ready-made authenticator.
 
@@ -460,11 +505,19 @@ class Client:
             pool_manager: Optional caller-owned ``urllib3.PoolManager``.
             call_hook: Optional :class:`CallHook` around every operation call.
             clock: Optional :class:`Clock`; ``None`` uses :class:`SystemClock`.
+            default_query_params: Optional query parameters that every request carries.
 
         Returns:
             Configured client instance.
         """
-        return cls(authenticator, transport_options, pool_manager, call_hook, clock)
+        return cls(
+            authenticator,
+            transport_options,
+            pool_manager,
+            call_hook,
+            clock,
+            default_query_params,
+        )
 
     def close(self) -> None:
         """Closes the client gracefully; calling it again does nothing.

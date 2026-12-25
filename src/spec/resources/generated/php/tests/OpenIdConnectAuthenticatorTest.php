@@ -22,6 +22,8 @@ use PetstoreClient\Errors\OAuth2ServerException;
 use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator;
+use PetstoreClient\Auth\OAuth\OAuth2Token;
+use PetstoreClient\SecretString;
 use PetstoreClient\Auth\OAuth\SsoAuthAuthenticator;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -1081,7 +1083,7 @@ test('a discovery request is retried after a 503 and the token request is sent o
         'GET https://auth.example.com/.well-known/openid-configuration',
         'POST https://auth.example.com/token',
     ]);
-})->group('langphp087');
+})->group('authoidc055');
 
 test('a discovery document that is not a JSON object raises a serialization error without the body', function (): void {
     $client = new MockTokenApiClient();
@@ -1400,3 +1402,27 @@ test('an empty environment variable for the sso auth scheme counts as unset', fu
         }
     }
 })->group('authscheme008');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a token restored before the first discovery needs no code exchange and a revoked one needs a new one', function (): void {
+    $client = makeOpenIdConnectMockClientWithDiscovery();
+    $client->enqueueResponse(new ApiHttpResponse(200, '', new ResponseHeaders([])));
+    $authenticator = new OpenIdConnectAuthenticator(
+        'https://api.example.com',
+        'https://auth.example.com/.well-known/openid-configuration',
+        'my-client-id',
+        'my-client-secret',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->restoreToken(new OAuth2Token(new SecretString('saved')));
+
+    expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer saved']);
+    $authenticator->revokeToken('https://auth.example.com/revoke');
+
+    expect($client->capturedRequests[1]['body'])
+        ->toBe('client_id=my-client-id&client_secret=my-client-secret&token=saved&token_type_hint=access_token');
+    expect(fn () => $authenticator->getAuthHeaders())
+        ->toThrow(new \LogicException('Must call exchangeCode() before making API requests'));
+})->group('authoidc950');

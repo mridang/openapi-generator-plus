@@ -35,3 +35,19 @@ impl<'de> serde::Deserialize<'de> for RetentionLength {
         ))
     }
 }
+
+impl RetentionLength {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_string: impl FnOnce(&String) -> R,
+        on_string2: impl FnOnce(&String) -> R,
+    ) -> R {
+        match self {
+            RetentionLength::String(value) => on_string(value),
+            RetentionLength::String2(value) => on_string2(value),
+        }
+    }
+}

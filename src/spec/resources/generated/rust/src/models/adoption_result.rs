@@ -12,7 +12,7 @@
 use super::ApprovedAdoption;
 use super::RejectedAdoption;
 
-/// AdoptionResult The decision on an adoption, discriminated by outcome
+/// The decision on an adoption, discriminated by outcome
 /* Discriminated oneOf — variant structs carry the discriminator
  * field themselves (initialised by their `new()`), so we use
  * `untagged` for `Serialize` and let each variant's own rename'd
@@ -60,6 +60,22 @@ impl<'de> serde::Deserialize<'de> for AdoptionResult {
                 "Unknown discriminator value '{}' for AdoptionResult",
                 other
             ))),
+        }
+    }
+}
+
+impl AdoptionResult {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_approved_adoption: impl FnOnce(&ApprovedAdoption) -> R,
+        on_rejected_adoption: impl FnOnce(&RejectedAdoption) -> R,
+    ) -> R {
+        match self {
+            AdoptionResult::ApprovedAdoption(value) => on_approved_adoption(value),
+            AdoptionResult::RejectedAdoption(value) => on_rejected_adoption(value),
         }
     }
 }

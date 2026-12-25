@@ -28,4 +28,27 @@ public abstract class Parcel {
 
   /** Creates a new instance. */
   protected Parcel() {}
+
+  /**
+   * Calls the function of the variant this union holds and returns its result. There is one
+   * function per variant, so a variant that the document gains later is a compile error here and
+   * never a case that is silently missed. The first declared variant that holds is the one called.
+   *
+   * @param onLetter called with a {@code Letter}
+   * @param onPacket called with a {@code Packet}
+   * @param <R> the type of the result
+   * @return what the called function returned
+   * @throws IllegalStateException if this union holds no declared variant
+   */
+  public <R> R match(
+      java.util.function.Function<? super Letter, ? extends R> onLetter,
+      java.util.function.Function<? super Packet, ? extends R> onPacket) {
+    if (this instanceof Letter variant) {
+      return onLetter.apply(variant);
+    }
+    if (this instanceof Packet variant) {
+      return onPacket.apply(variant);
+    }
+    throw new IllegalStateException("The Parcel union holds no declared variant");
+  }
 }

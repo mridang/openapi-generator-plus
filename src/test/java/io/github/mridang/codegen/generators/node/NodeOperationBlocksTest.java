@@ -94,8 +94,7 @@ class NodeOperationBlocksTest {
         op.queryParams.add(query);
         assertEquals(List.of(Map.of("prefix", "options.", "name", "kind", "descriptionLine", "",
                 "label", " (optional)", "deprecatedNote", " (deprecated)",
-                "exampleLines", List.of(Map.of("prefix", "options.", "name", "kind", "line", "small - s")))),
-                view(op, Map.of()).get("optionParamLines"));
+                "exampleLines", List.of())), view(op, Map.of()).get("optionParamLines"));
     }
 
     @Test
@@ -198,20 +197,41 @@ class NodeOperationBlocksTest {
                 view(new CodegenOperation(), Map.of("streamTyped", true, "streamItem", "string"))
                         .get("streamItemDecoder"));
         assertEquals("null", view(new CodegenOperation(), Map.of()).get("streamItemDecoder"));
-        assertEquals("invokeApiForJsonLines",
+        assertEquals("invokeForJsonLines",
                 view(new CodegenOperation(), Map.of("streamsJsonLines", true)).get("streamInvoker"));
     }
 
     @Test
-    void aUrlPagedRequestPassesThePageUrlAndItsOptions() {
-        final Map<String, Object> paged = view(new CodegenOperation(),
-                Map.of("pagination", Map.of("isUrlPaged", true)));
-        assertEquals("pageUrl ?? path", paged.get("requestPathArgument"));
-        assertEquals("pageUrl !== undefined && requestOptions !== undefined"
-                + " ? { ...requestOptions, rawQuery: undefined } : requestOptions", paged.get("requestOptionsArgument"));
-        final Map<String, Object> plain = view(new CodegenOperation(), Map.of());
-        assertEquals("path", plain.get("requestPathArgument"));
-        assertEquals("requestOptions", plain.get("requestOptionsArgument"));
+    void anOperationNamesItsCallAndTheOptionsItTakes() {
+        final CodegenOperation op = new CodegenOperation();
+        op.nickname = "listItems";
+        final Map<String, Object> plain = view(op, Map.of("helperName", "listItems"));
+        assertEquals("#listItemsCall", plain.get("callName"));
+        assertEquals("listItems", plain.get("methodName"));
+        assertEquals("", plain.get("optionsAlias"));
+        final Map<String, Object> stream = view(op, Map.of("helperName", "listItemsStream", "streamOnly", true,
+                "streamMethodName", "listItemsStream", "streamsJsonLines", true, "streamRecordSeparated", true));
+        assertEquals("#listItemsStreamCall", stream.get("callName"));
+        assertEquals("listItemsStream", stream.get("methodName"));
+        assertEquals(": streamOptions", stream.get("optionsAlias"));
+        assertEquals("true", stream.get("recordSeparated"));
+    }
+
+    @Test
+    void anOperationWhoseDocumentTurnsRetriesOffIsSentOnce() {
+        final CodegenOperation once = new CodegenOperation();
+        once.vendorExtensions.put("decided", new DecidedOperationView(once, key -> null));
+        once.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+        assertEquals(": { ...requestOptions, maxRetries: 0 }", view(once, Map.of()).get("optionsAlias"));
+        assertEquals(": { ...streamOptions, maxRetries: 0 }", view(once, Map.of("streamOnly", true)).get("optionsAlias"));
+    }
+
+    @Test
+    void onlyABufferedResultIsPassedADecoder() {
+        assertEquals(",", view(new CodegenOperation(), Map.of()).get("decoderComma"));
+        final Map<String, Object> binary = view(new CodegenOperation(), Map.of("streamsBinary", true));
+        assertEquals("", binary.get("decoderComma"));
+        assertEquals("invokeForStream", binary.get("resultInvoker"));
     }
 
     @Test
@@ -221,6 +241,9 @@ class NodeOperationBlocksTest {
         assertEquals("serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://'))"
                 + " ? serverUrl + path : path", view(withServer, Map.of()).get("pathArgument"));
         assertEquals("path", view(new CodegenOperation(), Map.of()).get("pathArgument"));
+        assertEquals("path", view(new CodegenOperation(), Map.of()).get("pathProperty"));
+        assertEquals("path: " + view(withServer, Map.of()).get("pathArgument"),
+                view(withServer, Map.of()).get("pathProperty"));
     }
 
     @Test

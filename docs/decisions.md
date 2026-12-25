@@ -247,7 +247,7 @@ Swift is the one place the platform joins repeated lines before the SDK sees the
 
 ## D141: One call hook around every operation, with OpenTelemetry as an optional adapter
 
-**Decision.** Every SDK has one small call hook, set on the configuration (and on the client builder) and unset by default, so a client without one behaves exactly as before. It is called once per operation call with the operation id exactly as the specification writes it, the upper-case method, the URL template, the URL without its query string and fragment, and the server address. It runs after the headers are final (defaults, authentication and trace context included), so it can add, replace or read any of them, and the headers it sets are on every send of the call. After the call its observer gets the status, the lower-cased response headers and the very error the caller receives, or status 0 and no headers when no response arrived. It runs once per call, not once per attempt: a call that the transport retries, or replays after a 401, starts and finishes the hook once. An error from the start of the hook reaches the caller and nothing is sent; an error from its observer is swallowed. Hooks combine with a chain that starts them in order and finishes them in reverse. When a later hook of a chain refuses the call, the observers that already started are finished in reverse with status 0, no headers, the refusal and a zero duration, because the call never began, and the caller receives the same error (#630). The SDK core takes no OpenTelemetry dependency. Java, Kotlin, C#, PHP, Python, Node, Go and Rust ship an optional OpenTelemetry adapter built on the OpenTelemetry API package (C# on the base class library's `ActivitySource` and `Meter`), and Ruby, Elixir, Dart and Swift, whose OpenTelemetry metrics API is not stable or cannot be an optional dependency, get the hook and a README recipe that is tested like code. The adapter and the recipe record the same span (named with the operation id, kind client), the request count `http.client.request.count` and the duration histogram `http.client.request.duration` in seconds, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` and `error.type` (#158 and #108, owner decision).
+**Decision.** Every SDK has one small call hook, set on the configuration (and on the client builder) and unset by default, so a client without one behaves exactly as before. It is called once per operation call with the operation id exactly as the specification writes it, the upper-case method, the URL template, the URL without its query string and fragment, and the server address. It runs after the headers are final (defaults, authentication and trace context included), so it can add, replace or read any of them, and the headers it sets are on every send of the call. After the call its observer gets the status, the lower-cased response headers and the very error the caller receives, or status 0 and no headers when no response arrived. It runs once per call, not once per attempt: a call that the transport retries, or replays after a 401, starts and finishes the hook once. An error from the start of the hook reaches the caller and nothing is sent; an error from its observer is swallowed. Hooks combine with a chain that starts them in order and finishes them in reverse. When a later hook of a chain refuses the call, the observers that already started are finished in reverse with status 0, no headers, the refusal and a zero duration, because the call never began, and the caller receives the same error (#630). The SDK core takes no OpenTelemetry dependency. Java, Kotlin, C#, PHP, Python, Node, Go and Rust ship an optional OpenTelemetry adapter built on the OpenTelemetry API package (C# on the base class library's `ActivitySource` and `Meter`), and Ruby, Elixir, Dart and Swift, whose OpenTelemetry metrics API is not stable or cannot be an optional dependency, get the hook and a README recipe that is tested like code. The adapter and the recipe write the trace headers with the propagator they were given, or else the one the application configured (D1030), and record the same span (named with the operation id, kind client), the request count `http.client.request.count` and the duration histogram `http.client.request.duration` in seconds, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` and `error.type` (#158 and #108, owner decision).
 
 **Consequences.** Nothing changes for a caller that sets no hook. The hook runs above the transport, so it also fires with a caller-supplied HTTP client, and it sees the operation name that a transport wrapper cannot. A cancelled call reaches `finish` with the cancellation error in every SDK (D202). The documented recipe of wrapping the transport stays available for a custom transport.
 
@@ -910,7 +910,7 @@ The minimum version of each language is the oldest release that its maintainers 
 
 ## Examples are compiled
 
-Every code fence in a generated README or SKILLS file that is tagged with the SDK language is built by the SDK's own compiler or type checker in the test suite, and every SDK ships one complete program, `examples/quickstart`, that is built and run against the mock server. A fence is therefore self-contained: it declares its kind (`file` or `statements`) after the language, imports what it uses and builds no model from nothing. The oldest supported runtime of node, rust, elixir, python, kotlin and csharp is also exercised by running that SDK's test suite in its image.
+Every code fence in a generated README, SKILLS or REFERENCE file that is tagged with the SDK language is built by the SDK's own compiler or type checker in the test suite, and every SDK ships one complete program, `examples/quickstart`, that is built and run against the mock server. A fence is therefore self-contained: it declares its kind (`file` or `statements`) after the language, imports what it uses, and only the reference page builds a model, from the examples and the types of its schema (D970). The oldest supported runtime of node, rust, elixir, python, kotlin and csharp is also exercised by running that SDK's test suite in its image.
 
 ## Out of scope
 
@@ -1663,7 +1663,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 **Decision.** The set is the proxy, a CA path and `verifySsl(false)`: eight SDKs refuse exactly these, and they are the settings the native client owns and the SDK cannot apply to it afterwards. A redirect setting is not refused: the SDK applies its own redirect policy to a supplied client (Dart, Node) or the setting is a no-op for the caller and the redirect settings of the supplied client stay with it. The refusal is raised when the options are built. The sentence is `A supplied <NativeClient> owns its proxy and TLS settings; do not combine it with proxy, caCertPath or verifySsl(false)`, where `<NativeClient>` is the name of the native client type (`HttpClient`, `HttpClient`, `fetch`, `Net::HTTP`, `URLSession`, `reqwest::Client`, ...) and the setting names are those of the language.
 
-**Consequences.** Swift and Rust drop the redirect refusal; Python and Rust move their refusal from the client constructor to the options build; every SDK words the refusal as above. Not yet implemented in the templates: the issue stays open.
+**Consequences.** Swift and Rust drop the redirect refusal; Python and Rust move their refusal from the client constructor to the options build; every SDK words the refusal as above. Built (#764); D1000 names the native client types and the SDKs where the client and the options meet later than the options build. Test: `lifecycle041`.
 
 ## D422: The generic OAuth 2 authenticators take the client id as an argument and read no environment
 
@@ -1671,7 +1671,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 **Decision.** The generic OAuth 2 authenticators (password, client credentials, authorization code, device) require the client id and read nothing from the environment, as ten SDKs do. The environment fallback stays where a generated scheme class builds its authenticator from the scheme name (F862). Optional values (client secret, refresh URL, scopes) are optional in every language with the idiom of the language: Go and Rust take the refresh URL as a string where the empty string means none. Dart takes the positional shape of D191.
 
-**Consequences.** Dart and Elixir remove the environment fallback from the generic authenticators. Not yet implemented in the templates: the issue stays open.
+**Consequences.** Dart and Elixir remove the environment fallback from the generic authenticators. Built (#756); D1001 says how the rule covers the implicit and OpenID Connect authenticators.
 
 ## D430: Three-state optional and nullable properties are an opt-in of PATCH request bodies (built as D460)
 
@@ -1783,7 +1783,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 - **`rawBody` on every operation's per-call options**, next to `timeout`, `headers`, `maxRetries` and `rawQuery`. It is a string-keyed map from a field name to any JSON value (the untyped JSON map of the language). It is merged into the top level of the JSON object body after the documented properties are written, in the order of the map. A key equal to the wire name of a documented property replaces that value where it stands (the extra wins and the position of the documented property is kept); any other key is added at the end. A `null` value is sent as JSON `null`; nested maps and lists keep their shape. An operation with no request body gets the map as its whole body with `Content-Type: application/json`; an empty or absent map adds nothing and creates no body. When the operation's body is not a JSON object (a form, multipart, binary, array or scalar body) the call is refused before anything is sent with `rawBody can only be added to a JSON object body` (Go writes it in lower case). The map is not validated against the document and the constraint checks of D55 do not see it. A page of a paged call sends it again, like `headers`. It is for a field the specification does not declare; it never changes the headers or the query (those have `headers` and `rawQuery`).
 - **`request` on the client** (the entry point object), with the fixed parameters `method`, `path`, `query`, `headers`, `body` in that order and one trailing optional per-call options value of a new public type `RequestOptions` that holds `timeout`, `maxRetries` and the cancellation of the language (Go takes the `context.Context` first, as every Go call does). It sends the request through the same pipeline as a documented call (the client's authenticator, the default headers, the call hook, retries, redirects, the end-to-end timeout, the header checks of D402, cancellation) and returns the same result as a `...WithHttpInfo` call: the status code, the lower-cased headers, the raw body text and `data`, which is the decoded JSON value (the untyped value of the language) when the response content type is JSON and the body is not empty, and absent otherwise. The shared `request` pipeline lives in the base API class as a generic call with no declared response, so a failure is the typed error of its status, exactly as for a documented operation that declares no error schema.
-- `method` is one of `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS` or `TRACE`, in any case, and is sent upper-cased; anything else is refused before anything is sent with `Unsupported HTTP method '<method>'`. `path` either starts with `/` (it is joined to the base URL of the client like the path of a documented operation, collapsing the slash) or is an absolute `http://` or `https://` URL (it is used as it is); anything else is refused with `The path must start with '/' or be an absolute URL`. The path is sent as written, never encoded; a `?` in it starts the query and the `query` argument is appended with `&`. `query` is a string-keyed map whose values are a string, number or boolean (written as a form value, encoded like an exploded query parameter) or a list of those (the key repeats); a `null` value is left out; the order of the map is the order sent. `headers` is a string-keyed map of strings that wins over the default headers like the per-call `headers` do (D21). `body` is any JSON value; it is always encoded as JSON, with `Content-Type: application/json` unless `headers` names its own content type, and an absent or `null` body adds no payload (where the transport of the language writes an empty body with `Content-Length: 0` for POST, PUT and PATCH, as Elixir does, that empty body is sent). A payload that is not JSON goes through the injected transport. No operation security applies, so the client-level authenticator is used.
+- `method` is one of `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS` or `TRACE`, in any case, and is sent upper-cased; anything else is refused before anything is sent with `Unsupported HTTP method '<method>'`. `path` either starts with `/` (it is joined to the base URL of the client like the path of a documented operation, collapsing the slash) or is an absolute `http://` or `https://` URL (it is used as it is); anything else is refused with `The path must start with '/' or be an absolute URL`. The path is sent as written, never encoded; a `?` in it starts the query and the `query` argument is appended with `&`. `query` is a string-keyed map whose values are a string, number or boolean (written as a form value, encoded like an exploded query parameter) or a list of those (the key repeats); a `null` value is left out; the order of the map is the order sent. `headers` is a string-keyed map of strings that wins over the default headers like the per-call `headers` do (D21). `body` is any JSON value; it is always encoded as JSON, with `Content-Type: application/json` unless `headers` names its own content type, and an absent or `null` body adds no payload (where the transport of the language writes an empty body with `Content-Length: 0` for POST, PUT and PATCH, as Elixir does, that empty body is sent). A payload that is not JSON goes through the injected transport. No operation security applies, so the client-level authenticator is used, for the origins D950 allows.
 - The call hook sees the operation id `request` and the given path as the URL template. The three refusals above are the argument error of the language (the one D402 names), never an SDK error.
 
 **Consequences.** The per-call options of every operation and the client entry point gain a public member, so the API snapshots of all twelve change once. A sixth option is never added for the extra headers and the extra query: `headers` and `rawQuery` already are those. Tests: `options802` to `options813` in all twelve languages.
@@ -1809,7 +1809,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 - **A binary member beside a JSON success body ([#835](https://github.com/mridang/kaminoid/issues/835)).** The method returns the union of the success bodies, and the decoder of the union reads the member declared binary from the raw bytes of the response for its status, never from the decoded text. The shared rule `DecidedStream.of` keeps the binary kind only when no JSON success is declared beside it; it changes in the same pull request as the decoders of the twelve SDKs.
 - **The replay after a 401 ([#822](https://github.com/mridang/kaminoid/issues/822)).** The replay is part of the call: it runs under the end-to-end deadline of the call (D137) and under the retries the first send left, in every SDK, and PHP sends it through the retrying path with the per-call timeout.
 - **Package metadata options ([#864](https://github.com/mridang/kaminoid/issues/864)).** `repositoryUrl`, `homepageUrl`, `authors`, `documentationUrl`, `issueTrackerUrl` and `licenseId` are registered once in `AbstractBetterCodegen` and read once. `homepageUrl` falls back to `repositoryUrl`, `authors` is split on a comma, and an empty value counts as absent. The language pages list the same shared options.
-- **Operation documentation ([#828](https://github.com/mridang/kaminoid/issues/828), [#831](https://github.com/mridang/kaminoid/issues/831)).** The sentence for the `server` argument, the options argument (it names the per-call timeout, retry count, headers and raw query), the `WithHttpInfo` variant (the summary of the operation followed by its status code, headers and body), the parameter examples and the read-only and write-only notes is decided once in the shared Java code and printed by every template. The `WithHttpInfo` variant keeps the external documentation link of the operation.
+- **Operation documentation ([#828](https://github.com/mridang/kaminoid/issues/828), [#831](https://github.com/mridang/kaminoid/issues/831)).** The sentence for the `server` argument, the options argument (it names the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision), the `WithHttpInfo` variant (the summary of the operation followed by its status code, headers and body), the parameter examples and the read-only and write-only notes is decided once in the shared Java code and printed by every template. The `WithHttpInfo` variant keeps the external documentation link of the operation.
 
 ## D460: Three states of an optional nullable property in a PATCH body are an opt-in
 
@@ -1907,6 +1907,402 @@ No language is left out. What differs is what each one already has to tell absen
 
 **Consequences.** GitHub redirects the old address of the repository. A container registry does not redirect, so new images are only under the new name and a script that pulls `ghcr.io/mridang/openapi-generator-plus` has to be changed to get them. Regenerating a Go SDK changes the first line of its files. The other eleven languages write no such line, so their output does not change.
 
+## D1100: Query parameters set once on the client are an untyped map
+
+**Context.** A parameter that many operations take, such as a tenant or an API version, had to be passed on every call or sent as a header ([#940](https://github.com/mridang/kaminoid/issues/940)). Stainless has an untyped map of default query parameters; Speakeasy and Fern make a parameter that the document marks a typed client option.
+
+**Options considered.** (1) The untyped map. (2) The typed form, which needs a vendor extension or a normaliser rule to name the parameters, because no OpenAPI keyword says that a parameter belongs to the client. (3) Both.
+
+**Decision.** Option 1. The client and its `Configuration` take one map, `defaultQueryParams` in the casing of each language, next to the call hook. A value is a string, a number, a boolean or a list of them (the name repeats), and a null value or list item is left out, exactly as in the `query` of `request` (D405), whose forms it takes (Elixir also takes a list of pairs, sent in its own order). The values are written after the parameters of the call and the query of its credential and before its `rawQuery`, in the order of the map (in name order where the map of the language has none). A default whose name the URL already carries, or that the `rawQuery` of the call names, is left out, so what a call sends wins. The defaults go wherever a default header goes: to an operation with its own server, to a page fetched by its URL and to an absolute URL given to `request`; the requests of the OAuth2 token endpoint and of OpenID Connect discovery do not carry them. The text form of the configuration masks a value whose name is sensitive, by the rule of the default headers.
+
+**Consequences.** The typed form is not built: no client-level parameter is generated from the document, and no vendor extension marks one. D226 stays as it is. Tests: `options970` to `options973`.
+
+## D1101: A callback decides a retry for one call
+
+**Context.** A caller could set how many times a call is retried but not whether a given failure is worth it ([#941](https://github.com/mridang/kaminoid/issues/941)). The usual wish is to stop the retry of a `POST`, or to retry one status that a server uses for "not ready yet".
+
+**Options considered.** (1) Let the caller replace the list of retried statuses. (2) A callback for one call that can stop or force a retry. (3) A callback on the client.
+
+**Decision.** Option 2. The per-call options of every operation, and those of `request`, take `shouldRetry` in the casing of each language. It is given the `RetryInfo` the call hook also sees (D451: the attempt, the wait, the status or 0, the error) and a boolean that says whether the SDK would send the request again by its own rule, and it returns a boolean that decides. So `false` stops a retry, `true` forces one, and returning the second argument keeps the rule. It is asked for a status of 400 or more, and for a dropped connection, also one of a method that is not idempotent and that the SDK would not send again. It is asked only while a retry is still possible: not without a retry left, not for a body that can be sent once, not when the wait does not fit in the timeout, and not after a timeout, a cancellation, a TLS failure or a body over the size limit, and not for a `401`, which the renewal of the credential answers. It runs before the `retry` notification of the hook, so the hook is told only of a retry that happens. An error it throws ends the call and reaches the caller. In Go, Rust and Swift the callback returns only the boolean and has no error to report.
+
+**Consequences.** The default list of statuses (F823) and the headers a server steers a retry with (D341) are unchanged, and the caller cannot replace the list; the callback sees their verdict as its second argument. A custom transport that runs its own retry loop has to ask the callback itself. Tests: `retries971` to `retries975` and `retries977`.
+
+## D1102: The document can turn retries off for one operation
+
+**Context.** The author of an API knows which operation must never be sent twice, and the caller may not ([#941](https://github.com/mridang/kaminoid/issues/941)).
+
+**Decision.** An operation that carries `x-fern-retries: {disabled: true}` is sent once in every SDK. Neither the `maxRetries` of the client or of the call nor `shouldRetry` changes that. Fern gave the extension its name and meaning, and it is read in Java as the pagination hints of Fern and Speakeasy are (D123), so a template never sees it. Any other content of the extension has no effect. The renewal after a `401`, which replaces a refused credential, still happens, and so does the reconnect of an event stream, which has its own setting. A document without the extension gets it through the normaliser, like any other change to a document.
+
+**Consequences.** No generator option is added (D226). Test: `retries976`.
+
+## D1103: A union has a match method where the compiler can check it
+
+**Context.** A caller of a `oneOf` or `anyOf` tests `isX()` and reads `asX()`, so a variant that is forgotten, or that the document gains later, is missed silently ([#945](https://github.com/mridang/kaminoid/issues/945)).
+
+**Options considered.** (1) `match` in all twelve SDKs. (2) Only where a missing handler is a compile error.
+
+**Decision.** Option 2. In Java, Kotlin, C#, Dart, Swift and Rust a union has `match` (`Match` in C#, `match_with` in Rust, where `match` is a keyword). It takes one required handler per variant, in the order of the document and named `on` and the name of the variant, calls the one whose variant the union holds with the value in its own type, and returns what it returns. When several variants of an `anyOf` hold, the first declared one is called. A handler left out does not compile, and neither does a call written before the document gained a variant. In Java, Kotlin, C# and Dart a union can be built around a value that is none of its variants; `match` then fails with the error the language uses for an invalid state and the text `The <Union> union holds no declared variant`. A Rust `anyOf` is a struct with one optional field per variant, so it can be empty: its `match_with` returns a `Result` whose error, `ConfigurationException::InvalidState`, has the same text. A Swift union and a Rust `oneOf`, which is an enum, always hold a variant.
+
+Where a language gives a variant no `isX()`, because a value cannot be tested for its type (a list or a map in Java, for example, whose element type is gone at run time), that union has no `match` in that language. The base of an `allOf` family with a discriminator is a model and not a union, so it has none.
+
+The other six are left as they are:
+
+- **Go** has no exhaustive switch, and a method cannot have a type parameter, so `match` could not return the type of its handlers.
+- **Node** has no union object: a union is a TypeScript type that is erased, with its `isX` functions beside it, so there is no value to put a method on, and a chain of tests that ends in an assignment to `never` is already checked by the compiler.
+- **Python, PHP, Ruby and Elixir** check no call before it runs, so a missing handler would fail at run time, which is what `match` exists to prevent. The type checkers of Python and PHP are optional, and a caller without them would get no protection.
+
+**Consequences.** `isX()` and `asX()` stay in every SDK. Tests: `unions971` and `unions972`.
+
+## D960: A file part takes its filename and media type from the BodySource
+
+**Context.** A multipart file part was always sent under the field name (D234), so an API that stores the name, or reads the format from the extension, got `file` instead of `invoice.pdf` ([#936](https://github.com/mridang/kaminoid/issues/936)). The Stainless SDKs let the caller name the part.
+
+**Decision.** `BodySource` gets two optional values, `filename` and `contentType`, set by `withFilename` and `withContentType` next to `withLength` (in the casing of the language). Each returns a copy, so a source can be shared, and each has a reader of the same name. They are written in the headers of a file part and nowhere else; a raw binary body ignores them, because the operation declares its media type.
+
+- The filename of a part is the one that was set, else the field name as before. An unnamed part (D287) has no field name, so it has a filename only when one was set.
+- The media type of a part is the one that was set, else the one the Encoding Object declares (D166), else the one of the extension of the filename. So `withFilename("invoice.pdf")` alone gives `application/pdf`.
+- An empty value counts as not set. A value with a CR, LF or NUL is refused before anything is sent, with the error that the SDK already raises for a part header.
+- A source made from a path does not send the name of that file by itself. The name of a local file would then leave the machine without the caller asking for it, and every request sent today would change.
+
+**Consequences.** Additive: the streaming rules of D234 and the bytes of a source with neither value do not change. Tests: `operations960` and `operations961`.
+
+## D961: A call can leave out a default header
+
+**Context.** A call could add or replace a default header but not remove it ([#956](https://github.com/mridang/kaminoid/issues/956)). The Stainless TypeScript SDK removes a header whose value is `null`. Go, Rust and Swift have no null in a map of strings, so that form cannot be the same in twelve languages.
+
+**Decision.** The per-call options take `omitHeaders`, a list of header names compared without case. The call is sent as if neither the configuration nor the transport options held a default header of that name. This one sentence decides every other case: a header the call sets itself is sent even when its name is in the list, a header the SDK writes (`Accept`, `Content-Type`, `User-Agent`, the credential, the trace context, the request id) still goes out, and a generated idempotency key is no longer held back by the default header it replaces. A name that no default header has does nothing. Every retry, redirect, page and reconnect of the call leaves the header out, and the next call sends it again. The `RequestOptions` of `client.request` take it too. The SDK's own client is told the names with the request. A transport that the caller wrote is told them only where its interface already takes per-request options that can grow (Go, Node and the languages like them). Elsewhere a new argument would break it, so it keeps its own default headers and only those of the configuration are left out.
+
+**Consequences.** Tests: `options960` and `options961`.
+
+## D962: The attempt number is sent in a header the caller names
+
+**Context.** A server cannot tell a retry from a first attempt ([#955](https://github.com/mridang/kaminoid/issues/955)). Stainless and Kiota send a count of their own; the names differ (`X-Stainless-Retry-Count`, `Retry-Attempt`) and no standard one exists.
+
+**Decision.** The transport options take `attemptHeader`, the name of the header, next to `idempotencyHeader` (D450) and checked by the same rule. It is unset by default. When it is set, every send carries the number of the attempt: `1` for the first and one more for each retry. It is the number that the retry notification reports (D451), so a client log and a server log agree, and the replay after a `401` starts at `1` again as it does there. A redirect hop carries the number of its attempt, to another origin too. A header of that name that the caller sends, in the default or the per-call headers, is kept. The number is on the headers before the call hook sees them.
+
+**Consequences.** The header is on the first attempt too, so a missing header means that the option is off and never that it was the first attempt. Tests: `retries960` to `retries962`.
+
+## D963: A request body is compressed with gzip on request
+
+**Context.** The SDKs decode compressed responses (D205) and send every body as it is ([#949](https://github.com/mridang/kaminoid/issues/949)). Kiota has an opt-in handler that compresses the body and sends it again as it is after a `415`.
+
+**Decision.** The transport options take `compressRequests`, `false` by default. When it is on, a body that the SDK serialised itself (JSON, form, text) is sent gzipped with `Content-Encoding: gzip`. The body is compressed once per call and every attempt sends the same bytes.
+
+- A `BodySource` and a multipart body are sent as they are. They are streamed (D234): compressing one loses the `Content-Length`, and a file is usually compressed already.
+- A call that carries a `Content-Encoding` header of the caller, from any layer, is not compressed, and neither is an empty body.
+- A `415 Unsupported Media Type` on a compressed call is answered by sending the body once more as it is, at once. The server has refused the request without acting on it, so this holds for every method and with `maxRetries` at 0. It is not a retry: the attempt number stays and the retry notification is not called. A `415` on the plain body is the error of the call. The client does not remember the answer.
+- A redirect that drops the body drops `Content-Encoding` with it.
+
+**Consequences.** There is no size limit below which a body is left alone, because that would make a bug depend on the size of the data. Tests: `transport960` to `transport962`.
+
+## D964: Every operation can hand over its request without sending it
+
+**Context.** Batching, a custom sender and a preview need the finished request ([#957](https://github.com/mridang/kaminoid/issues/957)). Kiota has `ToGetRequestInformation` on every request builder. The supplied transport and the call hook only see a request that is being sent.
+
+**Options considered.** (1) One method per operation. (2) A mode of the client in which every operation returns its request: the return type of each method would have to change, which a typed language cannot do. (3) A transport that records the request and throws: this works today and is what the issue calls serving it in part.
+
+**Decision.** Option 1: `<operation>AsRequest` takes the arguments of the operation and returns a `BuiltRequest` with `method`, `url`, `headers` and `body`. It is what the SDK hands to its transport for the first attempt: the arguments are checked, the credential is applied (an OAuth 2 authenticator may ask for a token), and the default headers of the configuration, the trace context, the idempotency key, the attempt number and the compression are in place. The body is the one a transport takes: the serialised bytes, a `BodySource` for a binary or multipart body, or none. The transport adds its own default headers, `User-Agent`, `Accept-Encoding` and the request id when it sends, so the four values passed to `sendRequest` of a transport make the same call. The one exception is a default header of the transport options that the call named in `omitHeaders`: the transport does not know the call and adds it again. No request is sent and the call hook is not called. The string form shows the method and the URL without its query, never a header or the body, because the request holds the credential.
+
+The name does not end in `Request` alone: documents have both `getAccess` and `getAccessRequest`, and the two methods would clash. `BuiltRequest` is a reserved type name (D253).
+
+**Consequences.** One public method per operation. Each operation builds its request in one private function that the call, this method and the method of D965 share, so its code is not repeated. Tests: `operations962` and `operations963`.
+
+## D965: Any operation can hand over its unread response
+
+**Context.** Only a binary, JSON Lines or event stream response streams (D118, D119). A very large JSON body had to fit in memory ([#954](https://github.com/mridang/kaminoid/issues/954)). The Stainless SDKs hand over the raw response of any call.
+
+**Decision.** Every operation that decodes a body gets `<operation>WithStreamingResponse`. It takes the same arguments and returns the `ByteStream` of D119, which has the status code, the headers and the unread body, as soon as the headers arrive. Everything before that is the call it stands beside: the same retries, redirects, authentication, call hook and `Accept` header, and a status outside 2xx raises the same typed error. After that the rules of a stream hold (D121): the call timeout has ended, the idle timeout of the transport bounds the gap between two reads, nothing is retried and the caller closes the stream. The body is not decoded. An operation that already returns a stream, and one that returns nothing, gets no second method. A transport that cannot stream fails the call as it does for a binary response.
+
+**Consequences.** This extends D118 and adds no type. Tests: `streaming960` and `streaming961`.
+
+## D966: A documented operation can run against a URL that the server returned
+
+**Context.** A saved link or a delta link could only be followed inside a paginator, or with `client.request`, which returns untyped JSON ([#947](https://github.com/mridang/kaminoid/issues/947)). Kiota has `WithUrl` on every request builder.
+
+**Decision.** The per-call options take `requestUrl`, an absolute `http` or `https` URL. It takes the place of the base URL, the path and the documented query of the operation, because a URL from a server already holds them; the path and query arguments of that call are not sent. Everything else is the operation: the method, the body, the headers, the typed result and the typed errors. The `rawQuery` of the same call is still appended, and a fragment in the URL is dropped. Any other text is refused before anything is sent with `requestUrl must be an absolute http or https URL`, the argument error of the language.
+
+The credential follows the rule of `client.request` with an absolute URL ([#935](https://github.com/mridang/kaminoid/issues/935)). It is sent only when the origin of the URL (scheme, host and port) is the origin of the base URL of the client; to any other origin the call goes out without it. A URL with user information, or with a backslash before its path, counts as another origin, because two parsers can read a different host from it. A next link that a paginator resolved and checked is no such URL: it keeps the credential, also when the base URL itself holds user information. The default headers are sent wherever the call goes; a call that must not carry one leaves it out with `omitHeaders` (D961).
+
+On a `<operation>Pages` method the URL is the first page, which is how a delta link is read. The later pages are found as the document says: a next link is followed, and a cursor, an offset or a page number is sent to the documented URL.
+
+**Consequences.** Tests: `options962` to `options964` and `pagination960`.
+
+## D1000: The options carry the supplied HTTP client in Python and Rust too, and the refusal of D421 also runs where the client is passed apart
+
+**Context.** D421 refuses a proxy, a CA path and `verifySsl(false)` next to a supplied HTTP client when the options are built ([#764](https://github.com/mridang/kaminoid/issues/764)). In Python, Rust and PHP the client was an argument of the client constructor and not part of the options, so the options build could not see it. A PSR-18 client also needs a request factory and a stream factory, which are not options.
+
+**Options.** (1) Leave the refusal in the constructor of the three. (2) Move the client into the options and remove the constructor argument. (3) Let the options carry the client in Python and Rust, and keep the constructor argument, which runs the same check.
+
+**Decision.** Option 3. Python has `TransportOptions.builder().pool_manager(pool)` and Rust has `TransportOptionsBuilder::http_client(client)`, and `build()` refuses the conflict as in the other nine. The `pool_manager` argument of the Python client and the `with_client` and `with_http_client` constructors of Rust stay; the client and the options first meet there, so they run the same check with the same sentence, and a client passed that way is used in place of the one in the options. PHP refuses in `Client::withHttpClient`, the only place that has the client.
+
+The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessageHandler` (C#, when a handler is supplied), `HttpClient` or `RoundTripper` (Go, after the text of `ErrTransportConflict`), `fetch` (Node), `http.Client` (Dart), `Faraday::Connection` (Ruby), `PoolManager` (Python), `ClientInterface` (PHP), `reqwest::Client` (Rust), `URLSession` (Swift) and `Req connection` (Elixir, where only `:connect_options` and `:finch` supply a connection).
+
+**Consequences.** A redirect setting next to a supplied client is accepted everywhere, so it has to work: Swift now applies `followRedirects` and `maxRedirects` to the requests of a supplied `URLSession`, where it used fixed defaults. Tests: `lifecycle041`, `langpython261`, `langrust114`, `langswift119`.
+
+## D1001: No generic OAuth 2 or OpenID Connect authenticator reads the environment
+
+**Context.** D422 names the password, client credentials, authorization code and device authenticators ([#756](https://github.com/mridang/kaminoid/issues/756)). The implicit and OpenID Connect authenticators of Dart and Elixir had the same fallback, and the same ones of the other ten SDKs have none.
+
+**Decision.** The rule of D422 covers all six generic authenticators. The authenticator generated for a security scheme reads the variables of that scheme and passes the values on (F862). Dart takes the required values in the order of D191 as positional parameters, the scopes included, and `refreshUrl` and `clientAuthMethod` as named ones, as Elixir takes them in its options list. In Elixir, whose arguments have no static type, a `nil` credential raises `ArgumentError` with `Missing the credential 'client_id': pass it as an argument`.
+
+**Consequences.** Calls of the generic Dart authenticators change from named to positional arguments. Tests: `langelixir130`, `BetterDartCodegenTest.anOAuthWrapperReadsItsVariablesAndPassesTheCredentialsInOrder`.
+
+## D1002: The cases of D403 and the retried discovery request are one behaviour in all twelve SDKs
+
+**Context.** D403 decided the blank success body, the expired token without a refresh token and the colliding query names, but not every SDK followed it ([#719](https://github.com/mridang/kaminoid/issues/719), [#735](https://github.com/mridang/kaminoid/issues/735), [#749](https://github.com/mridang/kaminoid/issues/749)), and the Rust transport sent an OpenID Connect discovery request once where the others retried it ([#690](https://github.com/mridang/kaminoid/issues/690)).
+
+**Decision.**
+
+- The error for an expired token with no refresh token is `OAuth2TokenException` in every SDK. In Swift it is the case `noRefreshToken`. Rust drops `OAuth2AuthorizationCodeException::NoRefreshToken`, which had its own text, and no longer reports the device flow as not polled.
+- Java, Kotlin, Python, Ruby and PHP keep the fields of an exploded object under the name of their parameter until the query or form text is written, as the other seven do. A field therefore stands where its parameter is declared, and one that shares a name with another parameter is a second pair.
+- The Rust transport retries a request of an idempotent method itself, under `TransportOptions::max_retries` and within the one timeout. `RequestOptions::max_retries` replaces the count for one request; an operation call sets it to zero, because `BaseApi` makes its retries, and so does a token request, which is sent once. A plain `send_request` is sent once too, because `BaseApi` calls it through a client that wraps the transport, and two retry loops would multiply (`langrust115`).
+
+**Consequences.** Shared tests: `authoidc055`, `authoauthtwodevice707`, `authoauthtwoauthcode022`, `serializationwire514` and `serializationwire515`.
+
+## D970: A reference page with a call of every operation, and its export as `x-codeSamples`
+
+**Context.** An SDK shipped one quickstart and a table of its operations, and four of the six generators we compared commit a page with a ready call per operation ([#939](https://github.com/mridang/kaminoid/issues/939)).
+
+**Options considered.** (1) Examples that take every argument as a parameter of the function around them, which always compile and show nothing about how a value is built. (2) Examples with values, made from the schema.
+
+**Decision.** Option 2, with option 1 for the values that cannot be made up. Every SDK ships `REFERENCE.md`: one section per API group and one entry per operation, with its method, path, summary and a function that takes the client and makes the call. The call passes the path parameters, a required body and an Options object with its required parameters, and leaves out what a caller may leave out.
+
+- `ExampleValues` makes the value: the example a parameter or a scalar schema declares when it fits the schema and its format, else the first enum value, else a fixed text for the format, else the smallest value inside the bounds. A model holds its required properties only.
+- The value is written by the same code that writes a schema default (`SchemaDefaults`), so an example and a default of one type look the same. `ReferenceSyntax` is what a language declares on top of that: the form of an argument, of the Options object and of an import.
+- A value that cannot be made up (a file, a string with a pattern and no example, a secret, a free-form object) is a parameter of the example's function, so that no example shows a value the server would refuse.
+- A deprecated operation is listed with its deprecation text and no call, for the reason the quickstart avoids one: an example must not teach it, and several linters refuse it.
+- An operation that only streams is called by its stream method, and every example that opens a stream closes it (Rust closes it when the value goes out of scope).
+- The option `codeSamples` (default false) also writes `code-samples.overlay.yaml`, an OpenAPI Overlay 1.0 with one `x-codeSamples` entry per call. An overlay leaves the document of the caller alone, and the overlays of several SDKs can be applied one after the other, because an overlay appends to a list.
+
+**Consequences.** The fence gate of each language compiles the page with the README (`<Lang>ExamplesSpec`), and `examples007` checks in every SDK that the page has every operation and a call exactly where the operation is not deprecated. Nothing on the wire and no public signature changes.
+
+## D971: The deprecation marker carries the reason, the replacement and the dates
+
+**Context.** The marker of a deprecated operation always read `This operation is deprecated.`, so a migration hint in the document never reached the editor ([#943](https://github.com/mridang/kaminoid/issues/943)).
+
+**Decision.** The sentence stays and is followed, on the same line, by what the document declares: the reason (`x-speakeasy-deprecation-message`, else the `description` of `x-ms-deprecation`), `Use <method> instead.` (`x-speakeasy-deprecation-replacement`, an operation id, printed as the method the SDK gives that operation), `Deprecated since version <version> (<date>).` and `It will be removed on <removalDate>.` (`x-ms-deprecation`). The text is the same in all twelve SDKs but for the name of the method, and it stands where each language keeps its marker.
+
+- The operation must be marked `deprecated: true`. An extension alone marks nothing.
+- The extensions are read from the operation as D170 reads one, but without the `exposedExtensions` option. That option exists because an extension is often internal to the authors of the API; these are written for the callers.
+- A replacement the document does not declare is printed as it is written, with a warning.
+
+**Consequences.** Documentation only. Parameters, properties and schemas keep their plain sentence. `operations901` checks the text in every SDK.
+
+## D972: A pre-release operation says so
+
+**Context.** D170 could print `x-fern-availability` as a line of text, and no SDK marked the operation ([#959](https://github.com/mridang/kaminoid/issues/959)).
+
+**Decision.** An operation whose `x-fern-availability` (a plain value, or the `status` of an object) is `alpha`, `beta` or `preview` ends its description with `Pre-release (<stage>): this operation can change or be removed without notice.` and the `message` of the object, in all twelve SDKs. Every other value adds nothing. Node also writes the TSDoc tag, `@alpha`, or `@beta` for a beta and a preview, as Fern does.
+
+**Options considered.** A marker in more languages. C# `[Experimental]` and Kotlin `@RequiresOptIn` stop the build of every caller until they silence it, and removing the marker later is a change to their code as well. Dart `@experimental` needs `package:meta`, which the package does not depend on. Java, Python, Ruby, PHP, Go, Rust, Swift and Elixir have no marker that a package outside their standard library can use. A documentation tag that never changes whether a program builds is the only form added.
+
+**Consequences.** Documentation only. `operations902` checks the sentence in every SDK, and the tag in Node.
+## D1060: A bounded read of a stream gives a buffered response in PHP too
+
+**Context.** `readBounded` returned an `ApiHttpResponse` in eleven SDKs and a string in PHP, where it was marked internal ([#810](https://github.com/mridang/kaminoid/issues/810)). PHP has no `ApiStreamResponse`, because a `ByteStream` already carries the status and the headers.
+
+**Decision.** `ByteStream` stays the stream response of PHP, and its `readBounded(int $maxBytes)` is public and returns an `ApiHttpResponse`: the status, the headers, and the text of a text content type or the base64 text of any other one, as a buffered response has it.
+
+**Consequences.** No second class that holds the same three things is added to PHP. Test: `langphp860`.
+
+## D1061: The replay after a 401 runs in what the first send left of the call
+
+**Context.** D413 decides that the replay shares the deadline and the retries of the call. Java, Kotlin, C#, Swift and PHP sent it as a second transport call with a new timeout and a new retry count ([#822](https://github.com/mridang/kaminoid/issues/822)).
+
+**Decision.** The time is counted from the first send of the call, and the time in which a new token is obtained counts too. C#, Swift and Dart start counting a little earlier, before the credentials of the first send are obtained. The replay gets the milliseconds and the retries that are left. When no time is left the replay is not sent, and the call fails with `NetworkTimeoutException`. A transport that the caller wrote and that does not tell its own settings gets the per-call settings only.
+
+**Consequences.** The Java `ApiClient` interface has two more default methods, `timeoutMillis()` and `maxRetries()`, next to `clock()` and `idempotencyHeader()`, because Java has no visibility between package and public; Kotlin, C#, Swift and PHP read them internally. Tests: `langjava860`, `langkotlin860`, `langcsharp860`, `langswift860`, `langgo860`, `langdart860`, `langrust860` and `langelixir860`, next to `langnode189`, `langpython241`, `langphp861` and `langruby112`.
+
+## D1062: Go has no enum type for a parameter
+
+**Context.** D413 decides that an inline enum on an operation parameter keeps the plain wire type. Node lost its unused constant with an earlier change; Go still declared a type ([#825](https://github.com/mridang/kaminoid/issues/825)).
+
+**Decision.** The Go Options field is a pointer to the wire type (`Status *string`), and no type or constant is generated for the parameter. This replaces F876.
+
+**Consequences.** Test: `GenerateGoClientTest`.
+
+## D1063: A binary result keeps the bytes of a JSON body
+
+**Context.** D404 decides that a binary result is never JSON-parsed. Two paths produce bytes: a stream, for `format: binary`, and a byte value, for `format: byte`, whose JSON form is a base64 string. For a byte value Rust read `[1,2,3]` as three bytes, Kotlin and Elixir failed on a number or a boolean, and Dart gave no data for `null` ([#853](https://github.com/mridang/kaminoid/issues/853)).
+
+**Decision.** A stream hands over the bytes of every body as they arrived. A byte value decodes a JSON string as base64; an array, an object, a number, a boolean or `null` is handed over as the bytes that arrived.
+
+**Consequences.** Test: `serialization860` in all twelve languages.
+
+## D1064: The options of the published package are registered and read in one place
+
+**Context.** D413 decides that the package metadata options are registered once and read once. Eleven generators registered them with a text of their own, PHP registered none, and the values were split, trimmed and defaulted differently ([#864](https://github.com/mridang/kaminoid/issues/864)).
+
+**Decision.** `PackageOptions` registers `repositoryUrl`, `homepageUrl`, `authors`, `documentationUrl`, `issueTrackerUrl`, `licenseId`, `licenseUrl`, `skipFormatter` and `generationThreads` for all twelve, and reads them before a language does.
+
+- A blank value counts as absent, and a URL is trimmed.
+- `homepageUrl` falls back to `repositoryUrl` in every SDK.
+- `authors` is split on a comma only, so a semicolon is part of a name. PHP still writes `Name <email>` as a name and an email, because `composer.json` has a member for each.
+- `license`, the name Node accepted, is read as `licenseId` in every SDK when `licenseId` is not given.
+- `npmName` of Node and `projectName` of Python are registered as options of those two languages.
+- `apiPackage`, `modelPackage` and the default package names stay per language, because each is a name in the package system of its language. The default package name is fixed and does not follow `info.title`, so a new title never renames a published package.
+
+**Consequences.** Every language page has the same table of the options that every SDK takes. Test: `PackageOptionsTest`, which also fails when a page does not list an option its generator registers.
+
+## D1065: The documentation of an operation uses one set of sentences
+
+**Context.** D413 decides that the sentences of the operation documentation are written once in the shared Java code. The server argument was described in five SDKs, the options argument had about ten wordings, and the `WithHttpInfo` variant kept the link to the external documentation in Java only ([#827](https://github.com/mridang/kaminoid/issues/827), [#828](https://github.com/mridang/kaminoid/issues/828)).
+
+**Decision.** `OperationProse` holds the sentences, and every template prints them.
+
+- The server argument: `The server to send the request to, or null for the default.`, with the word of the language for an absent value.
+- The options argument: `The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.`, without the first half when the operation has no such parameter. Go and Node pass the parameters and the per-call settings as two arguments, so each gets its half. On a Go operation with no such parameter the first says `The operation has no query, header, form or cookie parameters, so pass nil.`
+- The `WithHttpInfo` variant: the summary of the operation followed by `, with its status code, headers and body.`, and the link to the external documentation of the operation.
+- The description of a parameter ends with `(required)` or `(optional)`, and with `(deprecated)` when it is.
+- A member of the operations interface has one line, `The <operation> operation.`, and `with its status code, headers and body` for the variant. Java and PHP keep the full comment there, because their tools show the comment of the interface on the class that implements it.
+
+**Consequences.** Tests: `OperationProseTest`, and the operation view tests of each language.
+
+## D1066: The documentation of parameters and properties says the same thing in the same place
+
+**Context.** D413 decides that these texts are written once. The description of a parameter example was printed in four SDKs, the example of an optional parameter was on the method, on the Options type or on both, and the read-only and write-only notes had twelve wordings ([#831](https://github.com/mridang/kaminoid/issues/831)).
+
+**Decision.**
+
+- The example of a path parameter or of the body is on the method. The example of a parameter that travels in the Options type is on its member there, and nowhere else.
+- An example on one line reads `<summary> (<description>): <value>`; an SDK that writes a block for each example puts the description on a line of its own.
+- `ModelProse` holds the notes: `Read-only: set by the server, and still sent and received like any other property.` and `Write-only: never returned by the server, and still sent and received like any other property.` Python writes the note into the `description` of the field, next to the `readOnly` and `writeOnly` keys of its JSON schema.
+- The comment of a model is its description. Go puts the name of the type in front, because a Go doc comment starts with the name it documents.
+
+**Consequences.** Tests: `ModelProseTest`, and the view tests of each language.
+
+## D1067: A binary success body beside a JSON one is a member of the union
+
+**Context.** D413 decides that an operation with several success bodies returns their union. When one status answered with bytes and another with JSON, the method returned a stream, and a JSON answer was handed over as bytes ([#835](https://github.com/mridang/kaminoid/issues/835)).
+
+**Decision.** Such an operation returns the union in every SDK. The binary body is a `format: byte` member, so it is read in full and the caller gets the bytes; the status decides which member the body is. The transport carries a binary body as base64 text, and the decoder takes that text as the JSON string of the member. An operation whose success statuses are all binary keeps its stream, and so does one status that offers both media types, because there the body is what the caller negotiated. It also keeps the stream when no union holds the bytes, as when the other status declares no schema. A success status the document does not name decodes as the first member that accepts the body.
+
+**Consequences.** An empty file is an empty body, which the operation reports as it does for any other result, where a stream was empty. The binary status must answer with a content type that is not text or JSON; bytes that arrive under a text content type are decoded as that text says and refused. Tests: `MultipleSuccessResponsesRuleTest`, `DecidedStreamTest`, and `serialization861` in every SDK.
+## D1030: The OpenTelemetry adapters and recipes write the trace headers with one propagator, which a caller can hand over
+
+**Context.** [#779](https://github.com/mridang/kaminoid/issues/779): D141 is silent on the propagator. Python and Rust wrote a W3C `traceparent` whatever propagator the application had configured, and Rust, C# and the Ruby and Elixir recipes had no way to hand one over.
+
+**Decision.** D141 is amended. Every adapter and recipe writes the trace headers with the propagator it was given, or with the one the application configured globally when it was given none, and never with a second one. The option is spelled in the idiom of the language: the propagators of the `OpenTelemetry` instance in Java and Kotlin, `OpenTelemetryCallHook(meterFactory, propagator)` with a `DistributedContextPropagator` in C#, the `propagator` argument or option in PHP, Python, Node and Dart, Swift, Ruby and Elixir, `WithPropagator` in Go and `with_propagator` in Rust. Rust still writes the W3C headers itself when no propagator is given or installed, because the global default of its API is a no-op.
+
+**Consequences.** The constructors of C# and Rust and the recipes of Ruby and Elixir gain an optional argument; nothing changes for a caller that does not use it. Test: `telemetry040` in all twelve.
+
+## D1031: How each SDK hides the factories of Paginator
+
+**Context.** D407 decides that the factories are hidden and that the cursor factories fold into one `ofCursor` with a `hasMore` argument. It does not say what happens to the factories of the other list styles, nor how a language whose generated groups live in another package than `Paginator` hides them.
+
+**Decision.** "One set" means one factory for each way a list advances, with the same name and the same role in every SDK: `ofCursor` (a token or an id, with the optional `hasMore`), `ofOffset`, `ofPage`, `ofLink` and `ofNextUrl`. Rust keeps one `of_cursor` for the first three, because its closure is given the cursor that was sent and the number of items. None of them is public:
+
+- Kotlin and C# `internal`, Swift the default access, Go unexported names, Elixir `@doc false`, as before.
+- PHP and Node `@internal`, Ruby `@api private`, Python a leading underscore (`Paginator._of_cursor`).
+- Rust `pub(crate)`, with the helper traits of the generated pages, so the crate exports nothing of them.
+- Dart a separate class `PaginatorFactory` in `lib/src`, which the barrel hides, because a static member cannot be hidden on its own.
+- Java a package-private class `PaginatorFactory` in the package of the API groups. Java has no access level that spans two packages, so `Paginator` is an interface with `iterator()`, `stream()` and `pages()`, and the factory holds its implementation.
+
+**Consequences.** This breaks a caller that paged a hand-written endpoint with a factory. In Java `Paginator` changes from a final class to an interface, which is source compatible for a caller that reads it. A Rust test double of a group gets a `Paginator` from a real group over its own transport. The API surface snapshots record the change.
+
+## D1032: Node and Dart hide the stream counters too
+
+**Context.** D408 names Ruby, Rust and Elixir. Node (`bytesDelivered`, `linesRead`, `eventsDelivered`, `closed`) and Dart (the same counters and `isClosed`) had gained public accessors as well, and so had the JSON Lines and SSE streams of Elixir.
+
+**Decision.** D408 holds for all of them: no `ByteStream`, `JsonLinesStream` or `SseStream` exposes a counter or a closed flag. The counters stay in the text form. The last event id of an `SseStream` stays public, because a caller needs it to resume a stream.
+
+**Consequences.** The accessors are gone from the five SDKs, and the tests that read them read the text form instead.
+
+## D1033: The name and the place of the version constant
+
+**Context.** D409 asks for one public version constant in every SDK and leaves its place open.
+
+**Decision.** It is `VERSION` on the client class in Java, Kotlin and PHP, `SdkVersion` on the client class in C# (a `Version` constant would clash with the property of an API group of that name), the static `version` of the client class in Swift, `VERSION` in the module of Ruby, Node and Rust, `sdkVersion` in Dart, `Version` in the package of Go, `__version__` in Python and `version/0` of the main module in Elixir. The default `User-Agent` and the telemetry scope read it, so the version is written once in the code of an SDK, next to its manifest.
+
+**Consequences.** Nothing changes on the wire. Test: `options940` in all twelve.
+
+## D1034: What the shared Makefile targets run
+
+**Context.** D410 gives the set of target names and leaves the commands open where a language had no such target.
+
+**Decision.** `install` resolves the dependencies in Java, Kotlin, C#, Rust and Swift (`mvn dependency:go-offline`, `gradle dependencies`, `dotnet restore`, `cargo fetch`, `swift package resolve`). `analyze` runs `detekt` in Kotlin, `mypy` in Python, `steep` in Ruby, `clippy` in Rust, the build with strict concurrency in Swift and `dialyzer` in Elixir. The names `typecheck` (Python, Ruby), `analyse` (Swift) and `credo` and `dialyzer` (Elixir) stay as aliases or targets of their own until the next major version.
+
+**Consequences.** A job that works across the SDKs calls one name for one task. Test: `metadata040` in all twelve.
+## D950: `request` sends the credential to the origin of the base URL only
+
+**Context.** `client.request` (D405) takes an absolute URL and applied the authenticator of the client to it, so a URL taken from a response could carry the token to another host. A test in each language showed it. Redirects and next-page links already had an origin rule; this was the one path without it ([#935](https://github.com/mridang/kaminoid/issues/935)). Kiota keeps a list of hosts that may receive the credential.
+
+**Decision.** A call to `request` with an absolute URL applies the authenticator (its headers, query parameters and cookies, and the renewal after a 401) only when the origin of the URL, which is its scheme, host and port, is that of the base URL of the client or one the call allows. To any other origin the request is sent without a credential; it is not refused. The per-call options gain `credentialOrigins`, a list of origins such as `https://files.example.com` (`WithCredentialOrigins` in Go). An origin that is not a URL allows nothing. The comparison is the one the redirects use. A URL whose authority holds user information or a backslash matches no origin, because two URL parsers can read a different host from it.
+
+**Consequences.** This replaces the sentence of D405 that the client-level authenticator is always used. A header the caller passes to the call, and the default headers of the client, are sent as before: the caller chose them. A documented operation is not affected, because its server comes from the specification or from the caller. Tests: `options950` and `options951`.
+
+## D951: Extra parameters on the token request
+
+**Context.** Some authorization servers refuse a token request without a parameter of their own, such as `audience` at Auth0, so a caller had to write an authenticator by hand ([#938](https://github.com/mridang/kaminoid/issues/938)).
+
+**Decision.** Every authenticator that asks a token endpoint for a token (client credentials, password, authorization code, device authorization and OpenID Connect) and the token manager have `setTokenParams`, a map of names and values that is added to every token request: the grant, the code exchange, the device poll and the refresh. It adds fields and never replaces one: a field the grant itself sends keeps its value. The body keeps the order of D10, so an extra parameter stands after the known ones, sorted by name.
+
+**Consequences.** It is a method and not a constructor argument, so no constructor changes and the generated authenticator of a security scheme has it too. The device authorization request, the authorization URL and the revocation request do not carry the parameters. They are not part of the printed form of the authenticator, because a value may be a secret. Tests: `authoauthtwotokenmgr950`, `authoauthtwoclientcred950` and `authoauthtwopassword950`.
+
+## D952: A token can be saved and used again in a later process
+
+**Context.** Tokens lived in memory only, so a command-line tool or a serverless function lost its token at the end of the process, and with the authorization code flow the user had to give consent again ([#937](https://github.com/mridang/kaminoid/issues/937)). APIMatic and Fern have a callback and a stored token.
+
+**Options.** (a) A store interface with a read and a write. (b) A listener for new tokens and a method that restores one.
+
+**Decision.** Option (b), because a store interface makes the SDK choose when to read and what a failed read means.
+
+- `OAuth2Token` holds the access token and the refresh token (each a `SecretString`), `expiresAt` and `scopes`. `expiresAt` is the moment the SDK asks for a new token, which is the expiry of the server minus the safety margin, so a token that is saved and restored loses the margin only once. It is absent when the server gave no lifetime. `scopes` is the scope set of an operation (D279) and is empty for the scopes the authenticator was configured with.
+- `setTokenListener` sets one function that receives every token the SDK obtains, by a grant, an exchange, a poll or a refresh. It is not told of a cached or a restored token. It runs after the token is kept and before the call goes on, one token at a time. An error it raises reaches the caller unchanged; the token is kept, so the next call uses it, and the original grant is not run as a fallback. It must not call the authenticator. When several calls wait for one token request, only the call that started it gets the error, and the others use the token. An error on the renewal after a 401 reaches the caller too, and is not reported as the 401.
+- `restoreToken` replaces the session with a saved token, as if the authenticator had obtained it. The interactive flows then need no code exchange or approval. An empty access token makes the next call refresh. A token with scopes goes to that scope set. A token request in flight never replaces a restored token: a language with a lock waits for the request, and in the others the answer serves the call that asked for it and is then dropped without telling the listener.
+- Each of the five authenticators and the token manager have the three.
+
+**Consequences.** The SDK never writes a token anywhere: where and how it is kept, encryption included, is the caller's choice. The JSON form of a `SecretString` is redacted, so a caller reads the values with `expose`. The OpenID Connect authenticator owns its token manager from the start, so a token can be restored before the first discovery. Tests: `authoauthtwotokenmgr951`, `authoauthtwotokenmgr952`, `authoauthtwotokenmgr953`, `authoauthtwotokenmgr955`, `authoauthtwotokenmgr956`, `authintegration950`, `authoauthtwoauthcode950`, `authoauthtwodevice950` and `authoidc950`.
+
+## D953: Token revocation, and what waits
+
+**Context.** A sign-out should end the token at the server ([#953](https://github.com/mridang/kaminoid/issues/953)).
+
+**Decision.** The five authenticators have `revokeToken(revocationUrl)`. It sends one form POST per held session (RFC 7009): the refresh token when there is one, because the server then ends its access tokens too, else the access token, with `token_type_hint` and the client authentication of the grant. The tokens of every scope set are revoked as well. Nothing is sent when no token is held. After a success the session is forgotten, so the interactive flows need a new exchange or approval and the other flows fetch a new token. A call that waited for the revocation does not refresh with the revoked token: it fails with the text of D403. A refusal is the OAuth 2 server error and the token is kept, so the call can be repeated. OpenAPI has no field for the revocation URL, so the caller passes it.
+
+**Consequences.** DPoP (RFC 9449) needs a key, a signature per request and a signing API or library in each of the twelve languages, and a refresh through a plain JSON endpoint has no description in OpenAPI to generate from. Neither is cheap and no user has asked, so both stay open in the issue. Tests: `authoauthtwotokenmgr954`, `authoauthtwotokenmgr955`, `authoauthtwotokenmgr957` and the tests of each authenticator.
+## D980: An allow-list of origins for external references
+
+**Context.** swagger-parser fetches whatever URL a `$ref` names, so a document from someone else makes a run connect to any host it likes, one inside the user's network included ([#958](https://github.com/mridang/kaminoid/issues/958)). Kiota has `AllowedExternalOriginsStreamLoader`.
+
+**Options considered.** (1) The `safelyResolveURL` option and the allow-list of swagger-parser. The configurator of OpenAPI Generator builds the parse options itself and has no setting for them, a private address that is allowed by name is needed for internal schemas, and a redirect between two hosts of one scheme is followed by the JDK without a check. (2) A generator option in the configuration file. It is read after the document was parsed, which is too late. (3) An option of the command line, checked before the parser runs.
+
+**Decision.** Option 3, `--allowed-ref-origins`.
+
+- An entry is exactly a scheme (`http` or `https`), a host and an optional port. There is no wildcard and no path, because an origin is what decides who answers.
+- The origin of the input is always allowed. A document from a URL cannot name a file.
+- `ReferenceOrigins` follows the references as the parser does: the aliases of YAML, `$self` in 3.2, `$id` in 3.1, the mapping of a discriminator, and each redirect. It reads a reference wherever it is written, because another reference can point there.
+- The check fails closed. What it cannot read, and a reference that is not a URI, ends the run. It also runs with `--skip-validate-spec`.
+- Without the option nothing changes.
+
+**Consequences.** This is a setting of the generator, so it is the same for the twelve SDKs and no generated file changes; `ReferenceOriginsTest` runs all twelve generators against a refused origin. The allowed documents are fetched twice, once by the check and once by the parser, so an allowed host that answers differently the second time is not caught: naming a host is trusting it. The stock command line does not know the option and refuses it, so it is never ignored in silence.
+
+## D981: Kotlin supports Android 8.0 and ships its shrinker rules
+
+**Context.** No page said whether an SDK runs on Android, and no shrunk build had been tested ([#948](https://github.com/mridang/kaminoid/issues/948)). Kiota and Stainless support Android and ship keep rules in the jar. A test with R8 found four faults in the Kotlin SDK. A UUID in a multipart or form field was recognised by the name of its class, so a shrunk build sent it in quotes. Eleven calls used the `URLEncoder` and `URLDecoder` methods that take a `Charset`, which Android has from API level 33 only. A shrunk build stopped at the missing classes of OpenTelemetry. With that silenced, the app ran and lost the additional properties of every model without an error, because the serializer reads them by reflection.
+
+**Options considered.** (1) An `androidTarget()` in the multiplatform build. It needs the Android SDK and the Android Gradle plugin in every build of the generated project, and it would hold the same classes, since Ktor's CIO engine and `java.time` are the same on both. (2) The jar of the `jvm()` target, tested against Android and with rules in `META-INF/proguard`.
+
+**Decision.** Option 2. The lowest version is Android 8.0 (API level 26), the first with `java.time` and `java.util.Base64`; desugaring can add them to older versions and is not tested. `src/jvmMain/resources/META-INF/proguard/<invokerPackage>.pro` keeps the members `ObjectSerializer` reads by name in the model package, the `Signature` attribute, and the optional `br` and `zstd` decoders when an app has them, so unused models are still removed. The names of the other classes are shortened like any class of the app, so a `toString` or an error message can show a short class name. A new reflective read needs a rule there and a line in the probe app.
+
+**Consequences.** Kotlin only. Java sends with `java.net.http`, which Android does not have, so the Java page points to Kotlin. The other languages have no Android app of their own to be shrunk into; Dart runs there through Flutter, whose compiler shrinks Dart code without such rules. `KotlinAndroidSpec` runs R8 over a small app and compares its output before and after, builds DEX code for API level 26 and checks the JDK calls of the SDK's own jar, not those of Ktor, with Animal Sniffer. `langkotlin062` checks that the rules are in the artifact. Nothing runs on a device or an emulator.
+
+## D982: Python can send on the event loop with httpx
+
+**Context.** The Python operations are `async def` over a blocking urllib3 pool, through `asyncio.to_thread`. The default thread pool holds `min(32, cores + 4)` threads, so more calls than that wait for each other ([#946](https://github.com/mridang/kaminoid/issues/946)). Fern runs its async client on httpx. D299 allows a transport per target with the same capabilities and the same refusals.
+
+**Options considered.** (1) Move the SDK to httpx. Every user would get four more dependencies, and `pool_manager` would lose its meaning, which is a break. (2) A second, separate transport written for httpx. The rules of a call (header order, redirect guards, decoding, error texts) are some 900 lines, and two copies drift. (3) One set of rules and two ways to do the I/O. (4) Let the user pass a larger executor. It still costs a thread per call.
+
+**Decision.** Option 3, behind `TransportOptions.async_transport`, which is off by default.
+
+- The header phase of `DefaultApiClient` is a generator that yields what it needs from a transport: send this request, drain that redirect. urllib3 performs the steps on the calling thread and `HttpxApiClient` performs them on the event loop. The tail of a call, from the raw body to the decoded response, is one method for both.
+- `HttpxApiClient` uses `httpx.AsyncHTTPTransport` and not `httpx.AsyncClient`, whose cookies, redirects, default headers and environment proxies the SDK would have to switch off. urllib3 parses the URL and builds the TLS settings for both.
+- httpx is an extra, `[httpx]`, and one internal module imports it. A missing httpx and a `pool_manager` beside the option are refused when the client is built.
+- A connection cannot move between event loops, so each loop has its own pool.
+- The authenticators stay synchronous. They run on a worker thread and send with urllib3, as before.
+
+**Consequences.** Python only. Node, Dart, C#, Kotlin, Rust and Swift already wait without a thread per call; Go and Elixir have cheap processes of their own; Java, Ruby and PHP block by design (D111). The public API gains one option. `test_httpx_api_client.py` sends the same calls through both transports and compares the bytes. When the rules of a call change, they change in `DefaultApiClient` once; a new kind of I/O needs a step that both transports perform.
+
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), D1060 to D1089, which are held for the third review of the older issues, D970 to D972, which are the reference page, the deprecation text and the pre-release note (D973 to D979 are held for the same work), and D1030 to D1034, which are those of the second review of the older issues (D1035 to D1059 are held for it), and D980 to D982, which are the platform gaps (D983 to D989 are held for that work), and D950 to D953, which are the credential and token decisions, and D1000 to D1002, which are the review findings of #690 to #764 (D1003 to D1029 are held for that work), and D960 to D966, which are the request controls of the competitor research (D967 to D969 are held for that work), and D1100 to D1103, which are the retry, default query and union decisions of the competitor gaps (D1104 to D1119 are held for that work), and D1090, which is the new name of the project (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

@@ -10,8 +10,11 @@
 {{/rustOptions.fields}}
             timeout: None,
             max_retries: None,
+            should_retry: None,
             headers: HashMap::new(),
             raw_query: None,
             raw_body: None,
+            omit_headers: Vec::new(),
+            request_url: None,
         }
     }

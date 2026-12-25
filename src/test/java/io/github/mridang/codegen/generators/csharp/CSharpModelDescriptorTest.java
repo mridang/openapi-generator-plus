@@ -13,6 +13,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -136,6 +137,27 @@ class CSharpModelDescriptorTest {
     void theObjectMembersCloneHashCodeAndTheSystemNamespaceAreReservedMemberNames() {
         assertEquals(Set.of("ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone", "Finalize",
                 "Clone", "HashCode", "System"), CSHARP.reservedMembers());
+    }
+
+    @Test
+    void aPropertyNamedMatchIsRenamedOnlyInAVariantOfADiscriminatedUnion() {
+        final java.util.Map<String, io.swagger.v3.oas.models.media.Schema<?>> components = new java.util.LinkedHashMap<>();
+        for (final String name : java.util.List.of("Cat", "Query")) {
+            components.put(name, object(java.util.Map.of(
+                    "match", primitive("integer", "int64"),
+                    "kind", primitive("integer", "int32"))));
+        }
+        components.put("Animal", oneOf("kind", ref("Cat")));
+        final java.util.Map<ModelId, DecidedModel> models =
+                SharedModelGenerator.generate(components, CSHARP).models();
+        assertTrue(propertyNames(models, "Cat").contains("MatchValue"));
+        assertTrue(propertyNames(models, "Query").contains("Match"));
+    }
+
+    private static java.util.List<String> propertyNames(java.util.Map<ModelId, DecidedModel> models, String model) {
+        return java.util.Objects.requireNonNull(models.get(ModelId.of(model))).fields().stream()
+                .map(DecidedModel.Field::name)
+                .toList();
     }
 
     @Test

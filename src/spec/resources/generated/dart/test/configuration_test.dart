@@ -312,6 +312,10 @@ void main() {
           isTrue,
         );
         expect(identical(builder.server(server), builder), isTrue);
+        expect(
+          identical(builder.defaultQueryParams({'tenant': 'one'}), builder),
+          isTrue,
+        );
       },
     );
 
@@ -407,6 +411,23 @@ void main() {
         expect(config.toString(), isNot(contains('_NoopHook')));
       },
     );
+    test(
+      'the text form of a configuration masks a default query parameter whose name is sensitive',
+      tags: ['options973'],
+      () {
+        final text = ConfigurationBuilder()
+            .defaultQueryParams({
+              'tenant': 'shown-value',
+              'api_key': 'hidden-value',
+            })
+            .build()
+            .toString();
+
+        expect(text, contains('shown-value'));
+        expect(text, isNot(contains('hidden-value')));
+      },
+    );
+
     test(
       'the default configuration and builder both use the base URL declared in the specification',
       tags: ['misc276'],

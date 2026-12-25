@@ -131,6 +131,34 @@ public record ReadingShape
             .FirstOrDefault();
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onListString">Called with the held <c><![CDATA[List<string>]]></c>.</param>
+    /// <param name="onDictionaryStringString">Called with the held <c><![CDATA[Dictionary<string, string>]]></c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<List<string>, TResult> onListString,
+        Func<Dictionary<string, string>, TResult> onDictionaryStringString
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onListString);
+        ArgumentNullException.ThrowIfNull(onDictionaryStringString);
+        if (AsListString() is { } heldListString)
+        {
+            return onListString(heldListString);
+        }
+        if (AsDictionaryStringString() is { } heldDictionaryStringString)
+        {
+            return onDictionaryStringString(heldDictionaryStringString);
+        }
+        throw new InvalidOperationException("The ReadingShape union holds no declared variant");
+    }
+
     internal sealed class ReadingShapeConverter : JsonConverter<ReadingShape>
     {
         public override ReadingShape? Read(

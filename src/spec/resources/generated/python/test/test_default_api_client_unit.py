@@ -268,7 +268,7 @@ class TestDefaultApiClientUnit:
         self,
     ) -> None:
         import asyncio
-        from petstore_client.api.base_api import BaseApi
+        from petstore_client.api.base_api import BaseApi, _ApiCall
         from petstore_client.configuration import Configuration
 
         class _Options:
@@ -277,6 +277,9 @@ class TestDefaultApiClientUnit:
             max_retries = None
             raw_query = None
             raw_body = None
+            omit_headers = None
+            request_url = None
+            should_retry = None
 
         client = DefaultApiClient(
             TransportOptions.builder().default_header("X-Client", "kept").build()
@@ -284,15 +287,16 @@ class TestDefaultApiClientUnit:
         api = BaseApi(api_client=client, config=Configuration(base_url=self.base_url))
         result = asyncio.run(
             api._invoke_api_for_result(
-                "GET",
-                "/echo",
-                {},
-                {},
-                None,
-                ["application/json"],
-                "application/json",
-                None,
-                request_options=_Options(),
+                _ApiCall(
+                    "GET",
+                    "/echo",
+                    {},
+                    {},
+                    None,
+                    ["application/json"],
+                    "application/json",
+                    request_options=_Options(),
+                )
             )
         )
         headers = json.loads(result.raw_body)["headers"]
@@ -1533,6 +1537,78 @@ class TestMultipartBinaryPreservation:
         second = body.index(b'; name="a"')
         third = body.index(b'; name="m"')
         assert first < second < third
+
+    @pytest.mark.bhv("operations960")
+    def test_list_ordered_nested_and_encoded_file_parts_take_the_name_and_media_type_of_their_body_source(
+        self,
+    ) -> None:
+        from petstore_client.value_serializer import ValueSerializer
+
+        source = BodySource.of(b"data")
+        invoice = source.with_filename("invoice.pdf")
+        scan = invoice.with_content_type("image/x-scan")
+        pdf = b'filename="invoice.pdf"\r\nContent-Type: application/pdf\r\n'
+        own = b'filename="invoice.pdf"\r\nContent-Type: image/x-scan\r\n'
+
+        listed = _multipart_bytes(
+            DefaultApiClient._build_multipart_body({"files": [invoice, scan]}, "b")
+        )
+        assert b'name="files"; ' + pdf in listed
+        assert b'name="files"; ' + own in listed
+
+        # The type of the source replaces the one the Encoding Object declares, and its own headers stay.
+        declared = ValueSerializer.part_encoding("image/png", [("X-Part", "1")])
+        encoded = _multipart_bytes(
+            DefaultApiClient._build_multipart_body(
+                {
+                    "a": ValueSerializer.encoded_part(
+                        invoice, "image/png", {"X-Part": "1"}
+                    ),
+                    "b": ValueSerializer.encoded_part(
+                        scan, "image/png", {"X-Part": "1"}
+                    ),
+                },
+                "b",
+            )
+        )
+        assert (
+            b'name="a"; '
+            + pdf.replace(b"application/pdf", b"image/png")
+            + b"X-Part: 1\r\n"
+            in encoded
+        )
+        assert b'name="b"; ' + own + b"X-Part: 1\r\n" in encoded
+
+        nested = ValueSerializer.part_encoding(
+            "multipart/mixed", [], ValueSerializer.nested_encoding({}, [declared], None)
+        )
+        ordered = ValueSerializer.ordered_parts(
+            [source, invoice, scan, [scan, invoice]], [], None
+        )
+        ordered.parts[3] = ValueSerializer.encoded_part(
+            ordered.parts[3], nested.content_type, nested.headers, nested.nested
+        )
+        body = _multipart_bytes(
+            DefaultApiClient._build_ordered_multipart_body(ordered.parts, "b")
+        )
+        assert (
+            b"Content-Disposition: form-data\r\nContent-Type: application/octet-stream\r\n"
+            in body
+        )
+        assert body.count(b"Content-Disposition: form-data; " + pdf) == 2
+        assert body.count(b"Content-Disposition: form-data; " + own) == 2
+        assert b"Content-Disposition: form-data; " + own + b"X-Part: 1\r\n" in body
+
+    @pytest.mark.bhv("operations960")
+    def test_a_named_copy_of_a_single_use_body_shares_its_one_send(self) -> None:
+        source = BodySource.once(io.BytesIO(b"data"))
+        named = source.with_filename("invoice.pdf").with_content_type("application/pdf")
+        with named.open() as opened:
+            assert b"".join(opened) == b"data"
+        with pytest.raises(
+            RuntimeError, match="A single use request body can be sent only once"
+        ):
+            source.open()
 
 
 class _FakeResp:
@@ -2961,7 +3037,9 @@ class TestCaCertPathFailsFast:
     ) -> None:
         transport = TransportOptions.builder().verify_ssl(False).build()
 
-        with pytest.raises(ValueError, match="verify_ssl=False"):
+        with pytest.raises(
+            ValueError, match="do not combine it with proxy, ca_cert_path or verify_ssl"
+        ):
             DefaultApiClient(transport, pool_manager=urllib3.PoolManager())
 
     @pytest.mark.bhv("errors041")
@@ -2979,15 +3057,34 @@ class TestCaCertPathFailsFast:
         assert not isinstance(excinfo.value, OpenAPIException)
 
     @pytest.mark.bhv("lifecycle041")
-    def test_supplying_your_own_http_client_with_sdk_proxy_tls_or_redirect_settings_is_a_conflict(
+    def test_supplying_your_own_http_client_with_sdk_proxy_or_tls_settings_is_a_conflict(
         self,
     ) -> None:
-        transport = (
-            TransportOptions.builder().proxy("http://proxy.example.com:3128").build()
+        message = (
+            "A supplied PoolManager owns its proxy and TLS settings; "
+            "do not combine it with proxy, ca_cert_path or verify_ssl(False)"
         )
+        pool = urllib3.PoolManager()
+        for setting in (
+            lambda: TransportOptions.builder().proxy("http://proxy.example.com:3128"),
+            lambda: TransportOptions.builder().ca_cert_path("/tmp/ca.pem"),
+            lambda: TransportOptions.builder().verify_ssl(False),
+        ):
+            with pytest.raises(ValueError) as at_build:
+                setting().pool_manager(pool).build()
+            assert str(at_build.value) == message
+            with pytest.raises(ValueError) as at_client:
+                DefaultApiClient(setting().build(), pool_manager=pool)
+            assert str(at_client.value) == message
 
-        with pytest.raises(ValueError, match="owns the proxy and TLS settings"):
-            DefaultApiClient(transport, pool_manager=urllib3.PoolManager())
+        options = (
+            TransportOptions.builder()
+            .pool_manager(pool)
+            .follow_redirects(False)
+            .max_redirects(3)
+            .build()
+        )
+        assert options.max_redirects == 3
 
     @pytest.mark.bhv("transport048")
     def test_nonexistent_ca_cert_path_fails_even_when_verify_ssl_is_false(self) -> None:
@@ -3800,6 +3897,16 @@ class TestInjectedPoolManager:
     def teardown_class(cls) -> None:
         cls.server.shutdown()
 
+    @pytest.mark.bhv("langpython261")
+    def test_the_pool_manager_of_the_transport_options_sends_the_requests(self) -> None:
+        pool = _RecordingPool()
+        client = DefaultApiClient(TransportOptions.builder().pool_manager(pool).build())
+
+        response = client.send_request("GET", f"{self.base_url}/echo", {}, None)
+
+        assert response.status_code == 200
+        assert pool.requests == [f"{self.base_url}/echo"]
+
     @pytest.mark.bhv("transport092")
     def test_a_caller_supplied_http_client_or_connection_pool_receives_the_sdks_request(
         self,
@@ -3862,7 +3969,7 @@ class TestInjectedPoolManager:
     def test_a_supplied_http_client_conflicts_with_sdk_proxy_and_tls_settings(
         self, transport: TransportOptions
     ) -> None:
-        with pytest.raises(ValueError, match="pool_manager"):
+        with pytest.raises(ValueError, match="A supplied PoolManager"):
             DefaultApiClient(transport, pool_manager=_RecordingPool())
 
 
@@ -4145,7 +4252,9 @@ class TestTransportBehaviours:
     def test_a_caller_http_client_or_connection_is_refused_at_construction_when_a_proxy_is_also_configured(
         self,
     ) -> None:
-        with pytest.raises(ValueError, match="verify_ssl=False"):
+        with pytest.raises(
+            ValueError, match="do not combine it with proxy, ca_cert_path or verify_ssl"
+        ):
             DefaultApiClient(
                 TransportOptions.builder().verify_ssl(False).build(),
                 urllib3.PoolManager(),

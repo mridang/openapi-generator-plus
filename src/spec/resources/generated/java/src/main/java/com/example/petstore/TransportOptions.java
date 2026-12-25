@@ -77,6 +77,8 @@ public final class TransportOptions {
   private final Clock clock;
   private final boolean jitter;
   @Nullable private final String idempotencyHeader;
+  @Nullable private final String attemptHeader;
+  private final boolean compressRequests;
 
   TransportOptions(
       boolean verifySsl,
@@ -111,7 +113,9 @@ public final class TransportOptions {
         null,
         new SystemClock(),
         true,
-        null);
+        null,
+        null,
+        false);
   }
 
   TransportOptions(
@@ -132,10 +136,13 @@ public final class TransportOptions {
       @Nullable CancellationToken cancellationToken,
       Clock clock,
       boolean jitter,
-      @Nullable String idempotencyHeader) {
+      @Nullable String idempotencyHeader,
+      @Nullable String attemptHeader,
+      boolean compressRequests) {
     Builder.validateProxy(proxy);
     Builder.validateMaxResponseBytes(maxResponseBytes);
-    Builder.validateIdempotencyHeader(idempotencyHeader);
+    Builder.validateHeaderName("idempotencyHeader", idempotencyHeader);
+    Builder.validateHeaderName("attemptHeader", attemptHeader);
     Map<String, ContentDecoder> decoders = new LinkedHashMap<>();
     for (Map.Entry<String, ContentDecoder> decoder : contentDecoders.entrySet()) {
       decoders.put(
@@ -160,6 +167,8 @@ public final class TransportOptions {
     this.clock = Objects.requireNonNull(clock, "clock");
     this.jitter = jitter;
     this.idempotencyHeader = idempotencyHeader;
+    this.attemptHeader = attemptHeader;
+    this.compressRequests = compressRequests;
   }
 
   /**
@@ -196,6 +205,10 @@ public final class TransportOptions {
         + maxRetries
         + ", idempotencyHeader="
         + idempotencyHeader
+        + ", attemptHeader="
+        + attemptHeader
+        + ", compressRequests="
+        + compressRequests
         + ", idleTimeout="
         + idleTimeout
         + ", maxResponseBytes="
@@ -378,6 +391,30 @@ public final class TransportOptions {
   }
 
   /**
+   * The name of the header that carries the number of the attempt, if any.
+   *
+   * <p>When it is set, every send carries the number, {@code 1} for the first and one more for each
+   * retry. It is the {@link RetryInfo#attempt() attempt} that a call hook is told of. A header of
+   * this name in the default or the per-call headers is kept.
+   *
+   * @return the header name, or {@code null} to send no attempt number (default)
+   */
+  @Nullable
+  public String getAttemptHeader() {
+    return attemptHeader;
+  }
+
+  /**
+   * Whether the request bodies the SDK serialises are sent gzipped. See {@link
+   * Builder#compressRequests(boolean)}.
+   *
+   * @return {@code true} when they are compressed; {@code false} by default
+   */
+  public boolean isCompressRequests() {
+    return compressRequests;
+  }
+
+  /**
    * The longest a streamed response body may stay silent, in milliseconds.
    *
    * <p>Applies only to a call that returns a stream (a binary operation): the {@link #getTimeout()
@@ -471,6 +508,8 @@ public final class TransportOptions {
    *   <li>{@code timeout} — {@code 60000} (60 seconds)
    *   <li>{@code maxRetries} — {@code 2}
    *   <li>{@code idempotencyHeader} — {@code null} (no key is added)
+   *   <li>{@code attemptHeader} — {@code null} (no attempt number is sent)
+   *   <li>{@code compressRequests} — {@code false}
    *   <li>{@code jitter} — {@code true}
    *   <li>{@code clock} — {@link SystemClock}
    *   <li>{@code idleTimeout} — {@code 60000} (60 seconds)
@@ -487,7 +526,7 @@ public final class TransportOptions {
     @Nullable private Integer timeout = 60000;
     private boolean followRedirects = true;
     @Nullable private Integer maxRedirects = null;
-    @Nullable private String userAgent = "petstore-client/2.4.1 (java)";
+    @Nullable private String userAgent = "petstore-client/" + Client.VERSION + " (java)";
     private final Map<String, String> defaultHeaders = new HashMap<>();
     private boolean injectRequestId = false;
     @Nullable private java.net.http.HttpClient httpClient = null;
@@ -499,6 +538,8 @@ public final class TransportOptions {
     private Clock clock = new SystemClock();
     private boolean jitter = true;
     @Nullable private String idempotencyHeader = null;
+    @Nullable private String attemptHeader = null;
+    private boolean compressRequests = false;
 
     /**
      * See {@link TransportOptions#getCancellationToken()}.
@@ -804,23 +845,55 @@ public final class TransportOptions {
      * @throws IllegalArgumentException if {@code idempotencyHeader} is not a valid header name
      */
     public Builder idempotencyHeader(@Nullable String idempotencyHeader) {
-      validateIdempotencyHeader(idempotencyHeader);
+      validateHeaderName("idempotencyHeader", idempotencyHeader);
       this.idempotencyHeader = idempotencyHeader;
       return this;
     }
 
     /**
-     * Check the name of the idempotency header: {@code null} or an HTTP token.
+     * Name the header that carries the number of the attempt.
      *
-     * @param idempotencyHeader the name as supplied
+     * <p>See {@link TransportOptions#getAttemptHeader()} for the numbers that are sent.
+     *
+     * @param attemptHeader the header name (for example {@code "X-Attempt-Number"}), or {@code
+     *     null} to send no attempt number
+     * @return this builder
+     * @throws IllegalArgumentException if {@code attemptHeader} is not a valid header name
+     */
+    public Builder attemptHeader(@Nullable String attemptHeader) {
+      validateHeaderName("attemptHeader", attemptHeader);
+      this.attemptHeader = attemptHeader;
+      return this;
+    }
+
+    /**
+     * Send the bodies the SDK serialises (JSON, forms and text) gzipped with {@code
+     * Content-Encoding: gzip}.
+     *
+     * <p>A {@link BodySource}, a multipart body and a call that carries its own {@code
+     * Content-Encoding} header are never compressed. When the server answers 415, the body is sent
+     * once more as it is, whatever the method; that is not a retry.
+     *
+     * @param compressRequests {@code true} to compress, {@code false} to send them as they are
+     *     (default)
+     * @return this builder
+     */
+    public Builder compressRequests(boolean compressRequests) {
+      this.compressRequests = compressRequests;
+      return this;
+    }
+
+    /**
+     * Check the header name an option holds: {@code null} or an HTTP token.
+     *
+     * @param option the name of the option, for the message
+     * @param name the header name as supplied
      * @throws IllegalArgumentException if the name is not an HTTP token
      */
-    private static void validateIdempotencyHeader(@Nullable String idempotencyHeader) {
-      if (idempotencyHeader != null && !isHttpToken(idempotencyHeader)) {
+    private static void validateHeaderName(String option, @Nullable String name) {
+      if (name != null && !isHttpToken(name)) {
         throw new IllegalArgumentException(
-            "Invalid idempotencyHeader: must be a valid HTTP header name (got '"
-                + idempotencyHeader
-                + "')");
+            "Invalid " + option + ": must be a valid HTTP header name (got '" + name + "')");
       }
     }
 
@@ -866,7 +939,7 @@ public final class TransportOptions {
       if (httpClient != null) {
         if (proxy != null || caCertPath != null || !verifySsl) {
           throw new IllegalArgumentException(
-              "A caller-supplied HttpClient owns its own proxy and TLS settings; "
+              "A supplied HttpClient owns its proxy and TLS settings; "
                   + "do not combine it with proxy, caCertPath or verifySsl(false)");
         }
         if (httpClient.followRedirects() != java.net.http.HttpClient.Redirect.NEVER) {
@@ -893,7 +966,9 @@ public final class TransportOptions {
           cancellationToken,
           clock,
           jitter,
-          idempotencyHeader);
+          idempotencyHeader,
+          attemptHeader,
+          compressRequests);
     }
   }
 }

@@ -81,6 +81,8 @@ ask the authenticator for its headers again. A timeout and a failure while readi
 response body that did arrive are not retried, and neither is a request whose body is a
 single-use `BodySource`.
 
+`shouldRetry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `false` stops, `true` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `maxRetries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout or for a 401, which the credential renewal answers. An error it throws ends the call. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
+
 Set `clock` in the `ClientOptions` argument, as `{ clock }`, to inject the clock the SDK reads time from and waits on: an object with `now()`, `monotonic()` and `sleep(ms, signal)` (by default `systemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 ### Idempotency key
@@ -90,6 +92,10 @@ Name an idempotency header in the transport options and the SDK adds one generat
 ### Expired tokens
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+
+### Saving and revoking a token
+
+An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `setTokenListener` hands you after every grant and refresh, and give it to `restoreToken` before the first call. `setTokenParams` adds parameters such as `audience` to every token request. `revokeToken` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
 
 ### Request id
 
@@ -277,9 +283,9 @@ A new operation in the API adds a member to the interface, so a fake typed as th
 ### Per-call options
 
 Every operation takes a trailing `RequestOptions` object. Besides the `signal` below it
-carries four overrides for that one call: `timeout` (milliseconds, a positive number,
+carries five overrides for that one call: `timeout` (milliseconds, a positive number,
 or `null` to wait indefinitely), `maxRetries` (a non-negative integer, `0` disables
-retries), `headers` (extra request headers) and `rawQuery` (query text). They replace the
+retries), `shouldRetry` (a function that decides on each retry), `headers` (extra request headers) and `rawQuery` (query text). They replace the
 transport's `timeout` and `maxRetries` for the call; `headers` replace a client default or
 an operation header of the same name, whatever its case, but never the authentication
 headers. `rawQuery` appends query text after the encoded query parameters exactly as
@@ -301,7 +307,7 @@ async function searchDocumentsWithinTwoSeconds(client: Client): Promise<void> {
 
 ### Undocumented fields and endpoints
 
-Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response. An absolute URL gets the credential of the client only when its scheme, host and port are those of the base URL; `credentialOrigins` allows other origins for one call.
 
 ```typescript file
 import { Client } from "petstore-client";
@@ -321,6 +327,16 @@ async function readBetaStatus(client: Client): Promise<unknown> {
   return result.data;
 }
 ```
+
+### Request controls
+
+- **Leave out a default header.** `omitHeaders: ['X-Team']` in the per-call options sends one call as if neither the configuration nor the transport options held a default header of that name, in any case. A header you set on the call itself, and the credential, are still sent.
+- **Call a URL the server returned.** `requestUrl: url` in the per-call options runs an operation against an absolute `http` or `https` URL, such as a saved link or a delta link, and still returns its typed result. The URL takes the place of the base URL, the path and the documented query, so the path and query arguments of that call are not sent. The credential is sent only to the origin (scheme, host and port) of the base URL; your default headers are sent wherever the call goes. On a `...Pages` method the URL is the first page.
+- **Build a request without sending it.** Every operation has an `...AsRequest` variant that returns a `BuiltRequest` with `method`, `url`, `headers` and `body`, for a batch or a sender of your own. It holds the credential, so do not log its headers. Nothing is sent, and the call hook is not called.
+- **Read any response as a stream.** Every operation that returns a decoded body has a `...WithStreamingResponse` variant that returns a `ByteStream` as soon as the headers arrive, with the body unread and undecoded. Close it when you are done.
+- **Name an uploaded file.** `BodySource.ofFile('scan.pdf').withFilename('invoice.pdf').withContentType('application/pdf')` sets the filename and the media type of a multipart file part. Without them the part is sent under the name of its field.
+- **Number the attempts.** `TransportOptions.builder().attemptHeader('X-Attempt-Number')` sends the number of the attempt on every send, `1` for the first, so a server can tell a retry from a first attempt. It is off by default.
+- **Compress request bodies.** `TransportOptions.builder().compressRequests(true)` sends JSON, form and text bodies gzipped. Streamed and multipart bodies are sent as they are, and a body that a server refuses with 415 is sent once more uncompressed. It is off by default.
 
 ### Hooks and telemetry
 
@@ -377,6 +393,8 @@ The observer a hook returns can also take a retry notification. It is called bef
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+`REFERENCE.md` has an example of every operation.
 
 | Operation                | Method and path                             | OAuth scopes                             |
 | ------------------------ | ------------------------------------------- | ---------------------------------------- |
@@ -459,6 +477,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `exportOrderParts`       | `GET /store/orders/parts`                   | none                                     |
 | `exportOrders`           | `GET /store/orders/export`                  | none                                     |
 | `exportOrdersSequence`   | `GET /store/orders/sequence`                | none                                     |
+| `exportShelves`          | `GET /store/shelf-export`                   | none                                     |
 | `followOrders`           | `GET /store/orders/feed`                    | none                                     |
 | `followOrders`           | `GET /store/orders/feed`                    | none                                     |
 | `getAuditTrail`          | `GET /store/audit`                          | none                                     |
@@ -628,6 +647,10 @@ credentials. An `ApiException` renders its response headers with the credential-
 ### Configuration and transport options
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
+### Default query parameters
+
+`new Client(authenticator, undefined, { defaultQueryParams })` (or `Configuration.builder().defaultQueryParams(map)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the OAuth2 token endpoint or the OpenID Connect discovery document.
 
 ### Versioning
 

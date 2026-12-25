@@ -1,4 +1,6 @@
 {{>api_info}}
+import 'dart:async';
+
 /// Selects `Accept` and `Content-Type` headers for API requests based on the
 /// MIME types declared in the OpenAPI specification.
 class HeaderSelector {
@@ -60,3 +62,34 @@ class HeaderSelector {
     return _jsonMIMEPattern.hasMatch(searchString);
   }
 }
+
+/// Whether [headers] holds a header called [name], in any case (RFC 9110
+/// section 5.1).
+bool hasHeader(Map<String, String> headers, String name) =>
+    headers.keys.any((key) => key.toLowerCase() == name.toLowerCase());
+
+/// The [headers] without those that [names] lists, in any case.
+Map<String, String> withoutHeaders(
+    Map<String, String> headers, List<String> names) {
+  final left = names.map((name) => name.toLowerCase()).toSet();
+  return {
+    for (final MapEntry(key: name, :value) in headers.entries)
+      if (!left.contains(name.toLowerCase())) name: value,
+  };
+}
+
+const Symbol _omitted = #omittedDefaultHeaders;
+
+/// Runs [body] for a call that leaves out the default headers called [names].
+///
+/// The names travel in the zone of the call and not as an argument of
+/// `ApiClient`, so a transport written before the setting existed still
+/// compiles, and one that wraps the client of the SDK hands them on (D961).
+T omittingHeaders<T>(List<String> names, T Function() body) =>
+    names.isEmpty && omittedHeaders.isEmpty
+        ? body()
+        : runZoned(body, zoneValues: {_omitted: names});
+
+/// The names of the default headers that the running call leaves out.
+List<String> get omittedHeaders =>
+    Zone.current[_omitted] as List<String>? ?? const [];
