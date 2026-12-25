@@ -5538,7 +5538,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
              |> raw_state(max_retries: 2)
              |> upload_call(PetstoreClient.BodySource.once(chunks(["payload"])))
 
-    assert __MODULE__.RawServer.hits(server) == 1
+    assert RawServer.hits(server) == 1
   end
 
   @tag bhv: "retries033"
@@ -6721,8 +6721,8 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     # A streamed call notifies in the same way.
     server =
-      __MODULE__.RawServer.start(fn _server, socket, hit, _head ->
-        __MODULE__.RawServer.head(socket, if(hit == 1, do: 503, else: 200), [
+      RawServer.start(fn _server, socket, hit, _head ->
+        RawServer.head(socket, if(hit == 1, do: 503, else: 200), [
           "Content-Length: 0",
           "Connection: close"
         ])
