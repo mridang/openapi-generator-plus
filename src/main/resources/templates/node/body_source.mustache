@@ -65,8 +65,10 @@ type Kind = 'bytes' | 'file' | 'factory' | 'single use' | 'multipart';
  * {@link toString} shows the kind and the length, never the content or the path.
  */
 export class BodySource {
-  private taken = false;
-  private fileSize: number | null = null;
+  /* Shared with the copies, which send the same stream or file. */
+  private readonly state: { taken: boolean; fileSize: number | null } = { taken: false, fileSize: null };
+  private partFilename: string | null = null;
+  private partContentType: string | null = null;
 
   private constructor(
     private readonly kind: Kind,
@@ -200,6 +202,52 @@ export class BodySource {
     return length;
   }
 
+  /**
+   * A copy of the body that is sent under this name when it is a file part of a multipart body,
+   * instead of under the name of the field. The extension also picks the media type of the part,
+   * unless the specification declares one or {@link withContentType} sets it. An empty name is no
+   * name. A raw binary body ignores it. A name with a CR, LF or NUL makes the call fail before
+   * anything is sent.
+   *
+   * @param filename the name of the file
+   * @returns the copy
+   */
+  withFilename(filename: string): BodySource {
+    const copy = this.copy();
+    copy.partFilename = filename === '' ? null : filename;
+    return copy;
+  }
+
+  /**
+   * A copy of the body that is sent with this media type when it is a file part of a multipart
+   * body. It replaces the type that the specification declares and the type of the filename. An
+   * empty type is no type. A raw binary body ignores it. A type with a CR, LF or NUL makes the call
+   * fail before anything is sent.
+   *
+   * @param contentType the media type of the file
+   * @returns the copy
+   */
+  withContentType(contentType: string): BodySource {
+    const copy = this.copy();
+    copy.partContentType = contentType === '' ? null : contentType;
+    return copy;
+  }
+
+  /** A body with the same content, which shares whether a single-use stream was read. */
+  private copy(): BodySource {
+    return Object.assign(Object.create(BodySource.prototype) as BodySource, this);
+  }
+
+  /** The name set with {@link withFilename}, or `null`; a body made from a path does not take the name of its file. */
+  get filename(): string | null {
+    return this.partFilename;
+  }
+
+  /** The media type set with {@link withContentType}, or `null` when there is none. */
+  get contentType(): string | null {
+    return this.partContentType;
+  }
+
   /** Whether the body can be sent again, which is what a retry or a redirect needs; `false` only for {@link BodySource.once}. */
   get replayable(): boolean {
     if (this.kind === 'single use') {
@@ -210,7 +258,7 @@ export class BodySource {
 
   /** The number of bytes when it is known, otherwise `null`; the size of a file is known once it was opened. */
   get length(): number | null {
-    return this.kind === 'file' ? this.fileSize : this.knownLength;
+    return this.kind === 'file' ? this.state.fileSize : this.knownLength;
   }
 
   /**
@@ -235,7 +283,7 @@ export class BodySource {
           throw new Error('A file body requires a runtime with node:fs');
         }
         const size = (await fs.promises.stat(this.path as string)).size;
-        this.fileSize = size;
+        this.state.fileSize = size;
         return BodySource.streamed(fs.createReadStream(this.path as string), size, true);
       }
       case 'factory': {
@@ -274,10 +322,10 @@ export class BodySource {
         };
       }
       default: {
-        if (this.taken) {
+        if (this.state.taken) {
           throw new Error('A single use request body can be sent only once');
         }
-        this.taken = true;
+        this.state.taken = true;
         return BodySource.streamed(this.stream as BodyStream, this.knownLength, false);
       }
     }

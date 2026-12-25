@@ -3,6 +3,7 @@
 import type { ApiClient, RequestOptions } from '../api-client{{importFileExtension}}';
 import { ApiException } from '../errors/api-exception{{importFileExtension}}';
 import type { ApiResult } from '../api-result{{importFileExtension}}';
+import type { BuiltRequest } from '../built-request{{importFileExtension}}';
 {{#pagedBlocks}}
 import { Paginator } from '../paginator{{importFileExtension}}';
 {{/pagedBlocks}}
@@ -26,6 +27,7 @@ import type { Authenticator } from '../auth/authenticator{{importFileExtension}}
 import { {{{.}}} } from '../auth/authenticator{{importFileExtension}}';
 {{/anonymousAuthBlocks}}
 import { BaseApi } from './base-api{{importFileExtension}}';
+import type { OperationCall } from './base-api{{importFileExtension}}';
 import { Configuration } from '../configuration{{importFileExtension}}';
 {{#objectSerializerBlocks}}
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
@@ -107,7 +109,7 @@ export class {{serverVariantTypeName}} extends {{serverTypeName}} {
 {{/serverTypeDefs}}
 /**
  * The contract of {@link {{classname}}}: every operation of the {{baseName}} API group and its
- * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
+ * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface {{apiInterfaceName}} {
@@ -134,6 +136,16 @@ export interface {{apiInterfaceName}} {
   {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}};
 {{/vendorExtensions.nodeView.pagesBlocks}}
 {{/vendorExtensions.nodeView.requestBlocks}}
+{{#vendorExtensions.nodeView.deprecatedBlocks}}
+  /** @deprecated This operation is deprecated. */
+{{/vendorExtensions.nodeView.deprecatedBlocks}}
+  {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.nodeText.signature}}}): Promise<BuiltRequest>;
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{#vendorExtensions.nodeView.deprecatedBlocks}}
+  /** @deprecated This operation is deprecated. */
+{{/vendorExtensions.nodeView.deprecatedBlocks}}
+  {{vendorExtensions.op.streamingResponseName}}({{{vendorExtensions.nodeText.signature}}}): Promise<ByteStream>;
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
 {{/operation}}
 }
 
@@ -178,7 +190,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * {{{.}}}
 {{/vendorExtensions.nodeView.responseSummaryLines}}
 {{>api/operation_doc_examples}}
-{{>api/operation_param_docs}}   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+{{>api/operation_param_docs}}   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return {{{returnType}}} the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
 {{>api/operation_throws_docs}}
@@ -187,29 +199,15 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
   async {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}> {
-{{>api/operation_prelude}}
     return await this.{{vendorExtensions.nodeView.streamInvoker}}<{{{vendorExtensions.op.streamItem}}}>(
-      '{{httpMethod}}',
-      {{{vendorExtensions.nodeView.pathArgument}}},
-      queryParams,
-      headerParams,
-      {{{vendorExtensions.nodeText.bodyArgument}}},
-      [{{#vendorExtensions.nodeView.producesItems}}'{{{item}}}'{{separator}}{{/vendorExtensions.nodeView.producesItems}}],
-      {{{vendorExtensions.nodeText.contentType}}},
-      {{{vendorExtensions.nodeText.security}}},
-      {{{vendorExtensions.nodeText.binaryBody}}},
+      this.{{vendorExtensions.nodeView.callName}}({{{vendorExtensions.nodeText.args}}}),
       {{{vendorExtensions.nodeView.streamItemDecoder}}},
 {{#vendorExtensions.nodeView.sseArgumentBlocks}}
-      {{{vendorExtensions.nodeView.terminatorArgument}}},
+      {{{vendorExtensions.nodeView.terminatorArgument}}}
 {{/vendorExtensions.nodeView.sseArgumentBlocks}}
 {{#vendorExtensions.nodeView.jsonLinesArgumentBlocks}}
-      {{vendorExtensions.nodeView.recordSeparated}},
+      {{vendorExtensions.nodeView.recordSeparated}}
 {{/vendorExtensions.nodeView.jsonLinesArgumentBlocks}}
-      streamOptions,
-{{>api/operation_error_decoders}}      '{{nickname}}',
-      '{{{vendorExtensions.decided.opIdLiteral}}}',
-      '{{{vendorExtensions.decided.opUrlTemplate}}}'{{#vendorExtensions.nodeView.bodyTypeLiterals}},
-      {{{.}}}{{/vendorExtensions.nodeView.bodyTypeLiterals}}
     );
   }
 {{/vendorExtensions.nodeView.streamOnlyBlocks}}
@@ -229,7 +227,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * {{{.}}}
 {{/vendorExtensions.nodeView.responseSummaryLines}}
 {{>api/operation_doc_examples}}
-{{>api/operation_param_docs}}   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+{{>api/operation_param_docs}}   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
 {{#vendorExtensions.nodeView.returnTypeLines}}
    * @return {{{.}}}
 {{/vendorExtensions.nodeView.returnTypeLines}}
@@ -266,7 +264,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 
   /**
    * {{&summary}} (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @throws {ApiException} if fails to make API call
 {{>api/operation_throws_docs}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
@@ -284,22 +282,13 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 {{#vendorExtensions.nodeView.singleRequestBlocks}}
   async {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
 {{/vendorExtensions.nodeView.singleRequestBlocks}}
-{{>api/operation_prelude}}
-{{#vendorExtensions.nodeView.urlPagedBlocks}}
-    if (pageUrl !== undefined) {
-      for (const name of Object.keys(queryParams)) {
-        delete queryParams[name];
-      }
-    }
-{{/vendorExtensions.nodeView.urlPagedBlocks}}
     return await this.{{vendorExtensions.nodeView.resultInvoker}}(
-      '{{httpMethod}}',
-      {{{vendorExtensions.nodeView.requestPathArgument}}},
-      queryParams,
-      headerParams,
-      {{{vendorExtensions.nodeText.bodyArgument}}},
-      [{{#vendorExtensions.nodeView.producesItems}}'{{{item}}}'{{separator}}{{/vendorExtensions.nodeView.producesItems}}],
-      {{{vendorExtensions.nodeText.contentType}}},
+{{#vendorExtensions.nodeView.urlPagedBlocks}}
+      this.{{vendorExtensions.nodeView.callName}}({{{vendorExtensions.nodeText.argsPage}}}),
+{{/vendorExtensions.nodeView.urlPagedBlocks}}
+{{#vendorExtensions.nodeView.singleRequestBlocks}}
+      this.{{vendorExtensions.nodeView.callName}}({{{vendorExtensions.nodeText.args}}}){{{vendorExtensions.nodeView.decoderComma}}}
+{{/vendorExtensions.nodeView.singleRequestBlocks}}
 {{#vendorExtensions.nodeView.bufferedBlocks}}
       {{#vendorExtensions.nodeView.multipleSuccessBlocks}}(json: unknown, statusCode: number): {{{returnType}}} => {
 {{#vendorExtensions.op.successResponses}}
@@ -326,17 +315,8 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
       },
 {{/vendorExtensions.nodeView.multipleSuccessBlocks}}
       {{{vendorExtensions.nodeText.decoder}}}
+      {{{vendorExtensions.nodeText.responseKind}}}
 {{/vendorExtensions.nodeView.bufferedBlocks}}
-      {{{vendorExtensions.nodeText.security}}},
-      {{{vendorExtensions.nodeText.binaryBody}}},
-{{#vendorExtensions.nodeView.bufferedBlocks}}
-      {{{vendorExtensions.nodeText.responseKind}}},
-{{/vendorExtensions.nodeView.bufferedBlocks}}
-      '{{nickname}}',
-      {{{vendorExtensions.nodeView.requestOptionsArgument}}},
-{{>api/operation_error_decoders}}      '{{{vendorExtensions.decided.opIdLiteral}}}',
-      '{{{vendorExtensions.decided.opUrlTemplate}}}'{{#vendorExtensions.nodeView.bodyTypeLiterals}},
-      {{{.}}}{{/vendorExtensions.nodeView.bodyTypeLiterals}}
     );
   }
 {{#vendorExtensions.nodeView.pagesBlocks}}
@@ -348,7 +328,8 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    *
    * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
    * or a page, and each next page is requested only when you ask for more. Every page is an
-   * ordinary call of {@link {{vendorExtensions.op.httpInfoName}}}, with the same options on each page.
+   * ordinary call of {@link {{vendorExtensions.op.httpInfoName}}}, with the same options on each page but
+   * `requestUrl`, which is the first page only.
 {{#vendorExtensions.nodeView.tokenBlocks}}
    * The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is where the
    * list starts, and the page after each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}`
@@ -378,7 +359,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * property, followed only within the origin of the client.
 {{/vendorExtensions.nodeView.nextUrlBlocks}}
    *
-{{>api/operation_page_param_docs}}   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
+{{>api/operation_page_param_docs}}   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery` and `rawBody` apply to each page, and `requestUrl` is the first page
    * @returns the paginator over the items
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
    * @deprecated This operation is deprecated.
@@ -443,6 +424,10 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
   }
 {{/vendorExtensions.nodeView.pagesBlocks}}
 {{/vendorExtensions.nodeView.requestBlocks}}
+{{>api/operation_request}}
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/operation_streaming_response}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
   {{/operation}}
 }
 {{/operationGroups}}

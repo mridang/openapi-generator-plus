@@ -156,6 +156,45 @@ describe("TransportOptions", () => {
     }
   });
 
+  // bhv: retries962
+  test("an attempt header is off by default and a name that is not a valid header name is refused", () => {
+    for (const off of [
+      TransportOptions.builder().build(),
+      TransportOptions.builder().attemptHeader(null).build(),
+      new TransportOptions(directOptions),
+    ]) {
+      expect([off.attemptHeader, off.compressRequests]).toEqual([null, false]);
+    }
+    const on = TransportOptions.builder()
+      .attemptHeader("X-Attempt-Number")
+      .compressRequests(true)
+      .build();
+    expect([on.attemptHeader, on.compressRequests]).toEqual([
+      "X-Attempt-Number",
+      true,
+    ]);
+    expect(String(on)).toContain(
+      '"attemptHeader":"X-Attempt-Number","compressRequests":true',
+    );
+    for (const invalid of [
+      "",
+      "Attempt Number",
+      "Attempt:",
+      "Attempt\r\nX-Evil",
+    ]) {
+      const refusal = new TypeError(
+        `Invalid attemptHeader: must be a valid HTTP header name (got '${invalid}')`,
+      );
+      expect(() => TransportOptions.builder().attemptHeader(invalid)).toThrow(
+        refusal,
+      );
+      expect(
+        () =>
+          new TransportOptions({ ...directOptions, attemptHeader: invalid }),
+      ).toThrow(refusal);
+    }
+  });
+
   // bhv: config010
   test("builder sets all fields", () => {
     const opts = TransportOptions.builder()

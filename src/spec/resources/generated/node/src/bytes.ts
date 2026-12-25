@@ -9,7 +9,7 @@
 
 /*
  * Byte helpers. Only Web-standard APIs are used here (TextEncoder, TextDecoder,
- * btoa and atob), so the same code runs on Node and in a browser without a
+ * CompressionStream, btoa and atob), so the same code runs on Node and in a browser without a
  * polyfill, and a binary value is a plain Uint8Array everywhere.
  */
 
@@ -19,6 +19,14 @@ const utf8Decoder = new TextDecoder("utf-8");
 /** The UTF-8 bytes of a string. */
 export function utf8Bytes(text: string): Uint8Array {
   return utf8Encoder.encode(text);
+}
+
+/** The UTF-8 bytes of a string, compressed with gzip. */
+export async function gzipBytes(text: string): Promise<Uint8Array> {
+  const compressed = new Blob([text])
+    .stream()
+    .pipeThrough(new CompressionStream("gzip"));
+  return new Uint8Array(await new Response(compressed).arrayBuffer());
 }
 
 /** The text of UTF-8 bytes; malformed sequences become U+FFFD. */
