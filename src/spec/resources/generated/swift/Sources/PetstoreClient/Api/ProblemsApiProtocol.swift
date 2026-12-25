@@ -14,23 +14,35 @@ import Foundation
 /// your own tests. A fake implements the full form of each operation; the forms that leave out
 /// the optional parameters are provided by the extension below.
 public protocol ProblemsApiProtocol: Sendable {
+  /// The `getFallback` operation.
   func getFallback(fallbackId: String, options: GetFallbackOptions?) async throws -> ModelResult
+  /// The `getFallback` operation with its status code, headers and body.
   func getFallbackWithHTTPInfo(fallbackId: String, options: GetFallbackOptions?) async throws
     -> ApiResult<ModelResult>
+  /// The `getMember` operation.
   func getMember(memberId: String, options: GetMemberOptions?) async throws -> ModelResult
+  /// The `getMember` operation with its status code, headers and body.
   func getMemberWithHTTPInfo(memberId: String, options: GetMemberOptions?) async throws
     -> ApiResult<ModelResult>
+  /// The `getProject` operation.
   func getProject(projectId: String, options: GetProjectOptions?) async throws -> ModelResult
+  /// The `getProject` operation with its status code, headers and body.
   func getProjectWithHTTPInfo(projectId: String, options: GetProjectOptions?) async throws
     -> ApiResult<ModelResult>
+  /// The `getRange` operation.
   func getRange(rangeId: String, options: GetRangeOptions?) async throws -> ModelResult
+  /// The `getRange` operation with its status code, headers and body.
   func getRangeWithHTTPInfo(rangeId: String, options: GetRangeOptions?) async throws -> ApiResult<
     ModelResult
   >
+  /// The `getUpstream` operation.
   func getUpstream(upstreamId: String, options: GetUpstreamOptions?) async throws -> ModelResult
+  /// The `getUpstream` operation with its status code, headers and body.
   func getUpstreamWithHTTPInfo(upstreamId: String, options: GetUpstreamOptions?) async throws
     -> ApiResult<ModelResult>
+  /// The `takeLock` operation.
   func takeLock(lockId: String, options: TakeLockOptions?) async throws -> ModelResult
+  /// The `takeLock` operation with its status code, headers and body.
   func takeLockWithHTTPInfo(lockId: String, options: TakeLockOptions?) async throws -> ApiResult<
     ModelResult
   >

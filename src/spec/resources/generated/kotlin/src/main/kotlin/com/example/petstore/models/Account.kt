@@ -29,7 +29,7 @@ data class Account(
     /**
      * The `id` property.
      *
-     * This property is read-only.
+     * Read-only: set by the server, and still sent and received like any other property.
      */
     @SerialName("id")
     @Serializable(with = com.example.petstore.StrictLongSerializer::class)
@@ -42,7 +42,7 @@ data class Account(
     /**
      * The `password` property.
      *
-     * This property is write-only.
+     * Write-only: never returned by the server, and still sent and received like any other property.
      */
     @SerialName("password")
     @Contextual

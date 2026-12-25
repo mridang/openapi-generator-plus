@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// PetLabel One label to add to a pet.
+/// One label to add to a pet.
 public struct PetLabel: Codable, Sendable, Equatable, Hashable {
   /// The label text.
   /// Example: vaccinated

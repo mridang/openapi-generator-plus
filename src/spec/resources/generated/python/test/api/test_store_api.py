@@ -244,6 +244,27 @@ def _create_mock_server(
     return api, server
 
 
+class TestStoreApiSuccessBodies:
+    """The success bodies of an operation that answers with a file or with JSON."""
+
+    @pytest.mark.bhv("serialization861")
+    async def test_a_binary_success_body_beside_a_json_one_is_the_bytes_member_of_the_union(
+        self,
+    ) -> None:
+        for status in (200, 203):
+            api, _ = _create_mock_server(status, "application/octet-stream", "shelf")
+            assert (await api.export_shelves()).actual_instance == b"shelf"
+
+        for status in (202, 203):
+            api, _ = _create_mock_server(
+                status,
+                "application/json",
+                '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}',
+            )
+            accepted = await api.export_shelves()
+            assert getattr(accepted.actual_instance, "receipt_code") == "R-1"
+
+
 class TestStoreApiErrorHandling:
     """Test suite for StoreApi error handling."""
 

@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.model.DocExamples;
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
@@ -168,6 +170,10 @@ final class NodeOperationBlocks {
         view.put("returnsBlocks", OptionalBlock.when(op.returnType != null));
         view.put("voidBlocks", OptionalBlock.when(op.returnType == null));
         view.put("returnTypeLines", NodeTemplateBlocks.text(op.returnType, UnaryOperator.identity()));
+        view.put("httpInfoSummary", doc.line(OperationProse.withHttpInfo(op.summary, op.operationId)));
+        view.put("parametersDoc", OperationProse.PARAMETERS);
+        view.put("settingsDoc", OperationProse.options(false));
+        view.put("serverDoc", OperationProse.server("undefined"));
         view.put("externalDocLines", op.externalDocs == null ? List.of() : List.of(Map.of(
                 "url", doc.line(text(op.externalDocs.getUrl())),
                 "descriptionLine", doc.line(text(op.externalDocs.getDescription())))));
@@ -233,10 +239,11 @@ final class NodeOperationBlocks {
         row.put("label", text(parameter.vendorExtensions.get("requiredLabel")));
         row.put("deprecatedNote", deprecatedNote(parameter.isDeprecated));
         final List<Map<String, Object>> examples = new ArrayList<>();
-        for (final Object entry : list(parameter.vendorExtensions.get("pluralExamples"))) {
+        /* The example of a parameter that travels in the options is written on the member of the options type. */
+        for (final Object entry : prefix.isEmpty() ? list(parameter.vendorExtensions.get("pluralExamples")) : List.of()) {
             final Map<?, ?> example = (Map<?, ?>) entry;
             examples.add(Map.of("prefix", prefix, "name", parameter.paramName,
-                    "line", doc.line(example.get("summary") + " - " + example.get("value"))));
+                    "line", doc.line(DocExamples.label(example) + " - " + example.get("value"))));
         }
         row.put("exampleLines", examples);
         return row;

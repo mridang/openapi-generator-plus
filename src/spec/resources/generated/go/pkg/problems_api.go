@@ -40,17 +40,29 @@ func NewProblemsApi(apiClient ApiClient, config *Configuration, authenticator Au
 // ProblemsApiInterface is the set of operations ProblemsApi provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
 type ProblemsApiInterface interface {
+	// The GetFallback operation.
 	GetFallback(ctx context.Context, fallbackId string, callOptions ...RequestOption) (*Result, error)
+	// The GetFallback operation with its status code, headers and body.
 	GetFallbackWithHTTPInfo(ctx context.Context, fallbackId string, callOptions ...RequestOption) (*ApiResult[Result], error)
+	// The GetMember operation.
 	GetMember(ctx context.Context, memberId string, callOptions ...RequestOption) (*Result, error)
+	// The GetMember operation with its status code, headers and body.
 	GetMemberWithHTTPInfo(ctx context.Context, memberId string, callOptions ...RequestOption) (*ApiResult[Result], error)
+	// The GetProject operation.
 	GetProject(ctx context.Context, projectId string, callOptions ...RequestOption) (*Result, error)
+	// The GetProject operation with its status code, headers and body.
 	GetProjectWithHTTPInfo(ctx context.Context, projectId string, callOptions ...RequestOption) (*ApiResult[Result], error)
+	// The GetRange operation.
 	GetRange(ctx context.Context, rangeId string, callOptions ...RequestOption) (*Result, error)
+	// The GetRange operation with its status code, headers and body.
 	GetRangeWithHTTPInfo(ctx context.Context, rangeId string, callOptions ...RequestOption) (*ApiResult[Result], error)
+	// The GetUpstream operation.
 	GetUpstream(ctx context.Context, upstreamId string, callOptions ...RequestOption) (*Result, error)
+	// The GetUpstream operation with its status code, headers and body.
 	GetUpstreamWithHTTPInfo(ctx context.Context, upstreamId string, callOptions ...RequestOption) (*ApiResult[Result], error)
+	// The TakeLock operation.
 	TakeLock(ctx context.Context, lockId string, callOptions ...RequestOption) (*Result, error)
+	// The TakeLock operation with its status code, headers and body.
 	TakeLockWithHTTPInfo(ctx context.Context, lockId string, callOptions ...RequestOption) (*ApiResult[Result], error)
 }
 
@@ -59,7 +71,7 @@ var _ ProblemsApiInterface = (*ProblemsApi)(nil)
 // GetFallback Read a fallback, declaring a default response
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP default: *UnexpectedFailureException, whose Body is a UnexpectedFailure
@@ -79,7 +91,7 @@ func (a *ProblemsApi) GetFallback(ctx context.Context, fallbackId string, callOp
 	return result.Data, nil
 }
 
-// GetFallbackWithHTTPInfo performs the GetFallback operation and returns the full API result.
+// GetFallbackWithHTTPInfo Read a fallback, declaring a default response, with its status code, headers and body.
 func (a *ProblemsApi) GetFallbackWithHTTPInfo(ctx context.Context, fallbackId string, callOptions ...RequestOption) (_ *ApiResult[Result], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
@@ -147,22 +159,21 @@ func (a *ProblemsApi) GetFallbackWithHTTPInfo(ctx context.Context, fallbackId st
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[Result]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
 				return nil, attachResponseContext(err, response, "GET", path)
 			}
@@ -208,7 +219,7 @@ func (a *ProblemsApi) GetFallbackWithHTTPInfo(ctx context.Context, fallbackId st
 // GetMember Read a member, declaring a 404 with a different schema
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 404: *MemberNotFoundException, whose Body is a MemberNotFound
@@ -228,7 +239,7 @@ func (a *ProblemsApi) GetMember(ctx context.Context, memberId string, callOption
 	return result.Data, nil
 }
 
-// GetMemberWithHTTPInfo performs the GetMember operation and returns the full API result.
+// GetMemberWithHTTPInfo Read a member, declaring a 404 with a different schema, with its status code, headers and body.
 func (a *ProblemsApi) GetMemberWithHTTPInfo(ctx context.Context, memberId string, callOptions ...RequestOption) (_ *ApiResult[Result], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
@@ -296,22 +307,21 @@ func (a *ProblemsApi) GetMemberWithHTTPInfo(ctx context.Context, memberId string
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[Result]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
 				return nil, attachResponseContext(err, response, "GET", path)
 			}
@@ -357,7 +367,7 @@ func (a *ProblemsApi) GetMemberWithHTTPInfo(ctx context.Context, memberId string
 // GetProject Read a project, declaring a 404 with its own schema
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 404: *ProjectNotFoundException, whose Body is a ProjectNotFound
@@ -377,7 +387,7 @@ func (a *ProblemsApi) GetProject(ctx context.Context, projectId string, callOpti
 	return result.Data, nil
 }
 
-// GetProjectWithHTTPInfo performs the GetProject operation and returns the full API result.
+// GetProjectWithHTTPInfo Read a project, declaring a 404 with its own schema, with its status code, headers and body.
 func (a *ProblemsApi) GetProjectWithHTTPInfo(ctx context.Context, projectId string, callOptions ...RequestOption) (_ *ApiResult[Result], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
@@ -445,22 +455,21 @@ func (a *ProblemsApi) GetProjectWithHTTPInfo(ctx context.Context, projectId stri
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[Result]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
 				return nil, attachResponseContext(err, response, "GET", path)
 			}
@@ -506,7 +515,7 @@ func (a *ProblemsApi) GetProjectWithHTTPInfo(ctx context.Context, projectId stri
 // GetRange Read a range, declaring one schema for every 4XX status
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 4XX: *RejectedRequestException, whose Body is a RejectedRequest
@@ -526,7 +535,7 @@ func (a *ProblemsApi) GetRange(ctx context.Context, rangeId string, callOptions 
 	return result.Data, nil
 }
 
-// GetRangeWithHTTPInfo performs the GetRange operation and returns the full API result.
+// GetRangeWithHTTPInfo Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
 func (a *ProblemsApi) GetRangeWithHTTPInfo(ctx context.Context, rangeId string, callOptions ...RequestOption) (_ *ApiResult[Result], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
@@ -594,22 +603,21 @@ func (a *ProblemsApi) GetRangeWithHTTPInfo(ctx context.Context, rangeId string, 
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[Result]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
 				return nil, attachResponseContext(err, response, "GET", path)
 			}
@@ -655,7 +663,7 @@ func (a *ProblemsApi) GetRangeWithHTTPInfo(ctx context.Context, rangeId string, 
 // GetUpstream Read an upstream, declaring one schema for every 5XX status
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 5XX: *UpstreamFailureException, whose Body is a UpstreamFailure
@@ -675,7 +683,7 @@ func (a *ProblemsApi) GetUpstream(ctx context.Context, upstreamId string, callOp
 	return result.Data, nil
 }
 
-// GetUpstreamWithHTTPInfo performs the GetUpstream operation and returns the full API result.
+// GetUpstreamWithHTTPInfo Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
 func (a *ProblemsApi) GetUpstreamWithHTTPInfo(ctx context.Context, upstreamId string, callOptions ...RequestOption) (_ *ApiResult[Result], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
@@ -743,22 +751,21 @@ func (a *ProblemsApi) GetUpstreamWithHTTPInfo(ctx context.Context, upstreamId st
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[Result]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
 				return nil, attachResponseContext(err, response, "GET", path)
 			}
@@ -804,7 +811,7 @@ func (a *ProblemsApi) GetUpstreamWithHTTPInfo(ctx context.Context, upstreamId st
 // TakeLock Take a lock, declaring one schema under two statuses
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 409: *StateConflictException, whose Body is a StateConflict
@@ -825,7 +832,7 @@ func (a *ProblemsApi) TakeLock(ctx context.Context, lockId string, callOptions .
 	return result.Data, nil
 }
 
-// TakeLockWithHTTPInfo performs the TakeLock operation and returns the full API result.
+// TakeLockWithHTTPInfo Take a lock, declaring one schema under two statuses, with its status code, headers and body.
 func (a *ProblemsApi) TakeLockWithHTTPInfo(ctx context.Context, lockId string, callOptions ...RequestOption) (_ *ApiResult[Result], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
@@ -894,22 +901,21 @@ func (a *ProblemsApi) TakeLockWithHTTPInfo(ctx context.Context, lockId string, c
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[Result]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
 				return nil, attachResponseContext(err, response, "PUT", path)
 			}

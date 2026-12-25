@@ -3407,6 +3407,33 @@ async fn a_503_is_sent_again_until_it_succeeds() {
 }
 
 #[tokio::test]
+/* bhv: langrust860 */
+async fn the_replay_after_a_401_has_the_retries_that_the_first_send_left() {
+    let client = ScriptedApiClient::new(
+        vec![
+            Scripted::Status(503, Some("0")),
+            Scripted::Status(401, None),
+            Scripted::Status(503, Some("0")),
+            Scripted::Status(503, Some("0")),
+            Scripted::Status(200, None),
+        ],
+        2,
+        None,
+    );
+
+    let err = retrying_api_with(&client, Arc::new(RenewableAuthenticator::new()))
+        .delete_pet(1, None)
+        .await
+        .expect_err("the retries are spent");
+
+    assert!(
+        err.downcast_ref::<ServiceUnavailableException>().is_some(),
+        "{err}"
+    );
+    assert_eq!(4, client.calls());
+}
+
+#[tokio::test]
 /* bhv: retries024 */
 async fn stops_after_max_retries_and_returns_the_last_response() {
     let client = ScriptedApiClient::new(

@@ -1144,6 +1144,20 @@ Future<void> call(Client client) async {
 }
 ```
 
+### `exportShelves`
+
+`GET /store/shelf-export`
+
+Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+```dart file
+import 'package:petstore_client/petstore_client.dart';
+
+Future<void> call(Client client) async {
+  await client.store.exportShelves(null);
+}
+```
+
 ### `followOrders`
 
 `GET /store/orders/feed`

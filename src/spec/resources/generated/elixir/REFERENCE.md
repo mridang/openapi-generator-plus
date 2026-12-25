@@ -1138,6 +1138,20 @@ defmodule Examples.StoreApi.ExportOrdersSequenceStream do
 end
 ```
 
+### `export_shelves`
+
+`GET /store/shelf-export`
+
+Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+```elixir file
+defmodule Examples.StoreApi.ExportShelves do
+  def call(client) do
+    PetstoreClient.Api.StoreApi.export_shelves(client.store)
+  end
+end
+```
+
 ### `follow_orders`
 
 `GET /store/orders/feed`

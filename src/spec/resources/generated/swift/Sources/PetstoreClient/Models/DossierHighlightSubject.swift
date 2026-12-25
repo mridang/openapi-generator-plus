@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// DossierHighlightSubject The thing that was highlighted
+/// The thing that was highlighted
 public struct DossierHighlightSubject: Codable, @unchecked Sendable {
   private let _value: Any
 

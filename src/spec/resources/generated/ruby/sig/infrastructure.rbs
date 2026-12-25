@@ -1451,6 +1451,7 @@ module Petstore::Client
       def return_type_for_status: ((String | Hash[Integer | String, String])?, Integer) -> String?
       def decode_success_data: (ApiHttpResponse, (String | Hash[Integer | String, String])?, String?) -> untyped
       def binary_return_type?: (String?) -> bool
+      def other_json_document?: (ApiHttpResponse) -> bool
       def text_response_content_type?: (String?) -> bool
       def decode_carrier: (String) -> String
     end

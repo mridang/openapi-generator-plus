@@ -1,9 +1,12 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.model.DocExamples;
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
+import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -82,6 +85,8 @@ public final class PhpOperationView {
 
     private void describe(Map<String, Object> out) {
         out.put("summary", DocText.Unescape.DOUBLE_QUOTED.apply(Objects.toString(op.summary, "")));
+        out.put("httpInfoSummary",
+                DocText.Unescape.DOUBLE_QUOTED.apply(OperationProse.withHttpInfo(op.summary, op.operationId)));
         out.put("notes", op.notes == null || op.notes.isEmpty() ? List.of() : List.of(text.comment(op.notes)));
         out.put("scopeNotes", OptionalBlock.of(
                 flag("hasScopeSummary") ? Objects.toString(decorators.get("scopesNote"), "") : null));
@@ -139,6 +144,13 @@ public final class PhpOperationView {
                 method.add(parameterTag(body, contract, orNull, bare, true));
                 info.add(parameterTag(body, contract, orNull, bare, false));
             }
+            if (op.servers != null && !op.servers.isEmpty()) {
+                final Map<String, Object> server = Map.of("tags", List.of(true),
+                        "type", Objects.toString(decorators.get("serverClassName"), ""), "orNull", "|null", "name", "server",
+                        "descriptions", List.of(OperationProse.server("null")), "deprecatedNote", "", "examples", List.of());
+                method.add(server);
+                info.add(server);
+            }
             out.put(contract ? "interfaceMethodTags" : "methodTags", method);
             out.put(contract ? "interfaceInfoTags" : "infoTags", info);
         }
@@ -174,13 +186,13 @@ public final class PhpOperationView {
         row.put("descriptions", described
                 ? List.of(text.line(DocText.Unescape.DOUBLE_QUOTED.apply(p.description)))
                 : List.of());
-        row.put("deprecatedNote", described && method && p.isDeprecated ? " (deprecated)" : "");
+        row.put("deprecatedNote", described ? OperationProse.parameterNote(p) : "");
         final List<String> examples = new ArrayList<>();
         final Object named = p.vendorExtensions.get("pluralExamples");
         if (method && named instanceof List) {
             for (final Object element : (List<?>) named) {
                 final Map<?, ?> example = (Map<?, ?>) element;
-                examples.add(text.comment(field(example, "value") + " " + field(example, "summary")));
+                examples.add(text.comment(field(example, "value") + " " + DocExamples.label(example)));
             }
         }
         row.put("examples", examples);
@@ -247,6 +259,12 @@ public final class PhpOperationView {
         final boolean binary = flag("streamsBinary");
         out.put("resultInvoker", binary ? "invokeApiForStream" : "invokeApiForResult");
         out.put("returnTypes", !returns() || binary ? List.of() : List.of(returnTypeSpelling(op)));
+        for (final Object element : list("successResponses")) {
+            @SuppressWarnings("unchecked")
+            final Map<String, Object> row = (Map<String, Object>) element;
+            final boolean bytes = row.get("member") instanceof SuccessResponses.Member member && member.isBytes();
+            row.put("deserializedType", bytes ? "byte" : Objects.toString(row.get("returnType"), ""));
+        }
         out.put("successMaps", OptionalBlock.when(!binary && flag("hasMultiple2xx")));
         out.put("errorMaps", OptionalBlock.when(flag("hasErrorSchemaResponses")));
     }

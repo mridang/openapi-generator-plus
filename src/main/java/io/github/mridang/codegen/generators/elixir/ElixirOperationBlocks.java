@@ -39,13 +39,12 @@ public final class ElixirOperationBlocks {
     @Nullable
     private final String optionsName;
     private final boolean optionsRequired;
-    private final boolean hasOptionsParams;
     private final String optionsModule;
     private final String moduleName;
 
     ElixirOperationBlocks(CodegenOperation op, DecidedOperationView view, String moduleName,
             Map<String, Object> properties, UnaryOperator<String> docLine,
-            @Nullable String optionsName, boolean optionsRequired, boolean hasOptionsParams) {
+            @Nullable String optionsName, boolean optionsRequired) {
         this.op = op;
         this.view = view;
         final Object ops = op.vendorExtensions.get("op");
@@ -56,7 +55,6 @@ public final class ElixirOperationBlocks {
         this.docLine = docLine;
         this.optionsName = optionsName;
         this.optionsRequired = optionsRequired;
-        this.hasOptionsParams = hasOptionsParams;
         this.moduleName = moduleName;
         this.optionsModule = moduleName + ".Api.Options." + decorators.get("optionsClassName");
     }
@@ -170,8 +168,16 @@ public final class ElixirOperationBlocks {
         return optionsName != null;
     }
 
+    /** @deprecated The options argument is described by {@code OperationProse} (D1065). */
+    @Deprecated
     public boolean optionalParameterNotes() {
-        return hasOptionsParams;
+        return isSet(view.opHasOptionsParam());
+    }
+
+    /** @deprecated The options argument is described by {@code OperationProse} (D1065). */
+    @Deprecated
+    public String optionalParamsDoc() {
+        return isSet(view.opHasOptionsParam()) ? ", the optional parameters (query, header, form, cookie)" : "";
     }
 
     public boolean serverOverrides() {
@@ -605,11 +611,6 @@ public final class ElixirOperationBlocks {
             keys.append(", :content_type");
         }
         return keys.toString();
-    }
-
-    /** The optional parameters named in the options documentation, none when the operation has none. */
-    public String optionalParamsDoc() {
-        return optionalParameterNotes() ? ", the optional parameters (query, header, form, cookie)" : "";
     }
 
     /** The sentences the opts documentation adds after the per-call settings: the server and the content types. */

@@ -61,8 +61,8 @@ public class KotlinFormattingSpec extends AbstractFormattingSpec implements Kotl
                 .contains(
                         """
                         (required)
-                             * Example \u2014 Small breed ID: `1`
-                             * Example \u2014 Large breed ID: `42`
+                             * Example \u2014 Small breed ID (A common small-breed pet identifier): `1`
+                             * Example \u2014 Large breed ID (A common large-breed pet identifier): `42`
                         """);
     }
 
@@ -74,7 +74,7 @@ public class KotlinFormattingSpec extends AbstractFormattingSpec implements Kotl
         String src = java.nio.file.Files.readString(options);
         assertThat(src)
                 .as("kotlin options class should carry the examples of an optional parameter")
-                .contains("* Example — Available only: `available`")
-                .contains("* Example — Sold pets: `sold`");
+                .contains("* Example — Available only (Show only pets currently in stock): `available`")
+                .contains("* Example — Sold pets (Show pets that have been sold): `sold`");
     }
 }

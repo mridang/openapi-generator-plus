@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.python;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -288,6 +289,11 @@ public final class PythonOperationView {
     /** The server argument of a call on a server that the operation selects, as one item or none. */
     public List<Boolean> serverArgument() {
         return when(serverSelected());
+    }
+
+    /** The docstring line of the server argument, none when the operation declares no servers of its own. */
+    public List<String> serverDocLines() {
+        return OptionalBlock.of(serverSelected() ? ":param server: " + OperationProse.server("None") : null);
     }
 
     /** The request content type parameter of a call with more than one declared type, as one item or none. */

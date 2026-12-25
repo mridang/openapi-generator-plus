@@ -31,38 +31,55 @@ import 'options/take_lock_options.dart';
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
 abstract interface class ProblemsApiInterface {
+  /// The `getFallback` operation.
   Future<Result> getFallback(String fallbackId, GetFallbackOptions? options);
 
+  /// The `getFallback` operation with its status code, headers and body.
   Future<ApiResult<Result>> getFallbackWithHttpInfo(
     String fallbackId,
     GetFallbackOptions? options,
   );
+
+  /// The `getMember` operation.
   Future<Result> getMember(String memberId, GetMemberOptions? options);
 
+  /// The `getMember` operation with its status code, headers and body.
   Future<ApiResult<Result>> getMemberWithHttpInfo(
     String memberId,
     GetMemberOptions? options,
   );
+
+  /// The `getProject` operation.
   Future<Result> getProject(String projectId, GetProjectOptions? options);
 
+  /// The `getProject` operation with its status code, headers and body.
   Future<ApiResult<Result>> getProjectWithHttpInfo(
     String projectId,
     GetProjectOptions? options,
   );
+
+  /// The `getRange` operation.
   Future<Result> getRange(String rangeId, GetRangeOptions? options);
 
+  /// The `getRange` operation with its status code, headers and body.
   Future<ApiResult<Result>> getRangeWithHttpInfo(
     String rangeId,
     GetRangeOptions? options,
   );
+
+  /// The `getUpstream` operation.
   Future<Result> getUpstream(String upstreamId, GetUpstreamOptions? options);
 
+  /// The `getUpstream` operation with its status code, headers and body.
   Future<ApiResult<Result>> getUpstreamWithHttpInfo(
     String upstreamId,
     GetUpstreamOptions? options,
   );
+
+  /// The `takeLock` operation.
   Future<Result> takeLock(String lockId, TakeLockOptions? options);
 
+  /// The `takeLock` operation with its status code, headers and body.
   Future<ApiResult<Result>> takeLockWithHttpInfo(
     String lockId,
     TakeLockOptions? options,
@@ -80,7 +97,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   });
 
   /// Read a fallback, declaring a default response
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `UnexpectedFailureException` on HTTP default with a `UnexpectedFailure` body.
   @override
   Future<Result> getFallback(
@@ -105,7 +122,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return data;
   }
 
-  /// Performs the getFallback operation and returns the full API result.
+  /// Read a fallback, declaring a default response, with its status code, headers and body.
   /// Throws `UnexpectedFailureException` on HTTP default with a `UnexpectedFailure` body.
   @override
   Future<ApiResult<Result>> getFallbackWithHttpInfo(
@@ -174,7 +191,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read a member, declaring a 404 with a different schema
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `MemberNotFoundException` on HTTP 404 with a `MemberNotFound` body.
   @override
   Future<Result> getMember(String memberId, GetMemberOptions? options) async {
@@ -196,7 +213,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return data;
   }
 
-  /// Performs the getMember operation and returns the full API result.
+  /// Read a member, declaring a 404 with a different schema, with its status code, headers and body.
   /// Throws `MemberNotFoundException` on HTTP 404 with a `MemberNotFound` body.
   @override
   Future<ApiResult<Result>> getMemberWithHttpInfo(
@@ -263,7 +280,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read a project, declaring a 404 with its own schema
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `ProjectNotFoundException` on HTTP 404 with a `ProjectNotFound` body.
   @override
   Future<Result> getProject(
@@ -288,7 +305,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return data;
   }
 
-  /// Performs the getProject operation and returns the full API result.
+  /// Read a project, declaring a 404 with its own schema, with its status code, headers and body.
   /// Throws `ProjectNotFoundException` on HTTP 404 with a `ProjectNotFound` body.
   @override
   Future<ApiResult<Result>> getProjectWithHttpInfo(
@@ -355,7 +372,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read a range, declaring one schema for every 4XX status
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `RejectedRequestException` on HTTP 4XX with a `RejectedRequest` body.
   @override
   Future<Result> getRange(String rangeId, GetRangeOptions? options) async {
@@ -377,7 +394,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return data;
   }
 
-  /// Performs the getRange operation and returns the full API result.
+  /// Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
   /// Throws `RejectedRequestException` on HTTP 4XX with a `RejectedRequest` body.
   @override
   Future<ApiResult<Result>> getRangeWithHttpInfo(
@@ -444,7 +461,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read an upstream, declaring one schema for every 5XX status
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `UpstreamFailureException` on HTTP 5XX with a `UpstreamFailure` body.
   @override
   Future<Result> getUpstream(
@@ -469,7 +486,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return data;
   }
 
-  /// Performs the getUpstream operation and returns the full API result.
+  /// Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
   /// Throws `UpstreamFailureException` on HTTP 5XX with a `UpstreamFailure` body.
   @override
   Future<ApiResult<Result>> getUpstreamWithHttpInfo(
@@ -536,7 +553,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Take a lock, declaring one schema under two statuses
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `StateConflictException` on HTTP 409 with a `StateConflict` body.
   /// Throws `StateConflictException` on HTTP 423 with a `StateConflict` body.
   @override
@@ -559,7 +576,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return data;
   }
 
-  /// Performs the takeLock operation and returns the full API result.
+  /// Take a lock, declaring one schema under two statuses, with its status code, headers and body.
   /// Throws `StateConflictException` on HTTP 409 with a `StateConflict` body.
   /// Throws `StateConflictException` on HTTP 423 with a `StateConflict` body.
   @override

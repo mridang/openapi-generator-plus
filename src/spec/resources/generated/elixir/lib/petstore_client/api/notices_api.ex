@@ -115,7 +115,7 @@ defmodule PetstoreClient.Api.NoticesApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -179,7 +179,7 @@ defmodule PetstoreClient.Api.NoticesApi do
   end
 
   @doc """
-  Same as `acknowledge_notice` but returns the full `ApiResult`.
+  Acknowledge a notice, with its status code, headers and body.
   """
   @spec acknowledge_notice_with_http_info(
           t(),
@@ -248,7 +248,7 @@ defmodule PetstoreClient.Api.NoticesApi do
   ## Parameters
     * `body` - PetstoreClient.BodySource.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list. Supports `:content_type` (select the request content-type among the declared types `image/*`; defaults to `application/octet-stream`).
 
@@ -294,7 +294,7 @@ defmodule PetstoreClient.Api.NoticesApi do
   end
 
   @doc """
-  Same as `attach_notice_image` but returns the full `ApiResult`.
+  Attach an image to the notice board, with its status code, headers and body.
   """
   @spec attach_notice_image_with_http_info(
           t(),

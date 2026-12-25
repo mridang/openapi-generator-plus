@@ -23,8 +23,8 @@ class FindPetsByStatusOptions
 {
     /**
      * @param string|null $status Status values that need to be considered for filter
-     * @example available Available only
-     * @example sold Sold pets
+     * @example available Available only (Show only pets currently in stock)
+     * @example sold Sold pets (Show pets that have been sold)
      * @param array<string, string>|null $filter Filter criteria as key-value pairs
      * @param int|null $timeout Request timeout in milliseconds for this call; replaces the transport timeout
      * @param array<string, string>|null $headers Request headers for this call; they win over a header of the same name

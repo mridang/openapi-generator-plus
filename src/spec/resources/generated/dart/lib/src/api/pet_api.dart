@@ -274,144 +274,196 @@ class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServer {
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
 abstract interface class PetApiInterface {
+  /// The `addPet` operation.
   Future<Pet> addPet(Pet pet, AddPetOptions? options);
 
+  /// The `addPet` operation with its status code, headers and body.
   Future<ApiResult<Pet>> addPetWithHttpInfo(Pet pet, AddPetOptions? options);
+
+  /// The `addPetLabel` operation.
   Future<void> addPetLabel(
     int petId,
     PetLabel petLabel,
     AddPetLabelOptions? options,
   );
 
+  /// The `addPetLabel` operation with its status code, headers and body.
   Future<ApiResult<void>> addPetLabelWithHttpInfo(
     int petId,
     PetLabel petLabel,
     AddPetLabelOptions? options,
   );
+
+  /// The `addPetLabelForm` operation.
   Future<void> addPetLabelForm(int petId, AddPetLabelFormOptions options);
 
+  /// The `addPetLabelForm` operation with its status code, headers and body.
   Future<ApiResult<void>> addPetLabelFormWithHttpInfo(
     int petId,
     AddPetLabelFormOptions options,
   );
+
+  /// The `addPetPhotos` operation.
   Future<List<Photo>> addPetPhotos(int petId, AddPetPhotosOptions options);
 
+  /// The `addPetPhotos` operation with its status code, headers and body.
   Future<ApiResult<List<Photo>>> addPetPhotosWithHttpInfo(
     int petId,
     AddPetPhotosOptions options,
   );
+
+  /// The `addPetTreatment` operation.
   Future<PetTreatment> addPetTreatment(
     int petId,
     PetTreatment petTreatment,
     AddPetTreatmentOptions? options,
   );
 
+  /// The `addPetTreatment` operation with its status code, headers and body.
   Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(
     int petId,
     PetTreatment petTreatment,
     AddPetTreatmentOptions? options,
   );
+
+  /// The `appendPetNote` operation.
   Future<void> appendPetNote(int petId, AppendPetNoteOptions? options);
 
+  /// The `appendPetNote` operation with its status code, headers and body.
   Future<ApiResult<void>> appendPetNoteWithHttpInfo(
     int petId,
     AppendPetNoteOptions? options,
   );
+
+  /// The `attachPetFiles` operation.
   Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options);
 
+  /// The `attachPetFiles` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(
     int petId,
     AttachPetFilesOptions options,
   );
+
+  /// The `attachPetImage` operation.
   Future<ApiResponse> attachPetImage(int petId, AttachPetImageOptions options);
 
+  /// The `attachPetImage` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> attachPetImageWithHttpInfo(
     int petId,
     AttachPetImageOptions options,
   );
+
+  /// The `createAdoption` operation.
   Future<Adoption> createAdoption(
     Adoption adoption,
     CreateAdoptionOptions? options,
   );
 
+  /// The `createAdoption` operation with its status code, headers and body.
   Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(
     Adoption adoption,
     CreateAdoptionOptions? options,
   );
+
+  /// The `deletePet` operation.
   Future<void> deletePet(int petId, DeletePetOptions? options);
 
+  /// The `deletePet` operation with its status code, headers and body.
   Future<ApiResult<void>> deletePetWithHttpInfo(
     int petId,
     DeletePetOptions? options,
   );
+
+  /// The `downloadPetDocument` operation.
   Future<ByteStream> downloadPetDocument(
     int petId,
     int documentId,
     DownloadPetDocumentOptions? options,
   );
 
+  /// The `downloadPetDocument` operation with its status code, headers and body.
   Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(
     int petId,
     int documentId,
     DownloadPetDocumentOptions? options,
   );
+
+  /// The `findPetsBornOn` operation.
   Future<List<Pet>> findPetsBornOn(
     DateTime bornOn,
     FindPetsBornOnOptions? options,
   );
 
+  /// The `findPetsBornOn` operation with its status code, headers and body.
   Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(
     DateTime bornOn,
     FindPetsBornOnOptions? options,
   );
+
+  /// The `findPetsByStatus` operation.
   @Deprecated(
     'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
   )
   Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options);
 
+  /// The `findPetsByStatus` operation with its status code, headers and body.
   @Deprecated(
     'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
   )
   Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
     FindPetsByStatusOptions? options,
   );
+
+  /// The `getExternalPetInfo` operation.
   Future<Pet> getExternalPetInfo(
     int petId,
     GetExternalPetInfoServer? server,
     GetExternalPetInfoOptions? options,
   );
 
+  /// The `getExternalPetInfo` operation with its status code, headers and body.
   Future<ApiResult<Pet>> getExternalPetInfoWithHttpInfo(
     int petId,
     GetExternalPetInfoServer? server,
     GetExternalPetInfoOptions? options,
   );
+
+  /// The `getMultiServerPetInfo` operation.
   Future<Pet> getMultiServerPetInfo(
     int petId,
     GetMultiServerPetInfoServer? server,
     GetMultiServerPetInfoOptions? options,
   );
 
+  /// The `getMultiServerPetInfo` operation with its status code, headers and body.
   Future<ApiResult<Pet>> getMultiServerPetInfoWithHttpInfo(
     int petId,
     GetMultiServerPetInfoServer? server,
     GetMultiServerPetInfoOptions? options,
   );
+
+  /// The `getPetAvatar` operation.
   Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options);
 
+  /// The `getPetAvatar` operation with its status code, headers and body.
   Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(
     int petId,
     GetPetAvatarOptions? options,
   );
+
+  /// The `getPetAvatarThumbnail` operation.
   Future<Uint8List> getPetAvatarThumbnail(
     int petId,
     GetPetAvatarThumbnailOptions? options,
   );
 
+  /// The `getPetAvatarThumbnail` operation with its status code, headers and body.
   Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(
     int petId,
     GetPetAvatarThumbnailOptions? options,
   );
+
+  /// The `getPetById` operation.
   @Deprecated('This operation is deprecated.')
   Future<Pet> getPetById(
     int petId,
@@ -419,96 +471,130 @@ abstract interface class PetApiInterface {
     GetPetByIdOptions? options,
   );
 
+  /// The `getPetById` operation with its status code, headers and body.
   @Deprecated('This operation is deprecated.')
   Future<ApiResult<Pet>> getPetByIdWithHttpInfo(
     int petId,
     GetPetByIdServer? server,
     GetPetByIdOptions? options,
   );
+
+  /// The `getPetByName` operation.
   Future<Pet> getPetByName(String name, GetPetByNameOptions options);
 
+  /// The `getPetByName` operation with its status code, headers and body.
   Future<ApiResult<Pet>> getPetByNameWithHttpInfo(
     String name,
     GetPetByNameOptions options,
   );
+
+  /// The `getPetByNote` operation.
   Future<Pet> getPetByNote(GetPetByNoteOptions options);
 
+  /// The `getPetByNote` operation with its status code, headers and body.
   Future<ApiResult<Pet>> getPetByNoteWithHttpInfo(GetPetByNoteOptions options);
+
+  /// The `getPetPassport` operation.
   Future<PetPassport> getPetPassport(int petId, GetPetPassportOptions? options);
 
+  /// The `getPetPassport` operation with its status code, headers and body.
   Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(
     int petId,
     GetPetPassportOptions? options,
   );
+
+  /// The `getPetPhoto` operation.
   Future<ByteStream> getPetPhoto(
     int petId,
     int photoId,
     GetPetPhotoOptions? options,
   );
 
+  /// The `getPetPhoto` operation with its status code, headers and body.
   Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(
     int petId,
     int photoId,
     GetPetPhotoOptions? options,
   );
+
+  /// The `getPetPhotoJpeg` operation.
   Future<ByteStream> getPetPhotoJpeg(
     int petId,
     int photoId,
     GetPetPhotoJpegOptions? options,
   );
 
+  /// The `getPetPhotoJpeg` operation with its status code, headers and body.
   Future<ApiResult<ByteStream>> getPetPhotoJpegWithHttpInfo(
     int petId,
     int photoId,
     GetPetPhotoJpegOptions? options,
   );
+
+  /// The `getPetPhotoPng` operation.
   Future<ByteStream> getPetPhotoPng(
     int petId,
     int photoId,
     GetPetPhotoPngOptions? options,
   );
 
+  /// The `getPetPhotoPng` operation with its status code, headers and body.
   Future<ApiResult<ByteStream>> getPetPhotoPngWithHttpInfo(
     int petId,
     int photoId,
     GetPetPhotoPngOptions? options,
   );
+
+  /// The `getPetSummary` operation.
   Future<String> getPetSummary(
     int petId,
     DateTime asOf,
     GetPetSummaryOptions options,
   );
 
+  /// The `getPetSummary` operation with its status code, headers and body.
   Future<ApiResult<String>> getPetSummaryWithHttpInfo(
     int petId,
     DateTime asOf,
     GetPetSummaryOptions options,
   );
+
+  /// The `getPetTag` operation.
   Future<Pet> getPetTag(int petId, String tagName, GetPetTagOptions? options);
 
+  /// The `getPetTag` operation with its status code, headers and body.
   Future<ApiResult<Pet>> getPetTagWithHttpInfo(
     int petId,
     String tagName,
     GetPetTagOptions? options,
   );
+
+  /// The `getStagingPetInfo` operation.
   Future<Pet> getStagingPetInfo(
     int petId,
     GetStagingPetInfoServer? server,
     GetStagingPetInfoOptions? options,
   );
 
+  /// The `getStagingPetInfo` operation with its status code, headers and body.
   Future<ApiResult<Pet>> getStagingPetInfoWithHttpInfo(
     int petId,
     GetStagingPetInfoServer? server,
     GetStagingPetInfoOptions? options,
   );
+
+  /// The `listPetArchive` operation.
   Future<PetArchivePage> listPetArchive(ListPetArchiveOptions? options);
 
+  /// The `listPetArchive` operation with its status code, headers and body.
   Future<ApiResult<PetArchivePage>> listPetArchiveWithHttpInfo(
     ListPetArchiveOptions? options,
   );
+
+  /// The `listPetCatalog` operation.
   Future<PetCatalogPage> listPetCatalog(ListPetCatalogOptions? options);
 
+  /// The `listPetCatalog` operation with its status code, headers and body.
   Future<ApiResult<PetCatalogPage>> listPetCatalogWithHttpInfo(
     ListPetCatalogOptions? options,
   );
@@ -520,10 +606,13 @@ abstract interface class PetApiInterface {
   /// call of [listPetCatalogWithHttpInfo], with the same options on each page.
   /// The value of the `cursor` option is where the list starts, and the
   /// page after each one is requested with the `next_cursor` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options);
+
+  /// The `listPetEvents` operation.
   Future<PetEventPage> listPetEvents(ListPetEventsOptions? options);
 
+  /// The `listPetEvents` operation with its status code, headers and body.
   Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(
     ListPetEventsOptions? options,
   );
@@ -535,10 +624,13 @@ abstract interface class PetApiInterface {
   /// call of [listPetEventsWithHttpInfo], with the same options on each page.
   /// The value of the `since` option is where the list starts, and the
   /// page after each one is requested with the `upto` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options);
+
+  /// The `listPetFeed` operation.
   Future<List<Pet>> listPetFeed(ListPetFeedOptions? options);
 
+  /// The `listPetFeed` operation with its status code, headers and body.
   Future<ApiResult<List<Pet>>> listPetFeedWithHttpInfo(
     ListPetFeedOptions? options,
   );
@@ -550,15 +642,21 @@ abstract interface class PetApiInterface {
   /// call of [listPetFeedWithHttpInfo], with the same options on each page.
   /// The page after each one is the `rel="next"` link of its `Link` header, followed only within
   /// the origin of the client.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? options);
+
+  /// The `listPetMatches` operation.
   Future<PetMatchPage> listPetMatches(ListPetMatchesOptions? options);
 
+  /// The `listPetMatches` operation with its status code, headers and body.
   Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(
     ListPetMatchesOptions? options,
   );
+
+  /// The `listPetNextUrl` operation.
   Future<PetNextUrlPage> listPetNextUrl(ListPetNextUrlOptions? options);
 
+  /// The `listPetNextUrl` operation with its status code, headers and body.
   Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(
     ListPetNextUrlOptions? options,
   );
@@ -570,10 +668,13 @@ abstract interface class PetApiInterface {
   /// call of [listPetNextUrlWithHttpInfo], with the same options on each page.
   /// The page after each one is the URL in its `next_url` property,
   /// followed only within the origin of the client.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options);
+
+  /// The `listPetNotes` operation.
   Future<PetNotePage> listPetNotes(ListPetNotesOptions? options);
 
+  /// The `listPetNotes` operation with its status code, headers and body.
   Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(
     ListPetNotesOptions? options,
   );
@@ -585,10 +686,13 @@ abstract interface class PetApiInterface {
   /// call of [listPetNotesWithHttpInfo], with the same options on each page.
   /// The value of the `pos` option is where the list starts, and the
   /// page after each one is requested with the `following` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options);
+
+  /// The `listPetOffsets` operation.
   Future<PetOffsetPage> listPetOffsets(ListPetOffsetsOptions? options);
 
+  /// The `listPetOffsets` operation with its status code, headers and body.
   Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(
     ListPetOffsetsOptions? options,
   );
@@ -601,12 +705,15 @@ abstract interface class PetApiInterface {
   /// The value of the `offset` option is the offset of the first
   /// item, and each page after one is requested at the offset past the items it received. The list ends on an
   /// empty page or when its `has_more` is false.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<Pet, int> listPetOffsetsPages(ListPetOffsetsOptions? options);
+
+  /// The `listPetPageNumbers` operation.
   Future<PetPageNumberPage> listPetPageNumbers(
     ListPetPageNumbersOptions? options,
   );
 
+  /// The `listPetPageNumbers` operation with its status code, headers and body.
   Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(
     ListPetPageNumbersOptions? options,
   );
@@ -619,12 +726,15 @@ abstract interface class PetApiInterface {
   /// The value of the `page` option is the page number of the first
   /// request, and each page after one is requested with the next page number. The list ends on an empty
   /// page or when its `has_more` is false.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<Pet, int> listPetPageNumbersPages(
     ListPetPageNumbersOptions? options,
   );
+
+  /// The `listPetsAfter` operation.
   Future<PetAfterPage> listPetsAfter(ListPetsAfterOptions? options);
 
+  /// The `listPetsAfter` operation with its status code, headers and body.
   Future<ApiResult<PetAfterPage>> listPetsAfterWithHttpInfo(
     ListPetsAfterOptions? options,
   );
@@ -637,32 +747,43 @@ abstract interface class PetApiInterface {
   /// The value of the `starting_after` option is where the list starts, the
   /// page after each one is requested with the `last_id` it returned,
   /// and the list ends when its `has_more` is false.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options);
+
+  /// The `postNote` operation.
   Future<void> postNote(
     PostNoteRequest postNoteRequest,
     PostNoteOptions? options,
   );
 
+  /// The `postNote` operation with its status code, headers and body.
   Future<ApiResult<void>> postNoteWithHttpInfo(
     PostNoteRequest postNoteRequest,
     PostNoteOptions? options,
   );
+
+  /// The `postNoteXml` operation.
   Future<void> postNoteXml(
     PostNoteRequest postNoteRequest,
     PostNoteXmlOptions? options,
   );
 
+  /// The `postNoteXml` operation with its status code, headers and body.
   Future<ApiResult<void>> postNoteXmlWithHttpInfo(
     PostNoteRequest postNoteRequest,
     PostNoteXmlOptions? options,
   );
+
+  /// The `readPetAsMachine` operation.
   Future<Pet> readPetAsMachine(int petId, ReadPetAsMachineOptions? options);
 
+  /// The `readPetAsMachine` operation with its status code, headers and body.
   Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(
     int petId,
     ReadPetAsMachineOptions? options,
   );
+
+  /// The `recordPetCatalogEntry` operation.
   Future<void> recordPetCatalogEntry(
     int petId,
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
@@ -670,31 +791,41 @@ abstract interface class PetApiInterface {
     RecordPetCatalogEntryOptions? options,
   );
 
+  /// The `recordPetCatalogEntry` operation with its status code, headers and body.
   Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(
     int petId,
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
     RecordPetCatalogEntryOptions? options,
   );
+
+  /// The `registerPetWebhook` operation.
   Future<void> registerPetWebhook(int petId, RegisterPetWebhookOptions options);
 
+  /// The `registerPetWebhook` operation with its status code, headers and body.
   Future<ApiResult<void>> registerPetWebhookWithHttpInfo(
     int petId,
     RegisterPetWebhookOptions options,
   );
+
+  /// The `schedulePetReminder` operation.
   Future<void> schedulePetReminder(
     int petId,
     PetLabel? petLabel,
     SchedulePetReminderOptions options,
   );
 
+  /// The `schedulePetReminder` operation with its status code, headers and body.
   Future<ApiResult<void>> schedulePetReminderWithHttpInfo(
     int petId,
     PetLabel? petLabel,
     SchedulePetReminderOptions options,
   );
+
+  /// The `searchPetsByOwner` operation.
   Future<PetNotePage> searchPetsByOwner(SearchPetsByOwnerOptions options);
 
+  /// The `searchPetsByOwner` operation with its status code, headers and body.
   Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(
     SearchPetsByOwnerOptions options,
   );
@@ -706,110 +837,142 @@ abstract interface class PetApiInterface {
   /// call of [searchPetsByOwnerWithHttpInfo], with the same options on each page.
   /// The value of the `cursor` option is where the list starts, and the
   /// page after each one is requested with the `following` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   Paginator<String, String> searchPetsByOwnerPages(
     SearchPetsByOwnerOptions options,
   );
+
+  /// The `setPetAvatar` operation.
   Future<void> setPetAvatar(
     int petId,
     SetPetAvatarRequest setPetAvatarRequest,
     SetPetAvatarOptions? options,
   );
 
+  /// The `setPetAvatar` operation with its status code, headers and body.
   Future<ApiResult<void>> setPetAvatarWithHttpInfo(
     int petId,
     SetPetAvatarRequest setPetAvatarRequest,
     SetPetAvatarOptions? options,
   );
+
+  /// The `setPetAvatarJpeg` operation.
   Future<void> setPetAvatarJpeg(
     int petId,
     BodySource body,
     SetPetAvatarJpegOptions? options,
   );
 
+  /// The `setPetAvatarJpeg` operation with its status code, headers and body.
   Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(
     int petId,
     BodySource body,
     SetPetAvatarJpegOptions? options,
   );
+
+  /// The `setPetAvatarPng` operation.
   Future<void> setPetAvatarPng(
     int petId,
     BodySource body,
     SetPetAvatarPngOptions? options,
   );
 
+  /// The `setPetAvatarPng` operation with its status code, headers and body.
   Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(
     int petId,
     BodySource body,
     SetPetAvatarPngOptions? options,
   );
+
+  /// The `setPetAvatarThumbnail` operation.
   Future<void> setPetAvatarThumbnail(
     int petId,
     SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
     SetPetAvatarThumbnailOptions? options,
   );
 
+  /// The `setPetAvatarThumbnail` operation with its status code, headers and body.
   Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(
     int petId,
     SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
     SetPetAvatarThumbnailOptions? options,
   );
+
+  /// The `setPetPreferences` operation.
   Future<ApiResponse> setPetPreferences(
     int petId,
     SetPetPreferencesOptions options,
   );
 
+  /// The `setPetPreferences` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(
     int petId,
     SetPetPreferencesOptions options,
   );
+
+  /// The `updatePet` operation.
   Future<Pet> updatePet(int petId, Pet pet, UpdatePetOptions? options);
 
+  /// The `updatePet` operation with its status code, headers and body.
   Future<ApiResult<Pet>> updatePetWithHttpInfo(
     int petId,
     Pet pet,
     UpdatePetOptions? options,
   );
+
+  /// The `updatePetProfile` operation.
   Future<void> updatePetProfile(
     int petId,
     PetProfileUpdate petProfileUpdate,
     UpdatePetProfileOptions? options,
   );
 
+  /// The `updatePetProfile` operation with its status code, headers and body.
   Future<ApiResult<void>> updatePetProfileWithHttpInfo(
     int petId,
     PetProfileUpdate petProfileUpdate,
     UpdatePetProfileOptions? options,
   );
+
+  /// The `uploadPetCertificate` operation.
   Future<ApiResponse> uploadPetCertificate(
     int petId,
     UploadPetCertificateOptions options,
   );
 
+  /// The `uploadPetCertificate` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(
     int petId,
     UploadPetCertificateOptions options,
   );
+
+  /// The `uploadPetDocument` operation.
   Future<ApiResponse> uploadPetDocument(
     int petId,
     UploadPetDocumentOptions options,
   );
 
+  /// The `uploadPetDocument` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(
     int petId,
     UploadPetDocumentOptions options,
   );
+
+  /// The `uploadPetDocumentOctet` operation.
   Future<ApiResponse> uploadPetDocumentOctet(
     int petId,
     BodySource body,
     UploadPetDocumentOctetOptions? options,
   );
 
+  /// The `uploadPetDocumentOctet` operation with its status code, headers and body.
   Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(
     int petId,
     BodySource body,
     UploadPetDocumentOctetOptions? options,
   );
+
+  /// The `uploadPetScan` operation.
   Future<ByteStream> uploadPetScan(
     int petId,
     BodySource body,
@@ -817,6 +980,7 @@ abstract interface class PetApiInterface {
     String? requestContentType,
   ]);
 
+  /// The `uploadPetScan` operation with its status code, headers and body.
   Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(
     int petId,
     BodySource body,
@@ -842,8 +1006,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   });
 
   /// Add a new pet to the store
-  /// `pet` Create a new pet in the store
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `pet` Create a new pet in the store (required)
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<Pet> addPet(Pet pet, AddPetOptions? options) async {
@@ -865,7 +1029,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the addPet operation and returns the full API result.
+  /// Add a new pet to the store, with its status code, headers and body.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<ApiResult<Pet>> addPetWithHttpInfo(
@@ -910,7 +1074,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Add a label to a pet
   /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> addPetLabel(
@@ -921,7 +1085,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await addPetLabelWithHttpInfo(petId, petLabel, options);
   }
 
-  /// Performs the addPetLabel operation and returns the full API result.
+  /// Add a label to a pet, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> addPetLabelWithHttpInfo(
@@ -987,8 +1151,8 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Add a label to a pet
   /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
-  /// `label` The label text.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `label` The label text. (required)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> addPetLabelForm(
@@ -998,7 +1162,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await addPetLabelFormWithHttpInfo(petId, options);
   }
 
-  /// Performs the addPetLabelForm operation and returns the full API result.
+  /// Add a label to a pet, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> addPetLabelFormWithHttpInfo(
@@ -1086,7 +1250,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Add photos to the pet's gallery
   /// Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<List<Photo>> addPetPhotos(
@@ -1111,7 +1275,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the addPetPhotos operation and returns the full API result.
+  /// Add photos to the pet's gallery, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<List<Photo>>> addPetPhotosWithHttpInfo(
@@ -1202,7 +1366,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Record a treatment for a pet
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<PetTreatment> addPetTreatment(
     int petId,
@@ -1232,7 +1396,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the addPetTreatment operation and returns the full API result.
+  /// Record a treatment for a pet, with its status code, headers and body.
   @override
   Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(
     int petId,
@@ -1293,13 +1457,13 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Appends a note to a pet, where every option is optional and the body is a form
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<void> appendPetNote(int petId, AppendPetNoteOptions? options) async {
     await appendPetNoteWithHttpInfo(petId, options);
   }
 
-  /// Performs the appendPetNote operation and returns the full API result.
+  /// Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
   @override
   Future<ApiResult<void>> appendPetNoteWithHttpInfo(
     int petId,
@@ -1384,7 +1548,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Attach files in a multipart/mixed request
   /// Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<ApiResponse> attachPetFiles(
     int petId,
@@ -1409,7 +1573,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the attachPetFiles operation and returns the full API result.
+  /// Attach files in a multipart/mixed request, with its status code, headers and body.
   @override
   Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(
     int petId,
@@ -1500,7 +1664,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Upload an image whose content type the caller chooses
   /// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<ApiResponse> attachPetImage(
     int petId,
@@ -1525,7 +1689,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the attachPetImage operation and returns the full API result.
+  /// Upload an image whose content type the caller chooses, with its status code, headers and body.
   @override
   Future<ApiResult<ApiResponse>> attachPetImageWithHttpInfo(
     int petId,
@@ -1627,7 +1791,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Create an adoption request
   /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<Adoption> createAdoption(
     Adoption adoption,
@@ -1652,7 +1816,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the createAdoption operation and returns the full API result.
+  /// Create an adoption request, with its status code, headers and body.
   @override
   Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(
     Adoption adoption,
@@ -1698,16 +1862,16 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Deletes a pet
   /// Requires the OAuth scopes `pets:write` of `machineAuth`.
-  /// `petId` Pet id to delete
-  /// `apiKey` Session cookie used for authentication
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `petId` Pet id to delete (required)
+  /// `apiKey` Session cookie used for authentication (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<void> deletePet(int petId, DeletePetOptions? options) async {
     await deletePetWithHttpInfo(petId, options);
   }
 
-  /// Performs the deletePet operation and returns the full API result.
+  /// Deletes a pet, with its status code, headers and body.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<ApiResult<void>> deletePetWithHttpInfo(
@@ -1794,7 +1958,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Download a vet document
   /// Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -1827,7 +1991,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the downloadPetDocument operation and returns the full API result.
+  /// Download a vet document, with its status code, headers and body.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -1914,8 +2078,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// List pets born on a given date
-  /// `bornOn` Date of birth to match
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `bornOn` Date of birth to match (required)
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<List<Pet>> findPetsBornOn(
     DateTime bornOn,
@@ -1940,7 +2104,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the findPetsBornOn operation and returns the full API result.
+  /// List pets born on a given date, with its status code, headers and body.
   @override
   Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(
     DateTime bornOn,
@@ -2004,11 +2168,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Finds Pets by status
-  /// `status` Status values that need to be considered for filter
-  /// `filter` Filter criteria as key-value pairs
-  /// `bornAfter` Only return pets born on or after this date
-  /// `reportDate` Reference date for the report
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `status` Status values that need to be considered for filter (optional) (deprecated)
+  /// `filter` Filter criteria as key-value pairs (optional)
+  /// `bornAfter` Only return pets born on or after this date (optional)
+  /// `reportDate` Reference date for the report (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
   @Deprecated(
@@ -2035,7 +2199,8 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the findPetsByStatus operation and returns the full API result.
+  /// Finds Pets by status, with its status code, headers and body.
+  /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
   @Deprecated(
     'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
@@ -2137,8 +2302,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get external pet info
-  /// `server` the server to send the request to, or null for the default
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `server` The server to send the request to, or null for the default.
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<Pet> getExternalPetInfo(
     int petId,
@@ -2164,7 +2329,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getExternalPetInfo operation and returns the full API result.
+  /// Get external pet info, with its status code, headers and body.
   @override
   Future<ApiResult<Pet>> getExternalPetInfoWithHttpInfo(
     int petId,
@@ -2235,8 +2400,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get multi-server pet info
-  /// `server` the server to send the request to, or null for the default
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `server` The server to send the request to, or null for the default.
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<Pet> getMultiServerPetInfo(
     int petId,
@@ -2266,7 +2431,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getMultiServerPetInfo operation and returns the full API result.
+  /// Get multi-server pet info, with its status code, headers and body.
   @override
   Future<ApiResult<Pet>> getMultiServerPetInfoWithHttpInfo(
     int petId,
@@ -2338,7 +2503,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get the pet's profile photo
   /// Returns the raw image bytes of the pet's current avatar.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -2365,7 +2530,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetAvatar operation and returns the full API result.
+  /// Get the pet's profile photo, with its status code, headers and body.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -2431,7 +2596,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get the pet's avatar thumbnail as base64
   /// Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<Uint8List> getPetAvatarThumbnail(
@@ -2457,7 +2622,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetAvatarThumbnail operation and returns the full API result.
+  /// Get the pet's avatar thumbnail as base64, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(
@@ -2523,9 +2688,9 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Find pet by ID
   /// Returns a single pet
-  /// `petId` ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-  /// `server` the server to send the request to, or null for the default
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `petId` ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+  /// `server` The server to send the request to, or null for the default.
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// ### `petId` — Small breed ID
   /// A common small-breed pet identifier
   /// ```json
@@ -2568,7 +2733,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetById operation and returns the full API result.
+  /// Find pet by ID, with its status code, headers and body.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @Deprecated('This operation is deprecated.')
@@ -2642,7 +2807,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Look up a pet by name (simple string path param + required query)
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<Pet> getPetByName(String name, GetPetByNameOptions options) async {
     final result = await getPetByNameWithHttpInfo(name, options);
@@ -2663,7 +2828,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetByName operation and returns the full API result.
+  /// Look up a pet by name (simple string path param + required query), with its status code, headers and body.
   @override
   Future<ApiResult<Pet>> getPetByNameWithHttpInfo(
     String name,
@@ -2762,7 +2927,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Look up a pet by note (required query parameters whose value may be null)
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<Pet> getPetByNote(GetPetByNoteOptions options) async {
     final result = await getPetByNoteWithHttpInfo(options);
@@ -2783,7 +2948,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetByNote operation and returns the full API result.
+  /// Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
   @override
   Future<ApiResult<Pet>> getPetByNoteWithHttpInfo(
     GetPetByNoteOptions options,
@@ -2864,7 +3029,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get the pet's passport
   /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<PetPassport> getPetPassport(
@@ -2890,7 +3055,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetPassport operation and returns the full API result.
+  /// Get the pet's passport, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(
@@ -2957,7 +3122,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get a photo or its metadata
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -2985,7 +3150,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetPhoto operation and returns the full API result.
+  /// Get a photo or its metadata, with its status code, headers and body.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -3073,7 +3238,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get a photo or its metadata
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -3102,7 +3267,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetPhotoJpeg operation and returns the full API result.
+  /// Get a photo or its metadata, with its status code, headers and body.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -3190,7 +3355,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get a photo or its metadata
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -3219,7 +3384,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetPhotoPng operation and returns the full API result.
+  /// Get a photo or its metadata, with its status code, headers and body.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -3307,10 +3472,10 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get a <plain> "text" summary & it's short
   /// Returns '''plain''' text for /pets/#{id} and <b> & "c" it's done
-  /// `asOf` Summary date, sent as a matrix-style path segment
-  /// `session` Session token: "a<b>" & it's required
-  /// `days` Extra dates to summarise
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `asOf` Summary date, sent as a matrix-style path segment (required)
+  /// `session` Session token: "a<b>" & it's required (required)
+  /// `days` Extra dates to summarise (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -3341,7 +3506,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetSummary operation and returns the full API result.
+  /// Get a <plain> "text" summary & it's short, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<String>> getPetSummaryWithHttpInfo(
@@ -3467,10 +3632,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get a tag for a pet
-  /// `revision` Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon.
-  /// `criteria` Object-valued query parameter, form style exploded (the OAS default for query)
-  /// `fingerprint` Opaque bytes, base64 on the wire (OAS format byte)
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `revision` Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon. (optional)
+  /// `criteria` Object-valued query parameter, form style exploded (the OAS default for query) (optional)
+  /// `fingerprint` Opaque bytes, base64 on the wire (OAS format byte) (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<Pet> getPetTag(
     int petId,
@@ -3495,7 +3660,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getPetTag operation and returns the full API result.
+  /// Get a tag for a pet, with its status code, headers and body.
   @override
   Future<ApiResult<Pet>> getPetTagWithHttpInfo(
     int petId,
@@ -3701,8 +3866,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get staging pet info
-  /// `server` the server to send the request to, or null for the default
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `server` The server to send the request to, or null for the default.
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<Pet> getStagingPetInfo(
     int petId,
@@ -3728,7 +3893,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the getStagingPetInfo operation and returns the full API result.
+  /// Get staging pet info, with its status code, headers and body.
   @override
   Future<ApiResult<Pet>> getStagingPetInfoWithHttpInfo(
     int petId,
@@ -3799,7 +3964,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists archived pets; it looks paged, and the generator option says it is not
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetArchivePage> listPetArchive(ListPetArchiveOptions? options) async {
     final result = await listPetArchiveWithHttpInfo(options);
@@ -3821,7 +3986,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetArchive operation and returns the full API result.
+  /// Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
   @override
   Future<ApiResult<PetArchivePage>> listPetArchiveWithHttpInfo(
     ListPetArchiveOptions? options,
@@ -3875,10 +4040,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists the pet catalog one page at a time with a next-cursor token
-  /// `bucket` Bucket to filter the catalog by, an integer enum with non-contiguous values
-  /// `limit` The number of pets on a page
-  /// `cursor` Where to continue, as returned in next_cursor of the previous page
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `bucket` Bucket to filter the catalog by, an integer enum with non-contiguous values (optional)
+  /// `limit` The number of pets on a page (optional)
+  /// `cursor` Where to continue, as returned in next_cursor of the previous page (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetCatalogPage> listPetCatalog(ListPetCatalogOptions? options) async {
     final result = await listPetCatalogWithHttpInfo(options);
@@ -3900,7 +4065,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetCatalog operation and returns the full API result.
+  /// Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
   @override
   Future<ApiResult<PetCatalogPage>> listPetCatalogWithHttpInfo(
     ListPetCatalogOptions? options,
@@ -3988,7 +4153,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// call of [listPetCatalogWithHttpInfo], with the same options on each page.
   /// The value of the `cursor` option is where the list starts, and the
   /// page after each one is requested with the `next_cursor` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options) {
     final pageOptions = options ?? const ListPetCatalogOptions();
@@ -4006,7 +4171,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pet events; only the generator option says it is paged
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetEventPage> listPetEvents(ListPetEventsOptions? options) async {
     final result = await listPetEventsWithHttpInfo(options);
@@ -4027,7 +4192,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetEvents operation and returns the full API result.
+  /// Lists pet events; only the generator option says it is paged, with its status code, headers and body.
   @override
   Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(
     ListPetEventsOptions? options,
@@ -4087,7 +4252,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// call of [listPetEventsWithHttpInfo], with the same options on each page.
   /// The value of the `since` option is where the list starts, and the
   /// page after each one is requested with the `upto` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options) {
     final pageOptions = options ?? const ListPetEventsOptions();
@@ -4105,8 +4270,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists the pet feed one page at a time with a Link header
-  /// `limit` The number of pets on a page
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `limit` The number of pets on a page (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<List<Pet>> listPetFeed(ListPetFeedOptions? options) async {
     final result = await listPetFeedWithHttpInfo(options);
@@ -4127,7 +4292,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetFeed operation and returns the full API result.
+  /// Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
   @override
   Future<ApiResult<List<Pet>>> listPetFeedWithHttpInfo(
     ListPetFeedOptions? options,
@@ -4198,7 +4363,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// call of [listPetFeedWithHttpInfo], with the same options on each page.
   /// The page after each one is the `rel="next"` link of its `Link` header, followed only within
   /// the origin of the client.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? options) {
     final pageOptions = options ?? const ListPetFeedOptions();
@@ -4211,7 +4376,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetMatchPage> listPetMatches(ListPetMatchesOptions? options) async {
     final result = await listPetMatchesWithHttpInfo(options);
@@ -4233,7 +4398,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetMatches operation and returns the full API result.
+  /// Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
   @override
   Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(
     ListPetMatchesOptions? options,
@@ -4287,8 +4452,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pets with the URL of the next page in the body
-  /// `limit` The number of pets on a page
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `limit` The number of pets on a page (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetNextUrlPage> listPetNextUrl(ListPetNextUrlOptions? options) async {
     final result = await listPetNextUrlWithHttpInfo(options);
@@ -4310,7 +4475,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetNextUrl operation and returns the full API result.
+  /// Lists pets with the URL of the next page in the body, with its status code, headers and body.
   @override
   Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(
     ListPetNextUrlOptions? options,
@@ -4382,7 +4547,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// call of [listPetNextUrlWithHttpInfo], with the same options on each page.
   /// The page after each one is the URL in its `next_url` property,
   /// followed only within the origin of the client.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options) {
     final pageOptions = options ?? const ListPetNextUrlOptions();
@@ -4396,7 +4561,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetNotePage> listPetNotes(ListPetNotesOptions? options) async {
     final result = await listPetNotesWithHttpInfo(options);
@@ -4417,7 +4582,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetNotes operation and returns the full API result.
+  /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
   @override
   Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(
     ListPetNotesOptions? options,
@@ -4477,7 +4642,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// call of [listPetNotesWithHttpInfo], with the same options on each page.
   /// The value of the `pos` option is where the list starts, and the
   /// page after each one is requested with the `following` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options) {
     final pageOptions = options ?? const ListPetNotesOptions();
@@ -4495,9 +4660,9 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pets by offset and limit; the list ends on an empty page
-  /// `offset` The offset of the first pet on the page
-  /// `limit` The number of pets on a page
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `offset` The offset of the first pet on the page (optional)
+  /// `limit` The number of pets on a page (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetOffsetPage> listPetOffsets(ListPetOffsetsOptions? options) async {
     final result = await listPetOffsetsWithHttpInfo(options);
@@ -4519,7 +4684,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetOffsets operation and returns the full API result.
+  /// Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
   @override
   Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(
     ListPetOffsetsOptions? options,
@@ -4594,7 +4759,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// The value of the `offset` option is the offset of the first
   /// item, and each page after one is requested at the offset past the items it received. The list ends on an
   /// empty page or when its `has_more` is false.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Paginator<Pet, int> listPetOffsetsPages(ListPetOffsetsOptions? options) {
     final pageOptions = options ?? const ListPetOffsetsOptions();
@@ -4612,9 +4777,9 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pets one numbered page at a time; the list ends on an empty page
-  /// `page` The number of the page, from 1
-  /// `perPage` The number of pets on a page
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `page` The number of the page, from 1 (optional)
+  /// `perPage` The number of pets on a page (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetPageNumberPage> listPetPageNumbers(
     ListPetPageNumbersOptions? options,
@@ -4638,7 +4803,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetPageNumbers operation and returns the full API result.
+  /// Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
   @override
   Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(
     ListPetPageNumbersOptions? options,
@@ -4713,7 +4878,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// The value of the `page` option is the page number of the first
   /// request, and each page after one is requested with the next page number. The list ends on an empty
   /// page or when its `has_more` is false.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Paginator<Pet, int> listPetPageNumbersPages(
     ListPetPageNumbersOptions? options,
@@ -4733,9 +4898,9 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pets after the id of the last one; the has_more flag says when the list ends
-  /// `startingAfter` The id of the last pet of the previous page
-  /// `limit` The number of pets on a page
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `startingAfter` The id of the last pet of the previous page (optional)
+  /// `limit` The number of pets on a page (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetAfterPage> listPetsAfter(ListPetsAfterOptions? options) async {
     final result = await listPetsAfterWithHttpInfo(options);
@@ -4756,7 +4921,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the listPetsAfter operation and returns the full API result.
+  /// Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
   @override
   Future<ApiResult<PetAfterPage>> listPetsAfterWithHttpInfo(
     ListPetsAfterOptions? options,
@@ -4831,7 +4996,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// The value of the `starting_after` option is where the list starts, the
   /// page after each one is requested with the `last_id` it returned,
   /// and the list ends when its `has_more` is false.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options) {
     final pageOptions = options ?? const ListPetsAfterOptions();
@@ -4850,7 +5015,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Post a note in either JSON or XML
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<void> postNote(
     PostNoteRequest postNoteRequest,
@@ -4859,7 +5024,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await postNoteWithHttpInfo(postNoteRequest, options);
   }
 
-  /// Performs the postNote operation and returns the full API result.
+  /// Post a note in either JSON or XML, with its status code, headers and body.
   @override
   Future<ApiResult<void>> postNoteWithHttpInfo(
     PostNoteRequest postNoteRequest,
@@ -4896,7 +5061,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Post a note in either JSON or XML
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<void> postNoteXml(
     PostNoteRequest postNoteRequest,
@@ -4905,7 +5070,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await postNoteXmlWithHttpInfo(postNoteRequest, options);
   }
 
-  /// Performs the postNoteXml operation and returns the full API result.
+  /// Post a note in either JSON or XML, with its status code, headers and body.
   @override
   Future<ApiResult<void>> postNoteXmlWithHttpInfo(
     PostNoteRequest postNoteRequest,
@@ -4944,7 +5109,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Reads a pet as a machine client
   /// Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
   /// Requires the OAuth scopes `pets:read` of `machineAuth`.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<Pet> readPetAsMachine(
@@ -4970,7 +5135,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the readPetAsMachine operation and returns the full API result.
+  /// Reads a pet as a machine client, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(
@@ -5037,7 +5202,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<void> recordPetCatalogEntry(
     int petId,
@@ -5052,7 +5217,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
-  /// Performs the recordPetCatalogEntry operation and returns the full API result.
+  /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
   @override
   Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(
     int petId,
@@ -5118,7 +5283,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Registers a callback for a pet, with a uri query parameter and a required uri form field
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<void> registerPetWebhook(
     int petId,
@@ -5127,7 +5292,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await registerPetWebhookWithHttpInfo(petId, options);
   }
 
-  /// Performs the registerPetWebhook operation and returns the full API result.
+  /// Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
   @override
   Future<ApiResult<void>> registerPetWebhookWithHttpInfo(
     int petId,
@@ -5248,7 +5413,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Schedule a reminder for a pet
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> schedulePetReminder(
@@ -5259,7 +5424,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await schedulePetReminderWithHttpInfo(petId, petLabel, options);
   }
 
-  /// Performs the schedulePetReminder operation and returns the full API result.
+  /// Schedule a reminder for a pet, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> schedulePetReminderWithHttpInfo(
@@ -5358,11 +5523,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
-  /// `owner` The owner of the pets to search for; a manager is written `"the boss"` in the records.
-  /// `tags` Tags the pets must carry.
-  /// `ids` Pet ids to match.
-  /// `owners` Tag objects the pets must match.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `owner` The owner of the pets to search for; a manager is written `"the boss"` in the records. (required)
+  /// `tags` Tags the pets must carry. (optional)
+  /// `ids` Pet ids to match. (optional)
+  /// `owners` Tag objects the pets must match. (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Future<PetNotePage> searchPetsByOwner(
     SearchPetsByOwnerOptions options,
@@ -5386,7 +5551,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the searchPetsByOwner operation and returns the full API result.
+  /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
   @override
   Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(
     SearchPetsByOwnerOptions options,
@@ -5509,7 +5674,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// call of [searchPetsByOwnerWithHttpInfo], with the same options on each page.
   /// The value of the `cursor` option is where the list starts, and the
   /// page after each one is requested with the `following` it returned.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   @override
   Paginator<String, String> searchPetsByOwnerPages(
     SearchPetsByOwnerOptions options,
@@ -5530,7 +5695,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> setPetAvatar(
@@ -5541,7 +5706,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await setPetAvatarWithHttpInfo(petId, setPetAvatarRequest, options);
   }
 
-  /// Performs the setPetAvatar operation and returns the full API result.
+  /// Set the pet's profile photo, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> setPetAvatarWithHttpInfo(
@@ -5607,7 +5772,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> setPetAvatarJpeg(
@@ -5618,7 +5783,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await setPetAvatarJpegWithHttpInfo(petId, body, options);
   }
 
-  /// Performs the setPetAvatarJpeg operation and returns the full API result.
+  /// Set the pet's profile photo, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(
@@ -5685,7 +5850,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> setPetAvatarPng(
@@ -5696,7 +5861,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await setPetAvatarPngWithHttpInfo(petId, body, options);
   }
 
-  /// Performs the setPetAvatarPng operation and returns the full API result.
+  /// Set the pet's profile photo, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(
@@ -5763,7 +5928,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Set the pet's avatar thumbnail as base64
   /// Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> setPetAvatarThumbnail(
@@ -5778,7 +5943,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
-  /// Performs the setPetAvatarThumbnail operation and returns the full API result.
+  /// Set the pet's avatar thumbnail as base64, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(
@@ -5844,7 +6009,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Update a pet's notification preferences
   /// Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResponse> setPetPreferences(
@@ -5870,7 +6035,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the setPetPreferences operation and returns the full API result.
+  /// Update a pet's notification preferences, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(
@@ -6010,9 +6175,9 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Update an existing pet
-  /// `petId` ID of pet to update
-  /// `pet` Pet object that needs to be updated
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `petId` ID of pet to update (required)
+  /// `pet` Pet object that needs to be updated (required)
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @override
@@ -6035,7 +6200,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the updatePet operation and returns the full API result.
+  /// Update an existing pet, with its status code, headers and body.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @override
@@ -6103,8 +6268,8 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Update a part of a pet's profile
   /// A property that is left out keeps its value, and a property that is null is cleared.
-  /// `petId` ID of the pet to update
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `petId` ID of the pet to update (required)
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<void> updatePetProfile(
     int petId,
@@ -6114,7 +6279,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     await updatePetProfileWithHttpInfo(petId, petProfileUpdate, options);
   }
 
-  /// Performs the updatePetProfile operation and returns the full API result.
+  /// Update a part of a pet's profile, with its status code, headers and body.
   @override
   Future<ApiResult<void>> updatePetProfileWithHttpInfo(
     int petId,
@@ -6179,7 +6344,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Upload the pet's adoption certificate
   /// Attaches a single adoption certificate document. No metadata fields are required alongside the file.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResponse> uploadPetCertificate(
@@ -6205,7 +6370,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the uploadPetCertificate operation and returns the full API result.
+  /// Upload the pet's adoption certificate, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(
@@ -6290,7 +6455,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Attach a vet document or health record
   /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResponse> uploadPetDocument(
@@ -6316,7 +6481,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the uploadPetDocument operation and returns the full API result.
+  /// Attach a vet document or health record, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(
@@ -6419,7 +6584,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Attach a vet document or health record
   /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResponse> uploadPetDocumentOctet(
@@ -6450,7 +6615,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the uploadPetDocumentOctet operation and returns the full API result.
+  /// Attach a vet document or health record, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(
@@ -6519,8 +6684,8 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Upload a scan of the pet's paperwork
   /// Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
-  /// `body` The scanned paperwork
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `body` The scanned paperwork (required)
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -6554,7 +6719,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     return data;
   }
 
-  /// Performs the uploadPetScan operation and returns the full API result.
+  /// Upload a scan of the pet's paperwork, with its status code, headers and body.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.

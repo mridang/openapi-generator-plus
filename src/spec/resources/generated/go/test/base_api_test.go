@@ -1012,7 +1012,7 @@ func TestBaseApi_QueryParametersAreAppendedToTheRequestURL(t *testing.T) {
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
 	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
-	status := options.FindPetsByStatusStatusAvailable
+	status := "available"
 	_, _ = api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status})
 	if !strings.Contains(client.capturedURL, "status=available") {
 		t.Errorf("expected URL to contain status=available, got %q", client.capturedURL)
@@ -1082,7 +1082,7 @@ func TestBaseApi_IncludesEmptyValueParamInQueryStringWhenValueIsEmptyString(t *t
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
 	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
-	emptyStr := options.FindPetsByStatusStatus("")
+	emptyStr := ""
 	_, _ = api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &emptyStr})
 	if !strings.Contains(client.capturedURL, "status=") {
 		t.Errorf("expected URL to contain status= for empty string allowEmptyValue param, got %q", client.capturedURL)
@@ -1357,7 +1357,7 @@ func TestBaseApi_SerializesBooleanQueryParams(t *testing.T) {
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
 	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
-	status := options.FindPetsByStatusStatus("true")
+	status := "true"
 	_, _ = api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status})
 	if !strings.Contains(client.capturedURL, "status=true") {
 		t.Errorf("expected URL to contain status=true, got %q", client.capturedURL)
@@ -2536,7 +2536,7 @@ func TestBaseApi_QueryFormAndMultipartPartsAreSentInDeclarationOrder(t *testing.
 	}
 	defer func() { _ = file.Close() }()
 	_, _ = file.WriteString("data")
-	docType, notes := options.UploadPetDocumentDocumentType("passport"), "n"
+	docType, notes := "passport", "n"
 	_, _ = api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{
 		File: petstore.BodyFromReader(file), DocumentType: &docType, Notes: &notes,
 	})
@@ -4401,7 +4401,7 @@ func TestBaseApi_StartIsCalledOncePerCallWithTheOperationIdMethodAndURLWithoutIt
 	defer server.Close()
 	hook := &hookRecorder{}
 	api := hookedApi(t, server.URL, hook, nil, nil)
-	status := options.FindPetsByStatusStatusSold
+	status := "sold"
 
 	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -4795,7 +4795,7 @@ func TestBaseApi_TheUrlGivenToTheHookNeverCarriesTheQueryStringOrTheFragment(t *
 	hook := &hookRecorder{}
 	api, stub := hookedStubApi("https://api.example.com/base", hook)
 	stub.body = "[]"
-	status := options.FindPetsByStatusStatusSold
+	status := "sold"
 
 	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -5829,7 +5829,7 @@ func TestBaseApi_AnOperationsQueryParameterIsSerializedWhenNoAuthenticatorIsConf
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
 	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
-	status := options.FindPetsByStatusStatusAvailable
+	status := "available"
 	_, _ = api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status})
 	if !strings.Contains(client.capturedURL, "status=available") {
 		t.Errorf("expected URL to contain status=available, got %q", client.capturedURL)
@@ -6196,6 +6196,26 @@ func TestBaseApi_ABinaryResultKeepsTheBytesOfAJSONBody(t *testing.T) {
 		}
 		if got, err := stream.ReadAll(); err != nil || string(got) != body {
 			t.Errorf("expected the bytes %s, got %s (%v)", body, got, err)
+		}
+	}
+}
+
+// bhv: serialization860
+func TestBaseApi_ABinaryResultKeepsTheBytesOfAJSONBodyAndOnlyAJSONStringIsDecodedAsBase64(t *testing.T) {
+	t.Parallel()
+	for body, bytes := range map[string]string{`"dGVzdA=="`: "test", "[1,2,3]": "[1,2,3]", "5": "5", "true": "true", "null": "null"} {
+		server, _ := answering(t, "application/json", body)
+		config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
+		api := petstore.NewPetApi(nil, config, nil, petstore.Credentials{})
+		stream, err := api.GetPetAvatar(context.Background(), 1)
+		if err != nil {
+			t.Fatalf("%s: unexpected error: %v", body, err)
+		}
+		if got, err := stream.ReadAll(); err != nil || string(got) != body {
+			t.Errorf("expected the bytes %s, got %s (%v)", body, got, err)
+		}
+		if got, err := api.GetPetAvatarThumbnail(context.Background(), 1); err != nil || string(got) != bytes {
+			t.Errorf("expected the bytes %s, got %s (%v)", bytes, got, err)
 		}
 	}
 }

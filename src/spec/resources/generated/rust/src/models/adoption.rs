@@ -99,7 +99,7 @@ fn default_fee_usd() -> Option<f64> {
     Some(0.5)
 }
 
-/// Adoption An adoption request for a pet
+/// An adoption request for a pet
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Adoption {
     #[serde(

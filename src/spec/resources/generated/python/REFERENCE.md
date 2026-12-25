@@ -1100,6 +1100,19 @@ async def call(client: Client) -> None:
             print(item)
 ```
 
+### `export_shelves`
+
+`GET /store/shelf-export`
+
+Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+```python file
+from petstore_client.client import Client
+
+async def call(client: Client) -> None:
+    await client.store.export_shelves()
+```
+
 ### `follow_orders`
 
 `GET /store/orders/feed`

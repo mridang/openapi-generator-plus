@@ -113,24 +113,36 @@ export class {{serverVariantTypeName}} extends {{serverTypeName}} {
 export interface {{apiInterfaceName}} {
 {{#operation}}
 {{#vendorExtensions.nodeView.streamOnlyBlocks}}
+  /**
+   * The `{{operationId}}` operation as a stream; it has no buffered form.
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-  /** @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}} */
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
+   */
   {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}>;
 {{/vendorExtensions.nodeView.streamOnlyBlocks}}
 {{#vendorExtensions.nodeView.requestBlocks}}
+  /**
+   * The `{{operationId}}` operation.
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-  /** @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}} */
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
+   */
   {{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}>;
+  /**
+   * The `{{operationId}}` operation with its status code, headers and body.
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-  /** @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}} */
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
+   */
   {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>>;
 {{#vendorExtensions.nodeView.pagesBlocks}}
+  /**
+   * The items of the `{{operationId}}` operation, read page by page.
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-  /** @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}} */
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
+   */
   {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}};
 {{/vendorExtensions.nodeView.pagesBlocks}}
 {{/vendorExtensions.nodeView.requestBlocks}}
@@ -232,7 +244,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * {{{.}}}
 {{/vendorExtensions.nodeView.responseSummaryLines}}
 {{>api/operation_doc_examples}}
-{{>api/operation_param_docs}}   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+{{>api/operation_param_docs}}   * @param requestOptions {{{vendorExtensions.nodeView.settingsDoc}}} `signal` cancels the call, and `rawBody` adds fields to its body.
 {{#vendorExtensions.nodeView.returnTypeLines}}
    * @return {{{.}}}
 {{/vendorExtensions.nodeView.returnTypeLines}}
@@ -271,8 +283,8 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
   }
 
   /**
-   * {{&summary}} (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * {{{vendorExtensions.nodeView.httpInfoSummary}}}
+   * @param requestOptions {{{vendorExtensions.nodeView.settingsDoc}}} `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
 {{>api/operation_throws_docs}}
 {{#vendorExtensions.nodeView.stageTags}}
@@ -281,6 +293,9 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
    * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
+{{#vendorExtensions.nodeView.externalDocLines}}
+   * @see {@link {{{url}}}} {{{descriptionLine}}}
+{{/vendorExtensions.nodeView.externalDocLines}}
    */
 {{#vendorExtensions.nodeView.urlPagedBlocks}}
   async {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {

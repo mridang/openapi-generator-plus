@@ -61,7 +61,7 @@ class ReadingShape {
         'Cannot serialize ReadingShape: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is List<String> || v is Map<String, String> || false)) {
       throw SerializationException(
         'Cannot serialize ReadingShape: ${v.runtimeType} is not a variant of ReadingShape',

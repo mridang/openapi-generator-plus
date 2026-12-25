@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.model.DocExamples;
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
@@ -58,7 +60,7 @@ final class KotlinApiViews {
                         + " type is used (defaults to the first declared content-type)" : null));
         out.put("selectsArguments", OptionalBlock.of(selects ? "requestContentType," : null));
         out.put("contentTypeArgument", contentTypeArgument(selects, String.valueOf(view.get("effectiveConsumes"))));
-        out.put("optionsDocLine", OptionalBlock.of(optionsDocLine(call.callHasOptions())));
+        out.put("optionsDocLine", OptionalBlock.of(call.callHasOptions() ? call.opOptionsDoc() : null));
         out.put("deprecatedDocs",
                 OptionalBlock.of(op.isDeprecated ? "@deprecated " + DecidedOperationView.of(op).opDeprecationDoc() : null));
         out.put("deprecatedAnnotations", OptionalBlock.of(
@@ -81,7 +83,7 @@ final class KotlinApiViews {
         final boolean servers = op.servers != null && !op.servers.isEmpty();
         out.put("serverOverrides", OptionalBlock.when(servers));
         out.put("serverDocs", OptionalBlock.of(servers
-                ? "@param server the server to send the request to; when null the default server is used" : null));
+                ? "@param server " + OperationProse.server("null") : null));
         out.put("notes", OptionalBlock.of(OptionalBlock.isSet(op.notes) ? comment.apply(op.notes) : null));
         out.put("scopeDocs", OptionalBlock.of(
                 OptionalBlock.isSet(call.callScopeSummary()) ? String.valueOf(view.get("scopesNote")) : null));
@@ -122,18 +124,6 @@ final class KotlinApiViews {
         out.put("recordSeparated", OptionalBlock.of(
                 !sse && call.callStreamRecordSeparated() ? "recordSeparated = true," : null));
         out.put("decoder", decoder(call.callStreamTyped(), streamItem));
-    }
-
-    /**
-     * The doc line of the options parameter: whether the call takes query, header, form and cookie options.
-     *
-     * @param hasOptions whether the call has options beside its per-call settings
-     * @return the text after the {@code options} param tag
-     */
-    static String optionsDocLine(boolean hasOptions) {
-        return hasOptions
-                ? "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody"
-                : "the per-call timeout, headers, maxRetries, rawQuery and rawBody";
     }
 
     /**
@@ -426,7 +416,7 @@ final class KotlinApiViews {
         final List<String> lines = new ArrayList<>();
         for (final Object entry : list(examples)) {
             final Map<?, ?> example = (Map<?, ?>) entry;
-            lines.add("Example — " + kdoc(example.get("summary")) + ": `" + kdoc(example.get("value")) + "`");
+            lines.add("Example — " + kdoc(DocExamples.label(example)) + ": `" + kdoc(example.get("value")) + "`");
         }
         return lines;
     }

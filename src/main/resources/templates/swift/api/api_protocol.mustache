@@ -8,10 +8,12 @@ import Foundation
 public protocol {{operations.apiInterfaceName}}: Sendable {
 {{#operations.operation}}
 {{#vendorExtensions.swiftView.when.streamOnly}}
+    /// The `{{operationId}}` operation as a stream; it has no buffered form.
 {{>api/deprecation}}
     func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: StreamOptions?) async throws -> {{{returnType}}}
 {{/vendorExtensions.swiftView.when.streamOnly}}
 {{#vendorExtensions.swiftView.when.calls}}
+    /// The `{{operationId}}` operation.
 {{>api/deprecation}}
 {{>api/api_protocol_calls}}
 {{/vendorExtensions.swiftView.when.calls}}

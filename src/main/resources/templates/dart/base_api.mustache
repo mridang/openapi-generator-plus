@@ -1385,7 +1385,7 @@ class BaseApi {
         final returnsBytes = returnType == 'List<int>' || returnType == 'Uint8List';
         final isJsonBody = _headerSelector.isJsonMime(responseContentType) ||
             (responseContentType.isEmpty && !returnsBytes);
-        if (isJsonBody && response.body.trim() == 'null') {
+        if (isJsonBody && !returnsBytes && response.body.trim() == 'null') {
           /* A bare JSON `null` is an absent body, not a value: leave data null
            * so the convenience method raises its uniform empty-body
            * ApiException, instead of the generated deserializer casting null
@@ -1402,8 +1402,7 @@ class BaseApi {
           if (inner is String) {
             data = decodeBase64(inner) as T?;
           } else {
-            /* Not a string literal (shouldn't happen for format:byte); fall
-             * back to the binary decode path below by treating it as raw. */
+            /* Any other JSON document is handed over as the bytes that arrived. */
             data = Uint8List.fromList(utf8.encode(response.body)) as T?;
           }
         } else if (returnsBytes) {
@@ -1424,6 +1423,10 @@ class BaseApi {
            * content-type defaults to JSON deserialization rather than dropping
            * the body, matching swift/node and the other SDKs. */
           data = decode(response.body);
+        } else if (deserializeByStatus != null && !_isTextContentType(responseContentType)) {
+          /* The transport carries a binary body as base64 text: it is handed over as the
+           * JSON string of a format: byte value, which decodes to the bytes. */
+          data = deserializeByStatus('"${response.body}"', response.statusCode);
         } else if (returnType == 'String' && _isTextContentType(responseContentType)) {
           data = response.body as T?;
         } else if (returnType == 'String') {

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.files;
 
+import io.github.mridang.codegen.generators.model.DocExamples;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import javax.annotation.Nullable;
 import java.util.Collection;
@@ -95,6 +96,11 @@ public final class DecidedViews {
         /** The summary, as prose. */
         public String docSummary() {
             return prose.apply(text("summary"));
+        }
+
+        /** The summary with the description in brackets, as prose, for an example that is written on one line. */
+        public String docLabel() {
+            return prose.apply(DocExamples.label(entry));
         }
 
         /** The description, as prose. */

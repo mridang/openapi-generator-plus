@@ -432,3 +432,4 @@ loop summaries
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+loop vendorExtensions.cs.plainSummaryTexts

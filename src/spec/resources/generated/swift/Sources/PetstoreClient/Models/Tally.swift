@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// Tally A count per label, or a medication
+/// A count per label, or a medication
 public struct Tally: Codable, @unchecked Sendable {
   private let _value: Any
 

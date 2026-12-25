@@ -1141,7 +1141,12 @@ abstract class BaseApi {
                     if (response.body.isNotEmpty() && decodeSuccess != null) {
                         // Several 2xx responses with different schemas: the status code, not the
                         // shape of the body, says which variant this body is.
-                        decodeSuccess(response.statusCode, response.body)
+                        // The transport carries a binary body as base64 text: it is handed over as the
+                        // JSON string of a format: byte value, which decodes to the bytes.
+                        decodeSuccess(
+                            response.statusCode,
+                            if (isTextResponseContentType(responseContentType)) response.body else "\"${response.body}\"",
+                        )
                     } else if (response.body.isNotEmpty() && T::class != Unit::class) {
                         if (T::class == ByteArray::class) {
                             // Binary return types must never be JSON-deserialized, even
@@ -1160,10 +1165,10 @@ abstract class BaseApi {
                             //   * binary content types: base64-encoded by the transport.
                             if (headerSelector.isJsonMime(responseContentType)) {
                                 val document = response.body.trimStart()
-                                if (document.startsWith("{") || document.startsWith("[")) {
-                                    // A JSON document (content negotiation answered the
-                                    // binary operation with its application/json variant):
-                                    // the caller gets its raw bytes.
+                                if (!document.startsWith("\"")) {
+                                    // Any JSON document but a string (content negotiation
+                                    // answered the binary operation with its application/json
+                                    // variant): the caller gets its raw bytes.
                                     response.body.toByteArray(Charsets.UTF_8) as T
                                 } else {
                                     val inner = objectSerializer.deserialize<String>(response.body) ?: ""

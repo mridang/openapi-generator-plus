@@ -1239,6 +1239,21 @@ function call(Client $client): void
 }
 ```
 
+### `exportShelves`
+
+`GET /store/shelf-export`
+
+Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+```php file
+use PetstoreClient\Client;
+
+function call(Client $client): void
+{
+    $client->store->exportShelves();
+}
+```
+
 ### `followOrders`
 
 `GET /store/orders/feed`

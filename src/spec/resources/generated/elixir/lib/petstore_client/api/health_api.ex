@@ -117,7 +117,7 @@ defmodule PetstoreClient.Api.HealthApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -173,7 +173,7 @@ defmodule PetstoreClient.Api.HealthApi do
   end
 
   @doc """
-  Same as `ping_health` but returns the full `ApiResult`.
+  Reports that the service is up, with a body that names no model, with its status code, headers and body.
   """
   @spec ping_health_with_http_info(
           t(),
@@ -237,7 +237,7 @@ defmodule PetstoreClient.Api.HealthApi do
   ## Parameters
     * `probe` - ProbeHealthProbeParameter
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -303,7 +303,7 @@ defmodule PetstoreClient.Api.HealthApi do
   end
 
   @doc """
-  Same as `probe_health` but returns the full `ApiResult`.
+  Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
   """
   @spec probe_health_with_http_info(
           t(),

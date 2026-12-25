@@ -1305,6 +1305,8 @@ public abstract class BaseApi
                     nameof(path)
                 );
             }
+            DefaultApiClient? sdkTransport = ApiClient as DefaultApiClient;
+            int? callBudget = timeout ?? sdkTransport?.CallTimeout;
             if (timeout.HasValue && effectiveAuth is not null)
             {
                 /* One end-to-end budget: time spent obtaining credentials counts against it, and a
@@ -1317,6 +1319,15 @@ public abstract class BaseApi
                     throw new NetworkTimeoutException("The call timed out before it was sent");
                 }
                 timeout = (int)remaining;
+            }
+            /* The replay after a 401 is part of the call, so it runs in the time and with the retries
+               that the first send leaves (D137, D1061). */
+            int? retryLimit = maxRetries ?? sdkTransport?.CallMaxRetries;
+            int retriesUsed = 0;
+            void CountRetry(RetryInfo retry)
+            {
+                retriesUsed++;
+                onRetry?.Invoke(retry);
             }
             ApiHttpResponse response;
             if (stream)
@@ -1331,7 +1342,7 @@ public abstract class BaseApi
                         timeout,
                         maxRetries,
                         idleTimeout,
-                        onRetry,
+                        CountRetry,
                         cancellationToken
                     )
                     .ConfigureAwait(false);
@@ -1352,7 +1363,7 @@ public abstract class BaseApi
                         () => BuildHeadersAsync(false),
                         timeout,
                         maxRetries,
-                        onRetry,
+                        CountRetry,
                         cancellationToken
                     )
                     .ConfigureAwait(false);
@@ -1406,6 +1417,13 @@ public abstract class BaseApi
                     {
                         /* The refused response is closed unread before the replay. */
                         await openStream.DisposeAsync().ConfigureAwait(false);
+                    }
+                    int? replayTimeout = TimeoutLeft(callBudget, budgetStart, method, requestUri);
+                    int? replayRetries = retryLimit.HasValue
+                        ? Math.Max(retryLimit.Value - retriesUsed, 0)
+                        : null;
+                    if (openStream is not null)
+                    {
                         openStream = await SendRecordingStreamAsync(
                                 ApiClient,
                                 method,
@@ -1413,8 +1431,8 @@ public abstract class BaseApi
                                 headers,
                                 requestBody,
                                 () => BuildHeadersAsync(false),
-                                timeout,
-                                maxRetries,
+                                replayTimeout,
+                                replayRetries,
                                 idleTimeout,
                                 onRetry,
                                 cancellationToken
@@ -1435,8 +1453,8 @@ public abstract class BaseApi
                                 headers,
                                 requestBody,
                                 () => BuildHeadersAsync(false),
-                                timeout,
-                                maxRetries,
+                                replayTimeout,
+                                replayRetries,
                                 onRetry,
                                 cancellationToken
                             )
@@ -1546,6 +1564,15 @@ public abstract class BaseApi
                                     ? response.Body
                                     : DecodeBinaryText(response.Body)
                             );
+                    }
+                    else if (
+                        decodeByStatus is not null
+                        && !IsTextResponseContentType(responseContentType)
+                    )
+                    {
+                        /* The transport carries a binary body as base64 text: it is handed over as the JSON
+                           string of a format: byte value, which decodes to the bytes. */
+                        data = decodeByStatus(response.StatusCode, $"\"{response.Body}\"");
                     }
                     else if (
                         responseContentType != null
@@ -1793,6 +1820,28 @@ public abstract class BaseApi
             ex.RecordRequest(method, requestUri.AbsolutePath);
             throw;
         }
+    }
+
+    /// <summary>
+    /// The milliseconds that are left of the timeout of a call for the replay after a 401, null for a
+    /// call without a timeout. A call whose timeout is spent sends nothing more.
+    /// </summary>
+    private int? TimeoutLeft(int? callBudget, long budgetStart, string method, Uri requestUri)
+    {
+        if (!callBudget.HasValue)
+        {
+            return null;
+        }
+        long left =
+            callBudget.Value
+            - (long)ApiClient.TimeProvider.GetElapsedTime(budgetStart).TotalMilliseconds;
+        if (left <= 0)
+        {
+            NetworkTimeoutException spent = new($"Request timed out after {callBudget.Value} ms");
+            spent.RecordRequest(method, requestUri.AbsolutePath);
+            throw spent;
+        }
+        return (int)left;
     }
 
     /// <summary>

@@ -90,7 +90,7 @@ defmodule PetstoreClient.Api.TasksApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -150,7 +150,7 @@ defmodule PetstoreClient.Api.TasksApi do
   end
 
   @doc """
-  Same as `get_current_task` but returns the full `ApiResult`.
+  The get_current_task operation, with its status code, headers and body.
   """
   @spec get_current_task_with_http_info(
           t(),

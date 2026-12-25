@@ -21,14 +21,19 @@ import 'options/probe_health_options.dart';
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
 abstract interface class HealthApiInterface {
+  /// The `pingHealth` operation.
   Future<String> pingHealth(PingHealthOptions? options);
 
+  /// The `pingHealth` operation with its status code, headers and body.
   Future<ApiResult<String>> pingHealthWithHttpInfo(PingHealthOptions? options);
+
+  /// The `probeHealth` operation.
   Future<String> probeHealth(
     ProbeHealthProbeParameter probe,
     ProbeHealthOptions? options,
   );
 
+  /// The `probeHealth` operation with its status code, headers and body.
   Future<ApiResult<String>> probeHealthWithHttpInfo(
     ProbeHealthProbeParameter probe,
     ProbeHealthOptions? options,
@@ -46,7 +51,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
   });
 
   /// Reports that the service is up, with a body that names no model
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -72,7 +77,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
     return data;
   }
 
-  /// Performs the pingHealth operation and returns the full API result.
+  /// Reports that the service is up, with a body that names no model, with its status code, headers and body.
   @override
   Future<ApiResult<String>> pingHealthWithHttpInfo(
     PingHealthOptions? options,
@@ -109,7 +114,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
   }
 
   /// Probes one component, whose path parameter is an inline union with no schema name
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -138,7 +143,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
     return data;
   }
 
-  /// Performs the probeHealth operation and returns the full API result.
+  /// Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
   @override
   Future<ApiResult<String>> probeHealthWithHttpInfo(
     ProbeHealthProbeParameter probe,

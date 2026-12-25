@@ -1183,6 +1183,20 @@ suspend fun call(client: Client) {
 }
 ```
 
+### `exportShelves`
+
+`GET /store/shelf-export`
+
+Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+```kotlin file
+import com.example.petstore.Client
+
+suspend fun call(client: Client) {
+    client.store.exportShelves()
+}
+```
+
 ### `followOrders`
 
 `GET /store/orders/feed`

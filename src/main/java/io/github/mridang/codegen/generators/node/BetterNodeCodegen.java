@@ -7,6 +7,7 @@ import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
+import io.github.mridang.codegen.rules.MultipleSuccessResponsesRule;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
@@ -116,18 +117,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
         setEnumUnknownDefaultCase(true);
 
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "URL of the source repository, written to the package manifest and the README."));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "URL of the project home page, written to the package manifest and the README."));
-        cliOptions.add(CliOption.newString("authors",
-                "Authors of the package, written to the package manifest and the README."));
-        cliOptions.add(CliOption.newString("license",
-                "SPDX identifier of the package license (default: MIT). Same as licenseId."));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "URL of the documentation, written to the README."));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "URL of the issue tracker, written to the package manifest and the README."));
+        cliOptions.add(CliOption.newString("npmName",
+                "Name of the npm package, which also starts the default User-Agent (default: openapi-typescript-client)."));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
                 "Version of the generated npm package (default: 1.0.0).").defaultValue("1.0.0"));
     }
@@ -375,24 +366,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     @Override
     public void processOpts() {
-        // `license` is the SPDX identifier under its package-metadata name; the shared
-        // option that fills the manifest is `licenseId`, which wins when both are given.
-        if (additionalProperties.containsKey("license") && !additionalProperties.containsKey("licenseId")) {
-            additionalProperties.put("licenseId", additionalProperties.get("license"));
-        }
         super.processOpts();
         for (final String key : List.of("repositoryUrl", "homepageUrl", "authors", "issueTrackerUrl")) {
             final Object value = additionalProperties.get(key);
-            if (value != null && !value.toString().isBlank()) {
-                additionalProperties.put(key + "Json", jsonStringBody(value.toString().strip()));
-            } else {
-                additionalProperties.remove(key);
-            }
-        }
-        for (final String key : List.of("documentationUrl")) {
-            final Object value = additionalProperties.get(key);
-            if (value == null || value.toString().isBlank()) {
-                additionalProperties.remove(key);
+            if (value != null) {
+                additionalProperties.put(key + "Json", jsonStringBody(value.toString()));
             }
         }
         additionalProperties.put("perSchemeAuthExports", perSchemeAuthExports);
@@ -945,6 +923,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (node instanceof TypeNode.MapOf mapOf && !mapOf.freeForm()) {
             return "ObjectSerializer.deserializeMap(" + source + ", "
                     + elementDecoder(mapOf.value(), generated) + ")";
+        }
+        if (node instanceof TypeNode.Scalar scalar && scalar.kind() == TypeNode.ScalarKind.BYTES) {
+            return "ObjectSerializer.deserializeLeaf<Uint8Array>(" + source + ", 'byte')";
         }
         return source + " as " + type;
     }
@@ -1629,6 +1610,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (op.returnType == null || op.returnType.isEmpty()) {
             return "undefined";
         }
+        if (op.vendorExtensions.containsKey(MultipleSuccessResponsesRule.X_SUCCESS_RESPONSES)) {
+            return "'union'";
+        }
         final CodegenProperty property = op.returnProperty;
         if (property == null) {
             return "'model'";
@@ -1636,7 +1620,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (property.isBinary || property.isFile) {
             return "'binary'";
         }
-        if (property.isByteArray || !property.isString || property.isEnumRef) {
+        if (property.isByteArray) {
+            return "'byte'";
+        }
+        if (!property.isString || property.isEnumRef) {
             return "'model'";
         }
         return "'string'";

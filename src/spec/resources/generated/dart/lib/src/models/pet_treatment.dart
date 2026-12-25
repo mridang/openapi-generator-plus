@@ -98,7 +98,7 @@ class PetTreatment {
 
   static Object? _encodeVariant(Object? v) {
     if (v == null) return null;
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     try {
       return (v as dynamic).toJson();
     } catch (_) {

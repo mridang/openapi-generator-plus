@@ -1580,6 +1580,26 @@ public static class ExportOrdersSequenceStreamExample
 }
 ```
 
+### `ExportShelves`
+
+`GET /store/shelf-export`
+
+Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+```csharp file
+using PetstoreClient;
+using PetstoreClient.Api.Options;
+using PetstoreClient.Models;
+
+public static class ExportShelvesExample
+{
+    public static async global::System.Threading.Tasks.Task CallAsync(Client client)
+    {
+        await client.Store.ExportShelvesAsync();
+    }
+}
+```
+
 ### `FollowOrders`
 
 `GET /store/orders/feed`

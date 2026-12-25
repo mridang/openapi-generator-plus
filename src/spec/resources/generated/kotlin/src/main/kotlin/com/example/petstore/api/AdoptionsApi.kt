@@ -52,7 +52,6 @@ class AdoptionsApi :
      * Create an adoption request
      * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
      * @param adoption  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Adoption
      * @throws ApiException if fails to make API call
      */
@@ -72,7 +71,9 @@ class AdoptionsApi :
             )
         }
 
-    /** Same as [createAdoption] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Create an adoption request, with its status code, headers and body.
+     */
     override suspend fun createAdoptionWithHttpInfo(
         adoption: Adoption,
         options: CreateAdoptionOptions?,
@@ -112,7 +113,7 @@ class AdoptionsApi :
 
     /**
      * Finds Pets by status
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -132,7 +133,10 @@ class AdoptionsApi :
             )
         }
 
-    /** Same as [findPetsByStatus] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Finds Pets by status, with its status code, headers and body.
+     * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
+     */
     @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
     override suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions?): ApiResult<List<Pet>> {
         val callTimeout: Long? = options?.timeout
@@ -185,7 +189,7 @@ class AdoptionsApi :
      * Fetch the decision on an adoption
      * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
      * @param adoptionId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return AdoptionResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -206,7 +210,9 @@ class AdoptionsApi :
             )
         }
 
-    /** Same as [getAdoption] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Fetch the decision on an adoption, with its status code, headers and body.
+     */
     override suspend fun getAdoptionWithHttpInfo(
         adoptionId: Uuid,
         options: GetAdoptionOptions?,
@@ -259,7 +265,6 @@ class AdoptionsApi :
      * Upload the signed adoption contract
      * @param adoptionId  (required)
      * @param body  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -275,7 +280,9 @@ class AdoptionsApi :
         )
     }
 
-    /** Same as [uploadAdoptionContract] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Upload the signed adoption contract, with its status code, headers and body.
+     */
     override suspend fun uploadAdoptionContractWithHttpInfo(
         adoptionId: Uuid,
         body: BodySource,

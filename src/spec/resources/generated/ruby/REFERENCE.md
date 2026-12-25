@@ -1132,6 +1132,20 @@ ensure
 end
 ```
 
+### `export_shelves`
+
+`GET /store/shelf-export`
+
+Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+```ruby file
+require 'petstore_client'
+
+def call(client)
+  client.store.export_shelves
+end
+```
+
 ### `follow_orders`
 
 `GET /store/orders/feed`

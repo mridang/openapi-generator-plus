@@ -242,7 +242,6 @@ class PetApi :
     /**
      * Add a new pet to the store
      * @param pet Create a new pet in the store (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Pet
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -263,7 +262,9 @@ class PetApi :
             )
         }
 
-    /** Same as [addPet] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Add a new pet to the store, with its status code, headers and body.
+     */
     override suspend fun addPetWithHttpInfo(
         pet: Pet,
         options: AddPetOptions?,
@@ -306,7 +307,6 @@ class PetApi :
      * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
      * @param petId  (required)
      * @param petLabel  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -322,7 +322,9 @@ class PetApi :
         )
     }
 
-    /** Same as [addPetLabel] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Add a label to a pet, with its status code, headers and body.
+     */
     override suspend fun addPetLabelWithHttpInfo(
         petId: Long,
         petLabel: PetLabel,
@@ -371,7 +373,7 @@ class PetApi :
      * Add a label to a pet
      * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -385,7 +387,9 @@ class PetApi :
         )
     }
 
-    /** Same as [addPetLabelForm] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Add a label to a pet, with its status code, headers and body.
+     */
     override suspend fun addPetLabelFormWithHttpInfo(
         petId: Long,
         options: AddPetLabelFormOptions,
@@ -439,7 +443,7 @@ class PetApi :
      * Add photos to the pet's gallery
      * Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return List<Photo>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -460,7 +464,9 @@ class PetApi :
             )
         }
 
-    /** Same as [addPetPhotos] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Add photos to the pet's gallery, with its status code, headers and body.
+     */
     override suspend fun addPetPhotosWithHttpInfo(
         petId: Long,
         options: AddPetPhotosOptions,
@@ -522,7 +528,6 @@ class PetApi :
      * Record a treatment for a pet
      * @param petId  (required)
      * @param petTreatment  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetTreatment
      * @throws ApiException if fails to make API call
      */
@@ -544,7 +549,9 @@ class PetApi :
             )
         }
 
-    /** Same as [addPetTreatment] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Record a treatment for a pet, with its status code, headers and body.
+     */
     override suspend fun addPetTreatmentWithHttpInfo(
         petId: Long,
         petTreatment: PetTreatment,
@@ -594,7 +601,7 @@ class PetApi :
     /**
      * Appends a note to a pet, where every option is optional and the body is a form
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @throws ApiException if fails to make API call
      */
     override suspend fun appendPetNote(
@@ -607,7 +614,9 @@ class PetApi :
         )
     }
 
-    /** Same as [appendPetNote] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
+     */
     override suspend fun appendPetNoteWithHttpInfo(
         petId: Long,
         options: AppendPetNoteOptions?,
@@ -660,7 +669,7 @@ class PetApi :
      * Attach files in a multipart/mixed request
      * Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -680,7 +689,9 @@ class PetApi :
             )
         }
 
-    /** Same as [attachPetFiles] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Attach files in a multipart/mixed request, with its status code, headers and body.
+     */
     override suspend fun attachPetFilesWithHttpInfo(
         petId: Long,
         options: AttachPetFilesOptions,
@@ -741,7 +752,7 @@ class PetApi :
      * Upload an image whose content type the caller chooses
      * The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -761,7 +772,9 @@ class PetApi :
             )
         }
 
-    /** Same as [attachPetImage] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Upload an image whose content type the caller chooses, with its status code, headers and body.
+     */
     override suspend fun attachPetImageWithHttpInfo(
         petId: Long,
         options: AttachPetImageOptions,
@@ -827,7 +840,6 @@ class PetApi :
      * Create an adoption request
      * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
      * @param adoption  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Adoption
      * @throws ApiException if fails to make API call
      */
@@ -847,7 +859,9 @@ class PetApi :
             )
         }
 
-    /** Same as [createAdoption] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Create an adoption request, with its status code, headers and body.
+     */
     override suspend fun createAdoptionWithHttpInfo(
         adoption: Adoption,
         options: CreateAdoptionOptions?,
@@ -889,7 +903,7 @@ class PetApi :
      * Deletes a pet
      * Requires the OAuth scopes `pets:write` of `machineAuth`.
      * @param petId Pet id to delete (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      */
@@ -903,7 +917,9 @@ class PetApi :
         )
     }
 
-    /** Same as [deletePet] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Deletes a pet, with its status code, headers and body.
+     */
     override suspend fun deletePetWithHttpInfo(
         petId: Long,
         options: DeletePetOptions?,
@@ -969,7 +985,6 @@ class PetApi :
      * Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
      * @param petId  (required)
      * @param documentId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -992,7 +1007,9 @@ class PetApi :
             )
         }
 
-    /** Same as [downloadPetDocument] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Download a vet document, with its status code, headers and body.
+     */
     override suspend fun downloadPetDocumentWithHttpInfo(
         petId: Long,
         documentId: Long,
@@ -1042,7 +1059,6 @@ class PetApi :
     /**
      * List pets born on a given date
      * @param bornOn Date of birth to match (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      */
@@ -1062,7 +1078,9 @@ class PetApi :
             )
         }
 
-    /** Same as [findPetsBornOn] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * List pets born on a given date, with its status code, headers and body.
+     */
     override suspend fun findPetsBornOnWithHttpInfo(
         bornOn: LocalDate,
         options: FindPetsBornOnOptions?,
@@ -1107,7 +1125,7 @@ class PetApi :
 
     /**
      * Finds Pets by status
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1127,7 +1145,10 @@ class PetApi :
             )
         }
 
-    /** Same as [findPetsByStatus] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Finds Pets by status, with its status code, headers and body.
+     * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
+     */
     @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
     override suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions?): ApiResult<List<Pet>> {
         val callTimeout: Long? = options?.timeout
@@ -1179,8 +1200,7 @@ class PetApi :
     /**
      * Get external pet info
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
-     * @param server the server to send the request to; when null the default server is used
+     * @param server The server to send the request to, or null for the default.
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -1202,7 +1222,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getExternalPetInfo] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Get external pet info, with its status code, headers and body.
+     */
     override suspend fun getExternalPetInfoWithHttpInfo(
         petId: Long,
         server: GetExternalPetInfoServer?,
@@ -1255,8 +1277,7 @@ class PetApi :
     /**
      * Get multi-server pet info
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
-     * @param server the server to send the request to; when null the default server is used
+     * @param server The server to send the request to, or null for the default.
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -1278,7 +1299,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getMultiServerPetInfo] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Get multi-server pet info, with its status code, headers and body.
+     */
     override suspend fun getMultiServerPetInfoWithHttpInfo(
         petId: Long,
         server: GetMultiServerPetInfoServer?,
@@ -1332,7 +1355,6 @@ class PetApi :
      * Get the pet's profile photo
      * Returns the raw image bytes of the pet's current avatar.
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1353,7 +1375,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getPetAvatar] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Get the pet's profile photo, with its status code, headers and body.
+     */
     override suspend fun getPetAvatarWithHttpInfo(
         petId: Long,
         options: GetPetAvatarOptions?,
@@ -1397,7 +1421,6 @@ class PetApi :
      * Get the pet's avatar thumbnail as base64
      * Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ByteArray
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1418,7 +1441,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getPetAvatarThumbnail] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Get the pet's avatar thumbnail as base64, with its status code, headers and body.
+     */
     override suspend fun getPetAvatarThumbnailWithHttpInfo(
         petId: Long,
         options: GetPetAvatarThumbnailOptions?,
@@ -1465,11 +1490,10 @@ class PetApi :
      * Find pet by ID
      * Returns a single pet
      * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
-     * Example — Small breed ID: `1`
-     * Example — Large breed ID: `42`
-     * Example — Any id of a list kept in C:\users\Nina or under * / *: `7`
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
-     * @param server the server to send the request to; when null the default server is used
+     * Example — Small breed ID (A common small-breed pet identifier): `1`
+     * Example — Large breed ID (A common large-breed pet identifier): `42`
+     * Example — Any id of a list kept in C:\users\Nina or under * / * (An id read from C:\users\Nina, whatever the type * / * is): `7`
+     * @param server The server to send the request to, or null for the default.
      * @return Pet
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1495,7 +1519,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getPetById] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Find pet by ID, with its status code, headers and body.
+     */
     @Deprecated("This operation is deprecated.")
     override suspend fun getPetByIdWithHttpInfo(
         petId: Long,
@@ -1549,7 +1575,7 @@ class PetApi :
     /**
      * Look up a pet by name (simple string path param + required query)
      * @param name  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -1569,7 +1595,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getPetByName] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Look up a pet by name (simple string path param + required query), with its status code, headers and body.
+     */
     override suspend fun getPetByNameWithHttpInfo(
         name: String,
         options: GetPetByNameOptions,
@@ -1631,7 +1659,7 @@ class PetApi :
 
     /**
      * Look up a pet by note (required query parameters whose value may be null)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -1647,7 +1675,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getPetByNote] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
+     */
     override suspend fun getPetByNoteWithHttpInfo(options: GetPetByNoteOptions): ApiResult<Pet> {
         val callTimeout: Long? = options.timeout
         val callHeaders: Map<String, String>? = options.headers
@@ -1698,7 +1728,6 @@ class PetApi :
      * Get the pet's passport
      * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return PetPassport
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1719,7 +1748,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getPetPassport] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Get the pet's passport, with its status code, headers and body.
+     */
     override suspend fun getPetPassportWithHttpInfo(
         petId: Long,
         options: GetPetPassportOptions?,
@@ -1767,7 +1798,6 @@ class PetApi :
      * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
      * @param petId  (required)
      * @param photoId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1790,7 +1820,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getPetPhoto] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Get a photo or its metadata, with its status code, headers and body.
+     */
     override suspend fun getPetPhotoWithHttpInfo(
         petId: Long,
         photoId: Long,
@@ -1842,7 +1874,6 @@ class PetApi :
      * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
      * @param petId  (required)
      * @param photoId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1865,7 +1896,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getPetPhotoJpeg] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Get a photo or its metadata, with its status code, headers and body.
+     */
     override suspend fun getPetPhotoJpegWithHttpInfo(
         petId: Long,
         photoId: Long,
@@ -1917,7 +1950,6 @@ class PetApi :
      * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
      * @param petId  (required)
      * @param photoId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1940,7 +1972,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getPetPhotoPng] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Get a photo or its metadata, with its status code, headers and body.
+     */
     override suspend fun getPetPhotoPngWithHttpInfo(
         petId: Long,
         photoId: Long,
@@ -1995,7 +2029,7 @@ class PetApi :
      * `hello`
      * @param petId  (required)
      * @param asOf Summary date, sent as a matrix-style path segment (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return String
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2018,7 +2052,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getPetSummary] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Get a <plain> "text" summary & it's short, with its status code, headers and body.
+     */
     override suspend fun getPetSummaryWithHttpInfo(
         petId: Long,
         asOf: LocalDate,
@@ -2101,7 +2137,7 @@ class PetApi :
      * Get a tag for a pet
      * @param petId  (required)
      * @param tagName  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -2123,7 +2159,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getPetTag] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Get a tag for a pet, with its status code, headers and body.
+     */
     override suspend fun getPetTagWithHttpInfo(
         petId: Long,
         tagName: String,
@@ -2210,8 +2248,7 @@ class PetApi :
     /**
      * Get staging pet info
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
-     * @param server the server to send the request to; when null the default server is used
+     * @param server The server to send the request to, or null for the default.
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -2233,7 +2270,9 @@ class PetApi :
             )
         }
 
-    /** Same as [getStagingPetInfo] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Get staging pet info, with its status code, headers and body.
+     */
     override suspend fun getStagingPetInfoWithHttpInfo(
         petId: Long,
         server: GetStagingPetInfoServer?,
@@ -2285,7 +2324,7 @@ class PetApi :
 
     /**
      * Lists archived pets; it looks paged, and the generator option says it is not
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return PetArchivePage
      * @throws ApiException if fails to make API call
      */
@@ -2301,7 +2340,9 @@ class PetApi :
             )
         }
 
-    /** Same as [listPetArchive] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
+     */
     override suspend fun listPetArchiveWithHttpInfo(options: ListPetArchiveOptions?): ApiResult<PetArchivePage> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -2338,7 +2379,7 @@ class PetApi :
 
     /**
      * Lists the pet catalog one page at a time with a next-cursor token
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return PetCatalogPage
      * @throws ApiException if fails to make API call
      */
@@ -2354,7 +2395,9 @@ class PetApi :
             )
         }
 
-    /** Same as [listPetCatalog] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
+     */
     override suspend fun listPetCatalogWithHttpInfo(options: ListPetCatalogOptions?): ApiResult<PetCatalogPage> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -2404,7 +2447,7 @@ class PetApi :
      * The value of the `cursor` option is where the list
      * starts, and the page after each one is requested with the `next_cursor`
      * it returned.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return the paginator over the items
      */
     override fun listPetCatalogPages(options: ListPetCatalogOptions?): Paginator<Pet, String> {
@@ -2422,7 +2465,7 @@ class PetApi :
 
     /**
      * Lists pet events; only the generator option says it is paged
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return PetEventPage
      * @throws ApiException if fails to make API call
      */
@@ -2438,7 +2481,9 @@ class PetApi :
             )
         }
 
-    /** Same as [listPetEvents] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Lists pet events; only the generator option says it is paged, with its status code, headers and body.
+     */
     override suspend fun listPetEventsWithHttpInfo(options: ListPetEventsOptions?): ApiResult<PetEventPage> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -2482,7 +2527,7 @@ class PetApi :
      * The value of the `since` option is where the list
      * starts, and the page after each one is requested with the `upto`
      * it returned.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return the paginator over the items
      */
     override fun listPetEventsPages(options: ListPetEventsOptions?): Paginator<String, String> {
@@ -2500,7 +2545,7 @@ class PetApi :
 
     /**
      * Lists the pet feed one page at a time with a Link header
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      */
@@ -2516,7 +2561,9 @@ class PetApi :
             )
         }
 
-    /** Same as [listPetFeed] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
+     */
     override suspend fun listPetFeedWithHttpInfo(options: ListPetFeedOptions?): ApiResult<List<Pet>> = listPetFeedPage(options, null)
 
     // One page of the list: the first when pageUrl is null, else the URL the Link header named.
@@ -2569,7 +2616,7 @@ class PetApi :
      * ordinary call of [listPetFeedWithHttpInfo], with the same options on each page.
      * The page after each one is the `rel="next"` link of its `Link` header, followed only within
      * the origin of the client.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return the paginator over the items
      */
     override fun listPetFeedPages(options: ListPetFeedOptions?): Paginator<Pet, Unit> =
@@ -2582,7 +2629,7 @@ class PetApi :
 
     /**
      * Finds pets and their owners; two lists make it ambiguous, so it is not paged
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return PetMatchPage
      * @throws ApiException if fails to make API call
      */
@@ -2598,7 +2645,9 @@ class PetApi :
             )
         }
 
-    /** Same as [listPetMatches] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
+     */
     override suspend fun listPetMatchesWithHttpInfo(options: ListPetMatchesOptions?): ApiResult<PetMatchPage> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -2635,7 +2684,7 @@ class PetApi :
 
     /**
      * Lists pets with the URL of the next page in the body
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return PetNextUrlPage
      * @throws ApiException if fails to make API call
      */
@@ -2651,7 +2700,9 @@ class PetApi :
             )
         }
 
-    /** Same as [listPetNextUrl] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Lists pets with the URL of the next page in the body, with its status code, headers and body.
+     */
     override suspend fun listPetNextUrlWithHttpInfo(options: ListPetNextUrlOptions?): ApiResult<PetNextUrlPage> = listPetNextUrlPage(options, null)
 
     // One page of the list: the first when pageUrl is null, else the URL the Link header named.
@@ -2704,7 +2755,7 @@ class PetApi :
      * ordinary call of [listPetNextUrlWithHttpInfo], with the same options on each page.
      * The page after each one is the URL in its `next_url`
      * property, followed only within the origin of the client.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return the paginator over the items
      */
     override fun listPetNextUrlPages(options: ListPetNextUrlOptions?): Paginator<Pet, Unit> =
@@ -2718,7 +2769,7 @@ class PetApi :
 
     /**
      * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return PetNotePage
      * @throws ApiException if fails to make API call
      */
@@ -2734,7 +2785,9 @@ class PetApi :
             )
         }
 
-    /** Same as [listPetNotes] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
+     */
     override suspend fun listPetNotesWithHttpInfo(options: ListPetNotesOptions?): ApiResult<PetNotePage> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -2778,7 +2831,7 @@ class PetApi :
      * The value of the `pos` option is where the list
      * starts, and the page after each one is requested with the `following`
      * it returned.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return the paginator over the items
      */
     override fun listPetNotesPages(options: ListPetNotesOptions?): Paginator<String, String> {
@@ -2796,7 +2849,7 @@ class PetApi :
 
     /**
      * Lists pets by offset and limit; the list ends on an empty page
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return PetOffsetPage
      * @throws ApiException if fails to make API call
      */
@@ -2812,7 +2865,9 @@ class PetApi :
             )
         }
 
-    /** Same as [listPetOffsets] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
+     */
     override suspend fun listPetOffsetsWithHttpInfo(options: ListPetOffsetsOptions?): ApiResult<PetOffsetPage> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -2859,7 +2914,7 @@ class PetApi :
      * The value of the `offset` option is the offset of the
      * first item, and each page after one is requested at the offset past the items it received. The
      * list ends on an empty page or when its `hasMore` is false.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return the paginator over the items
      */
     override fun listPetOffsetsPages(options: ListPetOffsetsOptions?): Paginator<Pet, Int> {
@@ -2877,7 +2932,7 @@ class PetApi :
 
     /**
      * Lists pets one numbered page at a time; the list ends on an empty page
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return PetPageNumberPage
      * @throws ApiException if fails to make API call
      */
@@ -2893,7 +2948,9 @@ class PetApi :
             )
         }
 
-    /** Same as [listPetPageNumbers] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
+     */
     override suspend fun listPetPageNumbersWithHttpInfo(options: ListPetPageNumbersOptions?): ApiResult<PetPageNumberPage> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -2940,7 +2997,7 @@ class PetApi :
      * The value of the `page` option is the page number of
      * the first request, and each page after one is requested with the next page number. The list ends
      * on an empty page or when its `hasMore` is false.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return the paginator over the items
      */
     override fun listPetPageNumbersPages(options: ListPetPageNumbersOptions?): Paginator<Pet, Int> {
@@ -2958,7 +3015,7 @@ class PetApi :
 
     /**
      * Lists pets after the id of the last one; the has_more flag says when the list ends
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return PetAfterPage
      * @throws ApiException if fails to make API call
      */
@@ -2974,7 +3031,9 @@ class PetApi :
             )
         }
 
-    /** Same as [listPetsAfter] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
+     */
     override suspend fun listPetsAfterWithHttpInfo(options: ListPetsAfterOptions?): ApiResult<PetAfterPage> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -3021,7 +3080,7 @@ class PetApi :
      * The value of the `starting_after` option is where the list
      * starts, the page after each one is requested with the `last_id`
      * it returned, and the list ends when its `hasMore` is false.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return the paginator over the items
      */
     override fun listPetsAfterPages(options: ListPetsAfterOptions?): Paginator<Pet, String> {
@@ -3041,7 +3100,6 @@ class PetApi :
     /**
      * Post a note in either JSON or XML
      * @param postNoteRequest  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun postNote(
@@ -3054,7 +3112,9 @@ class PetApi :
         )
     }
 
-    /** Same as [postNote] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Post a note in either JSON or XML, with its status code, headers and body.
+     */
     override suspend fun postNoteWithHttpInfo(
         postNoteRequest: PostNoteRequest,
         options: PostNoteOptions?,
@@ -3093,7 +3153,6 @@ class PetApi :
     /**
      * Post a note in either JSON or XML
      * @param postNoteRequest  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun postNoteXml(
@@ -3106,7 +3165,9 @@ class PetApi :
         )
     }
 
-    /** Same as [postNoteXml] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Post a note in either JSON or XML, with its status code, headers and body.
+     */
     override suspend fun postNoteXmlWithHttpInfo(
         postNoteRequest: PostNoteRequest,
         options: PostNoteXmlOptions?,
@@ -3147,7 +3208,6 @@ class PetApi :
      * Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
      * Requires the OAuth scopes `pets:read` of `machineAuth`.
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Pet
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3168,7 +3228,9 @@ class PetApi :
             )
         }
 
-    /** Same as [readPetAsMachine] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Reads a pet as a machine client, with its status code, headers and body.
+     */
     override suspend fun readPetAsMachineWithHttpInfo(
         petId: Long,
         options: ReadPetAsMachineOptions?,
@@ -3215,7 +3277,6 @@ class PetApi :
      * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
      * @param petId  (required)
      * @param petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun recordPetCatalogEntry(
@@ -3230,7 +3291,9 @@ class PetApi :
         )
     }
 
-    /** Same as [recordPetCatalogEntry] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
+     */
     override suspend fun recordPetCatalogEntryWithHttpInfo(
         petId: Long,
         petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
@@ -3278,7 +3341,7 @@ class PetApi :
     /**
      * Registers a callback for a pet, with a uri query parameter and a required uri form field
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @throws ApiException if fails to make API call
      */
     override suspend fun registerPetWebhook(
@@ -3291,7 +3354,9 @@ class PetApi :
         )
     }
 
-    /** Same as [registerPetWebhook] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
+     */
     override suspend fun registerPetWebhookWithHttpInfo(
         petId: Long,
         options: RegisterPetWebhookOptions,
@@ -3349,7 +3414,7 @@ class PetApi :
      * Schedule a reminder for a pet
      * @param petId  (required)
      * @param petLabel  (optional)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3365,7 +3430,9 @@ class PetApi :
         )
     }
 
-    /** Same as [schedulePetReminder] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Schedule a reminder for a pet, with its status code, headers and body.
+     */
     override suspend fun schedulePetReminderWithHttpInfo(
         petId: Long,
         options: SchedulePetReminderOptions,
@@ -3419,7 +3486,7 @@ class PetApi :
 
     /**
      * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return PetNotePage
      * @throws ApiException if fails to make API call
      */
@@ -3435,7 +3502,9 @@ class PetApi :
             )
         }
 
-    /** Same as [searchPetsByOwner] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
+     */
     override suspend fun searchPetsByOwnerWithHttpInfo(options: SearchPetsByOwnerOptions): ApiResult<PetNotePage> {
         val callTimeout: Long? = options.timeout
         val callHeaders: Map<String, String>? = options.headers
@@ -3495,7 +3564,7 @@ class PetApi :
      * The value of the `cursor` option is where the list
      * starts, and the page after each one is requested with the `following`
      * it returned.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return the paginator over the items
      */
     override fun searchPetsByOwnerPages(options: SearchPetsByOwnerOptions): Paginator<String, String> {
@@ -3516,7 +3585,6 @@ class PetApi :
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param petId  (required)
      * @param setPetAvatarRequest  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3532,7 +3600,9 @@ class PetApi :
         )
     }
 
-    /** Same as [setPetAvatar] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Set the pet's profile photo, with its status code, headers and body.
+     */
     override suspend fun setPetAvatarWithHttpInfo(
         petId: Long,
         setPetAvatarRequest: SetPetAvatarRequest,
@@ -3582,7 +3652,6 @@ class PetApi :
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param petId  (required)
      * @param body  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3598,7 +3667,9 @@ class PetApi :
         )
     }
 
-    /** Same as [setPetAvatarJpeg] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Set the pet's profile photo, with its status code, headers and body.
+     */
     override suspend fun setPetAvatarJpegWithHttpInfo(
         petId: Long,
         body: BodySource,
@@ -3648,7 +3719,6 @@ class PetApi :
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param petId  (required)
      * @param body  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3664,7 +3734,9 @@ class PetApi :
         )
     }
 
-    /** Same as [setPetAvatarPng] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Set the pet's profile photo, with its status code, headers and body.
+     */
     override suspend fun setPetAvatarPngWithHttpInfo(
         petId: Long,
         body: BodySource,
@@ -3714,7 +3786,6 @@ class PetApi :
      * Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
      * @param petId  (required)
      * @param setPetAvatarThumbnailRequest  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3730,7 +3801,9 @@ class PetApi :
         )
     }
 
-    /** Same as [setPetAvatarThumbnail] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Set the pet's avatar thumbnail as base64, with its status code, headers and body.
+     */
     override suspend fun setPetAvatarThumbnailWithHttpInfo(
         petId: Long,
         setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
@@ -3779,7 +3852,7 @@ class PetApi :
      * Update a pet's notification preferences
      * Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3800,7 +3873,9 @@ class PetApi :
             )
         }
 
-    /** Same as [setPetPreferences] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Update a pet's notification preferences, with its status code, headers and body.
+     */
     override suspend fun setPetPreferencesWithHttpInfo(
         petId: Long,
         options: SetPetPreferencesOptions,
@@ -3897,7 +3972,6 @@ class PetApi :
      * Update an existing pet
      * @param petId ID of pet to update (required)
      * @param pet Pet object that needs to be updated (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Pet
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -3921,7 +3995,9 @@ class PetApi :
             )
         }
 
-    /** Same as [updatePet] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Update an existing pet, with its status code, headers and body.
+     */
     override suspend fun updatePetWithHttpInfo(
         petId: Long,
         pet: Pet,
@@ -3973,7 +4049,6 @@ class PetApi :
      * A property that is left out keeps its value, and a property that is null is cleared.
      * @param petId ID of the pet to update (required)
      * @param petProfileUpdate  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun updatePetProfile(
@@ -3988,7 +4063,9 @@ class PetApi :
         )
     }
 
-    /** Same as [updatePetProfile] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Update a part of a pet's profile, with its status code, headers and body.
+     */
     override suspend fun updatePetProfileWithHttpInfo(
         petId: Long,
         petProfileUpdate: PetProfileUpdate,
@@ -4037,7 +4114,7 @@ class PetApi :
      * Upload the pet's adoption certificate
      * Attaches a single adoption certificate document. No metadata fields are required alongside the file.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -4058,7 +4135,9 @@ class PetApi :
             )
         }
 
-    /** Same as [uploadPetCertificate] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Upload the pet's adoption certificate, with its status code, headers and body.
+     */
     override suspend fun uploadPetCertificateWithHttpInfo(
         petId: Long,
         options: UploadPetCertificateOptions,
@@ -4111,7 +4190,7 @@ class PetApi :
      * Attach a vet document or health record
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -4132,7 +4211,9 @@ class PetApi :
             )
         }
 
-    /** Same as [uploadPetDocument] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Attach a vet document or health record, with its status code, headers and body.
+     */
     override suspend fun uploadPetDocumentWithHttpInfo(
         petId: Long,
         options: UploadPetDocumentOptions,
@@ -4204,7 +4285,6 @@ class PetApi :
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * @param petId  (required)
      * @param body  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -4227,7 +4307,9 @@ class PetApi :
             )
         }
 
-    /** Same as [uploadPetDocumentOctet] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Attach a vet document or health record, with its status code, headers and body.
+     */
     override suspend fun uploadPetDocumentOctetWithHttpInfo(
         petId: Long,
         body: BodySource,
@@ -4279,7 +4361,6 @@ class PetApi :
      * Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
      * @param petId  (required)
      * @param body The scanned paperwork (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
      * @return ByteStream
      * @throws ApiException if fails to make API call
@@ -4305,7 +4386,9 @@ class PetApi :
             )
         }
 
-    /** Same as [uploadPetScan] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Upload a scan of the pet's paperwork, with its status code, headers and body.
+     */
     override suspend fun uploadPetScanWithHttpInfo(
         petId: Long,
         body: BodySource,

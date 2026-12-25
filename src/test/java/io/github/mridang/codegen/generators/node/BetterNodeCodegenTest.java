@@ -367,7 +367,7 @@ class BetterNodeCodegenTest {
         assertEquals("'model'", BetterNodeCodegen.responseKind(bare));
         assertEquals("'binary'", BetterNodeCodegen.responseKind(returning("Blob", p -> p.isBinary = true)));
         assertEquals("'binary'", BetterNodeCodegen.responseKind(returning("Blob", p -> p.isFile = true)));
-        assertEquals("'model'", BetterNodeCodegen.responseKind(returning("Uint8Array", p -> p.isByteArray = true)));
+        assertEquals("'byte'", BetterNodeCodegen.responseKind(returning("Uint8Array", p -> p.isByteArray = true)));
         assertEquals("'string'", BetterNodeCodegen.responseKind(returning("string", p -> p.isString = true)));
         assertEquals("'model'", BetterNodeCodegen.responseKind(returning("Kind", p -> {
             p.isString = true;

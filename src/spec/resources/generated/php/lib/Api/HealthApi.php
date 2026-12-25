@@ -38,7 +38,7 @@ class HealthApi extends BaseApi implements HealthApiInterface
      *
      * Response 200 example: Example
      * pong
-     * @param PingHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param PingHealthOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -66,7 +66,9 @@ class HealthApi extends BaseApi implements HealthApiInterface
     }
 
     /**
-     * @param PingHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * Reports that the service is up, with a body that names no model, with its status code, headers and body.
+     *
+     * @param PingHealthOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @return ApiResult<string>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -120,7 +122,7 @@ class HealthApi extends BaseApi implements HealthApiInterface
      *
      * Response 200 example: Example
      * ok
-     * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param ProbeHealthOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -148,7 +150,10 @@ class HealthApi extends BaseApi implements HealthApiInterface
     }
 
     /**
-     * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
+     *
+     * @param ProbeHealthOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @return ApiResult<string>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong

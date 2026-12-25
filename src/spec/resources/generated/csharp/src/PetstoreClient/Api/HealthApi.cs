@@ -51,7 +51,7 @@ public class HealthApi : BaseApi, IHealthApi
     /// <summary>
     /// Reports that the service is up, with a body that names no model
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -95,9 +95,9 @@ public class HealthApi : BaseApi, IHealthApi
     }
 
     /// <summary>
-    /// Reports that the service is up, with a body that names no model (with HTTP info)
+    /// Reports that the service is up, with a body that names no model, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -141,8 +141,8 @@ public class HealthApi : BaseApi, IHealthApi
     /// <summary>
     /// Probes one component, whose path parameter is an inline union with no schema name
     /// </summary>
-    /// <param name="probe"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="probe"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -188,10 +188,10 @@ public class HealthApi : BaseApi, IHealthApi
     }
 
     /// <summary>
-    /// Probes one component, whose path parameter is an inline union with no schema name (with HTTP info)
+    /// Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
     /// </summary>
-    /// <param name="probe"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="probe"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>

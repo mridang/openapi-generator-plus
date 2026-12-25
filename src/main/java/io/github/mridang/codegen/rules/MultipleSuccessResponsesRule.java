@@ -35,6 +35,9 @@ import java.util.regex.Pattern;
  * mapping on the operation as {@link #X_SUCCESS_RESPONSES}, so templates can
  * decode the body by the actual status code.
  *
+ * <p>A binary success body beside a JSON one is a variant too (D413, D1067): it becomes a {@code format: byte}
+ * string, the type every language already reads from the base64 text in which the transport carries bytes.
+ *
  * <p>Operations with a single 2xx schema, several 2xx codes sharing one schema,
  * or no-content 2xx responses next to one schema are left untouched.
  */
@@ -49,6 +52,9 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
 
     /** Operation extension holding the name of the synthesised union component. */
     public static final String X_SUCCESS_UNION = "x-success-union";
+
+    /** Set on an operation whose success union has a member that holds the bytes of a binary body. */
+    public static final String X_SUCCESS_BYTES = "x-success-bytes";
 
     private static final Pattern SUCCESS_CODE = Pattern.compile("2\\d\\d|2XX", Pattern.CASE_INSENSITIVE);
     private static final Pattern NON_IDENTIFIER = Pattern.compile("[^A-Za-z0-9]");
@@ -84,9 +90,24 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
                         ? Integer.parseInt(code) : Integer.MAX_VALUE, code);
             }
         }
+        final Set<String> binaryCodes = new HashSet<>();
+        boolean json = false;
+        for (final String code : codes.values()) {
+            final ApiResponse response = resolve(openAPI, operation.getResponses().get(code));
+            if (isBinary(openAPI, response)) {
+                binaryCodes.add(code);
+            } else {
+                json |= hasJson(response);
+            }
+        }
+        if (!json) {
+            binaryCodes.clear();
+        }
         final Map<String, Schema<?>> byCode = new LinkedHashMap<>();
         for (final String code : codes.values()) {
-            final Schema<?> schema = schemaOf(resolve(openAPI, operation.getResponses().get(code)));
+            final Schema<?> schema = binaryCodes.contains(code)
+                    ? new Schema<>().type("string").format("byte")
+                    : schemaOf(resolve(openAPI, operation.getResponses().get(code)));
             if (schema != null) {
                 byCode.put(code, schema);
             }
@@ -146,10 +167,14 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
             if (response == null || response.getContent() == null) {
                 continue;
             }
-            operation.getResponses().addApiResponse(code, withSchema(response, REF_PREFIX + unionName));
+            operation.getResponses().addApiResponse(
+                    code, withSchema(response, REF_PREFIX + unionName, binaryCodes.contains(code)));
         }
         operation.addExtension(X_SUCCESS_RESPONSES, mapping);
         operation.addExtension(X_SUCCESS_UNION, unionName);
+        if (!binaryCodes.isEmpty()) {
+            operation.addExtension(X_SUCCESS_BYTES, true);
+        }
         logger.info("Operation '{}' has {} distinct 2xx schemas; synthesised union '{}'.",
                 operation.getOperationId(), variantRefs.size(), unionName);
     }
@@ -159,11 +184,11 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
      * {@code #/components/responses} is one object shared by every operation that references it, so it is
      * never rewritten in place: the next operation would read this operation's union as its own schema.
      */
-    private static ApiResponse withSchema(ApiResponse response, String ref) {
+    private static ApiResponse withSchema(ApiResponse response, String ref, boolean everyMediaType) {
         final Content content = new Content();
         for (final Map.Entry<String, MediaType> entry : response.getContent().entrySet()) {
             final MediaType original = entry.getValue();
-            if (original.getSchema() == null) {
+            if (original.getSchema() == null && !everyMediaType) {
                 content.addMediaType(entry.getKey(), original);
                 continue;
             }
@@ -185,6 +210,30 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
                 .$ref(response.get$ref());
         copy.setExtensions(response.getExtensions());
         return copy;
+    }
+
+    private static final String OCTET_STREAM = "application/octet-stream";
+
+    /** Whether the one body of a response is binary: an octet stream, or a string of format binary. */
+    private static boolean isBinary(OpenAPI openAPI, @Nullable ApiResponse response) {
+        if (response == null || response.getContent() == null || response.getContent().isEmpty()) {
+            return false;
+        }
+        for (final Map.Entry<String, MediaType> entry : response.getContent().entrySet()) {
+            final Schema<?> schema = entry.getValue() == null
+                    ? null : ModelUtils.getReferencedSchema(openAPI, entry.getValue().getSchema());
+            final boolean octets = entry.getKey().regionMatches(true, 0, OCTET_STREAM, 0, OCTET_STREAM.length());
+            if (!octets && (schema == null || !"binary".equals(schema.getFormat()))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean hasJson(@Nullable ApiResponse response) {
+        return response != null && response.getContent() != null
+                && response.getContent().keySet().stream()
+                        .anyMatch(mediaType -> mediaType.toLowerCase(Locale.ROOT).contains("json"));
     }
 
     /**

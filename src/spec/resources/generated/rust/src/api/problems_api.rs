@@ -75,7 +75,7 @@ impl ProblemsApi {
     }
 
     /// Read a fallback, declaring a default response
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -105,7 +105,7 @@ impl ProblemsApi {
         }
     }
 
-    /// Performs the get_fallback operation and returns the full API result.
+    /// Read a fallback, declaring a default response, with its status code, headers and body.
     pub async fn get_fallback_with_http_info(
         &self,
         fallback_id: String,
@@ -208,7 +208,7 @@ impl ProblemsApi {
     }
 
     /// Read a member, declaring a 404 with a different schema
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -236,7 +236,7 @@ impl ProblemsApi {
         }
     }
 
-    /// Performs the get_member operation and returns the full API result.
+    /// Read a member, declaring a 404 with a different schema, with its status code, headers and body.
     pub async fn get_member_with_http_info(
         &self,
         member_id: String,
@@ -336,7 +336,7 @@ impl ProblemsApi {
     }
 
     /// Read a project, declaring a 404 with its own schema
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -364,7 +364,7 @@ impl ProblemsApi {
         }
     }
 
-    /// Performs the get_project operation and returns the full API result.
+    /// Read a project, declaring a 404 with its own schema, with its status code, headers and body.
     pub async fn get_project_with_http_info(
         &self,
         project_id: String,
@@ -467,7 +467,7 @@ impl ProblemsApi {
     }
 
     /// Read a range, declaring one schema for every 4XX status
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -495,7 +495,7 @@ impl ProblemsApi {
         }
     }
 
-    /// Performs the get_range operation and returns the full API result.
+    /// Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
     pub async fn get_range_with_http_info(
         &self,
         range_id: String,
@@ -595,7 +595,7 @@ impl ProblemsApi {
     }
 
     /// Read an upstream, declaring one schema for every 5XX status
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -625,7 +625,7 @@ impl ProblemsApi {
         }
     }
 
-    /// Performs the get_upstream operation and returns the full API result.
+    /// Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
     pub async fn get_upstream_with_http_info(
         &self,
         upstream_id: String,
@@ -728,7 +728,7 @@ impl ProblemsApi {
     }
 
     /// Take a lock, declaring one schema under two statuses
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -757,7 +757,7 @@ impl ProblemsApi {
         }
     }
 
-    /// Performs the take_lock operation and returns the full API result.
+    /// Take a lock, declaring one schema under two statuses, with its status code, headers and body.
     pub async fn take_lock_with_http_info(
         &self,
         lock_id: String,
@@ -869,61 +869,73 @@ impl ProblemsApi {
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait ProblemsApiTrait {
+    /// The `get_fallback` operation.
     fn get_fallback(
         &self,
         fallback_id: String,
         options: Option<&GetFallbackOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
+    /// The `get_fallback` operation with its status code, headers and body.
     fn get_fallback_with_http_info(
         &self,
         fallback_id: String,
         options: Option<&GetFallbackOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
+    /// The `get_member` operation.
     fn get_member(
         &self,
         member_id: String,
         options: Option<&GetMemberOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
+    /// The `get_member` operation with its status code, headers and body.
     fn get_member_with_http_info(
         &self,
         member_id: String,
         options: Option<&GetMemberOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
+    /// The `get_project` operation.
     fn get_project(
         &self,
         project_id: String,
         options: Option<&GetProjectOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
+    /// The `get_project` operation with its status code, headers and body.
     fn get_project_with_http_info(
         &self,
         project_id: String,
         options: Option<&GetProjectOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
+    /// The `get_range` operation.
     fn get_range(
         &self,
         range_id: String,
         options: Option<&GetRangeOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
+    /// The `get_range` operation with its status code, headers and body.
     fn get_range_with_http_info(
         &self,
         range_id: String,
         options: Option<&GetRangeOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
+    /// The `get_upstream` operation.
     fn get_upstream(
         &self,
         upstream_id: String,
         options: Option<&GetUpstreamOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
+    /// The `get_upstream` operation with its status code, headers and body.
     fn get_upstream_with_http_info(
         &self,
         upstream_id: String,
         options: Option<&GetUpstreamOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
+    /// The `take_lock` operation.
     fn take_lock(
         &self,
         lock_id: String,
         options: Option<&TakeLockOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
+    /// The `take_lock` operation with its status code, headers and body.
     fn take_lock_with_http_info(
         &self,
         lock_id: String,

@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// PackageRoots Read the name through {@link java} and {@code system}, as the prose says.
+/// Read the name through {@link java} and {@code system}, as the prose says.
 /// Typed enum for PackageRoots.kind.
 public enum PackageRootsKindEnum: String, Codable, Sendable, CaseIterable, CustomStringConvertible {
   case alpha = "alpha"

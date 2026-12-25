@@ -14,15 +14,13 @@ import '../secret_string.dart';
 /// See <https://example.com/docs/account> Account <docs> & "notes" it's here
 class Account {
   ///
-  /// This property is read-only; it is still sent and received like any
-  /// other property.
+  /// Read-only: set by the server, and still sent and received like any other property.
   final int? id;
 
   final String username;
 
   ///
-  /// This property is write-only; it is still sent and received like any
-  /// other property.
+  /// Write-only: never returned by the server, and still sent and received like any other property.
   final SecretString? password;
 
   const Account({this.id, required this.username, this.password});

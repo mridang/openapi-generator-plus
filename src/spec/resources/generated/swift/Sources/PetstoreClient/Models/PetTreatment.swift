@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// PetTreatment A treatment that can match a medication, a surgery, or both
+/// A treatment that can match a medication, a surgery, or both
 public struct PetTreatment: Codable, @unchecked Sendable {
   /* anyOf is lossless: EVERY variant that successfully validates is retained,
      not just the first match. A payload co-satisfying several variants keeps

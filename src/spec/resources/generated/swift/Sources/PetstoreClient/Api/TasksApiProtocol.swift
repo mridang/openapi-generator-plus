@@ -14,7 +14,9 @@ import Foundation
 /// your own tests. A fake implements the full form of each operation; the forms that leave out
 /// the optional parameters are provided by the extension below.
 public protocol TasksApiProtocol: Sendable {
+  /// The `getCurrentTask` operation.
   func getCurrentTask(options: GetCurrentTaskOptions?) async throws -> Task
+  /// The `getCurrentTask` operation with its status code, headers and body.
   func getCurrentTaskWithHTTPInfo(options: GetCurrentTaskOptions?) async throws -> ApiResult<Task>
 }
 

@@ -52,15 +52,39 @@ The client's built-in codecs are only `gzip, deflate`; a caller adds others with
 ## Options
 
 Pass options with `--additional-properties` or a config file. Options that apply to every language, such as `clientClassName`, `errorPrefix`, `generateTests`, `generateUnitTests`, `codeSamples` and `licenseId`, are shared by all twelve generators and are not repeated here. The Dart generator adds these:
+Pass options with `--additional-properties` or a config file. The options that every SDK takes are in the second table. The Dart generator adds these:
 
 | Option | Meaning |
 |---|---|
 | `packageName` | The package name, which is also the barrel file `lib/<packageName>.dart` and the product token in the default `User-Agent`. |
 | `packageVersion` | The version written to the pubspec. Defaults to `info.version`, else `1.0.0`. |
-| `repositoryUrl`, `homepageUrl`, `documentationUrl`, `issueTrackerUrl` | Written to the pubspec fields `repository`, `homepage`, `documentation` and `issue_tracker`, and to the README. |
-| `authors` | Written to the README only, because a pubspec has no authors field. |
-| `envVarPrefix` | The prefix of the environment variables the authenticators read when no credential is passed. Defaults to the API title in upper snake case without a trailing `SDK`, the same in every language. |
-| `threeStateOptional` | Off by default; on, it keeps an absent key, a null and a value apart in the optional nullable properties of a JSON PATCH body ([D460](../decisions.md)). |
+
+### Options every SDK takes
+
+The twelve generators register these options once and read them the same way (D1064). An empty value counts as not given.
+
+| Option | Default | Effect |
+|---|---|---|
+| `repositoryUrl` | none | URL of the source repository, written to the package manifest, where the manifest has a place for it, and to the README |
+| `homepageUrl` | `repositoryUrl` | URL of the project home page, written to the same places |
+| `documentationUrl` | none | URL of the documentation, written to the same places |
+| `issueTrackerUrl` | none | URL of the issue tracker, written to the same places |
+| `authors` | the contact of the document, where the manifest has an author | names of the authors, separated by commas |
+| `licenseId` | the license of the document, else `MIT` | SPDX identifier of the package license; it is also read under the name `license` |
+| `licenseUrl` | the one of the document, else derived from `licenseId` | URL of the license text |
+| `clientClassName` | `Client` | name of the client facade |
+| `errorPrefix` | `OpenAPI` | prefix of the root error type; `Exception` is appended |
+| `envVarPrefix` | the API title in upper snake case without a trailing `SDK`, else `API` | prefix of the environment variables that the credentials default from |
+| `sseTerminator` | none | the `data` value that ends an event stream and is not delivered, such as `[DONE]`; printable ASCII without quotes, backslashes, braces, `$` or `#` |
+| `pagination` | `auto` | `auto` generates a pages method for each paged list operation, `off` generates none |
+| `paginationOverrides` | none | a JSON object that maps an operation id to `none` or to its paging style and property names; it beats detection |
+| `exposedExtensions` | none | comma-separated `x-` extension names of an operation that the SDK documents on it |
+| `threeStateOptional` | `false` | keep an absent key, a null and a value apart in the optional nullable properties of a JSON PATCH body ([D460](../decisions.md)) |
+| `generateExamples` | `false` | emit `examples/quickstart`, one complete program that calls an operation |
+| `generateTests` | `false` | emit the full test suite, including the petstore-coupled tests (the golden only; a client never needs it) |
+| `generateUnitTests` | `false` | emit only the spec-independent unit tests |
+| `skipFormatter` | `false` | leave the files as the templates write them and start no formatter container |
+| `generationThreads` | the number of processors | number of threads for the work that is independent per file |
 
 ## Idiom notes
 
@@ -198,6 +222,7 @@ try {
 
 ### Streaming
 
+An operation whose success response is binary returns a `Future<ByteStream>` that completes when the response headers arrive; the body is read as the stream is consumed, so a large download never has to fit in memory. When another success status of the operation answers with JSON, the method returns the union of the success bodies instead, read in full, and its binary member holds the bytes (D1067). `ByteStream` is a single-subscription `Stream<List<int>>` with `statusCode`, the `headers`, `bytesDelivered`, an idempotent `close()` that aborts the connection instead of draining it (cancelling the subscription closes it too), and `readAll()`, which reads the rest into memory and leaves the stream closed. Its string form shows only the status code and the bytes delivered.
 An operation whose success response is binary returns a `Future<ByteStream>` that completes when the response headers arrive; the body is read as the stream is consumed, so a large download never has to fit in memory. `ByteStream` is a single-subscription `Stream<List<int>>` with `statusCode`, the `headers`, an idempotent `close()` that aborts the connection instead of draining it (cancelling the subscription closes it too), and `readAll()`, which reads the rest into memory and leaves the stream closed. Its string form shows only the status code and the bytes delivered.
 
 `package:http` exports a class named `ByteStream` too, so a file that imports `package:http/http.dart` without a prefix and this package meets an ambiguous name; import one of them with `as`.

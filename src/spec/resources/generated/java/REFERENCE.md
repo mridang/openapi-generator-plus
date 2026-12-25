@@ -1334,6 +1334,22 @@ class ExportOrdersSequenceStreamExample {
 }
 ```
 
+### `exportShelves`
+
+`GET /store/shelf-export`
+
+Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+```java file
+import com.example.petstore.Client;
+
+class ExportShelvesExample {
+    static void call(Client client) {
+        client.store.exportShelves();
+    }
+}
+```
+
 ### `followOrders`
 
 `GET /store/orders/feed`

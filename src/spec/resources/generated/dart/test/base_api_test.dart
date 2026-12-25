@@ -5460,6 +5460,23 @@ void main() {
     );
 
     test(
+      'the replay after a 401 has the retries that the first send left',
+      tags: ['langdart860'],
+      () async {
+        final client = _ScriptedApiClient([
+          for (final status in [503, 401, 503, 503, 200]) _reply(status),
+        ]);
+        final api = _RecordingApi(client, authenticator: _RotatingAuth());
+
+        await expectLater(
+          api.invokeApi(method: 'GET', path: '/x'),
+          throwsA(isA<ServiceUnavailableException>()),
+        );
+        expect(client.sentHeaders, hasLength(4));
+      },
+    );
+
+    test(
       'a 401 replays with the token another call has renewed and drops only the refused one',
       tags: ['authintegration021'],
       () async {

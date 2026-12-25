@@ -1192,6 +1192,20 @@ async function call(client: Client): Promise<void> {
 }
 ```
 
+### `exportShelves`
+
+`GET /store/shelf-export`
+
+Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+```typescript file
+import { Client } from "petstore-client";
+
+async function call(client: Client): Promise<void> {
+  await client.store.exportShelves();
+}
+```
+
 ### `followOrders`
 
 `GET /store/orders/feed`
