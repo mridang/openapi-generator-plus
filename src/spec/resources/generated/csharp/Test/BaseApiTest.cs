@@ -6817,7 +6817,7 @@ public class BaseApiTest
     public async global::System.Threading.Tasks.Task ASerialisedBodyIsSentGzippedOnlyWithTheOptionAndOnlyWhenThereIsOne()
     {
         string note = string.Concat(Enumerable.Repeat("gzip ", 200));
-        (string ContentType, object Body, string Text)[] bodies =
+        (string ContentType, object Unsent, string Text)[] bodies =
         [
             (
                 "application/json",
@@ -6850,7 +6850,7 @@ public class BaseApiTest
 
         using (var server = new RecordingServer())
         {
-            await CallServerAsync(server, TransportOptions.Builder(), "PUT", bodies[0].Body);
+            await CallServerAsync(server, TransportOptions.Builder(), "PUT", bodies[0].Unsent);
             await CallServerAsync(server, Compressing());
             await CallServerAsync(server, Compressing(), "PUT", string.Empty, "text/plain");
             Assert.Equal([null, null, null], server.Values("Content-Encoding"));
@@ -6860,7 +6860,7 @@ public class BaseApiTest
         /* The body does not cross a 303, so its encoding does not either; a 307 carries both. */
         using (var server = new RecordingServer(303))
         {
-            await CallServerAsync(server, Compressing(), "POST", bodies[0].Body);
+            await CallServerAsync(server, Compressing(), "POST", bodies[0].Unsent);
             Assert.Equal(
                 ["POST /items/7", "GET /moved"],
                 server.Seen.Select(request => request.Line)
@@ -6869,7 +6869,7 @@ public class BaseApiTest
         }
         using (var server = new RecordingServer(307))
         {
-            await CallServerAsync(server, Compressing(), "POST", bodies[0].Body);
+            await CallServerAsync(server, Compressing(), "POST", bodies[0].Unsent);
             Assert.Equal(BothGzipped, server.Values("Content-Encoding"));
             Assert.Equal(bodies[0].Text, server.Seen[1].Unzipped());
         }

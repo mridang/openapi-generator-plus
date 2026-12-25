@@ -3750,7 +3750,7 @@ public class PetApiTest
     private const string PetReply = "{\"id\":7,\"name\":\"rex\",\"photoUrls\":[]}";
 
     private static RecordingServer PetServer(params int[] statuses) =>
-        new(statuses) { Reply = PetReply };
+        new(statuses) { AnswerText = PetReply };
 
     /* A pet API with a bearer credential, a default header in the transport and the given ones in the configuration. */
     private static PetApi ControlledApi(

@@ -9718,9 +9718,9 @@ public sealed class RecordingServer : IDisposable
                     "Content-Type: application/json",
                     "Retry-After-Ms: 1",
                     "Location: " + (RedirectTo ?? "/moved"),
-                    "Content-Length: " + Encoding.UTF8.GetByteCount(Reply)
+                    "Content-Length: " + Encoding.UTF8.GetByteCount(AnswerText)
                 );
-                await RawServer.WriteAsync(socket, Reply);
+                await RawServer.WriteAsync(socket, AnswerText);
             }
         );
     }
@@ -9729,7 +9729,7 @@ public sealed class RecordingServer : IDisposable
     public string? RedirectTo { get; init; }
 
     /// <summary>The body of every answer.</summary>
-    public string Reply { get; init; } = "{}";
+    public string AnswerText { get; init; } = "{}";
 
     /// <summary>The base URL of the server.</summary>
     public string Url => _server.Url("");
