@@ -4,6 +4,10 @@ import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.github.mridang.codegen.generators.model.DecidedProperty;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
+import io.github.mridang.codegen.generators.operation.CodeSamples;
+import io.github.mridang.codegen.generators.operation.LifecycleNotes;
+import io.github.mridang.codegen.generators.operation.ReferencePage;
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.operation.QueryStringEncoding;
 import io.github.mridang.codegen.generators.auth.SecurityRequirements;
 import io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs;
@@ -418,6 +422,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         cliOptions.add(new CliOption("exposedExtensions",
                 "Comma-separated vendor extension names (each starting with x-) of an operation "
                         + "that the SDK documents on the operation (default: none)."));
+        cliOptions.add(CliOption.newBoolean(CODE_SAMPLES,
+                "Whether to write code-samples.overlay.yaml, an OpenAPI Overlay that adds the calls of "
+                        + "REFERENCE.md to the document as x-codeSamples, for the tools that show them "
+                        + "beside an operation (default: false).")
+                .defaultValue("false"));
         cliOptions.add(CliOption.newBoolean("generateExamples",
                 "Whether to generate examples/quickstart, one complete program that "
                         + "builds a client, calls one operation and closes the client, "
@@ -997,6 +1006,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** Registers the planned files, now that the options and the security schemes are known. */
     private void registerPlannedFiles() {
         planAuthFiles();
+        if (writesCodeSamples()) {
+            filePlan.add("code_samples.mustache", "", "code-samples.overlay.yaml");
+        }
         final EnumSet<FileCondition> facts = EnumSet.noneOf(FileCondition.class);
         final Map<FileCondition, Boolean> known = new EnumMap<>(FileCondition.class);
         known.put(FileCondition.TESTS, generateTests);
@@ -1157,6 +1169,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperation", example);
             objs.put("exampleOperationApi", exampleApi);
             objs.put("exampleOperationGroup", exampleGroup);
+        }
+        if (apiInfo instanceof Map && ((Map<String, Object>) apiInfo).get("apis") instanceof List<?> apis) {
+            final List<Map<String, Object>> groups = new ReferencePage(openAPI, referenceSyntax(),
+                    exampleDefaults::exampleLiteral).groups(apis);
+            objs.put("referenceGroups", groups);
+            if (writesCodeSamples()) {
+                final String title = openAPI == null || openAPI.getInfo() == null
+                        ? "" : Objects.toString(openAPI.getInfo().getTitle(), "");
+                objs.put("codeSamplesTitle", CodeSamples.quoted("Code samples: " + title));
+                objs.put("codeSamples", CodeSamples.of(groups, row -> renderOptionsTemplate("reference_call.mustache", row)));
+            }
         }
         objs.put("basePathLiteral", stringLiteralBody(rawBasePath(objs)));
         ProjectMetadata.putTexts(objs, openAPI == null || openAPI.getInfo() == null ? null : openAPI.getInfo().getTitle(),
@@ -2359,7 +2382,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** How a declared default is written; the decisions live in {@link SchemaDefaults}. */
-    private final SchemaDefaults schemaDefaults = new SchemaDefaults(new SchemaDefaults.Host() {
+    private final SchemaDefaults.Host defaultsHost = new SchemaDefaults.Host() {
         @Override
         public ModelDescriptor descriptor() {
             return modelDescriptor();
@@ -2441,7 +2464,93 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         public String declaredInlineEnumMember(@Nullable final String ownerWire, final String wire) {
             return AbstractBetterCodegen.this.declaredInlineEnumMember(ownerWire, wire);
         }
-    });
+
+        @Override
+        @Nullable
+        public String argumentName(final String property) {
+            return modelArgumentName(property);
+        }
+
+        @Override
+        public boolean isTypeAlias(final String unionType) {
+            return isUnionTypeAlias(unionType);
+        }
+
+        @Override
+        @Nullable
+        public String ownedEnumType(final String modelType, final String property) {
+            final String type = declaredInlineEnumType(modelType, property);
+            return type == null || type.startsWith(modelType) ? type : modelType + "." + type;
+        }
+
+        @Override
+        @Nullable
+        public String ownedEnumMember(final String modelType, final String property, final String wire) {
+            return AbstractBetterCodegen.this.declaredInlineEnumMember(modelType, property, wire);
+        }
+    };
+
+    private final SchemaDefaults schemaDefaults = new SchemaDefaults(defaultsHost);
+
+    /** How the value of an example is written: as a default, and also where a default would be left out. */
+    private final SchemaDefaults exampleDefaults = SchemaDefaults.ofExamples(defaultsHost, referenceForms());
+
+    private static final String CODE_SAMPLES = "codeSamples";
+
+    /** Whether the option asks for the overlay that adds the calls of the reference page to the document. */
+    private boolean writesCodeSamples() {
+        return Boolean.parseBoolean(String.valueOf(additionalProperties.get(CODE_SAMPLES)));
+    }
+
+    /**
+     * The default forms the language writes in a shorter way in an example, where the literal stands in a
+     * caller's file: the text of a form in the model descriptor, and the text used instead of it.
+     */
+    protected Map<String, String> referenceForms() {
+        return Map.of();
+    }
+
+    /**
+     * The name a caller passes a property of a model by where it builds the model, or null when no
+     * argument can have the name.
+     *
+     * @param property the property's name in the document
+     * @return the name of the argument
+     */
+    @Nullable
+    protected String modelArgumentName(String property) {
+        return toVarName(property);
+    }
+
+    /**
+     * Whether a union is an alias of its branches, so that a branch is a value of it as it is.
+     *
+     * @param unionType the name of the union
+     * @return true for an alias
+     */
+    private boolean isUnionTypeAlias(String unionType) {
+        final SharedModelGenerator.Result generated = sharedModels();
+        final DecidedModel model = generated == null ? null : generated.modelsByTypeName().get(unionType);
+        return model != null && model.aliasUnion();
+    }
+
+    /** Whether a name is a generated model, or an enum that a model declares beside itself. */
+    protected final boolean isModelOrItsEnum(String name) {
+        return generatedModelNames.contains(name) || enumOwner(name) != null;
+    }
+
+    /** The model that declares an enum of its own beside itself, such as Pet for PetStatusEnum, or null. */
+    @Nullable
+    protected final String enumOwner(String name) {
+        return !name.endsWith("Enum") || generatedModelNames.contains(name) ? null
+                : generatedModelNames.stream().filter(name::startsWith)
+                        .max(java.util.Comparator.comparingInt(String::length)).orElse(null);
+    }
+
+    /** How the language writes the calls of the reference page (D970). */
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax();
+    }
 
     /**
      * A default form of the descriptor filled with its values in order ({@code {0}}, {@code {1}}),
@@ -2607,11 +2716,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     private String declaredInlineEnumType(@Nullable final String ownerWire) {
+        return declaredInlineEnumType(currentModelClassname(), ownerWire);
+    }
+
+    @Nullable
+    private String declaredInlineEnumType(final String classname, @Nullable final String ownerWire) {
         final SharedModelGenerator.Result generated = sharedModels();
         if (generated == null || ownerWire == null) {
             return null;
         }
-        final DecidedModel model = inlineEnumIndex(generated).modelsByTypeName.get(currentModelClassname());
+        final DecidedModel model = inlineEnumIndex(generated).modelsByTypeName.get(classname);
         if (model == null) {
             return null;
         }
@@ -2670,11 +2784,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     private String declaredInlineEnumMember(@Nullable final String ownerWire, final String wire) {
+        return declaredInlineEnumMember(currentModelClassname(), ownerWire, wire);
+    }
+
+    @Nullable
+    private String declaredInlineEnumMember(
+            final String classname, @Nullable final String ownerWire, final String wire) {
         final SharedModelGenerator.Result generated = sharedModels();
         if (generated == null || ownerWire == null) {
             return null;
         }
-        final List<DecidedModel> enums = inlineEnumIndex(generated).enumsByOwnerTypeName.get(currentModelClassname());
+        final List<DecidedModel> enums = inlineEnumIndex(generated).enumsByOwnerTypeName.get(classname);
         if (enums == null) {
             return null;
         }
@@ -9417,7 +9537,46 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         DecidedClient.decideRows(additionalProperties, exposed);
         opDecorator.put("exposedExtensions", exposed);
         opDecorator.put("hasExposedExtensions", !exposed.isEmpty());
+        // D971: the reason, the replacement and the dates in the deprecation marker.
+        if (op.isDeprecated) {
+            opDecorator.put("deprecationMessage", LifecycleNotes.deprecation(operation, this::replacementMethodName));
+        }
+        // D972: a pre-release operation says so in its description, and in a marker where the language has one.
+        final String preRelease = LifecycleNotes.preReleaseNote(operation);
+        if (preRelease != null) {
+            opDecorator.put("preRelease", LifecycleNotes.preRelease(operation));
+            op.notes = LifecycleNotes.append(op.notes, escapeText(preRelease));
+            op.unescapedNotes = LifecycleNotes.append(op.unescapedNotes, preRelease);
+        }
+        // D970: the reference page makes a call of the operation from its declaration.
+        opDecorator.put(ReferencePage.DECLARATION, operation);
         return op;
+    }
+
+    /**
+     * The method of the operation that replaces a deprecated one, as a caller of the SDK writes it. An id the
+     * document does not declare is printed as it is, with a warning.
+     */
+    private String replacementMethodName(final String operationId) {
+        final boolean declared = openAPI != null && openAPI.getPaths() != null && openAPI.getPaths().values().stream()
+                .flatMap(path -> path.readOperations().stream())
+                .anyMatch(each -> operationId.equals(each.getOperationId()));
+        if (!declared) {
+            LOGGER.warn("Spec warning: x-speakeasy-deprecation-replacement names the operation {}, which the"
+                    + " document does not declare", operationId);
+            return operationId;
+        }
+        return callerMethodName(toOperationId(operationId));
+    }
+
+    /**
+     * The name a caller writes for a method, where it differs from the name of the operation.
+     *
+     * @param methodName the name of the operation in the language
+     * @return the name of the method
+     */
+    protected String callerMethodName(String methodName) {
+        return methodName;
     }
 
     /**

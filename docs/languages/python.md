@@ -51,7 +51,7 @@ The development group in the manifest adds pytest, `pytest-asyncio`, mypy, ruff,
 
 ## Options
 
-Pass options with `--additional-properties` or a config file. Options that apply to every language, such as `clientClassName`, `errorPrefix`, `generateTests`, `generateUnitTests`, `licenseId` and `licenseUrl`, are shared by all twelve generators and are not repeated here. The Python generator adds these:
+Pass options with `--additional-properties` or a config file. Options that apply to every language, such as `clientClassName`, `errorPrefix`, `generateTests`, `generateUnitTests`, `codeSamples`, `licenseId` and `licenseUrl`, are shared by all twelve generators and are not repeated here. The Python generator adds these:
 
 | Option | Meaning |
 |---|---|
@@ -119,6 +119,9 @@ HTTP Digest (D192): a `type: http, scheme: digest` scheme gets a `DigestAuthenti
 - Names follow PEP 8: snake_case operations, attributes and modules.
 - Testing your code: `<Group>ApiProtocol(Protocol)` in the group file and `ClientProtocol(Protocol)` in the client file, both exported from `__init__`. `PetApi` is not changed: it satisfies the protocol structurally, and a fake subclasses the protocol so only the operations it fakes are written (the stubs return `None`).
 - With `generateExamples` on, the package ships `examples/quickstart.py`, a script that builds a client from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN`, calls the example operation inside `with ... as client:` and runs through `asyncio.run(main())`; `make examples` type-checks everything under `examples/` with mypy and byte-compiles it, and `make examples-run` runs the quickstart. `pyproject.toml` packages only the SDK package, so `examples/` never ships in the wheel.
+- `REFERENCE.md` lists every operation with an example that passes what the operation requires (D970). A value no example can make up, such as a file or a string with a pattern, is an argument of the example's function, and a deprecated operation has its deprecation text instead of a call. The examples are compiled with the fences of the README. With `codeSamples` on, the same calls are also written to `code-samples.overlay.yaml`, an OpenAPI Overlay that adds them to the document as `x-codeSamples`.
+- The reason, the replacement, the version and the removal date of a deprecated operation, read from `x-speakeasy-deprecation-message`, `x-speakeasy-deprecation-replacement` and `x-ms-deprecation`, are in the `.. deprecated::` note of the docstring, on the class and on the protocol (D971).
+- An operation marked `alpha`, `beta` or `preview` by `x-fern-availability` says in its documentation that it is a pre-release (D972). The language has no marker for it that leaves a caller's build alone, so the documentation is all there is.
 - `OAuth2TokenManager.stop()` ends the manager: a later token request raises `OAuth2TokenException` with the message "The token manager has been stopped." and sends nothing. Stopping twice does nothing.
 - **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is an `Optional[T]`: an argument that is not passed is absent, `None` is null, and `model_fields_set` tells them apart. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default.
 

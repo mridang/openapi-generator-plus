@@ -835,7 +835,8 @@ public final class SwiftOperationView {
     /** The availability attribute of the operation, as a list of one item when the operation is deprecated. */
     public List<String> deprecationLines() {
         return deprecations()
-                ? List.of("@available(*, deprecated, message: \"This operation is deprecated.\")")
+                ? List.of("@available(*, deprecated, message: \""
+                        + DecidedOperationView.of(operation).opDeprecationLiteral() + "\")")
                 : List.of();
     }
 

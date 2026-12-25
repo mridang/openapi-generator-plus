@@ -3328,6 +3328,35 @@ void main() {
       '${Directory.current.path}/lib/src/api/pet_api.dart',
     ).readAsStringSync();
 
+    /* The formatter writes a long message on a line of its own. */
+    final markers = source
+        .replaceAll(RegExp(r'@Deprecated\(\s+'), '@Deprecated(')
+        .replaceAll(RegExp(r"',\s+\)"), "')");
+    const message =
+        "  @Deprecated('This operation is deprecated. Listing by status moved to the paged catalog. "
+        'Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.';
+
+    test(
+      'a deprecation marker carries the reason the replacement and the removal date',
+      tags: ['operations901'],
+      () {
+        expect(markers, contains("$message')\n"));
+      },
+    );
+
+    test(
+      'a pre release operation says so in its documentation',
+      tags: ['operations902'],
+      () {
+        expect(
+          source,
+          contains(
+            'Pre-release (beta): this operation can change or be removed without notice.',
+          ),
+        );
+      },
+    );
+
     /* A deprecated operation carries @Deprecated on every public variant, a
      * deprecated model carries it on the class and a deprecated parameter on
      * its Options field. */
@@ -3336,17 +3365,17 @@ void main() {
       tags: ['operations033'],
       () {
         expect(
-          source,
+          markers,
           contains(
-            "  @Deprecated('This operation is deprecated.')\n"
+            "$message')\n"
             '  @override\n'
             '  Future<List<Pet>> findPetsByStatus(',
           ),
         );
         expect(
-          source,
+          markers,
           contains(
-            "  @Deprecated('This operation is deprecated.')\n"
+            "$message')\n"
             '  @override\n'
             '  Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(',
           ),

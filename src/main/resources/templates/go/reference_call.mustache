@@ -1,0 +1,12 @@
+import (
+	"context"
+
+{{#imports}}
+	{{{.}}}
+{{/imports}}
+)
+
+func call(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{{parameters}}}) error {
+	{{#returning}}_, {{/returning}}err := client.{{baseName}}.{{method}}(ctx{{{leadingArguments}}})
+	return err
+}

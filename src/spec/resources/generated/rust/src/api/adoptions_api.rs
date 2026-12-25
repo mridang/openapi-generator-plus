@@ -198,7 +198,9 @@ impl AdoptionsApi {
     /// ```json
     /// sold
     /// ```
-    #[deprecated(note = "This operation is deprecated.")]
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     pub async fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -222,7 +224,9 @@ impl AdoptionsApi {
     }
 
     /// Performs the find_pets_by_status operation and returns the full API result.
-    #[deprecated(note = "This operation is deprecated.")]
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     pub async fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -711,12 +715,16 @@ pub trait AdoptionsApiTrait {
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>>;
-    #[deprecated(note = "This operation is deprecated.")]
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
-    #[deprecated(note = "This operation is deprecated.")]
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,

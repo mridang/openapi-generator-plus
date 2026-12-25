@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -72,6 +73,10 @@ class GeneratedProseTest {
       "SKILLS.md", List.of(
           "Expired tokens", "Token caching", "Response compression, logging and versioning"));
 
+  /** The end of the deprecation text of findPetsByStatus, the same in every SDK. */
+  private static final String REMOVAL =
+      "Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.";
+
   @Test
   void theOutlineIsTheSameInEveryLanguage() throws IOException {
     for (final String file : VERBATIM.keySet()) {
@@ -81,6 +86,22 @@ class GeneratedProseTest {
         assertThat(outline(read(language, file))).as("%s/%s", language, file).isEqualTo(expected);
       }
     }
+  }
+
+  @Test
+  void theReferenceHasTheSameEntriesInEveryLanguage() throws IOException {
+    final List<String> expected = requests(read("java", "REFERENCE.md"));
+    assertThat(expected).hasSizeGreaterThan(100);
+    for (final String language : LANGUAGES) {
+      assertThat(requests(read(language, "REFERENCE.md"))).as(language).isEqualTo(expected);
+    }
+  }
+
+  /** The method and path line of every entry, sorted, with a mark when the entry has no example. */
+  private static List<String> requests(final String reference) {
+    return Arrays.stream(reference.split("\n### ", -1)).skip(1)
+        .map(entry -> entry.lines().skip(2).findFirst().orElse("") + (entry.contains("\n```") ? "" : " no example"))
+        .sorted().toList();
   }
 
   @Test
@@ -107,7 +128,7 @@ class GeneratedProseTest {
   @Test
   void noProseRefersToAnIssueOrADecisionOfTheGenerator() throws IOException {
     for (final String language : LANGUAGES) {
-      for (final String file : List.of("README.md", "SKILLS.md")) {
+      for (final String file : List.of("README.md", "SKILLS.md", "REFERENCE.md")) {
         assertThat(REPOSITORY_REFERENCE.matcher(read(language, file)).results().map(m -> m.group()))
             .as("%s/%s", language, file).isEmpty();
       }
@@ -117,10 +138,11 @@ class GeneratedProseTest {
   @Test
   void theExternalDocumentationOfAnOperationIsWrittenOnceAndNotInsideTheDeprecatedText() throws IOException {
     final String java = read("java", "src/main/java/com/example/petstore/api/PetApiInterface.java");
-    assertThat(java).doesNotContain("@deprecated This operation is deprecated. Find out more");
-    assertThat(java).contains("@deprecated This operation is deprecated.\n   * @see <a href=\"https://example.com/docs/filtering\">");
+    final String prose = java.replaceAll("\\n +\\* +", " ");
+    assertThat(prose).doesNotContain(REMOVAL + " Find out more");
+    assertThat(prose).contains(REMOVAL + " @see <a href=\"https://example.com/docs/filtering\">");
     final String kotlin = read("kotlin", "src/main/kotlin/com/example/petstore/api/PetApi.kt");
-    assertThat(kotlin).contains("@deprecated This operation is deprecated.\n     * @see <a href=\"https://example.com/docs/filtering\">");
+    assertThat(kotlin).contains(REMOVAL + "\n     * @see <a href=\"https://example.com/docs/filtering\">");
   }
 
   @Test
@@ -131,9 +153,10 @@ class GeneratedProseTest {
         .isGreaterThan(dart.indexOf("abstract interface class PetApiInterface {"))
         .isLessThan(dart.indexOf("class PetApi extends BaseApi implements PetApiInterface {"));
     final String go = read("go", "pkg/adoptions_api.go");
-    assertThat(go).contains("\t// Deprecated: This operation is deprecated.\n\tFindPetsByStatus(ctx context.Context");
+    assertThat(go).contains(REMOVAL + "\n\tFindPetsByStatus(ctx context.Context");
     final String python = read("python", "petstore_client/api/adoptions_api.py");
-    assertThat(python).contains("\"\"\"The ``find_pets_by_status`` operation. This operation is deprecated.\"\"\"");
+    assertThat(python).contains("\"\"\"The ``find_pets_by_status`` operation. This operation is deprecated. ")
+        .contains(REMOVAL + "\"\"\"");
   }
 
   @Test

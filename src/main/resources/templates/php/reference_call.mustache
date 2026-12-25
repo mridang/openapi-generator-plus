@@ -1,0 +1,9 @@
+use {{invokerPackage}}\{{clientClassName}};
+{{#imports}}
+{{{.}}}
+{{/imports}}
+
+function call({{clientClassName}} $client{{{parameters}}}): void
+{
+    $client->{{property}}->{{method}}({{{arguments}}});
+}

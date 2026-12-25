@@ -2854,6 +2854,26 @@ func TestPetApi_NoOperationOptionsObjectOffersAPerCallAuthenticator(t *testing.T
 	}
 }
 
+// bhv: operations901
+func TestPetApi_ADeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate(t *testing.T) {
+	t.Parallel()
+	doc := declDoc(t, "../pkg/pet_api.go", "FindPetsByStatus")
+	want := "Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. " +
+		"Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+	if !strings.Contains(doc, want) {
+		t.Errorf("expected the marker of FindPetsByStatus to be %q, got %q", want, doc)
+	}
+}
+
+// bhv: operations902
+func TestPetApi_APreReleaseOperationSaysSoInItsDocumentation(t *testing.T) {
+	t.Parallel()
+	doc := declDoc(t, "../pkg/pet_api.go", "GetPetPassport")
+	if want := "Pre-release (beta): this operation can change or be removed without notice."; !strings.Contains(doc, want) {
+		t.Errorf("expected the documentation of GetPetPassport to contain %q, got %q", want, doc)
+	}
+}
+
 // bhv: operations033
 func TestPetApi_DeprecationMarkersSitOnEveryVariantOfADeprecatedOperation(t *testing.T) {
 	t.Parallel()

@@ -35,10 +35,14 @@ abstract interface class AdoptionsApiInterface {
     Adoption adoption,
     CreateAdoptionOptions? options,
   );
-  @Deprecated('This operation is deprecated.')
+  @Deprecated(
+    'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
+  )
   Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options);
 
-  @Deprecated('This operation is deprecated.')
+  @Deprecated(
+    'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
+  )
   Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
     FindPetsByStatusOptions? options,
   );
@@ -153,7 +157,9 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
   /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
-  @Deprecated('This operation is deprecated.')
+  @Deprecated(
+    'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
+  )
   @override
   Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options) async {
     final result = await findPetsByStatusWithHttpInfo(options);
@@ -177,7 +183,9 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /// Performs the findPetsByStatus operation and returns the full API result.
   /// Throws `BadRequestException` on HTTP 400.
-  @Deprecated('This operation is deprecated.')
+  @Deprecated(
+    'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
+  )
   @override
   Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
     FindPetsByStatusOptions? options,

@@ -1,0 +1,5 @@
+import { {{clientClassName}}{{#names}}, {{{.}}}{{/names}} } from '{{npmName}}';
+
+async function call(client: {{clientClassName}}{{{parameters}}}): Promise<void> {
+  await client.{{property}}.{{method}}({{{arguments}}});
+}

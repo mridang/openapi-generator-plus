@@ -45,9 +45,9 @@ func NewAdoptionsApi(apiClient ApiClient, config *Configuration, authenticator A
 type AdoptionsApiInterface interface {
 	CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error)
 	CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*ApiResult[Adoption], error)
-	// Deprecated: This operation is deprecated.
+	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 	FindPetsByStatus(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) ([]Pet, error)
-	// Deprecated: This operation is deprecated.
+	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 	FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*ApiResult[[]Pet], error)
 	GetAdoption(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*AdoptionResult, error)
 	GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*ApiResult[AdoptionResult], error)
@@ -203,7 +203,7 @@ func (a *AdoptionsApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption 
 //
 // GET /pet/findByStatus
 //
-// Deprecated: This operation is deprecated.
+// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 func (a *AdoptionsApi) FindPetsByStatus(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) ([]Pet, error) {
 	var empty []Pet
 	result, err := a.FindPetsByStatusWithHTTPInfo(ctx, options, callOptions...)
@@ -221,7 +221,7 @@ func (a *AdoptionsApi) FindPetsByStatus(ctx context.Context, options *opts.FindP
 
 // FindPetsByStatusWithHTTPInfo performs the FindPetsByStatus operation and returns the full API result.
 //
-// Deprecated: This operation is deprecated.
+// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 func (a *AdoptionsApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (_ *ApiResult[[]Pet], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */

@@ -359,6 +359,9 @@ template swift/test/fake_group_has_pages_method.mustache
 template swift/auth/scheme_environment_backed.mustache
 template swift/auth/scheme_explicit_only.mustache
 template swift/models/struct_coding.mustache
+template swift/code_samples.mustache
+template swift/reference.mustache
+template swift/reference_call.mustache
 loop checkTables
 loop decidedSlot.slotLines.recordedOptions
 loop decidedSlot.slotLines.recordedPath
@@ -412,3 +415,9 @@ loop textLines
 loop tupleVariantTypes
 loop voidCallLines
 loop writeLines
+loop codeSamples
+loop entries
+loop imports
+loop referenceGroups
+loop returning
+loop summaries

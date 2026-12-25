@@ -1043,5 +1043,25 @@ void main() {
         expect(makefile, contains('dart run examples/quickstart.dart'));
       },
     );
+
+    test(
+      'the reference has every operation and a call of each one that is not deprecated',
+      tags: ['examples007'],
+      () {
+        final operations = RegExp(
+          r'^\| `\w+` \| `[A-Z]+ ',
+          multiLine: true,
+        ).allMatches(rootFile('README.md'));
+        final sections = rootFile('REFERENCE.md').split('\n### ').skip(1);
+
+        expect(sections, hasLength(operations.length));
+        for (final section in sections) {
+          expect(
+            section.contains('\n```dart file\n'),
+            isNot(section.contains('\nDeprecated: ')),
+          );
+        }
+      },
+    );
   });
 }

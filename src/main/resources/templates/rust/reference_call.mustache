@@ -1,0 +1,9 @@
+use {{packageName}}::{{clientClassName}};
+{{#imports}}
+{{{.}}}
+{{/imports}}
+
+async fn call(client: &{{clientClassName}}{{{parameters}}}) -> Result<(), {{packageName}}::Error> {
+    client.{{property}}.{{method}}({{{arguments}}}).await?;
+    Ok(())
+}

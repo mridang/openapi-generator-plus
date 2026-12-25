@@ -1,0 +1,8 @@
+{{#imports}}
+{{{.}}}
+{{/imports}}
+import {{packageName}}
+
+func call(client: {{clientClassName}}{{{parameters}}}) async throws {
+    {{#returning}}_ = {{/returning}}try await client.{{property}}.{{method}}({{{arguments}}})
+}

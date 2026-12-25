@@ -2480,6 +2480,10 @@ fn deprecated_operations_parameters_and_models_carry_the_deprecation_marker() {
 /* Returns true when the item declared at `signature` is preceded, through its
  * doc comments and other attributes, by `#[deprecated]` with its message. */
 fn is_marked_deprecated(source: &str, signature: &str) -> bool {
+    /* rustfmt writes an attribute with a long message over three lines. */
+    let source = source
+        .replace("#[deprecated(\n        note", "#[deprecated(note")
+        .replace("\"\n    )]", "\")]");
     let lines: Vec<&str> = source.lines().collect();
     let Some(at) = lines
         .iter()
@@ -2492,7 +2496,26 @@ fn is_marked_deprecated(source: &str, signature: &str) -> bool {
         .rev()
         .map(|line| line.trim())
         .take_while(|line| line.starts_with("///") || line.starts_with("#["))
-        .any(|line| line == "#[deprecated(note = \"This operation is deprecated.\")]")
+        .any(|line| line.starts_with("#[deprecated(note = \"This operation is deprecated."))
+}
+
+#[test]
+/* bhv: operations901 */
+fn a_deprecation_marker_carries_the_reason_the_replacement_and_the_removal_date() {
+    let source = include_str!("../src/api/pet_api.rs");
+    assert!(source.contains(concat!(
+        "This operation is deprecated. Listing by status moved to the paged catalog. ",
+        "Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). ",
+        "It will be removed on 2027-01-31."
+    )));
+}
+
+#[test]
+/* bhv: operations902 */
+fn a_pre_release_operation_says_so_in_its_documentation() {
+    let source = include_str!("../src/api/pet_api.rs");
+    assert!(source
+        .contains("Pre-release (beta): this operation can change or be removed without notice."));
 }
 
 /* Every variant of a deprecated operation (the plain call and the

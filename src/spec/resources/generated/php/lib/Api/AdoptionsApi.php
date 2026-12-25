@@ -123,7 +123,8 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
-     * @deprecated This operation is deprecated.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
      * @see https://example.com/docs/filtering Find out more about filtering
      */
     public function findPetsByStatus(?FindPetsByStatusOptions $options = null): \Ds\Vector
@@ -155,7 +156,8 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
-     * @deprecated This operation is deprecated.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
      */
     public function findPetsByStatusWithHttpInfo(?FindPetsByStatusOptions $options = null): ApiResult
     {

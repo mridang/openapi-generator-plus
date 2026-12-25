@@ -340,6 +340,9 @@ template rust/string_enum.mustache
 template rust/models/model_mapped_union.mustache
 template rust/models/model_plain_union.mustache
 template rust/models/model_base_union.mustache
+template rust/code_samples.mustache
+template rust/reference.mustache
+template rust/reference_call.mustache
 loop decidedSlot.slotLines.baseOptionsLine
 loop decidedSlot.slotLines.cloneLine
 loop decidedSlot.slotLines.declare
@@ -456,3 +459,9 @@ loop vendorExtensions.rust.emptyFieldLines
 loop vendorExtensions.rust.plainParameters
 loop vendorExtensions.rust.requiredPlainNames
 loop vendorExtensions.rust.seededFieldLines
+loop calls
+loop codeSamples
+loop entries
+loop imports
+loop referenceGroups
+loop summaries

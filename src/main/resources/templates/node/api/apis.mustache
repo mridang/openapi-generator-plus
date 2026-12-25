@@ -114,22 +114,22 @@ export interface {{apiInterfaceName}} {
 {{#operation}}
 {{#vendorExtensions.nodeView.streamOnlyBlocks}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-  /** @deprecated This operation is deprecated. */
+  /** @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}} */
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
   {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}>;
 {{/vendorExtensions.nodeView.streamOnlyBlocks}}
 {{#vendorExtensions.nodeView.requestBlocks}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-  /** @deprecated This operation is deprecated. */
+  /** @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}} */
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
   {{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}>;
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-  /** @deprecated This operation is deprecated. */
+  /** @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}} */
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
   {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>>;
 {{#vendorExtensions.nodeView.pagesBlocks}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-  /** @deprecated This operation is deprecated. */
+  /** @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}} */
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
   {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}};
 {{/vendorExtensions.nodeView.pagesBlocks}}
@@ -182,8 +182,11 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * @return {{{returnType}}} the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
 {{>api/operation_throws_docs}}
+{{#vendorExtensions.nodeView.stageTags}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.stageTags}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
   async {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}> {
@@ -235,8 +238,11 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 {{/vendorExtensions.nodeView.returnTypeLines}}
    * @throws {ApiException} if fails to make API call
 {{>api/operation_throws_docs}}
+{{#vendorExtensions.nodeView.stageTags}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.stageTags}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
 {{#vendorExtensions.nodeView.externalDocLines}}
    * @see {@link {{{url}}}} {{{descriptionLine}}}
@@ -269,8 +275,11 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
 {{>api/operation_throws_docs}}
+{{#vendorExtensions.nodeView.stageTags}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.stageTags}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
 {{#vendorExtensions.nodeView.urlPagedBlocks}}
@@ -380,8 +389,11 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    *
 {{>api/operation_page_param_docs}}   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
    * @returns the paginator over the items
+{{#vendorExtensions.nodeView.stageTags}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.stageTags}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
   {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}} {

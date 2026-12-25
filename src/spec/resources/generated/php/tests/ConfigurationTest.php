@@ -644,3 +644,13 @@ test('the SDK makefile has an examples target that builds every file under examp
     expect($makefile)->toContain("find examples -name '*.php'");
     expect($makefile)->toContain('vendor/bin/phpstan analyse --no-progress --memory-limit=-1 examples');
 })->group('examples006');
+
+test('the reference has every operation and a call of each one that is not deprecated', function (): void {
+    $operations = preg_match_all('/^\| `\w+` \| `[A-Z]+ /m', (string) file_get_contents(__DIR__ . '/../README.md'));
+    $sections = array_slice(explode("\n### ", (string) file_get_contents(__DIR__ . '/../REFERENCE.md')), 1);
+
+    expect(count($sections))->toBe($operations);
+    foreach ($sections as $section) {
+        expect(str_contains($section, "\n```php file\n"))->toBe(!str_contains($section, "\nDeprecated: "));
+    }
+})->group('examples007');

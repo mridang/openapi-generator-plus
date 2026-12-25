@@ -368,6 +368,9 @@ template csharp/models/model_object_declaration_without_required_note_open_prope
 template csharp/models/model_own_deserialization.mustache
 template csharp/models/model_object_has_noted_required_open_properties.mustache
 template csharp/models/model_guards_any.mustache
+template csharp/code_samples.mustache
+template csharp/reference.mustache
+template csharp/reference_call.mustache
 loop vendorExtensions.cs.orderedTable
 loop itemReads
 loop vendorExtensions.cs.dispatches
@@ -419,3 +422,8 @@ loop vendorExtensions.cs.converterLines
 loop vendorExtensions.cs.baseConstructorLines
 loop vendorExtensions.cs.openPropertyDocLines
 loop vendorExtensions.cs.structuralEqualsCalls
+loop calls
+loop codeSamples
+loop deprecations
+loop referenceGroups
+loop summaries

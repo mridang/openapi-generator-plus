@@ -1,0 +1,9 @@
+{{#imports}}
+{{{.}}}
+
+{{/imports}}
+import 'package:{{packageName}}/{{packageName}}.dart';
+
+Future<void> call({{clientClassName}} client{{{parameters}}}) async {
+  await client.{{property}}.{{method}}({{{arguments}}});
+}

@@ -1895,7 +1895,9 @@ impl PetApi {
     /// ```json
     /// sold
     /// ```
-    #[deprecated(note = "This operation is deprecated.")]
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     pub async fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -1919,7 +1921,9 @@ impl PetApi {
     }
 
     /// Performs the find_pets_by_status operation and returns the full API result.
-    #[deprecated(note = "This operation is deprecated.")]
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     pub async fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -3144,7 +3148,7 @@ impl PetApi {
     }
 
     /// Get the pet's passport
-    /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
+    /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// # Errors
     ///
@@ -8775,12 +8779,16 @@ pub trait PetApiTrait {
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
-    #[deprecated(note = "This operation is deprecated.")]
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
-    #[deprecated(note = "This operation is deprecated.")]
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,

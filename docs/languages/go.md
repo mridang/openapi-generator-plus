@@ -67,6 +67,7 @@ HTTP is the standard library. Other requirements in the manifest are for the gen
 | `issueTrackerUrl` | none | Issue tracker URL, written to the README. |
 | `envVarPrefix` | the API title in upper snake case without a trailing `SDK`, else `API` | Prefix of the credential environment variables, see Idiom notes. The same option and default in every language. |
 | `threeStateOptional` | `false` | keep an absent key, a null and a value apart in the optional nullable properties of a JSON PATCH body ([D460](../decisions.md)) |
+| `codeSamples` | `false` | also write the calls of `REFERENCE.md` to `code-samples.overlay.yaml`, an OpenAPI Overlay of `x-codeSamples` ([D970](../decisions.md)) |
 
 ## Idiom notes
 
@@ -102,6 +103,9 @@ HTTP is the standard library. Other requirements in the manifest are for the gen
 - A property named like a method every model declares (`String`, `Equal`, `MarshalJSON`, `UnmarshalJSON`, `ActualInstance`, `MatchedInstances`, `GetAdditionalProperties`, `WithAdditionalProperties`) is the field `String_`, with a trailing underscore: Go refuses a field and a method of the same name, and the trailing underscore keeps the field exported. The wire name stays `String`.
 - Every model has `Equal(other *<Model>) bool`, a structural comparison of every field, nested models, slices, maps and additional properties included (D144). It never panics, a nil receiver equals only a nil argument, and there is no hash method, because a model with a slice or map field cannot be a Go map key.
 - With `generateExamples` on, the module ships `examples/quickstart/main.go`, a `package main` that builds a client from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN`, calls the example operation and closes the client; `make examples` vets and builds everything under `examples/` and `make examples-run` runs the quickstart. `go vet ./...` and `staticcheck ./...` cover it, and `make docs` skips it.
+- `REFERENCE.md` lists every operation with an example that passes what the operation requires (D970). A value no example can make up, such as a file or a string with a pattern, is an argument of the example's function, and a deprecated operation has its deprecation text instead of a call. The examples are compiled with the fences of the README. With `codeSamples` on, the same calls are also written to `code-samples.overlay.yaml`, an OpenAPI Overlay that adds them to the document as `x-codeSamples`.
+- The reason, the replacement, the version and the removal date of a deprecated operation, read from `x-speakeasy-deprecation-message`, `x-speakeasy-deprecation-replacement` and `x-ms-deprecation`, are in the `Deprecated:` paragraph of the method and of the interface member, which staticcheck and gopls print (D971).
+- An operation marked `alpha`, `beta` or `preview` by `x-fern-availability` says in its documentation that it is a pre-release (D972). The language has no marker for it that leaves a caller's build alone, so the documentation is all there is.
 - **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is a `models.Nullable[T]`: its zero value is absent, `models.NewNull[T]()` is null and `models.NewNullable(value)` is a value. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default.
 
 ### Clock

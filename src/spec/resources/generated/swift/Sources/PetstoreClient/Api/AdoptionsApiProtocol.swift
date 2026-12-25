@@ -17,9 +17,17 @@ public protocol AdoptionsApiProtocol: Sendable {
   func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> Adoption
   func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?) async throws
     -> ApiResult<Adoption>
-  @available(*, deprecated, message: "This operation is deprecated.")
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet]
-  @available(*, deprecated, message: "This operation is deprecated.")
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions?) async throws -> ApiResult<
     [Pet]
   >
@@ -46,13 +54,21 @@ extension AdoptionsApiProtocol {
   }
 
   /// The `findPetsByStatus` operation with every optional parameter left out.
-  @available(*, deprecated, message: "This operation is deprecated.")
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   public func findPetsByStatus() async throws -> [Pet] {
     try await self.findPetsByStatus(options: nil)
   }
 
   /// The `findPetsByStatusWithHTTPInfo` operation with every optional parameter left out.
-  @available(*, deprecated, message: "This operation is deprecated.")
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   public func findPetsByStatusWithHTTPInfo() async throws -> ApiResult<[Pet]> {
     try await self.findPetsByStatusWithHTTPInfo(options: nil)
   }

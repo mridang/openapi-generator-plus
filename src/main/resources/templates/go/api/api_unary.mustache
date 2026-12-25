@@ -24,7 +24,7 @@ func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendo
 // {{vendorExtensions.op.httpInfoName}} performs the {{operationId}} operation and returns the full API result.
 {{#vendorExtensions.go.when.deprecations}}
 //
-// Deprecated: This operation is deprecated.
+// Deprecated: {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.go.when.deprecations}}
 {{#vendorExtensions.go.when.urlPagedFlag}}
 func (a *{{operations.classname}}) {{vendorExtensions.op.httpInfoName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.go.resultType}}}], error) {

@@ -304,6 +304,9 @@ template elixir/test/paginator_test.mustache
 template elixir/test/response_headers_test.mustache
 template elixir/api/api_server_url_template.mustache
 template elixir/models/model_open_properties.mustache
+template elixir/code_samples.mustache
+template elixir/reference.mustache
+template elixir/reference_call.mustache
 loop vendorExtensions.ex.orderedBodies
 loop exValueNotes
 loop vendorExtensions.decided.queryStrings
@@ -338,3 +341,9 @@ loop exAdditionalTypes
 loop exAdditionalEntries
 loop exSecretAliases
 loop elixirView.absentFieldClauses
+loop calls
+loop codeSamples
+loop deprecations
+loop entries
+loop referenceGroups
+loop summaries

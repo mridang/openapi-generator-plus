@@ -2205,6 +2205,20 @@ describe {{moduleName}}::Api::PetApi do
       _(block).must_include '# @raise [ApiException] if fails to make API call'
     end
 
+    # bhv: operations901
+    it 'a deprecation marker carries the reason the replacement and the removal date' do
+      _(doc_block('find_pets_by_status')).must_include(
+        '# @deprecated This operation is deprecated. Listing by status moved to the paged catalog. ' \
+        'Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). ' \
+        'It will be removed on 2027-01-31.'
+      )
+    end
+
+    # bhv: operations902
+    it 'a pre release operation says so in its documentation' do
+      _(doc_block('get_pet_passport').join("\n")).must_include 'Pre-release (beta): this operation can change or be removed without notice.'
+    end
+
     # F1155: the deprecation marker sits on the data method and on its
     # with_http_info twin, only on the deprecated operations, and on the
     # deprecated parameter and model.

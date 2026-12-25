@@ -1,0 +1,7 @@
+from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
+{{#imports}}
+{{{.}}}
+{{/imports}}
+
+async def call(client: {{clientClassName}}{{{parameters}}}) -> None:
+    await client.{{property}}.{{method}}({{{arguments}}})

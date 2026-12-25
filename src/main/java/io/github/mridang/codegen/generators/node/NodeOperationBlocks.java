@@ -164,6 +164,7 @@ final class NodeOperationBlocks {
         list(decided.get("responseSummaries")).forEach(summary -> summaries.add(doc.line(text(summary))));
         view.put("responseSummaryLines", summaries);
         view.put("deprecatedBlocks", OptionalBlock.when(op.isDeprecated));
+        view.put("stageTags", stageTags(decided.get("preRelease")));
         view.put("returnsBlocks", OptionalBlock.when(op.returnType != null));
         view.put("voidBlocks", OptionalBlock.when(op.returnType == null));
         view.put("returnTypeLines", NodeTemplateBlocks.text(op.returnType, UnaryOperator.identity()));
@@ -239,6 +240,11 @@ final class NodeOperationBlocks {
         }
         row.put("exampleLines", examples);
         return row;
+    }
+
+    /** The TSDoc tag of a pre-release operation (D972): a preview is a beta to an editor. */
+    static List<String> stageTags(@Nullable Object stage) {
+        return stage == null ? List.of() : List.of("alpha".equals(stage) ? "@alpha" : "@beta");
     }
 
     /**

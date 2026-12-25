@@ -394,6 +394,8 @@ internal sealed class RetryLogHook : ICallHook
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
 
+[REFERENCE.md](REFERENCE.md) has an example of every operation.
+
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 | `CreateAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |

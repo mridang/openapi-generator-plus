@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import java.util.StringJoiner;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.PresenceSyntax;
@@ -247,6 +248,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("configuration.mustache", srcDir, "configuration.dart");
             filePlan.add("transport_options.mustache", srcDir, "transport_options.dart");
             filePlan.add("server_configuration.mustache", srcDir, "server_configuration.dart");
@@ -1901,5 +1903,24 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 .form("parameter", "*?", "%{type}? %{name}")
                 .form("pageArgument", "*", "%{name}")
                 .form("pageArgument", "options", "pageOptions");
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("*?", "null")
+                .everyArgument()
+                .parameter("*", "%{type} %{name}")
+                .options("%{type}(%{fields})", "%{name}: %{value}")
+                .imports(BetterDartCodegen::referenceImports);
+    }
+
+    /** The library import of an example that names a byte list. */
+    private static List<String> referenceImports(List<String> values, List<String> types) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        return ReferenceSyntax.namesIn(code, "Uint8List"::equals).isEmpty()
+                ? List.of() : List.of("import 'dart:typed_data';");
     }
 }

@@ -1515,6 +1515,20 @@ describe("generated documentation", () => {
     expect(makefile).toContain("npx tsc -p tsconfig.examples.json");
     expect(rootFile("tsconfig.examples.json")).toContain('"examples/**/*.ts"');
   });
+
+  // bhv: examples007
+  test("the reference has every operation and a call of each one that is not deprecated", () => {
+    const operations =
+      rootFile("README.md").match(/^\| `\w+` +\| `[A-Z]+ /gm) ?? [];
+    const sections = rootFile("REFERENCE.md").split("\n### ").slice(1);
+
+    expect(sections).toHaveLength(operations.length);
+    for (const section of sections) {
+      expect(section.includes("\n```typescript file\n")).toBe(
+        !section.includes("\nDeprecated: "),
+      );
+    }
+  });
 });
 
 describe("mockable client", () => {

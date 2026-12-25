@@ -1,0 +1,11 @@
+using {{packageName}};
+using {{packageName}}.Api.Options;
+using {{packageName}}.Models;
+
+public static class Example
+{
+    public static async {{builtin.Task}} CallAsync({{clientClassName}} client{{{parameters}}})
+    {
+        await client.{{property}}.{{method}}Async({{{arguments}}});
+    }
+}

@@ -910,7 +910,7 @@ The minimum version of each language is the oldest release that its maintainers 
 
 ## Examples are compiled
 
-Every code fence in a generated README or SKILLS file that is tagged with the SDK language is built by the SDK's own compiler or type checker in the test suite, and every SDK ships one complete program, `examples/quickstart`, that is built and run against the mock server. A fence is therefore self-contained: it declares its kind (`file` or `statements`) after the language, imports what it uses and builds no model from nothing. The oldest supported runtime of node, rust, elixir, python, kotlin and csharp is also exercised by running that SDK's test suite in its image.
+Every code fence in a generated README, SKILLS or REFERENCE file that is tagged with the SDK language is built by the SDK's own compiler or type checker in the test suite, and every SDK ships one complete program, `examples/quickstart`, that is built and run against the mock server. A fence is therefore self-contained: it declares its kind (`file` or `statements`) after the language, imports what it uses, and only the reference page builds a model, from the examples and the types of its schema (D970). The oldest supported runtime of node, rust, elixir, python, kotlin and csharp is also exercised by running that SDK's test suite in its image.
 
 ## Out of scope
 
@@ -1893,6 +1893,45 @@ No language is left out. What differs is what each one already has to tell absen
 
 **Consequences.** `TemplatesStayThinTest.aFlagHandedOverAsAListAddsABlockAndNothingElse` checks Elixir, Kotlin, Rust and Swift. The other eight languages still choose single lines this way and are not checked yet. The generated SDKs do not change.
 
+## D970: A reference page with a call of every operation, and its export as `x-codeSamples`
+
+**Context.** An SDK shipped one quickstart and a table of its operations, and four of the six generators we compared commit a page with a ready call per operation ([#939](https://github.com/mridang/openapi-generator-plus/issues/939)).
+
+**Options considered.** (1) Examples that take every argument as a parameter of the function around them, which always compile and show nothing about how a value is built. (2) Examples with values, made from the schema.
+
+**Decision.** Option 2, with option 1 for the values that cannot be made up. Every SDK ships `REFERENCE.md`: one section per API group and one entry per operation, with its method, path, summary and a function that takes the client and makes the call. The call passes the path parameters, a required body and an Options object with its required parameters, and leaves out what a caller may leave out.
+
+- `ExampleValues` makes the value: the example the document declares when it fits the schema, else the first enum value, else a fixed text for the format, else the smallest value inside the bounds. A model holds its required properties only.
+- The value is written by the same code that writes a schema default (`SchemaDefaults`), so an example and a default of one type look the same. `ReferenceSyntax` is what a language declares on top of that: the form of an argument, of the Options object and of an import.
+- A value that cannot be made up (a file, a string with a pattern and no example, a secret, a free-form object) is a parameter of the example's function, so that no example shows a value the server would refuse.
+- A deprecated operation is listed with its deprecation text and no call, for the reason the quickstart avoids one: an example must not teach it, and several linters refuse it.
+- An operation that only streams is called by its stream method.
+- The option `codeSamples` (default false) also writes `code-samples.overlay.yaml`, an OpenAPI Overlay 1.0 with one `x-codeSamples` entry per call. An overlay leaves the document of the caller alone, and the overlays of several SDKs can be applied one after the other, because an overlay appends to a list.
+
+**Consequences.** The fence gate of each language compiles the page with the README (`<Lang>ExamplesSpec`), and `examples007` checks in every SDK that the page has every operation and a call exactly where the operation is not deprecated. Nothing on the wire and no public signature changes.
+
+## D971: The deprecation marker carries the reason, the replacement and the dates
+
+**Context.** The marker of a deprecated operation always read `This operation is deprecated.`, so a migration hint in the document never reached the editor ([#943](https://github.com/mridang/openapi-generator-plus/issues/943)).
+
+**Decision.** The sentence stays and is followed, on the same line, by what the document declares: the reason (`x-speakeasy-deprecation-message`, else the `description` of `x-ms-deprecation`), `Use <method> instead.` (`x-speakeasy-deprecation-replacement`, an operation id, printed as the method the SDK gives that operation), `Deprecated since version <version> (<date>).` and `It will be removed on <removalDate>.` (`x-ms-deprecation`). The text is the same in all twelve SDKs but for the name of the method, and it stands where each language keeps its marker.
+
+- The operation must be marked `deprecated: true`. An extension alone marks nothing.
+- The extensions are read from the operation as D170 reads one, but without the `exposedExtensions` option. That option exists because an extension is often internal to the authors of the API; these are written for the callers.
+- A replacement the document does not declare is printed as it is written, with a warning.
+
+**Consequences.** Documentation only. Parameters, properties and schemas keep their plain sentence. `operations901` checks the text in every SDK.
+
+## D972: A pre-release operation says so
+
+**Context.** D170 could print `x-fern-availability` as a line of text, and no SDK marked the operation ([#959](https://github.com/mridang/openapi-generator-plus/issues/959)).
+
+**Decision.** An operation whose `x-fern-availability` (a plain value, or the `status` of an object) is `alpha`, `beta` or `preview` ends its description with `Pre-release (<stage>): this operation can change or be removed without notice.` and the `message` of the object, in all twelve SDKs. Every other value adds nothing. Node also writes the TSDoc tag, `@alpha`, or `@beta` for a beta and a preview, as Fern does.
+
+**Options considered.** A marker in more languages. C# `[Experimental]` and Kotlin `@RequiresOptIn` stop the build of every caller until they silence it, and removing the marker later is a change to their code as well. Dart `@experimental` needs `package:meta`, which the package does not depend on. Java, Python, Ruby, PHP, Go, Rust, Swift and Elixir have no marker that a package outside their standard library can use. A documentation tag that never changes whether a program builds is the only form added.
+
+**Consequences.** Documentation only. `operations902` checks the sentence in every SDK, and the tag in Node.
+
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), D970 to D972, which are the reference page, the deprecation text and the pre-release note (D973 to D979 are held for the same work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

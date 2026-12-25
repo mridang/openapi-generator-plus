@@ -6,6 +6,7 @@ import importlib
 import inspect
 import json
 import os
+import re
 import sys
 
 import pytest
@@ -530,6 +531,15 @@ class TestReadmeAndSkillsText:
         assert '\nexamples: install\n' in makefile
         assert '\nexamples-run: examples\n' in makefile
         assert 'mypy examples/' in makefile
+
+    @pytest.mark.bhv("examples007")
+    def test_the_reference_has_every_operation_and_a_call_of_each_one_that_is_not_deprecated(self) -> None:
+        operations = re.findall(r'^\| `\w+` \| `[A-Z]+ ', self._read('README.md'), re.MULTILINE)
+        sections = self._read('REFERENCE.md').split('\n### ')[1:]
+        assert len(sections) == len(operations)
+        for section in sections:
+            deprecated = '\nDeprecated: ' in section
+            assert ('\n```python file\n' in section) is not deprecated, section
 
 class TestOptionsImmutability:
 

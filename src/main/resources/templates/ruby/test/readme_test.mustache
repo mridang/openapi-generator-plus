@@ -175,5 +175,15 @@ describe 'README' do
     _(makefile).must_include "\nexamples-run: examples\n"
     _(makefile).must_include "find examples -name '*.rb'"
   end
+
+  # bhv: examples007
+  it 'the reference has every operation and a call of each one that is not deprecated' do
+    operations = root_file('README.md').scan(/^\| `\w+` \| `[A-Z]+ /)
+    sections = root_file('REFERENCE.md').split("\n### ").drop(1)
+    _(sections.size).must_equal operations.size
+    sections.each do |section|
+      _(section.include?("\n```ruby file\n")).must_equal !section.include?("\nDeprecated: ")
+    end
+  end
 {{/rubyExampleFileBlocks}}
 end

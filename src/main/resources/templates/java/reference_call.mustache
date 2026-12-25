@@ -1,0 +1,10 @@
+import {{invokerPackage}}.{{clientClassName}};
+{{#imports}}
+{{{.}}}
+{{/imports}}
+
+class Example {
+    static void call({{clientClassName}} client{{{parameters}}}) {
+        client.{{property}}.{{method}}({{{arguments}}});
+    }
+}

@@ -2840,3 +2840,6 @@ collection vendorExtensions.kt.selectsArguments
 collection vendorExtensions.kt.selectsDocs
 collection vendorExtensions.kt.serverDocs
 collection vendorExtensions.kt.serverOverrides
+collection referenceGroups
+collection codeSamples
+collection vendorExtensions.nodeView.stageTags

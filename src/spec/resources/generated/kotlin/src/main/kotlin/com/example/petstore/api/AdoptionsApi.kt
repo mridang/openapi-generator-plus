@@ -116,10 +116,10 @@ class AdoptionsApi :
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
-     * @deprecated This operation is deprecated.
+     * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
      * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
      */
-    @Deprecated("This operation is deprecated.")
+    @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
     override suspend fun findPetsByStatus(options: FindPetsByStatusOptions?): List<Pet> =
         findPetsByStatusWithHttpInfo(
             options,
@@ -133,7 +133,7 @@ class AdoptionsApi :
         }
 
     /** Same as [findPetsByStatus] but returns the full [ApiResult] (status code, headers and body). */
-    @Deprecated("This operation is deprecated.")
+    @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
     override suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions?): ApiResult<List<Pet>> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers

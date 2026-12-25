@@ -1,0 +1,11 @@
+import {{invokerPackage}}.{{clientClassName}}
+{{#imports}}
+{{{.}}}
+{{/imports}}
+
+{{#names}}
+@OptIn({{{.}}}::class)
+{{/names}}
+suspend fun call(client: {{clientClassName}}{{{parameters}}}) {
+    client.{{property}}.{{method}}({{{arguments}}})
+}

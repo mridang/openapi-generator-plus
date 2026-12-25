@@ -44,6 +44,32 @@ public final class DecidedOperationView {
         return operation.isDeprecated;
     }
 
+    /** The text of the deprecation marker as the language writes prose in documentation. */
+    public String opDeprecationDoc() {
+        return docProse.apply(deprecationMessage());
+    }
+
+    /** The text of the deprecation marker as the body of a string literal. */
+    public String opDeprecationLiteral() {
+        return literalBody.apply(deprecationMessage());
+    }
+
+    private String deprecationMessage() {
+        final Object message = decided.apply("deprecationMessage");
+        return message == null ? LifecycleNotes.DEPRECATED : String.valueOf(message);
+    }
+
+    /**
+     * The view the generator gave an operation, or a view without decisions when it gave none.
+     *
+     * @param operation the operation
+     * @return the view
+     */
+    public static DecidedOperationView of(CodegenOperation operation) {
+        return operation.vendorExtensions.get("decided") instanceof DecidedOperationView view
+                ? view : new DecidedOperationView(operation, key -> null);
+    }
+
     /** The printed return type, or null when the operation returns nothing. */
     @Nullable
     public String opReturns() {

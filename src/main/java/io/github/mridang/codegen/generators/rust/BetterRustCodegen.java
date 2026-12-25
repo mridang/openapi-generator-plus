@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
@@ -314,6 +315,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         
                 filePlan.add("readme.mustache", "", "README.md");
                 filePlan.add("skills.mustache", "", "SKILLS.md");
+                filePlan.add("reference.mustache", "", "REFERENCE.md");
                 filePlan.add("configuration.mustache", "src", "configuration.rs");
                 filePlan.add(
                         "errors/configuration_error.mustache",
@@ -1492,5 +1494,37 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected String interfaceName(String className) {
         return className + "Trait";
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        final Set<String> models = generatedModelNames();
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("options", "Some(&%{value})")
+                .argument("*?", "None")
+                .argument("options?", "None")
+                .literals(text -> text.replace("crate::", packageName + "::").replace("\"the default is a", "\"the value is a"))
+                .everyArgument()
+                .types(text -> text.replace("crate::secret_string::", "").replace("crate::", packageName + "::"))
+                .streamTail("None")
+                .mediaTypeTail("None")
+                .parameter("*", "%{name}: %{type}")
+                .options("%{type}::new(%{fields})", "%{value}")
+                .imports((values, types) -> referenceImports(values, types, models));
+    }
+
+    /** The use lines of an example: the models, the Options types and the body source it names. */
+    private List<String> referenceImports(List<String> values, List<String> types, Set<String> models) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        final List<String> lines = new ArrayList<>();
+        ReferenceSyntax.namesIn(code, this::isModelOrItsEnum)
+                .forEach(name -> lines.add("use " + packageName + "::models::" + name + ";"));
+        ReferenceSyntax.namesIn(types, name -> !models.contains(name) && name.endsWith("Options"))
+                .forEach(name -> lines.add("use " + packageName + "::api::options::" + name + ";"));
+        ReferenceSyntax.namesIn(types, List.of("BodySource", "SecretString")::contains)
+                .forEach(name -> lines.add("use " + packageName + "::" + name + ";"));
+        return lines;
     }
 }

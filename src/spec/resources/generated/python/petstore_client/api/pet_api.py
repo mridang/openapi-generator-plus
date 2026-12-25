@@ -460,14 +460,14 @@ class PetApiProtocol(Protocol):
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> List[Pet]:
-        """The ``find_pets_by_status`` operation. This operation is deprecated."""
+        """The ``find_pets_by_status`` operation. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
         ...
 
     async def find_pets_by_status_with_http_info(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
-        """The ``find_pets_by_status`` operation with its status code, headers and body. This operation is deprecated."""
+        """The ``find_pets_by_status`` operation with its status code, headers and body. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
         ...
 
     async def get_external_pet_info(
@@ -2227,7 +2227,7 @@ class PetApi(BaseApi):
         :raises BadRequestException: on HTTP 400
 
         .. deprecated::
-            This operation is deprecated.
+            This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 
         .. seealso::
             `Find out more about filtering <https://example.com/docs/filtering>`_
@@ -2260,7 +2260,7 @@ class PetApi(BaseApi):
         :raises BadRequestException: on HTTP 400
 
         .. deprecated::
-            This operation is deprecated.
+            This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
         """
         path = "/pet/findByStatus"
         query_params: Dict[str, Any] = {}
@@ -2982,7 +2982,7 @@ class PetApi(BaseApi):
         options: Optional[GetPetPassportOptions] = None,
     ) -> PetPassport:
         """Get the pet's passport
-        Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
+        Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
         :param pet_id:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: PetPassport
@@ -3013,7 +3013,7 @@ class PetApi(BaseApi):
         options: Optional[GetPetPassportOptions] = None,
     ) -> "ApiResult[PetPassport]":
         """Get the pet's passport (with HTTP info)
-        Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
+        Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
         :param pet_id:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers

@@ -197,7 +197,7 @@ var _ {{operations.apiInterfaceName}} = (*{{operations.classname}})(nil)
 // {{httpMethod}} {{{path}}}
 {{#vendorExtensions.go.when.deprecations}}
 //
-// Deprecated: This operation is deprecated.
+// Deprecated: {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.go.when.deprecations}}
 {{#vendorExtensions.go.when.streaming}}
 {{>api/api_streaming}}
