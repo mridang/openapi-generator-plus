@@ -386,13 +386,19 @@ Download a vet document
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.DownloadPetDocument(ctx, 1, 1)
-	return err
+	stream, err := client.Pet.DownloadPetDocument(ctx, 1, 1)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = stream.Close() }()
+	fmt.Println(stream.StatusCode())
+	return nil
 }
 ```
 
@@ -471,13 +477,19 @@ Get the pet's profile photo
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.GetPetAvatar(ctx, 1)
-	return err
+	stream, err := client.Pet.GetPetAvatar(ctx, 1)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = stream.Close() }()
+	fmt.Println(stream.StatusCode())
+	return nil
 }
 ```
 
@@ -542,8 +554,8 @@ import (
 	"petstore/pkg/options"
 )
 
-func call(ctx context.Context, client *petstore.Client, note *string, rank *int64) error {
-	_, err := client.Pet.GetPetByNote(ctx, &options.GetPetByNoteOptions{Note: note, Rank: rank})
+func call(ctx context.Context, client *petstore.Client) error {
+	_, err := client.Pet.GetPetByNote(ctx, &options.GetPetByNoteOptions{Note: new(string("example")), Rank: new(int64(1))})
 	return err
 }
 ```
@@ -576,13 +588,19 @@ Get a photo or its metadata
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.GetPetPhoto(ctx, 1, 1)
-	return err
+	stream, err := client.Pet.GetPetPhoto(ctx, 1, 1)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = stream.Close() }()
+	fmt.Println(stream.StatusCode())
+	return nil
 }
 ```
 
@@ -595,13 +613,19 @@ Get a photo or its metadata
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.GetPetPhotoJpeg(ctx, 1, 1)
-	return err
+	stream, err := client.Pet.GetPetPhotoJpeg(ctx, 1, 1)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = stream.Close() }()
+	fmt.Println(stream.StatusCode())
+	return nil
 }
 ```
 
@@ -614,13 +638,19 @@ Get a photo or its metadata
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.GetPetPhotoPng(ctx, 1, 1)
-	return err
+	stream, err := client.Pet.GetPetPhotoPng(ctx, 1, 1)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = stream.Close() }()
+	fmt.Println(stream.StatusCode())
+	return nil
 }
 ```
 
@@ -628,7 +658,7 @@ func call(ctx context.Context, client *petstore.Client) error {
 
 `GET /pet/{petId}/summary/{asOf}`
 
-Get a <plain> \"text\" summary & it's short
+Get a <plain> "text" summary & it's short
 
 ```go file
 import (
@@ -1218,13 +1248,19 @@ Upload a scan of the pet's paperwork
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client, body *petstore.BodySource) error {
-	_, err := client.Pet.UploadPetScan(ctx, 1, body)
-	return err
+	stream, err := client.Pet.UploadPetScan(ctx, 1, body)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = stream.Close() }()
+	fmt.Println(stream.StatusCode())
+	return nil
 }
 ```
 
@@ -1451,13 +1487,24 @@ Exports every order as JSON Lines, with an item schema beside the array schema
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.ExportOrderLinesStream(ctx)
-	return err
+	feed, err := client.Store.ExportOrderLinesStream(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = feed.Close() }()
+	for item, err := range feed.All() {
+		if err != nil {
+			return err
+		}
+		fmt.Println(item)
+	}
+	return nil
 }
 ```
 
@@ -1470,13 +1517,24 @@ Exports every order as a multipart/mixed body, one order per part
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.ExportOrderPartsStream(ctx)
-	return err
+	feed, err := client.Store.ExportOrderPartsStream(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = feed.Close() }()
+	for item, err := range feed.All() {
+		if err != nil {
+			return err
+		}
+		fmt.Println(item)
+	}
+	return nil
 }
 ```
 
@@ -1489,13 +1547,24 @@ Exports every order as JSON Lines
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.ExportOrdersStream(ctx)
-	return err
+	feed, err := client.Store.ExportOrdersStream(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = feed.Close() }()
+	for item, err := range feed.All() {
+		if err != nil {
+			return err
+		}
+		fmt.Println(item)
+	}
+	return nil
 }
 ```
 
@@ -1508,13 +1577,24 @@ Exports every order as a JSON text sequence
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.ExportOrdersSequenceStream(ctx)
-	return err
+	feed, err := client.Store.ExportOrdersSequenceStream(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = feed.Close() }()
+	for item, err := range feed.All() {
+		if err != nil {
+			return err
+		}
+		fmt.Println(item)
+	}
+	return nil
 }
 ```
 
@@ -1546,13 +1626,24 @@ Returns the latest order change, or streams the changes as server-sent events
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.FollowOrdersStream(ctx)
-	return err
+	feed, err := client.Store.FollowOrdersStream(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = feed.Close() }()
+	for item, err := range feed.All() {
+		if err != nil {
+			return err
+		}
+		fmt.Println(item)
+	}
+	return nil
 }
 ```
 
@@ -2206,13 +2297,24 @@ Streams plain text notices as server-sent events
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.WatchNoticesStream(ctx)
-	return err
+	feed, err := client.Store.WatchNoticesStream(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = feed.Close() }()
+	for item, err := range feed.All() {
+		if err != nil {
+			return err
+		}
+		fmt.Println(item)
+	}
+	return nil
 }
 ```
 
@@ -2225,13 +2327,24 @@ Streams order changes as server-sent events whose data is JSON
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.WatchOrderEnvelopesStream(ctx)
-	return err
+	feed, err := client.Store.WatchOrderEnvelopesStream(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = feed.Close() }()
+	for item, err := range feed.All() {
+		if err != nil {
+			return err
+		}
+		fmt.Println(item)
+	}
+	return nil
 }
 ```
 
@@ -2244,13 +2357,24 @@ Streams order changes as server-sent events
 ```go file
 import (
 	"context"
+	"fmt"
 
 	"petstore/pkg"
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.WatchOrdersStream(ctx, nil)
-	return err
+	feed, err := client.Store.WatchOrdersStream(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = feed.Close() }()
+	for item, err := range feed.All() {
+		if err != nil {
+			return err
+		}
+		fmt.Println(item)
+	}
+	return nil
 }
 ```
 

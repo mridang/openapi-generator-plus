@@ -99,15 +99,22 @@ public final class LifecycleNotes {
     }
 
     /**
-     * Adds a note to the end of a description, in its last paragraph, so that no language has to lay out a
-     * paragraph of its own.
+     * Adds a note to the end of a description, in the same line. A description of several lines gets a paragraph
+     * more, because its last line can close a code block or a list.
      *
      * @param description the description, or null
      * @param note the note
      * @return the description with the note
      */
     public static String append(@Nullable String description, String note) {
-        return description == null || description.isBlank() ? note : sentence(description.stripTrailing()) + " " + note;
+        if (description == null || description.isBlank()) {
+            return note;
+        }
+        final String text = description.stripTrailing();
+        if (text.indexOf('\n') >= 0) {
+            return text + "\n\n" + note;
+        }
+        return (Character.isLetterOrDigit(text.charAt(text.length() - 1)) ? text + "." : text) + " " + note;
     }
 
     @Nullable

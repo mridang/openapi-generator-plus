@@ -421,3 +421,6 @@ loop imports
 loop referenceGroups
 loop returning
 loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls

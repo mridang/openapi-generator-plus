@@ -311,7 +311,9 @@ Download a vet document
 import com.example.petstore.Client
 
 suspend fun call(client: Client) {
-    client.pet.downloadPetDocument(1L, 1L)
+    client.pet.downloadPetDocument(1L, 1L).use { stream ->
+        println(stream.statusCode)
+    }
 }
 ```
 
@@ -376,7 +378,9 @@ Get the pet's profile photo
 import com.example.petstore.Client
 
 suspend fun call(client: Client) {
-    client.pet.getPetAvatar(1L)
+    client.pet.getPetAvatar(1L).use { stream ->
+        println(stream.statusCode)
+    }
 }
 ```
 
@@ -456,7 +460,9 @@ Get a photo or its metadata
 import com.example.petstore.Client
 
 suspend fun call(client: Client) {
-    client.pet.getPetPhoto(1L, 1L)
+    client.pet.getPetPhoto(1L, 1L).use { stream ->
+        println(stream.statusCode)
+    }
 }
 ```
 
@@ -470,7 +476,9 @@ Get a photo or its metadata
 import com.example.petstore.Client
 
 suspend fun call(client: Client) {
-    client.pet.getPetPhotoJpeg(1L, 1L)
+    client.pet.getPetPhotoJpeg(1L, 1L).use { stream ->
+        println(stream.statusCode)
+    }
 }
 ```
 
@@ -484,7 +492,9 @@ Get a photo or its metadata
 import com.example.petstore.Client
 
 suspend fun call(client: Client) {
-    client.pet.getPetPhotoPng(1L, 1L)
+    client.pet.getPetPhotoPng(1L, 1L).use { stream ->
+        println(stream.statusCode)
+    }
 }
 ```
 
@@ -492,7 +502,7 @@ suspend fun call(client: Client) {
 
 `GET /pet/{petId}/summary/{asOf}`
 
-Get a <plain> \"text\" summary & it's short
+Get a <plain> "text" summary & it's short
 
 ```kotlin file
 import com.example.petstore.Client
@@ -944,7 +954,9 @@ import com.example.petstore.Client
 import com.example.petstore.BodySource
 
 suspend fun call(client: Client, body: BodySource) {
-    client.pet.uploadPetScan(1L, body)
+    client.pet.uploadPetScan(1L, body).use { stream ->
+        println(stream.statusCode)
+    }
 }
 ```
 
@@ -1117,7 +1129,9 @@ Exports every order as JSON Lines, with an item schema beside the array schema
 import com.example.petstore.Client
 
 suspend fun call(client: Client) {
-    client.store.exportOrderLinesStream()
+    client.store.exportOrderLinesStream().use { feed ->
+        feed.items().collect { println(it) }
+    }
 }
 ```
 
@@ -1131,7 +1145,9 @@ Exports every order as a multipart/mixed body, one order per part
 import com.example.petstore.Client
 
 suspend fun call(client: Client) {
-    client.store.exportOrderPartsStream()
+    client.store.exportOrderPartsStream().use { feed ->
+        feed.items().collect { println(it) }
+    }
 }
 ```
 
@@ -1145,7 +1161,9 @@ Exports every order as JSON Lines
 import com.example.petstore.Client
 
 suspend fun call(client: Client) {
-    client.store.exportOrdersStream()
+    client.store.exportOrdersStream().use { feed ->
+        feed.items().collect { println(it) }
+    }
 }
 ```
 
@@ -1159,7 +1177,9 @@ Exports every order as a JSON text sequence
 import com.example.petstore.Client
 
 suspend fun call(client: Client) {
-    client.store.exportOrdersSequenceStream()
+    client.store.exportOrdersSequenceStream().use { feed ->
+        feed.items().collect { println(it) }
+    }
 }
 ```
 
@@ -1187,7 +1207,9 @@ Returns the latest order change, or streams the changes as server-sent events
 import com.example.petstore.Client
 
 suspend fun call(client: Client) {
-    client.store.followOrdersStream()
+    client.store.followOrdersStream().use { feed ->
+        feed.events().collect { println(it) }
+    }
 }
 ```
 
@@ -1678,7 +1700,9 @@ Streams plain text notices as server-sent events
 import com.example.petstore.Client
 
 suspend fun call(client: Client) {
-    client.store.watchNoticesStream()
+    client.store.watchNoticesStream().use { feed ->
+        feed.events().collect { println(it) }
+    }
 }
 ```
 
@@ -1692,7 +1716,9 @@ Streams order changes as server-sent events whose data is JSON
 import com.example.petstore.Client
 
 suspend fun call(client: Client) {
-    client.store.watchOrderEnvelopesStream()
+    client.store.watchOrderEnvelopesStream().use { feed ->
+        feed.events().collect { println(it) }
+    }
 }
 ```
 
@@ -1706,7 +1732,9 @@ Streams order changes as server-sent events
 import com.example.petstore.Client
 
 suspend fun call(client: Client) {
-    client.store.watchOrdersStream()
+    client.store.watchOrdersStream().use { feed ->
+        feed.events().collect { println(it) }
+    }
 }
 ```
 

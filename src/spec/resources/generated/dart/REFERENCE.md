@@ -280,7 +280,9 @@ Download a vet document
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client) async {
-  await client.pet.downloadPetDocument(1, 1, null);
+  final stream = await client.pet.downloadPetDocument(1, 1, null);
+  print(stream.statusCode);
+  await stream.close();
 }
 ```
 
@@ -344,7 +346,9 @@ Get the pet's profile photo
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client) async {
-  await client.pet.getPetAvatar(1, null);
+  final stream = await client.pet.getPetAvatar(1, null);
+  print(stream.statusCode);
+  await stream.close();
 }
 ```
 
@@ -422,7 +426,9 @@ Get a photo or its metadata
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client) async {
-  await client.pet.getPetPhoto(1, 1, null);
+  final stream = await client.pet.getPetPhoto(1, 1, null);
+  print(stream.statusCode);
+  await stream.close();
 }
 ```
 
@@ -436,7 +442,9 @@ Get a photo or its metadata
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client) async {
-  await client.pet.getPetPhotoJpeg(1, 1, null);
+  final stream = await client.pet.getPetPhotoJpeg(1, 1, null);
+  print(stream.statusCode);
+  await stream.close();
 }
 ```
 
@@ -450,7 +458,9 @@ Get a photo or its metadata
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client) async {
-  await client.pet.getPetPhotoPng(1, 1, null);
+  final stream = await client.pet.getPetPhotoPng(1, 1, null);
+  print(stream.statusCode);
+  await stream.close();
 }
 ```
 
@@ -458,7 +468,7 @@ Future<void> call(Client client) async {
 
 `GET /pet/{petId}/summary/{asOf}`
 
-Get a <plain> \"text\" summary & it's short
+Get a <plain> "text" summary & it's short
 
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
@@ -886,7 +896,9 @@ Upload a scan of the pet's paperwork
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client, BodySource body) async {
-  await client.pet.uploadPetScan(1, body, null);
+  final stream = await client.pet.uploadPetScan(1, body, null);
+  print(stream.statusCode);
+  await stream.close();
 }
 ```
 
@@ -1058,7 +1070,14 @@ Exports every order as JSON Lines, with an item schema beside the array schema
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client) async {
-  await client.store.exportOrderLinesStream(null);
+  final feed = await client.store.exportOrderLinesStream(null);
+  try {
+    await for (final item in feed) {
+      print(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1072,7 +1091,14 @@ Exports every order as a multipart/mixed body, one order per part
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client) async {
-  await client.store.exportOrderPartsStream(null);
+  final feed = await client.store.exportOrderPartsStream(null);
+  try {
+    await for (final item in feed) {
+      print(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1086,7 +1112,14 @@ Exports every order as JSON Lines
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client) async {
-  await client.store.exportOrdersStream(null);
+  final feed = await client.store.exportOrdersStream(null);
+  try {
+    await for (final item in feed) {
+      print(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1100,7 +1133,14 @@ Exports every order as a JSON text sequence
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client) async {
-  await client.store.exportOrdersSequenceStream(null);
+  final feed = await client.store.exportOrdersSequenceStream(null);
+  try {
+    await for (final item in feed) {
+      print(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1128,7 +1168,14 @@ Returns the latest order change, or streams the changes as server-sent events
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client) async {
-  await client.store.followOrdersStream(null);
+  final feed = await client.store.followOrdersStream(null);
+  try {
+    await for (final item in feed) {
+      print(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1604,7 +1651,14 @@ Streams plain text notices as server-sent events
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client) async {
-  await client.store.watchNoticesStream(null);
+  final feed = await client.store.watchNoticesStream(null);
+  try {
+    await for (final item in feed) {
+      print(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1618,7 +1672,14 @@ Streams order changes as server-sent events whose data is JSON
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client) async {
-  await client.store.watchOrderEnvelopesStream(null);
+  final feed = await client.store.watchOrderEnvelopesStream(null);
+  try {
+    await for (final item in feed) {
+      print(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1632,7 +1693,14 @@ Streams order changes as server-sent events
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> call(Client client) async {
-  await client.store.watchOrdersStream(null);
+  final feed = await client.store.watchOrdersStream(null);
+  try {
+    await for (final item in feed) {
+      print(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 

@@ -39,47 +39,47 @@ class ExampleValuesTest {
     @Test
     void theExampleBesideTheSchemaWinsWhenItFits() {
         final Schema<?> schema = new StringSchema().example("own");
-        assertEquals("beside", values.of(schema, "beside"));
-        assertEquals("own", values.of(schema, 7));
-        assertEquals("own", values.of(schema, null));
+        assertEquals("beside", values.of(schema, List.of("beside")));
+        assertEquals("own", values.of(schema, List.of(7)));
+        assertEquals("own", values.of(schema, List.of()));
     }
 
     @Test
     void anExampleThatBreaksTheSchemaIsNotUsed() {
-        assertEquals("example", values.of(new StringSchema().maxLength(7).example("far too long"), null));
+        assertEquals("example", values.of(new StringSchema().maxLength(7).example("far too long"), List.of()));
     }
 
     @Test
     void aStringTakesTheTextOfItsFormatAndItsLength() {
-        assertEquals("2026-01-31", values.of(new StringSchema().format("date"), null));
-        assertEquals("exa", values.of(new StringSchema().maxLength(3), null));
-        assertEquals("examplexx", values.of(new StringSchema().minLength(9), null));
+        assertEquals("2026-01-31", values.of(new StringSchema().format("date"), List.of()));
+        assertEquals("exa", values.of(new StringSchema().maxLength(3), List.of()));
+        assertEquals("examplexx", values.of(new StringSchema().minLength(9), List.of()));
     }
 
     @Test
     void aStringThatCannotBeMadeUpHasNoValue() {
-        assertNull(values.of(new StringSchema().pattern("^[0-9]{4}$"), null));
-        assertNull(values.of(new StringSchema().format("binary"), null));
-        assertNull(values.of(new StringSchema().format("password"), null));
-        assertNull(values.of(null, "x"));
+        assertNull(values.of(new StringSchema().pattern("^[0-9]{4}$"), List.of()));
+        assertNull(values.of(new StringSchema().format("binary"), List.of()));
+        assertNull(values.of(new StringSchema().format("password"), List.of()));
+        assertNull(values.of(null, List.of("x")));
     }
 
     @Test
     void aNumberStaysInsideItsBounds() {
-        assertEquals(1L, values.of(new IntegerSchema(), null));
-        assertEquals(10L, values.of(new IntegerSchema().minimum(BigDecimal.TEN), null));
-        assertEquals(5L, values.of(new IntegerSchema().multipleOf(new BigDecimal(5)), null));
+        assertEquals(1L, values.of(new IntegerSchema(), List.of()));
+        assertEquals(10L, values.of(new IntegerSchema().minimum(BigDecimal.TEN), List.of()));
+        assertEquals(5L, values.of(new IntegerSchema().multipleOf(new BigDecimal(5)), List.of()));
         assertEquals(new BigDecimal("0.5"), values.of(
-                new NumberSchema().minimum(BigDecimal.ZERO).exclusiveMinimum(true).maximum(new BigDecimal("0.5")), null));
+                new NumberSchema().minimum(BigDecimal.ZERO).exclusiveMinimum(true).maximum(new BigDecimal("0.5")), List.of()));
         assertNull(values.of(new IntegerSchema().minimum(new BigDecimal(3)).maximum(new BigDecimal(4))
-                .multipleOf(new BigDecimal(5)), null));
+                .multipleOf(new BigDecimal(5)), List.of()));
     }
 
     @Test
     void anObjectHoldsItsRequiredPropertiesOnly() {
         final Schema<?> object = holding("name", new StringSchema().example("doggie"));
         object.addProperty("age", new IntegerSchema());
-        assertEquals(Map.of("name", "doggie"), values.of(named("Pet", object), null));
+        assertEquals(Map.of("name", "doggie"), values.of(named("Pet", object), List.of()));
     }
 
     @Test
@@ -87,30 +87,30 @@ class ExampleValuesTest {
         final Schema<?> base = named("Base", holding("id", new IntegerSchema()));
         final Schema<?> child = named("Child", new Schema<>().allOf(List.of(base,
                 holding("tag", new StringSchema()))));
-        assertEquals(Map.of("id", 1L, "tag", "example"), values.of(child, null));
+        assertEquals(Map.of("id", 1L, "tag", "example"), values.of(child, List.of()));
     }
 
     @Test
     void aModelThatRequiresItselfHasNoValueAndAListOfItIsEmpty() {
         final Schema<?> node = new Schema<>().$ref("#/components/schemas/Node");
         named("Node", holding("next", node));
-        assertNull(values.of(node, null));
+        assertNull(values.of(node, List.of()));
         named("Tree", holding("children", new ArraySchema().items(new Schema<>().$ref("#/components/schemas/Tree"))));
-        assertEquals(Map.of("children", List.of()), values.of(new Schema<>().$ref("#/components/schemas/Tree"), null));
+        assertEquals(Map.of("children", List.of()), values.of(new Schema<>().$ref("#/components/schemas/Tree"), List.of()));
     }
 
     @Test
     void aListHoldsAsManyItemsAsItMust() {
-        assertEquals(List.of("example"), values.of(new ArraySchema().items(new StringSchema()), null));
-        assertEquals(List.of(1L, 1L), values.of(new ArraySchema().items(new IntegerSchema()).minItems(2), null));
-        assertNull(values.of(new ArraySchema().items(new IntegerSchema()).minItems(2).uniqueItems(true), null));
-        assertNull(values.of(new ArraySchema().items(new StringSchema().format("binary")), null));
+        assertEquals(List.of("example"), values.of(new ArraySchema().items(new StringSchema()), List.of()));
+        assertEquals(List.of(1L, 1L), values.of(new ArraySchema().items(new IntegerSchema()).minItems(2), List.of()));
+        assertNull(values.of(new ArraySchema().items(new IntegerSchema()).minItems(2).uniqueItems(true), List.of()));
+        assertNull(values.of(new ArraySchema().items(new StringSchema().format("binary")), List.of()));
     }
 
     @Test
     void aMapHasOneEntryAndAFreeFormObjectHasNoValue() {
-        assertEquals(Map.of("key", 1L), values.of(new MapSchema().additionalProperties(new IntegerSchema()), null));
-        assertNull(values.of(new ObjectSchema(), null));
+        assertEquals(Map.of("key", 1L), values.of(new MapSchema().additionalProperties(new IntegerSchema()), List.of()));
+        assertNull(values.of(new ObjectSchema(), List.of()));
     }
 
     @Test
@@ -118,6 +118,23 @@ class ExampleValuesTest {
         final Schema<?> cat = named("Cat", holding("kind", new StringSchema()));
         final Schema<?> union = new Schema<>().oneOf(List.of(cat))
                 .discriminator(new Discriminator().propertyName("kind").mapping("feline", "#/components/schemas/Cat"));
-        assertEquals(Map.of("kind", "feline"), values.of(union, null));
+        assertEquals(Map.of("kind", "feline"), values.of(union, List.of()));
+    }
+
+    @Test
+    void anExampleIsReadInTheFormOfItsFormat() {
+        final io.swagger.v3.oas.models.media.DateSchema date = new io.swagger.v3.oas.models.media.DateSchema();
+        date.setExample("2024-02-29");
+        assertEquals("2024-02-29", values.of(date, List.of()));
+        assertEquals("2026-01-31T12:30:45Z", values.of(new StringSchema().format("date-time").example("yesterday"), List.of()));
+        assertEquals(1L, values.of(new IntegerSchema().minimum(BigDecimal.ONE), List.of(0)));
+    }
+
+    @Test
+    void theExamplesOfASchemaAreReadInTheirOrder() {
+        final Schema<?> schema = new StringSchema().pattern("^[0-9]{4}$");
+        schema.setExamples(List.of());
+        assertNull(values.of(schema, List.of()));
+        assertEquals("0123", values.of(schema, List.of("no", "0123")));
     }
 }

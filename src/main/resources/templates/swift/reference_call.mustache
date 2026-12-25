@@ -4,5 +4,19 @@
 import {{packageName}}
 
 func call(client: {{clientClassName}}{{{parameters}}}) async throws {
+{{#plainCalls}}
     {{#returning}}_ = {{/returning}}try await client.{{property}}.{{method}}({{{arguments}}})
+{{/plainCalls}}
+{{#feedCalls}}
+    let feed = try await client.{{property}}.{{method}}({{{arguments}}})
+    defer { feed.close() }
+    for try await item in feed {
+        print(item)
+    }
+{{/feedCalls}}
+{{#downloadCalls}}
+    let stream = try await client.{{property}}.{{method}}({{{arguments}}})
+    defer { stream.close() }
+    print(stream.statusCode)
+{{/downloadCalls}}
 }

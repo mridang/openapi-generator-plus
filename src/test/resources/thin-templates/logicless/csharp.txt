@@ -427,3 +427,6 @@ loop codeSamples
 loop deprecations
 loop referenceGroups
 loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls

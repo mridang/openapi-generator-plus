@@ -176,7 +176,7 @@ end
 
 `POST /pet/{petId}/photos`
 
-Add photos to the pet\'s gallery
+Add photos to the pet's gallery
 
 ```ruby file
 require 'petstore_client'
@@ -280,7 +280,10 @@ Download a vet document
 require 'petstore_client'
 
 def call(client)
-  client.pet.download_pet_document(1, 1)
+  stream = client.pet.download_pet_document(1, 1)
+  puts stream.status_code
+ensure
+  stream&.close
 end
 ```
 
@@ -338,13 +341,16 @@ end
 
 `GET /pet/{petId}/avatar`
 
-Get the pet\'s profile photo
+Get the pet's profile photo
 
 ```ruby file
 require 'petstore_client'
 
 def call(client)
-  client.pet.get_pet_avatar(1)
+  stream = client.pet.get_pet_avatar(1)
+  puts stream.status_code
+ensure
+  stream&.close
 end
 ```
 
@@ -352,7 +358,7 @@ end
 
 `GET /pet/{petId}/avatar/thumbnail`
 
-Get the pet\'s avatar thumbnail as base64
+Get the pet's avatar thumbnail as base64
 
 ```ruby file
 require 'petstore_client'
@@ -402,7 +408,7 @@ end
 
 `GET /pet/{petId}/passport`
 
-Get the pet\'s passport
+Get the pet's passport
 
 ```ruby file
 require 'petstore_client'
@@ -422,7 +428,10 @@ Get a photo or its metadata
 require 'petstore_client'
 
 def call(client)
-  client.pet.get_pet_photo(1, 1)
+  stream = client.pet.get_pet_photo(1, 1)
+  puts stream.status_code
+ensure
+  stream&.close
 end
 ```
 
@@ -436,7 +445,10 @@ Get a photo or its metadata
 require 'petstore_client'
 
 def call(client)
-  client.pet.get_pet_photo_jpeg(1, 1)
+  stream = client.pet.get_pet_photo_jpeg(1, 1)
+  puts stream.status_code
+ensure
+  stream&.close
 end
 ```
 
@@ -450,7 +462,10 @@ Get a photo or its metadata
 require 'petstore_client'
 
 def call(client)
-  client.pet.get_pet_photo_png(1, 1)
+  stream = client.pet.get_pet_photo_png(1, 1)
+  puts stream.status_code
+ensure
+  stream&.close
 end
 ```
 
@@ -458,7 +473,7 @@ end
 
 `GET /pet/{petId}/summary/{asOf}`
 
-Get a <plain> "text" summary & it\'s short
+Get a <plain> "text" summary & it's short
 
 ```ruby file
 require 'petstore_client'
@@ -738,7 +753,7 @@ end
 
 `PUT /pet/{petId}/avatar`
 
-Set the pet\'s profile photo
+Set the pet's profile photo
 
 ```ruby file
 require 'petstore_client'
@@ -752,7 +767,7 @@ end
 
 `PUT /pet/{petId}/avatar`
 
-Set the pet\'s profile photo
+Set the pet's profile photo
 
 ```ruby file
 require 'petstore_client'
@@ -766,7 +781,7 @@ end
 
 `PUT /pet/{petId}/avatar`
 
-Set the pet\'s profile photo
+Set the pet's profile photo
 
 ```ruby file
 require 'petstore_client'
@@ -780,7 +795,7 @@ end
 
 `PUT /pet/{petId}/avatar/thumbnail`
 
-Set the pet\'s avatar thumbnail as base64
+Set the pet's avatar thumbnail as base64
 
 ```ruby file
 require 'petstore_client'
@@ -794,7 +809,7 @@ end
 
 `POST /pet/{petId}/preferences`
 
-Update a pet\'s notification preferences
+Update a pet's notification preferences
 
 ```ruby file
 require 'petstore_client'
@@ -822,7 +837,7 @@ end
 
 `PATCH /pet/{petId}/profile`
 
-Update a part of a pet\'s profile
+Update a part of a pet's profile
 
 ```ruby file
 require 'petstore_client'
@@ -836,7 +851,7 @@ end
 
 `POST /pet/{petId}/certificate`
 
-Upload the pet\'s adoption certificate
+Upload the pet's adoption certificate
 
 ```ruby file
 require 'petstore_client'
@@ -878,13 +893,16 @@ end
 
 `PUT /pet/{petId}/scan`
 
-Upload a scan of the pet\'s paperwork
+Upload a scan of the pet's paperwork
 
 ```ruby file
 require 'petstore_client'
 
 def call(client, body)
-  client.pet.upload_pet_scan(1, body)
+  stream = client.pet.upload_pet_scan(1, body)
+  puts stream.status_code
+ensure
+  stream&.close
 end
 ```
 
@@ -1056,7 +1074,10 @@ Exports every order as JSON Lines, with an item schema beside the array schema
 require 'petstore_client'
 
 def call(client)
-  client.store.export_order_lines_stream
+  feed = client.store.export_order_lines_stream
+  feed.each { |item| puts item }
+ensure
+  feed&.close
 end
 ```
 
@@ -1070,7 +1091,10 @@ Exports every order as a multipart/mixed body, one order per part
 require 'petstore_client'
 
 def call(client)
-  client.store.export_order_parts_stream
+  feed = client.store.export_order_parts_stream
+  feed.each { |item| puts item }
+ensure
+  feed&.close
 end
 ```
 
@@ -1084,7 +1108,10 @@ Exports every order as JSON Lines
 require 'petstore_client'
 
 def call(client)
-  client.store.export_orders_stream
+  feed = client.store.export_orders_stream
+  feed.each { |item| puts item }
+ensure
+  feed&.close
 end
 ```
 
@@ -1098,7 +1125,10 @@ Exports every order as a JSON text sequence
 require 'petstore_client'
 
 def call(client)
-  client.store.export_orders_sequence_stream
+  feed = client.store.export_orders_sequence_stream
+  feed.each { |item| puts item }
+ensure
+  feed&.close
 end
 ```
 
@@ -1126,7 +1156,10 @@ Returns the latest order change, or streams the changes as server-sent events
 require 'petstore_client'
 
 def call(client)
-  client.store.follow_orders_stream
+  feed = client.store.follow_orders_stream
+  feed.each { |item| puts item }
+ensure
+  feed&.close
 end
 ```
 
@@ -1602,7 +1635,10 @@ Streams plain text notices as server-sent events
 require 'petstore_client'
 
 def call(client)
-  client.store.watch_notices_stream
+  feed = client.store.watch_notices_stream
+  feed.each { |item| puts item }
+ensure
+  feed&.close
 end
 ```
 
@@ -1616,7 +1652,10 @@ Streams order changes as server-sent events whose data is JSON
 require 'petstore_client'
 
 def call(client)
-  client.store.watch_order_envelopes_stream
+  feed = client.store.watch_order_envelopes_stream
+  feed.each { |item| puts item }
+ensure
+  feed&.close
 end
 ```
 
@@ -1630,7 +1669,10 @@ Streams order changes as server-sent events
 require 'petstore_client'
 
 def call(client)
-  client.store.watch_orders_stream
+  feed = client.store.watch_orders_stream
+  feed.each { |item| puts item }
+ensure
+  feed&.close
 end
 ```
 

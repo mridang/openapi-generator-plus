@@ -57,16 +57,22 @@ public final class ExampleValues {
      * The example value of a schema.
      *
      * @param schema the schema
-     * @param declared the example written beside the schema (on its parameter), or null
+     * @param declared the examples written beside the schema (on its parameter), the preferred one first
      * @return the value, or null when none can be made up
      */
     @Nullable
-    public Object of(@Nullable Schema<?> schema, @Nullable Object declared) {
+    public Object of(@Nullable Schema<?> schema, List<?> declared) {
         if (schema == null) {
             return null;
         }
-        final Object given = plain(declared);
-        return given != null && fits(resolve(schema), given) ? given : value(schema, 0, new HashSet<>());
+        final Schema<?> resolved = resolve(schema);
+        for (final Object each : declared) {
+            final Object given = plain(each, resolved);
+            if (given != null && fits(resolved, given)) {
+                return given;
+            }
+        }
+        return value(schema, 0, new HashSet<>());
     }
 
     @Nullable
@@ -80,16 +86,24 @@ public final class ExampleValues {
             inside.add(name);
         }
         final Schema<?> schema = resolve(written);
-        final Object declared = plain(schema.getExample());
-        if (isScalar(schema) && declared != null && fits(schema, declared)) {
-            return declared;
+        if (isScalar(schema)) {
+            final List<Object> declaredHere = new ArrayList<>();
+            declaredHere.add(schema.getExample());
+            declaredHere.addAll(schema.getExamples() == null ? List.of() : schema.getExamples());
+            for (final Object each : declaredHere) {
+                final Object declared = plain(each, schema);
+                if (declared != null && fits(schema, declared)) {
+                    return declared;
+                }
+            }
         }
         final List<Schema<?>> branches = branches(schema);
         if (!branches.isEmpty()) {
             return union(schema, branches, depth, inside);
         }
         if (schema.getEnum() != null && !schema.getEnum().isEmpty()) {
-            return schema.getEnum().stream().filter(each -> each != null).findFirst().map(ExampleValues::plain).orElse(null);
+            return schema.getEnum().stream().filter(each -> each != null).findFirst()
+                    .map(each -> plain(each, schema)).orElse(null);
         }
         if (ModelUtils.isArraySchema(schema)) {
             return list(schema, depth, inside);
@@ -243,16 +257,16 @@ public final class ExampleValues {
     /** Whether a value has the type, the enum and the text rules of a scalar schema. */
     static boolean fits(Schema<?> schema, Object value) {
         if (schema.getEnum() != null && !schema.getEnum().isEmpty()) {
-            return schema.getEnum().stream().anyMatch(each -> value.equals(plain(each)));
+            return schema.getEnum().stream().anyMatch(each -> value.equals(plain(each, schema)));
         }
         if (ModelUtils.isBooleanSchema(schema)) {
             return value instanceof Boolean;
         }
         if (ModelUtils.isIntegerSchema(schema)) {
-            return value instanceof Integer || value instanceof Long;
+            return (value instanceof Integer || value instanceof Long) && inside(schema, value);
         }
         if (ModelUtils.isNumberSchema(schema)) {
-            return value instanceof Number;
+            return value instanceof Number && inside(schema, value);
         }
         if (!ModelUtils.isStringSchema(schema) || !(value instanceof String text) || "binary".equals(schema.getFormat())
                 || "password".equals(schema.getFormat())) {
@@ -262,7 +276,33 @@ public final class ExampleValues {
                 || (schema.getMaxLength() != null && text.length() > schema.getMaxLength())) {
             return false;
         }
-        return schema.getPattern() == null || matches(schema.getPattern(), text);
+        return hasFormat(schema.getFormat(), text) && (schema.getPattern() == null || matches(schema.getPattern(), text));
+    }
+
+    /** Whether a number is what the bounds and the unit of its schema leave unchanged. */
+    private static boolean inside(Schema<?> schema, Object value) {
+        final BigDecimal given = new BigDecimal(String.valueOf(value));
+        final BigDecimal nearest = number(schema, given, BigDecimal.ONE.movePointLeft(9));
+        return nearest != null && nearest.compareTo(given) == 0;
+    }
+
+    /** Whether a text can be read as the type its format names; a format with no type of its own admits any. */
+    private static boolean hasFormat(@Nullable String format, String text) {
+        try {
+            switch (format == null ? "" : format) {
+                case "date" -> java.time.LocalDate.parse(text);
+                case "date-time" -> java.time.OffsetDateTime.parse(text);
+                case "time" -> java.time.LocalTime.parse(text);
+                case "duration" -> java.time.Duration.parse(text);
+                case "uuid" -> java.util.UUID.fromString(text);
+                default -> {
+                    return true;
+                }
+            }
+            return true;
+        } catch (java.time.DateTimeException | IllegalArgumentException misshapen) {
+            return false;
+        }
     }
 
     private static boolean matches(String pattern, String text) {
@@ -274,9 +314,10 @@ public final class ExampleValues {
     }
 
     @Nullable
-    private static Object plain(@Nullable Object value) {
+    private static Object plain(@Nullable Object value, Schema<?> schema) {
         if (value instanceof java.util.Date date) {
-            return date.toInstant().toString();
+            final String instant = date.toInstant().toString();
+            return "date".equals(schema.getFormat()) ? instant.substring(0, 10) : instant;
         }
         if (value instanceof java.time.OffsetDateTime || value instanceof java.util.UUID) {
             return value.toString();

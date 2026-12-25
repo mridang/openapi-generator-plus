@@ -55,4 +55,9 @@ class ReferenceSyntaxTest {
         assertFalse(new ReferenceSyntax().everyStreamArgument().dropsTrailing(true, false));
         assertFalse(new ReferenceSyntax().bodyAfterRequiredOptions().dropsTrailing(false, true));
     }
+
+    @Test
+    void aRewriteLeavesTheStringsAlone() {
+        assertEquals("x(\"a.b\", x)", ReferenceSyntax.outsideStrings("a.b(\"a.b\", a.b)", code -> code.replace("a.b", "x")));
+    }
 }

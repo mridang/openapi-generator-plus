@@ -553,3 +553,6 @@ loop deprecations
 loop referenceGroups
 loop summaries
 loop vendorExtensions.nodeView.stageTags
+loop plainCalls
+loop feedCalls
+loop downloadCalls

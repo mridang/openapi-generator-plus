@@ -15,7 +15,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class CreateAdoptionExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -43,7 +43,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetAdoptionExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -63,7 +63,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class UploadAdoptionContractExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, BodySource body)
     {
@@ -83,7 +83,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class SearchDocumentsExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -105,7 +105,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class PingHealthExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -125,7 +125,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ProbeHealthExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -147,7 +147,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class AcknowledgeNoticeExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -167,7 +167,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class AttachNoticeImageExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, BodySource body)
     {
@@ -189,7 +189,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class AddPetExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -209,7 +209,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class AddPetLabelExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -229,7 +229,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class AddPetLabelFormExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -249,7 +249,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class AddPetPhotosExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, List<BodySource> files)
     {
@@ -269,7 +269,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class AddPetTreatmentExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, PetTreatment petTreatment)
     {
@@ -289,7 +289,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class AppendPetNoteExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -309,7 +309,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class AttachPetFilesExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, BodySource file)
     {
@@ -329,7 +329,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class AttachPetImageExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, BodySource image)
     {
@@ -349,7 +349,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class CreateAdoptionExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -369,7 +369,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class DeletePetExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -389,11 +389,12 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class DownloadPetDocumentExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
-        await client.Pet.DownloadPetDocumentAsync(1L, 1L);
+        await using var stream = await client.Pet.DownloadPetDocumentAsync(1L, 1L);
+        Console.WriteLine(stream.StatusCode);
     }
 }
 ```
@@ -409,7 +410,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class FindPetsBornOnExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -437,7 +438,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetExternalPetInfoExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -457,7 +458,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetMultiServerPetInfoExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -477,11 +478,12 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetPetAvatarExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
-        await client.Pet.GetPetAvatarAsync(1L);
+        await using var stream = await client.Pet.GetPetAvatarAsync(1L);
+        Console.WriteLine(stream.StatusCode);
     }
 }
 ```
@@ -497,7 +499,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetPetAvatarThumbnailExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -525,7 +527,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetPetByNameExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -545,7 +547,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetPetByNoteExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -565,7 +567,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetPetPassportExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -585,11 +587,12 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetPetPhotoExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
-        await client.Pet.GetPetPhotoAsync(1L, 1L);
+        await using var stream = await client.Pet.GetPetPhotoAsync(1L, 1L);
+        Console.WriteLine(stream.StatusCode);
     }
 }
 ```
@@ -605,11 +608,12 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetPetPhotoJpegExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
-        await client.Pet.GetPetPhotoJpegAsync(1L, 1L);
+        await using var stream = await client.Pet.GetPetPhotoJpegAsync(1L, 1L);
+        Console.WriteLine(stream.StatusCode);
     }
 }
 ```
@@ -625,11 +629,12 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetPetPhotoPngExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
-        await client.Pet.GetPetPhotoPngAsync(1L, 1L);
+        await using var stream = await client.Pet.GetPetPhotoPngAsync(1L, 1L);
+        Console.WriteLine(stream.StatusCode);
     }
 }
 ```
@@ -638,14 +643,14 @@ public static class Example
 
 `GET /pet/{petId}/summary/{asOf}`
 
-Get a <plain> \"text\" summary & it's short
+Get a <plain> "text" summary & it's short
 
 ```csharp file
 using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetPetSummaryExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -665,7 +670,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetPetTagExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -685,7 +690,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetStagingPetInfoExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -705,7 +710,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ListPetArchiveExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -725,7 +730,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ListPetCatalogExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -745,7 +750,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ListPetEventsExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -765,7 +770,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ListPetFeedExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -785,7 +790,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ListPetMatchesExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -805,7 +810,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ListPetNextUrlExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -825,7 +830,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ListPetNotesExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -845,7 +850,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ListPetOffsetsExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -865,7 +870,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ListPetPageNumbersExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -885,7 +890,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ListPetsAfterExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -905,7 +910,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class PostNoteExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -925,7 +930,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class PostNoteXmlExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -945,7 +950,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ReadPetAsMachineExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -965,7 +970,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class RecordPetCatalogEntryExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -985,7 +990,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class RegisterPetWebhookExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1005,7 +1010,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class SchedulePetReminderExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1025,7 +1030,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class SearchPetsByOwnerExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1045,7 +1050,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class SetPetAvatarExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1065,7 +1070,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class SetPetAvatarJpegExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, BodySource body)
     {
@@ -1085,7 +1090,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class SetPetAvatarPngExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, BodySource body)
     {
@@ -1105,7 +1110,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class SetPetAvatarThumbnailExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest)
     {
@@ -1125,7 +1130,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class SetPetPreferencesExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1145,7 +1150,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class UpdatePetExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1165,7 +1170,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class UpdatePetProfileExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1185,7 +1190,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class UploadPetCertificateExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, BodySource file)
     {
@@ -1205,7 +1210,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class UploadPetDocumentExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, BodySource file)
     {
@@ -1225,7 +1230,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class UploadPetDocumentOctetExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, BodySource body)
     {
@@ -1245,11 +1250,12 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class UploadPetScanExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, BodySource body)
     {
-        await client.Pet.UploadPetScanAsync(1L, body);
+        await using var stream = await client.Pet.UploadPetScanAsync(1L, body);
+        Console.WriteLine(stream.StatusCode);
     }
 }
 ```
@@ -1267,7 +1273,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetFallbackExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1287,7 +1293,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetMemberExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1307,7 +1313,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetProjectExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1327,7 +1333,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetRangeExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1347,7 +1353,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetUpstreamExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1367,7 +1373,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class TakeLockExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1389,7 +1395,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class AUDITR153Example
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1409,7 +1415,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class AuditShelvesExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1429,7 +1435,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class CountShelvesExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1449,7 +1455,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class CreateAccountExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1469,7 +1475,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class DeleteOrderExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1489,11 +1495,15 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ExportOrderLinesStreamExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
-        await client.Store.ExportOrderLinesStreamAsync();
+        await using var feed = await client.Store.ExportOrderLinesStreamAsync();
+        await foreach (var item in feed)
+        {
+            Console.WriteLine(item);
+        }
     }
 }
 ```
@@ -1509,11 +1519,15 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ExportOrderPartsStreamExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
-        await client.Store.ExportOrderPartsStreamAsync();
+        await using var feed = await client.Store.ExportOrderPartsStreamAsync();
+        await foreach (var item in feed)
+        {
+            Console.WriteLine(item);
+        }
     }
 }
 ```
@@ -1529,11 +1543,15 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ExportOrdersStreamExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
-        await client.Store.ExportOrdersStreamAsync();
+        await using var feed = await client.Store.ExportOrdersStreamAsync();
+        await foreach (var item in feed)
+        {
+            Console.WriteLine(item);
+        }
     }
 }
 ```
@@ -1549,11 +1567,15 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ExportOrdersSequenceStreamExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
-        await client.Store.ExportOrdersSequenceStreamAsync();
+        await using var feed = await client.Store.ExportOrdersSequenceStreamAsync();
+        await foreach (var item in feed)
+        {
+            Console.WriteLine(item);
+        }
     }
 }
 ```
@@ -1569,7 +1591,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class FollowOrdersExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1589,11 +1611,15 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class FollowOrdersStreamExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
-        await client.Store.FollowOrdersStreamAsync();
+        await using var feed = await client.Store.FollowOrdersStreamAsync();
+        await foreach (var item in feed)
+        {
+            Console.WriteLine(item);
+        }
     }
 }
 ```
@@ -1609,7 +1635,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetAuditTrailExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1629,7 +1655,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetBySwatchExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1649,7 +1675,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetDefaultsExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1669,7 +1695,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetDepartmentExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1689,7 +1715,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetGroupedCategoriesExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1709,7 +1735,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetInventoryExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1729,7 +1755,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetLedgerEntryExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1749,7 +1775,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetMatrixExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1769,7 +1795,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetMemoExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1789,7 +1815,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetNativeAmountExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1809,7 +1835,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetNativeValuesExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1829,7 +1855,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetOrderByIdExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1849,7 +1875,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetOrderByTrackingIdExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1869,7 +1895,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetStockItemExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1889,7 +1915,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetSwatchExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1909,7 +1935,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetSwatchGroupsExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1929,7 +1955,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetTimestampGroupsExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1949,7 +1975,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetTreeExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1969,7 +1995,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetWorkspaceExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -1989,7 +2015,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class HeadMemoExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -2009,7 +2035,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ListNativeAmountsExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -2029,7 +2055,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class LookupAccountExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, SecretString passphrase)
     {
@@ -2049,7 +2075,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class OptionsMemoExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -2069,7 +2095,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class PatchMemoExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -2089,7 +2115,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class PlaceOrderExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -2109,7 +2135,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class PlanShelvesExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -2129,7 +2155,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class ReserveStockExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -2149,7 +2175,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class SearchStoreExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -2169,7 +2195,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class SubmitAllowanceExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -2189,7 +2215,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class SubmitTicketExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -2209,7 +2235,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class SubmitTicket0Example
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -2229,7 +2255,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class TicketsSettingsExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client, string ticketCode)
     {
@@ -2249,7 +2275,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class TraceMemoExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
@@ -2269,11 +2295,15 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class WatchNoticesStreamExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
-        await client.Store.WatchNoticesStreamAsync();
+        await using var feed = await client.Store.WatchNoticesStreamAsync();
+        await foreach (var item in feed)
+        {
+            Console.WriteLine(item);
+        }
     }
 }
 ```
@@ -2289,11 +2319,15 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class WatchOrderEnvelopesStreamExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
-        await client.Store.WatchOrderEnvelopesStreamAsync();
+        await using var feed = await client.Store.WatchOrderEnvelopesStreamAsync();
+        await foreach (var item in feed)
+        {
+            Console.WriteLine(item);
+        }
     }
 }
 ```
@@ -2309,11 +2343,15 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class WatchOrdersStreamExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {
-        await client.Store.WatchOrdersStreamAsync();
+        await using var feed = await client.Store.WatchOrdersStreamAsync();
+        await foreach (var item in feed)
+        {
+            Console.WriteLine(item);
+        }
     }
 }
 ```
@@ -2329,7 +2367,7 @@ using PetstoreClient;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Models;
 
-public static class Example
+public static class GetCurrentTaskExample
 {
     public static async global::System.Threading.Tasks.Task CallAsync(Client client)
     {

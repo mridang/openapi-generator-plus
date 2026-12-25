@@ -89,9 +89,11 @@ public final class ReferencePage {
         row.put("httpMethod", op.httpMethod);
         row.put("path", op.path);
         row.put("vendorExtensions", op.vendorExtensions);
-        row.put("summaries", OptionalBlock.of(op.summary == null || op.summary.isBlank() ? null : oneLine(op.summary)));
+        // The summary of the generated operation is escaped for code, and Java makes one up when there is none.
+        final String summary = decorators.get(DECLARATION) instanceof Operation declared ? declared.getSummary() : null;
+        row.put("summaries", OptionalBlock.of(summary == null || summary.isBlank() ? null : oneLine(summary)));
         row.put("deprecations", OptionalBlock.of(op.isDeprecated
-                ? "Deprecated: " + DecidedOperationView.of(op).opDeprecationDoc() : null));
+                ? "Deprecated: " + DecidedOperationView.of(op).deprecationMessage() : null));
         final boolean returns = streams || op.returnType != null;
         row.put("returning", OptionalBlock.when(returns));
         row.put("voiding", OptionalBlock.when(!returns));
@@ -139,9 +141,9 @@ public final class ReferencePage {
                 types.add(type);
             } else {
                 final String literal = "body".equals(kind) ? bodyLiteral(op, declaration) : pathLiteral(op, declaration, name);
-                value = literal == null ? syntax.named(name) : syntax.passing(type, literal);
+                value = literal == null ? syntax.named(own(name)) : syntax.passing(type, literal);
                 if (literal == null) {
-                    parameters.add(syntax.parameter(kind, false, name, type));
+                    parameters.add(syntax.parameter(kind, false, own(name), type));
                     types.add(type);
                 } else {
                     values.add(literal);
@@ -165,9 +167,23 @@ public final class ReferencePage {
         call.put("parameters", lead(parameters));
         call.put("imports", syntax.imports(values, types));
         call.put("names", syntax.names(values, types));
+        final boolean downloads = !streams && OptionalBlock.isSet(decorators.get("streamsBinary"));
+        final Map<String, Object> written = Map.of("arguments", call.get("arguments"),
+                "leadingArguments", call.get("leadingArguments"), "enclosedArguments", call.get("enclosedArguments"));
+        call.put("plainCalls", streams || downloads ? List.of() : List.of(written));
+        call.put("feedCalls", streams ? List.of(written) : List.of());
+        call.put("downloadCalls", downloads ? List.of(written) : List.of());
+        call.put("printImports", streams || downloads ? syntax.printImports() : List.of());
+        call.put("streamClass", OptionalBlock.isSet(decorators.get("streamsSse")) ? "SseStream" : "JsonLinesStream");
+        call.put("streamReader", OptionalBlock.isSet(decorators.get("streamsSse")) ? "events" : "items");
         call.put("returning", OptionalBlock.when(streams || op.returnType != null));
         call.put("voiding", OptionalBlock.when(!streams && op.returnType == null));
         return call;
+    }
+
+    /** The name of a parameter of the example's function, apart from the two the function has already. */
+    private static String own(String name) {
+        return "client".equals(name) || "ctx".equals(name) ? name + "_" : name;
     }
 
     private static String lead(List<String> texts) {
@@ -188,9 +204,9 @@ public final class ReferencePage {
                         : parameterLiteral(declaration, parameter);
                 if (literal == null) {
                     final String fieldType = syntax.type(syntax.fieldType(parameter));
-                    parameters.add(syntax.parameter("field", false, parameter.paramName, fieldType));
+                    parameters.add(syntax.parameter("field", false, own(parameter.paramName), fieldType));
                     types.add(fieldType);
-                    fields.add(syntax.argumentField(parameter, syntax.named(parameter.paramName)));
+                    fields.add(syntax.argumentField(parameter, syntax.named(own(parameter.paramName))));
                 } else {
                     values.add(literal);
                     fields.add(syntax.field(parameter, literal));
@@ -203,8 +219,8 @@ public final class ReferencePage {
     }
 
     @Nullable
-    private String literal(@Nullable Schema<?> schema, @Nullable Object example) {
-        final Object value = new ExampleValues(document).of(schema, example);
+    private String literal(@Nullable Schema<?> schema, List<Object> declared) {
+        final Object value = new ExampleValues(document).of(schema, declared);
         final String literal = schema == null || value == null ? null : literals.apply(schema, value);
         return literal == null ? null : syntax.literal(literal);
     }
@@ -225,10 +241,20 @@ public final class ReferencePage {
             final Parameter parameter = each.get$ref() == null ? each : ModelUtils.getReferencedParameter(document, each);
             if (wanted.baseName.equals(parameter.getName()) && place(wanted).equals(parameter.getIn())) {
                 final MediaType content = first(parameter.getContent());
-                return literal(content == null ? parameter.getSchema() : content.getSchema(), parameter.getExample());
+                return literal(content == null ? parameter.getSchema() : content.getSchema(), examples(parameter));
             }
         }
         return null;
+    }
+
+    /** The examples of a parameter, its single one first. */
+    private static List<Object> examples(Parameter parameter) {
+        final List<Object> examples = new ArrayList<>();
+        examples.add(parameter.getExample());
+        if (parameter.getExamples() != null) {
+            parameter.getExamples().values().forEach(each -> examples.add(each == null ? null : each.getValue()));
+        }
+        return examples;
     }
 
     private static String place(CodegenParameter parameter) {
@@ -239,13 +265,13 @@ public final class ReferencePage {
     private String formLiteral(Operation declaration, CodegenParameter wanted) {
         final Schema<?> body = bodySchema(declaration);
         return body == null || body.getProperties() == null
-                ? null : literal(body.getProperties().get(wanted.baseName), null);
+                ? null : literal(body.getProperties().get(wanted.baseName), List.of());
     }
 
     @Nullable
     private String bodyLiteral(CodegenOperation op, Operation declaration) {
         final Schema<?> written = writtenBodySchema(declaration);
-        return op.bodyParam == null || op.bodyParam.isBinary || op.bodyParam.isFile ? null : literal(written, null);
+        return op.bodyParam == null || op.bodyParam.isBinary || op.bodyParam.isFile ? null : literal(written, List.of());
     }
 
     @Nullable

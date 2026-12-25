@@ -4,4 +4,17 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 {{/imports}}
 
 async def call(client: {{clientClassName}}{{{parameters}}}) -> None:
+{{#plainCalls}}
     await client.{{property}}.{{method}}({{{arguments}}})
+{{/plainCalls}}
+{{#feedCalls}}
+    feed = await client.{{property}}.{{method}}({{{arguments}}})
+    async with feed:
+        async for item in feed:
+            print(item)
+{{/feedCalls}}
+{{#downloadCalls}}
+    stream = await client.{{property}}.{{method}}({{{arguments}}})
+    async with stream:
+        print(stream.status_code)
+{{/downloadCalls}}

@@ -279,7 +279,9 @@ Download a vet document
 ```elixir file
 defmodule Examples.PetApi.DownloadPetDocument do
   def call(client) do
-    PetstoreClient.Api.PetApi.download_pet_document(client.pet, 1, 1)
+    {:ok, stream} = PetstoreClient.Api.PetApi.download_pet_document(client.pet, 1, 1)
+    IO.puts(stream.status_code)
+    PetstoreClient.ByteStream.close(stream)
   end
 end
 ```
@@ -343,7 +345,9 @@ Get the pet's profile photo
 ```elixir file
 defmodule Examples.PetApi.GetPetAvatar do
   def call(client) do
-    PetstoreClient.Api.PetApi.get_pet_avatar(client.pet, 1)
+    {:ok, stream} = PetstoreClient.Api.PetApi.get_pet_avatar(client.pet, 1)
+    IO.puts(stream.status_code)
+    PetstoreClient.ByteStream.close(stream)
   end
 end
 ```
@@ -421,7 +425,9 @@ Get a photo or its metadata
 ```elixir file
 defmodule Examples.PetApi.GetPetPhoto do
   def call(client) do
-    PetstoreClient.Api.PetApi.get_pet_photo(client.pet, 1, 1)
+    {:ok, stream} = PetstoreClient.Api.PetApi.get_pet_photo(client.pet, 1, 1)
+    IO.puts(stream.status_code)
+    PetstoreClient.ByteStream.close(stream)
   end
 end
 ```
@@ -435,7 +441,9 @@ Get a photo or its metadata
 ```elixir file
 defmodule Examples.PetApi.GetPetPhotoJpeg do
   def call(client) do
-    PetstoreClient.Api.PetApi.get_pet_photo_jpeg(client.pet, 1, 1)
+    {:ok, stream} = PetstoreClient.Api.PetApi.get_pet_photo_jpeg(client.pet, 1, 1)
+    IO.puts(stream.status_code)
+    PetstoreClient.ByteStream.close(stream)
   end
 end
 ```
@@ -449,7 +457,9 @@ Get a photo or its metadata
 ```elixir file
 defmodule Examples.PetApi.GetPetPhotoPng do
   def call(client) do
-    PetstoreClient.Api.PetApi.get_pet_photo_png(client.pet, 1, 1)
+    {:ok, stream} = PetstoreClient.Api.PetApi.get_pet_photo_png(client.pet, 1, 1)
+    IO.puts(stream.status_code)
+    PetstoreClient.ByteStream.close(stream)
   end
 end
 ```
@@ -458,7 +468,7 @@ end
 
 `GET /pet/{petId}/summary/{asOf}`
 
-Get a <plain> \"text\" summary & it's short
+Get a <plain> "text" summary & it's short
 
 ```elixir file
 defmodule Examples.PetApi.GetPetSummary do
@@ -883,7 +893,9 @@ Upload a scan of the pet's paperwork
 ```elixir file
 defmodule Examples.PetApi.UploadPetScan do
   def call(client, body) do
-    PetstoreClient.Api.PetApi.upload_pet_scan(client.pet, 1, body)
+    {:ok, stream} = PetstoreClient.Api.PetApi.upload_pet_scan(client.pet, 1, body)
+    IO.puts(stream.status_code)
+    PetstoreClient.ByteStream.close(stream)
   end
 end
 ```
@@ -1055,7 +1067,13 @@ Exports every order as JSON Lines, with an item schema beside the array schema
 ```elixir file
 defmodule Examples.StoreApi.ExportOrderLinesStream do
   def call(client) do
-    PetstoreClient.Api.StoreApi.export_order_lines_stream(client.store)
+    {:ok, stream} = PetstoreClient.Api.StoreApi.export_order_lines_stream(client.store)
+
+    try do
+      Enum.each(stream, fn item -> IO.inspect(item) end)
+    after
+      PetstoreClient.JsonLinesStream.close(stream)
+    end
   end
 end
 ```
@@ -1069,7 +1087,13 @@ Exports every order as a multipart/mixed body, one order per part
 ```elixir file
 defmodule Examples.StoreApi.ExportOrderPartsStream do
   def call(client) do
-    PetstoreClient.Api.StoreApi.export_order_parts_stream(client.store)
+    {:ok, stream} = PetstoreClient.Api.StoreApi.export_order_parts_stream(client.store)
+
+    try do
+      Enum.each(stream, fn item -> IO.inspect(item) end)
+    after
+      PetstoreClient.JsonLinesStream.close(stream)
+    end
   end
 end
 ```
@@ -1083,7 +1107,13 @@ Exports every order as JSON Lines
 ```elixir file
 defmodule Examples.StoreApi.ExportOrdersStream do
   def call(client) do
-    PetstoreClient.Api.StoreApi.export_orders_stream(client.store)
+    {:ok, stream} = PetstoreClient.Api.StoreApi.export_orders_stream(client.store)
+
+    try do
+      Enum.each(stream, fn item -> IO.inspect(item) end)
+    after
+      PetstoreClient.JsonLinesStream.close(stream)
+    end
   end
 end
 ```
@@ -1097,7 +1127,13 @@ Exports every order as a JSON text sequence
 ```elixir file
 defmodule Examples.StoreApi.ExportOrdersSequenceStream do
   def call(client) do
-    PetstoreClient.Api.StoreApi.export_orders_sequence_stream(client.store)
+    {:ok, stream} = PetstoreClient.Api.StoreApi.export_orders_sequence_stream(client.store)
+
+    try do
+      Enum.each(stream, fn item -> IO.inspect(item) end)
+    after
+      PetstoreClient.JsonLinesStream.close(stream)
+    end
   end
 end
 ```
@@ -1125,7 +1161,13 @@ Returns the latest order change, or streams the changes as server-sent events
 ```elixir file
 defmodule Examples.StoreApi.FollowOrdersStream do
   def call(client) do
-    PetstoreClient.Api.StoreApi.follow_orders_stream(client.store)
+    {:ok, stream} = PetstoreClient.Api.StoreApi.follow_orders_stream(client.store)
+
+    try do
+      Enum.each(stream, fn item -> IO.inspect(item) end)
+    after
+      PetstoreClient.SseStream.close(stream)
+    end
   end
 end
 ```
@@ -1601,7 +1643,13 @@ Streams plain text notices as server-sent events
 ```elixir file
 defmodule Examples.StoreApi.WatchNoticesStream do
   def call(client) do
-    PetstoreClient.Api.StoreApi.watch_notices_stream(client.store)
+    {:ok, stream} = PetstoreClient.Api.StoreApi.watch_notices_stream(client.store)
+
+    try do
+      Enum.each(stream, fn item -> IO.inspect(item) end)
+    after
+      PetstoreClient.SseStream.close(stream)
+    end
   end
 end
 ```
@@ -1615,7 +1663,13 @@ Streams order changes as server-sent events whose data is JSON
 ```elixir file
 defmodule Examples.StoreApi.WatchOrderEnvelopesStream do
   def call(client) do
-    PetstoreClient.Api.StoreApi.watch_order_envelopes_stream(client.store)
+    {:ok, stream} = PetstoreClient.Api.StoreApi.watch_order_envelopes_stream(client.store)
+
+    try do
+      Enum.each(stream, fn item -> IO.inspect(item) end)
+    after
+      PetstoreClient.SseStream.close(stream)
+    end
   end
 end
 ```
@@ -1629,7 +1683,13 @@ Streams order changes as server-sent events
 ```elixir file
 defmodule Examples.StoreApi.WatchOrdersStream do
   def call(client) do
-    PetstoreClient.Api.StoreApi.watch_orders_stream(client.store)
+    {:ok, stream} = PetstoreClient.Api.StoreApi.watch_orders_stream(client.store)
+
+    try do
+      Enum.each(stream, fn item -> IO.inspect(item) end)
+    after
+      PetstoreClient.SseStream.close(stream)
+    end
   end
 end
 ```

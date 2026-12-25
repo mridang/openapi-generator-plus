@@ -97,10 +97,10 @@ class GeneratedProseTest {
     }
   }
 
-  /** The method and path line of every entry, sorted, with a mark when the entry has no example. */
+  /** The method, the path and the summary of every entry, sorted, with a mark when the entry has no example. */
   private static List<String> requests(final String reference) {
     return Arrays.stream(reference.split("\n### ", -1)).skip(1)
-        .map(entry -> entry.lines().skip(2).findFirst().orElse("") + (entry.contains("\n```") ? "" : " no example"))
+        .map(entry -> String.join(" ", entry.lines().skip(2).limit(3).filter(line -> !line.startsWith("```")).toList()) + (entry.contains("\n```") ? "" : " no example"))
         .sorted().toList();
   }
 

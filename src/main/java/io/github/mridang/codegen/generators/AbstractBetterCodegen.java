@@ -2542,9 +2542,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** The model that declares an enum of its own beside itself, such as Pet for PetStatusEnum, or null. */
     @Nullable
     protected final String enumOwner(String name) {
-        return !name.endsWith("Enum") || generatedModelNames.contains(name) ? null
-                : generatedModelNames.stream().filter(name::startsWith)
-                        .max(java.util.Comparator.comparingInt(String::length)).orElse(null);
+        if (!name.endsWith("Enum") || generatedModelNames.contains(name)) {
+            return null;
+        }
+        final SharedModelGenerator.Result generated = sharedModels();
+        final Map<String, DecidedModel> models = generated == null ? Map.of() : generated.modelsByTypeName();
+        return generatedModelNames.stream().filter(name::startsWith).filter(owner -> models.containsKey(owner)
+                        && Objects.requireNonNull(models.get(owner)).fields().stream().anyMatch(field -> field.shape() != null
+                                && field.shape().leaf().enumeration() && name.equals(field.shape().leaf().typeText())))
+                .findFirst().orElse(null);
     }
 
     /** How the language writes the calls of the reference page (D970). */
@@ -6718,6 +6724,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get)
                 .withSignatureType(this::signatureTypeSpelling)
                 .withDocSpelling(this::docProseText, this::docBlockText)
+                .withDeprecationSpelling(this::deprecationDocText)
                 .withLiteralSpelling(this::stringLiteralBody));
         attachDocViews(op);
     }
@@ -6731,6 +6738,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String docProseText(String text) {
         return text;
+    }
+
+    /**
+     * How the language writes the text of the deprecation marker in a documentation comment.
+     *
+     * @param text the text, on one line
+     * @return the text as it is printed
+     */
+    protected String deprecationDocText(String text) {
+        return docText().line(text);
     }
 
     /**
@@ -9566,7 +9583,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     + " document does not declare", operationId);
             return operationId;
         }
-        return callerMethodName(toOperationId(operationId));
+        final boolean streams = openAPI.getPaths().values().stream().flatMap(path -> path.readOperations().stream())
+                .filter(each -> operationId.equals(each.getOperationId()))
+                .anyMatch(each -> MixedStreamResponses.streamsOnly(openAPI, each));
+        return callerMethodName(toOperationId(streams ? operationId + "Stream" : operationId));
     }
 
     /**

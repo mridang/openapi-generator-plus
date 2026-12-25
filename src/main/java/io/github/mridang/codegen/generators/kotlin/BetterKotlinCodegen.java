@@ -1523,18 +1523,18 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /** The types of the class library an example imports instead of writing their package. */
-    private static final Pattern LIBRARY_TYPE = Pattern.compile("(?<![\\w.])((?:java|kotlin)[a-z.]*)([A-Z]\\w*)");
+    private static final Pattern LIBRARY_TYPE = Pattern.compile("(?<![\\w.])((?:java|kotlin)\\.[a-z.]+\\.)([A-Z]\\w*)");
 
     /** A literal with the library types it names written without their package. */
     private String callerText(String text) {
-        return LIBRARY_TYPE.matcher(text).replaceAll(match -> {
+        return ReferenceSyntax.outsideStrings(text, plain -> LIBRARY_TYPE.matcher(plain).replaceAll(match -> {
             final String name = match.group(2);
             if (generatedModelNames().contains(name)) {
                 return java.util.regex.Matcher.quoteReplacement(match.group());
             }
             libraryTypes.put(name, match.group(1) + name);
             return name;
-        });
+        }));
     }
 
     /** The library types the examples name so far, by their simple name. */

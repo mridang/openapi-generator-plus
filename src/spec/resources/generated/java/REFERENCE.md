@@ -16,7 +16,7 @@ import com.example.petstore.models.Adoption;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-class Example {
+class CreateAdoptionExample {
     static void call(Client client) {
         client.adoptions.createAdoption(Adoption.builder().id(UUID.fromString("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01")).petId(1L).adoptedAt(OffsetDateTime.parse("2026-01-31T12:30:45Z")).homeVisit(true).status(Adoption.StatusEnum.PENDING).build());
     }
@@ -41,7 +41,7 @@ Fetch the decision on an adoption
 import com.example.petstore.Client;
 import java.util.UUID;
 
-class Example {
+class GetAdoptionExample {
     static void call(Client client) {
         client.adoptions.getAdoption(UUID.fromString("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01"));
     }
@@ -59,7 +59,7 @@ import com.example.petstore.Client;
 import com.example.petstore.BodySource;
 import java.util.UUID;
 
-class Example {
+class UploadAdoptionContractExample {
     static void call(Client client, BodySource body) {
         client.adoptions.uploadAdoptionContract(UUID.fromString("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01"), body);
     }
@@ -72,12 +72,10 @@ class Example {
 
 `GET /search/documents`
 
-Calls searchDocuments.
-
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class SearchDocumentsExample {
     static void call(Client client) {
         client.documents.searchDocuments();
     }
@@ -95,7 +93,7 @@ Reports that the service is up, with a body that names no model
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class PingHealthExample {
     static void call(Client client) {
         client.health.pingHealth();
     }
@@ -112,7 +110,7 @@ Probes one component, whose path parameter is an inline union with no schema nam
 import com.example.petstore.Client;
 import com.example.petstore.models.ProbeHealthProbeParameter;
 
-class Example {
+class ProbeHealthExample {
     static void call(Client client) {
         client.health.probeHealth(ProbeHealthProbeParameter.ofString("example"));
     }
@@ -130,7 +128,7 @@ Acknowledge a notice
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class AcknowledgeNoticeExample {
     static void call(Client client) {
         client.notices.acknowledgeNotice();
     }
@@ -147,7 +145,7 @@ Attach an image to the notice board
 import com.example.petstore.Client;
 import com.example.petstore.BodySource;
 
-class Example {
+class AttachNoticeImageExample {
     static void call(Client client, BodySource body) {
         client.notices.attachNoticeImage(body);
     }
@@ -167,7 +165,7 @@ import com.example.petstore.Client;
 import com.example.petstore.models.Pet;
 import java.util.Set;
 
-class Example {
+class AddPetExample {
     static void call(Client client) {
         client.pet.addPet(Pet.builder().name("doggie").photoUrls(Set.of("example")).build());
     }
@@ -184,7 +182,7 @@ Add a label to a pet
 import com.example.petstore.Client;
 import com.example.petstore.models.PetLabel;
 
-class Example {
+class AddPetLabelExample {
     static void call(Client client) {
         client.pet.addPetLabel(1L, PetLabel.builder().label("vaccinated").build());
     }
@@ -201,7 +199,7 @@ Add a label to a pet
 import com.example.petstore.Client;
 import com.example.petstore.api.options.AddPetLabelFormOptions;
 
-class Example {
+class AddPetLabelFormExample {
     static void call(Client client) {
         client.pet.addPetLabelForm(1L, new AddPetLabelFormOptions("vaccinated"));
     }
@@ -221,7 +219,7 @@ import com.example.petstore.api.options.AddPetPhotosOptions;
 import com.example.petstore.models.PhotoMetadata;
 import java.util.List;
 
-class Example {
+class AddPetPhotosExample {
     static void call(Client client, List<BodySource> files) {
         client.pet.addPetPhotos(1L, new AddPetPhotosOptions(files, PhotoMetadata.builder().build()));
     }
@@ -238,7 +236,7 @@ Record a treatment for a pet
 import com.example.petstore.Client;
 import com.example.petstore.models.PetTreatment;
 
-class Example {
+class AddPetTreatmentExample {
     static void call(Client client, PetTreatment petTreatment) {
         client.pet.addPetTreatment(1L, petTreatment);
     }
@@ -254,7 +252,7 @@ Appends a note to a pet, where every option is optional and the body is a form
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class AppendPetNoteExample {
     static void call(Client client) {
         client.pet.appendPetNote(1L);
     }
@@ -272,7 +270,7 @@ import com.example.petstore.Client;
 import com.example.petstore.BodySource;
 import com.example.petstore.api.options.AttachPetFilesOptions;
 
-class Example {
+class AttachPetFilesExample {
     static void call(Client client, BodySource file) {
         client.pet.attachPetFiles(1L, new AttachPetFilesOptions(file));
     }
@@ -290,7 +288,7 @@ import com.example.petstore.Client;
 import com.example.petstore.BodySource;
 import com.example.petstore.api.options.AttachPetImageOptions;
 
-class Example {
+class AttachPetImageExample {
     static void call(Client client, BodySource image) {
         client.pet.attachPetImage(1L, new AttachPetImageOptions(image));
     }
@@ -309,7 +307,7 @@ import com.example.petstore.models.Adoption;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-class Example {
+class CreateAdoptionExample {
     static void call(Client client) {
         client.pet.createAdoption(Adoption.builder().id(UUID.fromString("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01")).petId(1L).adoptedAt(OffsetDateTime.parse("2026-01-31T12:30:45Z")).homeVisit(true).status(Adoption.StatusEnum.PENDING).build());
     }
@@ -325,7 +323,7 @@ Deletes a pet
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class DeletePetExample {
     static void call(Client client) {
         client.pet.deletePet(1L);
     }
@@ -341,9 +339,11 @@ Download a vet document
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class DownloadPetDocumentExample {
     static void call(Client client) {
-        client.pet.downloadPetDocument(1L, 1L);
+        try (var stream = client.pet.downloadPetDocument(1L, 1L)) {
+            System.out.println(stream.getStatusCode());
+        }
     }
 }
 ```
@@ -358,7 +358,7 @@ List pets born on a given date
 import com.example.petstore.Client;
 import java.time.LocalDate;
 
-class Example {
+class FindPetsBornOnExample {
     static void call(Client client) {
         client.pet.findPetsBornOn(LocalDate.parse("2026-01-31"));
     }
@@ -382,7 +382,7 @@ Get external pet info
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetExternalPetInfoExample {
     static void call(Client client) {
         client.pet.getExternalPetInfo(1L);
     }
@@ -398,7 +398,7 @@ Get multi-server pet info
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetMultiServerPetInfoExample {
     static void call(Client client) {
         client.pet.getMultiServerPetInfo(1L);
     }
@@ -414,9 +414,11 @@ Get the pet's profile photo
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetPetAvatarExample {
     static void call(Client client) {
-        client.pet.getPetAvatar(1L);
+        try (var stream = client.pet.getPetAvatar(1L)) {
+            System.out.println(stream.getStatusCode());
+        }
     }
 }
 ```
@@ -430,7 +432,7 @@ Get the pet's avatar thumbnail as base64
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetPetAvatarThumbnailExample {
     static void call(Client client) {
         client.pet.getPetAvatarThumbnail(1L);
     }
@@ -455,7 +457,7 @@ Look up a pet by name (simple string path param + required query)
 import com.example.petstore.Client;
 import com.example.petstore.api.options.GetPetByNameOptions;
 
-class Example {
+class GetPetByNameExample {
     static void call(Client client) {
         client.pet.getPetByName("example", new GetPetByNameOptions("example", "example"));
     }
@@ -472,7 +474,7 @@ Look up a pet by note (required query parameters whose value may be null)
 import com.example.petstore.Client;
 import com.example.petstore.api.options.GetPetByNoteOptions;
 
-class Example {
+class GetPetByNoteExample {
     static void call(Client client) {
         client.pet.getPetByNote(new GetPetByNoteOptions("example", 1L));
     }
@@ -488,7 +490,7 @@ Get the pet's passport
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetPetPassportExample {
     static void call(Client client) {
         client.pet.getPetPassport(1L);
     }
@@ -504,9 +506,11 @@ Get a photo or its metadata
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetPetPhotoExample {
     static void call(Client client) {
-        client.pet.getPetPhoto(1L, 1L);
+        try (var stream = client.pet.getPetPhoto(1L, 1L)) {
+            System.out.println(stream.getStatusCode());
+        }
     }
 }
 ```
@@ -520,9 +524,11 @@ Get a photo or its metadata
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetPetPhotoJpegExample {
     static void call(Client client) {
-        client.pet.getPetPhotoJpeg(1L, 1L);
+        try (var stream = client.pet.getPetPhotoJpeg(1L, 1L)) {
+            System.out.println(stream.getStatusCode());
+        }
     }
 }
 ```
@@ -536,9 +542,11 @@ Get a photo or its metadata
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetPetPhotoPngExample {
     static void call(Client client) {
-        client.pet.getPetPhotoPng(1L, 1L);
+        try (var stream = client.pet.getPetPhotoPng(1L, 1L)) {
+            System.out.println(stream.getStatusCode());
+        }
     }
 }
 ```
@@ -547,14 +555,14 @@ class Example {
 
 `GET /pet/{petId}/summary/{asOf}`
 
-Get a <plain> \"text\" summary & it's short
+Get a <plain> "text" summary & it's short
 
 ```java file
 import com.example.petstore.Client;
 import com.example.petstore.api.options.GetPetSummaryOptions;
 import java.time.LocalDate;
 
-class Example {
+class GetPetSummaryExample {
     static void call(Client client) {
         client.pet.getPetSummary(1L, LocalDate.parse("2026-01-31"), new GetPetSummaryOptions("example"));
     }
@@ -570,7 +578,7 @@ Get a tag for a pet
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetPetTagExample {
     static void call(Client client) {
         client.pet.getPetTag(1L, "example");
     }
@@ -586,7 +594,7 @@ Get staging pet info
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetStagingPetInfoExample {
     static void call(Client client) {
         client.pet.getStagingPetInfo(1L);
     }
@@ -602,7 +610,7 @@ Lists archived pets; it looks paged, and the generator option says it is not
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ListPetArchiveExample {
     static void call(Client client) {
         client.pet.listPetArchive();
     }
@@ -618,7 +626,7 @@ Lists the pet catalog one page at a time with a next-cursor token
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ListPetCatalogExample {
     static void call(Client client) {
         client.pet.listPetCatalog();
     }
@@ -634,7 +642,7 @@ Lists pet events; only the generator option says it is paged
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ListPetEventsExample {
     static void call(Client client) {
         client.pet.listPetEvents();
     }
@@ -650,7 +658,7 @@ Lists the pet feed one page at a time with a Link header
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ListPetFeedExample {
     static void call(Client client) {
         client.pet.listPetFeed();
     }
@@ -666,7 +674,7 @@ Finds pets and their owners; two lists make it ambiguous, so it is not paged
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ListPetMatchesExample {
     static void call(Client client) {
         client.pet.listPetMatches();
     }
@@ -682,7 +690,7 @@ Lists pets with the URL of the next page in the body
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ListPetNextUrlExample {
     static void call(Client client) {
         client.pet.listPetNextUrl();
     }
@@ -698,7 +706,7 @@ Lists pet notes; the names are not a known cursor, a vendor hint says it is page
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ListPetNotesExample {
     static void call(Client client) {
         client.pet.listPetNotes();
     }
@@ -714,7 +722,7 @@ Lists pets by offset and limit; the list ends on an empty page
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ListPetOffsetsExample {
     static void call(Client client) {
         client.pet.listPetOffsets();
     }
@@ -730,7 +738,7 @@ Lists pets one numbered page at a time; the list ends on an empty page
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ListPetPageNumbersExample {
     static void call(Client client) {
         client.pet.listPetPageNumbers();
     }
@@ -746,7 +754,7 @@ Lists pets after the id of the last one; the has_more flag says when the list en
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ListPetsAfterExample {
     static void call(Client client) {
         client.pet.listPetsAfter();
     }
@@ -763,7 +771,7 @@ Post a note in either JSON or XML
 import com.example.petstore.Client;
 import com.example.petstore.models.PostNoteRequest;
 
-class Example {
+class PostNoteExample {
     static void call(Client client) {
         client.pet.postNote(PostNoteRequest.builder().text("example").build());
     }
@@ -780,7 +788,7 @@ Post a note in either JSON or XML
 import com.example.petstore.Client;
 import com.example.petstore.models.PostNoteRequest;
 
-class Example {
+class PostNoteXmlExample {
     static void call(Client client) {
         client.pet.postNoteXml(PostNoteRequest.builder().text("example").build());
     }
@@ -796,7 +804,7 @@ Reads a pet as a machine client
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ReadPetAsMachineExample {
     static void call(Client client) {
         client.pet.readPetAsMachine(1L);
     }
@@ -813,7 +821,7 @@ Records a catalog entry whose model name is long enough to exceed 140 columns wh
 import com.example.petstore.Client;
 import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields;
 
-class Example {
+class RecordPetCatalogEntryExample {
     static void call(Client client) {
         client.pet.recordPetCatalogEntry(1L, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.builder().build());
     }
@@ -831,7 +839,7 @@ import com.example.petstore.Client;
 import com.example.petstore.api.options.RegisterPetWebhookOptions;
 import java.net.URI;
 
-class Example {
+class RegisterPetWebhookExample {
     static void call(Client client) {
         client.pet.registerPetWebhook(1L, new RegisterPetWebhookOptions(URI.create("https://example.com"), URI.create("https://example.com")));
     }
@@ -848,7 +856,7 @@ Schedule a reminder for a pet
 import com.example.petstore.Client;
 import com.example.petstore.api.options.SchedulePetReminderOptions;
 
-class Example {
+class SchedulePetReminderExample {
     static void call(Client client) {
         client.pet.schedulePetReminder(1L, new SchedulePetReminderOptions("example"), null);
     }
@@ -865,7 +873,7 @@ Searches pets by owner; a required query sits beside optional array filters, and
 import com.example.petstore.Client;
 import com.example.petstore.api.options.SearchPetsByOwnerOptions;
 
-class Example {
+class SearchPetsByOwnerExample {
     static void call(Client client) {
         client.pet.searchPetsByOwner(new SearchPetsByOwnerOptions("Ada"));
     }
@@ -883,7 +891,7 @@ import com.example.petstore.Client;
 import com.example.petstore.models.SetPetAvatarRequest;
 import java.util.Base64;
 
-class Example {
+class SetPetAvatarExample {
     static void call(Client client) {
         client.pet.setPetAvatar(1L, SetPetAvatarRequest.builder().data(Base64.getDecoder().decode("ZXhhbXBsZQ==")).mimeType("image/jpeg").build());
     }
@@ -900,7 +908,7 @@ Set the pet's profile photo
 import com.example.petstore.Client;
 import com.example.petstore.BodySource;
 
-class Example {
+class SetPetAvatarJpegExample {
     static void call(Client client, BodySource body) {
         client.pet.setPetAvatarJpeg(1L, body);
     }
@@ -917,7 +925,7 @@ Set the pet's profile photo
 import com.example.petstore.Client;
 import com.example.petstore.BodySource;
 
-class Example {
+class SetPetAvatarPngExample {
     static void call(Client client, BodySource body) {
         client.pet.setPetAvatarPng(1L, body);
     }
@@ -934,7 +942,7 @@ Set the pet's avatar thumbnail as base64
 import com.example.petstore.Client;
 import com.example.petstore.models.SetPetAvatarThumbnailRequest;
 
-class Example {
+class SetPetAvatarThumbnailExample {
     static void call(Client client, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest) {
         client.pet.setPetAvatarThumbnail(1L, setPetAvatarThumbnailRequest);
     }
@@ -951,7 +959,7 @@ Update a pet's notification preferences
 import com.example.petstore.Client;
 import com.example.petstore.api.options.SetPetPreferencesOptions;
 
-class Example {
+class SetPetPreferencesExample {
     static void call(Client client) {
         client.pet.setPetPreferences(1L, new SetPetPreferencesOptions("example"));
     }
@@ -969,7 +977,7 @@ import com.example.petstore.Client;
 import com.example.petstore.models.Pet;
 import java.util.Set;
 
-class Example {
+class UpdatePetExample {
     static void call(Client client) {
         client.pet.updatePet(1L, Pet.builder().name("doggie").photoUrls(Set.of("example")).build());
     }
@@ -986,7 +994,7 @@ Update a part of a pet's profile
 import com.example.petstore.Client;
 import com.example.petstore.models.PetProfileUpdate;
 
-class Example {
+class UpdatePetProfileExample {
     static void call(Client client) {
         client.pet.updatePetProfile(1L, PetProfileUpdate.builder().build());
     }
@@ -1004,7 +1012,7 @@ import com.example.petstore.Client;
 import com.example.petstore.BodySource;
 import com.example.petstore.api.options.UploadPetCertificateOptions;
 
-class Example {
+class UploadPetCertificateExample {
     static void call(Client client, BodySource file) {
         client.pet.uploadPetCertificate(1L, new UploadPetCertificateOptions(file));
     }
@@ -1022,7 +1030,7 @@ import com.example.petstore.Client;
 import com.example.petstore.BodySource;
 import com.example.petstore.api.options.UploadPetDocumentOptions;
 
-class Example {
+class UploadPetDocumentExample {
     static void call(Client client, BodySource file) {
         client.pet.uploadPetDocument(1L, new UploadPetDocumentOptions(file));
     }
@@ -1039,7 +1047,7 @@ Attach a vet document or health record
 import com.example.petstore.Client;
 import com.example.petstore.BodySource;
 
-class Example {
+class UploadPetDocumentOctetExample {
     static void call(Client client, BodySource body) {
         client.pet.uploadPetDocumentOctet(1L, body);
     }
@@ -1056,9 +1064,11 @@ Upload a scan of the pet's paperwork
 import com.example.petstore.Client;
 import com.example.petstore.BodySource;
 
-class Example {
+class UploadPetScanExample {
     static void call(Client client, BodySource body) {
-        client.pet.uploadPetScan(1L, body);
+        try (var stream = client.pet.uploadPetScan(1L, body)) {
+            System.out.println(stream.getStatusCode());
+        }
     }
 }
 ```
@@ -1074,7 +1084,7 @@ Read a fallback, declaring a default response
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetFallbackExample {
     static void call(Client client) {
         client.problems.getFallback("example");
     }
@@ -1090,7 +1100,7 @@ Read a member, declaring a 404 with a different schema
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetMemberExample {
     static void call(Client client) {
         client.problems.getMember("example");
     }
@@ -1106,7 +1116,7 @@ Read a project, declaring a 404 with its own schema
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetProjectExample {
     static void call(Client client) {
         client.problems.getProject("example");
     }
@@ -1122,7 +1132,7 @@ Read a range, declaring one schema for every 4XX status
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetRangeExample {
     static void call(Client client) {
         client.problems.getRange("example");
     }
@@ -1138,7 +1148,7 @@ Read an upstream, declaring one schema for every 5XX status
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetUpstreamExample {
     static void call(Client client) {
         client.problems.getUpstream("example");
     }
@@ -1154,7 +1164,7 @@ Take a lock, declaring one schema under two statuses
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class TakeLockExample {
     static void call(Client client) {
         client.problems.takeLock("example");
     }
@@ -1172,7 +1182,7 @@ Audit the shelves, answering with the slots or with a task that was accepted
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class AuditShelvesExample {
     static void call(Client client) {
         client.store.auditShelves();
     }
@@ -1188,7 +1198,7 @@ Checks the ticket audit log
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class AUDITR153Example {
     static void call(Client client) {
         client.store.auditr153();
     }
@@ -1204,7 +1214,7 @@ Count the shelves, answering with the counts or with a task that was accepted
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class CountShelvesExample {
     static void call(Client client) {
         client.store.countShelves();
     }
@@ -1221,7 +1231,7 @@ Create an account
 import com.example.petstore.Client;
 import com.example.petstore.models.Account;
 
-class Example {
+class CreateAccountExample {
     static void call(Client client) {
         client.store.createAccount(Account.builder().username("example").build());
     }
@@ -1237,7 +1247,7 @@ Delete purchase order by ID
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class DeleteOrderExample {
     static void call(Client client) {
         client.store.deleteOrder(1L);
     }
@@ -1253,9 +1263,13 @@ Exports every order as JSON Lines, with an item schema beside the array schema
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ExportOrderLinesStreamExample {
     static void call(Client client) {
-        client.store.exportOrderLinesStream(null);
+        try (var feed = client.store.exportOrderLinesStream(null)) {
+            while (feed.hasNext()) {
+                System.out.println(feed.next());
+            }
+        }
     }
 }
 ```
@@ -1269,9 +1283,13 @@ Exports every order as a multipart/mixed body, one order per part
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ExportOrderPartsStreamExample {
     static void call(Client client) {
-        client.store.exportOrderPartsStream(null);
+        try (var feed = client.store.exportOrderPartsStream(null)) {
+            while (feed.hasNext()) {
+                System.out.println(feed.next());
+            }
+        }
     }
 }
 ```
@@ -1285,9 +1303,13 @@ Exports every order as JSON Lines
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ExportOrdersStreamExample {
     static void call(Client client) {
-        client.store.exportOrdersStream(null);
+        try (var feed = client.store.exportOrdersStream(null)) {
+            while (feed.hasNext()) {
+                System.out.println(feed.next());
+            }
+        }
     }
 }
 ```
@@ -1301,9 +1323,13 @@ Exports every order as a JSON text sequence
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ExportOrdersSequenceStreamExample {
     static void call(Client client) {
-        client.store.exportOrdersSequenceStream(null);
+        try (var feed = client.store.exportOrdersSequenceStream(null)) {
+            while (feed.hasNext()) {
+                System.out.println(feed.next());
+            }
+        }
     }
 }
 ```
@@ -1317,7 +1343,7 @@ Returns the latest order change, or streams the changes as server-sent events
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class FollowOrdersExample {
     static void call(Client client) {
         client.store.followOrders();
     }
@@ -1333,9 +1359,13 @@ Returns the latest order change, or streams the changes as server-sent events
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class FollowOrdersStreamExample {
     static void call(Client client) {
-        client.store.followOrdersStream(null);
+        try (var feed = client.store.followOrdersStream(null)) {
+            while (feed.hasNext()) {
+                System.out.println(feed.next());
+            }
+        }
     }
 }
 ```
@@ -1349,7 +1379,7 @@ Read the audit trail, which needs a bearer token and an API key together
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetAuditTrailExample {
     static void call(Client client) {
         client.store.getAuditTrail();
     }
@@ -1366,7 +1396,7 @@ Echoes a swatch supplied via path, query and header parameters.
 import com.example.petstore.Client;
 import com.example.petstore.models.Swatch;
 
-class Example {
+class GetBySwatchExample {
     static void call(Client client) {
         client.store.getBySwatch(Swatch.RED);
     }
@@ -1382,7 +1412,7 @@ Returns a model exercising schema defaults on deserialize.
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetDefaultsExample {
     static void call(Client client) {
         client.store.getDefaults();
     }
@@ -1398,7 +1428,7 @@ Returns a department (mutual-recursion codegen fixture).
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetDepartmentExample {
     static void call(Client client) {
         client.store.getDepartment();
     }
@@ -1414,7 +1444,7 @@ Returns categories grouped into an array of string-keyed maps.
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetGroupedCategoriesExample {
     static void call(Client client) {
         client.store.getGroupedCategories();
     }
@@ -1430,7 +1460,7 @@ Returns pet inventories by status
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetInventoryExample {
     static void call(Client client) {
         client.store.getInventory();
     }
@@ -1446,7 +1476,7 @@ Read a ledger entry, whose path parameter is named like a local of the generated
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetLedgerEntryExample {
     static void call(Client client) {
         client.store.getLedgerEntry("example", "example");
     }
@@ -1462,7 +1492,7 @@ Returns a matrix as an array of integer arrays.
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetMatrixExample {
     static void call(Client client) {
         client.store.getMatrix();
     }
@@ -1478,7 +1508,7 @@ Reads a memo from the server its path declares
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetMemoExample {
     static void call(Client client) {
         client.store.getMemo("m1");
     }
@@ -1494,7 +1524,7 @@ Reads one exact decimal as the whole response body.
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetNativeAmountExample {
     static void call(Client client) {
         client.store.getNativeAmount();
     }
@@ -1510,7 +1540,7 @@ Reads values of the formats the SDKs type natively.
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetNativeValuesExample {
     static void call(Client client) {
         client.store.getNativeValues();
     }
@@ -1526,7 +1556,7 @@ Find purchase order by ID
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetOrderByIdExample {
     static void call(Client client) {
         client.store.getOrderById(1L);
     }
@@ -1545,7 +1575,7 @@ import com.example.petstore.api.options.GetOrderByTrackingIdOptions;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-class Example {
+class GetOrderByTrackingIdExample {
     static void call(Client client) {
         client.store.getOrderByTrackingId(UUID.fromString("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01"), new GetOrderByTrackingIdOptions(UUID.fromString("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01"), OffsetDateTime.parse("2026-01-31T12:30:45Z")));
     }
@@ -1561,7 +1591,7 @@ Returns a stock item exercising int-enum, non-lowercase enum and nested-containe
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetStockItemExample {
     static void call(Client client) {
         client.store.getStockItem();
     }
@@ -1577,7 +1607,7 @@ Returns a bare enum (value-type response codegen fixture).
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetSwatchExample {
     static void call(Client client) {
         client.store.getSwatch();
     }
@@ -1593,7 +1623,7 @@ Returns swatches grouped as an array of string-keyed enum maps.
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetSwatchGroupsExample {
     static void call(Client client) {
         client.store.getSwatchGroups();
     }
@@ -1609,7 +1639,7 @@ Returns timestamps grouped as an array of string-keyed maps.
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetTimestampGroupsExample {
     static void call(Client client) {
         client.store.getTimestampGroups();
     }
@@ -1625,7 +1655,7 @@ Returns a self-referential tree (recursive-type codegen fixture)
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetTreeExample {
     static void call(Client client) {
         client.store.getTree();
     }
@@ -1643,7 +1673,7 @@ import com.example.petstore.Client;
 import com.example.petstore.api.options.GetWorkspaceOptions;
 import com.example.petstore.models.GetWorkspaceWindowParameter;
 
-class Example {
+class GetWorkspaceExample {
     static void call(Client client) {
         client.store.getWorkspace("example", new GetWorkspaceOptions(GetWorkspaceWindowParameter.builder().from("example").build()));
     }
@@ -1659,7 +1689,7 @@ Checks that a memo exists with a HEAD request
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class HeadMemoExample {
     static void call(Client client) {
         client.store.headMemo("m1");
     }
@@ -1675,7 +1705,7 @@ Reads a list of exact decimals as the whole response body.
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ListNativeAmountsExample {
     static void call(Client client) {
         client.store.listNativeAmounts();
     }
@@ -1693,7 +1723,7 @@ import com.example.petstore.Client;
 import com.example.petstore.SecretString;
 import com.example.petstore.api.options.LookupAccountOptions;
 
-class Example {
+class LookupAccountExample {
     static void call(Client client, SecretString passphrase) {
         client.store.lookupAccount(new LookupAccountOptions(passphrase));
     }
@@ -1709,7 +1739,7 @@ Lists the methods a memo accepts with an OPTIONS request
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class OptionsMemoExample {
     static void call(Client client) {
         client.store.optionsMemo("m1");
     }
@@ -1726,7 +1756,7 @@ Changes a memo with a PATCH request
 import com.example.petstore.Client;
 import com.example.petstore.models.Memo;
 
-class Example {
+class PatchMemoExample {
     static void call(Client client) {
         client.store.patchMemo("m1", Memo.builder().memoId("example").build());
     }
@@ -1742,7 +1772,7 @@ Place an order for a pet
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class PlaceOrderExample {
     static void call(Client client) {
         client.store.placeOrder();
     }
@@ -1761,7 +1791,7 @@ import com.example.petstore.api.options.PlanShelvesOptions;
 import com.example.petstore.models.ShelfSlot;
 import java.util.Map;
 
-class Example {
+class PlanShelvesExample {
     static void call(Client client) {
         client.store.planShelves(new PlanShelvesOptions(Map.ofEntries(Map.entry("key", ShelfSlot.builder().build()))));
     }
@@ -1777,7 +1807,7 @@ Reserve stock, answering with the existing or a new reservation
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class ReserveStockExample {
     static void call(Client client) {
         client.store.reserveStock();
     }
@@ -1793,7 +1823,7 @@ Searches the store; exercises content-encoded, Set and time-of-day parameters.
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class SearchStoreExample {
     static void call(Client client) {
         client.store.searchStore();
     }
@@ -1810,7 +1840,7 @@ Submit an allowance whose schema uses every validation keyword
 import com.example.petstore.Client;
 import com.example.petstore.models.Allowance;
 
-class Example {
+class SubmitAllowanceExample {
     static void call(Client client) {
         client.store.submitAllowance(Allowance.builder().build());
     }
@@ -1827,7 +1857,7 @@ Submits a support ticket
 import com.example.petstore.Client;
 import com.example.petstore.models.SubmitTicket;
 
-class Example {
+class SubmitTicketExample {
     static void call(Client client) {
         client.store.submitTicket(SubmitTicket.builder().subject("Broken latch").build());
     }
@@ -1843,7 +1873,7 @@ Submits the last ticket again
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class SubmitTicket0Example {
     static void call(Client client) {
         client.store.submitTicket_0();
     }
@@ -1859,7 +1889,7 @@ Reads the settings of a ticket
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class TicketsSettingsExample {
     static void call(Client client, String ticketCode) {
         client.store.ticketsSettings(ticketCode);
     }
@@ -1875,7 +1905,7 @@ Echoes a memo request with a TRACE request
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class TraceMemoExample {
     static void call(Client client) {
         client.store.traceMemo("m1");
     }
@@ -1891,9 +1921,13 @@ Streams plain text notices as server-sent events
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class WatchNoticesStreamExample {
     static void call(Client client) {
-        client.store.watchNoticesStream(null);
+        try (var feed = client.store.watchNoticesStream(null)) {
+            while (feed.hasNext()) {
+                System.out.println(feed.next());
+            }
+        }
     }
 }
 ```
@@ -1907,9 +1941,13 @@ Streams order changes as server-sent events whose data is JSON
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class WatchOrderEnvelopesStreamExample {
     static void call(Client client) {
-        client.store.watchOrderEnvelopesStream(null);
+        try (var feed = client.store.watchOrderEnvelopesStream(null)) {
+            while (feed.hasNext()) {
+                System.out.println(feed.next());
+            }
+        }
     }
 }
 ```
@@ -1923,9 +1961,13 @@ Streams order changes as server-sent events
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class WatchOrdersStreamExample {
     static void call(Client client) {
-        client.store.watchOrdersStream(null);
+        try (var feed = client.store.watchOrdersStream(null)) {
+            while (feed.hasNext()) {
+                System.out.println(feed.next());
+            }
+        }
     }
 }
 ```
@@ -1936,12 +1978,10 @@ class Example {
 
 `GET /tasks/current`
 
-Calls getCurrentTask.
-
 ```java file
 import com.example.petstore.Client;
 
-class Example {
+class GetCurrentTaskExample {
     static void call(Client client) {
         client.tasks.getCurrentTask();
     }

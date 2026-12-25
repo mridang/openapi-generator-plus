@@ -2959,8 +2959,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /** A name of the SDK or of a namespace every program uses, without the prefix generated code needs. */
     private String callerText(String text) {
-        return text.replace("global::" + packageName + ".Models.", "").replace(" {  }", "()").replace("global::System.Net.", "System.Net.")
-                .replace("global::System.Globalization.", "System.Globalization.").replace("global::System.", "");
+        return ReferenceSyntax.outsideStrings(text, plain -> plain.replace("global::" + packageName + ".Models.", "").replace(" {  }", "()").replace("global::System.Net.", "System.Net.")
+                .replace("global::System.Globalization.", "System.Globalization.").replace("global::System.", ""));
     }
 
     @Override

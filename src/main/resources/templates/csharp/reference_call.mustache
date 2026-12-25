@@ -2,10 +2,23 @@ using {{packageName}};
 using {{packageName}}.Api.Options;
 using {{packageName}}.Models;
 
-public static class Example
+public static class {{typeStem}}Example
 {
     public static async {{builtin.Task}} CallAsync({{clientClassName}} client{{{parameters}}})
     {
+{{#plainCalls}}
         await client.{{property}}.{{method}}Async({{{arguments}}});
+{{/plainCalls}}
+{{#feedCalls}}
+        await using var feed = await client.{{property}}.{{method}}Async({{{arguments}}});
+        await foreach (var item in feed)
+        {
+            Console.WriteLine(item);
+        }
+{{/feedCalls}}
+{{#downloadCalls}}
+        await using var stream = await client.{{property}}.{{method}}Async({{{arguments}}});
+        Console.WriteLine(stream.StatusCode);
+{{/downloadCalls}}
     }
 }

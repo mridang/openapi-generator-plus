@@ -474,3 +474,6 @@ loop calls
 loop codeSamples
 loop referenceGroups
 loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls

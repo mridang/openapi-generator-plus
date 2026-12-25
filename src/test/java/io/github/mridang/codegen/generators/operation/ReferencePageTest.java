@@ -91,7 +91,7 @@ class ReferencePageTest {
     @Test
     void aDeprecatedOperationIsListedWithoutACall() {
         op.isDeprecated = true;
-        op.summary = "Get\n  a pet";
+        decorators.put(ReferencePage.DECLARATION, new Operation().summary("Get\n  a pet"));
         assertEquals(List.of(), entry().get("calls"));
         assertEquals(List.of("Deprecated: This operation is deprecated."), entry().get("deprecations"));
         assertEquals(List.of("Get a pet"), entry().get("summaries"));

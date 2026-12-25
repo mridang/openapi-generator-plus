@@ -347,3 +347,6 @@ loop deprecations
 loop entries
 loop referenceGroups
 loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls

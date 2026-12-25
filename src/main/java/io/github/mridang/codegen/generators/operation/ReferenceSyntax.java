@@ -25,6 +25,7 @@ public final class ReferenceSyntax {
     private final ArgumentSyntax slots = new ArgumentSyntax();
     private String options = "%{type}(%{fields})";
     private String field = "%{name}: %{value}";
+    private List<String> printImports = List.of();
     private String variable = "%{name}";
     private String streamTail = "";
     private String mediaTypeTail = "";
@@ -101,6 +102,21 @@ public final class ReferenceSyntax {
     public ReferenceSyntax fieldType(Function<CodegenParameter, String> type) {
         this.fieldType = type;
         return this;
+    }
+
+    /**
+     * Declares what an example that prints imports, in a language that has no built-in way to print.
+     *
+     * @param names the packages
+     * @return this syntax
+     */
+    public ReferenceSyntax printImports(String... names) {
+        this.printImports = List.of(names);
+        return this;
+    }
+
+    List<String> printImports() {
+        return printImports;
     }
 
     /**
@@ -363,6 +379,24 @@ public final class ReferenceSyntax {
     }
 
     /**
+     * Rewrites a piece of code and leaves its string literals as they are.
+     *
+     * @param code the code
+     * @param spelling the change of the code between two strings
+     * @return the changed code
+     */
+    public static String outsideStrings(String code, UnaryOperator<String> spelling) {
+        final StringBuilder out = new StringBuilder();
+        final java.util.regex.Matcher strings = STRINGS.matcher(code);
+        int from = 0;
+        while (strings.find()) {
+            out.append(spelling.apply(code.substring(from, strings.start()))).append(strings.group());
+            from = strings.end();
+        }
+        return out.append(spelling.apply(code.substring(from))).toString();
+    }
+
+    /**
      * Rewrites the names of a piece of code that belong to a set, outside its string literals.
      *
      * @param code the code
@@ -371,14 +405,7 @@ public final class ReferenceSyntax {
      * @return the code with the names rewritten
      */
     public static String rename(String code, Predicate<String> known, UnaryOperator<String> spelling) {
-        final StringBuilder out = new StringBuilder();
-        final java.util.regex.Matcher strings = STRINGS.matcher(code);
-        int from = 0;
-        while (strings.find()) {
-            out.append(renamePlain(code.substring(from, strings.start()), known, spelling)).append(strings.group());
-            from = strings.end();
-        }
-        return out.append(renamePlain(code.substring(from), known, spelling)).toString();
+        return outsideStrings(code, plain -> renamePlain(plain, known, spelling));
     }
 
     private static String renamePlain(String code, Predicate<String> known, UnaryOperator<String> spelling) {

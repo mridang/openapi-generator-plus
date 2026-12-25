@@ -284,7 +284,9 @@ Download a vet document
 import PetstoreClient
 
 func call(client: Client) async throws {
-    _ = try await client.pet.downloadPetDocument(petId: 1, documentId: 1)
+    let stream = try await client.pet.downloadPetDocument(petId: 1, documentId: 1)
+    defer { stream.close() }
+    print(stream.statusCode)
 }
 ```
 
@@ -349,7 +351,9 @@ Get the pet's profile photo
 import PetstoreClient
 
 func call(client: Client) async throws {
-    _ = try await client.pet.getPetAvatar(petId: 1)
+    let stream = try await client.pet.getPetAvatar(petId: 1)
+    defer { stream.close() }
+    print(stream.statusCode)
 }
 ```
 
@@ -427,7 +431,9 @@ Get a photo or its metadata
 import PetstoreClient
 
 func call(client: Client) async throws {
-    _ = try await client.pet.getPetPhoto(petId: 1, photoId: 1)
+    let stream = try await client.pet.getPetPhoto(petId: 1, photoId: 1)
+    defer { stream.close() }
+    print(stream.statusCode)
 }
 ```
 
@@ -441,7 +447,9 @@ Get a photo or its metadata
 import PetstoreClient
 
 func call(client: Client) async throws {
-    _ = try await client.pet.getPetPhotoJpeg(petId: 1, photoId: 1)
+    let stream = try await client.pet.getPetPhotoJpeg(petId: 1, photoId: 1)
+    defer { stream.close() }
+    print(stream.statusCode)
 }
 ```
 
@@ -455,7 +463,9 @@ Get a photo or its metadata
 import PetstoreClient
 
 func call(client: Client) async throws {
-    _ = try await client.pet.getPetPhotoPng(petId: 1, photoId: 1)
+    let stream = try await client.pet.getPetPhotoPng(petId: 1, photoId: 1)
+    defer { stream.close() }
+    print(stream.statusCode)
 }
 ```
 
@@ -463,7 +473,7 @@ func call(client: Client) async throws {
 
 `GET /pet/{petId}/summary/{asOf}`
 
-Get a <plain> \"text\" summary & it's short
+Get a <plain> "text" summary & it's short
 
 ```swift file
 import Foundation
@@ -891,7 +901,9 @@ Upload a scan of the pet's paperwork
 import PetstoreClient
 
 func call(client: Client, body: BodySource) async throws {
-    _ = try await client.pet.uploadPetScan(petId: 1, body: body)
+    let stream = try await client.pet.uploadPetScan(petId: 1, body: body)
+    defer { stream.close() }
+    print(stream.statusCode)
 }
 ```
 
@@ -1063,7 +1075,11 @@ Exports every order as JSON Lines, with an item schema beside the array schema
 import PetstoreClient
 
 func call(client: Client) async throws {
-    _ = try await client.store.exportOrderLinesStream()
+    let feed = try await client.store.exportOrderLinesStream()
+    defer { feed.close() }
+    for try await item in feed {
+        print(item)
+    }
 }
 ```
 
@@ -1077,7 +1093,11 @@ Exports every order as a multipart/mixed body, one order per part
 import PetstoreClient
 
 func call(client: Client) async throws {
-    _ = try await client.store.exportOrderPartsStream()
+    let feed = try await client.store.exportOrderPartsStream()
+    defer { feed.close() }
+    for try await item in feed {
+        print(item)
+    }
 }
 ```
 
@@ -1091,7 +1111,11 @@ Exports every order as JSON Lines
 import PetstoreClient
 
 func call(client: Client) async throws {
-    _ = try await client.store.exportOrdersStream()
+    let feed = try await client.store.exportOrdersStream()
+    defer { feed.close() }
+    for try await item in feed {
+        print(item)
+    }
 }
 ```
 
@@ -1105,7 +1129,11 @@ Exports every order as a JSON text sequence
 import PetstoreClient
 
 func call(client: Client) async throws {
-    _ = try await client.store.exportOrdersSequenceStream()
+    let feed = try await client.store.exportOrdersSequenceStream()
+    defer { feed.close() }
+    for try await item in feed {
+        print(item)
+    }
 }
 ```
 
@@ -1133,7 +1161,11 @@ Returns the latest order change, or streams the changes as server-sent events
 import PetstoreClient
 
 func call(client: Client) async throws {
-    _ = try await client.store.followOrdersStream()
+    let feed = try await client.store.followOrdersStream()
+    defer { feed.close() }
+    for try await item in feed {
+        print(item)
+    }
 }
 ```
 
@@ -1610,7 +1642,11 @@ Streams plain text notices as server-sent events
 import PetstoreClient
 
 func call(client: Client) async throws {
-    _ = try await client.store.watchNoticesStream()
+    let feed = try await client.store.watchNoticesStream()
+    defer { feed.close() }
+    for try await item in feed {
+        print(item)
+    }
 }
 ```
 
@@ -1624,7 +1660,11 @@ Streams order changes as server-sent events whose data is JSON
 import PetstoreClient
 
 func call(client: Client) async throws {
-    _ = try await client.store.watchOrderEnvelopesStream()
+    let feed = try await client.store.watchOrderEnvelopesStream()
+    defer { feed.close() }
+    for try await item in feed {
+        print(item)
+    }
 }
 ```
 
@@ -1638,7 +1678,11 @@ Streams order changes as server-sent events
 import PetstoreClient
 
 func call(client: Client) async throws {
-    _ = try await client.store.watchOrdersStream()
+    let feed = try await client.store.watchOrdersStream()
+    defer { feed.close() }
+    for try await item in feed {
+        print(item)
+    }
 }
 ```
 

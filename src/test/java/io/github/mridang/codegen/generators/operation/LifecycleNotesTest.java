@@ -74,6 +74,7 @@ class LifecycleNotesTest {
     @Test
     void aNoteJoinsTheLastParagraphOfTheDescription() {
         assertEquals("Reads a pet. Note.", LifecycleNotes.append("Reads a pet\n", "Note."));
+        assertEquals("Code:\n```\n\nNote.", LifecycleNotes.append("Code:\n```", "Note."));
         assertEquals("Note.", LifecycleNotes.append(null, "Note."));
     }
 }

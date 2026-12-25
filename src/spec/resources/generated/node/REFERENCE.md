@@ -306,7 +306,9 @@ Download a vet document
 import { Client } from "petstore-client";
 
 async function call(client: Client): Promise<void> {
-  await client.pet.downloadPetDocument(1n, 1n);
+  const stream = await client.pet.downloadPetDocument(1n, 1n);
+  console.log(stream.statusCode);
+  await stream.close();
 }
 ```
 
@@ -370,7 +372,9 @@ Get the pet's profile photo
 import { Client } from "petstore-client";
 
 async function call(client: Client): Promise<void> {
-  await client.pet.getPetAvatar(1n);
+  const stream = await client.pet.getPetAvatar(1n);
+  console.log(stream.statusCode);
+  await stream.close();
 }
 ```
 
@@ -451,7 +455,9 @@ Get a photo or its metadata
 import { Client } from "petstore-client";
 
 async function call(client: Client): Promise<void> {
-  await client.pet.getPetPhoto(1n, 1n);
+  const stream = await client.pet.getPetPhoto(1n, 1n);
+  console.log(stream.statusCode);
+  await stream.close();
 }
 ```
 
@@ -465,7 +471,9 @@ Get a photo or its metadata
 import { Client } from "petstore-client";
 
 async function call(client: Client): Promise<void> {
-  await client.pet.getPetPhotoJpeg(1n, 1n);
+  const stream = await client.pet.getPetPhotoJpeg(1n, 1n);
+  console.log(stream.statusCode);
+  await stream.close();
 }
 ```
 
@@ -479,7 +487,9 @@ Get a photo or its metadata
 import { Client } from "petstore-client";
 
 async function call(client: Client): Promise<void> {
-  await client.pet.getPetPhotoPng(1n, 1n);
+  const stream = await client.pet.getPetPhotoPng(1n, 1n);
+  console.log(stream.statusCode);
+  await stream.close();
 }
 ```
 
@@ -487,7 +497,7 @@ async function call(client: Client): Promise<void> {
 
 `GET /pet/{petId}/summary/{asOf}`
 
-Get a <plain> \"text\" summary & it's short
+Get a <plain> "text" summary & it's short
 
 ```typescript file
 import { Client } from "petstore-client";
@@ -934,7 +944,9 @@ Upload a scan of the pet's paperwork
 import { Client, BodySource } from "petstore-client";
 
 async function call(client: Client, body: BodySource): Promise<void> {
-  await client.pet.uploadPetScan(1n, body);
+  const stream = await client.pet.uploadPetScan(1n, body);
+  console.log(stream.statusCode);
+  await stream.close();
 }
 ```
 
@@ -1106,7 +1118,14 @@ Exports every order as JSON Lines, with an item schema beside the array schema
 import { Client } from "petstore-client";
 
 async function call(client: Client): Promise<void> {
-  await client.store.exportOrderLinesStream();
+  const feed = await client.store.exportOrderLinesStream();
+  try {
+    for await (const item of feed) {
+      console.log(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1120,7 +1139,14 @@ Exports every order as a multipart/mixed body, one order per part
 import { Client } from "petstore-client";
 
 async function call(client: Client): Promise<void> {
-  await client.store.exportOrderPartsStream();
+  const feed = await client.store.exportOrderPartsStream();
+  try {
+    for await (const item of feed) {
+      console.log(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1134,7 +1160,14 @@ Exports every order as JSON Lines
 import { Client } from "petstore-client";
 
 async function call(client: Client): Promise<void> {
-  await client.store.exportOrdersStream();
+  const feed = await client.store.exportOrdersStream();
+  try {
+    for await (const item of feed) {
+      console.log(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1148,7 +1181,14 @@ Exports every order as a JSON text sequence
 import { Client } from "petstore-client";
 
 async function call(client: Client): Promise<void> {
-  await client.store.exportOrdersSequenceStream();
+  const feed = await client.store.exportOrdersSequenceStream();
+  try {
+    for await (const item of feed) {
+      console.log(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1176,7 +1216,14 @@ Returns the latest order change, or streams the changes as server-sent events
 import { Client } from "petstore-client";
 
 async function call(client: Client): Promise<void> {
-  await client.store.followOrdersStream();
+  const feed = await client.store.followOrdersStream();
+  try {
+    for await (const item of feed) {
+      console.log(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1662,7 +1709,14 @@ Streams plain text notices as server-sent events
 import { Client } from "petstore-client";
 
 async function call(client: Client): Promise<void> {
-  await client.store.watchNoticesStream();
+  const feed = await client.store.watchNoticesStream();
+  try {
+    for await (const item of feed) {
+      console.log(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1676,7 +1730,14 @@ Streams order changes as server-sent events whose data is JSON
 import { Client } from "petstore-client";
 
 async function call(client: Client): Promise<void> {
-  await client.store.watchOrderEnvelopesStream();
+  const feed = await client.store.watchOrderEnvelopesStream();
+  try {
+    for await (const item of feed) {
+      console.log(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 
@@ -1690,7 +1751,14 @@ Streams order changes as server-sent events
 import { Client } from "petstore-client";
 
 async function call(client: Client): Promise<void> {
-  await client.store.watchOrdersStream();
+  const feed = await client.store.watchOrdersStream();
+  try {
+    for await (const item of feed) {
+      console.log(item);
+    }
+  } finally {
+    await feed.close();
+  }
 }
 ```
 

@@ -317,7 +317,9 @@ use PetstoreClient\Client;
 
 function call(Client $client): void
 {
-    $client->pet->downloadPetDocument(1, 1);
+    $stream = $client->pet->downloadPetDocument(1, 1);
+    echo $stream->statusCode . "\n";
+    $stream->close();
 }
 ```
 
@@ -385,7 +387,9 @@ use PetstoreClient\Client;
 
 function call(Client $client): void
 {
-    $client->pet->getPetAvatar(1);
+    $stream = $client->pet->getPetAvatar(1);
+    echo $stream->statusCode . "\n";
+    $stream->close();
 }
 ```
 
@@ -470,7 +474,9 @@ use PetstoreClient\Client;
 
 function call(Client $client): void
 {
-    $client->pet->getPetPhoto(1, 1);
+    $stream = $client->pet->getPetPhoto(1, 1);
+    echo $stream->statusCode . "\n";
+    $stream->close();
 }
 ```
 
@@ -485,7 +491,9 @@ use PetstoreClient\Client;
 
 function call(Client $client): void
 {
-    $client->pet->getPetPhotoJpeg(1, 1);
+    $stream = $client->pet->getPetPhotoJpeg(1, 1);
+    echo $stream->statusCode . "\n";
+    $stream->close();
 }
 ```
 
@@ -500,7 +508,9 @@ use PetstoreClient\Client;
 
 function call(Client $client): void
 {
-    $client->pet->getPetPhotoPng(1, 1);
+    $stream = $client->pet->getPetPhotoPng(1, 1);
+    echo $stream->statusCode . "\n";
+    $stream->close();
 }
 ```
 
@@ -508,7 +518,7 @@ function call(Client $client): void
 
 `GET /pet/{petId}/summary/{asOf}`
 
-Get a <plain> \"text\" summary & it's short
+Get a <plain> "text" summary & it's short
 
 ```php file
 use PetstoreClient\Client;
@@ -985,7 +995,9 @@ use PetstoreClient\BodySource;
 
 function call(Client $client, BodySource $body): void
 {
-    $client->pet->uploadPetScan(1, $body);
+    $stream = $client->pet->uploadPetScan(1, $body);
+    echo $stream->statusCode . "\n";
+    $stream->close();
 }
 ```
 
@@ -1170,7 +1182,9 @@ use PetstoreClient\Client;
 
 function call(Client $client): void
 {
-    $client->store->exportOrderLinesStream();
+    foreach ($client->store->exportOrderLinesStream() as $item) {
+        print_r($item);
+    }
 }
 ```
 
@@ -1185,7 +1199,9 @@ use PetstoreClient\Client;
 
 function call(Client $client): void
 {
-    $client->store->exportOrderPartsStream();
+    foreach ($client->store->exportOrderPartsStream() as $item) {
+        print_r($item);
+    }
 }
 ```
 
@@ -1200,7 +1216,9 @@ use PetstoreClient\Client;
 
 function call(Client $client): void
 {
-    $client->store->exportOrdersStream();
+    foreach ($client->store->exportOrdersStream() as $item) {
+        print_r($item);
+    }
 }
 ```
 
@@ -1215,7 +1233,9 @@ use PetstoreClient\Client;
 
 function call(Client $client): void
 {
-    $client->store->exportOrdersSequenceStream();
+    foreach ($client->store->exportOrdersSequenceStream() as $item) {
+        print_r($item);
+    }
 }
 ```
 
@@ -1245,7 +1265,9 @@ use PetstoreClient\Client;
 
 function call(Client $client): void
 {
-    $client->store->followOrdersStream();
+    foreach ($client->store->followOrdersStream() as $item) {
+        print_r($item);
+    }
 }
 ```
 
@@ -1766,7 +1788,9 @@ use PetstoreClient\Client;
 
 function call(Client $client): void
 {
-    $client->store->watchNoticesStream();
+    foreach ($client->store->watchNoticesStream() as $item) {
+        print_r($item);
+    }
 }
 ```
 
@@ -1781,7 +1805,9 @@ use PetstoreClient\Client;
 
 function call(Client $client): void
 {
-    $client->store->watchOrderEnvelopesStream();
+    foreach ($client->store->watchOrderEnvelopesStream() as $item) {
+        print_r($item);
+    }
 }
 ```
 
@@ -1796,7 +1822,9 @@ use PetstoreClient\Client;
 
 function call(Client $client): void
 {
-    $client->store->watchOrdersStream();
+    foreach ($client->store->watchOrdersStream() as $item) {
+        print_r($item);
+    }
 }
 ```
 

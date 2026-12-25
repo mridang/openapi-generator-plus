@@ -287,7 +287,9 @@ Download a vet document
 from petstore_client.client import Client
 
 async def call(client: Client) -> None:
-    await client.pet.download_pet_document(1, 1)
+    stream = await client.pet.download_pet_document(1, 1)
+    async with stream:
+        print(stream.status_code)
 ```
 
 ### `find_pets_born_on`
@@ -348,7 +350,9 @@ Get the pet's profile photo
 from petstore_client.client import Client
 
 async def call(client: Client) -> None:
-    await client.pet.get_pet_avatar(1)
+    stream = await client.pet.get_pet_avatar(1)
+    async with stream:
+        print(stream.status_code)
 ```
 
 ### `get_pet_avatar_thumbnail`
@@ -423,7 +427,9 @@ Get a photo or its metadata
 from petstore_client.client import Client
 
 async def call(client: Client) -> None:
-    await client.pet.get_pet_photo(1, 1)
+    stream = await client.pet.get_pet_photo(1, 1)
+    async with stream:
+        print(stream.status_code)
 ```
 
 ### `get_pet_photo_jpeg`
@@ -436,7 +442,9 @@ Get a photo or its metadata
 from petstore_client.client import Client
 
 async def call(client: Client) -> None:
-    await client.pet.get_pet_photo_jpeg(1, 1)
+    stream = await client.pet.get_pet_photo_jpeg(1, 1)
+    async with stream:
+        print(stream.status_code)
 ```
 
 ### `get_pet_photo_png`
@@ -449,14 +457,16 @@ Get a photo or its metadata
 from petstore_client.client import Client
 
 async def call(client: Client) -> None:
-    await client.pet.get_pet_photo_png(1, 1)
+    stream = await client.pet.get_pet_photo_png(1, 1)
+    async with stream:
+        print(stream.status_code)
 ```
 
 ### `get_pet_summary`
 
 `GET /pet/{petId}/summary/{asOf}`
 
-Get a <plain> \"text\" summary & it's short
+Get a <plain> "text" summary & it's short
 
 ```python file
 from petstore_client.client import Client
@@ -873,7 +883,9 @@ from petstore_client.client import Client
 from petstore_client import BodySource
 
 async def call(client: Client, body: BodySource) -> None:
-    await client.pet.upload_pet_scan(1, body)
+    stream = await client.pet.upload_pet_scan(1, body)
+    async with stream:
+        print(stream.status_code)
 ```
 
 ## `client.problems`
@@ -1034,7 +1046,10 @@ Exports every order as JSON Lines, with an item schema beside the array schema
 from petstore_client.client import Client
 
 async def call(client: Client) -> None:
-    await client.store.export_order_lines_stream()
+    feed = await client.store.export_order_lines_stream()
+    async with feed:
+        async for item in feed:
+            print(item)
 ```
 
 ### `export_order_parts_stream`
@@ -1047,7 +1062,10 @@ Exports every order as a multipart/mixed body, one order per part
 from petstore_client.client import Client
 
 async def call(client: Client) -> None:
-    await client.store.export_order_parts_stream()
+    feed = await client.store.export_order_parts_stream()
+    async with feed:
+        async for item in feed:
+            print(item)
 ```
 
 ### `export_orders_stream`
@@ -1060,7 +1078,10 @@ Exports every order as JSON Lines
 from petstore_client.client import Client
 
 async def call(client: Client) -> None:
-    await client.store.export_orders_stream()
+    feed = await client.store.export_orders_stream()
+    async with feed:
+        async for item in feed:
+            print(item)
 ```
 
 ### `export_orders_sequence_stream`
@@ -1073,7 +1094,10 @@ Exports every order as a JSON text sequence
 from petstore_client.client import Client
 
 async def call(client: Client) -> None:
-    await client.store.export_orders_sequence_stream()
+    feed = await client.store.export_orders_sequence_stream()
+    async with feed:
+        async for item in feed:
+            print(item)
 ```
 
 ### `follow_orders`
@@ -1099,7 +1123,10 @@ Returns the latest order change, or streams the changes as server-sent events
 from petstore_client.client import Client
 
 async def call(client: Client) -> None:
-    await client.store.follow_orders_stream()
+    feed = await client.store.follow_orders_stream()
+    async with feed:
+        async for item in feed:
+            print(item)
 ```
 
 ### `get_audit_trail`
@@ -1554,7 +1581,10 @@ Streams plain text notices as server-sent events
 from petstore_client.client import Client
 
 async def call(client: Client) -> None:
-    await client.store.watch_notices_stream()
+    feed = await client.store.watch_notices_stream()
+    async with feed:
+        async for item in feed:
+            print(item)
 ```
 
 ### `watch_order_envelopes_stream`
@@ -1567,7 +1597,10 @@ Streams order changes as server-sent events whose data is JSON
 from petstore_client.client import Client
 
 async def call(client: Client) -> None:
-    await client.store.watch_order_envelopes_stream()
+    feed = await client.store.watch_order_envelopes_stream()
+    async with feed:
+        async for item in feed:
+            print(item)
 ```
 
 ### `watch_orders_stream`
@@ -1580,7 +1613,10 @@ Streams order changes as server-sent events
 from petstore_client.client import Client
 
 async def call(client: Client) -> None:
-    await client.store.watch_orders_stream()
+    feed = await client.store.watch_orders_stream()
+    async with feed:
+        async for item in feed:
+            print(item)
 ```
 
 ## `client.tasks`

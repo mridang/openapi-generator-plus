@@ -5,5 +5,22 @@
 import 'package:{{packageName}}/{{packageName}}.dart';
 
 Future<void> call({{clientClassName}} client{{{parameters}}}) async {
+{{#plainCalls}}
   await client.{{property}}.{{method}}({{{arguments}}});
+{{/plainCalls}}
+{{#feedCalls}}
+  final feed = await client.{{property}}.{{method}}({{{arguments}}});
+  try {
+    await for (final item in feed) {
+      print(item);
+    }
+  } finally {
+    await feed.close();
+  }
+{{/feedCalls}}
+{{#downloadCalls}}
+  final stream = await client.{{property}}.{{method}}({{{arguments}}});
+  print(stream.statusCode);
+  await stream.close();
+{{/downloadCalls}}
 }

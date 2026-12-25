@@ -1693,8 +1693,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 .parameter("*", "%{name}")
                 .options(additionalProperties.get("moduleName") + "::Api::Options::%{type}.new(%{fields})",
                         "%{name}: %{value}")
-                .literals(text -> ReferenceSyntax.rename(text.replace(".b.freeze", ".b").replace(".freeze", "")
-                        .replace(".new()", ".new"),
+                .literals(text -> ReferenceSyntax.rename(ReferenceSyntax.outsideStrings(text,
+                                plain -> plain.replace(".freeze", "").replace(".new()", ".new")),
                         models::contains, name -> additionalProperties.get("moduleName") + "::Models::" + name));
     }
 }

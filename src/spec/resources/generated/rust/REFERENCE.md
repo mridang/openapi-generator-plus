@@ -508,7 +508,7 @@ async fn call(client: &Client) -> Result<(), petstore::Error> {
 
 `GET /pet/{petId}/summary/{asOf}`
 
-Get a <plain> \"text\" summary & it's short
+Get a <plain> "text" summary & it's short
 
 ```rust file
 use petstore::Client;

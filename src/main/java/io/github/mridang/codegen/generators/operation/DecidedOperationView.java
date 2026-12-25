@@ -25,6 +25,7 @@ public final class DecidedOperationView {
     private final Function<String, Object> decided;
     private UnaryOperator<String> signatureType = UnaryOperator.identity();
     private UnaryOperator<String> docProse = UnaryOperator.identity();
+    private UnaryOperator<String> deprecationDoc = UnaryOperator.identity();
     private UnaryOperator<String> docBlock = UnaryOperator.identity();
     private UnaryOperator<String> literalBody = UnaryOperator.identity();
 
@@ -46,7 +47,7 @@ public final class DecidedOperationView {
 
     /** The text of the deprecation marker as the language writes prose in documentation. */
     public String opDeprecationDoc() {
-        return docProse.apply(deprecationMessage());
+        return deprecationDoc.apply(deprecationMessage());
     }
 
     /** The text of the deprecation marker as the body of a string literal. */
@@ -54,7 +55,20 @@ public final class DecidedOperationView {
         return literalBody.apply(deprecationMessage());
     }
 
-    private String deprecationMessage() {
+    /**
+     * Gives the view the language's spelling of the deprecation text in a documentation comment, which is
+     * one line of text the document wrote.
+     *
+     * @param spelling the spelling of the text
+     * @return this view
+     */
+    public DecidedOperationView withDeprecationSpelling(UnaryOperator<String> spelling) {
+        this.deprecationDoc = spelling;
+        return this;
+    }
+
+    /** The text of the deprecation marker as the document has it. */
+    String deprecationMessage() {
         final Object message = decided.apply("deprecationMessage");
         return message == null ? LifecycleNotes.DEPRECATED : String.valueOf(message);
     }

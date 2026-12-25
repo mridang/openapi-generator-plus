@@ -1963,7 +1963,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 .options("&options.%{type}{%{fields}}", "%{name}: %{value}")
                 .fieldName(parameter -> toVarName(parameter.baseName))
                 .fieldType(BetterGoCodegen::referenceFieldType)
-                .fieldTakesValue(parameter -> !parameter.isNullable)
+                .printImports("fmt")
+                .fieldTakesValue(parameter -> !parameter.isNullable || isPlain(parameter))
+                .fieldValue((parameter, value) -> parameter.isNullable
+                        ? "new(" + parameter.dataType.replace("*", "") + "(" + value + "))" : value)
                 .literals(text -> ReferenceSyntax.rename(text, BetterGoCodegen::isModelName, name -> "models." + name))
                 .types(this::referenceType)
                 .imports(this::referenceImports);
@@ -1973,6 +1976,12 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     private String referenceType(String text) {
         return ReferenceSyntax.rename(text, BetterGoCodegen::isModelName,
                 name -> (generatedModelNames().contains(name) ? "models." : packageName + ".") + name);
+    }
+
+    /** Whether a parameter holds a plain value, whose address the example takes with {@code new}. */
+    private static boolean isPlain(CodegenParameter parameter) {
+        return Set.of("string", "bool", "int32", "int64", "float32", "float64")
+                .contains(parameter.dataType.replace("*", ""));
     }
 
     /** The type of an Options field: a file is a body source there. */

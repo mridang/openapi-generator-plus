@@ -1504,7 +1504,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .argument("options", "Some(&%{value})")
                 .argument("*?", "None")
                 .argument("options?", "None")
-                .literals(text -> text.replace("crate::", packageName + "::").replace("\"the default is a", "\"the value is a"))
+                .literals(text -> ReferenceSyntax.outsideStrings(text,
+                        plain -> plain.replace("crate::", packageName + "::")).replace("\"the default is a", "\"the value is a"))
                 .everyArgument()
                 .types(text -> text.replace("crate::secret_string::", "").replace("crate::", packageName + "::"))
                 .order("path", "body", "server", "options")
