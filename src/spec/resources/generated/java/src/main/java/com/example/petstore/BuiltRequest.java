@@ -36,20 +36,31 @@ import javax.annotation.Nullable;
 public record BuiltRequest(
     String method, String url, Map<String, String> headers, @Nullable Object body) {
 
-  /**
-   * Creates a built request; the headers are copied. The parts of a multipart body are encoded into
-   * one {@link BodySource}, whose boundary is in the {@code Content-Type} header.
-   */
+  /** Creates a built request from finished values; the headers are copied. */
   public BuiltRequest {
+    headers = Collections.unmodifiableMap(new LinkedHashMap<>(headers));
+  }
+
+  /**
+   * Creates a built request from the parts of a multipart body. They are encoded into one {@link
+   * BodySource}, and the {@code Content-Type} header gets their boundary.
+   *
+   * @param method the HTTP method
+   * @param url the full URL
+   * @param headers the headers; their {@code Content-Type} names the multipart subtype
+   * @param parts a map of the form fields, or an {@link ObjectSerializer.OrderedParts}
+   * @return the finished request
+   */
+  public static BuiltRequest ofParts(
+      String method, String url, Map<String, String> headers, Object parts) {
+    String boundary = UUID.randomUUID().toString();
     Map<String, String> finished = new LinkedHashMap<>(headers);
-    if (body instanceof Map<?, ?> || body instanceof ObjectSerializer.OrderedParts) {
-      String boundary = UUID.randomUUID().toString();
-      String subtype = DefaultApiClient.multipartSubtype(headers);
-      finished.keySet().removeIf("Content-Type"::equalsIgnoreCase);
-      finished.put("Content-Type", "multipart/" + subtype + "; boundary=" + boundary);
-      body = DefaultApiClient.multipartSource(body, boundary);
-    }
-    headers = Collections.unmodifiableMap(finished);
+    finished.keySet().removeIf("Content-Type"::equalsIgnoreCase);
+    finished.put(
+        "Content-Type",
+        "multipart/" + DefaultApiClient.multipartSubtype(headers) + "; boundary=" + boundary);
+    return new BuiltRequest(
+        method, url, finished, DefaultApiClient.multipartSource(parts, boundary));
   }
 
   /**

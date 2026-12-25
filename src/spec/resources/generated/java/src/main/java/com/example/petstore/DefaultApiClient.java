@@ -605,7 +605,7 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener,
       List<String> omitDefaultHeaders,
-      @Nullable java.util.function.Supplier<Object> plainBody) {
+      @Nullable java.util.function.Supplier<String> plainBody) {
     return send(
         method,
         url,
@@ -722,7 +722,7 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener,
       List<String> omitDefaultHeaders,
-      @Nullable java.util.function.Supplier<Object> plainBody) {
+      @Nullable java.util.function.Supplier<String> plainBody) {
     return withClientCancellation(
         () ->
             sendStreamingAdmitted(
@@ -750,7 +750,7 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener,
       List<String> omitDefaultHeaders,
-      @Nullable java.util.function.Supplier<Object> plainBody) {
+      @Nullable java.util.function.Supplier<String> plainBody) {
     beginRequest();
     boolean handedOver = false;
     PreparedCall call = null;
@@ -1287,7 +1287,7 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener,
       List<String> omitDefaultHeaders,
-      @Nullable java.util.function.Supplier<Object> plainBody) {
+      @Nullable java.util.function.Supplier<String> plainBody) {
     beginRequest();
     try {
       return withClientCancellation(
@@ -1374,7 +1374,7 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener,
       List<String> omitDefaultHeaders,
-      @Nullable java.util.function.Supplier<Object> plainBody) {
+      @Nullable java.util.function.Supplier<String> plainBody) {
     final PreparedCall call =
         prepare(
             method,
@@ -1873,7 +1873,7 @@ public final class DefaultApiClient implements ApiClient {
       java.util.function.Consumer<HttpResponse<T>> discard,
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener,
-      @Nullable java.util.function.Supplier<Object> plainBody)
+      @Nullable java.util.function.Supplier<String> plainBody)
       throws IOException, InterruptedException {
     PreparedCall call = prepared;
     boolean compressed = plainBody != null;
@@ -1914,7 +1914,7 @@ public final class DefaultApiClient implements ApiClient {
       }
       if (compressed && plainBody != null && response.statusCode() == 415) {
         compressed = false;
-        call = call.withPlainBody(HttpRequest.BodyPublishers.ofString(plainBody.get().toString()));
+        call = call.withPlainBody(HttpRequest.BodyPublishers.ofString(plainBody.get()));
         Map<String, String> plainHeaders = new HashMap<>(attempt.headers());
         plainHeaders.keySet().removeIf("Content-Encoding"::equalsIgnoreCase);
         HttpRequest plain = buildAttempt(call, plainHeaders);
