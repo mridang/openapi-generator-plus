@@ -74,6 +74,14 @@ Yes. Pass the normaliser rule `FILTER` with `operationId`, `tag`, `method` or `p
 
 Use the call hook to add headers and observe each call's status and error, and pass your own transport to wrap every send, including retries. Body and response changes go through the transport. No middleware chain is added, and the comparison with other SDKs is in D231.
 
+## Can I get a request without sending it, or read a large JSON response as a stream?
+
+Yes, on every operation. `<operation>AsRequest` takes the arguments of the operation and returns its method, URL, headers and body, for a batch or a sender of your own ([D964](decisions.md#d964-every-operation-can-hand-over-its-request-without-sending-it)). `<operation>WithStreamingResponse` returns the response when its headers arrive, with the body unread and undecoded ([D965](decisions.md#d965-any-operation-can-hand-over-its-unread-response)).
+
+## Can I call the URL a response gave me and still get the typed model?
+
+Yes, with the per-call option `requestUrl`: the operation runs against that URL in place of its own path and query. The credential goes only to the origin of your base URL ([D966](decisions.md#d966-a-documented-operation-can-run-against-a-url-that-the-server-returned)).
+
 ### Does a multipart/mixed response stream?
 
 Yes, when its media type declares an item schema (`itemSchema` in OpenAPI 3.2, `x-oai-itemSchema` in 3.0 and 3.1). The operation gets `<op>Stream`, the same stream as for JSON Lines, with one decoded item per part (D291). A `multipart/mixed` response with no item schema, and a sequential request body, are not streamed.
