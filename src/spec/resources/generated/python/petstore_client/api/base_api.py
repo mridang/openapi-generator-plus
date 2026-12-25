@@ -11,6 +11,7 @@ import asyncio
 import base64
 import functools
 import json
+import re
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import (
@@ -144,6 +145,30 @@ def _raw_json(value: Any) -> str:
         raise SerializationException(
             f"Failed to serialize object to JSON: {error}", error
         )
+
+
+def _credential_allowed(path: str, base_url: str, origins: Sequence[str]) -> bool:
+    """Whether ``request`` may send the credential of the client to ``path`` (D950).
+
+    Always for a path under the base URL, and for an absolute URL only when its origin
+    is that of the base URL or one of ``origins``. A URL that holds user information or
+    a backslash before its path is refused, because two URL parsers can read a
+    different host from it.
+    """
+    if path.startswith("/"):
+        return True
+    authority = re.split(r"[/?#]", path.partition("://")[2], maxsplit=1)[0]
+    if "@" in authority or "\\" in authority:
+        return False
+    return any(_is_origin_of(origin, path) for origin in (base_url, *origins))
+
+
+def _is_origin_of(origin: str, url: str) -> bool:
+    """Whether two URLs share one origin; a text that is not a URL shares none."""
+    try:
+        return DefaultApiClient._same_origin(origin, url)
+    except ValueError:
+        return False
 
 
 def _merge_raw_body(text: str, extra: Mapping[str, Any]) -> str:
@@ -1115,12 +1140,14 @@ class BaseApi:
             method: One of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case.
             path: A path that starts with ``/`` (joined to the base URL) or an absolute
                 ``http://`` or ``https://`` URL (used as it is). It is sent as written.
+                An absolute URL gets the credential of the client only when its scheme,
+                host and port are those of the base URL or of one of ``credential_origins``.
             query: Query values, each a string, number, boolean or a list of those; a
                 ``None`` value is left out and a list repeats its key.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON with ``Content-Type: application/json``
                 unless ``headers`` names its own content type; ``None`` sends no body.
-            options: The ``timeout`` and ``max_retries`` of this call.
+            options: The ``timeout``, ``max_retries`` and ``credential_origins`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON
@@ -1160,6 +1187,9 @@ class BaseApi:
                 if isinstance(body, BaseModel)
                 else _raw_json(body)
             )
+        allowed = _credential_allowed(
+            path, self._config.base_url, settings.credential_origins or ()
+        )
         result = await self._invoke_api_for_result(
             verb,
             path,
@@ -1169,6 +1199,7 @@ class BaseApi:
             ["application/json"],
             "application/json" if text is not None else None,
             None,
+            None if allowed else NO_AUTH,
             raw_body=True,
             operation_name="request",
             operation_id="request",

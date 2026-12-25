@@ -3,12 +3,16 @@
 import json
 import re
 import threading
-from typing import Callable, Dict, Iterable, Optional
+from dataclasses import replace
+from datetime import datetime, timezone
+from typing import Callable, Dict, Iterable, Mapping, Optional, Tuple
 
 from ...api_client import ApiClient
 from ...clock import Clock, SystemClock, clock_of
 from ...errors.oauth2_server_exception import OAuth2ServerException
 from ...errors.oauth2_token_exception import OAuth2TokenException
+from ...secret_string import {{secretTypeName}}
+from .oauth2_token import OAuth2Token
 
 # The fixed order of the token request body keys shared by every SDK; keys outside it
 # follow, sorted.
@@ -61,7 +65,14 @@ class OAuth2TokenManager:
         self._last_id_token: Optional[str] = None
         self._stopped = False
         self._lock = threading.Lock()
-        # One manager per scope set an operation asks for, sharing this one's client.
+        # The fields set_token_params adds to every token request.
+        self._token_params: Dict[str, str] = {}
+        # Told of every token this manager obtains; None when nobody listens.
+        self._token_listener: Optional[Callable[[OAuth2Token], None]] = None
+        # The scope set this manager caches the token of, empty for the configured scopes.
+        self._scopes: Tuple[str, ...] = ()
+        # One manager per scope set an operation asks for, sharing this one's client,
+        # token parameters and listener.
         self._scoped: Dict[str, "OAuth2TokenManager"] = {}
         self._scoped_lock = threading.Lock()
 
@@ -72,11 +83,15 @@ class OAuth2TokenManager:
         always yields the same manager, so each set is fetched once and
         cached on its own.
         """
-        key = " ".join(sorted(set(scopes)))
+        unique = tuple(sorted(set(scopes)))
+        key = " ".join(unique)
         with self._scoped_lock:
             manager = self._scoped.get(key)
             if manager is None:
                 manager = OAuth2TokenManager()
+                manager._scopes = unique
+                manager._token_params = self._token_params
+                manager._token_listener = self._token_listener
                 self._scoped[key] = manager
         if self._api_client is not None:
             manager.set_api_client(self._api_client)
@@ -106,6 +121,100 @@ class OAuth2TokenManager:
         """
         self._api_client = api_client
         self._clock = clock_of(api_client)
+
+    def set_token_params(self, params: Mapping[str, str]) -> None:
+        """Set fields to add to every token request, refreshes included.
+
+        Some servers require one, such as ``audience``. A field the grant
+        itself sends keeps its value.
+
+        Args:
+            params: The names and values to add. The mapping is copied.
+        """
+        copied = dict(params)
+        with self._scoped_lock:
+            self._token_params = copied
+            for manager in self._scoped.values():
+                manager.set_token_params(copied)
+
+    def set_token_listener(self, listener: Optional[Callable[[OAuth2Token], None]]) -> None:
+        """Set the function told of every token this manager obtains.
+
+        An error it raises fails the call that obtained the token; the token
+        itself is kept and the next call uses it. It runs on the thread that
+        asked for the token and must not call the authenticator.
+
+        Args:
+            listener: The function, or ``None`` to remove it.
+        """
+        with self._scoped_lock:
+            self._token_listener = listener
+            for manager in self._scoped.values():
+                manager.set_token_listener(listener)
+
+    def restore_token(self, token: OAuth2Token) -> None:
+        """Replace the session with a token saved earlier.
+
+        A token with scopes becomes the token of that scope set. The listener
+        is not told.
+
+        Args:
+            token: The saved token.
+        """
+        if token.scopes:
+            self.for_scopes(token.scopes).restore_token(replace(token, scopes=()))
+            return
+        with self._lock:
+            self._access_token = token.access_token.{{secretAccessor}}() or None
+            self._refresh_token = (
+                token.refresh_token.{{secretAccessor}}() or None if token.refresh_token is not None else None
+            )
+            self._token_expiry = (
+                token.expires_at.timestamp() if token.expires_at is not None else None
+            )
+            self._exchanged = True
+
+    def revoke_token(
+        self,
+        revocation_url: str,
+        params: Dict[str, str],
+        extra_headers: Optional[Dict[str, str]] = None,
+    ) -> None:
+        """Revoke the tokens of this manager and of its scope sets (RFC 7009).
+
+        For each it sends the refresh token, which ends the access tokens of
+        the same grant with it, or the access token when no refresh token is
+        held; a manager that holds neither sends nothing. The session is then
+        forgotten. When a request fails, that token is kept, so the call can
+        be repeated.
+
+        Args:
+            revocation_url: The revocation endpoint URL.
+            params: The form fields of the client authentication.
+            extra_headers: The headers of the client authentication.
+
+        Raises:
+            RuntimeError: If no API client has been injected.
+            OAuth2ServerException: If the endpoint answers non-2xx.
+        """
+        self._require_running()
+        with self._lock:
+            token = self._refresh_token or self._access_token
+            if token:
+                hint = 'refresh_token' if self._refresh_token else 'access_token'
+                self._post_form(
+                    revocation_url,
+                    {'token': token, 'token_type_hint': hint, **params},
+                    extra_headers,
+                )
+            self._access_token = None
+            self._refresh_token = None
+            self._token_expiry = None
+            self._exchanged = False
+        with self._scoped_lock:
+            scoped = list(self._scoped.values())
+        for manager in scoped:
+            manager.revoke_token(revocation_url, params, extra_headers)
 
     def get_access_token(
         self,
@@ -151,27 +260,66 @@ class OAuth2TokenManager:
                 or self._clock.now().timestamp() < self._token_expiry
             ):
                 return self._access_token
-            if self._refresh_token and params.get('grant_type') != 'refresh_token':
-                refresh_params: Dict[str, str] = {
-                    'grant_type': 'refresh_token',
-                    'refresh_token': self._refresh_token,
-                }
-                if 'client_id' in params:
-                    refresh_params['client_id'] = params['client_id']
-                if 'client_secret' in params:
-                    refresh_params['client_secret'] = params['client_secret']
-                try:
-                    self._fetch_token(refresh_url or token_url, refresh_params, extra_headers)
-                    if self._access_token is not None:
-                        return self._access_token
-                except Exception:
-                    # Refresh failed (e.g. refresh token revoked or expired).
-                    # Fall back to re-running the original grant below.
-                    pass
-            self._fetch_token(token_url, params, extra_headers)
-            if self._access_token is None:
-                raise OAuth2TokenException('Token fetch did not return an access token')
-            return self._access_token
+            token = self._request_token(token_url, params, extra_headers, refresh_url)
+            self._notify(token)
+            return token
+
+    def _request_token(
+        self,
+        token_url: str,
+        params: Dict[str, str],
+        extra_headers: Optional[Dict[str, str]],
+        refresh_url: Optional[str],
+    ) -> str:
+        """Run the refresh grant when a refresh token is held, else the grant of ``params``.
+
+        Called with ``_lock`` held; the answer is kept.
+        """
+        if self._refresh_token and params.get('grant_type') != 'refresh_token':
+            refresh_params: Dict[str, str] = {
+                'grant_type': 'refresh_token',
+                'refresh_token': self._refresh_token,
+            }
+            if 'client_id' in params:
+                refresh_params['client_id'] = params['client_id']
+            if 'client_secret' in params:
+                refresh_params['client_secret'] = params['client_secret']
+            try:
+                self._fetch_token(refresh_url or token_url, refresh_params, extra_headers)
+                if self._access_token is not None:
+                    return self._access_token
+            except Exception:
+                # Refresh failed (e.g. refresh token revoked or expired).
+                # Fall back to re-running the original grant below.
+                pass
+        self._fetch_token(token_url, params, extra_headers)
+        if self._access_token is None:
+            raise OAuth2TokenException('Token fetch did not return an access token')
+        return self._access_token
+
+    def _notify(self, access_token: str) -> None:
+        """Hand the session to the listener.
+
+        Called with ``_lock`` held, so the listener sees the tokens in the
+        order they were obtained.
+        """
+        listener = self._token_listener
+        if listener is None:
+            return
+        listener(
+            OAuth2Token(
+                access_token={{secretTypeName}}(access_token),
+                refresh_token=(
+                    {{secretTypeName}}(self._refresh_token) if self._refresh_token else None
+                ),
+                expires_at=(
+                    datetime.fromtimestamp(self._token_expiry, timezone.utc)
+                    if self._token_expiry is not None
+                    else None
+                ),
+                scopes=self._scopes,
+            )
+        )
 
     def exchange(
         self,
@@ -191,7 +339,8 @@ class OAuth2TokenManager:
 
         Args:
             token_url: The OAuth2 token endpoint URL.
-            params: The grant parameters, sent unchanged.
+            params: The grant parameters, sent unchanged and followed by the
+                fields of :meth:`set_token_params`.
             extra_headers: Optional additional HTTP headers.
             id_token_check: Optional check of the response's ``id_token``
                 (None when it carried none, an empty string when it was not a
@@ -233,11 +382,12 @@ class OAuth2TokenManager:
             self._exchanged = True
             if self._access_token is None:
                 raise OAuth2TokenException('Token fetch did not return an access token')
+            self._notify(self._access_token)
             return self._access_token
 
     @property
     def exchanged(self) -> bool:
-        """Whether :meth:`exchange` has completed successfully."""
+        """Whether the session came from :meth:`exchange` or :meth:`restore_token`."""
         return self._exchanged
 
     def invalidate_access_token(self) -> None:
@@ -302,7 +452,7 @@ class OAuth2TokenManager:
             OAuth2TokenException: If the token endpoint answers 2xx with an
                 unusable body.
         """
-        body = self._post_form(token_url, params, extra_headers)
+        body = self._post_form(token_url, {**self._token_params, **params}, extra_headers)
 
         # A 2xx body that is not a JSON object cannot yield a token: surface
         # it as OAuth2TokenException rather than a raw decoder error.
@@ -361,9 +511,9 @@ class OAuth2TokenManager:
     ) -> str:
         """POST a form-encoded body to an OAuth2 endpoint (internal).
 
-        The device authorization request (RFC 8628 section 3.1) uses it too,
-        so both requests share the encoding, the transport and the server
-        error.
+        The device authorization request (RFC 8628 section 3.1) and the
+        revocation (RFC 7009) use it too, so all of them share the encoding,
+        the transport and the server error.
 
         Args:
             url: The endpoint URL.
