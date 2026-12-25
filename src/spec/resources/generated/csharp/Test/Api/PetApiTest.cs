@@ -3801,6 +3801,46 @@ public class PetApiTest
         );
         _ = await client.RequestAsync("GET", "/a");
         Assert.Equal([null, "t"], undocumented.Values("X-Transport"));
+
+        /* A transport written before these options has one method. It still takes every call: the base
+           API leaves out the defaults it knows, and neither numbers nor compresses anything. */
+        var written = new HandWrittenTransport();
+        var old = new PetApi(
+            written,
+            new Configuration("http://localhost", new() { ["X-Config"] = "c" })
+        );
+        await old.AddPetAsync(new Pet("tom", []), new() { OmitHeaders = ["X-Config"] });
+        await old.AddPetAsync(new Pet("tom", []));
+        Assert.Equal(
+            [false, true],
+            written.Sent.Select(request => request.Headers.ContainsKey("X-Config"))
+        );
+        Assert.All(written.Sent, request => Assert.IsType<string>(request.Body));
+    }
+
+    /* A transport with only the member of IApiClient that has no default body. */
+    private sealed class HandWrittenTransport : IApiClient
+    {
+        public List<(Dictionary<string, string> Headers, object? Body)> Sent { get; } = [];
+
+        public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
+            string method,
+            Uri url,
+            Dictionary<string, string> headers,
+            object? body
+        )
+        {
+            Sent.Add((headers, body));
+            return global::System.Threading.Tasks.Task.FromResult(
+                new ApiHttpResponse(
+                    200,
+                    PetReply,
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { ["Content-Type"] = "application/json" }
+                    )
+                )
+            );
+        }
     }
 
     [Fact(DisplayName = "OmitHeaders keeps a header of the call itself and the credential")]
@@ -3880,11 +3920,12 @@ public class PetApiTest
         Assert.Equal([null], other.Values("Authorization"));
         Assert.Equal(["c"], other.Values("X-Config"));
         Assert.Equal([null, "Bearer t0"], home.Values("Authorization"));
+
+        TheCredentialMayGoToTheBaseOriginAndTheListedOnesOnly();
     }
 
-    [Fact(DisplayName = "the credential may go to the base origin and the listed ones only")]
-    [Trait("bhv", "options963")]
-    public void TheCredentialMayGoToTheBaseOriginAndTheListedOnesOnly()
+    /* The rule on its own, with the forms of a URL that no local server can stand for. */
+    private static void TheCredentialMayGoToTheBaseOriginAndTheListedOnesOnly()
     {
         const string home = "https://api.example.test/v1";
         string[] listed = ["https://files.example.test"];
@@ -4059,15 +4100,14 @@ public class PetApiTest
         Assert.Equal(server.Seen[1].Text, server.Seen[0].Text);
         Assert.Contains("tom", server.Seen[0].Text, StringComparison.Ordinal);
         Assert.Equal(server.Seen[1].Header("Content-Type"), server.Seen[0].Header("Content-Type"));
+
+        await ABuiltMultipartRequestCarriesOneBodySourceWithTheBytesOfTheCall(knownLength: true);
+        await ABuiltMultipartRequestCarriesOneBodySourceWithTheBytesOfTheCall(knownLength: false);
+        await TheBuiltRequestOfAnEventStreamCarriesTheHeadersOfItsFirstRequest();
     }
 
-    [Theory(
-        DisplayName = "a built multipart request carries one body source with the bytes of the call"
-    )]
-    [Trait("bhv", "operations962")]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async global::System.Threading.Tasks.Task ABuiltMultipartRequestCarriesOneBodySourceWithTheBytesOfTheCall(
+    /* A built multipart request carries one body source with the bytes of the call. */
+    private static async global::System.Threading.Tasks.Task ABuiltMultipartRequestCarriesOneBodySourceWithTheBytesOfTheCall(
         bool knownLength
     )
     {
@@ -4106,11 +4146,8 @@ public class PetApiTest
         Assert.Equal(Framed(server.Seen[1]), Framed(server.Seen[0]));
     }
 
-    [Fact(
-        DisplayName = "the built request of an event stream carries the headers of its first request"
-    )]
-    [Trait("bhv", "operations962")]
-    public async global::System.Threading.Tasks.Task TheBuiltRequestOfAnEventStreamCarriesTheHeadersOfItsFirstRequest()
+    /* The built request of an event stream carries the headers of its first request. */
+    private static async global::System.Threading.Tasks.Task TheBuiltRequestOfAnEventStreamCarriesTheHeadersOfItsFirstRequest()
     {
         using RecordingServer server = PetServer();
         using var client = new DefaultApiClient();
