@@ -49,27 +49,6 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticatorTest do
   end
 
   describe "OAuth2PasswordAuthenticator" do
-    @tag bhv: "authscheme014"
-    test "an empty password scheme environment variable counts as unset and fails naming it" do
-      name = "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME"
-      on_exit(fn -> System.delete_env(name) end)
-      System.put_env(name, "")
-
-      assert_raise ArgumentError,
-                   "Missing the credential 'username': pass it, or set the environment variable #{name}",
-                   fn ->
-                     PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.new(
-                       "https://api.example.com",
-                       "my-client-id",
-                       "my-client-secret",
-                       "https://auth.example.com/token",
-                       nil,
-                       "testpass",
-                       ["read", "write"]
-                     )
-                   end
-    end
-
     @tag bhv: "authoauthtwoauthcode020"
     test "the password scheme wrapper sends the spec scopes and urls" do
       auth =

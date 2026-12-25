@@ -1095,6 +1095,7 @@ field petstore::api_client::PartEncoding::headers: &'static [(&'static str, &'st
 field petstore::api_client::RequestOptions::cancellation_token: Option<tokio_util::CancellationToken>
 field petstore::api_client::RequestOptions::deadline: Option<Instant>
 field petstore::api_client::RequestOptions::idle_timeout: Option<Duration>
+field petstore::api_client::RequestOptions::max_retries: Option<u32>
 field petstore::api_client::RequestOptions::no_default_headers: bool
 field petstore::api_client::RequestOptions::no_redirect: bool
 field petstore::auth::oauth::DeviceAuthorization::device_code: String
@@ -1836,6 +1837,7 @@ fn petstore::TransportOptions::clock(&self) -> Arc<dyn petstore::Clock>
 fn petstore::TransportOptions::content_decoders(&self) -> &[(String, petstore::ContentDecoder)]
 fn petstore::TransportOptions::default_headers(&self) -> HashMap<String, String>
 fn petstore::TransportOptions::follow_redirects(&self) -> bool
+fn petstore::TransportOptions::http_client(&self) -> Option<&reqwest::Client>
 fn petstore::TransportOptions::idempotency_header(&self) -> Option<&str>
 fn petstore::TransportOptions::idle_timeout(&self) -> Option<i64>
 fn petstore::TransportOptions::inject_request_id(&self) -> bool
@@ -1856,6 +1858,7 @@ fn petstore::TransportOptionsBuilder::content_decoder<F>(self, &str, F) -> Self 
 fn petstore::TransportOptionsBuilder::default_header(self, &str, &str) -> Self
 fn petstore::TransportOptionsBuilder::default_headers(self, HashMap<String, String>) -> Self
 fn petstore::TransportOptionsBuilder::follow_redirects(self, bool) -> Self
+fn petstore::TransportOptionsBuilder::http_client(self, reqwest::Client) -> Self
 fn petstore::TransportOptionsBuilder::idempotency_header(self, &str) -> Self
 fn petstore::TransportOptionsBuilder::idle_timeout(self, Option<i64>) -> Self
 fn petstore::TransportOptionsBuilder::inject_request_id(self, bool) -> Self
@@ -2944,6 +2947,7 @@ fn petstore::api_client::MultipartValue::encoded_chosen(petstore::api_client::Mu
 fn petstore::api_client::RequestOptions::cancellation_token(self, Option<tokio_util::CancellationToken>) -> Self
 fn petstore::api_client::RequestOptions::deadline(self, Option<Instant>) -> Self
 fn petstore::api_client::RequestOptions::idle_timeout(self, Option<Duration>) -> Self
+fn petstore::api_client::RequestOptions::max_retries(self, Option<u32>) -> Self
 fn petstore::api_client::RequestOptions::new() -> Self
 fn petstore::api_client::RequestOptions::no_default_headers(self, bool) -> Self
 fn petstore::api_client::RequestOptions::no_redirect(self, bool) -> Self
@@ -8064,7 +8068,6 @@ variant petstore::errors::Error::UpstreamFailureException(Box<petstore::errors::
 variant petstore::errors::OAuth2AuthorizationCodeException::CodeNotExchanged
 variant petstore::errors::OAuth2AuthorizationCodeException::DeviceTokenNotPolled
 variant petstore::errors::OAuth2AuthorizationCodeException::EmptyCode
-variant petstore::errors::OAuth2AuthorizationCodeException::NoRefreshToken
 variant petstore::models::AdoptionClassEnum::Business
 variant petstore::models::AdoptionClassEnum::Economy
 variant petstore::models::AdoptionResult::ApprovedAdoption(petstore::models::ApprovedAdoption)

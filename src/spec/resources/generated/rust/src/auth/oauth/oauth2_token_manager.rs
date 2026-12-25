@@ -619,7 +619,8 @@ impl OAuth2TokenManager {
          * loop. */
         let request_options = RequestOptions::new()
             .no_redirect(true)
-            .no_default_headers(true);
+            .no_default_headers(true)
+            .max_retries(Some(0));
         let response = client
             .send_request_with_options(
                 "POST",

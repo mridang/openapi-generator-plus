@@ -95,7 +95,7 @@ Classified per the refactor rules; each is intended and harmless, and none chang
 | Cancellation | no parameter; `asyncio` task cancellation (S7) | asyncio is the native handle |
 | Lifecycle | context manager plus graceful, idempotent `close()`, which the `ApiClient` interface does not require; a closed client raises `RuntimeError` | the interface does not require `close` |
 | Async transport | `TransportOptions.async_transport(True)` with the `[httpx]` extra | the default needs a worker thread per call (D982) |
-| Transport injection | a trailing `pool_manager` argument on `DefaultApiClient` and `Client` | urllib3 pool manager is the transport object |
+| Transport injection | `TransportOptions.pool_manager`, and a trailing `pool_manager` argument on `DefaultApiClient` and `Client` (D1000) | urllib3 pool manager is the transport object |
 | Streaming transport | a second `runtime_checkable` Protocol `StreamingApiClient` (`send_streaming`), checked with `isinstance` at call time; the unsupported error is `NotImplementedException` naming the transport | a Protocol that a transport matches structurally cannot hand it a default method, so the default is the check (D118: second interface where defaults cannot exist) |
 | Binary response | `ByteStream`, an async context manager and async iterator of `bytes` with `read(n)`, `read_all()` and an idempotent sync `close()` | Python has no `InputStream`; the SDK is async-first, so the carrier is async (D119) |
 | Binary request | `BodySource` (`of`, `of_file`, `from_factory`, `once`), sent as it is read from the worker thread; the constructors take bytes, binary file objects, iterables of `bytes` and async iterables of `bytes` | an upload must never be buffered; the SDK is async-first, so an async source is read on the loop of the call through `run_coroutine_threadsafe` (D121) |
@@ -106,7 +106,7 @@ Classified per the refactor rules; each is intended and harmless, and none chang
 Cross-language rules are written once in the shared file; each entry below says only how Python realises it. Decisions found already canonical (D09 to D14, D22 aside, D23 to D26, D28, D31, D33, D34, D36 to D38, D44, D52, D56, D58, D59, D63 to D65, D67, D68, D70, D72, D74, D75, D84 to D89, D91, D93, D94) need nothing Python specific and are covered by the shared file.
 
 ### Injected transport (S9, 2026-11-16)
-Rule: the client accepts the language's standard HTTP client object, keeps SDK defaults, never closes a caller-supplied one and fails fast on conflicts. For Python the standard object in this SDK is the urllib3 `PoolManager`, passed as `DefaultApiClient(pool_manager=...)`; a supplied manager makes the TLS and proxy settings of `TransportOptions` inert, which the docstring states.
+Rule: the client accepts the language's standard HTTP client object, keeps SDK defaults, never closes a caller-supplied one and fails fast on conflicts. For Python the standard object in this SDK is the urllib3 `PoolManager`, passed as `TransportOptions.builder().pool_manager(...)` or `DefaultApiClient(pool_manager=...)`; a proxy, a CA path or `verify_ssl(False)` beside it raises `ValueError` (`_assert_pool_manager_compatible`, D421, D1000).
 Why: every comparable SDK accepts the standard client. The session text names httpx for Python; the code, dependencies and tests use urllib3, so urllib3 is what this entry records (see Known limitations).
 Where: `default_api_client.mustache` (constructor, `close`), `client.mustache`.
 Test: `test_default_api_client_unit.mustache`, `test_client.mustache`.

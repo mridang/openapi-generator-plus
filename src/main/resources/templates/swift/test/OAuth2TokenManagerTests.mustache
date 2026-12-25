@@ -1961,7 +1961,7 @@ import Testing
             _ = try await waited
             Issue.record("the call must fail after the revocation")
         } catch let error as OAuth2TokenException {
-            #expect(error == .invalidResponse("The access token has expired and no refresh token is held"))
+            #expect(error == .noRefreshToken)
         }
     }
 
@@ -2157,6 +2157,24 @@ import Testing
             deviceCode: "dev-1", userCode: "u", verificationURI: "v", expiresIn: 600, interval: 5))
         let headers = try await auth.authHeaders()
         #expect(headers["Authorization"] == "Bearer device-token")
+    }
+
+    /* An expired token with no refresh token to renew it fails locally: no refresh grant is sent. */
+    // bhv: authoauthtwodevice707
+    @Test("an expired device token with no refresh token fails locally and sends nothing")
+    func testAnExpiredDeviceTokenWithNoRefreshTokenFailsLocallyAndSendsNothing() async throws {
+        let client = MockApiClient()
+        client.responses.append(makeResponse(body: "{\"access_token\":\"device-token\",\"expires_in\":0}"))
+        let auth = makeDeviceAuthenticator(client: client)
+        try await auth.pollForToken(DeviceAuthorization(
+            deviceCode: "dev-1", userCode: "u", verificationURI: "v", expiresIn: 600, interval: 5))
+
+        let error = await #expect(throws: OAuth2TokenException.self) {
+            _ = try await auth.authHeaders()
+        }
+        #expect(error == .noRefreshToken)
+        #expect(error?.localizedDescription == "The access token has expired and no refresh token is held")
+        #expect(client.requests.count == 1)
     }
 
     /* A restored token lets the device authorization authenticator authenticate without a poll, and a revoked one needs a new approval. */

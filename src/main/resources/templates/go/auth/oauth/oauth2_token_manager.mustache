@@ -297,7 +297,8 @@ func (m *OAuth2TokenManager) GetAccessTokenWithHeaders(tokenURL string, params m
 // way the original grant did (RFC 6749 §6 and §3.2.1). If that refresh fails
 // it falls back to POSTing params to tokenURL, which re-runs the original
 // grant. When params already is a refresh_token grant the manager sends
-// exactly one POST, to refreshURL, and returns its error unchanged.
+// exactly one POST, to refreshURL, and returns its error unchanged; without a
+// refresh token it sends none and returns an *OAuth2TokenException.
 func (m *OAuth2TokenManager) GetAccessTokenWithRefresh(tokenURL, refreshURL string, params map[string]string, extraHeaders map[string]string) (string, error) {
 	return m.GetAccessTokenWithRefreshContext(context.Background(), tokenURL, refreshURL, params, extraHeaders)
 }

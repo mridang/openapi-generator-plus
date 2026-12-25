@@ -299,22 +299,9 @@ impl Authenticator for OAuth2AuthorizationCodeAuthenticator {
                     as Box<dyn Error + Send + Sync>);
             }
 
+            /* With no refresh token held, the manager serves the cached token while it
+             * is valid and otherwise fails without sending a request. */
             let refresh_token = self.token_manager.refresh_token().await;
-            if refresh_token.is_empty() {
-                /* Nothing to refresh with: serve the cached token while it is valid, and
-                 * otherwise fail without sending a refresh grant with an empty token. */
-                let token = self
-                    .token_manager
-                    .cached_access_token()
-                    .await
-                    .ok_or_else(|| {
-                        Box::new(OAuth2AuthorizationCodeException::NoRefreshToken)
-                            as Box<dyn Error + Send + Sync>
-                    })?;
-                let mut headers = HashMap::new();
-                headers.insert("Authorization".to_string(), format!("Bearer {}", token));
-                return Ok(headers);
-            }
             let mut params = HashMap::new();
             params.insert("grant_type".to_string(), "refresh_token".to_string());
             params.insert("refresh_token".to_string(), refresh_token);

@@ -355,6 +355,42 @@ async fn discovery_follows_a_redirect_and_carries_none_of_the_transport_default_
     }
 }
 
+/// A 503 on discovery is retried like any other idempotent request the transport
+/// sends, and a request that sets no retries is sent once.
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoidc055 */
+async fn a_discovery_request_answered_with_503_is_sent_again_under_the_retry_settings_of_the_transport() {
+    let sent = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counter = sent.clone();
+    let server = RawServer::serve(move |conn| {
+        if counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst) == 0 {
+            let _ = conn.head(503, &["Retry-After: 0", "Content-Length: 0"]);
+            return;
+        }
+        let head = conn.head.to_lowercase();
+        let host = head.lines().find_map(|line| line.strip_prefix("host: ")).unwrap_or_default();
+        let body = r#"{"issuer":"http://HOST","authorization_endpoint":"http://HOST/authorize","token_endpoint":"http://HOST/token"}"#
+            .replace("HOST", host);
+        let _ = conn.head(200, &[&format!("Content-Length: {}", body.len())]);
+        let _ = conn.write(body.as_bytes());
+    });
+    let transport = TransportOptionsBuilder::new().max_retries(1).build().expect("valid transport options");
+    let mut auth = OpenIdConnectAuthenticator::new(
+        "https://api.example.com",
+        &server.url("/.well-known/openid-configuration"),
+        "my-client-id",
+        "my-client-secret",
+        "https://app.example.com/callback",
+        vec!["openid".to_string()],
+    );
+    auth.set_api_client(Arc::new(DefaultApiClient::new(Some(transport))));
+
+    let url = auth.build_authorization_url("state").await.expect("the second discovery succeeds");
+
+    assert!(url.starts_with(&server.url("/authorize")), "got: {}", url);
+    assert_eq!(2, sent.load(std::sync::atomic::Ordering::SeqCst));
+}
+
 /* F860: discovery is sent without the transport's default headers, which
  * keeps an API credential away from the identity provider, and it follows
  * redirects. */

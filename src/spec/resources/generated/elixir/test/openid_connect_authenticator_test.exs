@@ -695,7 +695,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert expiry <= System.monotonic_time(:millisecond) + 31_536_000 * 1000
     end
 
-    @tag bhv: "langelixir126"
+    @tag bhv: "authoidc055"
     test "a 503 on the discovery request is retried under the retry settings of the transport" do
       {:ok, agent} = Agent.start_link(fn -> 0 end)
       transport = PetstoreClient.TransportOptions.new(max_retries: 2)

@@ -1002,7 +1002,7 @@ module Petstore::Client
       end
 
       def build_query_string(query_params)
-        pairs = query_params.compact.flat_map do |k, v|
+        pairs = ::Petstore::Client::ValueSerializer.wire_entries(query_params).flat_map do |k, v|
           # CGI.escape emits '+' for a space; RFC 3986 requires %20 in a query
           # component (a strict server reads '+' as a literal plus), so normalise
           # it. A literal '+' is already %2B. Matches the other SDKs.
@@ -1066,7 +1066,7 @@ module Petstore::Client
           # `key=` pair, matching the query builder and the other SDKs. Each
           # scalar goes through ObjectSerializer.stringify for the canonical
           # wire form, and nil array elements are skipped.
-          pairs = body.compact.flat_map do |key, value|
+          pairs = ::Petstore::Client::ValueSerializer.wire_entries(body).flat_map do |key, value|
             # A field whose Encoding Object sets allowReserved keeps the RFC
             # 3986 reserved characters literal, as an allowReserved query value.
             json_field = value.is_a?(::Petstore::Client::ValueSerializer::EncodedPart) &&

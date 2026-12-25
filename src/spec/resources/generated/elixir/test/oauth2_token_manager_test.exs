@@ -2863,6 +2863,25 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert inspect(auth) =~ ~s(client_id: "device_client")
     end
 
+    @tag bhv: "authoauthtwodevice707"
+    test "an expired device token with no refresh token fails locally and sends nothing" do
+      fake_client =
+        FakeApiClient.new([
+          json_response(200, %{"access_token" => "device_tok", "expires_in" => 0})
+        ])
+
+      {auth, _pauses} = device_authenticator(fake_client)
+      OAuth2DeviceAuthorizationAuthenticator.poll_for_token(auth, device_authorization())
+
+      assert_raise PetstoreClient.Errors.OAuth2TokenException,
+                   "The access token has expired and no refresh token is held",
+                   fn ->
+                     OAuth2DeviceAuthorizationAuthenticator.auth_headers(auth)
+                   end
+
+      assert FakeApiClient.call_count(fake_client) == 1
+    end
+
     @tag bhv: "authoauthtwodevice950"
     test "a restored token needs no poll and a revoked one needs a new approval" do
       fake_client = FakeApiClient.new([json_response(200, "")])

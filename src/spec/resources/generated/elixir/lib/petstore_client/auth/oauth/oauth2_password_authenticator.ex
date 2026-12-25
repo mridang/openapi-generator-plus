@@ -71,15 +71,11 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator do
   ## Parameters
 
     * `host` - API base URL.
-    * `client_id` - OAuth2 client ID. `nil` reads it from the environment variable
-      `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`.
-    * `client_secret` - OAuth2 client secret. `nil` reads it from the environment variable
-      `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET`.
+    * `client_id` - OAuth2 client ID.
+    * `client_secret` - OAuth2 client secret.
     * `token_url` - Token endpoint URL.
-    * `username` - Resource owner username. `nil` reads it from the environment variable
-      `SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME`.
-    * `password` - Resource owner password. `nil` reads it from the environment variable
-      `SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD`.
+    * `username` - Resource owner username.
+    * `password` - Resource owner password.
     * `scopes` - Requested scopes.
     * `opts` - Keyword list. Supported options:
       * `:refresh_url` - Refresh token endpoint URL (defaults to `token_url`).
@@ -88,23 +84,23 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator do
   """
   @spec new(
           String.t(),
-          String.t() | nil,
-          String.t() | nil,
           String.t(),
-          String.t() | nil,
-          String.t() | nil,
+          String.t(),
+          String.t(),
+          String.t(),
+          String.t(),
           [String.t()],
           keyword()
         ) ::
           t()
   def new(host, client_id, client_secret, token_url, username, password, scopes, opts \\ []) do
-    client_id = PetstoreClient.Auth.BaseAuthenticator.credential(client_id, "CLIENT_ID")
+    client_id = PetstoreClient.Auth.BaseAuthenticator.required_argument(client_id, "client_id")
 
     client_secret =
-      PetstoreClient.Auth.BaseAuthenticator.credential(client_secret, "CLIENT_SECRET")
+      PetstoreClient.Auth.BaseAuthenticator.required_argument(client_secret, "client_secret")
 
-    username = PetstoreClient.Auth.BaseAuthenticator.credential(username, "USERNAME")
-    password = PetstoreClient.Auth.BaseAuthenticator.credential(password, "PASSWORD")
+    username = PetstoreClient.Auth.BaseAuthenticator.required_argument(username, "username")
+    password = PetstoreClient.Auth.BaseAuthenticator.required_argument(password, "password")
 
     {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
 

@@ -489,8 +489,8 @@ class TransportOptionsBuilder {
     if (_httpClient != null &&
         ((_proxy != null) || _caCertPath != null || !_verifySsl)) {
       throw ArgumentError(
-        'A custom httpClient cannot be combined with proxy, caCertPath or '
-        'verifySsl(false): configure those on the supplied client instead.',
+        'A supplied http.Client owns its proxy and TLS settings; '
+        'do not combine it with proxy, caCertPath or verifySsl(false)',
       );
     }
     Uri? proxy;

@@ -140,8 +140,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       self.sessionDelegate = SessionDelegate(
         verifySsl: true,
         caCertPath: nil,
-        followRedirects: true,
-        maxRedirects: nil,
+        followRedirects: opts.followRedirects,
+        maxRedirects: opts.maxRedirects,
         proxyCredential: nil,
         idempotencyHeader: opts.idempotencyHeader
       )

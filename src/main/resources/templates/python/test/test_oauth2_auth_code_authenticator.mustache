@@ -540,6 +540,8 @@ class TestAuthorizationCodeSession:
 
     @pytest.mark.bhv("authoauthtwoauthcode022")
     def test_second_exchange_without_refresh_token_drops_the_old_refresh_token(self) -> None:
+        from {{packageName}}.errors import OAuth2TokenException
+
         auth = _create_authenticator()
         api_client = _ScriptedApiClient(
             _code_reply(access_token="t1", refresh_token="r1", expires_in=3600),

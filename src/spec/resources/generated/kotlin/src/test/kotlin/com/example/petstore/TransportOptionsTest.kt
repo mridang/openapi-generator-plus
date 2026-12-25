@@ -672,8 +672,34 @@ class TransportOptionsTest {
 
         @Test
         @Tag("lifecycle041")
-        @DisplayName("supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict")
-        fun supplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict() = httpClientConflictsWithSdkTransportSettings()
+        @DisplayName("supplying your own HTTP client with SDK proxy or TLS settings is a conflict")
+        fun supplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict() {
+            val custom = HttpClient(FakeEngine { respondOk() }) { followRedirects = false }
+            try {
+                listOf(
+                    TransportOptions.builder().proxy("http://proxy.example.com:8080"),
+                    TransportOptions.builder().caCertPath("/tmp/ca.pem"),
+                    TransportOptions.builder().verifySsl(false),
+                ).forEach { builder ->
+                    val ex = assertThrows(IllegalArgumentException::class.java) { builder.httpClient(custom).build() }
+                    assertEquals(
+                        "A supplied HttpClient owns its proxy and TLS settings; " +
+                            "do not combine it with proxy, caCertPath or verifySsl(false)",
+                        ex.message,
+                    )
+                }
+                val options =
+                    TransportOptions
+                        .builder()
+                        .httpClient(custom)
+                        .followRedirects(false)
+                        .maxRedirects(3)
+                        .build()
+                assertEquals(3, options.maxRedirects)
+            } finally {
+                custom.close()
+            }
+        }
 
         @Test
         @Tag("misc034")
@@ -707,7 +733,7 @@ class TransportOptionsTest {
                             .verifySsl(false)
                             .build()
                     }
-                assertTrue(ex.message!!.contains("verifySsl=false"), ex.message)
+                assertTrue(ex.message!!.contains("verifySsl(false)"), ex.message)
             } finally {
                 custom.close()
             }
@@ -727,7 +753,7 @@ class TransportOptionsTest {
                             .proxy("http://proxy.example.com:8080")
                             .build()
                     }
-                assertTrue(proxy.message!!.contains("custom httpClient"))
+                assertTrue(proxy.message!!.contains("supplied HttpClient"))
                 assertThrows(IllegalArgumentException::class.java) {
                     TransportOptions
                         .builder()

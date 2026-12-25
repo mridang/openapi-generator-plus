@@ -538,7 +538,7 @@ abstract class BaseApi {
                         "application/x-www-form-urlencoded" == contentType && body is Map<*, *> -> {
                             val formParams = body as Map<String, Any?>
                             val parts = mutableListOf<String>()
-                            for ((key, rawValue) in formParams) {
+                            for ((key, rawValue) in ValueSerializer.wireEntries(formParams)) {
                                 /* A field whose Encoding Object sets allowReserved arrives
                                  * wrapped; its value keeps RFC 3986 reserved characters literal. */
                                 var value = rawValue
@@ -1499,7 +1499,7 @@ abstract class BaseApi {
     private fun buildQueryString(queryParams: Map<String, Any?>): String {
         if (queryParams.isEmpty()) return ""
         val parts = mutableListOf<String>()
-        for ((key, rawValue) in queryParams) {
+        for ((key, rawValue) in ValueSerializer.wireEntries(queryParams)) {
             /* OAS allowReserved: a wrapped value keeps RFC 3986 reserved
              * characters literal instead of percent-encoding them. */
             var value = rawValue

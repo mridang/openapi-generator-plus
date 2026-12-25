@@ -154,6 +154,27 @@ pub struct TransportOptions {
     /// Whether a retry backoff takes up to 25% off its delay. Defaults to `true`;
     /// `false` makes the backoff exactly the computed delay.
     jitter: bool,
+    /// The caller's own HTTP client that carries the requests, or `None` (the
+    /// default) for the one the SDK builds.
+    http_client: Option<reqwest::Client>,
+}
+
+/// Refuses a proxy or TLS setting next to a supplied HTTP client, which owns
+/// them (D421). Shared by `build` and by the client constructor that takes the
+/// HTTP client apart from the options (D1000).
+pub(crate) fn check_supplied_client(
+    has_proxy: bool,
+    has_ca_cert: bool,
+    verify_ssl: bool,
+) -> Result<(), ConfigurationException> {
+    if has_proxy || has_ca_cert || !verify_ssl {
+        return Err(ConfigurationException::InvalidArgument(
+            "A supplied reqwest::Client owns its proxy and TLS settings; \
+             do not combine it with proxy, ca_cert_path or verify_ssl(false)"
+                .to_string(),
+        ));
+    }
+    Ok(())
 }
 
 /// Returns `true` when a header name denotes a credential whose value must
@@ -367,6 +388,12 @@ impl TransportOptions {
     pub fn jitter(&self) -> bool {
         self.jitter
     }
+
+    /// The caller's own HTTP client that carries the requests, or `None` when
+    /// the SDK builds one. See `http_client` on the builder.
+    pub fn http_client(&self) -> Option<&reqwest::Client> {
+        self.http_client.as_ref()
+    }
 }
 
 /// Builder for creating immutable [`TransportOptions`] instances.
@@ -402,6 +429,7 @@ pub struct TransportOptionsBuilder {
     cancellation_token: Option<tokio_util::sync::CancellationToken>,
     clock: Arc<dyn Clock>,
     jitter: bool,
+    http_client: Option<reqwest::Client>,
 }
 
 impl TransportOptionsBuilder {
@@ -430,6 +458,7 @@ impl TransportOptionsBuilder {
             cancellation_token: None,
             clock: Arc::new(SystemClock),
             jitter: true,
+            http_client: None,
         }
     }
 
@@ -637,6 +666,18 @@ impl TransportOptionsBuilder {
         self
     }
 
+    /// Sends every request through a [`reqwest::Client`] you own.
+    ///
+    /// The SDK applies its timeout, `User-Agent`, default headers and redirect
+    /// handling on top of it and never shuts it down. Build it with
+    /// `reqwest::redirect::Policy::none()` so the SDK's own redirect handling
+    /// stays in charge. It owns its proxy and TLS settings: combining it with
+    /// `proxy`, `ca_cert_path` or `verify_ssl(false)` fails in `build`.
+    pub fn http_client(mut self, val: reqwest::Client) -> Self {
+        self.http_client = Some(val);
+        self
+    }
+
     /// Validates the configuration and builds an immutable [`TransportOptions`]
     /// instance.
     ///
@@ -651,7 +692,9 @@ impl TransportOptionsBuilder {
     /// content decoder name is not an HTTP token or is `identity`,
     /// [`ConfigurationException::InvalidIdempotencyHeader`] when the name of the
     /// idempotency header is not a valid HTTP header name, and
-    /// [`ConfigurationException::InvalidArgument`] when the idle timeout is negative.
+    /// [`ConfigurationException::InvalidArgument`] when the idle timeout is negative
+    /// or when a supplied HTTP client is combined with a proxy, a CA certificate
+    /// or `verify_ssl(false)`.
     pub fn build(self) -> Result<TransportOptions, ConfigurationException> {
         if let Some(reason) = crate::platform::unsupported_setting(
             self.proxy.is_some() || self.proxy_error.is_some(),
@@ -663,6 +706,13 @@ impl TransportOptionsBuilder {
 
         if let Some(e) = self.proxy_error {
             return Err(e);
+        }
+        if self.http_client.is_some() {
+            check_supplied_client(
+                self.proxy.is_some(),
+                self.ca_cert_path.is_some(),
+                self.verify_ssl,
+            )?;
         }
         if let Some(ms) = self.timeout {
             if ms <= 0 {
@@ -741,6 +791,7 @@ impl TransportOptionsBuilder {
             cancellation_token: self.cancellation_token,
             clock: self.clock,
             jitter: self.jitter,
+            http_client: self.http_client,
         }
     }
 }

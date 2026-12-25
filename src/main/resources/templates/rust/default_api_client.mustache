@@ -12,6 +12,9 @@ use reqwest::Client;
 
 use uuid::Uuid;
 
+use crate::api::base_api::{
+    fits_budget, is_idempotent_method, is_retryable_error, jitter_sample, retry_after_of, retry_delay, should_retry,
+};
 use crate::clock::{Clock, SystemClock};
 use crate::api_client::{
     insert_header, ordered_multipart_part, remove_header, ApiClient, MultipartValue, NestedBody, PartEncoding,
@@ -26,7 +29,7 @@ use crate::errors::{CancelledException, NetworkException, NetworkTimeoutExceptio
 use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
 use crate::api_stream_response::{ApiStreamResponse, BodyStream};
 use crate::body_source::{BodySource, MultipartPiece};
-use crate::transport_options::TransportOptions;
+use crate::transport_options::{check_supplied_client, TransportOptions};
 use bytes::Bytes;
 
 /// Lowercased credential-bearing header names that must be stripped
@@ -76,9 +79,13 @@ impl DefaultApiClient {
     /// Creates a client with the given transport settings.
     ///
     /// If `transport_options` is `None`, default transport settings are used.
+    /// Requests go through the HTTP client the options carry, when they carry one.
     pub fn new(transport_options: Option<TransportOptions>) -> Self {
         let opts = transport_options.unwrap_or_default();
-        let http_client = platform::build_http_client(&opts);
+        let http_client = match opts.http_client() {
+            Some(supplied) => supplied.clone(),
+            None => platform::build_http_client(&opts),
+        };
         Self {
             transport_options: opts,
             http_client: Mutex::new(Some(http_client)),
@@ -103,7 +110,7 @@ impl DefaultApiClient {
     /// # Errors
     ///
     /// Returns [`ConfigurationException::InvalidArgument`] when `transport_options`
-    /// sets a proxy, a CA certificate, `verify_ssl(false)` or a redirect limit: those are
+    /// sets a proxy, a CA certificate or `verify_ssl(false)`: those are
     /// properties of the HTTP client itself, which the SDK cannot change on a
     /// client it did not build, so the conflict is reported instead of ignored.
     pub fn with_client(
@@ -111,24 +118,7 @@ impl DefaultApiClient {
         transport_options: Option<TransportOptions>,
     ) -> Result<Self, ConfigurationException> {
         let opts = transport_options.unwrap_or_default();
-        let conflict = if opts.proxy().is_some() {
-            Some("a proxy")
-        } else if opts.ca_cert_pem().is_some() {
-            Some("a CA certificate")
-        } else if !opts.verify_ssl() {
-            Some("verify_ssl(false)")
-        } else if opts.max_redirects().is_some() {
-            Some("a redirect limit")
-        } else {
-            None
-        };
-        if let Some(setting) = conflict {
-            return Err(ConfigurationException::InvalidArgument(format!(
-                "TransportOptions sets {} but a custom reqwest::Client was supplied; \
-                 configure proxy and TLS on that client instead",
-                setting
-            )));
-        }
+        check_supplied_client(opts.proxy().is_some(), opts.ca_cert_path().is_some(), opts.verify_ssl())?;
         Ok(Self {
             transport_options: opts,
             http_client: Mutex::new(Some(client)),
@@ -154,6 +144,102 @@ impl DefaultApiClient {
     /// Returns true once `close()` has been called on this client.
     pub fn is_closed(&self) -> bool {
         self.closed.load(Ordering::SeqCst)
+    }
+
+    /// Sends the request once, follows its redirects and reads the whole body.
+    async fn send_once(
+        &self,
+        method: String,
+        url: String,
+        headers: HashMap<String, String>,
+        body: Option<RequestBody>,
+        options: RequestOptions,
+    ) -> Result<ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>> {
+        let (mut response, deadline) = self
+            .dispatch(method, url, headers, body, options, false)
+            .await?;
+        let status_code = response.status().as_u16();
+        /* Response header keys are normalised to lowercase so
+         * callers can look them up consistently regardless of the casing
+         * the server used (HTTP header names are case-insensitive per
+         * RFC 7230 section 3.2, and HTTP/2 mandates lowercase on the
+         * wire). Repeated header lines (for example multiple Link or
+         * Set-Cookie headers) keep every line in wire order (RFC 7230
+         * section 3.2.2); `ResponseHeaders::get` joins them, except
+         * Set-Cookie, and `get_all` returns them all. */
+        let mut resp_headers = ResponseHeaders::from_header_map(response.headers());
+
+        let content_type = resp_headers.get("content-type").unwrap_or_default();
+        /* A body-read failure that occurs AFTER response headers are
+         * received (connection reset, truncated chunked transfer) goes
+         * through the same classifier as a send-phase failure, so the
+         * deadline that `timeout` arms produces NetworkTimeoutException here
+         * too and everything else produces NetworkException. Both carry
+         * status 0. */
+        /* D138: with `max_response_bytes` set, the body is read chunk by
+         * chunk and the read stops as soon as it passes the limit; a
+         * declared Content-Length past it fails before anything is read.
+         * Returning drops the response, which aborts the connection
+         * instead of draining the rest. */
+        let limit = self.transport_options.max_response_bytes();
+        let raw_bytes: Vec<u8> = match limit {
+            None => platform::read_all(response).await
+                .map_err(|e| transport_error_before(e, deadline, self.transport_options.clock().as_ref()))?
+                .to_vec(),
+            Some(limit) => {
+                if response.content_length().is_some_and(|length| length > limit) {
+                    return Err(too_large(status_code, resp_headers, limit));
+                }
+                let mut read = Vec::new();
+                let mut chunks = platform::into_chunks(response);
+                while let Some(chunk) = next_chunk(&mut chunks).await
+                    .map_err(|e| transport_error_before(e, deadline, self.transport_options.clock().as_ref()))?
+                {
+                    read.extend_from_slice(&chunk);
+                    if exceeds(read.len(), limit) {
+                        return Err(too_large(status_code, resp_headers, limit));
+                    }
+                }
+                read
+            }
+        };
+        /* A body that arrived but cannot be decompressed is not a network
+         * failure: the server answered, so it is an ApiException carrying the
+         * real status code. The decoder stops one byte past the limit, so
+         * a small body that inflates hugely is never inflated in full. */
+        let content_encoding = resp_headers.get("content-encoding").unwrap_or_default();
+        let max_output = limit.map(|limit| limit.saturating_add(1));
+        let resp_bytes = match decompress_body(
+            &content_encoding,
+            &raw_bytes,
+            self.transport_options.content_decoders(),
+            max_output,
+        ) {
+            Ok(Some(decoded)) => {
+                if let Some(limit) = limit.filter(|limit| exceeds(decoded.len(), *limit)) {
+                    return Err(too_large(status_code, resp_headers, limit));
+                }
+                /* D92: the returned headers describe the body the caller
+                 * receives, so the two that described the compressed body
+                 * are dropped. */
+                resp_headers.remove("content-encoding");
+                resp_headers.remove("content-length");
+                decoded
+            }
+            Ok(None) => raw_bytes,
+            Err(e) => {
+                return Err(Box::new(ApiException::with_source(
+                    status_code,
+                    format!("Failed to decompress {} response body: {}", content_encoding, e),
+                    None,
+                    Some(resp_headers),
+                    Arc::new(e),
+                )) as Box<dyn std::error::Error + Send + Sync>);
+            }
+        };
+        let resp_body = body_text(&resp_bytes, &content_type);
+
+        Ok(ApiHttpResponse::new(status_code, resp_body, resp_headers))
     }
 
     /// Sends the request, follows the redirects and returns the response as
@@ -621,7 +707,9 @@ impl ApiClient for DefaultApiClient {
     /// Sends an HTTP request with transport-level settings applied.
     ///
     /// Merges headers according to the priority order documented on the struct,
-    /// then dispatches via reqwest.
+    /// then dispatches via reqwest. The request is sent once: whoever calls this
+    /// method, such as `BaseApi` through a client
+    /// that wraps this one, makes its own retries.
     fn send_request(
         &self,
         method: &str,
@@ -629,7 +717,7 @@ impl ApiClient for DefaultApiClient {
         headers: &HashMap<String, String>,
         body: Option<&RequestBody>,
     ) -> Pin<Box<dyn Future<Output = Result<ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>>> + Send + '_>> {
-        self.send_request_with_options(method, url, headers, body, &RequestOptions::default())
+        self.send_request_with_options(method, url, headers, body, &RequestOptions::new().max_retries(Some(0)))
     }
 
     /// Extended `send_request` that honours per-request options.
@@ -639,6 +727,11 @@ impl ApiClient for DefaultApiClient {
     /// the credentialed body is never silently replayed to a redirect target.
     /// Set `options.no_default_headers=true` as well to leave the transport's
     /// default headers out of the request.
+    ///
+    /// A request of an idempotent method (such as the OpenID Connect discovery
+    /// `GET`) is sent again after a retryable failure, up to `options.max_retries`
+    /// or [`TransportOptions::max_retries`] times and within the one timeout.
+    /// Any other request (such as a token `POST`) is sent once.
     fn send_request_with_options(
         &self,
         method: &str,
@@ -650,97 +743,54 @@ impl ApiClient for DefaultApiClient {
         let method = method.to_string();
         let url = url.to_string();
         let headers = headers.clone();
-        let body = body.cloned();
-        let options = options.clone();
+        let mut body = body.cloned();
+        let mut options = options.clone();
 
         let tokens = [options.cancellation_token.clone(), self.transport_options.cancellation_token().cloned()];
         Box::pin(async move {
             cancellable(tokens, async move {
-                let (mut response, deadline) = self
-                    .dispatch(method, url, headers, body, options, false)
-                    .await?;
-                let status_code = response.status().as_u16();
-                /* Response header keys are normalised to lowercase so
-                 * callers can look them up consistently regardless of the casing
-                 * the server used (HTTP header names are case-insensitive per
-                 * RFC 7230 section 3.2, and HTTP/2 mandates lowercase on the
-                 * wire). Repeated header lines (for example multiple Link or
-                 * Set-Cookie headers) keep every line in wire order (RFC 7230
-                 * section 3.2.2); `ResponseHeaders::get` joins them, except
-                 * Set-Cookie, and `get_all` returns them all. */
-                let mut resp_headers = ResponseHeaders::from_header_map(response.headers());
-    
-                let content_type = resp_headers.get("content-type").unwrap_or_default();
-                /* A body-read failure that occurs AFTER response headers are
-                 * received (connection reset, truncated chunked transfer) goes
-                 * through the same classifier as a send-phase failure, so the
-                 * deadline that `timeout` arms produces NetworkTimeoutException here
-                 * too and everything else produces NetworkException. Both carry
-                 * status 0. */
-                /* D138: with `max_response_bytes` set, the body is read chunk by
-                 * chunk and the read stops as soon as it passes the limit; a
-                 * declared Content-Length past it fails before anything is read.
-                 * Returning drops the response, which aborts the connection
-                 * instead of draining the rest. */
-                let limit = self.transport_options.max_response_bytes();
-                let raw_bytes: Vec<u8> = match limit {
-                    None => platform::read_all(response).await
-                        .map_err(|e| transport_error_before(e, deadline, self.transport_options.clock().as_ref()))?
-                        .to_vec(),
-                    Some(limit) => {
-                        if response.content_length().is_some_and(|length| length > limit) {
-                            return Err(too_large(status_code, resp_headers, limit));
-                        }
-                        let mut read = Vec::new();
-                        let mut chunks = platform::into_chunks(response);
-                        while let Some(chunk) = next_chunk(&mut chunks).await
-                            .map_err(|e| transport_error_before(e, deadline, self.transport_options.clock().as_ref()))?
+                let clock = self.transport_options.clock();
+                let max_retries = if is_idempotent_method(&method)
+                    && body.as_ref().is_none_or(RequestBody::is_replayable)
+                {
+                    options.max_retries.unwrap_or_else(|| self.transport_options.max_retries())
+                } else {
+                    0
+                };
+                /* The attempts share the one end-to-end timeout. */
+                if max_retries > 0 && options.deadline.is_none() {
+                    options.deadline = self.request_timeout().map(|budget| clock.instant() + budget);
+                }
+                let mut attempt: u32 = 0;
+                loop {
+                    /* Only an attempt that another may follow needs a copy of the body. */
+                    let payload = if attempt < max_retries { body.clone() } else { body.take() };
+                    let sent = self
+                        .send_once(method.clone(), url.clone(), headers.clone(), payload, options.clone())
+                        .await;
+                    if attempt >= max_retries {
+                        return sent;
+                    }
+                    let retry_after = match &sent {
+                        Ok(response)
+                            if should_retry(
+                                response.status_code(),
+                                response.headers().get("x-should-retry").as_deref(),
+                            ) =>
                         {
-                            read.extend_from_slice(&chunk);
-                            if exceeds(read.len(), limit) {
-                                return Err(too_large(status_code, resp_headers, limit));
-                            }
+                            retry_after_of(response.headers(), clock.now())
                         }
-                        read
+                        Err(error) if is_retryable_error(error.as_ref()) => None,
+                        _ => return sent,
+                    };
+                    let delay = retry_delay(attempt, retry_after, jitter_sample(self.transport_options.jitter()));
+                    if !fits_budget(clock.as_ref(), options.deadline, delay) {
+                        return sent;
                     }
-                };
-                /* A body that arrived but cannot be decompressed is not a network
-                 * failure: the server answered, so it is an ApiException carrying the
-                 * real status code. The decoder stops one byte past the limit, so
-                 * a small body that inflates hugely is never inflated in full. */
-                let content_encoding = resp_headers.get("content-encoding").unwrap_or_default();
-                let max_output = limit.map(|limit| limit.saturating_add(1));
-                let resp_bytes = match decompress_body(
-                    &content_encoding,
-                    &raw_bytes,
-                    self.transport_options.content_decoders(),
-                    max_output,
-                ) {
-                    Ok(Some(decoded)) => {
-                        if let Some(limit) = limit.filter(|limit| exceeds(decoded.len(), *limit)) {
-                            return Err(too_large(status_code, resp_headers, limit));
-                        }
-                        /* D92: the returned headers describe the body the caller
-                         * receives, so the two that described the compressed body
-                         * are dropped. */
-                        resp_headers.remove("content-encoding");
-                        resp_headers.remove("content-length");
-                        decoded
-                    }
-                    Ok(None) => raw_bytes,
-                    Err(e) => {
-                        return Err(Box::new(ApiException::with_source(
-                            status_code,
-                            format!("Failed to decompress {} response body: {}", content_encoding, e),
-                            None,
-                            Some(resp_headers),
-                            Arc::new(e),
-                        )) as Box<dyn std::error::Error + Send + Sync>);
-                    }
-                };
-                let resp_body = body_text(&resp_bytes, &content_type);
-    
-                Ok(ApiHttpResponse::new(status_code, resp_body, resp_headers))
+                    drop(sent);
+                    clock.sleep(delay).await;
+                    attempt += 1;
+                }
             })
             .await
         })

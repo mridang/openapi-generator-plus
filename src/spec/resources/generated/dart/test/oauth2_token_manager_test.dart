@@ -114,11 +114,11 @@ class _InstantDeviceAuthenticator
 
   _InstantDeviceAuthenticator()
     : super(
-        host: 'https://api.example.com',
-        clientId: 'device_client',
-        deviceAuthorizationUrl: 'https://auth.example.com/device',
-        tokenUrl: 'https://auth.example.com/token',
-        scopes: const ['read', 'write'],
+        'https://api.example.com',
+        'device_client',
+        'https://auth.example.com/device',
+        'https://auth.example.com/token',
+        const ['read', 'write'],
       );
 
   @override
@@ -2350,10 +2350,11 @@ void main() {
         final client = _FakeApiClient();
         final cancellation = CancellationToken();
         final auth = OAuth2DeviceAuthorizationAuthenticator(
-          host: 'https://api.example.com',
-          clientId: 'device_client',
-          deviceAuthorizationUrl: 'https://auth.example.com/device',
-          tokenUrl: 'https://auth.example.com/token',
+          'https://api.example.com',
+          'device_client',
+          'https://auth.example.com/device',
+          'https://auth.example.com/token',
+          const [],
         )..setApiClient(client);
 
         final polling = auth.pollForToken(
@@ -2369,7 +2370,7 @@ void main() {
 
     test(
       'an expired token with no refresh token fails locally and sends no request',
-      tags: ['langdart104'],
+      tags: ['authoauthtwodevice707'],
       () async {
         final client = _FakeApiClient()
           ..enqueue('{"access_token":"device_tok","expires_in":1}');

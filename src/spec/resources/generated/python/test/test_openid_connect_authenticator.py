@@ -9,6 +9,7 @@
 
 import base64
 import hashlib
+import io
 import json
 import re
 import threading
@@ -16,6 +17,8 @@ import time
 import pytest
 from typing import Any, Dict, List, NamedTuple, Optional, cast
 from urllib.parse import urlparse, parse_qs
+
+from urllib3 import HTTPResponse
 
 from petstore_client.auth.oauth.oauth2_token import OAuth2Token
 from petstore_client.auth.oauth.openid_connect_authenticator import (
@@ -30,6 +33,7 @@ from petstore_client.errors.oauth2_token_exception import OAuth2TokenException
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.clock import Clock
 from petstore_client.default_api_client import DefaultApiClient, RequestHandle
+from petstore_client.transport_options import TransportOptions
 from petstore_client.secret_string import SecretString
 
 
@@ -730,6 +734,52 @@ class TestDiscoveryCacheLifetime:
         auth.build_authorization_url()
 
         assert len(api_client.requests) == 2
+
+    @pytest.mark.bhv("authoidc055")
+    def test_a_discovery_request_answered_with_503_is_sent_again_under_the_retry_settings_of_the_transport(
+        self,
+    ) -> None:
+        answers = [
+            HTTPResponse(
+                body=io.BytesIO(b"busy"),
+                status=503,
+                headers={"retry-after": "0"},
+                preload_content=False,
+            ),
+            HTTPResponse(
+                body=io.BytesIO(
+                    b'{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}'
+                ),
+                status=200,
+                headers={"content-type": "application/json"},
+                preload_content=False,
+            ),
+        ]
+
+        class _Pool:
+            headers: Dict[str, str] = {}
+
+            def request(self, _method: str, _url: str, **_kwargs: Any) -> HTTPResponse:
+                return answers.pop(0)
+
+        auth = OpenIdConnectAuthenticator(
+            "https://api.example.com",
+            "https://auth.example.com/.well-known/openid-configuration",
+            "my-client-id",
+            "my-client-secret",
+            "https://app.example.com/callback",
+            ["openid"],
+        )
+        auth.set_api_client(
+            DefaultApiClient(
+                TransportOptions.builder().max_retries(1).pool_manager(_Pool()).build()
+            )
+        )
+
+        assert auth.build_authorization_url().startswith(
+            "https://auth.example.com/authorize?"
+        )
+        assert answers == []
 
     @pytest.mark.bhv("authoidc009")
     def test_failed_rediscovery_keeps_the_old_delegate(self, fake_clock: Any) -> None:

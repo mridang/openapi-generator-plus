@@ -44,7 +44,7 @@ def _new_api_client(
     """The transport the options ask for: urllib3, or httpx when ``async_transport`` is on."""
     if not transport_options.async_transport:
         return DefaultApiClient(transport_options, pool_manager, clock)
-    if pool_manager is not None:
+    if pool_manager is not None or transport_options.pool_manager is not None:
         raise ValueError(
             "A caller-supplied pool_manager sends with urllib3; remove it or turn async_transport off"
         )

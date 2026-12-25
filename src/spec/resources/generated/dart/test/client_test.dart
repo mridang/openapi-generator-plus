@@ -635,16 +635,33 @@ void main() {
     });
 
     test(
-      'supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict',
+      'supplying your own HTTP client with SDK proxy or TLS settings is a conflict',
       tags: ['lifecycle041'],
       () {
-        expect(
-          () => TransportOptionsBuilder()
-              .httpClient(MockClient((_) async => http.Response('', 200)))
-              .proxy('http://proxy.example.com:3128')
-              .build(),
-          throwsArgumentError,
-        );
+        final custom = MockClient((_) async => http.Response('', 200));
+        for (final builder in [
+          TransportOptionsBuilder().proxy('http://proxy.example.com:3128'),
+          TransportOptionsBuilder().caCertPath('/tmp/ca.pem'),
+          TransportOptionsBuilder().verifySsl(false),
+        ]) {
+          expect(
+            () => builder.httpClient(custom).build(),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                'A supplied http.Client owns its proxy and TLS settings; '
+                    'do not combine it with proxy, caCertPath or verifySsl(false)',
+              ),
+            ),
+          );
+        }
+        final options = TransportOptionsBuilder()
+            .httpClient(custom)
+            .followRedirects(false)
+            .maxRedirects(3)
+            .build();
+        expect(options.maxRedirects, equals(3));
       },
     );
 

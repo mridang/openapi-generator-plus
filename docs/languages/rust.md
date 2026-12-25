@@ -182,6 +182,8 @@ Ordered multipart bodies (OpenAPI 3.2, D287). A multipart request body whose sch
 
 ## Closing the client
 
+Supply your own `reqwest::Client` with `TransportOptionsBuilder::http_client(client)`, or with `Client::with_http_client`. It owns its proxy and TLS settings, so combining it with `proxy`, `ca_cert_path` or `verify_ssl(false)` fails with `ConfigurationException::InvalidArgument` when the options are built, or when the client is made if you pass it there (D421, D1000).
+
 `close()` is graceful and can be called more than once. A request already in flight finishes. A request started afterwards fails with `ConfigurationException::InvalidState("ApiClient has been closed and can no longer send requests")`. Only the transport the SDK built is released; a `reqwest::Client` you supplied is never closed. Cancel one call by dropping its future.
 
 ## Cookie parameters

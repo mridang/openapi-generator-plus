@@ -35,6 +35,7 @@ use PetstoreClient\ConstraintValidator;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\EncodedPart;
 use PetstoreClient\EventStream;
+use PetstoreClient\ExplodedFields;
 use PetstoreClient\HeaderSelector;
 use PetstoreClient\ClientLifecycle;
 use PetstoreClient\ObjectSerializer;
@@ -1789,8 +1790,18 @@ class BaseApi
             : rawurlencode($s);
 
         $qs = '';
-        foreach ($params as $k => $v) {
-            $key = $encode($k);
+        /** @var list<array{string, string, mixed}> $entries */
+        $entries = [];
+        foreach ($params as $name => $value) {
+            /* The fields of an exploded object go out where the parameter stands, each under its
+             * own name, beside any other parameter of that name (D403). */
+            $fields = $value instanceof ExplodedFields ? $value->fields : [$name => $value];
+            foreach ($fields as $field => $fieldValue) {
+                $entries[] = [(string) $name, (string) $field, $fieldValue];
+            }
+        }
+        foreach ($entries as [$k, $field, $v]) {
+            $key = $encode($field);
             /* OAS allowReserved: values of a parameter declared
              * `allowReserved: true` keep RFC 3986 reserved characters literal
              * instead of percent-encoding them; everything else (spaces,
@@ -1952,6 +1963,9 @@ class BaseApi
              * one JSON text. A model, map or nested array is written as JSON too, the default
              * contentType of the specification for such a value. */
             $body = array_map(static function (mixed $field): mixed {
+                if ($field instanceof ExplodedFields) {
+                    return $field;
+                }
                 $value = EncodedPart::unwrap($field);
                 if ($value === null) {
                     return null;

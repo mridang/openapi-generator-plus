@@ -9,7 +9,6 @@
 
 import '../../api_client.dart';
 import '../../cancellation_token.dart';
-import '../../environment.dart';
 import '../authenticator.dart';
 import '../base_authenticator.dart';
 import '../http_aware_authenticator.dart';
@@ -43,54 +42,25 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator
   ///
   /// If [refreshUrl] is null, the [tokenUrl] is used for refresh requests.
   ///
-  /// Each credential not passed is read from its environment variable: the
-  /// client id and secret from [clientIdVariable] and [clientSecretVariable],
-  /// the resource owner from [usernameVariable] and [passwordVariable] (default
-  /// `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET`,
-  /// `SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME` and `SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD`). An empty
-  /// variable counts as unset.
-  OAuth2PasswordAuthenticator({
-    required String host,
-    String? clientId,
-    String? clientSecret,
-    String? clientIdVariable,
-    String? clientSecretVariable,
-    required String tokenUrl,
-    String? username,
-    String? password,
-    String? usernameVariable,
-    String? passwordVariable,
-    List<String> scopes = const [],
+  /// Nothing is read from the environment: the authenticator of a security
+  /// scheme of the API reads its own variables.
+  OAuth2PasswordAuthenticator(
+    String host,
+    String clientId,
+    String clientSecret,
+    String tokenUrl,
+    String username,
+    String password,
+    List<String> scopes, {
     String? refreshUrl,
     ClientAuthMethod clientAuthMethod = ClientAuthMethod.body,
-    Map<String, String>? environment,
   }) : _host = host,
-       _clientId = requireCredential(
-         clientId,
-         clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
-         'clientId',
-         environment,
-       ),
-       _clientSecret = requireCredential(
-         clientSecret,
-         clientSecretVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET',
-         'clientSecret',
-         environment,
-       ),
+       _clientId = clientId,
+       _clientSecret = clientSecret,
        _tokenUrl = tokenUrl,
        _refreshUrl = refreshUrl ?? tokenUrl,
-       _username = requireCredential(
-         username,
-         usernameVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME',
-         'username',
-         environment,
-       ),
-       _password = requireCredential(
-         password,
-         passwordVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD',
-         'password',
-         environment,
-       ),
+       _username = username,
+       _password = password,
        _scopes = scopes,
        _clientAuthMethod = clientAuthMethod,
        _tokenManager = OAuth2TokenManager();

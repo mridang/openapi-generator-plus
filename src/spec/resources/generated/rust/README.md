@@ -219,9 +219,10 @@ The generator finds a paged operation by its names and shape. The operation must
 
 ### Custom HTTP client
 
-The client's `with_http_client(authenticator, client, transport_options)` constructor sends
-every request through a `reqwest::Client` you built yourself (a custom
-connector, a shared pool, a test double). The SDK defaults (timeout,
+`TransportOptions::builder().http_client(client)` sends every request through a
+`reqwest::Client` you built yourself (a custom connector, a shared pool, a test
+double), and so does the client's
+`with_http_client(authenticator, client, transport_options)` constructor. The SDK defaults (timeout,
 `User-Agent`, request ids, default headers, redirect handling) still apply on
 top. Build the client with `reqwest::redirect::Policy::none()` so the SDK's own
 redirect handling stays in charge. You own the client's lifecycle: the SDK never

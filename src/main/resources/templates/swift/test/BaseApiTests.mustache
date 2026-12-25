@@ -1763,6 +1763,23 @@ import Testing
         }
     }
 
+    // bhv: serializationwire515
+    @Test("a success body of only white space is decoded and fails and only an empty body is no data", arguments: ["\n", " \t\r\n", ""])
+    func testASuccessBodyOfOnlyWhiteSpaceIsDecodedAndFailsAndOnlyAnEmptyBodyIsNoData(body: String) async throws {
+        let mockClient = MockApiClient()
+        mockClient.responseBody = body
+        let config = ConfigurationBuilder().baseURL("https://example.com").build()
+        let api = PetApi(apiClient: mockClient, config: config)
+
+        if body.isEmpty {
+            #expect(try await api.getPetByIdWithHTTPInfo(petId: 1).data == nil)
+        } else {
+            await #expect(throws: SerializationException.self) {
+                _ = try await api.getPetByIdWithHTTPInfo(petId: 1)
+            }
+        }
+    }
+
     // bhv: serializationwire006
     @Test("an empty binary response body yields no value")
     func testAnEmptyBinaryResponseBodyYieldsNoValue() async throws {
@@ -2328,6 +2345,16 @@ import Testing
         #expect(encoded == "breed=a/b:c&min%20age=3", "got: \(encoded)")
         let plain = BaseApi.buildQueryString(["criteria": object])
         #expect(plain == "breed=a%2Fb%3Ac&min%20age=3", "got: \(plain)")
+    }
+
+    // A field of an exploded object and a parameter of the same name are two pairs, each where it is declared.
+    // bhv: serializationwire514
+    @Test("an exploded object field named like another query parameter leaves both pairs in declaration order")
+    func testAnExplodedObjectFieldNamedLikeAnotherQueryParameterLeavesBothPairsInDeclarationOrder() {
+        let criteria = ValueSerializer.ObjectParameter(
+            fields: [(name: "breed", value: "pug"), (name: "limit", value: "1")], failure: nil)
+        let query = BaseApi.buildQueryString(["criteria": criteria, "limit": 2])
+        #expect(query == "breed=pug&limit=1&limit=2", "got: \(query)")
     }
 
     // '#', '[' and ']' are percent-encoded by the encoder itself, so the bytes

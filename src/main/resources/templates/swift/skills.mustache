@@ -451,7 +451,7 @@ Pagination covers the token cursor, id cursor, offset, page number, `Link` heade
 
 ### Custom HTTP client
 
-To send requests through your own `URLSession`, pass it to `TransportOptions.builder().session(mySession)`. The SDK keeps its timeout, user agent and headers on top and never invalidates the session; combining it with `proxy`, `caCertPath`, `verifySsl(false)`, `followRedirects(false)` or `maxRedirects` throws a `ConfigurationException`.
+To send requests through your own `URLSession`, pass it to `TransportOptions.builder().session(mySession)`. The SDK keeps its timeout, user agent and headers on top and never invalidates the session; combining it with `proxy`, `caCertPath` or `verifySsl(false)` throws a `ConfigurationException`.
 
 ### Cancellation
 

@@ -35,6 +35,7 @@ from {{packageName}}.call_hook import CallInfo, CallObserver, CallOutcome, Retry
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.default_api_client import DefaultApiClient
 from {{packageName}}.transport_options import TransportOptions
+from {{packageName}}.value_serializer import ValueSerializer
 from {{packageName}}.api_client import ApiClient
 from {{packageName}}.auth.authenticator import Authenticator
 from {{packageName}}.auth.oauth.oauth2_client_credentials_authenticator import OAuth2ClientCredentialsAuthenticator
@@ -858,6 +859,15 @@ class TestQuerySerialization:
                         ['application/json'], 'application/json', None)
         assert 'limit=10' in client.captured_url
         assert 'limit=10.0' not in client.captured_url
+
+    @pytest.mark.bhv("serializationwire514")
+    async def test_an_exploded_object_field_named_like_another_query_parameter_leaves_both_pairs(self) -> None:
+        client = CapturingApiClient()
+        stub = StubApi(api_client=client, config=Configuration(base_url='http://localhost'))
+        styled = ValueSerializer.serialize_styled('criteria', {'breed': 'pug', 'limit': 1}, 'query', 'object', None, 'form', True)
+        query = {**ValueSerializer.query_entries('criteria', styled), **ValueSerializer.query_entries('limit', '2')}
+        await stub.call('GET', '/test/echo', query, {}, None, ['application/json'], 'application/json', None)
+        assert client.captured_url == 'http://localhost/test/echo?breed=pug&limit=1&limit=2'
 
     @pytest.mark.bhv("serializationwire015")
     async def test_a_call_with_no_query_parameters_sends_no_query_string(self) -> None:
@@ -1890,7 +1900,7 @@ class TestContentTypeDeserialization:
         assert excinfo.value.request_method == 'GET'
         assert excinfo.value.request_path == '/test/echo'
 
-    @pytest.mark.bhv("langpython240")
+    @pytest.mark.bhv("serializationwire515")
     async def test_a_success_body_of_only_white_space_goes_to_the_decoder_and_fails(self) -> None:
         stub = StubApi(api_client=BlankBodyApiClient(), config=Configuration(base_url='http://localhost'))
         with pytest.raises(SerializationException) as excinfo:

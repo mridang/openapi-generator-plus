@@ -898,6 +898,7 @@ module Petstore::Client
     def self.serialize_deep_object: (String, untyped) -> Hash[String, String]
     private def self.deep_object_items: (String, Array[untyped]) -> Hash[String, String]
     def self.query_entries: (String, untyped, String, Symbol?, String?, bool, bool) -> Hash[String, untyped]
+    def self.wire_entries: (Hash[untyped, untyped]) -> Array[[untyped, untyped]]
     def self.serialize_query_string: (String, untyped, Hash[String, String], Array[String]) -> Hash[String, untyped]
     def self.query_string_value: (String, String, untyped, String?) -> untyped
     def self.encode_query_allowing_reserved: (String?) -> String
@@ -917,6 +918,11 @@ module Petstore::Client
     class AllowReservedValue
       attr_reader value: untyped
       def initialize: (untyped) -> void
+    end
+
+    class ExplodedFields
+      attr_reader fields: Hash[String, untyped]
+      def initialize: (Hash[String, untyped]) -> void
     end
 
     class PartEncoding

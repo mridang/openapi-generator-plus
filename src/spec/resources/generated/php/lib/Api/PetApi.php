@@ -1289,7 +1289,7 @@ class PetApi extends BaseApi implements PetApiInterface
          * so no spurious 'status=' appears on the wire. */
         if ($options instanceof \PetstoreClient\Api\Options\FindPetsByStatusOptions && $options->status !== null) {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            $queryParams = ValueSerializer::putQueryParam($queryParams, 'status', ValueSerializer::serializeStyled('status', $options->status, 'query', 'string', null, 'form', true), $allowReservedKeys);
+            $queryParams = ValueSerializer::putQueryParam($queryParams, 'status', ValueSerializer::serializeStyled('status', $options->status, 'query', 'string', null, 'form', true));
         }
         if ($options instanceof \PetstoreClient\Api\Options\FindPetsByStatusOptions && $options->filter !== null) {
             $queryParams = array_merge($queryParams, ValueSerializer::serializeDeepObject('filter', $options->filter));
@@ -1304,7 +1304,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         if ($options instanceof \PetstoreClient\Api\Options\FindPetsByStatusOptions && $options->n2ndPage !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, '2ndPage', ValueSerializer::serializeStyled(
@@ -1315,7 +1315,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -1950,7 +1950,7 @@ class PetApi extends BaseApi implements PetApiInterface
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'category', ValueSerializer::serializeStyled('category', $options->category, 'query', 'string', null, 'form', true), $allowReservedKeys);
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'category', ValueSerializer::serializeStyled('category', $options->category, 'query', 'string', null, 'form', true));
         $headerParams = [];
         /** @var string $headerValue */
         $headerValue = ValueSerializer::serializeStyled(
@@ -2057,7 +2057,7 @@ class PetApi extends BaseApi implements PetApiInterface
             $queryParams['note'] = '';
         } else {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            $queryParams = ValueSerializer::putQueryParam($queryParams, 'note', ValueSerializer::serializeStyled('note', $options->note, 'query', 'string', null, 'form', true), $allowReservedKeys);
+            $queryParams = ValueSerializer::putQueryParam($queryParams, 'note', ValueSerializer::serializeStyled('note', $options->note, 'query', 'string', null, 'form', true));
         }
         /* Required nullable query param: a null value is sent as the key with an
          * empty value, so the required key is always on the wire. */
@@ -2065,7 +2065,7 @@ class PetApi extends BaseApi implements PetApiInterface
             $queryParams['rank'] = '';
         } else {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            $queryParams = ValueSerializer::putQueryParam($queryParams, 'rank', ValueSerializer::serializeStyled('rank', $options->rank, 'query', 'integer', null, 'form', true), $allowReservedKeys);
+            $queryParams = ValueSerializer::putQueryParam($queryParams, 'rank', ValueSerializer::serializeStyled('rank', $options->rank, 'query', 'integer', null, 'form', true));
         }
         $headerParams = [];
         $requestBody = null;
@@ -2604,7 +2604,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 'multi',
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $cookieParts = [];
@@ -2742,7 +2742,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 'pipes',
                 'pipeDelimited',
                 false,
-            ), $allowReservedKeys);
+            ));
         }
         if ($options instanceof \PetstoreClient\Api\Options\GetPetTagOptions && $options->sizes !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'sizes', ValueSerializer::serializeStyled(
@@ -2753,7 +2753,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 'ssv',
                 'spaceDelimited',
                 false,
-            ), $allowReservedKeys);
+            ));
         }
         /* Optional allowEmptyValue query param: allowEmptyValue means the server
          * tolerates an empty value IF the key is sent, not that the key must
@@ -2761,7 +2761,7 @@ class PetApi extends BaseApi implements PetApiInterface
          * so no spurious 'filter=' appears on the wire. */
         if ($options instanceof \PetstoreClient\Api\Options\GetPetTagOptions && $options->filter !== null) {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            $queryParams = ValueSerializer::putQueryParam($queryParams, 'filter', ValueSerializer::serializeStyled('filter', $options->filter, 'query', 'string', null, 'form', true), $allowReservedKeys);
+            $queryParams = ValueSerializer::putQueryParam($queryParams, 'filter', ValueSerializer::serializeStyled('filter', $options->filter, 'query', 'string', null, 'form', true));
         }
         if ($options instanceof \PetstoreClient\Api\Options\GetPetTagOptions && $options->revision !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'revision', ValueSerializer::serializeStyled(
@@ -2772,7 +2772,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if ($options instanceof \PetstoreClient\Api\Options\GetPetTagOptions && $options->criteria instanceof \PetstoreClient\Models\PetCriteria) {
@@ -2784,7 +2784,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if ($options instanceof \PetstoreClient\Api\Options\GetPetTagOptions && $options->criteriaCsv instanceof \PetstoreClient\Models\PetCriteria) {
@@ -2796,7 +2796,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 false,
-            ), $allowReservedKeys);
+            ));
         }
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if ($options instanceof \PetstoreClient\Api\Options\GetPetTagOptions && $options->criteriaDeep instanceof \PetstoreClient\Models\PetCriteria) {
@@ -2812,7 +2812,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -3034,7 +3034,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;
@@ -3128,7 +3128,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         if ($options instanceof \PetstoreClient\Api\Options\ListPetCatalogOptions && $options->limit !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'limit', ValueSerializer::serializeStyled(
@@ -3139,7 +3139,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         if ($options instanceof \PetstoreClient\Api\Options\ListPetCatalogOptions && $options->cursor !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'cursor', ValueSerializer::serializeStyled(
@@ -3150,7 +3150,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;
@@ -3279,7 +3279,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;
@@ -3419,7 +3419,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;
@@ -3549,7 +3549,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;
@@ -3652,7 +3652,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;
@@ -3783,7 +3783,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;
@@ -3912,7 +3912,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         if ($options instanceof \PetstoreClient\Api\Options\ListPetOffsetsOptions && $options->limit !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'limit', ValueSerializer::serializeStyled(
@@ -3923,7 +3923,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;
@@ -4052,7 +4052,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         if ($options instanceof \PetstoreClient\Api\Options\ListPetPageNumbersOptions && $options->perPage !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'per_page', ValueSerializer::serializeStyled(
@@ -4063,7 +4063,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;
@@ -4193,7 +4193,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         if ($options instanceof \PetstoreClient\Api\Options\ListPetsAfterOptions && $options->limit !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'limit', ValueSerializer::serializeStyled(
@@ -4204,7 +4204,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;
@@ -4644,7 +4644,7 @@ class PetApi extends BaseApi implements PetApiInterface
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'callbackUri', ValueSerializer::serializeStyled('callbackUri', $options->callbackUri, 'query', 'string', null, 'form', true), $allowReservedKeys);
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'callbackUri', ValueSerializer::serializeStyled('callbackUri', $options->callbackUri, 'query', 'string', null, 'form', true));
         if ($options->filter !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'filter', ValueSerializer::serializeStyled(
                 'filter',
@@ -4654,7 +4654,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = [];
@@ -4754,13 +4754,13 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         /* Required query param: always present (non-nullable on the Options
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'channel', ValueSerializer::serializeStyled('channel', $options->channel, 'query', 'string', null, 'form', true), $allowReservedKeys);
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'channel', ValueSerializer::serializeStyled('channel', $options->channel, 'query', 'string', null, 'form', true));
         $headerParams = [];
         $requestBody = $petLabel;
 
@@ -4854,7 +4854,7 @@ class PetApi extends BaseApi implements PetApiInterface
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'owner', ValueSerializer::serializeStyled('owner', $options->owner, 'query', 'string', null, 'form', true), $allowReservedKeys);
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'owner', ValueSerializer::serializeStyled('owner', $options->owner, 'query', 'string', null, 'form', true));
         if ($options->tags !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'tags', ValueSerializer::serializeStyled(
                 'tags',
@@ -4864,7 +4864,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 'multi',
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         if ($options->ids !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'ids', ValueSerializer::serializeStyled(
@@ -4875,7 +4875,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 'multi',
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         if ($options->owners !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'owners', ValueSerializer::serializeStyled(
@@ -4886,7 +4886,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 'multi',
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         if ($options->cursor !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'cursor', ValueSerializer::serializeStyled(
@@ -4897,7 +4897,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;

@@ -123,7 +123,7 @@ public final class TransportOptions: Sendable {
   /// timeout, the `User-Agent`, the default headers and the request id are
   /// set per request. The caller owns the session's lifecycle, so
   /// ``DefaultApiClient/close()`` never invalidates it. A session cannot be
-  /// combined with the SDK's own proxy, TLS or redirect settings;
+  /// combined with the SDK's own proxy or TLS settings;
   /// ``TransportOptionsBuilder/build()`` rejects that combination.
   public let session: URLSession?
 
@@ -374,10 +374,11 @@ public final class TransportOptionsBuilder {
   ///
   /// The SDK keeps its timeout, `User-Agent`, default headers and request id
   /// on top of the session, and never invalidates it: the caller owns its
-  /// lifecycle. Do not combine it with ``proxy(_:)``, ``caCertPath(_:)``,
-  /// ``verifySsl(_:)`` set to false, ``followRedirects(_:)`` set to false or
-  /// ``maxRedirects(_:)``: those are properties of the session itself, and
-  /// ``build()`` rejects the conflict.
+  /// lifecycle. Do not combine it with ``proxy(_:)``, ``caCertPath(_:)`` or
+  /// ``verifySsl(_:)`` set to false: those are properties of the session
+  /// itself, and ``build()`` rejects the conflict. The SDK applies
+  /// ``followRedirects(_:)`` and ``maxRedirects(_:)`` to each request it
+  /// sends through the session.
   @discardableResult
   public func session(_ val: URLSession?) -> TransportOptionsBuilder {
     self.session = val
@@ -476,8 +477,7 @@ public final class TransportOptionsBuilder {
   ///   ``ConfigurationException/invalidArgument(_:)`` if `maxRetries`
   ///   is negative, and
   ///   ``ConfigurationException/invalidArgument(_:)`` if a supplied session is
-  ///   combined with a proxy, a CA certificate, disabled TLS verification
-  ///   or a redirect policy.
+  ///   combined with a proxy, a CA certificate or disabled TLS verification.
   public func build() throws -> TransportOptions {
     if let timeout = timeout, timeout <= 0 {
       throw ConfigurationException.invalidTimeout(timeout)
@@ -519,19 +519,10 @@ public final class TransportOptionsBuilder {
       }
       parsedProxy = parsed
     }
-    if session != nil {
-      var conflicts: [String] = []
-      if parsedProxy != nil { conflicts.append("proxy") }
-      if caCertPath != nil { conflicts.append("caCertPath") }
-      if !verifySsl { conflicts.append("verifySsl(false)") }
-      if !followRedirects { conflicts.append("followRedirects(false)") }
-      if maxRedirects != nil { conflicts.append("maxRedirects") }
-      if !conflicts.isEmpty {
-        throw ConfigurationException.invalidArgument(
-          "a supplied URLSession conflicts with the SDK's own settings: "
-            + conflicts.joined(separator: ", ")
-            + "; configure them on the session instead")
-      }
+    if session != nil, parsedProxy != nil || caCertPath != nil || !verifySsl {
+      throw ConfigurationException.invalidArgument(
+        "A supplied URLSession owns its proxy and TLS settings; "
+          + "do not combine it with proxy, caCertPath or verifySsl(false)")
     }
     return assemble(proxy: parsedProxy)
   }

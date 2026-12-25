@@ -988,16 +988,9 @@ impl BaseApi {
          * A single-use body source, or a multipart body with a single-use file
          * part, is never sent twice: the first error, or the first response, is
          * the one that is reported. */
-        let replayable = match &serialized_body {
-            Some(RequestBody::Multipart(fields)) => {
-                fields.iter().all(|(_, value)| value.is_replayable())
-            }
-            Some(RequestBody::OrderedMultipart(parts)) => {
-                parts.iter().all(|value| value.is_replayable())
-            }
-            Some(RequestBody::Source(source)) => source.is_replayable(),
-            _ => true,
-        };
+        let replayable = serialized_body
+            .as_ref()
+            .is_none_or(RequestBody::is_replayable);
         let max_retries = if replayable {
             params
                 .call
@@ -1011,7 +1004,9 @@ impl BaseApi {
             .timeout
             .or_else(|| self.api_client.request_timeout())
             .map(|budget| clock.instant() + budget);
+        /* The retries of an operation call are made here, so the transport makes none. */
         let send_options = RequestOptions::new()
+            .max_retries(Some(0))
             .deadline(deadline)
             .idle_timeout(params.call.idle_timeout)
             .cancellation_token(params.call.cancellation_token.clone());
@@ -1148,16 +1143,7 @@ impl BaseApi {
                     response.headers().get("x-should-retry").as_deref(),
                 )
             {
-                let retry_after = response
-                    .headers()
-                    .get("retry-after-ms")
-                    .and_then(|value| parse_retry_after_ms(&value))
-                    .or_else(|| {
-                        response
-                            .headers()
-                            .get("retry-after")
-                            .and_then(|value| parse_retry_after(&value, clock.now()))
-                    });
+                let retry_after = retry_after_of(response.headers(), clock.now());
                 let delay = retry_delay(
                     attempt,
                     retry_after,
@@ -1929,9 +1915,24 @@ pub(crate) fn retry_delay(
     }
 }
 
+/// The wait a response asks for: its `Retry-After-Ms` header, else its `Retry-After` header.
+pub(crate) fn retry_after_of(
+    headers: &ResponseHeaders,
+    now: std::time::SystemTime,
+) -> Option<std::time::Duration> {
+    headers
+        .get("retry-after-ms")
+        .and_then(|value| parse_retry_after_ms(&value))
+        .or_else(|| {
+            headers
+                .get("retry-after")
+                .and_then(|value| parse_retry_after(&value, now))
+        })
+}
+
 /// Whether a wait of `delay` leaves time in the end-to-end budget for another
 /// request, read on `clock`. Without a deadline there is no budget to protect.
-fn fits_budget(
+pub(crate) fn fits_budget(
     clock: &dyn Clock,
     deadline: Option<std::time::Instant>,
     delay: std::time::Duration,
@@ -4166,6 +4167,34 @@ mod tests {
     ) {
         let query = super::build_query_string(&[("a&b=c".to_string(), "x&y z".to_string(), false)]);
         assert_eq!(query, "a%26b%3Dc=x%26y%20z");
+    }
+
+    #[test]
+    /* bhv: serializationwire514 */
+    fn an_exploded_object_field_named_like_another_query_parameter_leaves_both_pairs_in_declaration_order(
+    ) {
+        let criteria = serde_json::json!({"breed": "pug", "limit": 1});
+        let mut pairs: Vec<(String, String, bool)> =
+            crate::object_serializer::object_query_pairs("criteria", &criteria, "form", true)
+                .expect("the fields serialize")
+                .expect("an exploded object")
+                .into_iter()
+                .map(|(name, value)| (name, value, false))
+                .collect();
+        crate::value_serializer::push_styled_query(
+            &mut pairs,
+            "limit",
+            Some("2"),
+            None,
+            "",
+            "form",
+            true,
+            false,
+        );
+        assert_eq!(
+            "breed=pug&limit=1&limit=2",
+            super::build_query_string(&pairs)
+        );
     }
 
     #[test]

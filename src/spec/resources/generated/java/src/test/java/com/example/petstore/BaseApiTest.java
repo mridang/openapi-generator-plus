@@ -3397,6 +3397,49 @@ public class BaseApiTest {
     }
 
     @Test
+    @Tag("serializationwire515")
+    @DisplayName(
+        "a success body of only white space is decoded and fails and only an empty body is no data")
+    void successBodyOfOnlyWhiteSpaceIsDecodedAndFailsAndOnlyAnEmptyBodyIsNoData()
+        throws ApiException {
+      for (String body : List.of("\n", " \t\r\n", "")) {
+        var client =
+            new CapturingApiClient() {
+              @Override
+              public ApiHttpResponse sendRequest(
+                  String method,
+                  String url,
+                  Map<String, String> headers,
+                  @Nullable Object ignored) {
+                return new ApiHttpResponse(
+                    200,
+                    body,
+                    ApiHttpResponse.ResponseHeaders.of(
+                        Map.of("Content-Type", java.util.List.of("application/json"))));
+              }
+            };
+        var testApi = new TestableApi(client, "http://localhost");
+        org.junit.jupiter.api.function.ThrowingSupplier<Object> call =
+            () ->
+                testApi.call(
+                    "GET",
+                    "/test/echo",
+                    new HashMap<>(),
+                    new HashMap<>(),
+                    null,
+                    new String[] {"application/json"},
+                    "application/json",
+                    Object.class,
+                    null);
+        if (body.isEmpty()) {
+          assertNull(org.junit.jupiter.api.Assertions.assertDoesNotThrow(call));
+        } else {
+          assertThrows(SerializationException.class, call::get);
+        }
+      }
+    }
+
+    @Test
     @Tag("serializationwire006")
     @DisplayName("an empty binary response body yields no value")
     void emptyBinaryBodyYieldsNull() throws ApiException {

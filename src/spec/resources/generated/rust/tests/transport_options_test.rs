@@ -1005,7 +1005,7 @@ fn supplying_both_a_caller_http_client_and_a_caller_transport_is_refused_at_cons
         .err()
         .expect("a caller client and a transport together must be refused");
     assert!(
-        err.to_string().contains("a proxy"),
+        err.to_string().contains("do not combine it with proxy"),
         "the refusal names the conflict, got: {}",
         err
     );

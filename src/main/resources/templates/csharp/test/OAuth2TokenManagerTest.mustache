@@ -2272,6 +2272,23 @@ public class OAuth2TokenManagerTest
         Assert.Equal("Bearer device-token", headers["Authorization"]);
     }
 
+    [Fact(DisplayName = "an expired device token with no refresh token fails locally and sends nothing")]
+    [Trait("bhv", "authoauthtwodevice707")]
+    public async {{builtin.Task}} AnExpiredDeviceTokenWithNoRefreshTokenFailsLocallyAndSendsNothing()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue("{\"access_token\":\"device-token\",\"expires_in\":0}");
+        var time = new FakeTimeProvider();
+        var auth = DeviceAuthenticator(client, time);
+        await PollAsync(auth, time, DeviceCode(600, 5));
+
+        var expired = await Assert.ThrowsAsync<OAuth2TokenException>(() =>
+            auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken));
+
+        Assert.Equal("The access token has expired and no refresh token is held", expired.Message);
+        Assert.Equal(1, client.CallCount);
+    }
+
     [Fact(DisplayName = "a restored token lets the device authorization authenticator authenticate without a poll, and a revoked one needs a new approval")]
     [Trait("bhv", "authoauthtwodevice950")]
     public async {{builtin.Task}} ARestoredTokenNeedsNoPollAndARevokedOneNeedsANewApproval()

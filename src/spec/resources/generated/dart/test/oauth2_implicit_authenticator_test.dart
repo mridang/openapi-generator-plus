@@ -12,10 +12,10 @@ import 'package:petstore_client/petstore_client.dart';
 
 OAuth2ImplicitAuthenticator _createAuthenticator() {
   return OAuth2ImplicitAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'my-client-id',
-    authorizationUrl: 'https://auth.example.com/authorize',
-    scopes: ['read', 'write'],
+    'https://api.example.com',
+    'my-client-id',
+    'https://auth.example.com/authorize',
+    ['read', 'write'],
   );
 }
 

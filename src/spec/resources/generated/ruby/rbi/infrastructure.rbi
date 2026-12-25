@@ -1969,6 +1969,9 @@ module Petstore::Client
     end
     def self.query_entries(arg0, arg1, arg2, arg3, arg4, arg5, arg6); end
 
+    sig { params(arg0: T::Hash[T.untyped, T.untyped]).returns(T::Array[[T.untyped, T.untyped]]) }
+    def self.wire_entries(arg0); end
+
     sig do
       params(
         arg0: String,
@@ -2031,6 +2034,14 @@ module Petstore::Client
       attr_reader :value
 
       sig { params(arg0: T.untyped).void }
+      def initialize(arg0); end
+    end
+
+    class ExplodedFields
+      sig { returns(T::Hash[String, T.untyped]) }
+      attr_reader :fields
+
+      sig { params(arg0: T::Hash[String, T.untyped]).void }
       def initialize(arg0); end
     end
 

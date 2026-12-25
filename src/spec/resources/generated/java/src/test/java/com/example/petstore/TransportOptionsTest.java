@@ -808,29 +808,33 @@ class TransportOptionsTest {
 
   @Test
   @Tag("lifecycle041")
-  @DisplayName(
-      "supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict")
-  void supplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict() {
-    {
-      java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
-      try {
-        org.junit.jupiter.api.Assertions.assertThrows(
-            IllegalArgumentException.class,
-            () ->
-                TransportOptions.builder().httpClient(supplied).proxy("http://proxy:3128").build());
-      } finally {
-        supplied.close();
+  @DisplayName("supplying your own HTTP client with SDK proxy or TLS settings is a conflict")
+  void supplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict() {
+    java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
+    try {
+      for (TransportOptions.Builder builder :
+          java.util.List.of(
+              TransportOptions.builder().proxy("http://proxy:3128"),
+              TransportOptions.builder().caCertPath("/tmp/ca.pem"),
+              TransportOptions.builder().verifySsl(false))) {
+        IllegalArgumentException ex =
+            org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalArgumentException.class, () -> builder.httpClient(supplied).build());
+        org.junit.jupiter.api.Assertions.assertEquals(
+            "A supplied HttpClient owns its proxy and TLS settings; "
+                + "do not combine it with proxy, caCertPath or verifySsl(false)",
+            ex.getMessage());
       }
-    }
-    {
-      java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
-      try {
-        org.junit.jupiter.api.Assertions.assertThrows(
-            IllegalArgumentException.class,
-            () -> TransportOptions.builder().httpClient(supplied).verifySsl(false).build());
-      } finally {
-        supplied.close();
-      }
+      assertSame(
+          supplied,
+          TransportOptions.builder()
+              .httpClient(supplied)
+              .followRedirects(false)
+              .maxRedirects(3)
+              .build()
+              .getHttpClient());
+    } finally {
+      supplied.close();
     }
   }
 

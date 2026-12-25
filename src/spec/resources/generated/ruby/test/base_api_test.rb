@@ -1352,6 +1352,18 @@ describe Petstore::Client::Api::BaseApi do
     _(client.captured_url).wont_include 'limit=10.0'
   end
 
+  # bhv: serializationwire514
+  it 'an exploded object field named like another query parameter leaves both pairs in declaration order' do
+    client = CapturingApiClient.new
+    config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
+    serializer = Petstore::Client::ValueSerializer
+    criteria = { 'breed' => 'pug', 'limit' => 1 }
+    query = serializer.query_entries('criteria', criteria, 'Criteria', nil, 'form', true, false)
+                      .merge(serializer.query_entries('limit', 2, 'Integer', nil, 'form', true, false))
+    TestableApi.new(client, config).call('GET', '/test', query, {}, nil, ['application/json'], 'application/json', nil)
+    _(client.captured_url).must_equal 'http://localhost/test?breed=pug&limit=1&limit=2'
+  end
+
   # bhv: serializationwire015
   it 'a call with no query parameters sends no query string' do
     client = CapturingApiClient.new
@@ -1820,7 +1832,7 @@ describe Petstore::Client::Api::BaseApi do
     end
   end
 
-  # bhv: langruby119
+  # bhv: serializationwire515
   it 'a success body of only white space goes to the decoder and is not taken as no data' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: "\n", headers: { 'Content-Type' => 'application/json' })
