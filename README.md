@@ -23,7 +23,7 @@ docker pull ghcr.io/mridang/kaminoid:latest
 The generator is also a single native binary that needs no Java and no Docker, built with GraalVM for Linux (x64 and arm64), macOS (arm64 and, as a best effort with an older GraalVM, x64) and Windows (x64). Each release that has them carries one archive per platform with a `.sha256` file beside it:
 
 ```shell
-version=1.10.0
+version=1.11.0
 name="kaminoid-${version}-linux-x64"
 base="https://github.com/mridang/kaminoid/releases/download/v${version}"
 curl -fsSLO "${base}/${name}.tar.gz" -O "${base}/${name}.tar.gz.sha256"
