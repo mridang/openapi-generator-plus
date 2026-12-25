@@ -115,6 +115,8 @@ public class TransportOptionsTest
             false,
             null,
             null,
+            false,
+            null,
             null,
             3,
             null,
@@ -155,6 +157,38 @@ public class TransportOptionsTest
                 .IdempotencyHeader("Idempotency-Key")
                 .Build()
                 .IdempotencyHeader
+        );
+    }
+
+    [Theory(DisplayName = "an attempt header name that is not a valid header name is refused")]
+    [Trait("bhv", "retries962")]
+    [InlineData("")]
+    [InlineData("Attempt Number")]
+    [InlineData("Attempt:")]
+    [InlineData("Attempt\r\nX-Evil")]
+    public void AnAttemptHeaderNameThatIsNotAValidHeaderNameIsRefused(string name)
+    {
+        var refused = Assert.Throws<ArgumentException>(() =>
+            TransportOptions.Builder().AttemptHeader(name).Build()
+        );
+
+        Assert.StartsWith(
+            $"Invalid attemptHeader: must be a valid HTTP header name (got '{name}')",
+            refused.Message,
+            StringComparison.Ordinal
+        );
+        var off = TransportOptions.Builder().Build();
+        Assert.Null(off.AttemptHeader);
+        Assert.False(off.CompressRequests);
+        var on = TransportOptions
+            .Builder()
+            .AttemptHeader("X-Attempt-Number")
+            .CompressRequests(true)
+            .Build();
+        Assert.Contains(
+            "AttemptHeader=X-Attempt-Number, CompressRequests=True",
+            on.ToString(),
+            StringComparison.Ordinal
         );
     }
 

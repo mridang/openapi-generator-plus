@@ -111,6 +111,20 @@ public sealed class TransportOptions
     public string? IdempotencyHeader { get; }
 
     /// <summary>
+    /// The name of the header that carries the number of the attempt, or <c>null</c> (the default)
+    /// for none. Every send carries the number, 1 for the first and one more for each retry. It is
+    /// the <see cref="RetryInfo.Attempt"/> a call hook is told of. A header of this name in the
+    /// default or the per-call headers is kept.
+    /// </summary>
+    public string? AttemptHeader { get; }
+
+    /// <summary>
+    /// Whether the request bodies that the SDK serializes are sent gzipped (see
+    /// <see cref="TransportOptionsBuilder.CompressRequests"/>).
+    /// </summary>
+    public bool CompressRequests { get; }
+
+    /// <summary>
     /// Client-level cancellation token. Cancelling it aborts every in-flight
     /// request of the client; it is linked with the per-call token of each
     /// operation, so either one cancels the request. Cancellation surfaces as
@@ -210,6 +224,8 @@ public sealed class TransportOptions
         Dictionary<string, string> defaultHeaders,
         bool injectRequestId,
         string? idempotencyHeader,
+        string? attemptHeader,
+        bool compressRequests,
         HttpClient? httpClient,
         HttpMessageHandler? httpMessageHandler,
         int maxRetries,
@@ -251,6 +267,8 @@ public sealed class TransportOptions
         );
         InjectRequestId = injectRequestId;
         IdempotencyHeader = idempotencyHeader;
+        AttemptHeader = attemptHeader;
+        CompressRequests = compressRequests;
     }
 
     /// <summary>
@@ -268,7 +286,7 @@ public sealed class TransportOptions
     /// </summary>
     public override string ToString()
     {
-        return $"{GetType().Name}(VerifySsl={VerifySsl}, Proxy={RedactProxy(Proxy)}, DefaultHeaders={RedactHeaders(DefaultHeaders)}, MaxRetries={MaxRetries}, IdempotencyHeader={IdempotencyHeader}, IdleTimeout={IdleTimeout}, MaxResponseBytes={MaxResponseBytes}, ContentDecoders=[{string.Join(", ", ContentDecoders.Keys)}])";
+        return $"{GetType().Name}(VerifySsl={VerifySsl}, Proxy={RedactProxy(Proxy)}, DefaultHeaders={RedactHeaders(DefaultHeaders)}, MaxRetries={MaxRetries}, IdempotencyHeader={IdempotencyHeader}, AttemptHeader={AttemptHeader}, CompressRequests={CompressRequests}, IdleTimeout={IdleTimeout}, MaxResponseBytes={MaxResponseBytes}, ContentDecoders=[{string.Join(", ", ContentDecoders.Keys)}])";
     }
 
     /// <summary>
@@ -326,6 +344,8 @@ public sealed class TransportOptions
 ///   <item><description><c>FollowRedirects</c> -- <c>true</c></description></item>
 ///   <item><description><c>InjectRequestId</c> -- <c>false</c></description></item>
 ///   <item><description><c>IdempotencyHeader</c> -- <c>null</c> (no key)</description></item>
+///   <item><description><c>AttemptHeader</c> -- <c>null</c> (no attempt number)</description></item>
+///   <item><description><c>CompressRequests</c> -- <c>false</c></description></item>
 ///   <item><description><c>MaxRetries</c> -- <c>2</c></description></item>
 ///   <item><description><c>Timeout</c> -- <c>60000</c> (60 seconds)</description></item>
 ///   <item><description><c>IdleTimeout</c> -- <c>60000</c> (60 seconds)</description></item>
@@ -347,6 +367,8 @@ public sealed class TransportOptionsBuilder
     private readonly Dictionary<string, string> _defaultHeaders = [];
     private bool _injectRequestId;
     private string? _idempotencyHeader;
+    private string? _attemptHeader;
+    private bool _compressRequests;
     private int _maxRetries = 2;
     private int? _idleTimeout = 60000;
     private long? _maxResponseBytes;
@@ -506,6 +528,40 @@ public sealed class TransportOptionsBuilder
             );
         }
         _idempotencyHeader = idempotencyHeader;
+        return this;
+    }
+
+    /// <summary>
+    /// Set the header that carries the number of the attempt. See
+    /// <see cref="TransportOptions.AttemptHeader"/>.
+    /// </summary>
+    /// <param name="attemptHeader">The header name, such as <c>X-Attempt-Number</c>, or <c>null</c> for no attempt number (the default).</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentException">When <paramref name="attemptHeader"/> is not a valid header name.</exception>
+    public TransportOptionsBuilder AttemptHeader(string? attemptHeader)
+    {
+        if (attemptHeader is not null && !IsHttpToken(attemptHeader))
+        {
+            throw new ArgumentException(
+                $"Invalid attemptHeader: must be a valid HTTP header name (got '{attemptHeader}')",
+                nameof(attemptHeader)
+            );
+        }
+        _attemptHeader = attemptHeader;
+        return this;
+    }
+
+    /// <summary>
+    /// Set whether the bodies the SDK serializes (JSON, forms and text) are sent gzipped with
+    /// <c>Content-Encoding: gzip</c>. A <see cref="BodySource"/>, a multipart body and a call that
+    /// carries its own <c>Content-Encoding</c> header are never compressed. When the server answers
+    /// 415, the body is sent once more as it is, whatever the method; that is not a retry.
+    /// </summary>
+    /// <param name="compressRequests"><c>true</c> to compress, <c>false</c> to send bodies as they are (default).</param>
+    /// <returns>This builder.</returns>
+    public TransportOptionsBuilder CompressRequests(bool compressRequests)
+    {
+        _compressRequests = compressRequests;
         return this;
     }
 
@@ -743,6 +799,8 @@ public sealed class TransportOptionsBuilder
             defaultHeaders: new Dictionary<string, string>(_defaultHeaders),
             injectRequestId: _injectRequestId,
             idempotencyHeader: _idempotencyHeader,
+            attemptHeader: _attemptHeader,
+            compressRequests: _compressRequests,
             httpClient: _httpClient,
             httpMessageHandler: _httpMessageHandler,
             maxRetries: _maxRetries,

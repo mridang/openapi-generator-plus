@@ -4912,4 +4912,278 @@ public class BaseApiTest
             "https://a&b.example.com/api",
             server.GetUrl(new Dictionary<string, string> { ["tenant"] = "a&b" }));
     }
+
+    private const string AttemptHeader = "{{requestControls.exampleAttemptHeader}}";
+
+    private static readonly string?[] BothGzipped = ["gzip", "gzip"];
+
+    private static readonly string?[] GzippedThenPlain = ["gzip", null];
+
+    private static readonly string?[] OwnEncoding = ["x-mine"];
+
+    /* One operation call over a socket, with the given transport options and hook. */
+    private static async {{builtin.Task}} CallServerAsync(
+        RecordingServer server,
+        TransportOptionsBuilder transport,
+        string method = "GET",
+        object? body = null,
+        string contentType = "application/json",
+        ICallHook? hook = null,
+        IAuthenticator? auth = null,
+        Dictionary<string, string>? defaults = null,
+        Dictionary<string, string>? callHeaders = null)
+    {
+        using var client = new DefaultApiClient(transport.Build());
+        var api = new HookedApi(client, new Configuration(server.Url, defaults, hook));
+        _ = await api.CallAsync<object>(
+            "/items/7", method: method, body: body, contentType: contentType, auth: auth, extraHeaders: callHeaders);
+    }
+
+    private static TransportOptionsBuilder Numbered() => TransportOptions.Builder().AttemptHeader(AttemptHeader);
+
+    private static TransportOptionsBuilder Compressing() => TransportOptions.Builder().CompressRequests(true);
+
+    [Fact(DisplayName = "every send carries the number of its attempt which the retry notification reports")]
+    [Trait("bhv", "retries960")]
+    public async {{builtin.Task}} EverySendCarriesTheNumberOfItsAttemptWhichTheRetryNotificationReports()
+    {
+        var probe = new RetryProbe("a", []);
+        using (var server = new RecordingServer(503, 503))
+        {
+            await CallServerAsync(server, Numbered(), hook: probe);
+            Assert.Equal(["1", "2", "3"], server.Values(AttemptHeader));
+        }
+        Assert.Equal([1, 2], probe.Retries.Select(retry => retry.Attempt));
+
+        using (var server = new RecordingServer(503, 503))
+        {
+            using var client = new DefaultApiClient(Numbered().Build());
+            var streaming = new RetryProbe("b", []);
+            var api = new TestableApi(client, new Configuration(server.Url, null, streaming));
+            await using ByteStream open = (await api.StreamAsync("GET", "/items/blob")).Data!;
+            Assert.Equal(["1", "2", "3"], server.Values(AttemptHeader));
+            Assert.Equal([1, 2], streaming.Retries.Select(retry => retry.Attempt));
+        }
+
+        /* The hook sees the first number, and the replay after a 401 starts at 1 again. */
+        var hook = new RecordingHook();
+        using (var server = new RecordingServer(503, 401, 503))
+        {
+            await CallServerAsync(server, Numbered(), hook: hook, auth: new RefreshableAuthenticator());
+            Assert.Equal(["1", "2", "1", "2"], server.Values(AttemptHeader));
+        }
+        Assert.Equal("1", Assert.Single(hook.SeenHeaders)[AttemptHeader]);
+
+        /* The number belongs on every hop, to another origin too and whatever the header is called. */
+        using var other = new RecordingServer();
+        using (var server = new RecordingServer(307) { RedirectTo = other.Url + "/moved" })
+        {
+            await CallServerAsync(server, TransportOptions.Builder().AttemptHeader("X-Attempt-Key"));
+        }
+        Assert.Equal(["1"], other.Values("X-Attempt-Key"));
+    }
+
+    [Fact(DisplayName = "no attempt number is sent by default and a header of the caller is kept on every attempt")]
+    [Trait("bhv", "retries961")]
+    public async {{builtin.Task}} NoAttemptNumberIsSentByDefaultAndAHeaderOfTheCallerIsKeptOnEveryAttempt()
+    {
+        using (var server = new RecordingServer(503))
+        {
+            await CallServerAsync(server, TransportOptions.Builder());
+            Assert.Equal([null, null], server.Values(AttemptHeader));
+        }
+        var mine = new Dictionary<string, string> { [AttemptHeader.ToUpperInvariant()] = "mine" };
+        foreach (string place in new[] { "transport", "configuration", "call" })
+        {
+            using var server = new RecordingServer(503);
+            TransportOptionsBuilder transport = Numbered();
+            if (place == "transport")
+            {
+                transport.DefaultHeaders(mine);
+            }
+            await CallServerAsync(
+                server, transport,
+                defaults: place == "configuration" ? mine : null,
+                callHeaders: place == "call" ? mine : null);
+            Assert.Equal(["mine", "mine"], server.Values(AttemptHeader));
+        }
+    }
+
+    [Fact(DisplayName = "a serialised body is sent gzipped only with the option and only when there is one")]
+    [Trait("bhv", "transport960")]
+    public async {{builtin.Task}} ASerialisedBodyIsSentGzippedOnlyWithTheOptionAndOnlyWhenThereIsOne()
+    {
+        string note = string.Concat(Enumerable.Repeat("gzip ", 200));
+        (string ContentType, object Body, string Text)[] bodies =
+        [
+            ("application/json", new Dictionary<string, object?> { ["note"] = note }, "{\"note\":\"" + note + "\"}"),
+            ("application/x-www-form-urlencoded", new Dictionary<string, object> { ["note"] = note }, "note=" + note.Replace(' ', '+')),
+            ("text/plain", note, note),
+        ];
+        foreach ((string contentType, object body, string text) in bodies)
+        {
+            using var server = new RecordingServer(503);
+            await CallServerAsync(server, Compressing(), "PUT", body, contentType);
+            Assert.Equal(BothGzipped, server.Values("Content-Encoding"));
+            Assert.Equal(text, server.Seen[0].Unzipped());
+            Assert.Equal(server.Seen[0].Body, server.Seen[1].Body);
+            Assert.True(server.Seen[0].Body.Length < text.Length);
+            Assert.Equal(contentType, server.Seen[0].Header("Content-Type"));
+            Assert.Equal(server.Seen[0].Body.Length.ToString(System.Globalization.CultureInfo.InvariantCulture), server.Seen[0].Header("Content-Length"));
+        }
+
+        using (var server = new RecordingServer())
+        {
+            await CallServerAsync(server, TransportOptions.Builder(), "PUT", bodies[0].Body);
+            await CallServerAsync(server, Compressing());
+            await CallServerAsync(server, Compressing(), "PUT", string.Empty, "text/plain");
+            Assert.Equal([null, null, null], server.Values("Content-Encoding"));
+            Assert.Equal(bodies[0].Text, server.Seen[0].Text);
+        }
+
+        /* The body does not cross a 303, so its encoding does not either; a 307 carries both. */
+        using (var server = new RecordingServer(303))
+        {
+            await CallServerAsync(server, Compressing(), "POST", bodies[0].Body);
+            Assert.Equal(["POST /items/7", "GET /moved"], server.Seen.Select(request => request.Line));
+            Assert.Equal(GzippedThenPlain, server.Values("Content-Encoding"));
+        }
+        using (var server = new RecordingServer(307))
+        {
+            await CallServerAsync(server, Compressing(), "POST", bodies[0].Body);
+            Assert.Equal(BothGzipped, server.Values("Content-Encoding"));
+            Assert.Equal(bodies[0].Text, server.Seen[1].Unzipped());
+        }
+    }
+
+    [Fact(DisplayName = "a {{requestControls.plainBodyStatus}} on a compressed body is answered by one send of the plain body")]
+    [Trait("bhv", "transport961")]
+    public async {{builtin.Task}} A415OnACompressedBodyIsAnsweredByOneSendOfThePlainBody()
+    {
+        const int refusal = {{requestControls.plainBodyStatus}};
+        var body = new Dictionary<string, object?> { ["name"] = "rex" };
+        TransportOptionsBuilder Once() => Numbered().CompressRequests(true).MaxRetries(0);
+        var probe = new RetryProbe("a", []);
+        using (var server = new RecordingServer(refusal))
+        {
+            await CallServerAsync(server, Once(), "POST", body, hook: probe);
+            Assert.Equal(GzippedThenPlain, server.Values("Content-Encoding"));
+            Assert.Equal("{\"name\":\"rex\"}", server.Seen[1].Text);
+            Assert.Equal(["1", "1"], server.Values(AttemptHeader));
+        }
+        Assert.Empty(probe.Retries);
+
+        using (var server = new RecordingServer(refusal, refusal))
+        {
+            _ = await Assert.ThrowsAsync<UnsupportedMediaTypeException>(() => CallServerAsync(server, Once(), "POST", body));
+            Assert.Equal(2, server.Seen.Count);
+        }
+
+        /* The body stays plain for the rest of the call: a retry and the replay after a 401 too. */
+        using (var server = new RecordingServer(refusal, 503, 401))
+        {
+            await CallServerAsync(server, Once().MaxRetries(1), "POST", body, auth: new RefreshableAuthenticator());
+            Assert.Equal(["gzip", null, null, null], server.Values("Content-Encoding"));
+            Assert.Equal(["1", "1", "2", "1"], server.Values(AttemptHeader));
+            Assert.Equal("{\"name\":\"rex\"}", server.Seen[3].Text);
+        }
+
+        /* A call that hands over its unread response is answered the same way. */
+        using (var server = new RecordingServer(refusal))
+        {
+            using var client = new DefaultApiClient(Once().Build());
+            var api = new PetApi(client, new Configuration(server.Url));
+            await using ByteStream open = await api.AddPetWithStreamingResponseAsync(new Pet("rex", []));
+            Assert.Equal(200, open.StatusCode);
+            Assert.Equal(GzippedThenPlain, server.Values("Content-Encoding"));
+        }
+    }
+
+    [Fact(DisplayName = "a streamed body and a call with its own content encoding are not compressed")]
+    [Trait("bhv", "transport962")]
+    public async {{builtin.Task}} AStreamedBodyAndACallWithItsOwnContentEncodingAreNotCompressed()
+    {
+        string text = string.Concat(Enumerable.Repeat("plain ", 200));
+        BodySource source = BodySource.Of(Encoding.UTF8.GetBytes(text));
+        using (var server = new RecordingServer())
+        {
+            await CallServerAsync(server, Compressing(), "PUT", source, "application/octet-stream");
+            await CallServerAsync(
+                server, Compressing(), "PUT", new Dictionary<string, object> { ["note"] = text, ["file"] = source }, "multipart/form-data");
+            Assert.Equal([null, null], server.Values("Content-Encoding"));
+            Assert.Equal(text, server.Seen[0].Text);
+            Assert.Contains(text, server.Seen[1].Text, StringComparison.Ordinal);
+        }
+
+        var mine = new Dictionary<string, string> { ["content-encoding"] = "x-mine" };
+        foreach (string place in new[] { "transport", "configuration", "call" })
+        {
+            using var server = new RecordingServer();
+            TransportOptionsBuilder transport = Compressing();
+            if (place == "transport")
+            {
+                transport.DefaultHeaders(mine);
+            }
+            await CallServerAsync(
+                server, transport, "PUT", new Dictionary<string, object?> { ["name"] = "rex" },
+                defaults: place == "configuration" ? mine : null,
+                callHeaders: place == "call" ? mine : null);
+            Assert.Equal(OwnEncoding, server.Values("Content-Encoding"));
+            Assert.Equal("{\"name\":\"rex\"}", server.Seen[0].Text);
+        }
+    }
+
+    /* An unnamed part has no field name to fall back on, so it has a filename only when its source has one. */
+    [Fact(DisplayName = "an unnamed file part takes its filename and media type from its body source")]
+    [Trait("bhv", "operations960")]
+    public async {{builtin.Task}} AnUnnamedFilePartTakesItsFilenameAndMediaTypeFromItsBodySource()
+    {
+        BodySource source = BodySource.Of(Encoding.UTF8.GetBytes("data"));
+        (BodySource Part, string Head)[] parts =
+        [
+            (source, "form-data\r\nContent-Type: application/octet-stream\r\n"),
+            (source.WithFilename("a.pdf"), "form-data; filename=\"a.pdf\"\r\nContent-Type: application/pdf\r\n"),
+            (source.WithFilename("a.pdf").WithContentType("image/x-scan"), "form-data; filename=\"a.pdf\"\r\nContent-Type: image/x-scan\r\n"),
+            (source.WithContentType("image/x-scan"), "form-data\r\nContent-Type: image/x-scan\r\n"),
+        ];
+        using var client = new DefaultApiClient();
+        foreach ((BodySource part, string head) in parts)
+        {
+            using var server = new RecordingServer();
+            /* On its own, and as an item of a nested positional body. */
+            var position = new ValueSerializer.PartEncoding(null, []);
+            var nested = new ValueSerializer.EncodedPart(
+                new List<BodySource> { part }, "multipart/mixed", [],
+                new ValueSerializer.NestedEncoding(new Dictionary<string, ValueSerializer.PartEncoding>(), [], position));
+            foreach (object item in new object[] { part, nested })
+            {
+                _ = await client.SendRequestAsync("POST", new {{builtin.Uri}}(server.Url), [], new ValueSerializer.OrderedParts([item]));
+            }
+            Assert.All(server.Seen, request => Assert.Contains("Content-Disposition: " + head, request.Text, StringComparison.Ordinal));
+            Assert.Equal(2, server.Seen.Count);
+        }
+    }
+
+    [Fact(DisplayName = "a request url is the first page only and the next pages are found as the document says")]
+    [Trait("bhv", "pagination960")]
+    public async {{builtin.Task}} ARequestURLIsTheFirstPageOnlyAndTheNextPagesAreFoundAsTheDocumentSays()
+    {
+        using PagedServer server = CatalogServer(3, 1);
+        Paginator<Pet, string?> pages = PetApiFor(server).ListPetCatalogPagesAsync(
+            new ListPetCatalogOptions { RequestUrl = server.Url + "/saved/list?cursor=c1" });
+        /* Every read starts again from the URL. */
+        for (int read = 0; read < 2; read++)
+        {
+            Assert.Equal(["p1-0", "p2-0"], await NamesAsync(pages));
+        }
+        Assert.Equal(new List<string?> { "c1", "c2", "c1", "c2" }, ParamsSeen(server, "cursor"));
+        Assert.Equal(
+            ["/saved/list", "/pet/catalog", "/saved/list", "/pet/catalog"], server.Seen.Select(request => request.Path));
+
+        using PagedServer links = NextUrlServer(3);
+        Assert.Equal(["f1", "f2"], await NamesAsync(PetApiFor(links).ListPetNextUrlPagesAsync(
+            new ListPetNextUrlOptions { RequestUrl = links.Url + "/saved/feed?p=1", RawQuery = "extra=1" })));
+        Assert.Equal(["/saved/feed", "/pet/next"], links.Seen.Select(request => request.Path));
+        Assert.Equal(new List<string?> { "1", null }, ParamsSeen(links, "extra"));
+    }
 }

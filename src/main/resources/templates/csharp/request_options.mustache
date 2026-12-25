@@ -22,4 +22,17 @@ public sealed class RequestOptions
     /// When null the transport's setting applies.
     /// </summary>
     public int? MaxRetries { get; init; }
+
+    /// <summary>
+    /// Default headers to leave out of this call: it is sent as if neither the configuration nor the
+    /// transport options held a header of these names, in any case. A header the call sets itself, and
+    /// the credential of the client, are still sent. A name that no default header has does nothing.
+    /// </summary>
+    public IReadOnlyList<string>? OmitHeaders
+    {
+        get => _omitHeaders;
+        init => _omitHeaders = value is null ? null : [.. value];
+    }
+
+    private readonly IReadOnlyList<string>? _omitHeaders;
 }

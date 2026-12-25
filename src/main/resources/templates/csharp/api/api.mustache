@@ -213,238 +213,15 @@ public class {{classname}} : BaseApi, {{apiInterfaceName}}
     public async {{builtin.Task}}<{{{vendorExtensions.cs.plainReturnType}}}> {{vendorExtensions.cs.plainMethodName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}{{{vendorExtensions.cs.streamOptionsParam}}}CancellationToken cancellationToken = default)
 {{/vendorExtensions.cs.when.plainMethods}}
     {
-{{! L10: only guard `options` against null when the Options arg is non-nullable
-    (i.e. the operation has at least one REQUIRED query/header/form/cookie
-    param). When every param is optional the arg is generated as
-    `Options? options = null`, so the natural no-arg call passes null on
-    purpose; an unconditional ThrowIfNull(options) would make that call throw.
-    In that all-optional case the per-param accesses below are already null-safe
-    (`options != null && options.X`), so no guard is needed here. A null Options
-    object is reported through its first required field with the canonical
-    "Missing the required parameter" message. A missing path parameter is
-    checked first, so a call missing both names the path parameter. }}
-{{#pathParams}}
-{{#vendorExtensions.cs.nullGuardLines}}
-        {{{.}}}
-{{/vendorExtensions.cs.nullGuardLines}}
-{{#vendorExtensions.cs.when.emptyGuards}}
-        if (string.IsNullOrEmpty({{paramName}}))
-        {
-            throw new ArgumentException("{{{vendorExtensions.missingMessage}}}", nameof({{paramName}}));
-        }
-{{/vendorExtensions.cs.when.emptyGuards}}
-{{/pathParams}}
-{{#vendorExtensions.cs.when.callOptionsRequired}}
-        if (options is null)
-        {
-            /* A null Options object reads as its first missing required
-             * field: the first call below throws with the canonical message. */
-{{#queryParams}}
-{{>api/null_options_guard}}
-{{/queryParams}}
-{{#headerParams}}
-{{>api/null_options_guard}}
-{{/headerParams}}
-{{#formParams}}
-{{>api/null_options_guard}}
-{{/formParams}}
-{{#cookieParams}}
-{{>api/null_options_guard}}
-{{/cookieParams}}
-        }
-        ArgumentNullException.ThrowIfNull(options);
-{{/vendorExtensions.cs.when.callOptionsRequired}}
-{{#queryParams}}
-{{>api/required_guard}}
-{{/queryParams}}
-{{#headerParams}}
-{{>api/required_guard}}
-{{/headerParams}}
-{{#formParams}}
-{{>api/required_guard}}
-{{/formParams}}
-{{#cookieParams}}
-{{>api/required_guard}}
-{{/cookieParams}}
-        string path = "{{{vendorExtensions.decided.opUrlTemplate}}}";
-        {{#pathParams}}
-        path = path.Replace(
-            "{" + {{{vendorExtensions.pathNameExpression}}} + "}",
-{{#vendorExtensions.cs.jsonContentLines}}
-            {{{.}}}
-{{/vendorExtensions.cs.jsonContentLines}}
-{{#vendorExtensions.cs.when.reservedPaths}}
-            ValueSerializer.AllowReservedInPath(
-                (string)ValueSerializer.SerializeStyled({{{vendorExtensions.pathNameExpression}}}, {{paramName}}, "path", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{{vendorExtensions.cs.styleText}}}", {{isExplode}})!
-            ),
-{{/vendorExtensions.cs.when.reservedPaths}}
-{{#vendorExtensions.cs.styledPathLines}}
-            {{{.}}}
-{{/vendorExtensions.cs.styledPathLines}}
-            StringComparison.Ordinal
-        );
-        {{/pathParams}}
-{{#vendorExtensions.cs.when.serverSelectors}}
-        if (server != null)
-        {
-            string serverUrl = server.Url;
-            if (serverUrl.StartsWith("http://", StringComparison.Ordinal) || serverUrl.StartsWith("https://", StringComparison.Ordinal))
-            {
-                path = serverUrl + path;
-            }
-        }
-{{/vendorExtensions.cs.when.serverSelectors}}
-
-        Dictionary<string, object?> queryParams = [];
-{{#queryParams}}
-{{#vendorExtensions.decided.when.queryContent}}
-        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
-        {
-            /* A content-encoded query value is the same compact JSON a
-             * request body would carry (SDK converters, wire names, no HTML
-             * or non-ASCII escaping); a failure is a SerializationException. */
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = Serializer.Serialize(
-                options.{{vendorExtensions.pascalName}}
-            );
-        }
-{{/vendorExtensions.decided.when.queryContent}}
-{{#vendorExtensions.decided.when.queryDeepObject}}
-        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
-        {
-            Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
-                "{{{vendorExtensions.wireLiteral}}}",
-                options.{{vendorExtensions.pascalName}}
-            );
-            foreach (KeyValuePair<string, string> entry in deepObj)
-            {
-                queryParams[entry.Key] = entry.Value;
-            }
-        }
-{{/vendorExtensions.decided.when.queryDeepObject}}
-{{#vendorExtensions.decided.queryStrings}}
-        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
-        {
-            foreach (KeyValuePair<string, object> entry in ValueSerializer.SerializeQueryString(
-                "{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.pascalName}}, new Dictionary<string, string> { {{#forms}}["{{{name}}}"] = "{{{form}}}"{{{separator}}}{{/forms}} }, [{{#reserved}}"{{{name}}}"{{{separator}}}{{/reserved}}]))
-            {
-                queryParams[entry.Key] = entry.Value;
-            }
-        }
-{{/vendorExtensions.decided.queryStrings}}
-{{#vendorExtensions.decided.when.queryRequiredNullable}}
-        if (options.{{vendorExtensions.pascalName}} == null)
-        {
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = "";
-        }
-        else
-        {
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.MaybeAllowReserved(
-                ValueSerializer.SerializeStyled(
-                    "{{{vendorExtensions.wireLiteral}}}",
-                    options.{{vendorExtensions.pascalName}},
-                    "query",
-                    "{{{vendorExtensions.decided.schemaTag}}}",
-                    {{{vendorExtensions.cs.collectionFormatArgument}}},
-                    "{{style}}",
-                    {{isExplode}}
-                ),
-                {{{vendorExtensions.cs.allowReservedLiteral}}}
-            );
-        }
-{{/vendorExtensions.decided.when.queryRequiredNullable}}
-{{#vendorExtensions.decided.when.queryStyledAllowEmpty}}
-        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
-        {
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.MaybeAllowReserved(
-                ValueSerializer.SerializeStyled(
-                    "{{{vendorExtensions.wireLiteral}}}",
-                    options.{{vendorExtensions.pascalName}},
-                    "query",
-                    "{{{vendorExtensions.decided.schemaTag}}}",
-                    {{{vendorExtensions.cs.collectionFormatArgument}}},
-                    "{{style}}",
-                    {{isExplode}}
-                ),
-                {{{vendorExtensions.cs.allowReservedLiteral}}}
-            );
-        }
-{{/vendorExtensions.decided.when.queryStyledAllowEmpty}}
-{{#vendorExtensions.decided.when.queryStyled}}
-        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
-        {
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.MaybeAllowReserved(
-                ValueSerializer.SerializeStyled(
-                    "{{{vendorExtensions.wireLiteral}}}",
-                    options.{{vendorExtensions.pascalName}},
-                    "query",
-                    "{{{vendorExtensions.decided.schemaTag}}}",
-                    {{{vendorExtensions.cs.collectionFormatArgument}}},
-                    "{{style}}",
-                    {{isExplode}}
-                ),
-                {{{vendorExtensions.cs.allowReservedLiteral}}}
-            );
-        }
-{{/vendorExtensions.decided.when.queryStyled}}
-{{/queryParams}}
-        Dictionary<string, string> headerParams = [];
-{{#headerParams}}
-        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
-        {
-            headerParams["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.cs.when.jsonContents}}SerializeContentParameter(
-                options.{{vendorExtensions.pascalName}},
-                "header"
-            );{{/vendorExtensions.cs.when.jsonContents}}{{#vendorExtensions.cs.when.styledValues}}(string)
-                ValueSerializer.SerializeStyled(
-                    "{{{vendorExtensions.wireLiteral}}}",
-                    options.{{vendorExtensions.pascalName}},
-                    "header",
-                    "{{{vendorExtensions.decided.schemaTag}}}",
-                    null,
-                    "{{{vendorExtensions.cs.styleText}}}",
-                    {{isExplode}}
-                )!;{{/vendorExtensions.cs.when.styledValues}}
-        }
-{{/headerParams}}
-{{#vendorExtensions.cs.when.cookieBlocks}}
-{{>api/api_cookie_blocks}}
-{{/vendorExtensions.cs.when.cookieBlocks}}
-{{#vendorExtensions.cs.orderedTable}}
-        object {{argName}}Ordered = ValueSerializer.OrderedPartsOf({{argName}}, [{{{prefixText}}}], {{{itemText}}});
-{{/vendorExtensions.cs.orderedTable}}
-{{#vendorExtensions.cs.when.formBlocks}}
-{{>api/api_form_blocks}}
-{{/vendorExtensions.cs.when.formBlocks}}
-{{#vendorExtensions.cs.when.callSelectsContentType}}
-{{>api/api_call_selects_content_type}}
-{{/vendorExtensions.cs.when.callSelectsContentType}}
-{{#vendorExtensions.cs.when.urlPagedMethods}}
-        if (pageUrl != null)
-        {
-            path = pageUrl;
-            queryParams.Clear();
-        }
-{{/vendorExtensions.cs.when.urlPagedMethods}}
         return await {{{vendorExtensions.cs.invokeHead}}}
-                "{{httpMethod}}",
-                path,
-                queryParams,
-                headerParams,
-                {{{vendorExtensions.cs.bodyArgument}}},
-                {{{vendorExtensions.cs.acceptsArgument}}},
-                {{{vendorExtensions.cs.contentTypeArgument}}},
+                {{{vendorExtensions.cs.sentCall}}},
 {{#vendorExtensions.cs.typedResultLines}}
                 {{{.}}}
 {{/vendorExtensions.cs.typedResultLines}}
 {{#vendorExtensions.cs.untypedResultLines}}
                 {{{.}}}
 {{/vendorExtensions.cs.untypedResultLines}}
-                {{{vendorExtensions.cs.authArgument}}}{{#vendorExtensions.cs.rawBodyArguments}},
-                {{{.}}}{{/vendorExtensions.cs.rawBodyArguments}},
-                cancellationToken: cancellationToken,
-                operationName: "{{vendorExtensions.op.callName}}",
-                operationId: "{{{vendorExtensions.decided.opIdLiteral}}}",
-                urlTemplate: "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.cs.statusDecoders}},
+{{#vendorExtensions.cs.statusDecoders}}
                 decodeByStatus: (status, body) =>
                 {
 {{#branches}}
@@ -474,22 +251,19 @@ public class {{classname}} : BaseApi, {{apiInterfaceName}}
                     return lastVariant is null ? null : new {{{union}}}(lastVariant);
 {{/lastFallbacks}}
 {{/fallbacks}}
-                }{{/vendorExtensions.cs.statusDecoders}}{{#vendorExtensions.cs.streamArguments}},
-                {{{.}}}{{/vendorExtensions.cs.streamArguments}},
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: {{{vendorExtensions.cs.rawQueryValue}}}{{#vendorExtensions.cs.when.callTypedErrors}},
-                errorSchemas: new Dictionary<string, ErrorFactory>
-                {
-{{#vendorExtensions.decided.callErrorSchemaResponses}}
-                    ["{{{status}}}"] = {{{schemaClassName}}}.FromErrorResponse,
-{{/vendorExtensions.decided.callErrorSchemaResponses}}
-                }{{/vendorExtensions.cs.when.callTypedErrors}}
+                },
+{{/vendorExtensions.cs.statusDecoders}}
+{{#vendorExtensions.cs.streamArguments}}
+                {{{.}}},
+{{/vendorExtensions.cs.streamArguments}}
+                cancellationToken: cancellationToken
             )
             .ConfigureAwait(false);
     }
+{{>api/api_request}}
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/api_streaming_response}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
 {{#vendorExtensions.cs.when.callPaged}}
 {{>api/operation_pages}}
 {{/vendorExtensions.cs.when.callPaged}}
