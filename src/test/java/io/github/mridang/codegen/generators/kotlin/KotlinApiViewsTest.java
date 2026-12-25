@@ -339,12 +339,12 @@ class KotlinApiViewsTest {
 
     @Test
     void theStreamImportsOfTheClassAreListedInTheOrderTheClassDeclaresThem() {
-        final Map<String, Object> group = views.group(Map.of("hasBodySource", true, "hasBinaryStream", true,
+        final Map<String, Object> group = views.group(Map.of("hasBodySource", true, "hasByteStream", true,
                 "hasJsonLinesStream", true, "hasPagedOps", true, "hasSseStream", true, "hasEventStream", true),
                 new HashMap<>(), "pkg");
         assertEquals(List.of("import pkg.BodySource", "import pkg.ByteStream", "import pkg.JsonLinesStream",
                 "import pkg.Paginator", "import pkg.SseStream", "import pkg.StreamOptions"), group.get("streamImports"));
-        assertEquals(List.of(), views.group(Map.of("hasBinaryStream", false), new HashMap<>(), "pkg")
+        assertEquals(List.of(), views.group(Map.of("hasByteStream", false), new HashMap<>(), "pkg")
                 .get("streamImports"));
     }
 
