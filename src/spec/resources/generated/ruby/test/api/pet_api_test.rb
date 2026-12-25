@@ -2481,4 +2481,244 @@ describe Petstore::Client::Api::PetApi do
       _(hook.outcomes.length).must_equal 2
     end
   end
+
+  # The controls of one call and the two methods beside an operation, against a real server.
+  describe 'request controls' do
+    let(:pet_json) { '{"id":7,"name":"rex","photoUrls":[]}' }
+
+    def with_pets(*replies)
+      server = ReplyServer.new(*replies, body: pet_json)
+      yield server
+    ensure
+      server&.close
+    end
+
+    # A pet API with a bearer credential, a default header in the transport and
+    # the given ones in the configuration.
+    def controlled_pet_api(server, defaults: {}, hook: nil)
+      transport = Petstore::Client::TransportOptions.builder.default_header('X-Transport', 't').build
+      config = Petstore::Client::Configuration.builder.base_url("#{server.url}/v1").default_headers(defaults).call_hook(hook).build
+      auth = Petstore::Client::Auth::BearerAuthenticator.new(server.url, 't0')
+      Petstore::Client::Api::PetApi.new(Petstore::Client::DefaultApiClient.new(transport), config, auth)
+    end
+
+    def get_options(**members)
+      Petstore::Client::Api::Options::GetPetByIdOptions.new(**members)
+    end
+
+    def new_pet
+      Petstore::Client::Models::Pet.new(name: 'tom', photo_urls: Set.new)
+    end
+
+    # bhv: options960
+    it 'a default header named in omit headers is left out of that call and its retries' do
+      with_pets(503) do |server|
+        api = controlled_pet_api(server, defaults: { 'X-Config' => 'c', 'X-Kept' => 'k' })
+        api.get_pet_by_id(7, get_options(omit_headers: %w[x-CONFIG x-transport X-Unknown]))
+        _(server.requests.length).must_equal 2
+        _(server.values('X-Config')).must_be_empty
+        _(server.values('X-Transport')).must_be_empty
+        _(server.values('X-Kept')).must_equal %w[k k]
+
+        api.get_pet_by_id(7)
+        _(server.values('X-Config')).must_equal ['c']
+        _(server.values('X-Transport')).must_equal ['t']
+
+        api.request('GET', '/other', nil, nil, nil, Petstore::Client::RequestOptions.new(omit_headers: %w[x-config X-TRANSPORT]))
+        _(server.values('X-Config').length).must_equal 1
+        _(server.values('X-Transport').length).must_equal 1
+        _(server.values('X-Kept').length).must_equal 4
+      end
+      _(-> { Petstore::Client::RequestOptions.new(omit_headers: 'X-Config') }).must_raise ArgumentError # steep:ignore ArgumentTypeMismatch
+    end
+
+    # bhv: options961
+    it 'omit headers keeps a header of the call itself and the credential' do
+      with_pets do |server|
+        api = controlled_pet_api(server, defaults: { 'X-Config' => 'c', 'Authorization' => 'default' })
+        api.get_pet_by_id(7, get_options(headers: { 'X-Config' => 'mine' }, omit_headers: %w[X-Config Authorization Accept User-Agent]))
+        sent = server.requests.first.headers
+        _(sent['x-config']).must_equal 'mine'
+        _(sent['authorization']).must_equal 'Bearer t0'
+        _(sent['accept']).must_equal 'application/json'
+        _(sent['user-agent']).wont_be_nil
+      end
+    end
+
+    # bhv: options962
+    it 'a call with a request url is sent there and returns the typed model' do
+      with_pets do |server|
+        api = controlled_pet_api(server)
+        pet = api.get_pet_by_id(1, get_options(request_url: "#{server.url}/saved/link?token=a%2Fb", raw_query: 'extra=1'))
+        _(pet.name).must_equal 'rex'
+        _(server.requests.first.line).must_equal 'GET /saved/link?token=a%2Fb&extra=1'
+        _(server.requests.first.headers['authorization']).must_equal 'Bearer t0'
+
+        api.add_pet(new_pet, Petstore::Client::Api::Options::AddPetOptions.new(request_url: "#{server.url}/saved"))
+        _(server.requests.last.line).must_equal 'POST /saved'
+        _(server.requests.last.body).must_include '"name":"tom"'
+
+        # The documented query stays at home: the URL holds its own.
+        api.get_pet_by_name('rex', Petstore::Client::Api::Options::GetPetByNameOptions.new(category: 'documented', x_correlation_id: 'c1', request_url: "#{server.url}/saved"))
+        _(server.requests.last.line).must_equal 'GET /saved'
+      end
+    end
+
+    # bhv: options963
+    it 'a call with a request url on another origin goes out without the credential' do
+      with_pets do |home|
+        with_pets do |other|
+          controlled_pet_api(home).get_pet_by_id(7, get_options(request_url: "#{other.url}/pet/7"))
+          _(home.requests).must_be_empty
+          _(other.requests.length).must_equal 1
+          _(other.values('Authorization')).must_be_empty
+        end
+      end
+      with_pets do |server|
+        with_user = "#{server.url.sub('http://', 'http://user:pass@')}/pet/7"
+        controlled_pet_api(server).get_pet_by_id(7, get_options(request_url: with_user))
+        _(server.requests.length).must_equal 1
+        _(server.values('Authorization').grep(/\ABearer /)).must_be_empty
+      end
+    end
+
+    # bhv: options964
+    it 'a request url that is not an absolute http url is refused before any request' do
+      with_pets do |server|
+        api = controlled_pet_api(server)
+        ['', '/pet/7', 'pet/7', 'ftp://example.test/a', 'https://', '//example.test/a', 'http://exa mple.test'].each do |text|
+          error = assert_raises(ArgumentError) { api.get_pet_by_id(7, get_options(request_url: text)) }
+          _(error.message).must_equal 'requestUrl must be an absolute http or https URL'
+        end
+        _(server.requests).must_be_empty
+      end
+    end
+
+    # bhv: operations960
+    it 'a file part takes its filename and media type from its body source' do
+      source = Petstore::Client::BodySource.of('data')
+      [
+        [source, 'file', 'application/octet-stream'],
+        [source.with_filename('invoice.pdf'), 'invoice.pdf', 'application/pdf'],
+        [source.with_filename('scan.bin').with_content_type('image/x-scan'), 'scan.bin', 'image/x-scan'],
+        [source.with_content_type('image/x-scan'), 'file', 'image/x-scan'],
+        [source.with_filename('').with_content_type(''), 'file', 'application/octet-stream']
+      ].each_case do |file, filename, media_type|
+        with_pets do |server|
+          controlled_pet_api(server).attach_pet_files(1, Petstore::Client::Api::Options::AttachPetFilesOptions.new(file: file))
+          body = server.requests.first.body
+          _(body).must_include %(; filename="#{filename}"\r\nContent-Type: #{media_type}\r\n)
+        end
+      end
+      _(source.filename).must_be_nil
+      _(source.content_type).must_be_nil
+      named = source.with_content_type('image/x-scan').with_filename('scan.bin')
+      _([named.filename, named.content_type, named.length]).must_equal ['scan.bin', 'image/x-scan', 4]
+
+      # An unnamed part of an ordered body has no field name to fall back to.
+      parts = Petstore::Client::ValueSerializer.ordered_parts([named, source], [], nil)
+      _headers, written = Petstore::Client::DefaultApiClient.new.write_multipart({}, parts)
+      text = written.open.read
+      _(text).must_include "Content-Disposition: form-data; filename=\"scan.bin\"\r\nContent-Type: image/x-scan\r\n"
+      _(text).must_include "Content-Disposition: form-data\r\nContent-Type: application/octet-stream\r\n"
+
+      # A single use stream is sent once, whichever of its copies sends it.
+      once = Petstore::Client::BodySource.once(StringIO.new('data'))
+      once.with_filename('a.pdf').open
+      _(-> { once.open }).must_raise ArgumentError
+    end
+
+    # bhv: operations961
+    it 'a filename or a media type with a line break or nul is refused before any request' do
+      with_pets do |server|
+        api = controlled_pet_api(server)
+        source = Petstore::Client::BodySource.of('data')
+        ["a\rb", "a\nb", "a\0b"].each do |bad|
+          [source.with_filename(bad), source.with_content_type(bad)].each do |file|
+            error = assert_raises(ArgumentError) do
+              api.attach_pet_files(1, Petstore::Client::Api::Options::AttachPetFilesOptions.new(file: file))
+            end
+            _(error.message).must_include 'must not contain CR, LF, or NUL bytes'
+          end
+        end
+        _(server.requests).must_be_empty
+      end
+    end
+
+    # bhv: operations962
+    it 'the as request method returns the request of the call and sends nothing' do
+      with_pets do |server|
+        hook = RecordingCallHook.new
+        api = controlled_pet_api(server, defaults: { 'X-Config' => 'c' }, hook: hook)
+        built = api.add_pet_as_request(new_pet)
+        _(server.requests).must_be_empty
+        _(hook.infos).must_be_empty
+        _(built.method).must_equal 'POST'
+        _(built.url).must_equal "#{server.url}/v1/pet"
+        _(built.headers['Authorization']).must_equal 'Bearer t0'
+        _(built.headers['X-Config']).must_equal 'c'
+
+        # The transport makes the same request of it as the operation does.
+        client = Petstore::Client::DefaultApiClient.new
+        client.send_request(built.method, built.url, built.headers, built.body)
+        api.add_pet(new_pet)
+        sent, called = server.requests
+        _([sent.line, sent.body, sent.headers['content-type']]).must_equal [called.line, called.body, called.headers['content-type']]
+        _(sent.body).must_include '"name":"tom"'
+
+        # A multipart body is one BodySource, and its boundary is in the headers.
+        file = Petstore::Client::BodySource.of('data').with_filename('invoice.pdf')
+        form = api.attach_pet_files_as_request(1, Petstore::Client::Api::Options::AttachPetFilesOptions.new(file: file))
+        _(form.body).must_be_kind_of Petstore::Client::BodySource
+        client.send_request(form.method, form.url, form.headers, form.body)
+        _(server.requests.last.headers['content-type']).must_equal form.headers['Content-Type']
+        _(server.requests.last.body).must_include 'filename="invoice.pdf"'
+
+        _(api.get_pet_by_id_as_request(7).body).must_be_nil
+        _(-> { api.get_pet_by_id_as_request(7, get_options(timeout: 0)) }).must_raise ArgumentError
+      end
+    end
+
+    # bhv: operations963
+    it 'the printed form of a built request shows no query no header and no body' do
+      with_pets do |server|
+        options = Petstore::Client::Api::Options::AddPetOptions.new(raw_query: 'key=secret')
+        built = controlled_pet_api(server).add_pet_as_request(new_pet, options)
+        _(built.url).must_equal "#{server.url}/v1/pet?key=secret"
+        shown = "#<Petstore::Client::BuiltRequest method=POST url=#{server.url}/v1/pet>"
+        _([built.to_s, built.inspect, built.pretty_inspect.chomp]).must_equal [shown, shown, shown]
+      end
+    end
+
+    # bhv: streaming960
+    it 'the with streaming response method returns when the headers arrive with the body unread' do
+      server = RawServer.serve do |raw, socket, _hit, _head|
+        RawHttp.head(socket, 200, 'Content-Type: application/json', 'X-Rate: 9', 'Transfer-Encoding: chunked')
+        RawHttp.chunk(socket, '{"id":7,')
+        raw.await_release
+        RawHttp.chunk(socket, '"name":"rex","photoUrls":[]}')
+        RawHttp.finish(socket)
+      end
+      config = Petstore::Client::Configuration.new(base_url: server.url(''), default_headers: {})
+      stream = Petstore::Client::Api::PetApi.new(nil, config).get_pet_by_id_with_streaming_response(7)
+      # The rest of the body is written only now, so the call did not wait for it.
+      _(server.released?).must_equal false
+      server.release!
+      _(stream).must_be_kind_of Petstore::Client::ByteStream
+      _(stream.status_code).must_equal 200
+      _(stream.headers.get('X-Rate')).must_equal '9'
+      _(stream.read_all).must_equal pet_json
+    ensure
+      stream&.close
+      server&.close
+    end
+
+    # bhv: streaming961
+    it 'the with streaming response method raises the typed error of a status outside 2xx' do
+      with_pets(404) do |server|
+        _(-> { controlled_pet_api(server).get_pet_by_id_with_streaming_response(7) }).must_raise Petstore::Client::Errors::NotFoundException
+        _(server.requests.length).must_equal 1
+      end
+    end
+  end
 end

@@ -130,6 +130,8 @@ module Petstore::Client
     attr_reader default_headers: Hash[String, String]
     attr_reader inject_request_id: bool
     attr_reader idempotency_header: String?
+    attr_reader attempt_header: String?
+    attr_reader compress_requests: bool
     attr_reader max_retries: Integer
     attr_reader jitter: bool
     attr_reader connection: untyped
@@ -137,7 +139,7 @@ module Petstore::Client
     attr_reader max_response_bytes: Integer?
     attr_reader content_decoders: Hash[String, _ContentDecoder]
     attr_reader cancellation_token: CancellationToken?
-    def initialize: (verify_ssl: bool, ca_cert_path: String?, proxy: String?, timeout: Numeric?, follow_redirects: bool, max_redirects: Integer?, user_agent: String?, default_headers: Hash[String, String], inject_request_id: bool, ?max_retries: Integer, ?jitter: bool, ?connection: untyped, ?idle_timeout: (Integer | Float)?, ?max_response_bytes: Integer?, ?content_decoders: Hash[String, _ContentDecoder], ?cancellation_token: CancellationToken?, ?idempotency_header: String?) -> void
+    def initialize: (verify_ssl: bool, ca_cert_path: String?, proxy: String?, timeout: Numeric?, follow_redirects: bool, max_redirects: Integer?, user_agent: String?, default_headers: Hash[String, String], inject_request_id: bool, ?max_retries: Integer, ?jitter: bool, ?connection: untyped, ?idle_timeout: (Integer | Float)?, ?max_response_bytes: Integer?, ?content_decoders: Hash[String, _ContentDecoder], ?cancellation_token: CancellationToken?, ?idempotency_header: String?, ?attempt_header: String?, ?compress_requests: bool) -> void
     def self.builder: () -> TransportOptions::Builder
     def self.follows_redirects?: (untyped) -> bool
     def self.validate_proxy!: (String?) -> void
@@ -148,6 +150,9 @@ module Petstore::Client
     def self.validate_max_response_bytes!: (untyped) -> Integer?
     def self.validate_content_decoder_name!: (String) -> String
     def self.validate_idempotency_header!: (untyped) -> String?
+    def self.validate_attempt_header!: (untyped) -> String?
+    private def self.validate_header_name!: (String, untyped) -> String?
+    def self.validate_omit_headers!: (untyped) -> Array[String]?
     def self.validate_content_decoders!: (Hash[String, _ContentDecoder]) -> Hash[String, _ContentDecoder]
     def self.validate_connection!: (untyped, bool, String?, String?) -> void
     def self.redact_headers: (Hash[String, String]) -> Hash[String, String]
@@ -169,6 +174,8 @@ module Petstore::Client
       def default_headers: (Hash[String, String]) -> Builder
       def inject_request_id: (bool) -> Builder
       def idempotency_header: (String?) -> Builder
+      def attempt_header: (String?) -> Builder
+      def compress_requests: (bool) -> Builder
       def max_retries: (Integer) -> Builder
       def jitter: (bool) -> Builder
       def connection: (untyped) -> Builder
@@ -236,6 +243,16 @@ module Petstore::Client
     def initialize: (status_code: Integer, data: T, raw_body: String, headers: ResponseHeaders | Hash[String, String]) -> void
   end
 
+  class BuiltRequest
+    attr_reader method: String
+    attr_reader url: String
+    attr_reader headers: Hash[String, String]
+    attr_reader body: (String | BodySource)?
+    def initialize: (method: String, url: String, headers: Hash[String, String], body: (String | BodySource)?) -> void
+    def inspect: () -> String
+    def to_s: () -> String
+  end
+
   interface _StreamSource
     def read: (Integer) -> String?
     def close: () -> void
@@ -295,9 +312,14 @@ module Petstore::Client
     def length: () -> Integer?
     def open: () -> untyped
     def release: (untyped) -> void
+    attr_reader filename: String?
+    attr_reader content_type: String?
+    def with_filename: (String?) -> BodySource
+    def with_content_type: (String?) -> BodySource
     def to_s: () -> String
     def inspect: () -> String
     private
+    def copy_with: (Symbol, String?) -> BodySource
     def initialize: (Symbol, ?bytes: String?, ?path: String?, ?factory: untyped, ?stream: untyped, ?length: Integer?, ?parts: Array[String | BodySource]?, ?replayable: bool) -> void
     def open_file: () -> File
     def open_factory: () -> untyped
@@ -355,8 +377,9 @@ module Petstore::Client
   class RequestOptions
     attr_reader timeout: Numeric?
     attr_reader max_retries: Integer?
+    attr_reader omit_headers: Array[String]?
     attr_reader cancellation_token: CancellationToken?
-    def initialize: (?timeout: Numeric?, ?max_retries: Integer?, ?cancellation_token: CancellationToken?) -> void
+    def initialize: (?timeout: Numeric?, ?max_retries: Integer?, ?cancellation_token: CancellationToken?, ?omit_headers: Array[String]?) -> void
   end
 
   module EventStream
@@ -811,11 +834,15 @@ module Petstore::Client
     end
     attr_reader clock: untyped
     def jitter: () -> bool
-    def idempotency_header_for: (Symbol | String) -> String?
+    def idempotency_header_for: (Symbol | String, ?Array[String]) -> String?
+    def attempt_header_for: (?Array[String]) -> String?
+    def compresses_requests?: (?Array[String]) -> bool
+    def self.without_headers: (Hash[String, String], Array[String]) -> Hash[String, String]
+    def write_multipart: (Hash[String, String], untyped) -> [Hash[String, String], String | BodySource]
 
     def initialize: (?TransportOptions?, ?clock: untyped) -> void
-    def send_request: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?, ?cancellation_token: CancellationToken?, ?on_retry: (^(RetryInfo) -> untyped)?) -> ApiHttpResponse
-    def send_streaming: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?, ?idle_timeout: (Integer | Float)?, ?on_retry: (^(RetryInfo) -> untyped)?) -> ApiStreamResponse
+    def send_request: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?, ?cancellation_token: CancellationToken?, ?on_retry: (^(RetryInfo) -> untyped)?, ?omit_default_headers: Array[String], ?plain_body: (^() -> String)?) -> ApiHttpResponse
+    def send_streaming: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?, ?idle_timeout: (Integer | Float)?, ?on_retry: (^(RetryInfo) -> untyped)?, ?omit_default_headers: Array[String], ?plain_body: (^() -> String)?) -> ApiStreamResponse
     def with_client_cancellation: [T] (?CancellationToken?) { () -> T } -> T
     def remaining_call_options: (Hash[Symbol, untyped], Float, Integer) -> Hash[Symbol, untyped]
     def close: () -> void
@@ -825,17 +852,19 @@ module Petstore::Client
     def self.retry_after_ms_seconds: (String?) -> Float?
     private def self.http_date: (String, Time) -> Time?
     private
-    def perform_stream: (Symbol | String, String, Hash[String, String], untyped, bool, (^() -> Hash[String, String])?, bool, (Numeric | false)?, Integer?, (Integer | Float)?, ?(^(RetryInfo) -> untyped)?) -> ApiStreamResponse
+    def default_headers_for: (bool, Array[String]) -> Hash[String, String]
+    def unless_default: (String?, Array[String]) -> String?
+    def perform_stream: (Symbol | String, String, Hash[String, String], untyped, bool, (^() -> Hash[String, String])?, Hash[String, String], (Numeric | false)?, Integer?, (Integer | Float)?, ?(^(RetryInfo) -> untyped)?, ?(^() -> String)?) -> ApiStreamResponse
     def open_stream: (StreamBody) -> ApiStreamResponse
     def register_stream: (StreamBody) -> void
     def abort_hop: (untyped) -> void
     def open_hop: (Symbol, String, untyped, Hash[String, String], Float?, Numeric?, StreamSpec) -> StreamBody
-    def perform_request: (Symbol | String, String, Hash[String, String], untyped, bool, (^() -> Hash[String, String])?, bool, (Numeric | false)?, Integer?, ?(^(RetryInfo) -> untyped)?) -> ApiHttpResponse
+    def perform_request: (Symbol | String, String, Hash[String, String], untyped, bool, (^() -> Hash[String, String])?, Hash[String, String], (Numeric | false)?, Integer?, ?(^(RetryInfo) -> untyped)?, ?(^() -> String)?) -> ApiHttpResponse
     def enter_request: () -> void
     def leave_request: () -> void
     def release_connection: () -> void
-    def transmit: (Symbol | String, String, Hash[String, String], untyped, bool, Float?, bool, Numeric?, ?StreamSpec?) -> untyped
-    def transmit_with_retries: (Symbol | String, String, Hash[String, String], untyped, bool, Float?, (^() -> Hash[String, String])?, bool, Numeric?, Integer, ?StreamSpec?, ?(^(RetryInfo) -> untyped)?) -> untyped
+    def transmit: (Symbol | String, String, Hash[String, String], untyped, bool, Float?, Hash[String, String], Numeric?, ?StreamSpec?) -> untyped
+    def transmit_with_retries: (Symbol | String, String, Hash[String, String], untyped, bool, Float?, (^() -> Hash[String, String])?, Hash[String, String], Numeric?, Integer, ?StreamSpec?, ?(^(RetryInfo) -> untyped)?, ?(^() -> String)?) -> untyped
     def guarded_notice: ((^(RetryInfo) -> untyped)?, ?CancellationToken?) -> (^(RetryInfo) -> untyped)?
     def notify_retry: (^(RetryInfo) -> untyped, Integer, Float, untyped, Errors::NetworkException?) -> void
     def give_up: (Errors::NetworkException?, untyped) -> untyped
@@ -879,10 +908,11 @@ module Petstore::Client
     def nested_encoding?: (untyped) -> bool
     def nested_part_pieces: (String?, untyped, untyped, String) -> Array[String | BodySource]
     def multipart_pieces: (untyped, untyped, String, ?ValueSerializer::EncodedPart?) -> Array[String | BodySource]
+    def file_part_mime: (BodySource, ValueSerializer::EncodedPart?, String?) -> String
     def multipart_part: (String, untyped, String, ?ValueSerializer::EncodedPart?) -> String
     def encoded_part_headers: (ValueSerializer::EncodedPart?) -> String
     def sanitize_multipart_field_name: (String | Symbol) -> String
-    def build_content_disposition: (String | Symbol, String?) -> String
+    def build_content_disposition: ((String | Symbol)?, String?) -> String
     def escape_quoted: (String) -> String
     def rfc5987_encode: (String) -> String
     def sniff_part_mime: (String?) -> String
@@ -1369,8 +1399,35 @@ module Petstore::Client
       private def invoke_api_for_stream: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?) -> ApiResult[ByteStream]
       private def invoke_api: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, String?, ?(Auth::Authenticator | Object)?, ?operation_id: String?) -> untyped
       def request: ((String | Symbol), String, ?Hash[String, untyped]?, ?Hash[String, String]?, ?untyped, ?RequestOptions?) -> ApiResult[untyped]
+      class CallDescription
+        attr_reader arguments: [Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?]
+        attr_reader auth: untyped
+        attr_reader settings: Hash[Symbol, untyped]
+        def initialize: ([Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?], untyped, Hash[Symbol, untyped]) -> void
+      end
+      class PreparedCall
+        attr_reader url: String
+        attr_reader headers: Hash[String, String]
+        attr_reader auth: untyped
+        attr_reader own_headers: Hash[String, String]
+        attr_reader omitted: Array[String]
+        attr_reader merged_body: String?
+        attr_reader attempt_header: String?
+        def initialize: (String, Hash[String, String], untyped, Hash[String, String], Array[String], String?, String?) -> void
+      end
       private
-      def add_idempotency_key: (Hash[String, String], Symbol) -> void
+      def prepare_call: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, untyped, bool, untyped) -> PreparedCall
+      def encode_body: (PreparedCall, Hash[String, String], untyped, String?, bool) -> [untyped, String?]
+      def attempt_headers: (PreparedCall, Integer) -> Hash[String, String]
+      def build_request: (CallDescription) -> BuiltRequest
+      def event_stream_headers: (Hash[String, String], untyped) -> Hash[String, String]
+      def at_request_url: (CallDescription) -> CallDescription
+      def absolute_http_url?: (untyped) -> bool
+      def credential_allowed?: (String, String, Array[String]) -> bool
+      def same_origin?: (String, String) -> bool
+      def gzip: (String) -> String
+      def attempt_header_for: (Hash[String, String], Array[String]) -> String?
+      def add_idempotency_key: (Hash[String, String], Symbol, Array[String]) -> void
       def authenticated_headers: (Hash[String, String], untyped, untyped, String, Hash[String, String]) -> Hash[String, String]
       def credentialed_headers: (Hash[String, String], untyped, untyped, String, Hash[String, String]) -> Hash[String, String]
       def rebuilt_headers: (Hash[String, String], untyped, bool, Hash[Symbol, untyped]?, bool, untyped, String, Hash[String, String]) -> Hash[String, String]

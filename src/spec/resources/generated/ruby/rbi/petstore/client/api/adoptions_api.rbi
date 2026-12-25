@@ -29,6 +29,22 @@ module Petstore::Client
       end
       def create_adoption_with_http_info(adoption, options = T.unsafe(nil)); end
 
+      sig do
+        params(
+          adoption: Models::Adoption,
+          options: T.nilable(Options::CreateAdoptionOptions)
+        ).returns(::Petstore::Client::ByteStream)
+      end
+      def create_adoption_with_streaming_response(adoption, options = T.unsafe(nil)); end
+
+      sig do
+        params(
+          adoption: Models::Adoption,
+          options: T.nilable(Options::CreateAdoptionOptions)
+        ).returns(::Petstore::Client::BuiltRequest)
+      end
+      def create_adoption_as_request(adoption, options = T.unsafe(nil)); end
+
       sig { params(options: T.nilable(Options::FindPetsByStatusOptions)).returns(T::Array[Models::Pet]) }
       def find_pets_by_status(options = T.unsafe(nil)); end
 
@@ -38,6 +54,12 @@ module Petstore::Client
         ).returns(::Petstore::Client::ApiResult[T::Array[Models::Pet]])
       end
       def find_pets_by_status_with_http_info(options = T.unsafe(nil)); end
+
+      sig { params(options: T.nilable(Options::FindPetsByStatusOptions)).returns(::Petstore::Client::ByteStream) }
+      def find_pets_by_status_with_streaming_response(options = T.unsafe(nil)); end
+
+      sig { params(options: T.nilable(Options::FindPetsByStatusOptions)).returns(::Petstore::Client::BuiltRequest) }
+      def find_pets_by_status_as_request(options = T.unsafe(nil)); end
 
       sig do
         params(
@@ -58,6 +80,22 @@ module Petstore::Client
       sig do
         params(
           adoption_id: String,
+          options: T.nilable(Options::GetAdoptionOptions)
+        ).returns(::Petstore::Client::ByteStream)
+      end
+      def get_adoption_with_streaming_response(adoption_id, options = T.unsafe(nil)); end
+
+      sig do
+        params(
+          adoption_id: String,
+          options: T.nilable(Options::GetAdoptionOptions)
+        ).returns(::Petstore::Client::BuiltRequest)
+      end
+      def get_adoption_as_request(adoption_id, options = T.unsafe(nil)); end
+
+      sig do
+        params(
+          adoption_id: String,
           body: ::Petstore::Client::BodySource,
           options: T.nilable(Options::UploadAdoptionContractOptions)
         ).void
@@ -72,6 +110,15 @@ module Petstore::Client
         ).returns(::Petstore::Client::ApiResult[NilClass])
       end
       def upload_adoption_contract_with_http_info(adoption_id, body, options = T.unsafe(nil)); end
+
+      sig do
+        params(
+          adoption_id: String,
+          body: ::Petstore::Client::BodySource,
+          options: T.nilable(Options::UploadAdoptionContractOptions)
+        ).returns(::Petstore::Client::BuiltRequest)
+      end
+      def upload_adoption_contract_as_request(adoption_id, body, options = T.unsafe(nil)); end
     end
   end
 end

@@ -30,10 +30,15 @@ module {{moduleName}}
 {{#operation}}
 {{#vendorExtensions.rubyOp.streamOnlyBlocks}}
       def {{vendorExtensions.op.streamMethodName}}: ({{{vendorExtensions.rubyOp.rbsStreamArgs}}}) -> ::{{moduleName}}::{{{returnType}}}
+      def {{vendorExtensions.op.asRequestName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::BuiltRequest
 {{/vendorExtensions.rubyOp.streamOnlyBlocks}}
 {{#vendorExtensions.rubyOp.callBlocks}}
       def {{operationId}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> {{{vendorExtensions.rbsMethodReturn}}}
       def {{vendorExtensions.op.httpInfoName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/operation_streaming_response_rbs}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
+      def {{vendorExtensions.op.asRequestName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::BuiltRequest
       {{#vendorExtensions.rubyOp.pagedBlocks}}
       def {{vendorExtensions.op.pagesMethodName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::Paginator[{{{vendorExtensions.op.pagination.rbsItemType}}}, {{{vendorExtensions.op.pagination.rbsPagerCursor}}}]
       {{/vendorExtensions.rubyOp.pagedBlocks}}
@@ -45,10 +50,17 @@ module {{moduleName}}
 {{#operation}}
 {{#vendorExtensions.rubyOp.streamOnlyBlocks}}
       def {{vendorExtensions.op.streamMethodName}}: ({{{vendorExtensions.rubyOp.rbsStreamArgs}}}) -> ::{{moduleName}}::{{{returnType}}}
+      def {{vendorExtensions.op.asRequestName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::BuiltRequest
+      private def {{{vendorExtensions.rubyOp.describeName}}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::Api::BaseApi::CallDescription
 {{/vendorExtensions.rubyOp.streamOnlyBlocks}}
 {{#vendorExtensions.rubyOp.callBlocks}}
       def {{operationId}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> {{{vendorExtensions.rbsMethodReturn}}}
       def {{vendorExtensions.op.httpInfoName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/operation_streaming_response_rbs}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
+      def {{vendorExtensions.op.asRequestName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::BuiltRequest
+      private def {{{vendorExtensions.rubyOp.describeName}}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::Api::BaseApi::CallDescription
 {{#vendorExtensions.rubyOp.urlPagedBlocks}}
       private def {{vendorExtensions.op.pageFetchName}}: ({{{vendorExtensions.rubyOp.rbsPageUrlArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
 {{/vendorExtensions.rubyOp.urlPagedBlocks}}

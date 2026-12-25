@@ -15,6 +15,7 @@ require 'json'
 require 'base64'
 require 'securerandom'
 require 'stringio'
+require 'zlib'
 require 'English'
 
 require 'petstore/client/object_serializer'
@@ -45,6 +46,19 @@ module Petstore::Client
 
       # The most of an error body a stream call reads before it raises the error.
       STREAM_ERROR_BODY_LIMIT = 64 * 1024
+
+      # The call that an operation describes: the arguments every +invoke_api_for_*+
+      # method takes first (the HTTP method, the path, the query, the header
+      # parameters, the body, the accepted types and the content type), its
+      # credential, and the keywords those methods share.
+      CallDescription = Struct.new(:arguments, :auth, :settings)
+
+      # A call as it stands before the call hook starts: its full URL, the headers
+      # every attempt is built from, its credential, the headers of the caller, the
+      # default headers it leaves out, the body with the per-call raw body merged
+      # in, and the name of the header that carries the attempt number.
+      PreparedCall = Struct.new(:url, :headers, :auth, :own_headers, :omitted, :merged_body, :attempt_header)
+      private_constant :CallDescription, :PreparedCall
 
       # The methods a +request+ call accepts.
       REQUEST_METHODS = 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE'.split(', ').freeze
@@ -149,8 +163,8 @@ module Petstore::Client
       # @param operation_id [String, nil] the calling operation as +Class.operation+, named in a
       #   serialization error (defaults to the API class name)
       # @param request_options [Object, nil] the per-call options of the operation: its +timeout+
-      #   (milliseconds), +headers+, +max_retries+, +raw_query+ and +raw_body+ apply to this call alone,
-      #   and nil members keep the client's values. A custom ApiClient receives the headers, the raw
+      #   (milliseconds), +headers+, +omit_headers+, +max_retries+, +raw_query+ and +raw_body+ apply to
+      #   this call alone, and nil members keep the client's values. A custom ApiClient receives the headers, the raw
       #   query (in the URL) and the raw body (in the body) only.
       # @param error_schemas [Hash{String => Class}, nil] the error classes the operation declares,
       #   by declared status (+'404'+, +'4XX'+, +'5XX'+ or +'default'+), nil when it declares none
@@ -171,73 +185,16 @@ module Petstore::Client
         accepts, content_type, return_type, auth = nil, raw_body: false, operation_id: nil, request_options: nil,
         error_schemas: nil, spec_operation_id: nil, url_template: nil, stream: false, idle_timeout: nil
       )
-        # With validate_constraints on, a body that breaks a validation keyword
-        # of its schema is refused before anything is built, hooked or sent.
-        ::Petstore::Client::ConstraintValidator.validate(body) if @config.validate_constraints && !body.nil?
-        raw_query = option_of(request_options, :raw_query)
-        validate_raw_query(raw_query)
-        # The body with the per-call raw body merged in, written before anything
-        # is built or hooked so that a refusal sends nothing.
-        merged_body = merged_raw_body(option_of(request_options, :raw_body), body, content_type, raw_body)
         started_at = ::Petstore::Client.clock_of(@api_client).monotonic
-        url = if path.start_with?('http://', 'https://')
-                path
-              else
-                # Strip trailing slash from baseUrl when path starts with
-                # `/` so baseUrl='https://x/' + path='/y' produces
-                # 'https://x/y', not 'https://x//y' which most servers
-                # route to 404. Matches Java/C#/Go/Swift/Dart/Kotlin
-                # which collapse via URI parsers.
-                base = path.start_with?('/') ? @config.base_url.sub(%r{/+\z}, '') : @config.base_url
-                "#{base}#{path}"
-              end
-
-        # Three-state auth resolution. `auth` carries the operation's intent:
-        #   * NO_AUTH               -> the operation is explicitly unauthenticated
-        #                              (security:[]); apply NO credential, and do
-        #                              NOT fall back to the client authenticator.
-        #   * nil                   -> no scheme credential applies; fall back to
-        #                              the client-level authenticator.
-        #   * a real authenticator  -> the credential of the scheme the operation
-        #                              names; use it as-is.
-        # equal? is identity comparison, so a real authenticator can never be
-        # mistaken for the sentinel.
-        # @type var effective_auth: untyped
-        effective_auth = if auth.equal?(NO_AUTH)
-                           nil
-                         else
-                           auth || @authenticator
-                         end
-        # A per-call credential that needs HTTP (an OAuth2 token exchange, a discovery
-        # request) is handed the API's client here, as the client-level one is at construction.
-        effective_auth.api_client = @api_client if effective_auth.is_a?(::Petstore::Client::Auth::HttpAwareAuthenticator)
-        effective_auth&.query_params&.each { |k, v| query_params[k] = v }
-
-        query_string = build_query_string(query_params)
-        url = "#{url}#{url.include?('?') ? '&' : '?'}#{query_string}" unless query_string.empty?
-        url = append_raw_query(url, raw_query)
-
-        is_multipart = content_type == 'multipart/form-data'
-        selected = @header_selector.select_headers(accepts, content_type || '', is_multipart)
-        # @type var headers: Hash[String, String]
-        # Start from the operation-negotiated headers, then merge the config
-        # default headers OVER them so a caller's default Accept/Content-Type
-        # wins over content negotiation. Matches Java's putAll(default_headers)
-        # after select_headers, and python/elixir.
-        headers = {}
-        headers['Accept'] = selected['Accept'] if selected['Accept']
-        headers['Content-Type'] = selected['Content-Type'] if selected['Content-Type']
-        merge_call_headers(headers, @config.default_headers)
-        headers.merge!(header_params)
-        call_headers = option_of(request_options, :headers)
-        merge_call_headers(headers, call_headers) if call_headers
-        add_idempotency_key(headers, method)
-        own_headers = call_headers || {}
+        call = prepare_call(method, path, query_params, header_params, body, accepts, content_type, auth, raw_body, request_options)
+        url = call.url
         # A 401 to the caller's own Authorization says nothing about the
         # authenticator's credential, so nothing is renewed and nothing is sent again.
         # @type var renewable_auth: untyped
-        renewable_auth = own_headers.keys.any? { |name| name.casecmp?('Authorization') } ? nil : effective_auth
-        request_headers = authenticated_headers(headers, effective_auth, method, url, own_headers)
+        renewable_auth = call.own_headers.keys.any? { |name| name.casecmp?('Authorization') } ? nil : call.auth
+        # The number of the attempt under way. It starts again at 1 in the replay after a 401.
+        attempt = 1
+        request_headers = authenticated_headers(attempt_headers(call, attempt), call.auth, method, url, call.own_headers)
         # The hook starts once per call, right after the trace context is in the
         # headers, and may edit them. Every retry and replay is a fresh request
         # whose headers are rebuilt, so what the hook changed is kept as a delta
@@ -258,8 +215,7 @@ module Petstore::Client
         hook_delta = header_delta(before, request_headers) if before
         outcome = nil
         begin
-          serialized_body = merged_body || serialize_body(body, content_type, raw_body: raw_body)
-          request_headers.delete('Content-Type') if serialized_body.nil?
+          serialized_body, compressed = encode_body(call, request_headers, body, content_type, raw_body)
           # Every retry and replay is a fresh request: its headers (the
           # authentication among them, which may now hold a renewed token) are
           # rebuilt from the same inputs.
@@ -267,16 +223,28 @@ module Petstore::Client
           retries = 0
           fresh_headers = lambda do |replay = false|
             retries += 1 unless replay
-            sent_headers = rebuilt_headers(headers, effective_auth, serialized_body.nil?, hook_delta, replay, method,
-                                           url, own_headers)
+            attempt = replay ? 1 : attempt + 1
+            sent_headers = rebuilt_headers(attempt_headers(call, attempt), call.auth, serialized_body.nil?, hook_delta, replay,
+                                           method, url, call.own_headers)
+            sent_headers['Content-Encoding'] = 'gzip' if compressed
+            sent_headers
           end
           call_options = transport_call_options(request_options)
           call_options = remaining_deadline(call_options, started_at)
           call_options = call_options.merge(idle_timeout: idle_timeout) if stream && !idle_timeout.nil?
           # The retry notification is optional: an observer without it is told nothing.
           call_options = call_options.merge(on_retry: observer.method(:retry)) if observer.respond_to?(:retry)
+          if compressed
+            # Once a server has refused the compressed body, the rest of the call sends it as it is.
+            plain_body = lambda do
+              compressed = nil
+              serialized_body
+            end
+            call_options = call_options.merge(plain_body: plain_body)
+          end
           sent_at = ::Petstore::Client.clock_of(@api_client).monotonic
-          response = send_call(stream, method, url, request_headers, serialized_body, fresh_headers, call_options)
+          response = send_call(stream, method, url, request_headers, compressed || serialized_body, fresh_headers, call_options)
+          call_options = call_options.except(:plain_body) unless compressed
           if response.status_code == 401 && renewable_auth.respond_to?(:invalidate_access_token) && replayable_body?(serialized_body)
             # A revoked or rotated token keeps failing while it is cached. Drop it,
             # obtain a new one (a refresh grant first) and replay the request
@@ -292,7 +260,7 @@ module Petstore::Client
             if renewed
               # The refused response is closed unread before the replay.
               response.close if stream
-              response = send_call(stream, method, url, renewed, serialized_body, fresh_headers,
+              response = send_call(stream, method, url, renewed, compressed || serialized_body, fresh_headers,
                                    replay_options(call_options, sent_at, retries))
             end
           elsif response.status_code == 401 && renewable_auth.respond_to?(:accept_challenge) &&
@@ -306,7 +274,7 @@ module Petstore::Client
               # The refused response is closed unread before the replay.
               response.close if stream
               renewed = fresh_headers.call(true)
-              response = send_call(stream, method, url, renewed, serialized_body, fresh_headers,
+              response = send_call(stream, method, url, renewed, compressed || serialized_body, fresh_headers,
                                    replay_options(call_options, sent_at, retries))
             end
           end
@@ -461,13 +429,7 @@ module Petstore::Client
         operation_id: nil, request_options: nil, error_schemas: nil, spec_operation_id: nil, url_template: nil
       )
         options = stream_options || ::Petstore::Client::StreamOptions.new
-        event_headers = header_params.dup
-        { 'Cache-Control' => 'no-cache', 'Accept-Encoding' => 'identity' }.each do |name, value|
-          set = [event_headers, @config.default_headers, option_of(request_options, :headers) || {}].any? do |known|
-            known.keys.any? { |key| key.to_s.casecmp?(name) }
-          end
-          event_headers[name] = value unless set
-        end
+        event_headers = event_stream_headers(header_params, request_options)
         opener = lambda do |last_event_id|
           headers = event_headers.dup
           headers['Last-Event-ID'] = last_event_id unless last_event_id.empty?
@@ -530,7 +492,7 @@ module Petstore::Client
       # @param headers [Hash{String => String}, nil] headers that win over the default headers
       # @param body [Object, nil] any JSON value, sent as JSON unless +headers+ name another
       #   content type; nil sends no body
-      # @param options [RequestOptions, nil] the +timeout+, +max_retries+ and +cancellation_token+ of this call
+      # @param options [RequestOptions, nil] the +timeout+, +max_retries+, +omit_headers+ and +cancellation_token+ of this call
       # @return [ApiResult] the status, headers and raw body of the response; its data is the
       #   decoded JSON when the response is JSON and not empty, else nil
       # @raise [ArgumentError] if the method or the path is not valid, before anything is sent
@@ -542,7 +504,7 @@ module Petstore::Client
 
         call_options = {
           timeout: options&.timeout, max_retries: options&.max_retries,
-          cancellation_token: options&.cancellation_token, headers: headers
+          cancellation_token: options&.cancellation_token, headers: headers, omit_headers: options&.omit_headers
         }
         result = invoke_api_for_result(
           verb.to_sym, path, request_query(query), {}, body.nil? ? nil : ::Petstore::Client::ObjectSerializer.serialize_json_value(body),
@@ -558,14 +520,209 @@ module Petstore::Client
 
       private
 
-      # Gives a new call its generated idempotency key when the transport options
-      # name a header for it and the caller sends none of that name. The key goes
-      # into the headers every attempt is built from, so each of them repeats it.
-      def add_idempotency_key(headers, method)
+      # Checks the options of a call, resolves its credential and builds its URL
+      # and the headers every attempt starts from. Nothing is sent.
+      def prepare_call(method, path, query_params, header_params, body, accepts, content_type, auth, raw_body, request_options)
+        # With validate_constraints on, a body that breaks a validation keyword
+        # of its schema is refused before anything is built, hooked or sent.
+        ::Petstore::Client::ConstraintValidator.validate(body) if @config.validate_constraints && !body.nil?
+        raw_query = option_of(request_options, :raw_query)
+        validate_raw_query(raw_query)
+        # The body with the per-call raw body merged in, written before anything
+        # is built or hooked so that a refusal sends nothing.
+        merged_body = merged_raw_body(option_of(request_options, :raw_body), body, content_type, raw_body)
+        omitted = ::Petstore::Client::TransportOptions.validate_omit_headers!(option_of(request_options, :omit_headers)) || []
+        url = if path.start_with?('http://', 'https://')
+                path
+              else
+                # Strip trailing slash from baseUrl when path starts with
+                # `/` so baseUrl='https://x/' + path='/y' produces
+                # 'https://x/y', not 'https://x//y' which most servers
+                # route to 404. Matches Java/C#/Go/Swift/Dart/Kotlin
+                # which collapse via URI parsers.
+                base = path.start_with?('/') ? @config.base_url.sub(%r{/+\z}, '') : @config.base_url
+                "#{base}#{path}"
+              end
+
+        # Three-state auth resolution. `auth` carries the operation's intent:
+        #   * NO_AUTH               -> the operation is explicitly unauthenticated
+        #                              (security:[]); apply NO credential, and do
+        #                              NOT fall back to the client authenticator.
+        #   * nil                   -> no scheme credential applies; fall back to
+        #                              the client-level authenticator.
+        #   * a real authenticator  -> the credential of the scheme the operation
+        #                              names; use it as-is.
+        # equal? is identity comparison, so a real authenticator can never be
+        # mistaken for the sentinel.
+        # @type var effective_auth: untyped
+        effective_auth = if auth.equal?(NO_AUTH)
+                           nil
+                         else
+                           auth || @authenticator
+                         end
+        # A per-call credential that needs HTTP (an OAuth2 token exchange, a discovery
+        # request) is handed the API's client here, as the client-level one is at construction.
+        effective_auth.api_client = @api_client if effective_auth.is_a?(::Petstore::Client::Auth::HttpAwareAuthenticator)
+        effective_auth&.query_params&.each { |k, v| query_params[k] = v }
+
+        query_string = build_query_string(query_params)
+        url = "#{url}#{url.include?('?') ? '&' : '?'}#{query_string}" unless query_string.empty?
+        url = append_raw_query(url, raw_query)
+
+        is_multipart = content_type == 'multipart/form-data'
+        selected = @header_selector.select_headers(accepts, content_type || '', is_multipart)
+        # @type var headers: Hash[String, String]
+        # Start from the operation-negotiated headers, then merge the config
+        # default headers OVER them so a caller's default Accept/Content-Type
+        # wins over content negotiation. Matches Java's putAll(default_headers)
+        # after select_headers, and python/elixir.
+        headers = {}
+        headers['Accept'] = selected['Accept'] if selected['Accept']
+        headers['Content-Type'] = selected['Content-Type'] if selected['Content-Type']
+        merge_call_headers(headers, ::Petstore::Client::DefaultApiClient.without_headers(@config.default_headers, omitted))
+        headers.merge!(header_params)
+        call_headers = option_of(request_options, :headers)
+        merge_call_headers(headers, call_headers) if call_headers
+        add_idempotency_key(headers, method, omitted)
+        PreparedCall.new(url, headers, effective_auth, call_headers || {}, omitted, merged_body,
+                         attempt_header_for(headers, omitted))
+      end
+
+      # The headers every attempt is built from, with the number of this attempt
+      # when the transport options name a header for it.
+      def attempt_headers(call, attempt)
+        name = call.attempt_header
+        name.nil? ? call.headers : call.headers.merge(name => attempt.to_s)
+      end
+
+      # The name of the header that carries the attempt number, or nil when the
+      # transport options name none or the caller sends a header of that name.
+      def attempt_header_for(headers, omitted)
         client = @api_client
         return unless client.is_a?(::Petstore::Client::DefaultApiClient)
 
-        name = client.idempotency_header_for(method)
+        name = client.attempt_header_for(omitted)
+        name unless name.nil? || headers.keys.any? { |existing| existing.casecmp?(name) }
+      end
+
+      # The body of a call as it is written and, when it is sent compressed, its
+      # gzipped form. The headers of the first attempt learn which one goes out.
+      # Only a body the SDK holds as text is compressed, and only when no layer of
+      # the caller set a +Content-Encoding+.
+      def encode_body(call, request_headers, body, content_type, raw_body)
+        serialized_body = call.merged_body || serialize_body(body, content_type, raw_body: raw_body)
+        request_headers.delete('Content-Type') if serialized_body.nil?
+        client = @api_client
+        return [serialized_body, nil] unless serialized_body.is_a?(String) && !serialized_body.empty? &&
+                                             client.is_a?(::Petstore::Client::DefaultApiClient) &&
+                                             client.compresses_requests?(call.omitted) &&
+                                             request_headers.keys.none? { |name| name.casecmp?('Content-Encoding') }
+
+        request_headers['Content-Encoding'] = 'gzip'
+        [serialized_body, gzip(serialized_body)]
+      end
+
+      # +text+ gzipped. The header holds no time, so the same body always gives the
+      # same bytes.
+      def gzip(text)
+        deflater = Zlib::Deflate.new(Zlib::DEFAULT_COMPRESSION, Zlib::MAX_WBITS + 16)
+        deflater.deflate(text, Zlib::FINISH)
+      ensure
+        deflater&.close
+      end
+
+      # The request that the call described by +call+ would send first, without
+      # sending it and without calling the call hook (D964).
+      def build_request(call)
+        method, path, query_params, header_params, body, accepts, content_type = call.arguments
+        options = call.settings[:request_options]
+        raw_body = call.settings.fetch(:raw_body, false)
+        transport_call_options(options)
+        header_params = event_stream_headers(header_params, options) if accepts.include?('text/event-stream')
+        prepared = prepare_call(method, path, query_params, header_params, body, accepts, content_type, call.auth, raw_body, options)
+        headers = authenticated_headers(attempt_headers(prepared, 1), prepared.auth, method, prepared.url, prepared.own_headers)
+        serialized_body, compressed = encode_body(prepared, headers, body, content_type, raw_body)
+        if serialized_body.is_a?(Hash) || serialized_body.is_a?(::Petstore::Client::ValueSerializer::OrderedParts)
+          client = @api_client
+          writer = client.is_a?(::Petstore::Client::DefaultApiClient) ? client : ::Petstore::Client::DefaultApiClient.new
+          headers, written = writer.write_multipart(headers, serialized_body)
+          serialized_body = written.is_a?(String) ? ::Petstore::Client::BodySource.of(written) : written
+        end
+        ::Petstore::Client::BuiltRequest.new(
+          method: method.to_s.upcase, url: prepared.url, headers: headers, body: compressed || serialized_body
+        )
+      end
+
+      # The header parameters of a call that opens an event stream: those of the
+      # operation, and the ones every event stream sends unless the caller set them.
+      def event_stream_headers(header_params, request_options)
+        omitted = ::Petstore::Client::TransportOptions.validate_omit_headers!(option_of(request_options, :omit_headers)) || []
+        defaults = ::Petstore::Client::DefaultApiClient.without_headers(@config.default_headers, omitted)
+        event_headers = header_params.dup
+        { 'Cache-Control' => 'no-cache', 'Accept-Encoding' => 'identity' }.each do |name, value|
+          set = [event_headers, defaults, option_of(request_options, :headers) || {}].any? do |known|
+            known.keys.any? { |key| key.to_s.casecmp?(name) }
+          end
+          event_headers[name] = value unless set
+        end
+        event_headers
+      end
+
+      # Applies the +request_url+ of the per-call options: the URL takes the place
+      # of the path and the query, and the credential stays at home when the URL
+      # has another origin than the base URL.
+      #
+      # @raise [ArgumentError] if it is not an absolute http or https URL
+      def at_request_url(call)
+        request_url = option_of(call.settings[:request_options], :request_url)
+        return call if request_url.nil?
+        raise ArgumentError, 'requestUrl must be an absolute http or https URL' unless absolute_http_url?(request_url)
+
+        method, _path, _query_params, header_params, body, accepts, content_type = call.arguments
+        no_query = {} # : Hash[String, untyped]
+        auth = credential_allowed?(request_url, @config.base_url, []) ? call.auth : NO_AUTH
+        CallDescription.new([method, request_url, no_query, header_params, body, accepts, content_type], auth, call.settings)
+      end
+
+      # Whether +text+ is an http or https URL with a host.
+      def absolute_http_url?(text)
+        text.is_a?(String) && text.start_with?('http://', 'https://') && !URI.parse(text).host.to_s.empty?
+      rescue URI::InvalidURIError
+        false
+      end
+
+      # Whether a call may send the credential of the client to +path+: always for
+      # a path under the base URL, and for an absolute URL only when its origin is
+      # that of the base URL or one of +origins+. A URL that holds user information
+      # or a backslash before its path is refused, because two URL parsers can read
+      # a different host from it.
+      def credential_allowed?(path, base_url, origins)
+        _scheme, separator, rest = path.partition('://')
+        return true if path.start_with?('/') || separator.empty?
+        return false if rest[%r{\A[^/?#]*}].to_s.match?(/[@\\]/)
+
+        [base_url, *origins].any? { |origin| same_origin?(origin, path) }
+      end
+
+      # Whether two URLs have the same scheme, host and port.
+      def same_origin?(left, right)
+        origins = [left, right].map do |url|
+          uri = URI.parse(url)
+          [uri.scheme.to_s.downcase, uri.host.to_s.downcase, uri.port]
+        end
+        origins.uniq.one?
+      rescue URI::InvalidURIError
+        false
+      end
+
+      # Gives a new call its generated idempotency key when the transport options
+      # name a header for it and the caller sends none of that name. The key goes
+      # into the headers every attempt is built from, so each of them repeats it.
+      def add_idempotency_key(headers, method, omitted)
+        client = @api_client
+        return unless client.is_a?(::Petstore::Client::DefaultApiClient)
+
+        name = client.idempotency_header_for(method, omitted)
         return if name.nil? || headers.keys.any? { |existing| existing.casecmp?(name) }
 
         headers[name] = SecureRandom.uuid
@@ -875,7 +1032,9 @@ module Petstore::Client
         max_retries = option_of(request_options, :max_retries)
         ::Petstore::Client::TransportOptions.validate_timeout!(timeout)
         ::Petstore::Client::TransportOptions.validate_max_retries!(max_retries) unless max_retries.nil?
-        { timeout: timeout, max_retries: max_retries, cancellation_token: option_of(request_options, :cancellation_token) }
+        omitted = option_of(request_options, :omit_headers)
+        { timeout: timeout, max_retries: max_retries, cancellation_token: option_of(request_options, :cancellation_token),
+          omit_default_headers: omitted.nil? || omitted.empty? ? nil : omitted }
           .compact
       end
 

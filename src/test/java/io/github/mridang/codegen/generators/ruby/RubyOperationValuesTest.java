@@ -352,6 +352,18 @@ class RubyOperationValuesTest {
     }
 
     @Test
+    void anOperationDescribesItsCallInOnePrivateMethodThatEveryOtherMethodUses() {
+        assertEquals("list_pets_call_description", RubyOperationValues.describeName("list_pets"));
+        assertEquals("", RubyOperationValues.describeName(""));
+        final Map<String, Object> decorators = new HashMap<>(Map.of("helperName", "list_pets"));
+        assertEquals("list_pets_call_description", decide(operation(), decorators).get("describeName"));
+        decorators.put("signatureArgsNoServer", List.of(slotArgument("pet_id", "path", false)));
+        assertEquals("pet_id, server: server", decide(withFlags(false, true), decorators).get("describeArgs"));
+        decorators.put("pagination", Map.of("isUrlPaged", true));
+        assertEquals("pet_id", decide(withFlags(false, true), decorators).get("describeArgs"));
+    }
+
+    @Test
     void anOperationThatNamesSchemesListsThemInOrder() {
         final Map<?, ?> view = decide(operation(), Map.of("hasSecuritySchemes", true,
                 "securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b'c"))));

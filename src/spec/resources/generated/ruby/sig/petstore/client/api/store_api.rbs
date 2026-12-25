@@ -10,179 +10,384 @@ module Petstore::Client
     interface _StoreApiInterface
       def audit_shelves: (?Options::AuditShelvesOptions? options) -> Models::AuditShelvesResponse
       def audit_shelves_with_http_info: (?Options::AuditShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::AuditShelvesResponse]
+      def audit_shelves_with_streaming_response: (?Options::AuditShelvesOptions? options) -> ::Petstore::Client::ByteStream
+      def audit_shelves_as_request: (?Options::AuditShelvesOptions? options) -> ::Petstore::Client::BuiltRequest
       def auditr153: (?Options::Auditr153Options? options) -> void
       def auditr153_with_http_info: (?Options::Auditr153Options? options) -> ::Petstore::Client::ApiResult[nil]
+      def auditr153_as_request: (?Options::Auditr153Options? options) -> ::Petstore::Client::BuiltRequest
       def count_shelves: (?Options::CountShelvesOptions? options) -> Models::CountShelvesResponse
       def count_shelves_with_http_info: (?Options::CountShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::CountShelvesResponse]
+      def count_shelves_with_streaming_response: (?Options::CountShelvesOptions? options) -> ::Petstore::Client::ByteStream
+      def count_shelves_as_request: (?Options::CountShelvesOptions? options) -> ::Petstore::Client::BuiltRequest
       def create_account: (Models::Account account, ?Options::CreateAccountOptions? options) -> Models::Account
       def create_account_with_http_info: (Models::Account account, ?Options::CreateAccountOptions? options) -> ::Petstore::Client::ApiResult[Models::Account]
+      def create_account_with_streaming_response: (Models::Account account, ?Options::CreateAccountOptions? options) -> ::Petstore::Client::ByteStream
+      def create_account_as_request: (Models::Account account, ?Options::CreateAccountOptions? options) -> ::Petstore::Client::BuiltRequest
       def delete_order: (Integer order_id, ?Options::DeleteOrderOptions? options) -> void
       def delete_order_with_http_info: (Integer order_id, ?Options::DeleteOrderOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def delete_order_as_request: (Integer order_id, ?Options::DeleteOrderOptions? options) -> ::Petstore::Client::BuiltRequest
       def export_order_lines_stream: (?Options::ExportOrderLinesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
+      def export_order_lines_stream_as_request: (?Options::ExportOrderLinesOptions? options) -> ::Petstore::Client::BuiltRequest
       def export_order_parts_stream: (?Options::ExportOrderPartsOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
+      def export_order_parts_stream_as_request: (?Options::ExportOrderPartsOptions? options) -> ::Petstore::Client::BuiltRequest
       def export_orders_stream: (?Options::ExportOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
+      def export_orders_stream_as_request: (?Options::ExportOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
       def export_orders_sequence_stream: (?Options::ExportOrdersSequenceOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
+      def export_orders_sequence_stream_as_request: (?Options::ExportOrdersSequenceOptions? options) -> ::Petstore::Client::BuiltRequest
       def follow_orders: (?Options::FollowOrdersOptions? options) -> Models::Order
       def follow_orders_with_http_info: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
+      def follow_orders_with_streaming_response: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::ByteStream
+      def follow_orders_as_request: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
       def follow_orders_stream: (?Options::FollowOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
+      def follow_orders_stream_as_request: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_audit_trail: (?Options::GetAuditTrailOptions? options) -> Models::ApiResponse
       def get_audit_trail_with_http_info: (?Options::GetAuditTrailOptions? options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def get_audit_trail_with_streaming_response: (?Options::GetAuditTrailOptions? options) -> ::Petstore::Client::ByteStream
+      def get_audit_trail_as_request: (?Options::GetAuditTrailOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_by_swatch: (Models::Swatch path_swatch, ?Options::GetBySwatchOptions? options) -> Models::Category
       def get_by_swatch_with_http_info: (Models::Swatch path_swatch, ?Options::GetBySwatchOptions? options) -> ::Petstore::Client::ApiResult[Models::Category]
+      def get_by_swatch_with_streaming_response: (Models::Swatch path_swatch, ?Options::GetBySwatchOptions? options) -> ::Petstore::Client::ByteStream
+      def get_by_swatch_as_request: (Models::Swatch path_swatch, ?Options::GetBySwatchOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_defaults: (?Options::GetDefaultsOptions? options) -> Models::Defaults
       def get_defaults_with_http_info: (?Options::GetDefaultsOptions? options) -> ::Petstore::Client::ApiResult[Models::Defaults]
+      def get_defaults_with_streaming_response: (?Options::GetDefaultsOptions? options) -> ::Petstore::Client::ByteStream
+      def get_defaults_as_request: (?Options::GetDefaultsOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_department: (?Options::GetDepartmentOptions? options) -> Models::Department
       def get_department_with_http_info: (?Options::GetDepartmentOptions? options) -> ::Petstore::Client::ApiResult[Models::Department]
+      def get_department_with_streaming_response: (?Options::GetDepartmentOptions? options) -> ::Petstore::Client::ByteStream
+      def get_department_as_request: (?Options::GetDepartmentOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_grouped_categories: (?Options::GetGroupedCategoriesOptions? options) -> Array[Hash[String, Models::Category]]
       def get_grouped_categories_with_http_info: (?Options::GetGroupedCategoriesOptions? options) -> ::Petstore::Client::ApiResult[Array[Hash[String, Models::Category]]]
+      def get_grouped_categories_with_streaming_response: (?Options::GetGroupedCategoriesOptions? options) -> ::Petstore::Client::ByteStream
+      def get_grouped_categories_as_request: (?Options::GetGroupedCategoriesOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_inventory: (?Options::GetInventoryOptions? options) -> Hash[String, Integer]
       def get_inventory_with_http_info: (?Options::GetInventoryOptions? options) -> ::Petstore::Client::ApiResult[Hash[String, Integer]]
+      def get_inventory_with_streaming_response: (?Options::GetInventoryOptions? options) -> ::Petstore::Client::ByteStream
+      def get_inventory_as_request: (?Options::GetInventoryOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_ledger_entry: (String account_id, String path_param, ?Options::GetLedgerEntryOptions? options) -> Models::ApiResponse
       def get_ledger_entry_with_http_info: (String account_id, String path_param, ?Options::GetLedgerEntryOptions? options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def get_ledger_entry_with_streaming_response: (String account_id, String path_param, ?Options::GetLedgerEntryOptions? options) -> ::Petstore::Client::ByteStream
+      def get_ledger_entry_as_request: (String account_id, String path_param, ?Options::GetLedgerEntryOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_matrix: (?Options::GetMatrixOptions? options) -> Array[Array[Integer]]
       def get_matrix_with_http_info: (?Options::GetMatrixOptions? options) -> ::Petstore::Client::ApiResult[Array[Array[Integer]]]
+      def get_matrix_with_streaming_response: (?Options::GetMatrixOptions? options) -> ::Petstore::Client::ByteStream
+      def get_matrix_as_request: (?Options::GetMatrixOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_memo: (String memo_id, ?Options::GetMemoOptions? options, ?server: GetMemoServer?) -> Models::Memo
       def get_memo_with_http_info: (String memo_id, ?Options::GetMemoOptions? options, ?server: GetMemoServer?) -> ::Petstore::Client::ApiResult[Models::Memo]
+      def get_memo_with_streaming_response: (String memo_id, ?Options::GetMemoOptions? options, ?server: GetMemoServer?) -> ::Petstore::Client::ByteStream
+      def get_memo_as_request: (String memo_id, ?Options::GetMemoOptions? options, ?server: GetMemoServer?) -> ::Petstore::Client::BuiltRequest
       def get_native_amount: (?Options::GetNativeAmountOptions? options) -> BigDecimal
       def get_native_amount_with_http_info: (?Options::GetNativeAmountOptions? options) -> ::Petstore::Client::ApiResult[BigDecimal]
+      def get_native_amount_with_streaming_response: (?Options::GetNativeAmountOptions? options) -> ::Petstore::Client::ByteStream
+      def get_native_amount_as_request: (?Options::GetNativeAmountOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_native_values: (?Options::GetNativeValuesOptions? options) -> Models::NativeValues
       def get_native_values_with_http_info: (?Options::GetNativeValuesOptions? options) -> ::Petstore::Client::ApiResult[Models::NativeValues]
+      def get_native_values_with_streaming_response: (?Options::GetNativeValuesOptions? options) -> ::Petstore::Client::ByteStream
+      def get_native_values_as_request: (?Options::GetNativeValuesOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_order_by_id: (Integer order_id, ?Options::GetOrderByIdOptions? options) -> Models::Order
       def get_order_by_id_with_http_info: (Integer order_id, ?Options::GetOrderByIdOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
+      def get_order_by_id_with_streaming_response: (Integer order_id, ?Options::GetOrderByIdOptions? options) -> ::Petstore::Client::ByteStream
+      def get_order_by_id_as_request: (Integer order_id, ?Options::GetOrderByIdOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_order_by_tracking_id: (String tracking_id, Options::GetOrderByTrackingIdOptions options) -> Models::Order
       def get_order_by_tracking_id_with_http_info: (String tracking_id, Options::GetOrderByTrackingIdOptions options) -> ::Petstore::Client::ApiResult[Models::Order]
+      def get_order_by_tracking_id_with_streaming_response: (String tracking_id, Options::GetOrderByTrackingIdOptions options) -> ::Petstore::Client::ByteStream
+      def get_order_by_tracking_id_as_request: (String tracking_id, Options::GetOrderByTrackingIdOptions options) -> ::Petstore::Client::BuiltRequest
       def get_stock_item: (?Options::GetStockItemOptions? options) -> Models::StockItem
       def get_stock_item_with_http_info: (?Options::GetStockItemOptions? options) -> ::Petstore::Client::ApiResult[Models::StockItem]
+      def get_stock_item_with_streaming_response: (?Options::GetStockItemOptions? options) -> ::Petstore::Client::ByteStream
+      def get_stock_item_as_request: (?Options::GetStockItemOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_swatch: (?Options::GetSwatchOptions? options) -> Models::Swatch
       def get_swatch_with_http_info: (?Options::GetSwatchOptions? options) -> ::Petstore::Client::ApiResult[Models::Swatch]
+      def get_swatch_with_streaming_response: (?Options::GetSwatchOptions? options) -> ::Petstore::Client::ByteStream
+      def get_swatch_as_request: (?Options::GetSwatchOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_swatch_groups: (?Options::GetSwatchGroupsOptions? options) -> Array[Hash[String, Models::Swatch]]
       def get_swatch_groups_with_http_info: (?Options::GetSwatchGroupsOptions? options) -> ::Petstore::Client::ApiResult[Array[Hash[String, Models::Swatch]]]
+      def get_swatch_groups_with_streaming_response: (?Options::GetSwatchGroupsOptions? options) -> ::Petstore::Client::ByteStream
+      def get_swatch_groups_as_request: (?Options::GetSwatchGroupsOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_timestamp_groups: (?Options::GetTimestampGroupsOptions? options) -> Array[Hash[String, Time]]
       def get_timestamp_groups_with_http_info: (?Options::GetTimestampGroupsOptions? options) -> ::Petstore::Client::ApiResult[Array[Hash[String, Time]]]
+      def get_timestamp_groups_with_streaming_response: (?Options::GetTimestampGroupsOptions? options) -> ::Petstore::Client::ByteStream
+      def get_timestamp_groups_as_request: (?Options::GetTimestampGroupsOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_tree: (?Options::GetTreeOptions? options) -> Models::TreeNode
       def get_tree_with_http_info: (?Options::GetTreeOptions? options) -> ::Petstore::Client::ApiResult[Models::TreeNode]
+      def get_tree_with_streaming_response: (?Options::GetTreeOptions? options) -> ::Petstore::Client::ByteStream
+      def get_tree_as_request: (?Options::GetTreeOptions? options) -> ::Petstore::Client::BuiltRequest
       def get_workspace: (String quote, Options::GetWorkspaceOptions options) -> Models::Workspace
       def get_workspace_with_http_info: (String quote, Options::GetWorkspaceOptions options) -> ::Petstore::Client::ApiResult[Models::Workspace]
+      def get_workspace_with_streaming_response: (String quote, Options::GetWorkspaceOptions options) -> ::Petstore::Client::ByteStream
+      def get_workspace_as_request: (String quote, Options::GetWorkspaceOptions options) -> ::Petstore::Client::BuiltRequest
       def head_memo: (String memo_id, ?Options::HeadMemoOptions? options) -> void
       def head_memo_with_http_info: (String memo_id, ?Options::HeadMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def head_memo_as_request: (String memo_id, ?Options::HeadMemoOptions? options) -> ::Petstore::Client::BuiltRequest
       def list_native_amounts: (?Options::ListNativeAmountsOptions? options) -> Array[BigDecimal]
       def list_native_amounts_with_http_info: (?Options::ListNativeAmountsOptions? options) -> ::Petstore::Client::ApiResult[Array[BigDecimal]]
+      def list_native_amounts_with_streaming_response: (?Options::ListNativeAmountsOptions? options) -> ::Petstore::Client::ByteStream
+      def list_native_amounts_as_request: (?Options::ListNativeAmountsOptions? options) -> ::Petstore::Client::BuiltRequest
       def lookup_account: (Options::LookupAccountOptions options) -> Models::Account
       def lookup_account_with_http_info: (Options::LookupAccountOptions options) -> ::Petstore::Client::ApiResult[Models::Account]
+      def lookup_account_with_streaming_response: (Options::LookupAccountOptions options) -> ::Petstore::Client::ByteStream
+      def lookup_account_as_request: (Options::LookupAccountOptions options) -> ::Petstore::Client::BuiltRequest
       def options_memo: (String memo_id, ?Options::OptionsMemoOptions? options) -> void
       def options_memo_with_http_info: (String memo_id, ?Options::OptionsMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def options_memo_as_request: (String memo_id, ?Options::OptionsMemoOptions? options) -> ::Petstore::Client::BuiltRequest
       def patch_memo: (String memo_id, Models::Memo memo, ?Options::PatchMemoOptions? options) -> Models::Memo
       def patch_memo_with_http_info: (String memo_id, Models::Memo memo, ?Options::PatchMemoOptions? options) -> ::Petstore::Client::ApiResult[Models::Memo]
+      def patch_memo_with_streaming_response: (String memo_id, Models::Memo memo, ?Options::PatchMemoOptions? options) -> ::Petstore::Client::ByteStream
+      def patch_memo_as_request: (String memo_id, Models::Memo memo, ?Options::PatchMemoOptions? options) -> ::Petstore::Client::BuiltRequest
       def place_order: (Models::Order? order, ?Options::PlaceOrderOptions? options) -> Models::Order
       def place_order_with_http_info: (Models::Order? order, ?Options::PlaceOrderOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
+      def place_order_with_streaming_response: (Models::Order? order, ?Options::PlaceOrderOptions? options) -> ::Petstore::Client::ByteStream
+      def place_order_as_request: (Models::Order? order, ?Options::PlaceOrderOptions? options) -> ::Petstore::Client::BuiltRequest
       def plan_shelves: (Options::PlanShelvesOptions options) -> Models::File2
       def plan_shelves_with_http_info: (Options::PlanShelvesOptions options) -> ::Petstore::Client::ApiResult[Models::File2]
+      def plan_shelves_with_streaming_response: (Options::PlanShelvesOptions options) -> ::Petstore::Client::ByteStream
+      def plan_shelves_as_request: (Options::PlanShelvesOptions options) -> ::Petstore::Client::BuiltRequest
       def reserve_stock: (?Options::ReserveStockOptions? options) -> Models::ReserveStockResponse
       def reserve_stock_with_http_info: (?Options::ReserveStockOptions? options) -> ::Petstore::Client::ApiResult[Models::ReserveStockResponse]
+      def reserve_stock_with_streaming_response: (?Options::ReserveStockOptions? options) -> ::Petstore::Client::ByteStream
+      def reserve_stock_as_request: (?Options::ReserveStockOptions? options) -> ::Petstore::Client::BuiltRequest
       def search_store: (?Options::SearchStoreOptions? options) -> Array[Models::Order]
       def search_store_with_http_info: (?Options::SearchStoreOptions? options) -> ::Petstore::Client::ApiResult[Array[Models::Order]]
+      def search_store_with_streaming_response: (?Options::SearchStoreOptions? options) -> ::Petstore::Client::ByteStream
+      def search_store_as_request: (?Options::SearchStoreOptions? options) -> ::Petstore::Client::BuiltRequest
       def submit_allowance: (Models::Allowance allowance, ?Options::SubmitAllowanceOptions? options) -> void
       def submit_allowance_with_http_info: (Models::Allowance allowance, ?Options::SubmitAllowanceOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def submit_allowance_as_request: (Models::Allowance allowance, ?Options::SubmitAllowanceOptions? options) -> ::Petstore::Client::BuiltRequest
       def submit_ticket: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> Models::SubmitTicket
       def submit_ticket_with_http_info: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> ::Petstore::Client::ApiResult[Models::SubmitTicket]
+      def submit_ticket_with_streaming_response: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> ::Petstore::Client::ByteStream
+      def submit_ticket_as_request: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> ::Petstore::Client::BuiltRequest
       def submit_ticket_0: (?Options::SubmitTicket0Options? options) -> void
       def submit_ticket_0_with_http_info: (?Options::SubmitTicket0Options? options) -> ::Petstore::Client::ApiResult[nil]
+      def submit_ticket_0_as_request: (?Options::SubmitTicket0Options? options) -> ::Petstore::Client::BuiltRequest
       def tickets_settings: (String ticket_code, ?Options::TicketsSettingsOptions? options) -> Models::TicketSettings
       def tickets_settings_with_http_info: (String ticket_code, ?Options::TicketsSettingsOptions? options) -> ::Petstore::Client::ApiResult[Models::TicketSettings]
+      def tickets_settings_with_streaming_response: (String ticket_code, ?Options::TicketsSettingsOptions? options) -> ::Petstore::Client::ByteStream
+      def tickets_settings_as_request: (String ticket_code, ?Options::TicketsSettingsOptions? options) -> ::Petstore::Client::BuiltRequest
       def trace_memo: (String memo_id, ?Options::TraceMemoOptions? options) -> void
       def trace_memo_with_http_info: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def trace_memo_as_request: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::BuiltRequest
       def watch_notices_stream: (?Options::WatchNoticesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
+      def watch_notices_stream_as_request: (?Options::WatchNoticesOptions? options) -> ::Petstore::Client::BuiltRequest
       def watch_order_envelopes_stream: (?Options::WatchOrderEnvelopesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
+      def watch_order_envelopes_stream_as_request: (?Options::WatchOrderEnvelopesOptions? options) -> ::Petstore::Client::BuiltRequest
       def watch_orders_stream: (?Options::WatchOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
+      def watch_orders_stream_as_request: (?Options::WatchOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
     end
     class StoreApi < BaseApi
       def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
       def audit_shelves: (?Options::AuditShelvesOptions? options) -> Models::AuditShelvesResponse
       def audit_shelves_with_http_info: (?Options::AuditShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::AuditShelvesResponse]
+      def audit_shelves_with_streaming_response: (?Options::AuditShelvesOptions? options) -> ::Petstore::Client::ByteStream
+      def audit_shelves_as_request: (?Options::AuditShelvesOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def audit_shelves_call_description: (?Options::AuditShelvesOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def auditr153: (?Options::Auditr153Options? options) -> void
       def auditr153_with_http_info: (?Options::Auditr153Options? options) -> ::Petstore::Client::ApiResult[nil]
+      def auditr153_as_request: (?Options::Auditr153Options? options) -> ::Petstore::Client::BuiltRequest
+      private def auditr153_call_description: (?Options::Auditr153Options? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def count_shelves: (?Options::CountShelvesOptions? options) -> Models::CountShelvesResponse
       def count_shelves_with_http_info: (?Options::CountShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::CountShelvesResponse]
+      def count_shelves_with_streaming_response: (?Options::CountShelvesOptions? options) -> ::Petstore::Client::ByteStream
+      def count_shelves_as_request: (?Options::CountShelvesOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def count_shelves_call_description: (?Options::CountShelvesOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def create_account: (Models::Account account, ?Options::CreateAccountOptions? options) -> Models::Account
       def create_account_with_http_info: (Models::Account account, ?Options::CreateAccountOptions? options) -> ::Petstore::Client::ApiResult[Models::Account]
+      def create_account_with_streaming_response: (Models::Account account, ?Options::CreateAccountOptions? options) -> ::Petstore::Client::ByteStream
+      def create_account_as_request: (Models::Account account, ?Options::CreateAccountOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def create_account_call_description: (Models::Account account, ?Options::CreateAccountOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def delete_order: (Integer order_id, ?Options::DeleteOrderOptions? options) -> void
       def delete_order_with_http_info: (Integer order_id, ?Options::DeleteOrderOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def delete_order_as_request: (Integer order_id, ?Options::DeleteOrderOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def delete_order_call_description: (Integer order_id, ?Options::DeleteOrderOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def export_order_lines_stream: (?Options::ExportOrderLinesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
+      def export_order_lines_stream_as_request: (?Options::ExportOrderLinesOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def export_order_lines_call_description: (?Options::ExportOrderLinesOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def export_order_parts_stream: (?Options::ExportOrderPartsOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
+      def export_order_parts_stream_as_request: (?Options::ExportOrderPartsOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def export_order_parts_call_description: (?Options::ExportOrderPartsOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def export_orders_stream: (?Options::ExportOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
+      def export_orders_stream_as_request: (?Options::ExportOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def export_orders_call_description: (?Options::ExportOrdersOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def export_orders_sequence_stream: (?Options::ExportOrdersSequenceOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
+      def export_orders_sequence_stream_as_request: (?Options::ExportOrdersSequenceOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def export_orders_sequence_call_description: (?Options::ExportOrdersSequenceOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def follow_orders: (?Options::FollowOrdersOptions? options) -> Models::Order
       def follow_orders_with_http_info: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
+      def follow_orders_with_streaming_response: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::ByteStream
+      def follow_orders_as_request: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def follow_orders_call_description: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def follow_orders_stream: (?Options::FollowOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
+      def follow_orders_stream_as_request: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def follow_orders_stream_call_description: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_audit_trail: (?Options::GetAuditTrailOptions? options) -> Models::ApiResponse
       def get_audit_trail_with_http_info: (?Options::GetAuditTrailOptions? options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def get_audit_trail_with_streaming_response: (?Options::GetAuditTrailOptions? options) -> ::Petstore::Client::ByteStream
+      def get_audit_trail_as_request: (?Options::GetAuditTrailOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_audit_trail_call_description: (?Options::GetAuditTrailOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_by_swatch: (Models::Swatch path_swatch, ?Options::GetBySwatchOptions? options) -> Models::Category
       def get_by_swatch_with_http_info: (Models::Swatch path_swatch, ?Options::GetBySwatchOptions? options) -> ::Petstore::Client::ApiResult[Models::Category]
+      def get_by_swatch_with_streaming_response: (Models::Swatch path_swatch, ?Options::GetBySwatchOptions? options) -> ::Petstore::Client::ByteStream
+      def get_by_swatch_as_request: (Models::Swatch path_swatch, ?Options::GetBySwatchOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_by_swatch_call_description: (Models::Swatch path_swatch, ?Options::GetBySwatchOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_defaults: (?Options::GetDefaultsOptions? options) -> Models::Defaults
       def get_defaults_with_http_info: (?Options::GetDefaultsOptions? options) -> ::Petstore::Client::ApiResult[Models::Defaults]
+      def get_defaults_with_streaming_response: (?Options::GetDefaultsOptions? options) -> ::Petstore::Client::ByteStream
+      def get_defaults_as_request: (?Options::GetDefaultsOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_defaults_call_description: (?Options::GetDefaultsOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_department: (?Options::GetDepartmentOptions? options) -> Models::Department
       def get_department_with_http_info: (?Options::GetDepartmentOptions? options) -> ::Petstore::Client::ApiResult[Models::Department]
+      def get_department_with_streaming_response: (?Options::GetDepartmentOptions? options) -> ::Petstore::Client::ByteStream
+      def get_department_as_request: (?Options::GetDepartmentOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_department_call_description: (?Options::GetDepartmentOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_grouped_categories: (?Options::GetGroupedCategoriesOptions? options) -> Array[Hash[String, Models::Category]]
       def get_grouped_categories_with_http_info: (?Options::GetGroupedCategoriesOptions? options) -> ::Petstore::Client::ApiResult[Array[Hash[String, Models::Category]]]
+      def get_grouped_categories_with_streaming_response: (?Options::GetGroupedCategoriesOptions? options) -> ::Petstore::Client::ByteStream
+      def get_grouped_categories_as_request: (?Options::GetGroupedCategoriesOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_grouped_categories_call_description: (?Options::GetGroupedCategoriesOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_inventory: (?Options::GetInventoryOptions? options) -> Hash[String, Integer]
       def get_inventory_with_http_info: (?Options::GetInventoryOptions? options) -> ::Petstore::Client::ApiResult[Hash[String, Integer]]
+      def get_inventory_with_streaming_response: (?Options::GetInventoryOptions? options) -> ::Petstore::Client::ByteStream
+      def get_inventory_as_request: (?Options::GetInventoryOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_inventory_call_description: (?Options::GetInventoryOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_ledger_entry: (String account_id, String path_param, ?Options::GetLedgerEntryOptions? options) -> Models::ApiResponse
       def get_ledger_entry_with_http_info: (String account_id, String path_param, ?Options::GetLedgerEntryOptions? options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def get_ledger_entry_with_streaming_response: (String account_id, String path_param, ?Options::GetLedgerEntryOptions? options) -> ::Petstore::Client::ByteStream
+      def get_ledger_entry_as_request: (String account_id, String path_param, ?Options::GetLedgerEntryOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_ledger_entry_call_description: (String account_id, String path_param, ?Options::GetLedgerEntryOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_matrix: (?Options::GetMatrixOptions? options) -> Array[Array[Integer]]
       def get_matrix_with_http_info: (?Options::GetMatrixOptions? options) -> ::Petstore::Client::ApiResult[Array[Array[Integer]]]
+      def get_matrix_with_streaming_response: (?Options::GetMatrixOptions? options) -> ::Petstore::Client::ByteStream
+      def get_matrix_as_request: (?Options::GetMatrixOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_matrix_call_description: (?Options::GetMatrixOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_memo: (String memo_id, ?Options::GetMemoOptions? options, ?server: GetMemoServer?) -> Models::Memo
       def get_memo_with_http_info: (String memo_id, ?Options::GetMemoOptions? options, ?server: GetMemoServer?) -> ::Petstore::Client::ApiResult[Models::Memo]
+      def get_memo_with_streaming_response: (String memo_id, ?Options::GetMemoOptions? options, ?server: GetMemoServer?) -> ::Petstore::Client::ByteStream
+      def get_memo_as_request: (String memo_id, ?Options::GetMemoOptions? options, ?server: GetMemoServer?) -> ::Petstore::Client::BuiltRequest
+      private def get_memo_call_description: (String memo_id, ?Options::GetMemoOptions? options, ?server: GetMemoServer?) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_native_amount: (?Options::GetNativeAmountOptions? options) -> BigDecimal
       def get_native_amount_with_http_info: (?Options::GetNativeAmountOptions? options) -> ::Petstore::Client::ApiResult[BigDecimal]
+      def get_native_amount_with_streaming_response: (?Options::GetNativeAmountOptions? options) -> ::Petstore::Client::ByteStream
+      def get_native_amount_as_request: (?Options::GetNativeAmountOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_native_amount_call_description: (?Options::GetNativeAmountOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_native_values: (?Options::GetNativeValuesOptions? options) -> Models::NativeValues
       def get_native_values_with_http_info: (?Options::GetNativeValuesOptions? options) -> ::Petstore::Client::ApiResult[Models::NativeValues]
+      def get_native_values_with_streaming_response: (?Options::GetNativeValuesOptions? options) -> ::Petstore::Client::ByteStream
+      def get_native_values_as_request: (?Options::GetNativeValuesOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_native_values_call_description: (?Options::GetNativeValuesOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_order_by_id: (Integer order_id, ?Options::GetOrderByIdOptions? options) -> Models::Order
       def get_order_by_id_with_http_info: (Integer order_id, ?Options::GetOrderByIdOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
+      def get_order_by_id_with_streaming_response: (Integer order_id, ?Options::GetOrderByIdOptions? options) -> ::Petstore::Client::ByteStream
+      def get_order_by_id_as_request: (Integer order_id, ?Options::GetOrderByIdOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_order_by_id_call_description: (Integer order_id, ?Options::GetOrderByIdOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_order_by_tracking_id: (String tracking_id, Options::GetOrderByTrackingIdOptions options) -> Models::Order
       def get_order_by_tracking_id_with_http_info: (String tracking_id, Options::GetOrderByTrackingIdOptions options) -> ::Petstore::Client::ApiResult[Models::Order]
+      def get_order_by_tracking_id_with_streaming_response: (String tracking_id, Options::GetOrderByTrackingIdOptions options) -> ::Petstore::Client::ByteStream
+      def get_order_by_tracking_id_as_request: (String tracking_id, Options::GetOrderByTrackingIdOptions options) -> ::Petstore::Client::BuiltRequest
+      private def get_order_by_tracking_id_call_description: (String tracking_id, Options::GetOrderByTrackingIdOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_stock_item: (?Options::GetStockItemOptions? options) -> Models::StockItem
       def get_stock_item_with_http_info: (?Options::GetStockItemOptions? options) -> ::Petstore::Client::ApiResult[Models::StockItem]
+      def get_stock_item_with_streaming_response: (?Options::GetStockItemOptions? options) -> ::Petstore::Client::ByteStream
+      def get_stock_item_as_request: (?Options::GetStockItemOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_stock_item_call_description: (?Options::GetStockItemOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_swatch: (?Options::GetSwatchOptions? options) -> Models::Swatch
       def get_swatch_with_http_info: (?Options::GetSwatchOptions? options) -> ::Petstore::Client::ApiResult[Models::Swatch]
+      def get_swatch_with_streaming_response: (?Options::GetSwatchOptions? options) -> ::Petstore::Client::ByteStream
+      def get_swatch_as_request: (?Options::GetSwatchOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_swatch_call_description: (?Options::GetSwatchOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_swatch_groups: (?Options::GetSwatchGroupsOptions? options) -> Array[Hash[String, Models::Swatch]]
       def get_swatch_groups_with_http_info: (?Options::GetSwatchGroupsOptions? options) -> ::Petstore::Client::ApiResult[Array[Hash[String, Models::Swatch]]]
+      def get_swatch_groups_with_streaming_response: (?Options::GetSwatchGroupsOptions? options) -> ::Petstore::Client::ByteStream
+      def get_swatch_groups_as_request: (?Options::GetSwatchGroupsOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_swatch_groups_call_description: (?Options::GetSwatchGroupsOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_timestamp_groups: (?Options::GetTimestampGroupsOptions? options) -> Array[Hash[String, Time]]
       def get_timestamp_groups_with_http_info: (?Options::GetTimestampGroupsOptions? options) -> ::Petstore::Client::ApiResult[Array[Hash[String, Time]]]
+      def get_timestamp_groups_with_streaming_response: (?Options::GetTimestampGroupsOptions? options) -> ::Petstore::Client::ByteStream
+      def get_timestamp_groups_as_request: (?Options::GetTimestampGroupsOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_timestamp_groups_call_description: (?Options::GetTimestampGroupsOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_tree: (?Options::GetTreeOptions? options) -> Models::TreeNode
       def get_tree_with_http_info: (?Options::GetTreeOptions? options) -> ::Petstore::Client::ApiResult[Models::TreeNode]
+      def get_tree_with_streaming_response: (?Options::GetTreeOptions? options) -> ::Petstore::Client::ByteStream
+      def get_tree_as_request: (?Options::GetTreeOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_tree_call_description: (?Options::GetTreeOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_workspace: (String quote, Options::GetWorkspaceOptions options) -> Models::Workspace
       def get_workspace_with_http_info: (String quote, Options::GetWorkspaceOptions options) -> ::Petstore::Client::ApiResult[Models::Workspace]
+      def get_workspace_with_streaming_response: (String quote, Options::GetWorkspaceOptions options) -> ::Petstore::Client::ByteStream
+      def get_workspace_as_request: (String quote, Options::GetWorkspaceOptions options) -> ::Petstore::Client::BuiltRequest
+      private def get_workspace_call_description: (String quote, Options::GetWorkspaceOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def head_memo: (String memo_id, ?Options::HeadMemoOptions? options) -> void
       def head_memo_with_http_info: (String memo_id, ?Options::HeadMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def head_memo_as_request: (String memo_id, ?Options::HeadMemoOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def head_memo_call_description: (String memo_id, ?Options::HeadMemoOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def list_native_amounts: (?Options::ListNativeAmountsOptions? options) -> Array[BigDecimal]
       def list_native_amounts_with_http_info: (?Options::ListNativeAmountsOptions? options) -> ::Petstore::Client::ApiResult[Array[BigDecimal]]
+      def list_native_amounts_with_streaming_response: (?Options::ListNativeAmountsOptions? options) -> ::Petstore::Client::ByteStream
+      def list_native_amounts_as_request: (?Options::ListNativeAmountsOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def list_native_amounts_call_description: (?Options::ListNativeAmountsOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def lookup_account: (Options::LookupAccountOptions options) -> Models::Account
       def lookup_account_with_http_info: (Options::LookupAccountOptions options) -> ::Petstore::Client::ApiResult[Models::Account]
+      def lookup_account_with_streaming_response: (Options::LookupAccountOptions options) -> ::Petstore::Client::ByteStream
+      def lookup_account_as_request: (Options::LookupAccountOptions options) -> ::Petstore::Client::BuiltRequest
+      private def lookup_account_call_description: (Options::LookupAccountOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def options_memo: (String memo_id, ?Options::OptionsMemoOptions? options) -> void
       def options_memo_with_http_info: (String memo_id, ?Options::OptionsMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def options_memo_as_request: (String memo_id, ?Options::OptionsMemoOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def options_memo_call_description: (String memo_id, ?Options::OptionsMemoOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def patch_memo: (String memo_id, Models::Memo memo, ?Options::PatchMemoOptions? options) -> Models::Memo
       def patch_memo_with_http_info: (String memo_id, Models::Memo memo, ?Options::PatchMemoOptions? options) -> ::Petstore::Client::ApiResult[Models::Memo]
+      def patch_memo_with_streaming_response: (String memo_id, Models::Memo memo, ?Options::PatchMemoOptions? options) -> ::Petstore::Client::ByteStream
+      def patch_memo_as_request: (String memo_id, Models::Memo memo, ?Options::PatchMemoOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def patch_memo_call_description: (String memo_id, Models::Memo memo, ?Options::PatchMemoOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def place_order: (Models::Order? order, ?Options::PlaceOrderOptions? options) -> Models::Order
       def place_order_with_http_info: (Models::Order? order, ?Options::PlaceOrderOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
+      def place_order_with_streaming_response: (Models::Order? order, ?Options::PlaceOrderOptions? options) -> ::Petstore::Client::ByteStream
+      def place_order_as_request: (Models::Order? order, ?Options::PlaceOrderOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def place_order_call_description: (Models::Order? order, ?Options::PlaceOrderOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def plan_shelves: (Options::PlanShelvesOptions options) -> Models::File2
       def plan_shelves_with_http_info: (Options::PlanShelvesOptions options) -> ::Petstore::Client::ApiResult[Models::File2]
+      def plan_shelves_with_streaming_response: (Options::PlanShelvesOptions options) -> ::Petstore::Client::ByteStream
+      def plan_shelves_as_request: (Options::PlanShelvesOptions options) -> ::Petstore::Client::BuiltRequest
+      private def plan_shelves_call_description: (Options::PlanShelvesOptions options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def reserve_stock: (?Options::ReserveStockOptions? options) -> Models::ReserveStockResponse
       def reserve_stock_with_http_info: (?Options::ReserveStockOptions? options) -> ::Petstore::Client::ApiResult[Models::ReserveStockResponse]
+      def reserve_stock_with_streaming_response: (?Options::ReserveStockOptions? options) -> ::Petstore::Client::ByteStream
+      def reserve_stock_as_request: (?Options::ReserveStockOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def reserve_stock_call_description: (?Options::ReserveStockOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def search_store: (?Options::SearchStoreOptions? options) -> Array[Models::Order]
       def search_store_with_http_info: (?Options::SearchStoreOptions? options) -> ::Petstore::Client::ApiResult[Array[Models::Order]]
+      def search_store_with_streaming_response: (?Options::SearchStoreOptions? options) -> ::Petstore::Client::ByteStream
+      def search_store_as_request: (?Options::SearchStoreOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def search_store_call_description: (?Options::SearchStoreOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def submit_allowance: (Models::Allowance allowance, ?Options::SubmitAllowanceOptions? options) -> void
       def submit_allowance_with_http_info: (Models::Allowance allowance, ?Options::SubmitAllowanceOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def submit_allowance_as_request: (Models::Allowance allowance, ?Options::SubmitAllowanceOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def submit_allowance_call_description: (Models::Allowance allowance, ?Options::SubmitAllowanceOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def submit_ticket: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> Models::SubmitTicket
       def submit_ticket_with_http_info: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> ::Petstore::Client::ApiResult[Models::SubmitTicket]
+      def submit_ticket_with_streaming_response: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> ::Petstore::Client::ByteStream
+      def submit_ticket_as_request: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def submit_ticket_call_description: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def submit_ticket_0: (?Options::SubmitTicket0Options? options) -> void
       def submit_ticket_0_with_http_info: (?Options::SubmitTicket0Options? options) -> ::Petstore::Client::ApiResult[nil]
+      def submit_ticket_0_as_request: (?Options::SubmitTicket0Options? options) -> ::Petstore::Client::BuiltRequest
+      private def submit_ticket_0_call_description: (?Options::SubmitTicket0Options? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def tickets_settings: (String ticket_code, ?Options::TicketsSettingsOptions? options) -> Models::TicketSettings
       def tickets_settings_with_http_info: (String ticket_code, ?Options::TicketsSettingsOptions? options) -> ::Petstore::Client::ApiResult[Models::TicketSettings]
+      def tickets_settings_with_streaming_response: (String ticket_code, ?Options::TicketsSettingsOptions? options) -> ::Petstore::Client::ByteStream
+      def tickets_settings_as_request: (String ticket_code, ?Options::TicketsSettingsOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def tickets_settings_call_description: (String ticket_code, ?Options::TicketsSettingsOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def trace_memo: (String memo_id, ?Options::TraceMemoOptions? options) -> void
       def trace_memo_with_http_info: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def trace_memo_as_request: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def trace_memo_call_description: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def watch_notices_stream: (?Options::WatchNoticesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
+      def watch_notices_stream_as_request: (?Options::WatchNoticesOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def watch_notices_call_description: (?Options::WatchNoticesOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def watch_order_envelopes_stream: (?Options::WatchOrderEnvelopesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
+      def watch_order_envelopes_stream_as_request: (?Options::WatchOrderEnvelopesOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def watch_order_envelopes_call_description: (?Options::WatchOrderEnvelopesOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def watch_orders_stream: (?Options::WatchOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
+      def watch_orders_stream_as_request: (?Options::WatchOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def watch_orders_call_description: (?Options::WatchOrdersOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
     end
   end
 end

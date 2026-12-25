@@ -23,6 +23,12 @@ module Petstore::Client
       end
       def acknowledge_notice_with_http_info(options = T.unsafe(nil)); end
 
+      sig { params(options: T.nilable(Options::AcknowledgeNoticeOptions)).returns(::Petstore::Client::ByteStream) }
+      def acknowledge_notice_with_streaming_response(options = T.unsafe(nil)); end
+
+      sig { params(options: T.nilable(Options::AcknowledgeNoticeOptions)).returns(::Petstore::Client::BuiltRequest) }
+      def acknowledge_notice_as_request(options = T.unsafe(nil)); end
+
       sig do
         params(
           body: ::Petstore::Client::BodySource,
@@ -40,6 +46,15 @@ module Petstore::Client
         ).returns(::Petstore::Client::ApiResult[NilClass])
       end
       def attach_notice_image_with_http_info(body, options = T.unsafe(nil), request_content_type: T.unsafe(nil)); end
+
+      sig do
+        params(
+          body: ::Petstore::Client::BodySource,
+          options: T.nilable(Options::AttachNoticeImageOptions),
+          request_content_type: T.nilable(String)
+        ).returns(::Petstore::Client::BuiltRequest)
+      end
+      def attach_notice_image_as_request(body, options = T.unsafe(nil), request_content_type: T.unsafe(nil)); end
     end
   end
 end
