@@ -39,7 +39,7 @@ defmodule {{moduleName}}.ConstraintValidator do
       if {{{checkCondition}}}, do: fail(path, "{{{messageBody}}}")
 {{/checks}}
 {{#exNestedModels}}
-      validate_value(field, path <> ".")
+      {{{.}}}
 {{/exNestedModels}}
 {{#exNestedItemModels}}
       field
@@ -57,9 +57,9 @@ defmodule {{moduleName}}.ConstraintValidator do
 
   # Runs the checks of one property; a nil (absent) value is not checked.
   defp check_field(nil, _path, _checks), do: :ok
-{{#threeStateSections}}
-  defp check_field({{moduleName}}.{{threeStateType}}, _path, _checks), do: :ok
-{{/threeStateSections}}
+{{#elixirView.absentFieldClauses}}
+  {{{.}}}
+{{/elixirView.absentFieldClauses}}
   defp check_field(field, path, checks), do: checks.(field, path)
 {{/decided.clientWhen.hasConstraintModels}}
 {{#ex.when.elixirConstraintHasPattern}}

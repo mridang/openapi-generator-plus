@@ -9,13 +9,13 @@ let client = try {{clientClassName}}.withToken(host: host, accessToken: token)
 {{#swiftClient.exampleCalls}}
 defer { client.close() }
 {{#calls}}
-{{#returns}}
+{{#resultCalls}}
 let result = try await client.{{property}}.{{operationId}}()
 print(result)
-{{/returns}}
-{{#voids}}
-try await client.{{property}}.{{operationId}}()
-{{/voids}}
+{{/resultCalls}}
+{{#voidCallLines}}
+{{{.}}}
+{{/voidCallLines}}
 {{/calls}}
 {{/swiftClient.exampleCalls}}
 {{#swiftClient.closeOnlyCallLines}}

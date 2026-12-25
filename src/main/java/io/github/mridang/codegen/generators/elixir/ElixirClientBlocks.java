@@ -268,7 +268,8 @@ public final class ElixirClientBlocks {
                     checks.add(row);
                 }
                 property.put("checks", checks);
-                property.put("exNestedModels", OptionalBlock.when(isSet(property.get("hasNestedModel"))));
+                property.put("exNestedModels", OptionalBlock.of(isSet(property.get("hasNestedModel"))
+                        ? "validate_value(field, path <> \".\")" : null));
                 property.put("exNestedItemModels", OptionalBlock.when(isSet(property.get("hasNestedItemsModel"))));
                 properties.add(property);
             }
@@ -461,10 +462,22 @@ public final class ElixirClientBlocks {
         final List<Map<String, Object>> rows = separated(list(data.get("perSchemeAuthEntries")));
         for (final Map<String, Object> row : rows) {
             row.put("exCredentials", separated(list(row.get("credentials"))));
-            row.put("exBasics", OptionalBlock.when(isSet(row.get("isBasic"))));
             row.put("exMetadataUrlTests", OptionalBlock.when(isSet(row.get("metadataUrlTest"))));
-            row.put("exDeviceTests", OptionalBlock.when(isSet(row.get("deviceTest"))));
         }
         return rows;
+    }
+
+    /** The authenticators that send HTTP Basic credentials. */
+    public List<Map<String, Object>> basicSchemeEntries() {
+        return schemeEntriesWith("isBasic");
+    }
+
+    /** The authenticator whose test builds the device authorization wrapper, none without such a scheme. */
+    public List<Map<String, Object>> deviceSchemeEntries() {
+        return schemeEntriesWith("deviceTest");
+    }
+
+    private List<Map<String, Object>> schemeEntriesWith(String flag) {
+        return schemeEntries().stream().filter(row -> isSet(row.get(flag))).toList();
     }
 }

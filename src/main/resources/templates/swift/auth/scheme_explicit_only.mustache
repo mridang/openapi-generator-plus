@@ -1,0 +1,15 @@
+{{#schemeDeprecations}}
+/// The `{{schemeName}}` security scheme.
+///
+/// Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
+{{/schemeDeprecations}}
+public final class {{className}}: {{baseClass}}, @unchecked Sendable {
+{{#metadataUrls}}
+    /// The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
+    public static let metadataUrl = {{{.}}}
+
+{{/metadataUrls}}
+    {{{overrideKeyword}}}public init({{#parameters}}{{name}}: {{{typeText}}}{{{defaultText}}}{{separator}}{{/parameters}}){{{throwsClause}}} {
+        {{{superInit}}}
+    }
+}

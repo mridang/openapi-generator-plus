@@ -28,6 +28,14 @@ class SwiftModelViewTest {
     }
 
     @Test
+    void aTupleVariantIsDecodedThroughItsBox() {
+        assertEquals("let v = try? ObjectSerializer.decodeFromData(rawData, as: Pet.self)",
+                SwiftModelView.decodeBinding("Pet", false));
+        assertEquals("let v = try? ObjectSerializer.decodeFromData(rawData, as: PairTupleBox.self).value",
+                SwiftModelView.decodeBinding("Pair", true));
+    }
+
+    @Test
     void theDescriptionIsCommentTextOrTheDefaultSentence() {
         model.classname = "Pet";
         assertEquals("Pet is a model class generated from the OpenAPI schema.", view.docLine());

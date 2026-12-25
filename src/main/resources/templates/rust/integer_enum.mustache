@@ -10,7 +10,7 @@ pub enum {{typeName}} {
 {{#members}}
     /// {{{doc}}}
 {{#defaultAttributes}}
-    #[default]
+    {{{.}}}
 {{/defaultAttributes}}
     {{name}} = {{{literal}}},
 {{/members}}

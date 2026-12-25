@@ -288,15 +288,9 @@ impl Validated for crate::models::{{constraintModel}} {
 impl Validated for crate::models::{{constraintModel}} {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
 {{#properties}}
-{{#checked}}
-        check(&self.{{name}}, &join(path, "{{{vendorExtensions.wireLiteral}}}"), CHECKS_{{tableId}})?;
-{{/checked}}
-{{#nested}}
-        self.{{name}}.validate(&join(path, "{{{vendorExtensions.wireLiteral}}}"))?;
-{{/nested}}
-{{#nestedItems}}
-        self.{{name}}.validate(&join(path, "{{{vendorExtensions.wireLiteral}}}"))?;
-{{/nestedItems}}
+{{#validationLines}}
+        {{{.}}}
+{{/validationLines}}
 {{/properties}}
         Ok(())
     }

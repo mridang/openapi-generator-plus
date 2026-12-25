@@ -236,6 +236,7 @@ public final class ThinTemplateScanner {
     private final String name;
     private final List<Node> children = new ArrayList<>();
     private final int from;
+    private int to;
     private boolean spansLines;
 
     Node(char kind, String name, int from) {
@@ -341,6 +342,7 @@ public final class ThinTemplateScanner {
           if (open.size() < 2 || !top.name.equals(tag.name())) {
             return null;
           }
+          top.to = placed.from();
           top.spansLines = spansLines(template.substring(top.from, placed.from()));
           open.pop();
         }
@@ -399,6 +401,51 @@ public final class ThinTemplateScanner {
     return section.kind == '#' && !inFlag && allowed
         ? Optional.empty()
         : Optional.of("flag:" + section.name);
+  }
+
+  /**
+   * The one-item lists of a yes or no that a template opens where a flag may not stand (D490). A flag handed
+   * over as a list is still a flag, so the rule of D325 holds for it: it adds several lines or a partial, and
+   * never inside another flag. A body of line breaks only is layout, which stays in the template.
+   *
+   * @param template the text of the template
+   * @param flags the names that are such a list, by the last segment
+   * @return the names that break the rule, in order
+   */
+  public static List<String> misusedFlagLists(String template, Set<String> flags) {
+    final List<String> misused = new ArrayList<>();
+    final Node root = parse(template);
+    if (root != null) {
+      misusedFlagLists(root, false, flags, template, misused);
+    }
+    return misused;
+  }
+
+  private static void misusedFlagLists(
+      Node node, boolean inFlag, Set<String> flags, String template, List<String> misused) {
+    for (final Node child : node.children) {
+      if (!child.section()) {
+        continue;
+      }
+      final boolean listed = flags.contains(lastSegment(child.name));
+      final boolean flag = listed || SET_FLAGS.contains(parent(child.name));
+      if (flag) {
+        final String body = template.substring(child.from, child.to).stripTrailing();
+        final boolean lines = body.isEmpty() || body.substring(leadingBreaks(body)).indexOf('\n') >= 0;
+        if (inFlag || !(lines || holds(child, '>', null))) {
+          misused.add(child.name);
+        }
+      }
+      misusedFlagLists(child, inFlag || flag, flags, template, misused);
+    }
+  }
+
+  private static int leadingBreaks(String body) {
+    int at = 0;
+    while (at < body.length() && body.charAt(at) == '\n') {
+      at++;
+    }
+    return at;
   }
 
   private static boolean holds(Node node, char kind, @Nullable String name) {

@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -78,6 +79,22 @@ public class TemplatesStayThinTest {
         problems.isEmpty(),
         "A template that is marked finished is not logicless. Make the decision in Java and hand the"
             + " template a value or a list (see \"Logicless templates\" in generators/AGENTS.md):\n  "
+            + String.join("\n  ", problems));
+  }
+
+  @Test
+  void aFlagHandedOverAsAListAddsABlockAndNothingElse() throws IOException {
+    final List<String> problems = new ArrayList<>();
+    for (final String language : List.of("elixir", "kotlin", "rust", "swift")) {
+      problems.addAll(
+          LogiclessTemplates.misusedFlagLists(
+              Paths.get("src/main/java/io/github/mridang/codegen/generators", language),
+              TEMPLATES_DIR.resolve(language)));
+    }
+    assertTrue(
+        problems.isEmpty(),
+        "A yes or no in a list is still a flag. Hand over the line as a text (OptionalBlock.of), or move the"
+            + " inner block to a partial (D490):\n  "
             + String.join("\n  ", problems));
   }
 

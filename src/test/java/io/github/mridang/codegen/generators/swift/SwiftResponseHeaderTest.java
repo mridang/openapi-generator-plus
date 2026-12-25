@@ -38,8 +38,7 @@ class SwiftResponseHeaderTest {
         final CodegenProperty text = header("name", "String");
         text.isString = true;
         final SwiftResponseHeader row = rows(text).get(0);
-        assertEquals(1, row.textReads().size());
-        assertEquals(0, row.textListReads().size());
+        assertEquals(List.of("name: headers.value(forName: \"name\")"), row.textLines());
         assertEquals(0, row.parsedReads().size());
         assertEquals(0, row.parsedListReads().size());
         assertEquals(0, row.decided().when().getOrDefault("isSetCookie", java.util.List.of()).size());
@@ -53,8 +52,10 @@ class SwiftResponseHeaderTest {
         list.isArray = true;
         list.items = item;
         final SwiftResponseHeader row = rows(list).get(0);
-        assertEquals(1, row.textListReads().size());
-        assertEquals(0, row.textReads().size());
+        assertEquals(
+                List.of("names: headers.values(forName: \"names\").isEmpty ? nil"
+                        + " : headers.values(forName: \"names\").flatMap(items)"),
+                row.textLines());
     }
 
     @Test
@@ -63,6 +64,7 @@ class SwiftResponseHeaderTest {
         flag.isBoolean = true;
         final SwiftResponseHeader row = rows(flag).get(0);
         assertEquals(1, row.parsedReads().size());
+        assertEquals(List.of(), row.textLines());
         assertEquals(1, row.decided().when().getOrDefault("isBoolean", java.util.List.of()).size());
         assertEquals(List.of(), row.integralValues());
         assertNull(row.floatingValues());
@@ -94,9 +96,15 @@ class SwiftResponseHeaderTest {
     @Test
     void aHeaderWithoutADescriptionGetsTheDefaultSentence() {
         final SwiftResponseHeader row = rows(header("a", "String")).get(0);
-        assertEquals(1, row.undescribed().size());
-        assertEquals(List.of(), row.descriptions());
+        assertEquals("The `a` response header.", row.docLine());
         assertEquals(List.of(), row.examples());
+    }
+
+    @Test
+    void aDescribedHeaderIsDocumentedWithItsDescription() {
+        final CodegenProperty described = header("a", "String");
+        described.description = "The first.";
+        assertEquals("<The first.>", rows(described).get(0).docLine());
     }
 
     @Test

@@ -1,20 +1,11 @@
-{{#tuples}}
-        {{{target}}} = try ObjectSerializer.decodeTuple{{{fieldText.tupleSuffix}}}{{.}}(container, forKey: .{{name}})
-{{/tuples}}
-{{#nullableDecimalReads}}
-        {{{target}}} = try container.decode(String?.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDecimalString($0) }
-{{/nullableDecimalReads}}
-{{#requiredDecimalReads}}
-        {{{target}}} = try ObjectSerializer.decodeDecimalString(try container.decode(String.self, forKey: .{{name}}))
-{{/requiredDecimalReads}}
+{{#readLines}}
+        {{{.}}}
+{{/readLines}}
 {{#defaultedDecimalReads}}
         {{{target}}} = container.contains(.{{name}})
             ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDecimalString($0) }
             : {{{defaultText}}}
 {{/defaultedDecimalReads}}
-{{#optionalDecimalReads}}
-        {{{target}}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDecimalString($0) }
-{{/optionalDecimalReads}}
 {{#opt.defaultedCheckedReads}}
         /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
         {{{target}}} = container.contains(.{{name}})
@@ -28,18 +19,12 @@
 {{#temporalContainers}}
 {{>models/decode_temporal_container}}
 {{/temporalContainers}}
-{{#requiredTemporalReads}}
-        {{{target}}} = {{{fieldText.decodeOpen}}}{{{coded.codec}}}{{{fieldText.decodeClose}}}
-{{/requiredTemporalReads}}
 {{#defaultedTemporalReads}}
         /* The default is already a value of the property's type; only a present value is decoded. */
         {{{target}}} = container.contains(.{{name}})
             ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{{coded.codec}}}($0) }
             : {{{defaultText}}}
 {{/defaultedTemporalReads}}
-{{#optionalTemporalReads}}
-        {{{target}}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{{coded.codec}}}($0) }
-{{/optionalTemporalReads}}
 {{#requiredDefaultedReads}}
         /* A required property that carries a default (a discriminator value, for
            one) is filled with that default when the key is absent. */
@@ -47,18 +32,12 @@
             ? try container.decode({{{typeText}}}.self, forKey: .{{name}})
             : {{{defaultText}}}
 {{/requiredDefaultedReads}}
-{{#requiredReads}}
-        {{{target}}} = try container.decode({{{typeText}}}.self, forKey: .{{name}})
-{{/requiredReads}}
 {{#defaultedReads}}
         /* An absent key takes the schema default; an explicit null stays nil. */
         {{{target}}} = container.contains(.{{name}})
             ? try container.decodeIfPresent({{{valueTypeText}}}.self, forKey: .{{name}})
             : {{{defaultText}}}
 {{/defaultedReads}}
-{{#optionalReads}}
-        {{{target}}} = try container.decodeIfPresent({{{valueTypeText}}}.self, forKey: .{{name}})
-{{/optionalReads}}
 {{#threeStateReadLines}}
         {{{.}}}
 {{/threeStateReadLines}}

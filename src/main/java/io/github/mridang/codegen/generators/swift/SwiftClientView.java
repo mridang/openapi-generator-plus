@@ -138,14 +138,28 @@ public final class SwiftClientView {
                 checked.add(Map.of("wire", Objects.toString(wire, ""), "checks", checks));
             }
             validations.add(Map.of(
-                    "name", Objects.toString(property.apply("access") != null ? property.apply("access") : property.apply("name"), ""),
+                    "name", accessOf(property),
                     "wire", Objects.toString(wire, ""),
                     "checked", OptionalBlock.when(hasChecks),
-                    "nested", OptionalBlock.when(OptionalBlock.isSet(property.apply("hasNestedModel"))),
-                    "nestedItems", OptionalBlock.when(OptionalBlock.isSet(property.apply("hasNestedItemsModel")))));
+                    "nestedLines", nestedLines(property, Objects.toString(wire, ""))));
         }
         return Map.of("classname", model.classname, "checkedProperties", checked,
                 "checkTables", OptionalBlock.when(!checked.isEmpty()), "validations", validations);
+    }
+
+    private static String accessOf(Function<String, Object> property) {
+        final Object access = property.apply("access");
+        return Objects.toString(access != null ? access : property.apply("name"), "");
+    }
+
+    /** The statements that validate the model, and the list of models, a property holds. */
+    private static List<String> nestedLines(Function<String, Object> property, String wire) {
+        final String line = "try self." + accessOf(property) + ".validateConstraints(path: ConstraintValidator.join(path, \""
+                + wire + "\"))";
+        final List<String> lines = new ArrayList<>(
+                OptionalBlock.of(OptionalBlock.isSet(property.apply("hasNestedModel")) ? line : null));
+        lines.addAll(OptionalBlock.of(OptionalBlock.isSet(property.apply("hasNestedItemsModel")) ? line : null));
+        return lines;
     }
 
     private static Function<String, Object> reader(Object row) {
@@ -180,9 +194,10 @@ public final class SwiftClientView {
                 "operationId", operation.operationId,
                 "optionsClass", optionsClass,
                 "calls", List.of(Map.of(
-                        "returns", OptionalBlock.when(returns),
+                        "resultCalls", OptionalBlock.when(returns),
                         "discard", returns ? "_ = " : "",
-                        "voids", OptionalBlock.when(!returns)))));
+                        "voidCallLines", OptionalBlock.of(returns ? null
+                                : "try await client." + name + "." + operation.operationId + "()")))));
     }
 
     /** The line that closes the client when the usage examples make no call. */
@@ -446,7 +461,8 @@ public final class SwiftClientView {
         }
         final Map<String, Object> schema = new HashMap<>();
         ((Map<?, ?>) schemas.getFirst()).forEach((key, value) -> schema.put(String.valueOf(key), value));
-        schema.put("familyParents", OptionalBlock.when(OptionalBlock.isSet(schema.get("parentIsFamily"))));
+        schema.put("statusCodeArgument", OptionalBlock.isSet(schema.get("parentIsFamily"))
+                ? "statusCode: " + schema.get("sampleStatus") + ", " : "");
         return List.of(schema);
     }
 

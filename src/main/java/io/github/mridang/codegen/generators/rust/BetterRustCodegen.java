@@ -1426,14 +1426,15 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * The declaration of the options module in a module index: one item for the API directory that has an
+     * The declaration of the options module in a module index, for the API directory that has an
      * options folder, none for every other directory.
      *
      * @param dir the directory the module index is written into
-     * @return one item when the directory declares the module, otherwise none
+     * @return the declaration when the directory has the module, otherwise none
      */
-    static List<Boolean> optionsModuleDeclarations(final Path dir) {
-        return OptionalBlock.when(dir.endsWith("api") && Files.isDirectory(dir.resolve("options")));
+    static List<String> optionsModuleDeclarations(final Path dir) {
+        return OptionalBlock.of(dir.endsWith("api") && Files.isDirectory(dir.resolve("options"))
+                ? "pub mod options;" : null);
     }
 
     /**

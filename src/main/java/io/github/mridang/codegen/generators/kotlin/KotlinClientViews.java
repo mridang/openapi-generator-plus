@@ -134,8 +134,8 @@ final class KotlinClientViews {
 
     private static void buildFile(Map<String, Object> out, Map<String, Object> data) {
         final boolean spdx = OptionalBlock.isSet(data.get("licenseIsSpdx"));
-        out.put("spdxLicenses", OptionalBlock.when(spdx));
-        out.put("otherLicenses", OptionalBlock.when(!spdx));
+        out.put("licenseComment", (spdx ? "// SPDX-License-Identifier: " : "// License: ")
+                + java.util.Objects.toString(data.get("licenseIdLine"), ""));
         final Object contact = data.get("infoContactName");
         final Map<String, Object> developer = new LinkedHashMap<>();
         if (contact != null) {
@@ -229,7 +229,8 @@ final class KotlinClientViews {
             row.put("urlLiteral", escape(config.get("serverUrl")));
             final Object description = config.get("serverDescription");
             final boolean described = OptionalBlock.isSet(description);
-            row.put("descriptions", OptionalBlock.when(described));
+            row.put("descriptions", OptionalBlock.of(
+                    described ? java.util.Objects.toString(config.get("serverDescriptionDoc"), "") : null));
             row.put("descriptionArgument", quotedOrNull(described, description));
             final Object name = config.get("serverName");
             row.put("nameArgument", quotedOrNull(OptionalBlock.isSet(name), name));
@@ -298,9 +299,9 @@ final class KotlinClientViews {
             final Object call = op.vendorExtensions.get("decided");
             final boolean streamOnly = call instanceof DecidedOperationView decidedOperationView && decidedOperationView.callStreamOnly();
             final Map<String, Object> row = new LinkedHashMap<>();
-            row.put("operation", op);
-            row.put("streamOnly", OptionalBlock.when(streamOnly));
-            row.put("buffered", OptionalBlock.when(!streamOnly));
+            row.put("listedMethods", streamOnly
+                    ? List.of(String.valueOf(decorator(op, "streamMethodName")))
+                    : List.of(op.operationId, String.valueOf(decorator(op, "httpInfoName"))));
             rows.add(row);
         }
         final Map<String, Object> out = new LinkedHashMap<>();
@@ -354,7 +355,8 @@ final class KotlinClientViews {
         out.put("operation", op);
         out.put("property", group instanceof Map ? ((Map<?, ?>) group).get("clientPropertyName") : null);
         out.put("returning", OptionalBlock.when(OptionalBlock.isSet(op.returnType)));
-        out.put("returningNothing", OptionalBlock.when(!OptionalBlock.isSet(op.returnType)));
+        out.put("voidCallLines", OptionalBlock.of(OptionalBlock.isSet(op.returnType) ? null
+                : "runBlocking { client." + out.get("property") + "." + op.operationId + "() }"));
         out.put("bodyModels", OptionalBlock.of(
                 op.bodyParam != null && op.bodyParam.isModel ? op.bodyParam.dataType : null));
         final Object call = op.vendorExtensions.get("decided");

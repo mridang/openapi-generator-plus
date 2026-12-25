@@ -5,12 +5,7 @@ import Foundation
 /// `{{className}}.from(result.headers)`.
 public struct {{className}}: Sendable {
 {{#swiftHeaders}}
-{{#descriptions}}
-    /// {{{.}}}
-{{/descriptions}}
-{{#undescribed}}
-    /// The `{{{headerNameDoc}}}` response header.
-{{/undescribed}}
+    /// {{{docLine}}}
 {{#examples}}
     /// Example: {{{.}}}
 {{/examples}}

@@ -3,7 +3,7 @@ public enum {{typeName}}: {{#opt.rawTypes}}{{{.}}}, {{/opt.rawTypes}}Codable, Se
 {{#docs}}
     /// {{{.}}}
 {{/docs}}
-    case {{name}}{{#rawValues}} = {{{literal}}}{{/rawValues}}
+    case {{name}}{{{rawValueText}}}
 {{/members}}
 
 {{#when.booleanValued}}

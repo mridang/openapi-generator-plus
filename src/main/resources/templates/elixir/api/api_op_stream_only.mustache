@@ -37,10 +37,10 @@
 {{/vendorExtensions.ex.examplesSpacer}}
 {{#vendorExtensions.ex.operationExamples}}
   {{{decidedDoc.docHeading}}} example: {{{decidedDoc.docSummary}}}
-  {{#exDescriptions}}
+  {{#decidedDoc.docDescriptions}}
 
-  {{{decidedDoc.docDescription}}}
-  {{/exDescriptions}}
+  {{{.}}}
+  {{/decidedDoc.docDescriptions}}
 
       {{{decidedDoc.docValue}}}
 {{#exBreaks}}
