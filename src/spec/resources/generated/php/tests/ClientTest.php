@@ -1346,7 +1346,7 @@ test('every way to create a client takes the default query parameters', function
         $client->request('GET', '/x');
         expect($transport->capturedUrl)->toBe('https://api.example.com/x?tenant=one');
     }
-});
+})->group('langphp970');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('the request method reports the call to the call hook with the operation id request and the path as the URL template', function (): void {

@@ -1045,6 +1045,7 @@ langgo160 | A per-call Cookie header is joined with the cookie of the authentica
 langgo161 | An expired access token with no refresh token fails with the OAuth 2 token error and sends no request, in the authorization code flow and the device flow.
 langgo162 | A field of an exploded object query parameter and another parameter of the same name are both sent, in declaration order.
 langgo163 | An empty object in a non-exploded form query is sent as an empty value.
+langgo970 | A fixed option of the operation wins over the option of the call
 langjava001 | Closing a client leaves a transport the caller injected open, so another client can reuse it.
 langjava002 | A default header the caller sets wins over the SDK header of the same name, whatever the case of the name.
 langjava003 | The sensitive header names the SDK masks are stored lowercased so that lookups ignore case.
@@ -1480,6 +1481,7 @@ langphp093 | The SDK version is one public constant, which the default user agen
 langphp094 | A 401 is replayed for a custom authenticator that can drop its access token, and not for one that holds none.
 langphp095 | Several cookie credentials are written in the order of the security requirement, and an empty Cookie header counts as absent.
 langphp096 | The replay after a 401 is part of the same call: it is retried under the retries of the call, like the first send.
+langphp970 | Every way to create a client takes the default query parameters
 langpython001 | Operation prose reaches the docstring verbatim.
 langpython002 | Path parameter doc carries the required label.
 langpython003 | Every constructor chains the given cause.

@@ -136,6 +136,7 @@ func TestRequestOption_RequestOptionNewCallSettingsReportsTheFirstInvalidOption(
 	}
 }
 
+// bhv: langgo970
 func TestRequestOption_AFixedOptionOfTheOperationWinsOverTheOptionOfTheCall(t *testing.T) {
 	t.Parallel()
 	settings, err := newCallSettings([]RequestOption{WithMaxRetries(3)}, WithMaxRetries(0))
