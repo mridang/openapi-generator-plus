@@ -884,7 +884,7 @@ async fn a_restored_token_needs_no_code_exchange_and_a_revoked_one_needs_a_new_e
     let sink = saved.clone();
     auth.set_token_listener(Some(Arc::new(move |token| {
         sink.lock().unwrap().push(token.refresh_token.map(|secret| secret.expose().to_string()));
-        Ok(())
+        Box::pin(std::future::ready(Ok(())))
     })));
 
     let headers = auth.try_auth_headers().await.expect("the refresh succeeds");

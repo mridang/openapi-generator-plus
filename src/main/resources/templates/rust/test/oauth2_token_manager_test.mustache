@@ -2142,7 +2142,7 @@ fn recording_listener() -> (TokenListener, Arc<Mutex<Vec<OAuth2Token>>>) {
     let sink = tokens.clone();
     let listener: TokenListener = Arc::new(move |token| {
         sink.lock().unwrap().push(token);
-        Ok(())
+        Box::pin(std::future::ready(Ok(())))
     });
     (listener, tokens)
 }
@@ -2243,7 +2243,9 @@ async fn an_error_of_the_token_listener_fails_the_call_and_keeps_the_token() {
     let manager = OAuth2TokenManager::new();
     manager.set_api_client(client.clone());
     manager.restore_token(saved_token("", Some("saved-refresh"))).await;
-    manager.set_token_listener(Some(Arc::new(|_| Err("the disk is full".into()))));
+    manager.set_token_listener(Some(Arc::new(|_| {
+        Box::pin(async { Err("the disk is full".into()) })
+    })));
     let url = "https://auth.example.com/token";
 
     let error = manager
@@ -2331,6 +2333,65 @@ async fn a_scope_set_shares_the_token_parameters_and_the_listener_and_is_restore
         .await
         .expect("the revocation succeeds");
     assert_eq!("token=tok1&token_type_hint=access_token", client.requests()[1].1);
+}
+
+/// A held token request, for a test that acts while it is in flight.
+fn held_client() -> Arc<HeldRefreshApiClient> {
+    Arc::new(HeldRefreshApiClient {
+        sessions: Mutex::new(Vec::new()),
+        arrived: tokio::sync::Notify::new(),
+        release: tokio::sync::Notify::new(),
+    })
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwotokenmgr956 */
+async fn a_token_restored_while_a_token_request_is_in_flight_is_the_session_that_is_kept() {
+    let client = held_client();
+    let manager = OAuth2TokenManager::new();
+    manager.set_api_client(client.clone());
+    let url = "https://auth.example.com/token";
+    let grant = client_credentials_form();
+
+    let (late, ()) = tokio::join!(manager.get_access_token(url, &grant), async {
+        client.arrived.notified().await;
+        /* The branches are polled in order: the restore starts before the answer is let go. */
+        tokio::join!(manager.restore_token(saved_token("restored", None)), async { client.release.notify_one() });
+    });
+
+    assert_eq!("old-session", late.expect("the running call gets its answer"));
+    assert_eq!("restored", manager.get_access_token(url, &grant).await.expect("the restored token is used"));
+    assert_eq!("", manager.refresh_token().await);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwotokenmgr957 */
+async fn a_call_that_waited_for_a_revocation_does_not_refresh_with_the_revoked_refresh_token() {
+    let client = held_client();
+    let manager = OAuth2TokenManager::new();
+    manager.set_api_client(client.clone());
+    manager.restore_token(saved_token("", Some("revoked"))).await;
+    /* The params hold the refresh token as it was before the revocation. */
+    let grant = HashMap::from([
+        ("grant_type".to_string(), "refresh_token".to_string()),
+        ("refresh_token".to_string(), "revoked".to_string()),
+    ]);
+    let none = HashMap::new();
+
+    let (revoked, waited) = tokio::join!(manager.revoke_token("https://auth.example.com/revoke", &none, &none), async {
+        client.arrived.notified().await;
+        let (waited, ()) = tokio::join!(manager.get_access_token("https://auth.example.com/token", &grant), async {
+            client.release.notify_one();
+            client.release.notify_one();
+        });
+        waited
+    });
+
+    revoked.expect("the revocation succeeds");
+    let error = waited.expect_err("the session was revoked");
+    assert!(error.downcast_ref::<OAuth2TokenException>().is_some(), "{}", error);
+    assert_eq!("The access token has expired and no refresh token is held", error.to_string());
+    assert_eq!(1, client.sessions.lock().unwrap().len());
 }
 
 {{#decided.clientWhen.hasOAuth2DeviceAuthorization}}

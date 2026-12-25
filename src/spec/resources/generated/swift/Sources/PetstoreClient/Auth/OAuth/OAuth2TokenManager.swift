@@ -48,6 +48,12 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   /// Set once an explicit ``exchange(tokenURL:params:extraHeaders:idTokenCheck:)`` succeeds
   /// or a token is restored, and cleared by a revocation.
   private var _exchanged: Bool = false
+  /// Set when a revocation ended the session, until a token is kept again.
+  private var revoked: Bool = false
+  /// Counts the sessions ``restoreToken(_:)`` put in place. A request in flight
+  /// belongs to the session it started in, so its answer is kept only while this
+  /// has not changed.
+  private var generation: Int = 0
   /// Set by ``stop()``; every later token request fails with ``OAuth2TokenException/stopped``.
   private var _stopped: Bool = false
   /// The scope set this manager caches the token of, empty for the configured scopes.
@@ -61,6 +67,8 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   /// In-flight refresh task, if any. While non-nil, concurrent callers await
   /// its result instead of starting another refresh.
   private var inflightRefresh: _Concurrency.Task<String, Error>?
+  /// The ``generation`` that ``inflightRefresh`` started in.
+  private var inflightGeneration: Int = 0
   /// Ends when the exchange or the revocation that is running has ended, if one
   /// is. It never runs together with a refresh: the later one waits for this or
   /// for ``inflightRefresh``.
@@ -170,7 +178,9 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   }
 
   /// Replaces the session with a token saved earlier. A token with scopes
-  /// becomes the token of that scope set. The listener is not told.
+  /// becomes the token of that scope set. The listener is not told. The answer of
+  /// a token request in flight serves the call that asked for it and never
+  /// replaces the restored token.
   public func restoreToken(_ token: OAuth2Token) {
     let manager = token.scopes.isEmpty ? self : forScopes(token.scopes)
     manager.lock.withLock {
@@ -178,6 +188,8 @@ public final class OAuth2TokenManager: @unchecked Sendable {
       manager._refreshToken = token.refreshToken?.expose() ?? ""
       manager.tokenExpiry = token.expiresAt.map { .restored($0) }
       manager._exchanged = true
+      manager.revoked = false
+      manager.generation += 1
     }
   }
 
@@ -198,8 +210,9 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   ) async throws {
     try requireRunning()
     try await exclusively {
-      let (token, hint) = lock.withLock {
-        _refreshToken.isEmpty ? (accessToken, "access_token") : (_refreshToken, "refresh_token")
+      let (token, hint, started) = lock.withLock {
+        _refreshToken.isEmpty
+          ? (accessToken, "access_token", generation) : (_refreshToken, "refresh_token", generation)
       }
       if !token.isEmpty {
         var form = params
@@ -208,10 +221,12 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         _ = try await postForm(url: revocationURL, params: form, extraHeaders: extraHeaders)
       }
       lock.withLock {
+        guard generation == started else { return }
         accessToken = ""
         _refreshToken = ""
         tokenExpiry = nil
         _exchanged = false
+        revoked = true
       }
     }
     let (managers, client) = lock.withLock { (Array(scoped.values), apiClient) }
@@ -276,7 +291,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
      * a small enum that the surrounding async code can dispatch on. */
     enum FastPath {
       case cached(String)
-      case existing(_Concurrency.Task<String, Error>)
+      case existing(_Concurrency.Task<String, Error>, isCurrent: Bool)
       case exchanging(_Concurrency.Task<String, Error>)
       case start(_Concurrency.Task<String, Error>)
     }
@@ -291,22 +306,24 @@ public final class OAuth2TokenManager: @unchecked Sendable {
           return .cached(accessToken)
         }
         if let existing = inflightRefresh {
-          return .existing(existing)
+          return .existing(existing, isCurrent: inflightGeneration == generation)
         }
         if let exchange = inflightExchange {
           return .exchanging(exchange)
         }
-        let currentRefreshToken = _refreshToken
+        let session = HeldSession(
+          refreshToken: _refreshToken, revoked: revoked, generation: generation)
         let task = _Concurrency.Task<String, Error> { [self] in
           try await performRefresh(
             tokenURL: tokenURL,
             refreshURL: refreshURL ?? tokenURL,
             params: params,
             extraHeaders: extraHeaders,
-            currentRefreshToken: currentRefreshToken
+            session: session
           )
         }
         inflightRefresh = task
+        inflightGeneration = generation
         return .start(task)
       }
 
@@ -316,14 +333,45 @@ public final class OAuth2TokenManager: @unchecked Sendable {
       switch outcome {
       case .cached(let token):
         return token
-      case .existing(let task), .start(let task):
-        return try await Self.wait(for: task)
+      case .start(let task):
+        do {
+          return try await Self.wait(for: task)
+        } catch let failure as ListenerFailure {
+          throw failure.error
+        }
+      case .existing(let task, let isCurrent):
+        /* An error of the listener belongs to the call that started the
+         * request, and an answer to a session that was restored over to the
+         * calls of that session: this call looks again at what is held. */
+        do {
+          let token = try await Self.wait(for: task)
+          if isCurrent {
+            return token
+          }
+        } catch let error
+          where !(error is CancellationError) && (!isCurrent || error is ListenerFailure)
+        {
+          continue
+        }
       case .exchanging(let exchange):
         /* Whatever became of the exchange, its caller is told; this call
          * looks again at the session it left. */
         _ = try await Self.wait(for: exchange)
       }
     }
+  }
+
+  /// The session a token request starts from, read when it is its turn.
+  private struct HeldSession {
+    let refreshToken: String
+    let revoked: Bool
+    let generation: Int
+  }
+
+  /// An error of the token listener, which only the call that started the token
+  /// request reports.
+  private struct ListenerFailure: Error {
+    let error: Error
   }
 
   /// Waits for a shared refresh without tying the caller to it: when the
@@ -398,7 +446,10 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   /// (RFC 6749 section 6 and 3.2.1: `client_id`/`client_secret` copied from
   /// `params` and the same `extraHeaders`); on any failure other than
   /// cancellation the original grant is re-run at `tokenURL`. A refresh
-  /// grant in `params` is posted exactly once. The listener is told of the
+  /// grant in `params` is posted exactly once, with the refresh token held now
+  /// and not one its caller read earlier; without one, or after a revocation,
+  /// nothing is sent. When a token was restored meanwhile the answer is returned
+  /// but not kept, and the listener is not told. The listener is told of the
   /// token once it is kept; its error is thrown unchanged and starts no
   /// fallback. Always clears ``inflightRefresh`` before returning so the next
   /// call is unblocked.
@@ -407,16 +458,27 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     refreshURL: String,
     params: [String: String],
     extraHeaders: [String: String],
-    currentRefreshToken: String
+    session: HeldSession
   ) async throws -> String {
     defer {
       lock.withLock { inflightRefresh = nil }
     }
-    let token = try await obtainToken(
+    let result = try await obtainToken(
       tokenURL: tokenURL, refreshURL: refreshURL, params: params, extraHeaders: extraHeaders,
-      currentRefreshToken: currentRefreshToken)
-    try await settings.listener?(token)
-    return token.accessToken.expose()
+      session: session)
+    let kept: OAuth2Token? = lock.withLock {
+      guard generation == session.generation else { return nil }
+      apply(result)
+      return snapshot()
+    }
+    if let kept {
+      do {
+        try await settings.listener?(kept)
+      } catch {
+        throw ListenerFailure(error: error)
+      }
+    }
+    return result.accessToken
   }
 
   private func obtainToken(
@@ -424,12 +486,23 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     refreshURL: String,
     params: [String: String],
     extraHeaders: [String: String],
-    currentRefreshToken: String
-  ) async throws -> OAuth2Token {
-    if !currentRefreshToken.isEmpty && params["grant_type"] != "refresh_token" {
+    session: HeldSession
+  ) async throws -> TokenResult {
+    if params["grant_type"] == "refresh_token" {
+      var current = params
+      if session.revoked || !session.refreshToken.isEmpty {
+        current["refresh_token"] = session.refreshToken
+      }
+      guard current["refresh_token"]?.isEmpty == false else {
+        throw OAuth2TokenException.invalidResponse(
+          "The access token has expired and no refresh token is held")
+      }
+      return try await requestToken(tokenURL: tokenURL, params: current, extraHeaders: extraHeaders)
+    }
+    if !session.refreshToken.isEmpty {
       var refreshParams: [String: String] = [
         "grant_type": "refresh_token",
-        "refresh_token": currentRefreshToken,
+        "refresh_token": session.refreshToken,
       ]
       if let clientId = params["client_id"] {
         refreshParams["client_id"] = clientId
@@ -438,12 +511,8 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         refreshParams["client_secret"] = clientSecret
       }
       do {
-        let result = try await requestToken(
+        return try await requestToken(
           tokenURL: refreshURL, params: refreshParams, extraHeaders: extraHeaders)
-        return lock.withLock {
-          apply(result)
-          return snapshot()
-        }
       } catch let cancellation as CancellationError {
         throw cancellation
       } catch {
@@ -452,12 +521,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
       }
     }
 
-    let result = try await requestToken(
-      tokenURL: tokenURL, params: params, extraHeaders: extraHeaders)
-    return lock.withLock {
-      apply(result)
-      return snapshot()
-    }
+    return try await requestToken(tokenURL: tokenURL, params: params, extraHeaders: extraHeaders)
   }
 
   /// Posts `params` verbatim to `tokenURL` and replaces the whole session
@@ -476,7 +540,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   /// the session is replaced; when it throws, the previous session is kept
   /// and the error propagates. OpenID Connect uses it to validate the id_token.
   /// The listener is told of the new session; its error is thrown and the
-  /// session is kept.
+  /// session is kept. A token restored while the exchange ran is kept instead.
   public func exchange(
     tokenURL: String,
     params: [String: String],
@@ -485,17 +549,22 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   ) async throws {
     try requireRunning()
     try await exclusively {
+      let started = lock.withLock { generation }
       let result = try await requestToken(
         tokenURL: tokenURL, params: params, extraHeaders: extraHeaders)
       try idTokenCheck?(result.idToken)
-      let token = lock.withLock {
+      let kept: OAuth2Token? = lock.withLock {
+        guard generation == started else { return nil }
         self.accessToken = result.accessToken
         self._refreshToken = result.refreshToken ?? ""
         self.tokenExpiry = expiry(of: result)
         self._exchanged = true
+        self.revoked = false
         return snapshot()
       }
-      try await settings.listener?(token)
+      if let kept {
+        try await settings.listener?(kept)
+      }
     }
   }
 
@@ -589,6 +658,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   /// the first fetch treat it.
   private func apply(_ result: TokenResult) {
     self.accessToken = result.accessToken
+    self.revoked = false
     if let refreshToken = result.refreshToken {
       self._refreshToken = refreshToken
     }

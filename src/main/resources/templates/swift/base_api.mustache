@@ -632,17 +632,22 @@ public class BaseApi: @unchecked Sendable {
     }
 
     /// The headers a renewed token gives for the replay after a 401, or nil when the renewal failed or gave
-    /// none: a failed renewal leaves the 401 as it is, but a cancelled caller is never turned into it.
+    /// none: a renewal the SDK fails leaves the 401 as it is. Any other error, the caller's own of a token
+    /// listener or a token provider or their cancellation, is thrown unchanged.
     private static func renewedHeaders(_ invalidating: AccessTokenInvalidating) async throws -> [String: String]? {
         do {
             let fresh = try await invalidating.authHeaders()
             return fresh.isEmpty ? nil : fresh
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch {
+        } catch where isSDKError(error) {
             try {{builtin.Task}}.checkCancellation()
             return nil
         }
+    }
+
+    /// Whether the SDK raised this error, and not the caller's own code.
+    static func isSDKError(_ error: Error) -> Bool {
+        return error is any {{rootErrorClassName}} || error is ConfigurationException
+            || error is OAuth2AuthorizationCodeException
     }
 
     /// The answer of a challenge authenticator (HTTP Digest) for a request, or
