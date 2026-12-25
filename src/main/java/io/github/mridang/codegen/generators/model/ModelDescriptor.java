@@ -447,6 +447,7 @@ public final class ModelDescriptor {
     private final boolean composedNamesClaimFields;
     private final boolean fieldsDropLeadingUnderscore;
     private final Set<String> reservedMembers;
+    private final Set<String> unionMembers;
     private final Set<String> unreservedFields;
     private final boolean alwaysQualifyBuiltins;
     private final Set<String> enumMemberClashes;
@@ -763,6 +764,7 @@ public final class ModelDescriptor {
         this.composedNamesClaimFields = b.composedNamesClaimFields;
         this.fieldsDropLeadingUnderscore = b.fieldsDropLeadingUnderscore;
         this.reservedMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedMembers));
+        this.unionMembers = Collections.unmodifiableSet(new HashSet<>(b.unionMembers));
         this.unreservedFields = Collections.unmodifiableSet(new HashSet<>(b.unreservedFields));
         this.alwaysQualifyBuiltins = b.alwaysQualifyBuiltins;
         this.enumMemberClashes = Collections.unmodifiableSet(new HashSet<>(b.enumMemberClashes));
@@ -1461,6 +1463,14 @@ public final class ModelDescriptor {
      */
     public boolean enumMembersShareTypeScope() {
         return enumMembersShareTypeScope;
+    }
+
+    /**
+     * The member names a discriminated union hands down to the models that extend it. A property of such
+     * a model that has the name takes the suffix {@code Value}; any other model keeps it (D1103).
+     */
+    public Set<String> unionMembers() {
+        return unionMembers;
     }
 
     /** The member names a model inherits, which a property name may not take. */
@@ -2896,6 +2906,7 @@ public final class ModelDescriptor {
         private boolean composedNamesClaimFields = true;
         private boolean fieldsDropLeadingUnderscore;
         private final Set<String> reservedMembers = new HashSet<>();
+        private final Set<String> unionMembers = new HashSet<>();
         private final Set<String> unreservedFields = new HashSet<>();
         private boolean alwaysQualifyBuiltins;
         private final Set<String> enumMemberClashes = new HashSet<>();
@@ -3529,6 +3540,11 @@ public final class ModelDescriptor {
 
         public Builder primitiveUnionMembers(boolean listed) {
             this.primitiveUnionMembers = listed;
+            return this;
+        }
+
+        public Builder unionMembers(Set<String> names) {
+            unionMembers.addAll(names);
             return this;
         }
 
