@@ -334,7 +334,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
           if (calls.count == 1) {
             return new ApiHttpResponse(
                 200,
-                "{\"access_token\":\"at\",\"expires_in\":0}",
+                "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":0}",
                 ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
@@ -350,7 +350,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     assertEquals(400, ex.getStatusCode());
     assertEquals("invalid_grant", ex.getCode());
     String sent = java.util.Objects.requireNonNull(capturedBody.get());
-    assertTrue(sent.matches("(.*&)?refresh_token=(&.*)?"), "unexpected refresh body: " + sent);
+    assertTrue(sent.contains("&refresh_token=rt&"), "unexpected refresh body: " + sent);
+    assertEquals(2, calls.count);
   }
 
   @Test
@@ -815,7 +816,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
           bodies.add(body != null ? body.toString() : "");
           return new ApiHttpResponse(
               200,
-              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":3600}",
               ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
@@ -995,12 +996,11 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     auth.exchangeCode("code-1");
     auth.exchangeCode("code-2");
     auth.invalidateAccessToken();
+    /* The old refresh token is gone and the new session has none, so nothing is sent. */
     assertThrowsExactly(
-        com.example.petstore.errors.OAuth2ServerException.class, auth::getAuthHeaders);
+        com.example.petstore.errors.OAuth2TokenException.class, auth::getAuthHeaders);
 
-    String refresh = bodies.get(bodies.size() - 1);
-    assertTrue(refresh.contains("grant_type=refresh_token"), refresh);
-    assertFalse(refresh.contains("refresh_token=r1"), refresh);
+    assertEquals(2, bodies.size());
   }
 
   @Test
