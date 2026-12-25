@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.files.GenerationThreads;
 import java.io.File;
 import io.swagger.parser.OpenAPIParser;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.parser.core.models.AuthorizationValue;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import java.io.IOException;
@@ -170,6 +171,8 @@ public final class GenerationRun {
 
         @Nullable private String auth;
 
+        @Nullable private ReferenceOrigins refOrigins;
+
         private boolean generateMetadata = true;
 
         private boolean cleanOutput;
@@ -226,6 +229,19 @@ public final class GenerationRun {
         }
 
         /**
+         * Sets the origins a reference to another document may name, next to the origin of the document itself. Left
+         * unset, a reference may name any origin.
+         *
+         * @param list origins separated by commas, such as {@code https://schemas.example.com}; empty for none
+         * @return these options
+         * @throws IllegalArgumentException when an entry is not a scheme, a host and an optional port
+         */
+        public Options allowedRefOrigins(String list) {
+            this.refOrigins = ReferenceOrigins.of(list);
+            return this;
+        }
+
+        /**
          * Sets whether the {@code .openapi-generator} folder is written. It is by default.
          *
          * @param value true to write it
@@ -267,11 +283,18 @@ public final class GenerationRun {
      * @param jobs the languages
      * @param options what the languages have in common
      * @return one outcome per job
-     * @throws IllegalArgumentException when the options of the languages cannot share one JVM
+     * @throws IllegalArgumentException when the options of the languages cannot share one JVM, or when the document
+     *     refers to an origin that {@link Options#allowedRefOrigins} does not name
      */
     public static List<LanguageOutcome> run(String spec, List<Job> jobs, Options options) {
         refuseMixedUnicodeIdentifiers(jobs);
         sizeNameCaches();
+        final ReferenceOrigins refOrigins = options.refOrigins;
+        if (refOrigins != null) {
+            SpecDocuments.raiseYamlCodePointLimit();
+            final List<AuthorizationValue> auth = AuthParser.parse(options.auth);
+            refOrigins.check(spec, auth == null ? List.of() : auth);
+        }
         SpecDocuments.remember(spec, AuthParser.parse(options.auth));
         Path stub = null;
         try {

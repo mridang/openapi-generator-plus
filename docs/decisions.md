@@ -1893,6 +1893,22 @@ No language is left out. What differs is what each one already has to tell absen
 
 **Consequences.** `TemplatesStayThinTest.aFlagHandedOverAsAListAddsABlockAndNothingElse` checks Elixir, Kotlin, Rust and Swift. The other eight languages still choose single lines this way and are not checked yet. The generated SDKs do not change.
 
+## D980: An allow-list of origins for external references
+
+**Context.** swagger-parser fetches whatever URL a `$ref` names, so a document from someone else makes a run connect to any host it likes, one inside the user's network included ([#958](https://github.com/mridang/openapi-generator-plus/issues/958)). Kiota has `AllowedExternalOriginsStreamLoader`.
+
+**Options considered.** (1) The `safelyResolveURL` option and the allow-list of swagger-parser. The configurator of OpenAPI Generator builds the parse options itself and has no setting for them, a private address that is allowed by name is needed for internal schemas, and a redirect between two hosts of one scheme is followed by the JDK without a check. (2) A generator option in the configuration file. It is read after the document was parsed, which is too late. (3) An option of the command line, checked before the parser runs.
+
+**Decision.** Option 3, `--allowed-ref-origins`.
+
+- An entry is exactly a scheme (`http` or `https`), a host and an optional port. There is no wildcard and no path, because an origin is what decides who answers.
+- The origin of the input is always allowed. A document from a URL cannot name a file.
+- `ReferenceOrigins` follows the references as the parser does: the aliases of YAML, `$self` in 3.2, `$id` in 3.1, the mapping of a discriminator, and each redirect. It reads a reference wherever it is written, because another reference can point there.
+- The check fails closed. What it cannot read, and a reference that is not a URI, ends the run. It also runs with `--skip-validate-spec`.
+- Without the option nothing changes.
+
+**Consequences.** This is a setting of the generator, so it is the same for the twelve SDKs and no generated file changes; `ReferenceOriginsTest` runs all twelve generators against a refused origin. The allowed documents are fetched twice, once by the check and once by the parser, so an allowed host that answers differently the second time is not caught: naming a host is trusting it. The stock command line does not know the option and refuses it, so it is never ignored in silence.
+
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), and D980 to D982, which are the platform gaps (D983 to D989 are held for that work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

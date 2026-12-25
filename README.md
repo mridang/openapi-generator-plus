@@ -42,6 +42,8 @@ java -cp "./codegen-plus.jar:./openapi-generator-cli.jar" \
   --input-spec spec.json --output client --generator-name java-plus
 ```
 
+`io.github.mridang.codegen.Main` in place of `org.openapitools.codegen.OpenAPIGenerator` is the command line of the image and of the native binary. It takes the same arguments, several generators in one run, and `--allowed-ref-origins`, which the stock class refuses as an unknown option.
+
 ## Usage
 
 Mount your working directory and pass the usual `generate` arguments:
@@ -61,6 +63,7 @@ The key arguments are:
 * `--output`: the directory the SDK is written to.
 * `--config`: an optional YAML file of generator options. Each language accepts its own options, which are listed on its page.
 * `--openapi-normalizer "RULE=VALUE,..."`: an optional string that configures the normalizer rules. Besides `FILTER_PATHS` (regular expressions, comma-separated), operations can be filtered with `FILTER_METHODS`, `EXCLUDE_METHODS`, `FILTER_TAGS` and `EXCLUDE_TAGS`, each taking a `|`-separated list, for example `FILTER_METHODS=get|head,EXCLUDE_TAGS=admin|internal`. See the rule table in [docs/how-it-works.md](docs/how-it-works.md).
+* `--allowed-ref-origins "ORIGIN,..."`: an optional list of the origins an external `$ref` may name, for a specification you did not write. The run fails before it contacts any other origin. See [Limiting external references](docs/how-it-works.md#limiting-external-references).
 
 Two options are accepted by every generator:
 
