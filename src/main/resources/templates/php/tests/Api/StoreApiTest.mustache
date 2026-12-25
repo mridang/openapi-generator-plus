@@ -74,7 +74,7 @@ function newHeaderCapturingStoreApi(): array
         {
         }
 
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \{{invokerPackage}}\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \{{invokerPackage}}\ApiHttpResponse
         {
             $this->captured->headers = $headers;
             return new \{{invokerPackage}}\ApiHttpResponse(200, '{}', new ResponseHeaders(['Content-Type' => 'application/json']));
@@ -98,7 +98,7 @@ test('an operation uses the first scheme of its security requirement that the cl
         {
         }
 
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \{{invokerPackage}}\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \{{invokerPackage}}\ApiHttpResponse
         {
             $this->captured['headers'] = $headers;
 
@@ -213,7 +213,7 @@ test('place order without an argument sends no body', function (): void {
         {
         }
 
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \{{invokerPackage}}\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \{{invokerPackage}}\ApiHttpResponse
         {
             $this->captured['body'] = $body;
             $this->captured['headers'] = $headers;
@@ -426,7 +426,7 @@ function newCapturingStoreApi(): array
         {
         }
 
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \{{invokerPackage}}\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \{{invokerPackage}}\ApiHttpResponse
         {
             $this->captured->url = $url;
             $this->captured->headers = $headers;
@@ -677,7 +677,7 @@ test('an operation whose parameters are all optional runs with no arguments and 
         {
         }
 
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \{{invokerPackage}}\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \{{invokerPackage}}\ApiHttpResponse
         {
             $this->captured['url'] = $url;
 
@@ -762,7 +762,7 @@ function newMethodRecordingStoreApi(): array
         {
         }
 
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \{{invokerPackage}}\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \{{invokerPackage}}\ApiHttpResponse
         {
             $this->recorded->methods[] = $method;
             $this->recorded->urls[] = $url;

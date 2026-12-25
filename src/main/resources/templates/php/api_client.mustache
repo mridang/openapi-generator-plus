@@ -31,10 +31,6 @@ interface ApiClient
      *                                          meant for the API and must not reach another host such
      *                                          as an identity provider ({@see OAuth2TokenManager},
      *                                          OpenID Connect discovery).
-     * @param list<string>          $omitDefaultHeaders names, in any case, of the transport default headers
-     *                                          to leave off this one request. It comes from the
-     *                                          `omitHeaders` option of a call; the headers passed with
-     *                                          the request are sent whatever their name.
      */
     public function sendRequest(
         string $method,
@@ -43,7 +39,6 @@ interface ApiClient
         mixed $body,
         bool $noRedirect = false,
         bool $noDefaultHeaders = false,
-        array $omitDefaultHeaders = [],
     ): ApiHttpResponse;
 
     /**
