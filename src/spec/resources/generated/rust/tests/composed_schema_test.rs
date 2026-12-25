@@ -272,6 +272,7 @@ fn match_with_calls_the_closure_of_the_variant_the_union_holds_and_returns_its_r
 
 /* An anyOf is a struct with one field per variant, so one can be built with none of them. */
 #[test]
+/* bhv: unions1102 */
 fn match_with_on_an_any_of_built_with_no_variant_fails_and_names_the_union() {
     let empty = TreatmentRecord {
         surgery: None,
