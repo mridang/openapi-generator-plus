@@ -4065,7 +4065,7 @@ func TestPetApi_ACallWithARequestURLIsSentThereAndReturnsTheTypedModel(t *testin
 	t.Parallel()
 	server := recordPets(t)
 	api := controlledPetApi(t, server, nil, nil)
-	pet, err := api.GetPetById(context.Background(), 1, nil, petstore.WithRequestURL(server.URL+"/saved/link?token=a%2Fb"), petstore.WithRawQuery("extra=1"))
+	pet, err := api.GetPetById(context.Background(), 1, nil, petstore.WithRequestURL(server.URL+"/saved/link?token=a%2Fb#part"), petstore.WithRawQuery("extra=1"))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -4212,6 +4212,12 @@ func TestPetApi_TheAsRequestMethodReturnsTheRequestOfTheCallAndSendsNothing(t *t
 	empty, err := api.GetPetByIdAsRequest(context.Background(), 7, nil)
 	if err != nil || empty.Body != nil {
 		t.Errorf("expected no body on a GET, got %v and %v", empty, err)
+	}
+	/* An event stream has the headers its first request goes out with. */
+	store := petstore.NewStoreApi(client, nil, nil, petstore.Credentials{})
+	events, err := store.WatchNoticesStreamAsRequest(context.Background(), petstore.WithLastEventID("e7"))
+	if err != nil || events.Headers["Accept"] != "text/event-stream" || events.Headers["Cache-Control"] != "no-cache" || events.Headers["Last-Event-ID"] != "e7" {
+		t.Errorf("expected the headers of an event stream, got %v and %v", events, err)
 	}
 	if _, err := api.GetPetByIdAsRequest(context.Background(), 7, nil, petstore.WithTimeout(0)); !errors.Is(err, petstore.ErrInvalidTimeout) {
 		t.Errorf("expected the arguments to be checked, got %v", err)

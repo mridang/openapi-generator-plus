@@ -43,6 +43,15 @@ class PythonOperationViewTest {
     }
 
     @Test
+    void onlyAStreamOperationBuildsItsRequestWithTheStreamSettings() {
+        assertEquals(List.of(), view().streamOptionsParameters());
+        assertEquals("call", view().buildRequestArguments());
+        decorators.put("streamOnly", true);
+        assertEquals(List.of("stream_options: Optional[StreamOptions] = None"), view().streamOptionsParameters());
+        assertEquals("call, stream_options", view().buildRequestArguments());
+    }
+
+    @Test
     void theStreamFlagsChooseTheBlocksAndInvokers() {
         assertEquals("json_lines", view().streamInvoker());
         assertEquals("result", view().resultInvoker());

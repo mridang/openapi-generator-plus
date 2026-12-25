@@ -222,12 +222,42 @@ module {{moduleName}}
     #
     # @api private
     # @param method [Symbol, String] the HTTP method in any case
+    # @param omitted [Array<String>] the default headers the call leaves out
     # @return [String, nil]
-    def idempotency_header_for(method)
-      name = @transport_options.idempotency_header
-      return nil if name.nil? || SAFE_METHODS.include?(method.to_s.upcase)
+    def idempotency_header_for(method, omitted = [])
+      return nil if SAFE_METHODS.include?(method.to_s.upcase)
 
-      header?(@transport_options.default_headers, name) ? nil : name
+      unless_default(@transport_options.idempotency_header, omitted)
+    end
+
+    # The name of the header that carries the attempt number: +nil+ when the
+    # options name none or a transport default header has that name.
+    #
+    # @api private
+    # @param omitted [Array<String>] the default headers the call leaves out
+    # @return [String, nil]
+    def attempt_header_for(omitted = [])
+      unless_default(@transport_options.attempt_header, omitted)
+    end
+
+    # Whether the bodies of a call are gzipped. A default +Content-Encoding+
+    # header says that the caller encodes them already.
+    #
+    # @api private
+    # @param omitted [Array<String>] the default headers the call leaves out
+    # @return [Boolean]
+    def compresses_requests?(omitted = [])
+      @transport_options.compress_requests && !unless_default('Content-Encoding', omitted).nil?
+    end
+
+    # +headers+ without those that +names+ lists, in any case.
+    #
+    # @api private
+    # @param headers [Hash{String => String}] the headers
+    # @param names [Array<String>] the names to leave out
+    # @return [Hash{String => String}]
+    def self.without_headers(headers, names)
+      headers.reject { |name, _value| names.any? { |omitted| omitted.casecmp?(name.to_s) } }
     end
 
     # Create a client with default transport settings.
@@ -285,20 +315,26 @@ module {{moduleName}}
     #   headers are not added. Used for the OAuth2 token and OIDC discovery
     #   requests, which go to the identity provider and must not carry the
     #   credentials meant for the API (F860).
+    # @param omit_default_headers [Array<String>] the names, in any case, of the
+    #   transport's default headers to leave off this call
+    # @param plain_body [Proc, nil] for a compressed +body+: returns the body as it
+    #   was before. When the server answers {{{requestControls.plainBodyStatus}}}, it is sent once in place of
+    #   +body+, without +Content-Encoding+; that is not a retry
     # @param cancellation_token [CancellationToken, nil] cancels this call alone, in
     #   addition to the transport's own token
     # @param on_retry [Proc, nil] called with a {RetryInfo} before the wait of
     #   each retry; an error it raises is swallowed
     # @return [ApiHttpResponse] the HTTP response
     def send_request(method, url, headers, body, no_redirect: false, retry_headers: nil, no_default_headers: false,
-                     timeout: nil, max_retries: nil, cancellation_token: nil, on_retry: nil)
+                     timeout: nil, max_retries: nil, cancellation_token: nil, on_retry: nil, omit_default_headers: [], plain_body: nil)
       validate_header_values!(headers)
-      validate_header_values!(@transport_options.default_headers) unless no_default_headers
+      defaults = default_headers_for(no_default_headers, omit_default_headers)
+      validate_header_values!(defaults)
       enter_request
       begin
         with_client_cancellation(cancellation_token) do
-          perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
-                          max_retries, guarded_notice(on_retry, cancellation_token))
+          perform_request(method, url, headers, body, no_redirect, retry_headers, defaults, timeout,
+                          max_retries, guarded_notice(on_retry, cancellation_token), plain_body)
         end
       ensure
         leave_request
@@ -324,6 +360,8 @@ module {{moduleName}}
     # @param no_redirect [Boolean] when true, do not follow redirects
     # @param retry_headers [Proc, nil] returns the complete headers of a retry
     # @param no_default_headers [Boolean] when true, the transport's default headers are not added
+    # @param omit_default_headers [Array<String>] the names of the default headers to leave off, as for {#send_request}
+    # @param plain_body [Proc, nil] returns the body before its compression, as for {#send_request}
     # @param timeout [Numeric, false, nil] the timeout in milliseconds up to the
     #   response headers of this call alone; nil keeps the transport's, false lifts it
     # @param max_retries [Integer, nil] the retry count of this call alone
@@ -334,16 +372,17 @@ module {{moduleName}}
     # @return [ApiStreamResponse] the status, the response headers and the open body
     # @raise [Errors::NetworkException] if the request fails before the headers
     def send_streaming(method, url, headers, body, no_redirect: false, retry_headers: nil, no_default_headers: false,
-                       timeout: nil, max_retries: nil, idle_timeout: nil, on_retry: nil)
+                       timeout: nil, max_retries: nil, idle_timeout: nil, on_retry: nil, omit_default_headers: [], plain_body: nil)
       validate_header_values!(headers)
-      validate_header_values!(@transport_options.default_headers) unless no_default_headers
+      defaults = default_headers_for(no_default_headers, omit_default_headers)
+      validate_header_values!(defaults)
       idle_ms = idle_timeout.nil? ? @transport_options.idle_timeout : TransportOptions.validate_idle_timeout!(idle_timeout)
       enter_request
       handed_over = false
       begin
         response = with_client_cancellation do
-          perform_stream(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
-                         max_retries, idle_ms, guarded_notice(on_retry))
+          perform_stream(method, url, headers, body, no_redirect, retry_headers, defaults, timeout,
+                         max_retries, idle_ms, guarded_notice(on_retry), plain_body)
         end
         handed_over = true
         # The body is part of the call: the client-level token stays bound to it
@@ -496,12 +535,42 @@ module {{moduleName}}
     end
     private_class_method :http_date
 
+    # Writes the parts of a multipart body, a Hash or an ordered list of parts, as
+    # the one body that is sent, and names its boundary in the headers.
+    #
+    # @api private
+    # @param headers [Hash{String => String}] the headers of the request
+    # @param body [Hash, ValueSerializer::OrderedParts] the parts
+    # @return [Array(Hash{String => String}, String)] the headers and the body, a {BodySource} when a part is one
+    def write_multipart(headers, body)
+      boundary = SecureRandom.uuid
+      # A multipart type the caller declared (multipart/related, say) keeps its subtype.
+      declared = (headers.find { |name, _value| name.to_s.casecmp?('Content-Type') } || [nil, ''])[1].to_s
+      subtype = declared.split(';').first.to_s.strip
+      subtype = 'multipart/form-data' unless subtype.match?(%r{\Amultipart/[#A-Za-z0-9!$&^_.+-]+\z})
+      merged = self.class.without_headers(headers, ['Content-Type'])
+      merged['Content-Type'] = "#{subtype}; boundary=#{boundary}"
+      written = body.is_a?(ValueSerializer::OrderedParts) ? build_ordered_multipart_body(body.parts, boundary) : build_multipart_body(body, boundary)
+      [merged, written]
+    end
+
     private
+
+    # The default headers that go out with one call.
+    def default_headers_for(none, omitted)
+      none ? {} : self.class.without_headers(@transport_options.default_headers, omitted)
+    end
+
+    # +name+, or nil when a default header of the transport that the call does not
+    # leave out has it.
+    def unless_default(name, omitted)
+      name unless name.nil? || header?(default_headers_for(false, omitted), name)
+    end
 
     # The body of {#send_request}: one call, every redirect hop and retry
     # included, while the request is counted as in flight.
-    def perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout, max_retries,
-                        on_retry = nil)
+    def perform_request(method, url, headers, body, no_redirect, retry_headers, defaults, timeout, max_retries,
+                        on_retry = nil, plain_body = nil)
       # The timeout is one budget for the whole call: every redirect hop and
       # every retry is sent with what is left of it, measured on the monotonic
       # clock.
@@ -512,8 +581,8 @@ module {{moduleName}}
       deadline = seconds ? (@clock.monotonic + seconds.to_f).to_f : nil
 
       Thread.current[HeadSignal::RAW_HEAD_KEY] = nil
-      response = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers,
-                                       timeout_ms, max_retries || @transport_options.max_retries, nil, on_retry)
+      response = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, defaults,
+                                       timeout_ms, max_retries || @transport_options.max_retries, nil, on_retry, plain_body)
       raw_head = Thread.current[HeadSignal::RAW_HEAD_KEY]
       Thread.current[HeadSignal::RAW_HEAD_KEY] = nil
       raw_lines = raw_head && raw_head[0] == response.status.to_i ? raw_head[1] : nil
@@ -568,14 +637,15 @@ module {{moduleName}}
 
     # The body of {#send_streaming}: the header phase of a call, then the open
     # stream.
-    def perform_stream(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout, max_retries,
-                       idle_ms, on_retry = nil)
+    def perform_stream(method, url, headers, body, no_redirect, retry_headers, defaults, timeout, max_retries,
+                       idle_ms, on_retry = nil, plain_body = nil)
       timeout_ms = timeout == false ? nil : (timeout || @transport_options.timeout)
       seconds = timeout_ms ? timeout_ms.to_f / 1000.0 : nil
       deadline = seconds ? (@clock.monotonic + seconds.to_f).to_f : nil
 
-      hop = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers,
-                                  timeout_ms, max_retries || @transport_options.max_retries, StreamSpec.new(idle_ms), on_retry)
+      hop = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, defaults,
+                                  timeout_ms, max_retries || @transport_options.max_retries, StreamSpec.new(idle_ms), on_retry,
+                                  plain_body)
       open_stream(hop)
     end
 
@@ -662,11 +732,9 @@ module {{moduleName}}
 
     # One attempt: merge the headers, send the request (following redirects)
     # and return the Faraday response, or raise the SDK's network error.
-    def transmit(method, url, headers, body, no_redirect, deadline, no_default_headers, timeout_ms, stream = nil)
+    def transmit(method, url, headers, body, no_redirect, deadline, defaults, timeout_ms, stream = nil)
       # Field names are case-insensitive (RFC 9110 section 5.1): a caller's
       # header replaces a default of the same name whatever its casing.
-      # @type var defaults: Hash[String, String]
-      defaults = no_default_headers ? {} : @transport_options.default_headers
       merged = defaults.reject { |name, _v| header?(headers, name.to_s) }.merge(headers)
       # RFC 9110 §5.1: field names are case-insensitive, so a caller's
       # `user-agent` or `x-request-id` (any casing, even empty) wins and
@@ -676,14 +744,7 @@ module {{moduleName}}
       merged['X-Request-ID'] = SecureRandom.uuid if @transport_options.inject_request_id && !header?(merged, 'X-Request-ID')
 
       if body.is_a?(Hash) || body.is_a?(ValueSerializer::OrderedParts)
-        boundary = SecureRandom.uuid
-        # A multipart type the caller declared (multipart/related, say) keeps its subtype.
-        declared = (merged.find { |name, _value| name.to_s.casecmp?('Content-Type') } || [nil, ''])[1].to_s
-        subtype = declared.split(';').first.to_s.strip
-        subtype = 'multipart/form-data' unless subtype.match?(%r{\Amultipart/[#A-Za-z0-9!$&^_.+-]+\z})
-        merged.delete_if { |name, _value| name.to_s.casecmp?('Content-Type') }
-        merged['Content-Type'] = "#{subtype}; boundary=#{boundary}"
-        serialized_body = body.is_a?(ValueSerializer::OrderedParts) ? build_ordered_multipart_body(body.parts, boundary) : build_multipart_body(body, boundary)
+        merged, serialized_body = write_multipart(merged, body)
       elsif body.nil?
         merged.delete_if { |name, _value| name.to_s.casecmp?('Content-Type') }
         serialized_body = nil
@@ -806,19 +867,19 @@ module {{moduleName}}
               # attacker-controlled host on a malicious 302.
               # A default header or an authenticator's header is removed by the
               # same rule: the redaction list (key, token, secret). The
-              # idempotency key belongs to the call and follows it, so the
-              # words of its name do not make it a credential.
-              idempotency_header = @transport_options.idempotency_header.to_s.downcase
+              # idempotency key and the attempt number belong on every hop of
+              # the call, so the words of their names do not make them credentials.
+              own_names = [@transport_options.idempotency_header, @transport_options.attempt_header].compact.map(&:downcase)
               redirect_headers.delete_if do |k, _v|
                 lower = k.to_s.downcase
                 %w[{{#sensitiveHeaderNames}}{{name}}{{space}}{{/sensitiveHeaderNames}}].include?(lower) ||
                   EXTRA_SENSITIVE_HEADER_NAMES.include?(lower) ||
-                  (lower != idempotency_header && TransportOptions.sensitive_header?(lower))
+                  (!own_names.include?(lower) && TransportOptions.sensitive_header?(lower))
               end
             end
             if next_body.nil?
               redirect_headers.delete_if do |k, _v|
-                %w[content-type content-length].include?(k.to_s.downcase)
+                %w[content-type content-length content-encoding].include?(k.to_s.downcase)
               end
             end
             url = next_url
@@ -852,9 +913,11 @@ module {{moduleName}}
     # Send the request, and send it again after a failure that is worth
     # another try, as far as +max_retries+, the body and the deadline allow.
     # The last failure is what the caller gets. +on_retry+ is told of each retry
-    # before its wait.
-    def transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers, timeout_ms, call_max_retries,
-                              stream = nil, on_retry = nil)
+    # before its wait. A server that refuses the compressed body with {{{requestControls.plainBodyStatus}}} has not
+    # acted on the request, so the body goes out once more as +plain_body+
+    # returns it, at once and whatever the method: that is no retry.
+    def transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, defaults, timeout_ms, call_max_retries,
+                              stream = nil, on_retry = nil, plain_body = nil)
       max_retries = replayable_body?(body) ? call_max_retries : 0
       attempt = 0
       current_headers = headers
@@ -864,7 +927,14 @@ module {{moduleName}}
         # @type var response: untyped
         response = nil
         begin
-          response = transmit(method, url, current_headers, body, no_redirect, deadline, no_default_headers, timeout_ms, stream)
+          response = transmit(method, url, current_headers, body, no_redirect, deadline, defaults, timeout_ms, stream)
+          if plain_body && response.status.to_i == {{{requestControls.plainBodyStatus}}}
+            abort_hop(response)
+            body = plain_body.call
+            plain_body = nil
+            current_headers = self.class.without_headers(current_headers, ['Content-Encoding'])
+            next
+          end
           return response unless attempt < max_retries && retry_response?(response)
         rescue Errors::NetworkException => e
           raise unless attempt < max_retries && retryable_network_error?(e) &&
@@ -1546,8 +1616,9 @@ module {{moduleName}}
       if value.is_a?(BodySource) || value.respond_to?(:read)
         raise ArgumentError, "ordered multipart part: a file part takes a BodySource; wrap the stream with BodySource.once(stream)" unless value.is_a?(BodySource)
 
-        part_mime = encoding&.content_type || 'application/octet-stream'
-        header = "--#{boundary}\r\nContent-Disposition: form-data\r\n" \
+        part_mime = file_part_mime(value, encoding, value.filename)
+        disposition = value.filename ? build_content_disposition(nil, value.filename) : 'Content-Disposition: form-data'
+        header = "--#{boundary}\r\n#{disposition}\r\n" \
                  "Content-Type: #{part_mime}\r\n#{encoded_part_headers(encoding)}\r\n"
         return [header.b, value, "\r\n".b]
       end
@@ -1592,12 +1663,24 @@ module {{moduleName}}
       raise ArgumentError, "multipart part #{name}: a file part takes a BodySource; wrap the stream with BodySource.once(stream)" unless value.is_a?(BodySource)
 
       safe_name = sanitize_multipart_field_name(name)
-      filename = name.to_s
+      filename = value.filename || name.to_s
       disposition = build_content_disposition(safe_name, filename)
-      part_mime = encoding&.content_type || sniff_part_mime(filename)
+      part_mime = file_part_mime(value, encoding, filename)
       header = "--#{boundary}\r\n#{disposition}\r\n" \
                "Content-Type: #{part_mime}\r\n#{encoded_part_headers(encoding)}\r\n"
       [header.b, value, "\r\n".b]
+    end
+
+    # The media type of a file part: the one its source carries, else the one the
+    # Encoding Object declares, else the one of the extension of its name.
+    #
+    # @raise [ArgumentError] if the type of the source contains CR, LF, or NUL
+    def file_part_mime(source, encoding, filename)
+      chosen = source.content_type
+      return encoding&.content_type || sniff_part_mime(filename) if chosen.nil?
+      return chosen unless chosen.match?(/[\r\n\0]/)
+
+      raise ArgumentError, "multipart part Content-Type must not contain CR, LF, or NUL bytes: #{chosen.inspect}"
     end
 
     def multipart_part(name, value, boundary, encoding = nil)
@@ -1705,7 +1788,7 @@ module {{moduleName}}
     # RFC 5987 +filename*+ that percent-encodes every UTF-8 byte outside the
     # RFC 3986 unreserved set (A-Z a-z 0-9 - . _ ~).
     #
-    # @param name [String, Symbol] form field name
+    # @param name [String, Symbol, nil] form field name, or nil for a part with no name
     # @param filename [String] proposed filename
     # @return [String] the Content-Disposition header value
     # @raise [ArgumentError] if +filename+ contains CR, LF, or NUL
@@ -1718,7 +1801,7 @@ module {{moduleName}}
 
       text = fname.dup.force_encoding(Encoding::UTF_8)
       text = text.scrub("\uFFFD") unless text.valid_encoding?
-      base = %(Content-Disposition: form-data; name="#{name}"; )
+      base = "Content-Disposition: form-data; #{%(name="#{name}"; ) unless name.nil?}"
       return base + %(filename="#{escape_quoted(text)}") if text.ascii_only?
 
       fallback = text.each_char.map { |c| c.ord < 0x20 || c.ord > 0x7E ? '_' : c }.join

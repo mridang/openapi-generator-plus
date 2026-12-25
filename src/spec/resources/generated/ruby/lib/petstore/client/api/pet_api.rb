@@ -206,6 +206,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       def add_pet_with_http_info(pet, options = nil)
+        call = add_pet_call_description(pet, options)
+        invoke_api_for_result(*call.arguments, 'Pet', call.auth, **call.settings)
+      end
+
+      # Performs the add_pet operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet [Pet] Create a new pet in the store
+      # @param options [AddPetOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
+      def add_pet_with_streaming_response(pet, options = nil)
+        call = add_pet_call_description(pet, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of add_pet and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet [Pet] Create a new pet in the store
+      # @param options [AddPetOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def add_pet_as_request(pet, options = nil)
+        build_request(add_pet_call_description(pet, options))
+      end
+
+      # Checks the arguments of add_pet and describes its call.
+      #
+      # @api private
+      def add_pet_call_description(pet, options = nil)
         if pet.nil?
           raise ArgumentError,
                 "Missing the required parameter 'pet' when calling PetApi.add_pet"
@@ -223,18 +257,24 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(pet, 'Pet')
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Pet',
-          scheme_authenticator('apiKeyHeader', 'petStoreBearer'),
-          operation_id: 'PetApi.add_pet',
-          spec_operation_id: 'addPet',
-          url_template: '/pet',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('apiKeyHeader', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.add_pet',
+              spec_operation_id: 'addPet',
+              url_template: '/pet',
+              request_options: options
+            }
+          )
         )
       end
+      private :add_pet_call_description
 
       # Add a label to a pet
       # Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
@@ -252,6 +292,27 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def add_pet_label_with_http_info(pet_id, pet_label, options = nil)
+        call = add_pet_label_call_description(pet_id, pet_label, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of add_pet_label and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param pet_label [PetLabel]
+      # @param options [AddPetLabelOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def add_pet_label_as_request(pet_id, pet_label, options = nil)
+        build_request(add_pet_label_call_description(pet_id, pet_label, options))
+      end
+
+      # Checks the arguments of add_pet_label and describes its call.
+      #
+      # @api private
+      def add_pet_label_call_description(pet_id, pet_label, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.add_pet_label"
@@ -275,18 +336,24 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(pet_label, 'PetLabel')
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          [],
-          'application/json',
-          nil,
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.add_pet_label',
-          spec_operation_id: 'addPetLabel',
-          url_template: '/pet/{petId}/label',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              [],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.add_pet_label',
+              spec_operation_id: 'addPetLabel',
+              url_template: '/pet/{petId}/label',
+              request_options: options
+            }
+          )
         )
       end
+      private :add_pet_label_call_description
 
       # Add a label to a pet
       # Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
@@ -303,6 +370,26 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def add_pet_label_form_with_http_info(pet_id, options)
+        call = add_pet_label_form_call_description(pet_id, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of add_pet_label_form and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [AddPetLabelFormOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def add_pet_label_form_as_request(pet_id, options)
+        build_request(add_pet_label_form_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of add_pet_label_form and describes its call.
+      #
+      # @api private
+      def add_pet_label_form_call_description(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.add_pet_label_form"
@@ -327,18 +414,24 @@ module Petstore::Client
         # @type var request_body: Hash[String, untyped]
         request_body = {}
         request_body['label'] = options&.label
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          [],
-          'application/x-www-form-urlencoded',
-          nil,
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.add_pet_label_form',
-          spec_operation_id: 'addPetLabel_form',
-          url_template: '/pet/{petId}/label',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              [],
+              'application/x-www-form-urlencoded'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.add_pet_label_form',
+              spec_operation_id: 'addPetLabel_form',
+              url_template: '/pet/{petId}/label',
+              request_options: options
+            }
+          )
         )
       end
+      private :add_pet_label_form_call_description
 
       # Add photos to the pet's gallery
       # Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
@@ -369,6 +462,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def add_pet_photos_with_http_info(pet_id, options)
+        call = add_pet_photos_call_description(pet_id, options)
+        invoke_api_for_result(*call.arguments, 'Array<Photo>', call.auth, **call.settings)
+      end
+
+      # Performs the add_pet_photos operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param options [AddPetPhotosOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def add_pet_photos_with_streaming_response(pet_id, options)
+        call = add_pet_photos_call_description(pet_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of add_pet_photos and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [AddPetPhotosOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def add_pet_photos_as_request(pet_id, options)
+        build_request(add_pet_photos_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of add_pet_photos and describes its call.
+      #
+      # @api private
+      def add_pet_photos_call_description(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.add_pet_photos"
@@ -394,18 +521,24 @@ module Petstore::Client
         request_body = {}
         request_body['files'] = options&.files
         request_body['metadata'] = ::Petstore::Client::ValueSerializer.encoded_part(options&.metadata, 'application/json', [], nil)
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          ['application/json'],
-          'multipart/form-data',
-          'Array<Photo>',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.add_pet_photos',
-          spec_operation_id: 'addPetPhotos',
-          url_template: '/pet/{petId}/photos',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              ['application/json'],
+              'multipart/form-data'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.add_pet_photos',
+              spec_operation_id: 'addPetPhotos',
+              url_template: '/pet/{petId}/photos',
+              request_options: options
+            }
+          )
         )
       end
+      private :add_pet_photos_call_description
 
       # Record a treatment for a pet
       # @param pet_id [Integer]
@@ -434,6 +567,41 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def add_pet_treatment_with_http_info(pet_id, pet_treatment, options = nil)
+        call = add_pet_treatment_call_description(pet_id, pet_treatment, options)
+        invoke_api_for_result(*call.arguments, 'PetTreatment', call.auth, **call.settings)
+      end
+
+      # Performs the add_pet_treatment operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param pet_treatment [PetTreatment]
+      # @param options [AddPetTreatmentOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def add_pet_treatment_with_streaming_response(pet_id, pet_treatment, options = nil)
+        call = add_pet_treatment_call_description(pet_id, pet_treatment, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of add_pet_treatment and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param pet_treatment [PetTreatment]
+      # @param options [AddPetTreatmentOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def add_pet_treatment_as_request(pet_id, pet_treatment, options = nil)
+        build_request(add_pet_treatment_call_description(pet_id, pet_treatment, options))
+      end
+
+      # Checks the arguments of add_pet_treatment and describes its call.
+      #
+      # @api private
+      def add_pet_treatment_call_description(pet_id, pet_treatment, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.add_pet_treatment"
@@ -457,18 +625,24 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(pet_treatment, 'PetTreatment')
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'PetTreatment',
-          nil,
-          operation_id: 'PetApi.add_pet_treatment',
-          spec_operation_id: 'addPetTreatment',
-          url_template: '/pet/{petId}/treatment',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            nil,
+            {
+              operation_id: 'PetApi.add_pet_treatment',
+              spec_operation_id: 'addPetTreatment',
+              url_template: '/pet/{petId}/treatment',
+              request_options: options
+            }
+          )
         )
       end
+      private :add_pet_treatment_call_description
 
       # Appends a note to a pet, where every option is optional and the body is a form
       # @param pet_id [Integer]
@@ -482,6 +656,26 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def append_pet_note_with_http_info(pet_id, options = nil)
+        call = append_pet_note_call_description(pet_id, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of append_pet_note and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [AppendPetNoteOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def append_pet_note_as_request(pet_id, options = nil)
+        build_request(append_pet_note_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of append_pet_note and describes its call.
+      #
+      # @api private
+      def append_pet_note_call_description(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.append_pet_note"
@@ -497,18 +691,24 @@ module Petstore::Client
         request_body = {}
         request_body['note'] = options.note unless options.nil? || options.note.nil?
         request_body['pinned'] = options.pinned unless options.nil? || options.pinned.nil?
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          [],
-          'application/x-www-form-urlencoded',
-          nil,
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.append_pet_note',
-          spec_operation_id: 'appendPetNote',
-          url_template: '/pet/{petId}/notes/append',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              [],
+              'application/x-www-form-urlencoded'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.append_pet_note',
+              spec_operation_id: 'appendPetNote',
+              url_template: '/pet/{petId}/notes/append',
+              request_options: options
+            }
+          )
         )
       end
+      private :append_pet_note_call_description
 
       # Attach files in a multipart/mixed request
       # Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
@@ -537,6 +737,39 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def attach_pet_files_with_http_info(pet_id, options)
+        call = attach_pet_files_call_description(pet_id, options)
+        invoke_api_for_result(*call.arguments, 'ApiResponse', call.auth, **call.settings)
+      end
+
+      # Performs the attach_pet_files operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param options [AttachPetFilesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def attach_pet_files_with_streaming_response(pet_id, options)
+        call = attach_pet_files_call_description(pet_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of attach_pet_files and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [AttachPetFilesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def attach_pet_files_as_request(pet_id, options)
+        build_request(attach_pet_files_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of attach_pet_files and describes its call.
+      #
+      # @api private
+      def attach_pet_files_call_description(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.attach_pet_files"
@@ -557,18 +790,24 @@ module Petstore::Client
         request_body = {}
         request_body['file'] = options&.file
         request_body['caption'] = ::Petstore::Client::ValueSerializer.encoded_part(options.caption, 'text/markdown', [['X-Caption-Format', 'commonmark']], nil) unless options.nil? || options.caption.nil?
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          ['application/json'],
-          'multipart/mixed',
-          'ApiResponse',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.attach_pet_files',
-          spec_operation_id: 'attachPetFiles',
-          url_template: '/pet/{petId}/attachments',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              ['application/json'],
+              'multipart/mixed'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.attach_pet_files',
+              spec_operation_id: 'attachPetFiles',
+              url_template: '/pet/{petId}/attachments',
+              request_options: options
+            }
+          )
         )
       end
+      private :attach_pet_files_call_description
 
       # Upload an image whose content type the caller chooses
       # The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
@@ -597,6 +836,39 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def attach_pet_image_with_http_info(pet_id, options)
+        call = attach_pet_image_call_description(pet_id, options)
+        invoke_api_for_result(*call.arguments, 'ApiResponse', call.auth, **call.settings)
+      end
+
+      # Performs the attach_pet_image operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param options [AttachPetImageOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def attach_pet_image_with_streaming_response(pet_id, options)
+        call = attach_pet_image_call_description(pet_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of attach_pet_image and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [AttachPetImageOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def attach_pet_image_as_request(pet_id, options)
+        build_request(attach_pet_image_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of attach_pet_image and describes its call.
+      #
+      # @api private
+      def attach_pet_image_call_description(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.attach_pet_image"
@@ -617,18 +889,24 @@ module Petstore::Client
         request_body = {}
         request_body['image'] = ::Petstore::Client::ValueSerializer.encoded_part(options&.image, ::Petstore::Client::ValueSerializer.part_content_type('image', options&.image_content_type, ['image/png', 'image/jpeg']), [], nil)
         request_body['note'] = ::Petstore::Client::ValueSerializer.encoded_part(options.note, 'text/plain', ::Petstore::Client::ValueSerializer.part_headers('note', [['X-Note-Format', 'plain']], ['X-Note-Id', options&.note_x_note_id]), nil) unless options.nil? || options.note.nil?
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          ['application/json'],
-          'multipart/form-data',
-          'ApiResponse',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.attach_pet_image',
-          spec_operation_id: 'attachPetImage',
-          url_template: '/pet/{petId}/images',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              ['application/json'],
+              'multipart/form-data'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.attach_pet_image',
+              spec_operation_id: 'attachPetImage',
+              url_template: '/pet/{petId}/images',
+              request_options: options
+            }
+          )
         )
       end
+      private :attach_pet_image_call_description
 
       # Create an adoption request
       # Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
@@ -657,6 +935,39 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def create_adoption_with_http_info(adoption, options = nil)
+        call = create_adoption_call_description(adoption, options)
+        invoke_api_for_result(*call.arguments, 'Adoption', call.auth, **call.settings)
+      end
+
+      # Performs the create_adoption operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param adoption [Adoption]
+      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def create_adoption_with_streaming_response(adoption, options = nil)
+        call = create_adoption_call_description(adoption, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of create_adoption and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param adoption [Adoption]
+      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def create_adoption_as_request(adoption, options = nil)
+        build_request(create_adoption_call_description(adoption, options))
+      end
+
+      # Checks the arguments of create_adoption and describes its call.
+      #
+      # @api private
+      def create_adoption_call_description(adoption, options = nil)
         if adoption.nil?
           raise ArgumentError,
                 "Missing the required parameter 'adoption' when calling PetApi.create_adoption"
@@ -674,18 +985,24 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(adoption, 'Adoption')
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Adoption',
-          scheme_authenticator('adoptionAuth', scopes: { 'adoptionAuth' => ['adoptions:write'] }),
-          operation_id: 'PetApi.create_adoption',
-          spec_operation_id: 'createAdoption',
-          url_template: '/adoptions',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('adoptionAuth', scopes: { 'adoptionAuth' => ['adoptions:write'] }),
+            {
+              operation_id: 'PetApi.create_adoption',
+              spec_operation_id: 'createAdoption',
+              url_template: '/adoptions',
+              request_options: options
+            }
+          )
         )
       end
+      private :create_adoption_call_description
 
       # Deletes a pet
       # Requires the OAuth scopes `pets:write` of `machineAuth`.
@@ -702,6 +1019,26 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       def delete_pet_with_http_info(pet_id, options = nil)
+        call = delete_pet_call_description(pet_id, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of delete_pet and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer] Pet id to delete
+      # @param options [DeletePetOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def delete_pet_as_request(pet_id, options = nil)
+        build_request(delete_pet_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of delete_pet and describes its call.
+      #
+      # @api private
+      def delete_pet_call_description(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.delete_pet"
@@ -727,18 +1064,24 @@ module Petstore::Client
         end
         header_params['Cookie'] = cookie_parts.join('; ') unless cookie_parts.empty?
         request_body = nil
-        invoke_api_for_result(
-          :DELETE, path, query_params, header_params, request_body,
-          [],
-          'application/json',
-          nil,
-          scheme_authenticator('adminBasic', 'machineAuth', scopes: { 'machineAuth' => ['pets:write'] }),
-          operation_id: 'PetApi.delete_pet',
-          spec_operation_id: 'deletePet',
-          url_template: '/pet/{petId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :DELETE, path, query_params, header_params, request_body,
+              [],
+              'application/json'
+            ],
+            scheme_authenticator('adminBasic', 'machineAuth', scopes: { 'machineAuth' => ['pets:write'] }),
+            {
+              operation_id: 'PetApi.delete_pet',
+              spec_operation_id: 'deletePet',
+              url_template: '/pet/{petId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :delete_pet_call_description
 
       # Download a vet document
       # Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
@@ -770,6 +1113,27 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def download_pet_document_with_http_info(pet_id, document_id, options = nil)
+        call = download_pet_document_call_description(pet_id, document_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings)
+      end
+
+      # Builds the request of download_pet_document and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param document_id [Integer]
+      # @param options [DownloadPetDocumentOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def download_pet_document_as_request(pet_id, document_id, options = nil)
+        build_request(download_pet_document_call_description(pet_id, document_id, options))
+      end
+
+      # Checks the arguments of download_pet_document and describes its call.
+      #
+      # @api private
+      def download_pet_document_call_description(pet_id, document_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.download_pet_document"
@@ -788,17 +1152,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_stream(
-          :GET, path, query_params, header_params, request_body,
-          ['application/octet-stream'],
-          'application/json',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.download_pet_document',
-          spec_operation_id: 'downloadPetDocument',
-          url_template: '/pet/{petId}/documents/{documentId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/octet-stream'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.download_pet_document',
+              spec_operation_id: 'downloadPetDocument',
+              url_template: '/pet/{petId}/documents/{documentId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :download_pet_document_call_description
 
       # List pets born on a given date
       # @param born_on [Date] Date of birth to match
@@ -826,6 +1197,39 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def find_pets_born_on_with_http_info(born_on, options = nil)
+        call = find_pets_born_on_call_description(born_on, options)
+        invoke_api_for_result(*call.arguments, 'Array<Pet>', call.auth, **call.settings)
+      end
+
+      # Performs the find_pets_born_on operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param born_on [Date] Date of birth to match
+      # @param options [FindPetsBornOnOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def find_pets_born_on_with_streaming_response(born_on, options = nil)
+        call = find_pets_born_on_call_description(born_on, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of find_pets_born_on and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param born_on [Date] Date of birth to match
+      # @param options [FindPetsBornOnOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def find_pets_born_on_as_request(born_on, options = nil)
+        build_request(find_pets_born_on_call_description(born_on, options))
+      end
+
+      # Checks the arguments of find_pets_born_on and describes its call.
+      #
+      # @api private
+      def find_pets_born_on_call_description(born_on, options = nil)
         if born_on.nil?
           raise ArgumentError,
                 "Missing the required parameter 'bornOn' when calling PetApi.find_pets_born_on"
@@ -838,18 +1242,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Array<Pet>',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.find_pets_born_on',
-          spec_operation_id: 'findPetsBornOn',
-          url_template: '/pet/born-on/{bornOn}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.find_pets_born_on',
+              spec_operation_id: 'findPetsBornOn',
+              url_template: '/pet/born-on/{bornOn}',
+              request_options: options
+            }
+          )
         )
       end
+      private :find_pets_born_on_call_description
 
       # Finds Pets by status
       # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
@@ -881,6 +1291,40 @@ module Petstore::Client
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       # @deprecated This operation is deprecated.
       def find_pets_by_status_with_http_info(options = nil)
+        call = find_pets_by_status_call_description(options)
+        invoke_api_for_result(*call.arguments, 'Array<Pet>', call.auth, **call.settings)
+      end
+
+      # Performs the find_pets_by_status operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
+      # @deprecated This operation is deprecated.
+      def find_pets_by_status_with_streaming_response(options = nil)
+        call = find_pets_by_status_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of find_pets_by_status and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      # @deprecated This operation is deprecated.
+      def find_pets_by_status_as_request(options = nil)
+        build_request(find_pets_by_status_call_description(options))
+      end
+
+      # Checks the arguments of find_pets_by_status and describes its call.
+      #
+      # @api private
+      def find_pets_by_status_call_description(options = nil)
         path = '/pet/findByStatus'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -913,18 +1357,24 @@ module Petstore::Client
         header_params = {}
         header_params['Report-Date'] = ::Petstore::Client::ValueSerializer.serialize_styled('Report-Date', options.report_date, :header, 'date', nil, 'simple', false).to_s unless options.nil? || options.report_date.nil?
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Array<Pet>',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.find_pets_by_status',
-          spec_operation_id: 'findPetsByStatus',
-          url_template: '/pet/findByStatus',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.find_pets_by_status',
+              spec_operation_id: 'findPetsByStatus',
+              url_template: '/pet/findByStatus',
+              request_options: options
+            }
+          )
         )
       end
+      private :find_pets_by_status_call_description
 
       # Get external pet info
       # @param pet_id [Integer]
@@ -952,6 +1402,39 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_external_pet_info_with_http_info(pet_id, options = nil, server: nil)
+        call = get_external_pet_info_call_description(pet_id, options, server: server)
+        invoke_api_for_result(*call.arguments, 'Pet', call.auth, **call.settings)
+      end
+
+      # Performs the get_external_pet_info operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param options [GetExternalPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def get_external_pet_info_with_streaming_response(pet_id, options = nil, server: nil)
+        call = get_external_pet_info_call_description(pet_id, options, server: server)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_external_pet_info and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [GetExternalPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_external_pet_info_as_request(pet_id, options = nil, server: nil)
+        build_request(get_external_pet_info_call_description(pet_id, options, server: server))
+      end
+
+      # Checks the arguments of get_external_pet_info and describes its call.
+      #
+      # @api private
+      def get_external_pet_info_call_description(pet_id, options = nil, server: nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.get_external_pet_info"
@@ -968,18 +1451,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Pet',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_external_pet_info',
-          spec_operation_id: 'getExternalPetInfo',
-          url_template: '/pet/{petId}/external',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_external_pet_info',
+              spec_operation_id: 'getExternalPetInfo',
+              url_template: '/pet/{petId}/external',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_external_pet_info_call_description
 
       # Get multi-server pet info
       # @param pet_id [Integer]
@@ -1007,6 +1496,39 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_multi_server_pet_info_with_http_info(pet_id, options = nil, server: nil)
+        call = get_multi_server_pet_info_call_description(pet_id, options, server: server)
+        invoke_api_for_result(*call.arguments, 'Pet', call.auth, **call.settings)
+      end
+
+      # Performs the get_multi_server_pet_info operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param options [GetMultiServerPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def get_multi_server_pet_info_with_streaming_response(pet_id, options = nil, server: nil)
+        call = get_multi_server_pet_info_call_description(pet_id, options, server: server)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_multi_server_pet_info and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [GetMultiServerPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_multi_server_pet_info_as_request(pet_id, options = nil, server: nil)
+        build_request(get_multi_server_pet_info_call_description(pet_id, options, server: server))
+      end
+
+      # Checks the arguments of get_multi_server_pet_info and describes its call.
+      #
+      # @api private
+      def get_multi_server_pet_info_call_description(pet_id, options = nil, server: nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.get_multi_server_pet_info"
@@ -1023,18 +1545,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Pet',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_multi_server_pet_info',
-          spec_operation_id: 'getMultiServerPetInfo',
-          url_template: '/pet/{petId}/multi',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_multi_server_pet_info',
+              spec_operation_id: 'getMultiServerPetInfo',
+              url_template: '/pet/{petId}/multi',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_multi_server_pet_info_call_description
 
       # Get the pet's profile photo
       # Returns the raw image bytes of the pet's current avatar.
@@ -1065,6 +1593,26 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_avatar_with_http_info(pet_id, options = nil)
+        call = get_pet_avatar_call_description(pet_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings)
+      end
+
+      # Builds the request of get_pet_avatar and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [GetPetAvatarOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_pet_avatar_as_request(pet_id, options = nil)
+        build_request(get_pet_avatar_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of get_pet_avatar and describes its call.
+      #
+      # @api private
+      def get_pet_avatar_call_description(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_avatar"
@@ -1077,17 +1625,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_stream(
-          :GET, path, query_params, header_params, request_body,
-          ['image/jpeg', 'image/png'],
-          'application/json',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_pet_avatar',
-          spec_operation_id: 'getPetAvatar',
-          url_template: '/pet/{petId}/avatar',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['image/jpeg', 'image/png'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_pet_avatar',
+              spec_operation_id: 'getPetAvatar',
+              url_template: '/pet/{petId}/avatar',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_pet_avatar_call_description
 
       # Get the pet's avatar thumbnail as base64
       # Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
@@ -1118,6 +1673,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_avatar_thumbnail_with_http_info(pet_id, options = nil)
+        call = get_pet_avatar_thumbnail_call_description(pet_id, options)
+        invoke_api_for_result(*call.arguments, 'ByteArray', call.auth, **call.settings)
+      end
+
+      # Performs the get_pet_avatar_thumbnail operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param options [GetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def get_pet_avatar_thumbnail_with_streaming_response(pet_id, options = nil)
+        call = get_pet_avatar_thumbnail_call_description(pet_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_pet_avatar_thumbnail and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [GetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_pet_avatar_thumbnail_as_request(pet_id, options = nil)
+        build_request(get_pet_avatar_thumbnail_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of get_pet_avatar_thumbnail and describes its call.
+      #
+      # @api private
+      def get_pet_avatar_thumbnail_call_description(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_avatar_thumbnail"
@@ -1130,18 +1719,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'ByteArray',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_pet_avatar_thumbnail',
-          spec_operation_id: 'getPetAvatarThumbnail',
-          url_template: '/pet/{petId}/avatar/thumbnail',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_pet_avatar_thumbnail',
+              spec_operation_id: 'getPetAvatarThumbnail',
+              url_template: '/pet/{petId}/avatar/thumbnail',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_pet_avatar_thumbnail_call_description
 
       # Find pet by ID
       # Returns a single pet
@@ -1179,6 +1774,49 @@ module Petstore::Client
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       # @deprecated This operation is deprecated.
       def get_pet_by_id_with_http_info(pet_id, options = nil, server: nil)
+        call = get_pet_by_id_call_description(pet_id, options, server: server)
+        invoke_api_for_result(*call.arguments, 'Pet', call.auth, **call.settings)
+      end
+
+      # Performs the get_pet_by_id operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer] ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
+      # Example for +pet_id+ — Small breed ID: 1
+      # Example for +pet_id+ — Large breed ID: 42
+      # Example for +pet_id+ — Any id of a list kept in C:\users\Nina or under */*: 7
+      # @param options [GetPetByIdOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      # @deprecated This operation is deprecated.
+      def get_pet_by_id_with_streaming_response(pet_id, options = nil, server: nil)
+        call = get_pet_by_id_call_description(pet_id, options, server: server)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_pet_by_id and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer] ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
+      # Example for +pet_id+ — Small breed ID: 1
+      # Example for +pet_id+ — Large breed ID: 42
+      # Example for +pet_id+ — Any id of a list kept in C:\users\Nina or under */*: 7
+      # @param options [GetPetByIdOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      # @deprecated This operation is deprecated.
+      def get_pet_by_id_as_request(pet_id, options = nil, server: nil)
+        build_request(get_pet_by_id_call_description(pet_id, options, server: server))
+      end
+
+      # Checks the arguments of get_pet_by_id and describes its call.
+      #
+      # @api private
+      def get_pet_by_id_call_description(pet_id, options = nil, server: nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_by_id"
@@ -1195,18 +1833,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Pet',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_pet_by_id',
-          spec_operation_id: 'getPetById',
-          url_template: '/pet/{petId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_pet_by_id',
+              spec_operation_id: 'getPetById',
+              url_template: '/pet/{petId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_pet_by_id_call_description
 
       # Look up a pet by name (simple string path param + required query)
       # @param name [String]
@@ -1234,6 +1878,39 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_pet_by_name_with_http_info(name, options)
+        call = get_pet_by_name_call_description(name, options)
+        invoke_api_for_result(*call.arguments, 'Pet', call.auth, **call.settings)
+      end
+
+      # Performs the get_pet_by_name operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param name [String]
+      # @param options [GetPetByNameOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def get_pet_by_name_with_streaming_response(name, options)
+        call = get_pet_by_name_call_description(name, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_pet_by_name and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param name [String]
+      # @param options [GetPetByNameOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_pet_by_name_as_request(name, options)
+        build_request(get_pet_by_name_call_description(name, options))
+      end
+
+      # Checks the arguments of get_pet_by_name and describes its call.
+      #
+      # @api private
+      def get_pet_by_name_call_description(name, options)
         if name.nil?
           raise ArgumentError,
                 "Missing the required parameter 'name' when calling PetApi.get_pet_by_name"
@@ -1280,18 +1957,24 @@ module Petstore::Client
         header_params = {}
         header_params['X-Correlation-Id'] = ::Petstore::Client::ValueSerializer.serialize_styled('X-Correlation-Id', options.x_correlation_id, :header, 'string', nil, 'simple', false).to_s unless options.nil? || options.x_correlation_id.nil?
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Pet',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_pet_by_name',
-          spec_operation_id: 'getPetByName',
-          url_template: '/pet/byName/{name}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_pet_by_name',
+              spec_operation_id: 'getPetByName',
+              url_template: '/pet/byName/{name}',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_pet_by_name_call_description
 
       # Look up a pet by note (required query parameters whose value may be null)
       # @param options [GetPetByNoteOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
@@ -1318,6 +2001,37 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_pet_by_note_with_http_info(options)
+        call = get_pet_by_note_call_description(options)
+        invoke_api_for_result(*call.arguments, 'Pet', call.auth, **call.settings)
+      end
+
+      # Performs the get_pet_by_note operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [GetPetByNoteOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def get_pet_by_note_with_streaming_response(options)
+        call = get_pet_by_note_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_pet_by_note and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [GetPetByNoteOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_pet_by_note_as_request(options)
+        build_request(get_pet_by_note_call_description(options))
+      end
+
+      # Checks the arguments of get_pet_by_note and describes its call.
+      #
+      # @api private
+      def get_pet_by_note_call_description(options)
         if options.nil?
           raise ArgumentError,
                 "Missing the required parameter 'note' when calling PetApi.get_pet_by_note"
@@ -1359,18 +2073,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Pet',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_pet_by_note',
-          spec_operation_id: 'getPetByNote',
-          url_template: '/pet/byNote',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_pet_by_note',
+              spec_operation_id: 'getPetByNote',
+              url_template: '/pet/byNote',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_pet_by_note_call_description
 
       # Get the pet's passport
       # Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
@@ -1401,6 +2121,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_passport_with_http_info(pet_id, options = nil)
+        call = get_pet_passport_call_description(pet_id, options)
+        invoke_api_for_result(*call.arguments, 'PetPassport', call.auth, **call.settings)
+      end
+
+      # Performs the get_pet_passport operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param options [GetPetPassportOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def get_pet_passport_with_streaming_response(pet_id, options = nil)
+        call = get_pet_passport_call_description(pet_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_pet_passport and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [GetPetPassportOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_pet_passport_as_request(pet_id, options = nil)
+        build_request(get_pet_passport_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of get_pet_passport and describes its call.
+      #
+      # @api private
+      def get_pet_passport_call_description(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_passport"
@@ -1413,18 +2167,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json', 'application/vnd.petstore.passport+json'],
-          'application/json',
-          'PetPassport',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_pet_passport',
-          spec_operation_id: 'getPetPassport',
-          url_template: '/pet/{petId}/passport',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json', 'application/vnd.petstore.passport+json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_pet_passport',
+              spec_operation_id: 'getPetPassport',
+              url_template: '/pet/{petId}/passport',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_pet_passport_call_description
 
       # Get a photo or its metadata
       # Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
@@ -1456,6 +2216,27 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_photo_with_http_info(pet_id, photo_id, options = nil)
+        call = get_pet_photo_call_description(pet_id, photo_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings)
+      end
+
+      # Builds the request of get_pet_photo and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param photo_id [Integer]
+      # @param options [GetPetPhotoOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_pet_photo_as_request(pet_id, photo_id, options = nil)
+        build_request(get_pet_photo_call_description(pet_id, photo_id, options))
+      end
+
+      # Checks the arguments of get_pet_photo and describes its call.
+      #
+      # @api private
+      def get_pet_photo_call_description(pet_id, photo_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_photo"
@@ -1474,17 +2255,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_stream(
-          :GET, path, query_params, header_params, request_body,
-          ['image/jpeg', 'image/png', 'application/json'],
-          'application/json',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_pet_photo',
-          spec_operation_id: 'getPetPhoto',
-          url_template: '/pet/{petId}/photos/{photoId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['image/jpeg', 'image/png', 'application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_pet_photo',
+              spec_operation_id: 'getPetPhoto',
+              url_template: '/pet/{petId}/photos/{photoId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_pet_photo_call_description
 
       # Get a photo or its metadata
       # Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
@@ -1516,6 +2304,27 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_photo_jpeg_with_http_info(pet_id, photo_id, options = nil)
+        call = get_pet_photo_jpeg_call_description(pet_id, photo_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings)
+      end
+
+      # Builds the request of get_pet_photo_jpeg and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param photo_id [Integer]
+      # @param options [GetPetPhotoJpegOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_pet_photo_jpeg_as_request(pet_id, photo_id, options = nil)
+        build_request(get_pet_photo_jpeg_call_description(pet_id, photo_id, options))
+      end
+
+      # Checks the arguments of get_pet_photo_jpeg and describes its call.
+      #
+      # @api private
+      def get_pet_photo_jpeg_call_description(pet_id, photo_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_photo_jpeg"
@@ -1534,17 +2343,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_stream(
-          :GET, path, query_params, header_params, request_body,
-          ['image/jpeg'],
-          'application/json',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_pet_photo_jpeg',
-          spec_operation_id: 'getPetPhoto_jpeg',
-          url_template: '/pet/{petId}/photos/{photoId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['image/jpeg'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_pet_photo_jpeg',
+              spec_operation_id: 'getPetPhoto_jpeg',
+              url_template: '/pet/{petId}/photos/{photoId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_pet_photo_jpeg_call_description
 
       # Get a photo or its metadata
       # Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
@@ -1576,6 +2392,27 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_photo_png_with_http_info(pet_id, photo_id, options = nil)
+        call = get_pet_photo_png_call_description(pet_id, photo_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings)
+      end
+
+      # Builds the request of get_pet_photo_png and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param photo_id [Integer]
+      # @param options [GetPetPhotoPngOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_pet_photo_png_as_request(pet_id, photo_id, options = nil)
+        build_request(get_pet_photo_png_call_description(pet_id, photo_id, options))
+      end
+
+      # Checks the arguments of get_pet_photo_png and describes its call.
+      #
+      # @api private
+      def get_pet_photo_png_call_description(pet_id, photo_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_photo_png"
@@ -1594,17 +2431,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_stream(
-          :GET, path, query_params, header_params, request_body,
-          ['image/png'],
-          'application/json',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_pet_photo_png',
-          spec_operation_id: 'getPetPhoto_png',
-          url_template: '/pet/{petId}/photos/{photoId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['image/png'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_pet_photo_png',
+              spec_operation_id: 'getPetPhoto_png',
+              url_template: '/pet/{petId}/photos/{photoId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_pet_photo_png_call_description
 
       # Get a <plain> "text" summary & it's short
       # Returns '''plain''' text for <tt>/pets/#{id}</tt> and <b> & "c" it's done
@@ -1639,6 +2483,42 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_summary_with_http_info(pet_id, as_of, options)
+        call = get_pet_summary_call_description(pet_id, as_of, options)
+        invoke_api_for_result(*call.arguments, 'String', call.auth, **call.settings)
+      end
+
+      # Performs the get_pet_summary operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param as_of [Date] Summary date, sent as a matrix-style path segment
+      # @param options [GetPetSummaryOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def get_pet_summary_with_streaming_response(pet_id, as_of, options)
+        call = get_pet_summary_call_description(pet_id, as_of, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_pet_summary and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param as_of [Date] Summary date, sent as a matrix-style path segment
+      # @param options [GetPetSummaryOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_pet_summary_as_request(pet_id, as_of, options)
+        build_request(get_pet_summary_call_description(pet_id, as_of, options))
+      end
+
+      # Checks the arguments of get_pet_summary and describes its call.
+      #
+      # @api private
+      def get_pet_summary_call_description(pet_id, as_of, options)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_summary"
@@ -1688,18 +2568,24 @@ module Petstore::Client
         end
         header_params['Cookie'] = cookie_parts.join('; ') unless cookie_parts.empty?
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['text/plain'],
-          'application/json',
-          'String',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_pet_summary',
-          spec_operation_id: 'getPetSummary',
-          url_template: '/pet/{petId}/summary/{asOf}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['text/plain'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_pet_summary',
+              spec_operation_id: 'getPetSummary',
+              url_template: '/pet/{petId}/summary/{asOf}',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_pet_summary_call_description
 
       # Get a tag for a pet
       # @param pet_id [Integer]
@@ -1728,6 +2614,41 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_pet_tag_with_http_info(pet_id, tag_name, options = nil)
+        call = get_pet_tag_call_description(pet_id, tag_name, options)
+        invoke_api_for_result(*call.arguments, 'Pet', call.auth, **call.settings)
+      end
+
+      # Performs the get_pet_tag operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param tag_name [String]
+      # @param options [GetPetTagOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def get_pet_tag_with_streaming_response(pet_id, tag_name, options = nil)
+        call = get_pet_tag_call_description(pet_id, tag_name, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_pet_tag and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param tag_name [String]
+      # @param options [GetPetTagOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_pet_tag_as_request(pet_id, tag_name, options = nil)
+        build_request(get_pet_tag_call_description(pet_id, tag_name, options))
+      end
+
+      # Checks the arguments of get_pet_tag and describes its call.
+      #
+      # @api private
+      def get_pet_tag_call_description(pet_id, tag_name, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_tag"
@@ -1810,18 +2731,24 @@ module Petstore::Client
         header_params['X-Criteria'] = ::Petstore::Client::ValueSerializer.serialize_styled('X-Criteria', options.x_criteria, :header, 'object', nil, 'simple', false).to_s unless options.nil? || options.x_criteria.nil?
         header_params['X-Fingerprint'] = ::Petstore::Client::ValueSerializer.serialize_styled('X-Fingerprint', ::Petstore::Client::ObjectSerializer.encode_base64_param(options.x_fingerprint), :header, 'string', nil, 'simple', false).to_s unless options.nil? || options.x_fingerprint.nil?
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Pet',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_pet_tag',
-          spec_operation_id: 'getPetTag',
-          url_template: '/pet/{petId}/tag/{tagName}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_pet_tag',
+              spec_operation_id: 'getPetTag',
+              url_template: '/pet/{petId}/tag/{tagName}',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_pet_tag_call_description
 
       # Get staging pet info
       # @param pet_id [Integer]
@@ -1849,6 +2776,39 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_staging_pet_info_with_http_info(pet_id, options = nil, server: nil)
+        call = get_staging_pet_info_call_description(pet_id, options, server: server)
+        invoke_api_for_result(*call.arguments, 'Pet', call.auth, **call.settings)
+      end
+
+      # Performs the get_staging_pet_info operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param options [GetStagingPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def get_staging_pet_info_with_streaming_response(pet_id, options = nil, server: nil)
+        call = get_staging_pet_info_call_description(pet_id, options, server: server)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_staging_pet_info and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [GetStagingPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_staging_pet_info_as_request(pet_id, options = nil, server: nil)
+        build_request(get_staging_pet_info_call_description(pet_id, options, server: server))
+      end
+
+      # Checks the arguments of get_staging_pet_info and describes its call.
+      #
+      # @api private
+      def get_staging_pet_info_call_description(pet_id, options = nil, server: nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.get_staging_pet_info"
@@ -1865,18 +2825,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Pet',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.get_staging_pet_info',
-          spec_operation_id: 'getStagingPetInfo',
-          url_template: '/pet/{petId}/staging',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.get_staging_pet_info',
+              spec_operation_id: 'getStagingPetInfo',
+              url_template: '/pet/{petId}/staging',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_staging_pet_info_call_description
 
       # Lists archived pets; it looks paged, and the generator option says it is not
       # @param options [ListPetArchiveOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
@@ -1903,6 +2869,37 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_archive_with_http_info(options = nil)
+        call = list_pet_archive_call_description(options)
+        invoke_api_for_result(*call.arguments, 'PetArchivePage', call.auth, **call.settings)
+      end
+
+      # Performs the list_pet_archive operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [ListPetArchiveOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def list_pet_archive_with_streaming_response(options = nil)
+        call = list_pet_archive_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of list_pet_archive and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [ListPetArchiveOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def list_pet_archive_as_request(options = nil)
+        build_request(list_pet_archive_call_description(options))
+      end
+
+      # Checks the arguments of list_pet_archive and describes its call.
+      #
+      # @api private
+      def list_pet_archive_call_description(options = nil)
         path = '/pet/archive'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -1917,18 +2914,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'PetArchivePage',
-          scheme_authenticator('petStoreBearer'),
-          operation_id: 'PetApi.list_pet_archive',
-          spec_operation_id: 'listPetArchive',
-          url_template: '/pet/archive',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBearer'),
+            {
+              operation_id: 'PetApi.list_pet_archive',
+              spec_operation_id: 'listPetArchive',
+              url_template: '/pet/archive',
+              request_options: options
+            }
+          )
         )
       end
+      private :list_pet_archive_call_description
 
       # Lists the pet catalog one page at a time with a next-cursor token
       # @param options [ListPetCatalogOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
@@ -1955,6 +2958,37 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_catalog_with_http_info(options = nil)
+        call = list_pet_catalog_call_description(options)
+        invoke_api_for_result(*call.arguments, 'PetCatalogPage', call.auth, **call.settings)
+      end
+
+      # Performs the list_pet_catalog operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [ListPetCatalogOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def list_pet_catalog_with_streaming_response(options = nil)
+        call = list_pet_catalog_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of list_pet_catalog and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [ListPetCatalogOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def list_pet_catalog_as_request(options = nil)
+        build_request(list_pet_catalog_call_description(options))
+      end
+
+      # Checks the arguments of list_pet_catalog and describes its call.
+      #
+      # @api private
+      def list_pet_catalog_call_description(options = nil)
         path = '/pet/catalog'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -1985,19 +3019,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'PetCatalogPage',
-          scheme_authenticator('petStoreBearer'),
-          operation_id: 'PetApi.list_pet_catalog',
-          spec_operation_id: 'listPetCatalog',
-          url_template: '/pet/catalog',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBearer'),
+            {
+              operation_id: 'PetApi.list_pet_catalog',
+              spec_operation_id: 'listPetCatalog',
+              url_template: '/pet/catalog',
+              request_options: options
+            }
+          )
         )
       end
-
+      private :list_pet_catalog_call_description
       # Lists the pet catalog one page at a time with a next-cursor token
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -2012,7 +3051,7 @@ module Petstore::Client
         paged_options = options || Options::ListPetCatalogOptions.new
         ::Petstore::Client::Paginator.of_cursor(
           start: paged_options.cursor,
-          fetch: ->(page_cursor) { list_pet_catalog_with_http_info(paged_options.copy_with(cursor: page_cursor)) },
+          fetch: ->(page_cursor) { list_pet_catalog_with_http_info(paged_options.copy_with(cursor: page_cursor, request_url: paged_options.cursor.equal?(page_cursor) ? paged_options.request_url : nil)) },
           items: :items.to_proc,
           next_cursor: :next_cursor.to_proc,
           request_path: '/pet/catalog'
@@ -2044,6 +3083,37 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_events_with_http_info(options = nil)
+        call = list_pet_events_call_description(options)
+        invoke_api_for_result(*call.arguments, 'PetEventPage', call.auth, **call.settings)
+      end
+
+      # Performs the list_pet_events operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [ListPetEventsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def list_pet_events_with_streaming_response(options = nil)
+        call = list_pet_events_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of list_pet_events and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [ListPetEventsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def list_pet_events_as_request(options = nil)
+        build_request(list_pet_events_call_description(options))
+      end
+
+      # Checks the arguments of list_pet_events and describes its call.
+      #
+      # @api private
+      def list_pet_events_call_description(options = nil)
         path = '/pet/events'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -2058,19 +3128,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'PetEventPage',
-          scheme_authenticator('petStoreBearer'),
-          operation_id: 'PetApi.list_pet_events',
-          spec_operation_id: 'listPetEvents',
-          url_template: '/pet/events',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBearer'),
+            {
+              operation_id: 'PetApi.list_pet_events',
+              spec_operation_id: 'listPetEvents',
+              url_template: '/pet/events',
+              request_options: options
+            }
+          )
         )
       end
-
+      private :list_pet_events_call_description
       # Lists pet events; only the generator option says it is paged
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -2085,7 +3160,7 @@ module Petstore::Client
         paged_options = options || Options::ListPetEventsOptions.new
         ::Petstore::Client::Paginator.of_cursor(
           start: paged_options.since,
-          fetch: ->(page_cursor) { list_pet_events_with_http_info(paged_options.copy_with(since: page_cursor)) },
+          fetch: ->(page_cursor) { list_pet_events_with_http_info(paged_options.copy_with(since: page_cursor, request_url: paged_options.since.equal?(page_cursor) ? paged_options.request_url : nil)) },
           items: :events.to_proc,
           next_cursor: :upto.to_proc,
           request_path: '/pet/events'
@@ -2124,6 +3199,40 @@ module Petstore::Client
       #
       # @api private
       def list_pet_feed_page(options = nil, page_url: nil)
+        # The next URL holds the whole query, so the raw query is not appended again.
+        options = (options || Options::ListPetFeedOptions.new).copy_with(request_url: page_url, raw_query: nil) if page_url
+        call = list_pet_feed_call_description(options)
+        invoke_api_for_result(*call.arguments, 'Array<Pet>', call.auth, **call.settings)
+      end
+      private :list_pet_feed_page
+
+      # Performs the list_pet_feed operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [ListPetFeedOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def list_pet_feed_with_streaming_response(options = nil)
+        call = list_pet_feed_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of list_pet_feed and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [ListPetFeedOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def list_pet_feed_as_request(options = nil)
+        build_request(list_pet_feed_call_description(options))
+      end
+
+      # Checks the arguments of list_pet_feed and describes its call.
+      #
+      # @api private
+      def list_pet_feed_call_description(options = nil)
         path = '/pet/feed'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -2138,25 +3247,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        if page_url
-          path = page_url
-          query_params.clear
-          # The next URL is used as given, so the raw query is not appended again.
-          options = options.copy_with(raw_query: nil) if options&.raw_query
-        end
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Array<Pet>',
-          scheme_authenticator('petStoreBearer'),
-          operation_id: 'PetApi.list_pet_feed',
-          spec_operation_id: 'listPetFeed',
-          url_template: '/pet/feed',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBearer'),
+            {
+              operation_id: 'PetApi.list_pet_feed',
+              spec_operation_id: 'listPetFeed',
+              url_template: '/pet/feed',
+              request_options: options
+            }
+          )
         )
       end
-      private :list_pet_feed_page
+      private :list_pet_feed_call_description
       # Lists the pet feed one page at a time with a Link header
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -2201,6 +3309,37 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_matches_with_http_info(options = nil)
+        call = list_pet_matches_call_description(options)
+        invoke_api_for_result(*call.arguments, 'PetMatchPage', call.auth, **call.settings)
+      end
+
+      # Performs the list_pet_matches operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [ListPetMatchesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def list_pet_matches_with_streaming_response(options = nil)
+        call = list_pet_matches_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of list_pet_matches and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [ListPetMatchesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def list_pet_matches_as_request(options = nil)
+        build_request(list_pet_matches_call_description(options))
+      end
+
+      # Checks the arguments of list_pet_matches and describes its call.
+      #
+      # @api private
+      def list_pet_matches_call_description(options = nil)
         path = '/pet/matches'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -2215,18 +3354,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'PetMatchPage',
-          scheme_authenticator('petStoreBearer'),
-          operation_id: 'PetApi.list_pet_matches',
-          spec_operation_id: 'listPetMatches',
-          url_template: '/pet/matches',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBearer'),
+            {
+              operation_id: 'PetApi.list_pet_matches',
+              spec_operation_id: 'listPetMatches',
+              url_template: '/pet/matches',
+              request_options: options
+            }
+          )
         )
       end
+      private :list_pet_matches_call_description
 
       # Lists pets with the URL of the next page in the body
       # @param options [ListPetNextUrlOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
@@ -2260,6 +3405,40 @@ module Petstore::Client
       #
       # @api private
       def list_pet_next_url_page(options = nil, page_url: nil)
+        # The next URL holds the whole query, so the raw query is not appended again.
+        options = (options || Options::ListPetNextUrlOptions.new).copy_with(request_url: page_url, raw_query: nil) if page_url
+        call = list_pet_next_url_call_description(options)
+        invoke_api_for_result(*call.arguments, 'PetNextUrlPage', call.auth, **call.settings)
+      end
+      private :list_pet_next_url_page
+
+      # Performs the list_pet_next_url operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [ListPetNextUrlOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def list_pet_next_url_with_streaming_response(options = nil)
+        call = list_pet_next_url_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of list_pet_next_url and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [ListPetNextUrlOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def list_pet_next_url_as_request(options = nil)
+        build_request(list_pet_next_url_call_description(options))
+      end
+
+      # Checks the arguments of list_pet_next_url and describes its call.
+      #
+      # @api private
+      def list_pet_next_url_call_description(options = nil)
         path = '/pet/next'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -2274,25 +3453,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        if page_url
-          path = page_url
-          query_params.clear
-          # The next URL is used as given, so the raw query is not appended again.
-          options = options.copy_with(raw_query: nil) if options&.raw_query
-        end
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'PetNextUrlPage',
-          scheme_authenticator('petStoreBearer'),
-          operation_id: 'PetApi.list_pet_next_url',
-          spec_operation_id: 'listPetNextUrl',
-          url_template: '/pet/next',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBearer'),
+            {
+              operation_id: 'PetApi.list_pet_next_url',
+              spec_operation_id: 'listPetNextUrl',
+              url_template: '/pet/next',
+              request_options: options
+            }
+          )
         )
       end
-      private :list_pet_next_url_page
+      private :list_pet_next_url_call_description
       # Lists pets with the URL of the next page in the body
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -2338,6 +3516,37 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_notes_with_http_info(options = nil)
+        call = list_pet_notes_call_description(options)
+        invoke_api_for_result(*call.arguments, 'PetNotePage', call.auth, **call.settings)
+      end
+
+      # Performs the list_pet_notes operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [ListPetNotesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def list_pet_notes_with_streaming_response(options = nil)
+        call = list_pet_notes_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of list_pet_notes and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [ListPetNotesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def list_pet_notes_as_request(options = nil)
+        build_request(list_pet_notes_call_description(options))
+      end
+
+      # Checks the arguments of list_pet_notes and describes its call.
+      #
+      # @api private
+      def list_pet_notes_call_description(options = nil)
         path = '/pet/notes'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -2352,19 +3561,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'PetNotePage',
-          scheme_authenticator('petStoreBearer'),
-          operation_id: 'PetApi.list_pet_notes',
-          spec_operation_id: 'listPetNotes',
-          url_template: '/pet/notes',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBearer'),
+            {
+              operation_id: 'PetApi.list_pet_notes',
+              spec_operation_id: 'listPetNotes',
+              url_template: '/pet/notes',
+              request_options: options
+            }
+          )
         )
       end
-
+      private :list_pet_notes_call_description
       # Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -2379,7 +3593,7 @@ module Petstore::Client
         paged_options = options || Options::ListPetNotesOptions.new
         ::Petstore::Client::Paginator.of_cursor(
           start: paged_options.pos,
-          fetch: ->(page_cursor) { list_pet_notes_with_http_info(paged_options.copy_with(pos: page_cursor)) },
+          fetch: ->(page_cursor) { list_pet_notes_with_http_info(paged_options.copy_with(pos: page_cursor, request_url: paged_options.pos.equal?(page_cursor) ? paged_options.request_url : nil)) },
           items: :rows.to_proc,
           next_cursor: :following.to_proc,
           request_path: '/pet/notes'
@@ -2411,6 +3625,37 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_offsets_with_http_info(options = nil)
+        call = list_pet_offsets_call_description(options)
+        invoke_api_for_result(*call.arguments, 'PetOffsetPage', call.auth, **call.settings)
+      end
+
+      # Performs the list_pet_offsets operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [ListPetOffsetsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def list_pet_offsets_with_streaming_response(options = nil)
+        call = list_pet_offsets_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of list_pet_offsets and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [ListPetOffsetsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def list_pet_offsets_as_request(options = nil)
+        build_request(list_pet_offsets_call_description(options))
+      end
+
+      # Checks the arguments of list_pet_offsets and describes its call.
+      #
+      # @api private
+      def list_pet_offsets_call_description(options = nil)
         path = '/pet/offsets'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -2433,19 +3678,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'PetOffsetPage',
-          scheme_authenticator('petStoreBearer'),
-          operation_id: 'PetApi.list_pet_offsets',
-          spec_operation_id: 'listPetOffsets',
-          url_template: '/pet/offsets',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBearer'),
+            {
+              operation_id: 'PetApi.list_pet_offsets',
+              spec_operation_id: 'listPetOffsets',
+              url_template: '/pet/offsets',
+              request_options: options
+            }
+          )
         )
       end
-
+      private :list_pet_offsets_call_description
       # Lists pets by offset and limit; the list ends on an empty page
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -2460,7 +3710,7 @@ module Petstore::Client
         paged_options = options || Options::ListPetOffsetsOptions.new
         ::Petstore::Client::Paginator.of_offset(
           start: paged_options.offset,
-          fetch: ->(page_cursor) { list_pet_offsets_with_http_info(paged_options.copy_with(offset: page_cursor)) },
+          fetch: ->(page_cursor) { list_pet_offsets_with_http_info(paged_options.copy_with(offset: page_cursor, request_url: paged_options.offset.equal?(page_cursor) ? paged_options.request_url : nil)) },
           items: :items.to_proc,
           has_more: :has_more.to_proc,
           request_path: '/pet/offsets'
@@ -2492,6 +3742,37 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_page_numbers_with_http_info(options = nil)
+        call = list_pet_page_numbers_call_description(options)
+        invoke_api_for_result(*call.arguments, 'PetPageNumberPage', call.auth, **call.settings)
+      end
+
+      # Performs the list_pet_page_numbers operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [ListPetPageNumbersOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def list_pet_page_numbers_with_streaming_response(options = nil)
+        call = list_pet_page_numbers_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of list_pet_page_numbers and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [ListPetPageNumbersOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def list_pet_page_numbers_as_request(options = nil)
+        build_request(list_pet_page_numbers_call_description(options))
+      end
+
+      # Checks the arguments of list_pet_page_numbers and describes its call.
+      #
+      # @api private
+      def list_pet_page_numbers_call_description(options = nil)
         path = '/pet/pages'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -2514,19 +3795,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'PetPageNumberPage',
-          scheme_authenticator('petStoreBearer'),
-          operation_id: 'PetApi.list_pet_page_numbers',
-          spec_operation_id: 'listPetPageNumbers',
-          url_template: '/pet/pages',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBearer'),
+            {
+              operation_id: 'PetApi.list_pet_page_numbers',
+              spec_operation_id: 'listPetPageNumbers',
+              url_template: '/pet/pages',
+              request_options: options
+            }
+          )
         )
       end
-
+      private :list_pet_page_numbers_call_description
       # Lists pets one numbered page at a time; the list ends on an empty page
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -2541,7 +3827,7 @@ module Petstore::Client
         paged_options = options || Options::ListPetPageNumbersOptions.new
         ::Petstore::Client::Paginator.of_page(
           start: paged_options.page,
-          fetch: ->(page_cursor) { list_pet_page_numbers_with_http_info(paged_options.copy_with(page: page_cursor)) },
+          fetch: ->(page_cursor) { list_pet_page_numbers_with_http_info(paged_options.copy_with(page: page_cursor, request_url: paged_options.page.equal?(page_cursor) ? paged_options.request_url : nil)) },
           items: :items.to_proc,
           has_more: :has_more.to_proc,
           request_path: '/pet/pages'
@@ -2573,6 +3859,37 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pets_after_with_http_info(options = nil)
+        call = list_pets_after_call_description(options)
+        invoke_api_for_result(*call.arguments, 'PetAfterPage', call.auth, **call.settings)
+      end
+
+      # Performs the list_pets_after operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [ListPetsAfterOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def list_pets_after_with_streaming_response(options = nil)
+        call = list_pets_after_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of list_pets_after and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [ListPetsAfterOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def list_pets_after_as_request(options = nil)
+        build_request(list_pets_after_call_description(options))
+      end
+
+      # Checks the arguments of list_pets_after and describes its call.
+      #
+      # @api private
+      def list_pets_after_call_description(options = nil)
         path = '/pet/after'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -2595,19 +3912,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'PetAfterPage',
-          scheme_authenticator('petStoreBearer'),
-          operation_id: 'PetApi.list_pets_after',
-          spec_operation_id: 'listPetsAfter',
-          url_template: '/pet/after',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBearer'),
+            {
+              operation_id: 'PetApi.list_pets_after',
+              spec_operation_id: 'listPetsAfter',
+              url_template: '/pet/after',
+              request_options: options
+            }
+          )
         )
       end
-
+      private :list_pets_after_call_description
       # Lists pets after the id of the last one; the has_more flag says when the list ends
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -2622,7 +3944,7 @@ module Petstore::Client
         paged_options = options || Options::ListPetsAfterOptions.new
         ::Petstore::Client::Paginator.of_cursor(
           start: paged_options.starting_after,
-          fetch: ->(page_cursor) { list_pets_after_with_http_info(paged_options.copy_with(starting_after: page_cursor)) },
+          fetch: ->(page_cursor) { list_pets_after_with_http_info(paged_options.copy_with(starting_after: page_cursor, request_url: paged_options.starting_after.equal?(page_cursor) ? paged_options.request_url : nil)) },
           items: :data.to_proc,
           next_cursor: :last_id.to_proc,
           has_more: :has_more.to_proc,
@@ -2642,6 +3964,26 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def post_note_with_http_info(post_note_request, options = nil)
+        call = post_note_call_description(post_note_request, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of post_note and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param post_note_request [PostNoteRequest]
+      # @param options [PostNoteOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def post_note_as_request(post_note_request, options = nil)
+        build_request(post_note_call_description(post_note_request, options))
+      end
+
+      # Checks the arguments of post_note and describes its call.
+      #
+      # @api private
+      def post_note_call_description(post_note_request, options = nil)
         if post_note_request.nil?
           raise ArgumentError,
                 "Missing the required parameter 'post_note_request' when calling PetApi.post_note"
@@ -2659,18 +4001,24 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(post_note_request, 'PostNoteRequest')
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          [],
-          'application/json',
-          nil,
-          ::Petstore::Client::Api::BaseApi::NO_AUTH,
-          operation_id: 'PetApi.post_note',
-          spec_operation_id: 'postNote',
-          url_template: '/notes',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              [],
+              'application/json'
+            ],
+            ::Petstore::Client::Api::BaseApi::NO_AUTH,
+            {
+              operation_id: 'PetApi.post_note',
+              spec_operation_id: 'postNote',
+              url_template: '/notes',
+              request_options: options
+            }
+          )
         )
       end
+      private :post_note_call_description
 
       # Post a note in either JSON or XML
       # @param post_note_request [PostNoteRequest]
@@ -2684,6 +4032,26 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def post_note_xml_with_http_info(post_note_request, options = nil)
+        call = post_note_xml_call_description(post_note_request, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of post_note_xml and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param post_note_request [PostNoteRequest]
+      # @param options [PostNoteXmlOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def post_note_xml_as_request(post_note_request, options = nil)
+        build_request(post_note_xml_call_description(post_note_request, options))
+      end
+
+      # Checks the arguments of post_note_xml and describes its call.
+      #
+      # @api private
+      def post_note_xml_call_description(post_note_request, options = nil)
         if post_note_request.nil?
           raise ArgumentError,
                 "Missing the required parameter 'post_note_request' when calling PetApi.post_note_xml"
@@ -2701,18 +4069,24 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(post_note_request, 'PostNoteRequest')
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          [],
-          'application/xml',
-          nil,
-          ::Petstore::Client::Api::BaseApi::NO_AUTH,
-          operation_id: 'PetApi.post_note_xml',
-          spec_operation_id: 'postNote_xml',
-          url_template: '/notes',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              [],
+              'application/xml'
+            ],
+            ::Petstore::Client::Api::BaseApi::NO_AUTH,
+            {
+              operation_id: 'PetApi.post_note_xml',
+              spec_operation_id: 'postNote_xml',
+              url_template: '/notes',
+              request_options: options
+            }
+          )
         )
       end
+      private :post_note_xml_call_description
 
       # Reads a pet as a machine client
       # Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
@@ -2744,6 +4118,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def read_pet_as_machine_with_http_info(pet_id, options = nil)
+        call = read_pet_as_machine_call_description(pet_id, options)
+        invoke_api_for_result(*call.arguments, 'Pet', call.auth, **call.settings)
+      end
+
+      # Performs the read_pet_as_machine operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param options [ReadPetAsMachineOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def read_pet_as_machine_with_streaming_response(pet_id, options = nil)
+        call = read_pet_as_machine_call_description(pet_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of read_pet_as_machine and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [ReadPetAsMachineOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def read_pet_as_machine_as_request(pet_id, options = nil)
+        build_request(read_pet_as_machine_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of read_pet_as_machine and describes its call.
+      #
+      # @api private
+      def read_pet_as_machine_call_description(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.read_pet_as_machine"
@@ -2756,18 +4164,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Pet',
-          scheme_authenticator('machineAuth', scopes: { 'machineAuth' => ['pets:read'] }),
-          operation_id: 'PetApi.read_pet_as_machine',
-          spec_operation_id: 'readPetAsMachine',
-          url_template: '/pet/{petId}/machine-read',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('machineAuth', scopes: { 'machineAuth' => ['pets:read'] }),
+            {
+              operation_id: 'PetApi.read_pet_as_machine',
+              spec_operation_id: 'readPetAsMachine',
+              url_template: '/pet/{petId}/machine-read',
+              request_options: options
+            }
+          )
         )
       end
+      private :read_pet_as_machine_call_description
 
       # Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
       # @param pet_id [Integer]
@@ -2782,6 +4196,27 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def record_pet_catalog_entry_with_http_info(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = nil)
+        call = record_pet_catalog_entry_call_description(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of record_pet_catalog_entry and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields [PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields]
+      # @param options [RecordPetCatalogEntryOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def record_pet_catalog_entry_as_request(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = nil)
+        build_request(record_pet_catalog_entry_call_description(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options))
+      end
+
+      # Checks the arguments of record_pet_catalog_entry and describes its call.
+      #
+      # @api private
+      def record_pet_catalog_entry_call_description(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.record_pet_catalog_entry"
@@ -2805,18 +4240,24 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, 'PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields')
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          [],
-          'application/json',
-          nil,
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.record_pet_catalog_entry',
-          spec_operation_id: 'recordPetCatalogEntry',
-          url_template: '/pet/{petId}/catalog-entries',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              [],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.record_pet_catalog_entry',
+              spec_operation_id: 'recordPetCatalogEntry',
+              url_template: '/pet/{petId}/catalog-entries',
+              request_options: options
+            }
+          )
         )
       end
+      private :record_pet_catalog_entry_call_description
 
       # Registers a callback for a pet, with a uri query parameter and a required uri form field
       # @param pet_id [Integer]
@@ -2830,6 +4271,26 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def register_pet_webhook_with_http_info(pet_id, options)
+        call = register_pet_webhook_call_description(pet_id, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of register_pet_webhook and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [RegisterPetWebhookOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def register_pet_webhook_as_request(pet_id, options)
+        build_request(register_pet_webhook_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of register_pet_webhook and describes its call.
+      #
+      # @api private
+      def register_pet_webhook_call_description(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.register_pet_webhook"
@@ -2880,18 +4341,24 @@ module Petstore::Client
         # @type var request_body: Hash[String, untyped]
         request_body = {}
         request_body['Url'] = options&.url
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          [],
-          'application/x-www-form-urlencoded',
-          nil,
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.register_pet_webhook',
-          spec_operation_id: 'registerPetWebhook',
-          url_template: '/pet/{petId}/webhooks',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              [],
+              'application/x-www-form-urlencoded'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.register_pet_webhook',
+              spec_operation_id: 'registerPetWebhook',
+              url_template: '/pet/{petId}/webhooks',
+              request_options: options
+            }
+          )
         )
       end
+      private :register_pet_webhook_call_description
 
       # Schedule a reminder for a pet
       # @param pet_id [Integer]
@@ -2908,6 +4375,27 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def schedule_pet_reminder_with_http_info(pet_id, options, pet_label = nil)
+        call = schedule_pet_reminder_call_description(pet_id, options, pet_label)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of schedule_pet_reminder and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param pet_label [PetLabel]
+      # @param options [SchedulePetReminderOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def schedule_pet_reminder_as_request(pet_id, options, pet_label = nil)
+        build_request(schedule_pet_reminder_call_description(pet_id, options, pet_label))
+      end
+
+      # Checks the arguments of schedule_pet_reminder and describes its call.
+      #
+      # @api private
+      def schedule_pet_reminder_call_description(pet_id, options, pet_label = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.schedule_pet_reminder"
@@ -2952,18 +4440,24 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(pet_label, 'PetLabel')
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          [],
-          'application/json',
-          nil,
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.schedule_pet_reminder',
-          spec_operation_id: 'schedulePetReminder',
-          url_template: '/pet/{petId}/reminder',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              [],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.schedule_pet_reminder',
+              spec_operation_id: 'schedulePetReminder',
+              url_template: '/pet/{petId}/reminder',
+              request_options: options
+            }
+          )
         )
       end
+      private :schedule_pet_reminder_call_description
 
       # Searches pets by owner; a required query sits beside optional array filters, and the list is paged
       # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
@@ -2990,6 +4484,37 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def search_pets_by_owner_with_http_info(options)
+        call = search_pets_by_owner_call_description(options)
+        invoke_api_for_result(*call.arguments, 'PetNotePage', call.auth, **call.settings)
+      end
+
+      # Performs the search_pets_by_owner operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def search_pets_by_owner_with_streaming_response(options)
+        call = search_pets_by_owner_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of search_pets_by_owner and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def search_pets_by_owner_as_request(options)
+        build_request(search_pets_by_owner_call_description(options))
+      end
+
+      # Checks the arguments of search_pets_by_owner and describes its call.
+      #
+      # @api private
+      def search_pets_by_owner_call_description(options)
         if options.nil? || options.owner.nil?
           raise ArgumentError,
                 "Missing the required parameter 'owner' when calling PetApi.search_pets_by_owner"
@@ -3046,19 +4571,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'PetNotePage',
-          scheme_authenticator('petStoreBearer'),
-          operation_id: 'PetApi.search_pets_by_owner',
-          spec_operation_id: 'searchPetsByOwner',
-          url_template: '/pet/search',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBearer'),
+            {
+              operation_id: 'PetApi.search_pets_by_owner',
+              spec_operation_id: 'searchPetsByOwner',
+              url_template: '/pet/search',
+              request_options: options
+            }
+          )
         )
       end
-
+      private :search_pets_by_owner_call_description
       # Searches pets by owner; a required query sits beside optional array filters, and the list is paged
       #
       # Returns the items as a lazy {Paginator}: no request is sent until you first read an
@@ -3073,7 +4603,7 @@ module Petstore::Client
         paged_options = options
         ::Petstore::Client::Paginator.of_cursor(
           start: paged_options.cursor,
-          fetch: ->(page_cursor) { search_pets_by_owner_with_http_info(paged_options.copy_with(cursor: page_cursor)) },
+          fetch: ->(page_cursor) { search_pets_by_owner_with_http_info(paged_options.copy_with(cursor: page_cursor, request_url: paged_options.cursor.equal?(page_cursor) ? paged_options.request_url : nil)) },
           items: :rows.to_proc,
           next_cursor: :following.to_proc,
           request_path: '/pet/search'
@@ -3096,6 +4626,27 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_avatar_with_http_info(pet_id, set_pet_avatar_request, options = nil)
+        call = set_pet_avatar_call_description(pet_id, set_pet_avatar_request, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of set_pet_avatar and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param set_pet_avatar_request [SetPetAvatarRequest]
+      # @param options [SetPetAvatarOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def set_pet_avatar_as_request(pet_id, set_pet_avatar_request, options = nil)
+        build_request(set_pet_avatar_call_description(pet_id, set_pet_avatar_request, options))
+      end
+
+      # Checks the arguments of set_pet_avatar and describes its call.
+      #
+      # @api private
+      def set_pet_avatar_call_description(pet_id, set_pet_avatar_request, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar"
@@ -3119,18 +4670,24 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(set_pet_avatar_request, 'SetPetAvatarRequest')
-        invoke_api_for_result(
-          :PUT, path, query_params, header_params, request_body,
-          [],
-          'application/json',
-          nil,
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.set_pet_avatar',
-          spec_operation_id: 'setPetAvatar',
-          url_template: '/pet/{petId}/avatar',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :PUT, path, query_params, header_params, request_body,
+              [],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.set_pet_avatar',
+              spec_operation_id: 'setPetAvatar',
+              url_template: '/pet/{petId}/avatar',
+              request_options: options
+            }
+          )
         )
       end
+      private :set_pet_avatar_call_description
 
       # Set the pet's profile photo
       # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
@@ -3148,6 +4705,27 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_avatar_jpeg_with_http_info(pet_id, body, options = nil)
+        call = set_pet_avatar_jpeg_call_description(pet_id, body, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of set_pet_avatar_jpeg and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param body [BodySource]
+      # @param options [SetPetAvatarJpegOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def set_pet_avatar_jpeg_as_request(pet_id, body, options = nil)
+        build_request(set_pet_avatar_jpeg_call_description(pet_id, body, options))
+      end
+
+      # Checks the arguments of set_pet_avatar_jpeg and describes its call.
+      #
+      # @api private
+      def set_pet_avatar_jpeg_call_description(pet_id, body, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar_jpeg"
@@ -3171,19 +4749,25 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(body, 'BodySource')
-        invoke_api_for_result(
-          :PUT, path, query_params, header_params, request_body,
-          [],
-          'image/jpeg',
-          nil,
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          raw_body: true,
-          operation_id: 'PetApi.set_pet_avatar_jpeg',
-          spec_operation_id: 'setPetAvatar_jpeg',
-          url_template: '/pet/{petId}/avatar',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :PUT, path, query_params, header_params, request_body,
+              [],
+              'image/jpeg'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              raw_body: true,
+              operation_id: 'PetApi.set_pet_avatar_jpeg',
+              spec_operation_id: 'setPetAvatar_jpeg',
+              url_template: '/pet/{petId}/avatar',
+              request_options: options
+            }
+          )
         )
       end
+      private :set_pet_avatar_jpeg_call_description
 
       # Set the pet's profile photo
       # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
@@ -3201,6 +4785,27 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_avatar_png_with_http_info(pet_id, body, options = nil)
+        call = set_pet_avatar_png_call_description(pet_id, body, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of set_pet_avatar_png and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param body [BodySource]
+      # @param options [SetPetAvatarPngOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def set_pet_avatar_png_as_request(pet_id, body, options = nil)
+        build_request(set_pet_avatar_png_call_description(pet_id, body, options))
+      end
+
+      # Checks the arguments of set_pet_avatar_png and describes its call.
+      #
+      # @api private
+      def set_pet_avatar_png_call_description(pet_id, body, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar_png"
@@ -3224,19 +4829,25 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(body, 'BodySource')
-        invoke_api_for_result(
-          :PUT, path, query_params, header_params, request_body,
-          [],
-          'image/png',
-          nil,
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          raw_body: true,
-          operation_id: 'PetApi.set_pet_avatar_png',
-          spec_operation_id: 'setPetAvatar_png',
-          url_template: '/pet/{petId}/avatar',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :PUT, path, query_params, header_params, request_body,
+              [],
+              'image/png'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              raw_body: true,
+              operation_id: 'PetApi.set_pet_avatar_png',
+              spec_operation_id: 'setPetAvatar_png',
+              url_template: '/pet/{petId}/avatar',
+              request_options: options
+            }
+          )
         )
       end
+      private :set_pet_avatar_png_call_description
 
       # Set the pet's avatar thumbnail as base64
       # Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
@@ -3254,6 +4865,27 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_avatar_thumbnail_with_http_info(pet_id, set_pet_avatar_thumbnail_request, options = nil)
+        call = set_pet_avatar_thumbnail_call_description(pet_id, set_pet_avatar_thumbnail_request, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of set_pet_avatar_thumbnail and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param set_pet_avatar_thumbnail_request [SetPetAvatarThumbnailRequest]
+      # @param options [SetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def set_pet_avatar_thumbnail_as_request(pet_id, set_pet_avatar_thumbnail_request, options = nil)
+        build_request(set_pet_avatar_thumbnail_call_description(pet_id, set_pet_avatar_thumbnail_request, options))
+      end
+
+      # Checks the arguments of set_pet_avatar_thumbnail and describes its call.
+      #
+      # @api private
+      def set_pet_avatar_thumbnail_call_description(pet_id, set_pet_avatar_thumbnail_request, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar_thumbnail"
@@ -3277,18 +4909,24 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(set_pet_avatar_thumbnail_request, 'SetPetAvatarThumbnailRequest')
-        invoke_api_for_result(
-          :PUT, path, query_params, header_params, request_body,
-          [],
-          'application/json',
-          nil,
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.set_pet_avatar_thumbnail',
-          spec_operation_id: 'setPetAvatarThumbnail',
-          url_template: '/pet/{petId}/avatar/thumbnail',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :PUT, path, query_params, header_params, request_body,
+              [],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.set_pet_avatar_thumbnail',
+              spec_operation_id: 'setPetAvatarThumbnail',
+              url_template: '/pet/{petId}/avatar/thumbnail',
+              request_options: options
+            }
+          )
         )
       end
+      private :set_pet_avatar_thumbnail_call_description
 
       # Update a pet's notification preferences
       # Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
@@ -3319,6 +4957,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_preferences_with_http_info(pet_id, options)
+        call = set_pet_preferences_call_description(pet_id, options)
+        invoke_api_for_result(*call.arguments, 'ApiResponse', call.auth, **call.settings)
+      end
+
+      # Performs the set_pet_preferences operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param options [SetPetPreferencesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def set_pet_preferences_with_streaming_response(pet_id, options)
+        call = set_pet_preferences_call_description(pet_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of set_pet_preferences and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [SetPetPreferencesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def set_pet_preferences_as_request(pet_id, options)
+        build_request(set_pet_preferences_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of set_pet_preferences and describes its call.
+      #
+      # @api private
+      def set_pet_preferences_call_description(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.set_pet_preferences"
@@ -3364,18 +5036,24 @@ module Petstore::Client
         end
         request_body['limits'] = options.limits unless options.nil? || options.limits.nil?
         request_body['labels'] = ::Petstore::Client::ValueSerializer.encoded_part(options.labels, 'application/json', [], nil) unless options.nil? || options.labels.nil?
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/x-www-form-urlencoded',
-          'ApiResponse',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.set_pet_preferences',
-          spec_operation_id: 'setPetPreferences',
-          url_template: '/pet/{petId}/preferences',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/x-www-form-urlencoded'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.set_pet_preferences',
+              spec_operation_id: 'setPetPreferences',
+              url_template: '/pet/{petId}/preferences',
+              request_options: options
+            }
+          )
         )
       end
+      private :set_pet_preferences_call_description
 
       # Update an existing pet
       # @param pet_id [Integer] ID of pet to update
@@ -3408,6 +5086,43 @@ module Petstore::Client
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def update_pet_with_http_info(pet_id, pet, options = nil)
+        call = update_pet_call_description(pet_id, pet, options)
+        invoke_api_for_result(*call.arguments, 'Pet', call.auth, **call.settings)
+      end
+
+      # Performs the update_pet operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer] ID of pet to update
+      # @param pet [Pet] Pet object that needs to be updated
+      # @param options [UpdatePetOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def update_pet_with_streaming_response(pet_id, pet, options = nil)
+        call = update_pet_call_description(pet_id, pet, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of update_pet and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer] ID of pet to update
+      # @param pet [Pet] Pet object that needs to be updated
+      # @param options [UpdatePetOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def update_pet_as_request(pet_id, pet, options = nil)
+        build_request(update_pet_call_description(pet_id, pet, options))
+      end
+
+      # Checks the arguments of update_pet and describes its call.
+      #
+      # @api private
+      def update_pet_call_description(pet_id, pet, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.update_pet"
@@ -3431,18 +5146,24 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(pet, 'Pet')
-        invoke_api_for_result(
-          :PUT, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Pet',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.update_pet',
-          spec_operation_id: 'updatePet',
-          url_template: '/pet/{petId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :PUT, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.update_pet',
+              spec_operation_id: 'updatePet',
+              url_template: '/pet/{petId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :update_pet_call_description
 
       # Update a part of a pet's profile
       # A property that is left out keeps its value, and a property that is null is cleared.
@@ -3458,6 +5179,27 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def update_pet_profile_with_http_info(pet_id, pet_profile_update, options = nil)
+        call = update_pet_profile_call_description(pet_id, pet_profile_update, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of update_pet_profile and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer] ID of the pet to update
+      # @param pet_profile_update [PetProfileUpdate]
+      # @param options [UpdatePetProfileOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def update_pet_profile_as_request(pet_id, pet_profile_update, options = nil)
+        build_request(update_pet_profile_call_description(pet_id, pet_profile_update, options))
+      end
+
+      # Checks the arguments of update_pet_profile and describes its call.
+      #
+      # @api private
+      def update_pet_profile_call_description(pet_id, pet_profile_update, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.update_pet_profile"
@@ -3481,18 +5223,24 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(pet_profile_update, 'PetProfileUpdate')
-        invoke_api_for_result(
-          :PATCH, path, query_params, header_params, request_body,
-          [],
-          'application/json',
-          nil,
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.update_pet_profile',
-          spec_operation_id: 'updatePetProfile',
-          url_template: '/pet/{petId}/profile',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :PATCH, path, query_params, header_params, request_body,
+              [],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.update_pet_profile',
+              spec_operation_id: 'updatePetProfile',
+              url_template: '/pet/{petId}/profile',
+              request_options: options
+            }
+          )
         )
       end
+      private :update_pet_profile_call_description
 
       # Upload the pet's adoption certificate
       # Attaches a single adoption certificate document. No metadata fields are required alongside the file.
@@ -3523,6 +5271,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_pet_certificate_with_http_info(pet_id, options)
+        call = upload_pet_certificate_call_description(pet_id, options)
+        invoke_api_for_result(*call.arguments, 'ApiResponse', call.auth, **call.settings)
+      end
+
+      # Performs the upload_pet_certificate operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param options [UploadPetCertificateOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def upload_pet_certificate_with_streaming_response(pet_id, options)
+        call = upload_pet_certificate_call_description(pet_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of upload_pet_certificate and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [UploadPetCertificateOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def upload_pet_certificate_as_request(pet_id, options)
+        build_request(upload_pet_certificate_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of upload_pet_certificate and describes its call.
+      #
+      # @api private
+      def upload_pet_certificate_call_description(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.upload_pet_certificate"
@@ -3542,18 +5324,24 @@ module Petstore::Client
         # @type var request_body: Hash[String, untyped]
         request_body = {}
         request_body['file'] = options&.file
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          ['application/json'],
-          'multipart/form-data',
-          'ApiResponse',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.upload_pet_certificate',
-          spec_operation_id: 'uploadPetCertificate',
-          url_template: '/pet/{petId}/certificate',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              ['application/json'],
+              'multipart/form-data'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.upload_pet_certificate',
+              spec_operation_id: 'uploadPetCertificate',
+              url_template: '/pet/{petId}/certificate',
+              request_options: options
+            }
+          )
         )
       end
+      private :upload_pet_certificate_call_description
 
       # Attach a vet document or health record
       # Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
@@ -3584,6 +5372,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_pet_document_with_http_info(pet_id, options)
+        call = upload_pet_document_call_description(pet_id, options)
+        invoke_api_for_result(*call.arguments, 'ApiResponse', call.auth, **call.settings)
+      end
+
+      # Performs the upload_pet_document operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param options [UploadPetDocumentOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def upload_pet_document_with_streaming_response(pet_id, options)
+        call = upload_pet_document_call_description(pet_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of upload_pet_document and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param options [UploadPetDocumentOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def upload_pet_document_as_request(pet_id, options)
+        build_request(upload_pet_document_call_description(pet_id, options))
+      end
+
+      # Checks the arguments of upload_pet_document and describes its call.
+      #
+      # @api private
+      def upload_pet_document_call_description(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.upload_pet_document"
@@ -3609,18 +5431,24 @@ module Petstore::Client
         request_body['pageCount'] = options.page_count unless options.nil? || options.page_count.nil?
         request_body['takenAt'] = options.taken_at unless options.nil? || options.taken_at.nil?
         request_body['swatch'] = options.swatch unless options.nil? || options.swatch.nil?
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          ['application/json'],
-          'multipart/form-data',
-          'ApiResponse',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'PetApi.upload_pet_document',
-          spec_operation_id: 'uploadPetDocument',
-          url_template: '/pet/{petId}/documents',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              ['application/json'],
+              'multipart/form-data'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'PetApi.upload_pet_document',
+              spec_operation_id: 'uploadPetDocument',
+              url_template: '/pet/{petId}/documents',
+              request_options: options
+            }
+          )
         )
       end
+      private :upload_pet_document_call_description
 
       # Attach a vet document or health record
       # Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
@@ -3652,6 +5480,42 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_pet_document_octet_with_http_info(pet_id, body, options = nil)
+        call = upload_pet_document_octet_call_description(pet_id, body, options)
+        invoke_api_for_result(*call.arguments, 'ApiResponse', call.auth, **call.settings)
+      end
+
+      # Performs the upload_pet_document_octet operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param pet_id [Integer]
+      # @param body [BodySource]
+      # @param options [UploadPetDocumentOctetOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def upload_pet_document_octet_with_streaming_response(pet_id, body, options = nil)
+        call = upload_pet_document_octet_call_description(pet_id, body, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of upload_pet_document_octet and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param body [BodySource]
+      # @param options [UploadPetDocumentOctetOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def upload_pet_document_octet_as_request(pet_id, body, options = nil)
+        build_request(upload_pet_document_octet_call_description(pet_id, body, options))
+      end
+
+      # Checks the arguments of upload_pet_document_octet and describes its call.
+      #
+      # @api private
+      def upload_pet_document_octet_call_description(pet_id, body, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.upload_pet_document_octet"
@@ -3675,19 +5539,25 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(body, 'BodySource')
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/octet-stream',
-          'ApiResponse',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          raw_body: true,
-          operation_id: 'PetApi.upload_pet_document_octet',
-          spec_operation_id: 'uploadPetDocument_octet',
-          url_template: '/pet/{petId}/documents',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/octet-stream'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              raw_body: true,
+              operation_id: 'PetApi.upload_pet_document_octet',
+              spec_operation_id: 'uploadPetDocument_octet',
+              url_template: '/pet/{petId}/documents',
+              request_options: options
+            }
+          )
         )
       end
+      private :upload_pet_document_octet_call_description
 
       # Upload a scan of the pet's paperwork
       # Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
@@ -3720,6 +5590,28 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_pet_scan_with_http_info(pet_id, body, options = nil, request_content_type: nil)
+        call = upload_pet_scan_call_description(pet_id, body, options, request_content_type: request_content_type)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings)
+      end
+
+      # Builds the request of upload_pet_scan and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param pet_id [Integer]
+      # @param body [BodySource] The scanned paperwork
+      # @param options [UploadPetScanOptions] per-call options: the optional timeout, headers and max_retries
+      # @param request_content_type [String, nil] selects the request Content-Type among the declared types (image/*); defaults to 'application/octet-stream' when nil
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def upload_pet_scan_as_request(pet_id, body, options = nil, request_content_type: nil)
+        build_request(upload_pet_scan_call_description(pet_id, body, options, request_content_type: request_content_type))
+      end
+
+      # Checks the arguments of upload_pet_scan and describes its call.
+      #
+      # @api private
+      def upload_pet_scan_call_description(pet_id, body, options = nil, request_content_type: nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'petId' when calling PetApi.upload_pet_scan"
@@ -3769,18 +5661,25 @@ module Petstore::Client
                   "Unsupported request content-type '#{request_content_type}' for " \
                   "upload_pet_scan; declared types are [#{declared_consumes.join(', ')}]"
           end
-        invoke_api_for_stream(
-          :PUT, path, query_params, header_params, request_body,
-          ['*/*'],
-          resolved_content_type,
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          raw_body: true,
-          operation_id: 'PetApi.upload_pet_scan',
-          spec_operation_id: 'uploadPetScan',
-          url_template: '/pet/{petId}/scan',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :PUT, path, query_params, header_params, request_body,
+              ['*/*'],
+              resolved_content_type
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              raw_body: true,
+              operation_id: 'PetApi.upload_pet_scan',
+              spec_operation_id: 'uploadPetScan',
+              url_template: '/pet/{petId}/scan',
+              request_options: options
+            }
+          )
         )
       end
+      private :upload_pet_scan_call_description
     end
   end
 end

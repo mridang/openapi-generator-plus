@@ -120,6 +120,16 @@ public final class PythonOperationView {
         return flag("streamsSse") ? "sse" : "json_lines";
     }
 
+    /** The stream settings parameter of the method that builds a stream request, for a stream operation only. */
+    public List<String> streamOptionsParameters() {
+        return flag("streamOnly") ? List.of("stream_options: Optional[StreamOptions] = None") : List.of();
+    }
+
+    /** The arguments of the base method that builds a request: a stream operation adds its settings. */
+    public String buildRequestArguments() {
+        return flag("streamOnly") ? "call, stream_options" : "call";
+    }
+
     /** The suffix of the base method that sends a call which is not a stream of items. */
     public String resultInvoker() {
         return flag("streamsBinary") ? "stream" : "result";

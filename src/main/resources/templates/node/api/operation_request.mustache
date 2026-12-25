@@ -1,0 +1,35 @@
+
+  /**
+   * Builds the request of `{{vendorExtensions.nodeView.methodName}}` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+{{#vendorExtensions.nodeView.deprecatedBlocks}}
+   * @deprecated This operation is deprecated.
+{{/vendorExtensions.nodeView.deprecatedBlocks}}
+   */
+  async {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.nodeText.signature}}}): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.{{vendorExtensions.nodeView.callName}}({{{vendorExtensions.nodeText.args}}}));
+  }
+
+  /* Checks the arguments of {{vendorExtensions.nodeView.methodName}} and describes its call. */
+  {{vendorExtensions.nodeView.callName}}({{{vendorExtensions.nodeText.signature}}}): OperationCall {
+{{>api/operation_prelude}}
+    return this.atRequestUrl({
+      method: '{{httpMethod}}',
+      path: {{{vendorExtensions.nodeView.pathArgument}}},
+      queryParams,
+      headerParams,
+      body: {{{vendorExtensions.nodeText.bodyArgument}}},
+      accepts: [{{#vendorExtensions.nodeView.producesItems}}'{{{item}}}'{{separator}}{{/vendorExtensions.nodeView.producesItems}}],
+      contentType: {{{vendorExtensions.nodeText.contentType}}},
+      auth: {{{vendorExtensions.nodeText.security}}},
+      rawBody: {{{vendorExtensions.nodeText.binaryBody}}},
+      operationName: '{{nickname}}',
+      requestOptions{{{vendorExtensions.nodeView.optionsAlias}}},
+      errorSchemas: {{>api/operation_error_decoders}}      operationId: '{{{vendorExtensions.decided.opIdLiteral}}}',
+      urlTemplate: '{{{vendorExtensions.decided.opUrlTemplate}}}'{{#vendorExtensions.nodeView.bodyTypeLiterals}},
+      bodyType: {{{.}}}{{/vendorExtensions.nodeView.bodyTypeLiterals}}
+    });
+  }

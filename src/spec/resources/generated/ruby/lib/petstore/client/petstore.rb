@@ -178,7 +178,7 @@ module Petstore::Client
     # @param headers [Hash{String => String}, nil] headers that win over the default headers
     # @param body [Object, nil] any JSON value, sent as JSON unless +headers+ name another
     #   content type; nil sends no body
-    # @param options [RequestOptions, nil] the +timeout+, +max_retries+ and +cancellation_token+ of this call
+    # @param options [RequestOptions, nil] the +timeout+, +max_retries+, +omit_headers+ and +cancellation_token+ of this call
     # @return [ApiResult] the status, headers and raw body of the response; its data is the
     #   decoded JSON when the response is JSON and not empty, else nil
     # @raise [ArgumentError] if the method or the path is not valid, before anything is sent

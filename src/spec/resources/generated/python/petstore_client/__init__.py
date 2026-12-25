@@ -32,6 +32,7 @@ __all__ = [
     "ClientProtocol",
     "ApiClient",
     "BodySource",
+    "BuiltRequest",
     "ByteStream",
     "JsonLinesStream",
     "ServerSentEvent",
@@ -357,6 +358,7 @@ from petstore_client.api.tasks_api import TasksApiProtocol as TasksApiProtocol
 # import ApiClient
 from petstore_client.api_client import ApiClient as ApiClient
 from petstore_client.body_source import BodySource as BodySource
+from petstore_client.built_request import BuiltRequest as BuiltRequest
 from petstore_client.cancellation_token import CancellationToken as CancellationToken
 from petstore_client.byte_stream import ByteStream as ByteStream
 from petstore_client.json_lines_stream import JsonLinesStream as JsonLinesStream

@@ -3,11 +3,16 @@ module Petstore::Client
     interface _TasksApiInterface
       def get_current_task: (?Options::GetCurrentTaskOptions? options) -> Models::Task
       def get_current_task_with_http_info: (?Options::GetCurrentTaskOptions? options) -> ::Petstore::Client::ApiResult[Models::Task]
+      def get_current_task_with_streaming_response: (?Options::GetCurrentTaskOptions? options) -> ::Petstore::Client::ByteStream
+      def get_current_task_as_request: (?Options::GetCurrentTaskOptions? options) -> ::Petstore::Client::BuiltRequest
     end
     class TasksApi < BaseApi
       def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
       def get_current_task: (?Options::GetCurrentTaskOptions? options) -> Models::Task
       def get_current_task_with_http_info: (?Options::GetCurrentTaskOptions? options) -> ::Petstore::Client::ApiResult[Models::Task]
+      def get_current_task_with_streaming_response: (?Options::GetCurrentTaskOptions? options) -> ::Petstore::Client::ByteStream
+      def get_current_task_as_request: (?Options::GetCurrentTaskOptions? options) -> ::Petstore::Client::BuiltRequest
+      private def get_current_task_call_description: (?Options::GetCurrentTaskOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
     end
   end
 end

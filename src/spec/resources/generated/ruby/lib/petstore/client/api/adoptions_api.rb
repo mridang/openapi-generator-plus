@@ -47,6 +47,39 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def create_adoption_with_http_info(adoption, options = nil)
+        call = create_adoption_call_description(adoption, options)
+        invoke_api_for_result(*call.arguments, 'Adoption', call.auth, **call.settings)
+      end
+
+      # Performs the create_adoption operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param adoption [Adoption]
+      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def create_adoption_with_streaming_response(adoption, options = nil)
+        call = create_adoption_call_description(adoption, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of create_adoption and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param adoption [Adoption]
+      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def create_adoption_as_request(adoption, options = nil)
+        build_request(create_adoption_call_description(adoption, options))
+      end
+
+      # Checks the arguments of create_adoption and describes its call.
+      #
+      # @api private
+      def create_adoption_call_description(adoption, options = nil)
         if adoption.nil?
           raise ArgumentError,
                 "Missing the required parameter 'adoption' when calling AdoptionsApi.create_adoption"
@@ -64,18 +97,24 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(adoption, 'Adoption')
-        invoke_api_for_result(
-          :POST, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Adoption',
-          scheme_authenticator('adoptionAuth', scopes: { 'adoptionAuth' => ['adoptions:write'] }),
-          operation_id: 'AdoptionsApi.create_adoption',
-          spec_operation_id: 'createAdoption',
-          url_template: '/adoptions',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :POST, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('adoptionAuth', scopes: { 'adoptionAuth' => ['adoptions:write'] }),
+            {
+              operation_id: 'AdoptionsApi.create_adoption',
+              spec_operation_id: 'createAdoption',
+              url_template: '/adoptions',
+              request_options: options
+            }
+          )
         )
       end
+      private :create_adoption_call_description
 
       # Finds Pets by status
       # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
@@ -107,6 +146,40 @@ module Petstore::Client
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       # @deprecated This operation is deprecated.
       def find_pets_by_status_with_http_info(options = nil)
+        call = find_pets_by_status_call_description(options)
+        invoke_api_for_result(*call.arguments, 'Array<Pet>', call.auth, **call.settings)
+      end
+
+      # Performs the find_pets_by_status operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
+      # @deprecated This operation is deprecated.
+      def find_pets_by_status_with_streaming_response(options = nil)
+        call = find_pets_by_status_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of find_pets_by_status and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      # @deprecated This operation is deprecated.
+      def find_pets_by_status_as_request(options = nil)
+        build_request(find_pets_by_status_call_description(options))
+      end
+
+      # Checks the arguments of find_pets_by_status and describes its call.
+      #
+      # @api private
+      def find_pets_by_status_call_description(options = nil)
         path = '/pet/findByStatus'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
@@ -139,18 +212,24 @@ module Petstore::Client
         header_params = {}
         header_params['Report-Date'] = ::Petstore::Client::ValueSerializer.serialize_styled('Report-Date', options.report_date, :header, 'date', nil, 'simple', false).to_s unless options.nil? || options.report_date.nil?
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Array<Pet>',
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          operation_id: 'AdoptionsApi.find_pets_by_status',
-          spec_operation_id: 'findPetsByStatus',
-          url_template: '/pet/findByStatus',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              operation_id: 'AdoptionsApi.find_pets_by_status',
+              spec_operation_id: 'findPetsByStatus',
+              url_template: '/pet/findByStatus',
+              request_options: options
+            }
+          )
         )
       end
+      private :find_pets_by_status_call_description
 
       # Fetch the decision on an adoption
       # Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
@@ -181,6 +260,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_adoption_with_http_info(adoption_id, options = nil)
+        call = get_adoption_call_description(adoption_id, options)
+        invoke_api_for_result(*call.arguments, 'AdoptionResult', call.auth, **call.settings)
+      end
+
+      # Performs the get_adoption operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param adoption_id [String]
+      # @param options [GetAdoptionOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
+      def get_adoption_with_streaming_response(adoption_id, options = nil)
+        call = get_adoption_call_description(adoption_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_adoption and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param adoption_id [String]
+      # @param options [GetAdoptionOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_adoption_as_request(adoption_id, options = nil)
+        build_request(get_adoption_call_description(adoption_id, options))
+      end
+
+      # Checks the arguments of get_adoption and describes its call.
+      #
+      # @api private
+      def get_adoption_call_description(adoption_id, options = nil)
         if adoption_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'adoptionId' when calling AdoptionsApi.get_adoption"
@@ -214,18 +327,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'AdoptionResult',
-          scheme_authenticator('adoptionClientAuth', scopes: { 'adoptionClientAuth' => ['adoptions:read'] }),
-          operation_id: 'AdoptionsApi.get_adoption',
-          spec_operation_id: 'getAdoption',
-          url_template: '/adoptions/{adoptionId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            scheme_authenticator('adoptionClientAuth', scopes: { 'adoptionClientAuth' => ['adoptions:read'] }),
+            {
+              operation_id: 'AdoptionsApi.get_adoption',
+              spec_operation_id: 'getAdoption',
+              url_template: '/adoptions/{adoptionId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_adoption_call_description
 
       # Upload the signed adoption contract
       # @param adoption_id [String]
@@ -242,6 +361,27 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_adoption_contract_with_http_info(adoption_id, body, options = nil)
+        call = upload_adoption_contract_call_description(adoption_id, body, options)
+        invoke_api_for_result(*call.arguments, nil, call.auth, **call.settings)
+      end
+
+      # Builds the request of upload_adoption_contract and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param adoption_id [String]
+      # @param body [BodySource]
+      # @param options [UploadAdoptionContractOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def upload_adoption_contract_as_request(adoption_id, body, options = nil)
+        build_request(upload_adoption_contract_call_description(adoption_id, body, options))
+      end
+
+      # Checks the arguments of upload_adoption_contract and describes its call.
+      #
+      # @api private
+      def upload_adoption_contract_call_description(adoption_id, body, options = nil)
         if adoption_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'adoptionId' when calling AdoptionsApi.upload_adoption_contract"
@@ -270,19 +410,25 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(body, 'BodySource')
-        invoke_api_for_result(
-          :PUT, path, query_params, header_params, request_body,
-          [],
-          'application/octet-stream',
-          nil,
-          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
-          raw_body: true,
-          operation_id: 'AdoptionsApi.upload_adoption_contract',
-          spec_operation_id: 'uploadAdoptionContract',
-          url_template: '/adoptions/{adoptionId}/contract',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :PUT, path, query_params, header_params, request_body,
+              [],
+              'application/octet-stream'
+            ],
+            scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+            {
+              raw_body: true,
+              operation_id: 'AdoptionsApi.upload_adoption_contract',
+              spec_operation_id: 'uploadAdoptionContract',
+              url_template: '/adoptions/{adoptionId}/contract',
+              request_options: options
+            }
+          )
         )
       end
+      private :upload_adoption_contract_call_description
     end
   end
 end

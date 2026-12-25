@@ -10,6 +10,7 @@ __all__ = [
     '{{clientInterfaceName}}',
     'ApiClient',
     'BodySource',
+    'BuiltRequest',
     'ByteStream',
     'JsonLinesStream',
     'ServerSentEvent',
@@ -75,6 +76,7 @@ from {{apiPackage}}.{{classFilename}} import {{apiInterfaceName}} as {{apiInterf
 # import ApiClient
 from {{packageName}}.api_client import ApiClient as ApiClient
 from {{packageName}}.body_source import BodySource as BodySource
+from {{packageName}}.built_request import BuiltRequest as BuiltRequest
 from {{packageName}}.cancellation_token import CancellationToken as CancellationToken
 from {{packageName}}.byte_stream import ByteStream as ByteStream
 from {{packageName}}.json_lines_stream import JsonLinesStream as JsonLinesStream

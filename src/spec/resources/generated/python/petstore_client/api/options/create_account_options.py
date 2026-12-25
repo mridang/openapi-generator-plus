@@ -10,22 +10,25 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Mapping, Optional
-from petstore_client.transport_options import _validated_call_headers
+from typing import Any, Mapping, Optional, Sequence
+from petstore_client.transport_options import (
+    _validated_call_headers,
+    _validated_omit_headers,
+)
 
 
 @dataclass(frozen=True)
 class CreateAccountOptions:
     r"""Options for the create_account operation.
 
-    Besides the operation's own parameters, every Options object carries five
+    Besides the operation's own parameters, every Options object carries seven
     per-call settings that override the client's for this call only: a
     ``timeout`` in milliseconds (one end-to-end budget, at least 1), extra
     request ``headers`` (they replace a default header of the same name),
-    ``max_retries`` (at least 0; ``0`` turns retrying off), ``raw_query`` and
-    ``raw_body``. ``None`` keeps the client's setting. A custom ``ApiClient``
-    owns its own timeout, so only the headers, the retry budget, the raw query
-    and the raw body reach it.
+    ``max_retries`` (at least 0; ``0`` turns retrying off), ``raw_query``,
+    ``raw_body``, ``omit_headers`` and ``request_url``. ``None`` keeps the
+    client's setting. A custom ``ApiClient`` owns its own timeout, so only the
+    other settings reach it.
 
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
@@ -37,6 +40,19 @@ class CreateAccountOptions:
     replaces its value where it stands. An operation with no request body sends
     the mapping as its whole JSON body. Any other body is refused with a
     ``ValueError``.
+
+    ``omit_headers``: Names of default headers left out of this call: it is
+    sent as if neither the configuration nor the transport options held a
+    header of these names, in any case. A header the call sets itself, and the
+    credential, are still sent.
+
+    ``request_url``: An absolute ``http`` or ``https`` URL that the server
+    returned, such as a saved link or a delta link. It takes the place of the
+    base URL, the path and the documented query, so the path and query
+    arguments of the call are not sent. The credential is sent only when the
+    URL has the origin (scheme, host and port) of the base URL. On a ``_pages``
+    method the URL is the first page. Any other text is refused with a
+    ``ValueError``.
     """
 
     timeout: Optional[int] = None
@@ -44,6 +60,8 @@ class CreateAccountOptions:
     max_retries: Optional[int] = None
     raw_query: Optional[str] = None
     raw_body: Optional[Mapping[str, Any]] = None
+    omit_headers: Optional[Sequence[str]] = None
+    request_url: Optional[str] = None
 
     def __post_init__(self) -> None:
         object.__setattr__(
@@ -55,5 +73,9 @@ class CreateAccountOptions:
                 self.max_retries,
                 self.raw_query,
                 self.raw_body,
+                self.request_url,
             ),
+        )
+        object.__setattr__(
+            self, "omit_headers", _validated_omit_headers(self.omit_headers)
         )

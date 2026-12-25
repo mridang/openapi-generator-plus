@@ -608,6 +608,49 @@ class PagedServer
   end
 end
 
+# One request a ReplyServer saw: the method and the request target, the headers by lower-case name, and the body.
+ReceivedRequest = Struct.new(:line, :headers, :body)
+
+# An in-process server that answers its requests one after the other from +replies+, a status or a status with
+# header lines, then with 200, and records each of them with its body. Every reply holds +body+ and asks a retry
+# not to wait.
+class ReplyServer
+  attr_reader :requests
+
+  def initialize(*replies, body: '{}')
+    @requests = [] # : Array[ReceivedRequest]
+    @lock = Mutex.new
+    @raw = RawServer.serve do |_server, socket, _hit, head|
+      request = received(head, RawHttp.read_body(socket, head))
+      number = @lock.synchronize { (@requests << request).length }
+      status, *headers = replies[number - 1] || 200
+      RawHttp.head(socket, status, 'Content-Type: application/json', 'Retry-After-Ms: 0', "Content-Length: #{body.bytesize}", *headers)
+      socket.write(body)
+    end
+  end
+
+  def url
+    @raw.url('')
+  end
+
+  def close
+    @raw.close
+  end
+
+  # The value of one header in every request that carried it.
+  def values(name)
+    requests.filter_map { |request| request.headers[name.downcase] }
+  end
+
+  private
+
+  def received(head, body)
+    first, *lines = head.split("\r\n")
+    headers = lines.to_h { |line| line.split(':', 2).then { |name, value| [name.to_s.downcase, value.to_s.strip] } }
+    ReceivedRequest.new(first.to_s.delete_suffix(' HTTP/1.1'), headers, body)
+  end
+end
+
 # Runs one test over a table of cases and names the case that failed. A table
 # of cases is one test per behaviour, so the report carries each behaviour once
 # and a failure still says which row broke.

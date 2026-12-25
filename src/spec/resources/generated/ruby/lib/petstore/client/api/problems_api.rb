@@ -48,6 +48,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::UnexpectedFailureException] on HTTP default with a UnexpectedFailure body
       def get_fallback_with_http_info(fallback_id, options = nil)
+        call = get_fallback_call_description(fallback_id, options)
+        invoke_api_for_result(*call.arguments, 'Result', call.auth, **call.settings)
+      end
+
+      # Performs the get_fallback operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param fallback_id [String]
+      # @param options [GetFallbackOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::UnexpectedFailureException] on HTTP default with a UnexpectedFailure body
+      def get_fallback_with_streaming_response(fallback_id, options = nil)
+        call = get_fallback_call_description(fallback_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_fallback and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param fallback_id [String]
+      # @param options [GetFallbackOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_fallback_as_request(fallback_id, options = nil)
+        build_request(get_fallback_call_description(fallback_id, options))
+      end
+
+      # Checks the arguments of get_fallback and describes its call.
+      #
+      # @api private
+      def get_fallback_call_description(fallback_id, options = nil)
         if fallback_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'fallbackId' when calling ProblemsApi.get_fallback"
@@ -65,21 +99,27 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Result',
-          ::Petstore::Client::Api::BaseApi::NO_AUTH,
-          error_schemas: {
-            'default' => ::Petstore::Client::Errors::UnexpectedFailureException
-          },
-          operation_id: 'ProblemsApi.get_fallback',
-          spec_operation_id: 'getFallback',
-          url_template: '/fallbacks/{fallbackId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            ::Petstore::Client::Api::BaseApi::NO_AUTH,
+            {
+              error_schemas: {
+                'default' => ::Petstore::Client::Errors::UnexpectedFailureException
+              },
+              operation_id: 'ProblemsApi.get_fallback',
+              spec_operation_id: 'getFallback',
+              url_template: '/fallbacks/{fallbackId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_fallback_call_description
 
       # Read a member, declaring a 404 with a different schema
       # @param member_id [String]
@@ -109,6 +149,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::MemberNotFoundException] on HTTP 404 with a MemberNotFound body
       def get_member_with_http_info(member_id, options = nil)
+        call = get_member_call_description(member_id, options)
+        invoke_api_for_result(*call.arguments, 'Result', call.auth, **call.settings)
+      end
+
+      # Performs the get_member operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param member_id [String]
+      # @param options [GetMemberOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::MemberNotFoundException] on HTTP 404 with a MemberNotFound body
+      def get_member_with_streaming_response(member_id, options = nil)
+        call = get_member_call_description(member_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_member and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param member_id [String]
+      # @param options [GetMemberOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_member_as_request(member_id, options = nil)
+        build_request(get_member_call_description(member_id, options))
+      end
+
+      # Checks the arguments of get_member and describes its call.
+      #
+      # @api private
+      def get_member_call_description(member_id, options = nil)
         if member_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'memberId' when calling ProblemsApi.get_member"
@@ -126,21 +200,27 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Result',
-          ::Petstore::Client::Api::BaseApi::NO_AUTH,
-          error_schemas: {
-            '404' => ::Petstore::Client::Errors::MemberNotFoundException
-          },
-          operation_id: 'ProblemsApi.get_member',
-          spec_operation_id: 'getMember',
-          url_template: '/members/{memberId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            ::Petstore::Client::Api::BaseApi::NO_AUTH,
+            {
+              error_schemas: {
+                '404' => ::Petstore::Client::Errors::MemberNotFoundException
+              },
+              operation_id: 'ProblemsApi.get_member',
+              spec_operation_id: 'getMember',
+              url_template: '/members/{memberId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_member_call_description
 
       # Read a project, declaring a 404 with its own schema
       # @param project_id [String]
@@ -170,6 +250,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::ProjectNotFoundException] on HTTP 404 with a ProjectNotFound body
       def get_project_with_http_info(project_id, options = nil)
+        call = get_project_call_description(project_id, options)
+        invoke_api_for_result(*call.arguments, 'Result', call.auth, **call.settings)
+      end
+
+      # Performs the get_project operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param project_id [String]
+      # @param options [GetProjectOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::ProjectNotFoundException] on HTTP 404 with a ProjectNotFound body
+      def get_project_with_streaming_response(project_id, options = nil)
+        call = get_project_call_description(project_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_project and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param project_id [String]
+      # @param options [GetProjectOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_project_as_request(project_id, options = nil)
+        build_request(get_project_call_description(project_id, options))
+      end
+
+      # Checks the arguments of get_project and describes its call.
+      #
+      # @api private
+      def get_project_call_description(project_id, options = nil)
         if project_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'projectId' when calling ProblemsApi.get_project"
@@ -187,21 +301,27 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Result',
-          ::Petstore::Client::Api::BaseApi::NO_AUTH,
-          error_schemas: {
-            '404' => ::Petstore::Client::Errors::ProjectNotFoundException
-          },
-          operation_id: 'ProblemsApi.get_project',
-          spec_operation_id: 'getProject',
-          url_template: '/projects/{projectId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            ::Petstore::Client::Api::BaseApi::NO_AUTH,
+            {
+              error_schemas: {
+                '404' => ::Petstore::Client::Errors::ProjectNotFoundException
+              },
+              operation_id: 'ProblemsApi.get_project',
+              spec_operation_id: 'getProject',
+              url_template: '/projects/{projectId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_project_call_description
 
       # Read a range, declaring one schema for every 4XX status
       # @param range_id [String]
@@ -231,6 +351,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::RejectedRequestException] on HTTP 4XX with a RejectedRequest body
       def get_range_with_http_info(range_id, options = nil)
+        call = get_range_call_description(range_id, options)
+        invoke_api_for_result(*call.arguments, 'Result', call.auth, **call.settings)
+      end
+
+      # Performs the get_range operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param range_id [String]
+      # @param options [GetRangeOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::RejectedRequestException] on HTTP 4XX with a RejectedRequest body
+      def get_range_with_streaming_response(range_id, options = nil)
+        call = get_range_call_description(range_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_range and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param range_id [String]
+      # @param options [GetRangeOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_range_as_request(range_id, options = nil)
+        build_request(get_range_call_description(range_id, options))
+      end
+
+      # Checks the arguments of get_range and describes its call.
+      #
+      # @api private
+      def get_range_call_description(range_id, options = nil)
         if range_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'rangeId' when calling ProblemsApi.get_range"
@@ -248,21 +402,27 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Result',
-          ::Petstore::Client::Api::BaseApi::NO_AUTH,
-          error_schemas: {
-            '4XX' => ::Petstore::Client::Errors::RejectedRequestException
-          },
-          operation_id: 'ProblemsApi.get_range',
-          spec_operation_id: 'getRange',
-          url_template: '/ranges/{rangeId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            ::Petstore::Client::Api::BaseApi::NO_AUTH,
+            {
+              error_schemas: {
+                '4XX' => ::Petstore::Client::Errors::RejectedRequestException
+              },
+              operation_id: 'ProblemsApi.get_range',
+              spec_operation_id: 'getRange',
+              url_template: '/ranges/{rangeId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_range_call_description
 
       # Read an upstream, declaring one schema for every 5XX status
       # @param upstream_id [String]
@@ -292,6 +452,40 @@ module Petstore::Client
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::UpstreamFailureException] on HTTP 5XX with a UpstreamFailure body
       def get_upstream_with_http_info(upstream_id, options = nil)
+        call = get_upstream_call_description(upstream_id, options)
+        invoke_api_for_result(*call.arguments, 'Result', call.auth, **call.settings)
+      end
+
+      # Performs the get_upstream operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param upstream_id [String]
+      # @param options [GetUpstreamOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::UpstreamFailureException] on HTTP 5XX with a UpstreamFailure body
+      def get_upstream_with_streaming_response(upstream_id, options = nil)
+        call = get_upstream_call_description(upstream_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of get_upstream and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param upstream_id [String]
+      # @param options [GetUpstreamOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def get_upstream_as_request(upstream_id, options = nil)
+        build_request(get_upstream_call_description(upstream_id, options))
+      end
+
+      # Checks the arguments of get_upstream and describes its call.
+      #
+      # @api private
+      def get_upstream_call_description(upstream_id, options = nil)
         if upstream_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'upstreamId' when calling ProblemsApi.get_upstream"
@@ -309,21 +503,27 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Result',
-          ::Petstore::Client::Api::BaseApi::NO_AUTH,
-          error_schemas: {
-            '5XX' => ::Petstore::Client::Errors::UpstreamFailureException
-          },
-          operation_id: 'ProblemsApi.get_upstream',
-          spec_operation_id: 'getUpstream',
-          url_template: '/upstreams/{upstreamId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            ::Petstore::Client::Api::BaseApi::NO_AUTH,
+            {
+              error_schemas: {
+                '5XX' => ::Petstore::Client::Errors::UpstreamFailureException
+              },
+              operation_id: 'ProblemsApi.get_upstream',
+              spec_operation_id: 'getUpstream',
+              url_template: '/upstreams/{upstreamId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :get_upstream_call_description
 
       # Take a lock, declaring one schema under two statuses
       # @param lock_id [String]
@@ -355,6 +555,41 @@ module Petstore::Client
       # @raise [::Petstore::Client::Errors::StateConflictException] on HTTP 409 with a StateConflict body
       # @raise [::Petstore::Client::Errors::StateConflictException] on HTTP 423 with a StateConflict body
       def take_lock_with_http_info(lock_id, options = nil)
+        call = take_lock_call_description(lock_id, options)
+        invoke_api_for_result(*call.arguments, 'Result', call.auth, **call.settings)
+      end
+
+      # Performs the take_lock operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param lock_id [String]
+      # @param options [TakeLockOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::StateConflictException] on HTTP 409 with a StateConflict body
+      # @raise [::Petstore::Client::Errors::StateConflictException] on HTTP 423 with a StateConflict body
+      def take_lock_with_streaming_response(lock_id, options = nil)
+        call = take_lock_call_description(lock_id, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of take_lock and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param lock_id [String]
+      # @param options [TakeLockOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def take_lock_as_request(lock_id, options = nil)
+        build_request(take_lock_call_description(lock_id, options))
+      end
+
+      # Checks the arguments of take_lock and describes its call.
+      #
+      # @api private
+      def take_lock_call_description(lock_id, options = nil)
         if lock_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'lockId' when calling ProblemsApi.take_lock"
@@ -372,22 +607,28 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :PUT, path, query_params, header_params, request_body,
-          ['application/json'],
-          'application/json',
-          'Result',
-          ::Petstore::Client::Api::BaseApi::NO_AUTH,
-          error_schemas: {
-            '409' => ::Petstore::Client::Errors::StateConflictException,
-            '423' => ::Petstore::Client::Errors::StateConflictException
-          },
-          operation_id: 'ProblemsApi.take_lock',
-          spec_operation_id: 'takeLock',
-          url_template: '/locks/{lockId}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :PUT, path, query_params, header_params, request_body,
+              ['application/json'],
+              'application/json'
+            ],
+            ::Petstore::Client::Api::BaseApi::NO_AUTH,
+            {
+              error_schemas: {
+                '409' => ::Petstore::Client::Errors::StateConflictException,
+                '423' => ::Petstore::Client::Errors::StateConflictException
+              },
+              operation_id: 'ProblemsApi.take_lock',
+              spec_operation_id: 'takeLock',
+              url_template: '/locks/{lockId}',
+              request_options: options
+            }
+          )
         )
       end
+      private :take_lock_call_description
     end
   end
 end

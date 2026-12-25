@@ -29,27 +29,10 @@
             This operation is deprecated.
 {{/vendorExtensions.py.when.deprecations}}
         """
-{{>api/operation_prelude}}
-{{#vendorExtensions.py.typedErrorImport}}
-        from .. import errors as _errors
-
-{{/vendorExtensions.py.typedErrorImport}}
+        call = self._{{vendorExtensions.op.helperName}}_call(
+{{>api/operation_forward}}        )
         return await self._invoke_api_for_{{vendorExtensions.py.streamInvoker}}(
-            '{{httpMethod}}',
-            path,
-            query_params,
-            header_params,
-            body,
-            [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
-            {{{vendorExtensions.py.contentTypeArgument}}},
-            {{{vendorExtensions.py.authenticatorArgument}}},
-{{#vendorExtensions.py.rawBodyArgument}}
-            raw_body=True,
-{{/vendorExtensions.py.rawBodyArgument}}
-            operation_name='{{operationId}}',
-            operation_id='{{{vendorExtensions.decided.opIdLiteral}}}',
-            url_template='{{{vendorExtensions.decided.opUrlTemplate}}}',
-            request_options=options,
+            call,
 {{#vendorExtensions.py.streamItemArgument}}
             item_type='{{{.}}}',
 {{/vendorExtensions.py.streamItemArgument}}
@@ -60,11 +43,5 @@
             terminator='{{{.}}}',
 {{/vendorExtensions.py.sseTerminatorArgument}}
             stream_options=stream_options,
-{{#vendorExtensions.py.when.typedErrors}}
-            error_schemas={
-{{#vendorExtensions.op.errorSchemaResponses}}
-                '{{{status}}}': _errors.{{{schemaClassName}}}.from_error_response,
-{{/vendorExtensions.op.errorSchemaResponses}}
-            },
-{{/vendorExtensions.py.when.typedErrors}}
         )
+{{>api/api_request}}
