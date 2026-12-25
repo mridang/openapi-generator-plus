@@ -541,4 +541,71 @@ public class OAuth2ClientCredentialsAuthenticatorTest
             client.LastHeaders["Authorization"]
         );
     }
+
+    /// <summary>Issues tok1, tok2 and so on at the token endpoint and refuses every other request.</summary>
+    private sealed class RefusingHandler : HttpMessageHandler
+    {
+        private int _tokens;
+
+        protected override global::System.Threading.Tasks.Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            if (request.RequestUri!.AbsolutePath != "/token")
+            {
+                return global::System.Threading.Tasks.Task.FromResult(
+                    new HttpResponseMessage(System.Net.HttpStatusCode.Unauthorized)
+                );
+            }
+            _tokens++;
+            return global::System.Threading.Tasks.Task.FromResult(
+                new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        "{\"access_token\":\"tok" + _tokens + "\"}",
+                        System.Text.Encoding.UTF8,
+                        "application/json"
+                    ),
+                }
+            );
+        }
+    }
+
+    [Fact(
+        DisplayName = "an error of the token listener on the renewal after a 401 reaches the caller and is not reported as the 401"
+    )]
+    [Trait("bhv", "authintegration950")]
+    public async global::System.Threading.Tasks.Task AnErrorOfTheTokenListenerOnTheRenewalAfterA401ReachesTheCaller()
+    {
+        using var handler = new RefusingHandler();
+        var auth = new OAuth2ClientCredentialsAuthenticator(
+            "http://localhost",
+            "id",
+            "sec",
+            new Uri("http://localhost/token"),
+            []
+        );
+        var failure = new System.IO.IOException("the disk is full");
+        auth.SetTokenListener(
+            (token, _) =>
+                token.AccessToken.Expose() == "tok2"
+                    ? throw failure
+                    : global::System.Threading.Tasks.Task.CompletedTask
+        );
+        using var client = new Client(
+            auth,
+            TransportOptions.Builder().HttpMessageHandler(handler).Build()
+        );
+
+        var raised = await Assert.ThrowsAsync<System.IO.IOException>(() =>
+            client.RequestAsync(
+                "GET",
+                "/v1/things",
+                cancellationToken: TestContext.Current.CancellationToken
+            )
+        );
+
+        Assert.Same(failure, raised);
+    }
 }
