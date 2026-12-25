@@ -12,6 +12,8 @@
 package com.example.petstore.api
 
 import com.example.petstore.ApiResult
+import com.example.petstore.BuiltRequest
+import com.example.petstore.ByteStream
 import com.example.petstore.api.options.GetFallbackOptions
 import com.example.petstore.api.options.GetMemberOptions
 import com.example.petstore.api.options.GetProjectOptions
@@ -22,7 +24,7 @@ import com.example.petstore.models.ModelResult
 
 /**
  * ProblemsApiInterface is the contract of [ProblemsApi]: every operation of the Problems
- * API group and its `WithHttpInfo` variant. Depend on it instead of the class to substitute a
+ * API group and its variants. Depend on it instead of the class to substitute a
  * hand-written fake in your own tests. A fake overrides the full form of each operation; the
  * default values of the parameters live here, so an override does not restate them.
  */
@@ -39,6 +41,18 @@ interface ProblemsApiInterface {
         options: GetFallbackOptions? = null,
     ): ApiResult<ModelResult>
 
+    /** The request that `getFallback` would send first, built and not sent. */
+    suspend fun getFallbackAsRequest(
+        fallbackId: String,
+        options: GetFallbackOptions? = null,
+    ): BuiltRequest
+
+    /** The `getFallback` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getFallbackWithStreamingResponse(
+        fallbackId: String,
+        options: GetFallbackOptions? = null,
+    ): ByteStream
+
     /** The `getMember` operation. */
     suspend fun getMember(
         memberId: String,
@@ -50,6 +64,18 @@ interface ProblemsApiInterface {
         memberId: String,
         options: GetMemberOptions? = null,
     ): ApiResult<ModelResult>
+
+    /** The request that `getMember` would send first, built and not sent. */
+    suspend fun getMemberAsRequest(
+        memberId: String,
+        options: GetMemberOptions? = null,
+    ): BuiltRequest
+
+    /** The `getMember` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getMemberWithStreamingResponse(
+        memberId: String,
+        options: GetMemberOptions? = null,
+    ): ByteStream
 
     /** The `getProject` operation. */
     suspend fun getProject(
@@ -63,6 +89,18 @@ interface ProblemsApiInterface {
         options: GetProjectOptions? = null,
     ): ApiResult<ModelResult>
 
+    /** The request that `getProject` would send first, built and not sent. */
+    suspend fun getProjectAsRequest(
+        projectId: String,
+        options: GetProjectOptions? = null,
+    ): BuiltRequest
+
+    /** The `getProject` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getProjectWithStreamingResponse(
+        projectId: String,
+        options: GetProjectOptions? = null,
+    ): ByteStream
+
     /** The `getRange` operation. */
     suspend fun getRange(
         rangeId: String,
@@ -74,6 +112,18 @@ interface ProblemsApiInterface {
         rangeId: String,
         options: GetRangeOptions? = null,
     ): ApiResult<ModelResult>
+
+    /** The request that `getRange` would send first, built and not sent. */
+    suspend fun getRangeAsRequest(
+        rangeId: String,
+        options: GetRangeOptions? = null,
+    ): BuiltRequest
+
+    /** The `getRange` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getRangeWithStreamingResponse(
+        rangeId: String,
+        options: GetRangeOptions? = null,
+    ): ByteStream
 
     /** The `getUpstream` operation. */
     suspend fun getUpstream(
@@ -87,6 +137,18 @@ interface ProblemsApiInterface {
         options: GetUpstreamOptions? = null,
     ): ApiResult<ModelResult>
 
+    /** The request that `getUpstream` would send first, built and not sent. */
+    suspend fun getUpstreamAsRequest(
+        upstreamId: String,
+        options: GetUpstreamOptions? = null,
+    ): BuiltRequest
+
+    /** The `getUpstream` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getUpstreamWithStreamingResponse(
+        upstreamId: String,
+        options: GetUpstreamOptions? = null,
+    ): ByteStream
+
     /** The `takeLock` operation. */
     suspend fun takeLock(
         lockId: String,
@@ -98,4 +160,16 @@ interface ProblemsApiInterface {
         lockId: String,
         options: TakeLockOptions? = null,
     ): ApiResult<ModelResult>
+
+    /** The request that `takeLock` would send first, built and not sent. */
+    suspend fun takeLockAsRequest(
+        lockId: String,
+        options: TakeLockOptions? = null,
+    ): BuiltRequest
+
+    /** The `takeLock` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun takeLockWithStreamingResponse(
+        lockId: String,
+        options: TakeLockOptions? = null,
+    ): ByteStream
 }

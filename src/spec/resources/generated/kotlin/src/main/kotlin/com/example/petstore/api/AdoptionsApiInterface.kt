@@ -13,6 +13,8 @@ package com.example.petstore.api
 
 import com.example.petstore.ApiResult
 import com.example.petstore.BodySource
+import com.example.petstore.BuiltRequest
+import com.example.petstore.ByteStream
 import com.example.petstore.api.options.CreateAdoptionOptions
 import com.example.petstore.api.options.FindPetsByStatusOptions
 import com.example.petstore.api.options.GetAdoptionOptions
@@ -25,7 +27,7 @@ import kotlin.uuid.Uuid
 
 /**
  * AdoptionsApiInterface is the contract of [AdoptionsApi]: every operation of the Adoptions
- * API group and its `WithHttpInfo` variant. Depend on it instead of the class to substitute a
+ * API group and its variants. Depend on it instead of the class to substitute a
  * hand-written fake in your own tests. A fake overrides the full form of each operation; the
  * default values of the parameters live here, so an override does not restate them.
  */
@@ -42,6 +44,18 @@ interface AdoptionsApiInterface {
         options: CreateAdoptionOptions? = null,
     ): ApiResult<Adoption>
 
+    /** The request that `createAdoption` would send first, built and not sent. */
+    suspend fun createAdoptionAsRequest(
+        adoption: Adoption,
+        options: CreateAdoptionOptions? = null,
+    ): BuiltRequest
+
+    /** The `createAdoption` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun createAdoptionWithStreamingResponse(
+        adoption: Adoption,
+        options: CreateAdoptionOptions? = null,
+    ): ByteStream
+
     /** The `findPetsByStatus` operation. */
     @Deprecated("This operation is deprecated.")
     suspend fun findPetsByStatus(options: FindPetsByStatusOptions? = null): List<Pet>
@@ -49,6 +63,14 @@ interface AdoptionsApiInterface {
     /** The `findPetsByStatus` operation with its status code, headers and body. */
     @Deprecated("This operation is deprecated.")
     suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions? = null): ApiResult<List<Pet>>
+
+    /** The request that `findPetsByStatus` would send first, built and not sent. */
+    @Deprecated("This operation is deprecated.")
+    suspend fun findPetsByStatusAsRequest(options: FindPetsByStatusOptions? = null): BuiltRequest
+
+    /** The `findPetsByStatus` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    @Deprecated("This operation is deprecated.")
+    suspend fun findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions? = null): ByteStream
 
     /** The `getAdoption` operation. */
     suspend fun getAdoption(
@@ -61,6 +83,18 @@ interface AdoptionsApiInterface {
         adoptionId: Uuid,
         options: GetAdoptionOptions? = null,
     ): ApiResult<AdoptionResult>
+
+    /** The request that `getAdoption` would send first, built and not sent. */
+    suspend fun getAdoptionAsRequest(
+        adoptionId: Uuid,
+        options: GetAdoptionOptions? = null,
+    ): BuiltRequest
+
+    /** The `getAdoption` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getAdoptionWithStreamingResponse(
+        adoptionId: Uuid,
+        options: GetAdoptionOptions? = null,
+    ): ByteStream
 
     /** The `uploadAdoptionContract` operation. */
     suspend fun uploadAdoptionContract(
@@ -75,4 +109,11 @@ interface AdoptionsApiInterface {
         body: BodySource,
         options: UploadAdoptionContractOptions? = null,
     ): ApiResult<Unit>
+
+    /** The request that `uploadAdoptionContract` would send first, built and not sent. */
+    suspend fun uploadAdoptionContractAsRequest(
+        adoptionId: Uuid,
+        body: BodySource,
+        options: UploadAdoptionContractOptions? = null,
+    ): BuiltRequest
 }

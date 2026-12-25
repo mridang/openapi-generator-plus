@@ -238,7 +238,7 @@ class Client : ClientInterface {
      * @param query query values: a string, number or boolean, or a list of those; null is left out
      * @param headers headers of this call; they win over the default headers
      * @param body any JSON value, sent as JSON; null sends no body
-     * @param options the timeout and retries of this call, or null for the client's own
+     * @param options the timeout, the retries and the omitted default headers of this call, or null for the client's own
      * @return the status code, headers, raw body and, for a JSON response, the decoded `data`
      * @throws IllegalArgumentException if the method or the path is not accepted
      * @throws com.example.petstore.errors.ApiException if the call fails

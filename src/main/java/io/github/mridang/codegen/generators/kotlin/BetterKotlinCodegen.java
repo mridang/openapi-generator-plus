@@ -572,6 +572,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             filePlan.add("api_result.mustache", invokerFolder, "ApiResult.kt");
             filePlan.add("api_stream_response.mustache", invokerFolder, "ApiStreamResponse.kt");
             filePlan.add("body_source.mustache", invokerFolder, "BodySource.kt");
+            filePlan.add("built_request.mustache", invokerFolder, "BuiltRequest.kt");
             filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.kt");
             filePlan.add("secret_string.mustache", invokerFolder, "SecretString.kt");
             filePlan.add(FileCondition.THREE_STATE, "patch_value.mustache", invokerFolder, "PatchValue.kt");
@@ -1240,10 +1241,16 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final Map<?, ?> view = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
         op.vendorExtensions.put("kotlinBodyArgument", bodyArgument(op));
         op.vendorExtensions.put("kotlinOrdered", orderedTable(op));
-        op.vendorExtensions.put("kotlinStreamInvoker", call.callStreamsSse() ? "invokeApiForSse" : "invokeApiForJsonLines");
+        op.vendorExtensions.put("kotlinStreamInvoker", call.callStreamsSse() ? "invokeForSse" : "invokeForJsonLines");
         op.vendorExtensions.put("kotlinStreamItem", view.get("streamItem"));
         KotlinApiViews.share(op, apiViews().operation(op, classname, call,
                 String.valueOf(additionalProperties.getOrDefault("sseTerminator", ""))));
+    }
+
+    /** Whether the operation has a method that hands over its unread response (D965). */
+    private static boolean hasStreamingResponse(CodegenOperation op) {
+        return op.vendorExtensions.get("op") instanceof Map<?, ?> view
+                && OptionalBlock.isSet(view.get("hasStreamingResponse"));
     }
 
     private KotlinApiViews apiViews() {
@@ -1350,7 +1357,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
         boolean anyBodySource = false;
         final List<Map<String, String>> imports = importsOf(result);
-        boolean anyBinaryStream = false;
+        boolean anyByteStream = false;
         boolean anySseStream = false;
         boolean anyJsonLinesStream = false;
         if (result.getOperations() != null) {
@@ -1362,7 +1369,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 addPagedItemImport(op, imports);
                 anyBodySource |= op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
                 anyBodySource |= usesMultipartFile(op);
-                anyBinaryStream |= "ByteStream".equals(op.returnType);
+                anyByteStream |= "ByteStream".equals(op.returnType) || hasStreamingResponse(op);
                 anySseStream |= "SseStream".equals(op.returnBaseType);
                 anyJsonLinesStream |= "JsonLinesStream".equals(op.returnBaseType);
             }
@@ -1373,7 +1380,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     path -> !path.startsWith(invokerPackage + ".") && !path.startsWith("kotlin.collections."));
         }
         result.put("hasBodySource", anyBodySource);
-        result.put("hasBinaryStream", anyBinaryStream);
+        result.put("hasByteStream", anyByteStream);
         result.put("hasSseStream", anySseStream);
         result.put("hasJsonLinesStream", anyJsonLinesStream);
         result.put("hasEventStream", anySseStream || anyJsonLinesStream);

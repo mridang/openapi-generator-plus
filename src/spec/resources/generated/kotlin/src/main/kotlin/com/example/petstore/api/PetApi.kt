@@ -14,6 +14,7 @@ package com.example.petstore.api
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiResult
 import com.example.petstore.BodySource
+import com.example.petstore.BuiltRequest
 import com.example.petstore.ByteStream
 import com.example.petstore.Configuration
 import com.example.petstore.Paginator
@@ -242,7 +243,7 @@ class PetApi :
     /**
      * Add a new pet to the store
      * @param pet Create a new pet in the store (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return Pet
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -267,46 +268,62 @@ class PetApi :
     override suspend fun addPetWithHttpInfo(
         pet: Pet,
         options: AddPetOptions?,
-    ): ApiResult<Pet> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Pet> =
+        invokeForResult<Pet>(
+            addPetDescribed(pet, options),
+        )
+
+    /** Builds the request of [addPet] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun addPetAsRequest(
+        pet: Pet,
+        options: AddPetOptions?,
+    ): BuiltRequest = buildRequest(addPetDescribed(pet, options))
+
+    // Checks the arguments of addPet and describes its call, for every method that sends or builds it.
+    private fun addPetDescribed(
+        pet: Pet,
+        options: AddPetOptions?,
+    ): DescribedCall {
         requireNotNull(pet) {
             "Missing the required parameter 'pet' when calling PetApi.addPet"
         }
         var path = "/pet"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Pet,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             pet,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("apiKeyHeader", "petStoreBearer"),
-            "PetApi.addPet",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.addPet",
             operationId = "addPet",
             urlTemplate = "/pet",
         )
     }
+
+    /** Same as [addPet] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun addPetWithStreamingResponse(
+        pet: Pet,
+        options: AddPetOptions?,
+    ): ByteStream = openStream(addPetDescribed(pet, options))
 
     /**
      * Add a label to a pet
      * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
      * @param petId  (required)
      * @param petLabel  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -327,12 +344,24 @@ class PetApi :
         petId: Long,
         petLabel: PetLabel,
         options: AddPetLabelOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            addPetLabelDescribed(petId, petLabel, options),
+        )
+
+    /** Builds the request of [addPetLabel] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun addPetLabelAsRequest(
+        petId: Long,
+        petLabel: PetLabel,
+        options: AddPetLabelOptions?,
+    ): BuiltRequest = buildRequest(addPetLabelDescribed(petId, petLabel, options))
+
+    // Checks the arguments of addPetLabel and describes its call, for every method that sends or builds it.
+    private fun addPetLabelDescribed(
+        petId: Long,
+        petLabel: PetLabel,
+        options: AddPetLabelOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.addPetLabel"
         }
@@ -347,21 +376,23 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             petLabel,
-            arrayOf(),
+            listOf(),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.addPetLabel",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.addPetLabel",
             operationId = "addPetLabel",
             urlTemplate = "/pet/{petId}/label",
         )
@@ -371,7 +402,7 @@ class PetApi :
      * Add a label to a pet
      * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -389,12 +420,22 @@ class PetApi :
     override suspend fun addPetLabelFormWithHttpInfo(
         petId: Long,
         options: AddPetLabelFormOptions,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            addPetLabelFormDescribed(petId, options),
+        )
+
+    /** Builds the request of [addPetLabelForm] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun addPetLabelFormAsRequest(
+        petId: Long,
+        options: AddPetLabelFormOptions,
+    ): BuiltRequest = buildRequest(addPetLabelFormDescribed(petId, options))
+
+    // Checks the arguments of addPetLabelForm and describes its call, for every method that sends or builds it.
+    private fun addPetLabelFormDescribed(
+        petId: Long,
+        options: AddPetLabelFormOptions,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.addPetLabelForm"
         }
@@ -415,21 +456,23 @@ class PetApi :
         val formBody = mutableMapOf<String, Any?>()
         formBody["label"] = options.label
 
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             formBody,
-            arrayOf(),
+            listOf(),
             "application/x-www-form-urlencoded",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.addPetLabelForm",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            operation = "PetApi.addPetLabelForm",
             operationId = "addPetLabel_form",
             urlTemplate = "/pet/{petId}/label",
         )
@@ -439,7 +482,7 @@ class PetApi :
      * Add photos to the pet's gallery
      * Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return List<Photo>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -464,12 +507,22 @@ class PetApi :
     override suspend fun addPetPhotosWithHttpInfo(
         petId: Long,
         options: AddPetPhotosOptions,
-    ): ApiResult<List<Photo>> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    ): ApiResult<List<Photo>> =
+        invokeForResult<List<Photo>>(
+            addPetPhotosDescribed(petId, options),
+        )
+
+    /** Builds the request of [addPetPhotos] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun addPetPhotosAsRequest(
+        petId: Long,
+        options: AddPetPhotosOptions,
+    ): BuiltRequest = buildRequest(addPetPhotosDescribed(petId, options))
+
+    // Checks the arguments of addPetPhotos and describes its call, for every method that sends or builds it.
+    private fun addPetPhotosDescribed(
+        petId: Long,
+        options: AddPetPhotosOptions,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.addPetPhotos"
         }
@@ -496,33 +549,39 @@ class PetApi :
                 linkedMapOf(),
             )
 
-        return invokeApiForResult<
-            List<Photo>,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             formBody,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "multipart/form-data",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.addPetPhotos",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            operation = "PetApi.addPetPhotos",
             operationId = "addPetPhotos",
             urlTemplate = "/pet/{petId}/photos",
         )
     }
 
+    /** Same as [addPetPhotos] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun addPetPhotosWithStreamingResponse(
+        petId: Long,
+        options: AddPetPhotosOptions,
+    ): ByteStream = openStream(addPetPhotosDescribed(petId, options))
+
     /**
      * Record a treatment for a pet
      * @param petId  (required)
      * @param petTreatment  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return PetTreatment
      * @throws ApiException if fails to make API call
      */
@@ -549,12 +608,24 @@ class PetApi :
         petId: Long,
         petTreatment: PetTreatment,
         options: AddPetTreatmentOptions?,
-    ): ApiResult<PetTreatment> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<PetTreatment> =
+        invokeForResult<PetTreatment>(
+            addPetTreatmentDescribed(petId, petTreatment, options),
+        )
+
+    /** Builds the request of [addPetTreatment] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun addPetTreatmentAsRequest(
+        petId: Long,
+        petTreatment: PetTreatment,
+        options: AddPetTreatmentOptions?,
+    ): BuiltRequest = buildRequest(addPetTreatmentDescribed(petId, petTreatment, options))
+
+    // Checks the arguments of addPetTreatment and describes its call, for every method that sends or builds it.
+    private fun addPetTreatmentDescribed(
+        petId: Long,
+        petTreatment: PetTreatment,
+        options: AddPetTreatmentOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.addPetTreatment"
         }
@@ -569,32 +640,39 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            PetTreatment,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             petTreatment,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             null,
-            "PetApi.addPetTreatment",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.addPetTreatment",
             operationId = "addPetTreatment",
             urlTemplate = "/pet/{petId}/treatment",
         )
     }
 
+    /** Same as [addPetTreatment] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun addPetTreatmentWithStreamingResponse(
+        petId: Long,
+        petTreatment: PetTreatment,
+        options: AddPetTreatmentOptions?,
+    ): ByteStream = openStream(addPetTreatmentDescribed(petId, petTreatment, options))
+
     /**
      * Appends a note to a pet, where every option is optional and the body is a form
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      */
     override suspend fun appendPetNote(
@@ -611,12 +689,22 @@ class PetApi :
     override suspend fun appendPetNoteWithHttpInfo(
         petId: Long,
         options: AppendPetNoteOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            appendPetNoteDescribed(petId, options),
+        )
+
+    /** Builds the request of [appendPetNote] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun appendPetNoteAsRequest(
+        petId: Long,
+        options: AppendPetNoteOptions?,
+    ): BuiltRequest = buildRequest(appendPetNoteDescribed(petId, options))
+
+    // Checks the arguments of appendPetNote and describes its call, for every method that sends or builds it.
+    private fun appendPetNoteDescribed(
+        petId: Long,
+        options: AppendPetNoteOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.appendPetNote"
         }
@@ -636,21 +724,23 @@ class PetApi :
             formBody["pinned"] = options!!.pinned
         }
 
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             formBody,
-            arrayOf(),
+            listOf(),
             "application/x-www-form-urlencoded",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.appendPetNote",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.appendPetNote",
             operationId = "appendPetNote",
             urlTemplate = "/pet/{petId}/notes/append",
         )
@@ -660,7 +750,7 @@ class PetApi :
      * Attach files in a multipart/mixed request
      * Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -684,12 +774,22 @@ class PetApi :
     override suspend fun attachPetFilesWithHttpInfo(
         petId: Long,
         options: AttachPetFilesOptions,
-    ): ApiResult<ApiResponse> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    ): ApiResult<ApiResponse> =
+        invokeForResult<ApiResponse>(
+            attachPetFilesDescribed(petId, options),
+        )
+
+    /** Builds the request of [attachPetFiles] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun attachPetFilesAsRequest(
+        petId: Long,
+        options: AttachPetFilesOptions,
+    ): BuiltRequest = buildRequest(attachPetFilesDescribed(petId, options))
+
+    // Checks the arguments of attachPetFiles and describes its call, for every method that sends or builds it.
+    private fun attachPetFilesDescribed(
+        petId: Long,
+        options: AttachPetFilesOptions,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.attachPetFiles"
         }
@@ -715,33 +815,39 @@ class PetApi :
                 )
         }
 
-        return invokeApiForResult<
-            ApiResponse,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             formBody,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "multipart/mixed",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.attachPetFiles",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            operation = "PetApi.attachPetFiles",
             operationId = "attachPetFiles",
             urlTemplate = "/pet/{petId}/attachments",
         )
     }
 
+    /** Same as [attachPetFiles] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun attachPetFilesWithStreamingResponse(
+        petId: Long,
+        options: AttachPetFilesOptions,
+    ): ByteStream = openStream(attachPetFilesDescribed(petId, options))
+
     /**
      * Upload an image whose content type the caller chooses
      * The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -765,12 +871,22 @@ class PetApi :
     override suspend fun attachPetImageWithHttpInfo(
         petId: Long,
         options: AttachPetImageOptions,
-    ): ApiResult<ApiResponse> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    ): ApiResult<ApiResponse> =
+        invokeForResult<ApiResponse>(
+            attachPetImageDescribed(petId, options),
+        )
+
+    /** Builds the request of [attachPetImage] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun attachPetImageAsRequest(
+        petId: Long,
+        options: AttachPetImageOptions,
+    ): BuiltRequest = buildRequest(attachPetImageDescribed(petId, options))
+
+    // Checks the arguments of attachPetImage and describes its call, for every method that sends or builds it.
+    private fun attachPetImageDescribed(
+        petId: Long,
+        options: AttachPetImageOptions,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.attachPetImage"
         }
@@ -801,33 +917,39 @@ class PetApi :
                 )
         }
 
-        return invokeApiForResult<
-            ApiResponse,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             formBody,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "multipart/form-data",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.attachPetImage",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            operation = "PetApi.attachPetImage",
             operationId = "attachPetImage",
             urlTemplate = "/pet/{petId}/images",
         )
     }
 
+    /** Same as [attachPetImage] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun attachPetImageWithStreamingResponse(
+        petId: Long,
+        options: AttachPetImageOptions,
+    ): ByteStream = openStream(attachPetImageDescribed(petId, options))
+
     /**
      * Create an adoption request
      * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
      * @param adoption  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return Adoption
      * @throws ApiException if fails to make API call
      */
@@ -851,45 +973,61 @@ class PetApi :
     override suspend fun createAdoptionWithHttpInfo(
         adoption: Adoption,
         options: CreateAdoptionOptions?,
-    ): ApiResult<Adoption> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Adoption> =
+        invokeForResult<Adoption>(
+            createAdoptionDescribed(adoption, options),
+        )
+
+    /** Builds the request of [createAdoption] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun createAdoptionAsRequest(
+        adoption: Adoption,
+        options: CreateAdoptionOptions?,
+    ): BuiltRequest = buildRequest(createAdoptionDescribed(adoption, options))
+
+    // Checks the arguments of createAdoption and describes its call, for every method that sends or builds it.
+    private fun createAdoptionDescribed(
+        adoption: Adoption,
+        options: CreateAdoptionOptions?,
+    ): DescribedCall {
         requireNotNull(adoption) {
             "Missing the required parameter 'adoption' when calling PetApi.createAdoption"
         }
         var path = "/adoptions"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Adoption,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             adoption,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("adoptionAuth", scopes = mapOf("adoptionAuth" to listOf("adoptions:write"))),
-            "PetApi.createAdoption",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.createAdoption",
             operationId = "createAdoption",
             urlTemplate = "/adoptions",
         )
     }
 
+    /** Same as [createAdoption] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun createAdoptionWithStreamingResponse(
+        adoption: Adoption,
+        options: CreateAdoptionOptions?,
+    ): ByteStream = openStream(createAdoptionDescribed(adoption, options))
+
     /**
      * Deletes a pet
      * Requires the OAuth scopes `pets:write` of `machineAuth`.
      * @param petId Pet id to delete (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      */
@@ -907,12 +1045,22 @@ class PetApi :
     override suspend fun deletePetWithHttpInfo(
         petId: Long,
         options: DeletePetOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            deletePetDescribed(petId, options),
+        )
+
+    /** Builds the request of [deletePet] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun deletePetAsRequest(
+        petId: Long,
+        options: DeletePetOptions?,
+    ): BuiltRequest = buildRequest(deletePetDescribed(petId, options))
+
+    // Checks the arguments of deletePet and describes its call, for every method that sends or builds it.
+    private fun deletePetDescribed(
+        petId: Long,
+        options: DeletePetOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.deletePet"
         }
@@ -944,21 +1092,23 @@ class PetApi :
         if (cookieParts.isNotEmpty()) {
             headerParams["Cookie"] = cookieParts.joinToString("; ")
         }
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "DELETE",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf(),
+            listOf(),
             "application/json",
             schemeAuthenticator("adminBasic", "machineAuth", scopes = mapOf("machineAuth" to listOf("pets:write"))),
-            "PetApi.deletePet",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.deletePet",
             operationId = "deletePet",
             urlTemplate = "/pet/{petId}",
         )
@@ -969,7 +1119,7 @@ class PetApi :
      * Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
      * @param petId  (required)
      * @param documentId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -997,12 +1147,24 @@ class PetApi :
         petId: Long,
         documentId: Long,
         options: DownloadPetDocumentOptions?,
-    ): ApiResult<ByteStream> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<ByteStream> =
+        invokeForStream(
+            downloadPetDocumentDescribed(petId, documentId, options),
+        )
+
+    /** Builds the request of [downloadPetDocument] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun downloadPetDocumentAsRequest(
+        petId: Long,
+        documentId: Long,
+        options: DownloadPetDocumentOptions?,
+    ): BuiltRequest = buildRequest(downloadPetDocumentDescribed(petId, documentId, options))
+
+    // Checks the arguments of downloadPetDocument and describes its call, for every method that sends or builds it.
+    private fun downloadPetDocumentDescribed(
+        petId: Long,
+        documentId: Long,
+        options: DownloadPetDocumentOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.downloadPetDocument"
         }
@@ -1020,20 +1182,22 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForStream(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/octet-stream"),
+            listOf("application/octet-stream"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
             operationId = "downloadPetDocument",
             urlTemplate = "/pet/{petId}/documents/{documentId}",
         )
@@ -1042,7 +1206,7 @@ class PetApi :
     /**
      * List pets born on a given date
      * @param bornOn Date of birth to match (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      */
@@ -1066,12 +1230,22 @@ class PetApi :
     override suspend fun findPetsBornOnWithHttpInfo(
         bornOn: LocalDate,
         options: FindPetsBornOnOptions?,
-    ): ApiResult<List<Pet>> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<List<Pet>> =
+        invokeForResult<List<Pet>>(
+            findPetsBornOnDescribed(bornOn, options),
+        )
+
+    /** Builds the request of [findPetsBornOn] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun findPetsBornOnAsRequest(
+        bornOn: LocalDate,
+        options: FindPetsBornOnOptions?,
+    ): BuiltRequest = buildRequest(findPetsBornOnDescribed(bornOn, options))
+
+    // Checks the arguments of findPetsBornOn and describes its call, for every method that sends or builds it.
+    private fun findPetsBornOnDescribed(
+        bornOn: LocalDate,
+        options: FindPetsBornOnOptions?,
+    ): DescribedCall {
         requireNotNull(bornOn) {
             "Missing the required parameter 'bornOn' when calling PetApi.findPetsBornOn"
         }
@@ -1083,31 +1257,37 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            List<Pet>,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.findPetsBornOn",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.findPetsBornOn",
             operationId = "findPetsBornOn",
             urlTemplate = "/pet/born-on/{bornOn}",
         )
     }
 
+    /** Same as [findPetsBornOn] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun findPetsBornOnWithStreamingResponse(
+        bornOn: LocalDate,
+        options: FindPetsBornOnOptions?,
+    ): ByteStream = openStream(findPetsBornOnDescribed(bornOn, options))
+
     /**
      * Finds Pets by status
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1129,12 +1309,17 @@ class PetApi :
 
     /** Same as [findPetsByStatus] but returns the full [ApiResult] (status code, headers and body). */
     @Deprecated("This operation is deprecated.")
-    override suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions?): ApiResult<List<Pet>> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    override suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions?): ApiResult<List<Pet>> =
+        invokeForResult<List<Pet>>(
+            findPetsByStatusDescribed(options),
+        )
+
+    /** Builds the request of [findPetsByStatus] without sending it: the method, the URL, the headers with the credential and the body. */
+    @Deprecated("This operation is deprecated.")
+    override suspend fun findPetsByStatusAsRequest(options: FindPetsByStatusOptions?): BuiltRequest = buildRequest(findPetsByStatusDescribed(options))
+
+    // Checks the arguments of findPetsByStatus and describes its call, for every method that sends or builds it.
+    private fun findPetsByStatusDescribed(options: FindPetsByStatusOptions?): DescribedCall {
         var path = "/pet/findByStatus"
         val queryParams = mutableMapOf<String, Any?>()
         if (options != null) {
@@ -1154,32 +1339,36 @@ class PetApi :
         if (options?.reportDate != null) {
             headerParams["Report-Date"] = ValueSerializer.serializeStyled("Report-Date", options!!.reportDate, "header", "date", null, "simple", false) as String
         }
-        return invokeApiForResult<
-            List<Pet>,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.findPetsByStatus",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.findPetsByStatus",
             operationId = "findPetsByStatus",
             urlTemplate = "/pet/findByStatus",
         )
     }
 
+    /** Same as [findPetsByStatus] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    @Deprecated("This operation is deprecated.")
+    override suspend fun findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions?): ByteStream = openStream(findPetsByStatusDescribed(options))
+
     /**
      * Get external pet info
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @param server the server to send the request to; when null the default server is used
      * @return Pet
      * @throws ApiException if fails to make API call
@@ -1207,12 +1396,24 @@ class PetApi :
         petId: Long,
         server: GetExternalPetInfoServer?,
         options: GetExternalPetInfoOptions?,
-    ): ApiResult<Pet> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Pet> =
+        invokeForResult<Pet>(
+            getExternalPetInfoDescribed(petId, server, options),
+        )
+
+    /** Builds the request of [getExternalPetInfo] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getExternalPetInfoAsRequest(
+        petId: Long,
+        server: GetExternalPetInfoServer?,
+        options: GetExternalPetInfoOptions?,
+    ): BuiltRequest = buildRequest(getExternalPetInfoDescribed(petId, server, options))
+
+    // Checks the arguments of getExternalPetInfo and describes its call, for every method that sends or builds it.
+    private fun getExternalPetInfoDescribed(
+        petId: Long,
+        server: GetExternalPetInfoServer?,
+        options: GetExternalPetInfoOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getExternalPetInfo"
         }
@@ -1230,32 +1431,39 @@ class PetApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Pet,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.getExternalPetInfo",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.getExternalPetInfo",
             operationId = "getExternalPetInfo",
             urlTemplate = "/pet/{petId}/external",
         )
     }
 
+    /** Same as [getExternalPetInfo] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getExternalPetInfoWithStreamingResponse(
+        petId: Long,
+        server: GetExternalPetInfoServer?,
+        options: GetExternalPetInfoOptions?,
+    ): ByteStream = openStream(getExternalPetInfoDescribed(petId, server, options))
+
     /**
      * Get multi-server pet info
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @param server the server to send the request to; when null the default server is used
      * @return Pet
      * @throws ApiException if fails to make API call
@@ -1283,12 +1491,24 @@ class PetApi :
         petId: Long,
         server: GetMultiServerPetInfoServer?,
         options: GetMultiServerPetInfoOptions?,
-    ): ApiResult<Pet> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Pet> =
+        invokeForResult<Pet>(
+            getMultiServerPetInfoDescribed(petId, server, options),
+        )
+
+    /** Builds the request of [getMultiServerPetInfo] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getMultiServerPetInfoAsRequest(
+        petId: Long,
+        server: GetMultiServerPetInfoServer?,
+        options: GetMultiServerPetInfoOptions?,
+    ): BuiltRequest = buildRequest(getMultiServerPetInfoDescribed(petId, server, options))
+
+    // Checks the arguments of getMultiServerPetInfo and describes its call, for every method that sends or builds it.
+    private fun getMultiServerPetInfoDescribed(
+        petId: Long,
+        server: GetMultiServerPetInfoServer?,
+        options: GetMultiServerPetInfoOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getMultiServerPetInfo"
         }
@@ -1306,33 +1526,40 @@ class PetApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Pet,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.getMultiServerPetInfo",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.getMultiServerPetInfo",
             operationId = "getMultiServerPetInfo",
             urlTemplate = "/pet/{petId}/multi",
         )
     }
 
+    /** Same as [getMultiServerPetInfo] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getMultiServerPetInfoWithStreamingResponse(
+        petId: Long,
+        server: GetMultiServerPetInfoServer?,
+        options: GetMultiServerPetInfoOptions?,
+    ): ByteStream = openStream(getMultiServerPetInfoDescribed(petId, server, options))
+
     /**
      * Get the pet's profile photo
      * Returns the raw image bytes of the pet's current avatar.
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1357,12 +1584,22 @@ class PetApi :
     override suspend fun getPetAvatarWithHttpInfo(
         petId: Long,
         options: GetPetAvatarOptions?,
-    ): ApiResult<ByteStream> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<ByteStream> =
+        invokeForStream(
+            getPetAvatarDescribed(petId, options),
+        )
+
+    /** Builds the request of [getPetAvatar] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getPetAvatarAsRequest(
+        petId: Long,
+        options: GetPetAvatarOptions?,
+    ): BuiltRequest = buildRequest(getPetAvatarDescribed(petId, options))
+
+    // Checks the arguments of getPetAvatar and describes its call, for every method that sends or builds it.
+    private fun getPetAvatarDescribed(
+        petId: Long,
+        options: GetPetAvatarOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetAvatar"
         }
@@ -1374,20 +1611,22 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForStream(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("image/jpeg", "image/png"),
+            listOf("image/jpeg", "image/png"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
             operationId = "getPetAvatar",
             urlTemplate = "/pet/{petId}/avatar",
         )
@@ -1397,7 +1636,7 @@ class PetApi :
      * Get the pet's avatar thumbnail as base64
      * Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return ByteArray
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1422,12 +1661,22 @@ class PetApi :
     override suspend fun getPetAvatarThumbnailWithHttpInfo(
         petId: Long,
         options: GetPetAvatarThumbnailOptions?,
-    ): ApiResult<ByteArray> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<ByteArray> =
+        invokeForResult<ByteArray>(
+            getPetAvatarThumbnailDescribed(petId, options),
+        )
+
+    /** Builds the request of [getPetAvatarThumbnail] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getPetAvatarThumbnailAsRequest(
+        petId: Long,
+        options: GetPetAvatarThumbnailOptions?,
+    ): BuiltRequest = buildRequest(getPetAvatarThumbnailDescribed(petId, options))
+
+    // Checks the arguments of getPetAvatarThumbnail and describes its call, for every method that sends or builds it.
+    private fun getPetAvatarThumbnailDescribed(
+        petId: Long,
+        options: GetPetAvatarThumbnailOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetAvatarThumbnail"
         }
@@ -1439,27 +1688,33 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            ByteArray,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.getPetAvatarThumbnail",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.getPetAvatarThumbnail",
             operationId = "getPetAvatarThumbnail",
             urlTemplate = "/pet/{petId}/avatar/thumbnail",
         )
     }
+
+    /** Same as [getPetAvatarThumbnail] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getPetAvatarThumbnailWithStreamingResponse(
+        petId: Long,
+        options: GetPetAvatarThumbnailOptions?,
+    ): ByteStream = openStream(getPetAvatarThumbnailDescribed(petId, options))
 
     /**
      * Find pet by ID
@@ -1468,7 +1723,7 @@ class PetApi :
      * Example — Small breed ID: `1`
      * Example — Large breed ID: `42`
      * Example — Any id of a list kept in C:\users\Nina or under * / *: `7`
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @param server the server to send the request to; when null the default server is used
      * @return Pet
      * @throws ApiException if fails to make API call
@@ -1501,12 +1756,25 @@ class PetApi :
         petId: Long,
         server: GetPetByIdServer?,
         options: GetPetByIdOptions?,
-    ): ApiResult<Pet> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Pet> =
+        invokeForResult<Pet>(
+            getPetByIdDescribed(petId, server, options),
+        )
+
+    /** Builds the request of [getPetById] without sending it: the method, the URL, the headers with the credential and the body. */
+    @Deprecated("This operation is deprecated.")
+    override suspend fun getPetByIdAsRequest(
+        petId: Long,
+        server: GetPetByIdServer?,
+        options: GetPetByIdOptions?,
+    ): BuiltRequest = buildRequest(getPetByIdDescribed(petId, server, options))
+
+    // Checks the arguments of getPetById and describes its call, for every method that sends or builds it.
+    private fun getPetByIdDescribed(
+        petId: Long,
+        server: GetPetByIdServer?,
+        options: GetPetByIdOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetById"
         }
@@ -1524,32 +1792,40 @@ class PetApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Pet,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.getPetById",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.getPetById",
             operationId = "getPetById",
             urlTemplate = "/pet/{petId}",
         )
     }
 
+    /** Same as [getPetById] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    @Deprecated("This operation is deprecated.")
+    override suspend fun getPetByIdWithStreamingResponse(
+        petId: Long,
+        server: GetPetByIdServer?,
+        options: GetPetByIdOptions?,
+    ): ByteStream = openStream(getPetByIdDescribed(petId, server, options))
+
     /**
      * Look up a pet by name (simple string path param + required query)
      * @param name  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -1573,12 +1849,22 @@ class PetApi :
     override suspend fun getPetByNameWithHttpInfo(
         name: String,
         options: GetPetByNameOptions,
-    ): ApiResult<Pet> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    ): ApiResult<Pet> =
+        invokeForResult<Pet>(
+            getPetByNameDescribed(name, options),
+        )
+
+    /** Builds the request of [getPetByName] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getPetByNameAsRequest(
+        name: String,
+        options: GetPetByNameOptions,
+    ): BuiltRequest = buildRequest(getPetByNameDescribed(name, options))
+
+    // Checks the arguments of getPetByName and describes its call, for every method that sends or builds it.
+    private fun getPetByNameDescribed(
+        name: String,
+        options: GetPetByNameOptions,
+    ): DescribedCall {
         requireNotNull(name) {
             "Missing the required parameter 'name' when calling PetApi.getPetByName"
         }
@@ -1607,31 +1893,37 @@ class PetApi :
         ValueSerializer.putQuery(queryParams, "category", ValueSerializer.serializeStyled("category", options.category, "query", "string", null, "form", true), false)
         val headerParams = mutableMapOf<String, String>()
         headerParams["X-Correlation-Id"] = ValueSerializer.serializeStyled("X-Correlation-Id", options.xCorrelationId, "header", "string", null, "simple", false) as String
-        return invokeApiForResult<
-            Pet,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.getPetByName",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            operation = "PetApi.getPetByName",
             operationId = "getPetByName",
             urlTemplate = "/pet/byName/{name}",
         )
     }
 
+    /** Same as [getPetByName] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getPetByNameWithStreamingResponse(
+        name: String,
+        options: GetPetByNameOptions,
+    ): ByteStream = openStream(getPetByNameDescribed(name, options))
+
     /**
      * Look up a pet by note (required query parameters whose value may be null)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -1648,12 +1940,16 @@ class PetApi :
         }
 
     /** Same as [getPetByNote] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getPetByNoteWithHttpInfo(options: GetPetByNoteOptions): ApiResult<Pet> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    override suspend fun getPetByNoteWithHttpInfo(options: GetPetByNoteOptions): ApiResult<Pet> =
+        invokeForResult<Pet>(
+            getPetByNoteDescribed(options),
+        )
+
+    /** Builds the request of [getPetByNote] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getPetByNoteAsRequest(options: GetPetByNoteOptions): BuiltRequest = buildRequest(getPetByNoteDescribed(options))
+
+    // Checks the arguments of getPetByNote and describes its call, for every method that sends or builds it.
+    private fun getPetByNoteDescribed(options: GetPetByNoteOptions): DescribedCall {
         require(options.note?.isNotEmpty() != false) {
             "Missing the required parameter 'note' when calling PetApi.getPetByNote"
         }
@@ -1672,33 +1968,36 @@ class PetApi :
             ValueSerializer.putQuery(queryParams, "rank", ValueSerializer.serializeStyled("rank", rankValue, "query", "integer", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Pet,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.getPetByNote",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            operation = "PetApi.getPetByNote",
             operationId = "getPetByNote",
             urlTemplate = "/pet/byNote",
         )
     }
 
+    /** Same as [getPetByNote] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getPetByNoteWithStreamingResponse(options: GetPetByNoteOptions): ByteStream = openStream(getPetByNoteDescribed(options))
+
     /**
      * Get the pet's passport
      * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return PetPassport
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1723,12 +2022,22 @@ class PetApi :
     override suspend fun getPetPassportWithHttpInfo(
         petId: Long,
         options: GetPetPassportOptions?,
-    ): ApiResult<PetPassport> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<PetPassport> =
+        invokeForResult<PetPassport>(
+            getPetPassportDescribed(petId, options),
+        )
+
+    /** Builds the request of [getPetPassport] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getPetPassportAsRequest(
+        petId: Long,
+        options: GetPetPassportOptions?,
+    ): BuiltRequest = buildRequest(getPetPassportDescribed(petId, options))
+
+    // Checks the arguments of getPetPassport and describes its call, for every method that sends or builds it.
+    private fun getPetPassportDescribed(
+        petId: Long,
+        options: GetPetPassportOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetPassport"
         }
@@ -1740,34 +2049,40 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            PetPassport,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json", "application/vnd.petstore.passport+json"),
+            listOf("application/json", "application/vnd.petstore.passport+json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.getPetPassport",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.getPetPassport",
             operationId = "getPetPassport",
             urlTemplate = "/pet/{petId}/passport",
         )
     }
+
+    /** Same as [getPetPassport] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getPetPassportWithStreamingResponse(
+        petId: Long,
+        options: GetPetPassportOptions?,
+    ): ByteStream = openStream(getPetPassportDescribed(petId, options))
 
     /**
      * Get a photo or its metadata
      * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
      * @param petId  (required)
      * @param photoId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1795,12 +2110,24 @@ class PetApi :
         petId: Long,
         photoId: Long,
         options: GetPetPhotoOptions?,
-    ): ApiResult<ByteStream> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<ByteStream> =
+        invokeForStream(
+            getPetPhotoDescribed(petId, photoId, options),
+        )
+
+    /** Builds the request of [getPetPhoto] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getPetPhotoAsRequest(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoOptions?,
+    ): BuiltRequest = buildRequest(getPetPhotoDescribed(petId, photoId, options))
+
+    // Checks the arguments of getPetPhoto and describes its call, for every method that sends or builds it.
+    private fun getPetPhotoDescribed(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetPhoto"
         }
@@ -1818,20 +2145,22 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForStream(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("image/jpeg", "image/png", "application/json"),
+            listOf("image/jpeg", "image/png", "application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
             operationId = "getPetPhoto",
             urlTemplate = "/pet/{petId}/photos/{photoId}",
         )
@@ -1842,7 +2171,7 @@ class PetApi :
      * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
      * @param petId  (required)
      * @param photoId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1870,12 +2199,24 @@ class PetApi :
         petId: Long,
         photoId: Long,
         options: GetPetPhotoJpegOptions?,
-    ): ApiResult<ByteStream> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<ByteStream> =
+        invokeForStream(
+            getPetPhotoJpegDescribed(petId, photoId, options),
+        )
+
+    /** Builds the request of [getPetPhotoJpeg] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getPetPhotoJpegAsRequest(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoJpegOptions?,
+    ): BuiltRequest = buildRequest(getPetPhotoJpegDescribed(petId, photoId, options))
+
+    // Checks the arguments of getPetPhotoJpeg and describes its call, for every method that sends or builds it.
+    private fun getPetPhotoJpegDescribed(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoJpegOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetPhotoJpeg"
         }
@@ -1893,20 +2234,22 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForStream(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("image/jpeg"),
+            listOf("image/jpeg"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
             operationId = "getPetPhoto_jpeg",
             urlTemplate = "/pet/{petId}/photos/{photoId}",
         )
@@ -1917,7 +2260,7 @@ class PetApi :
      * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
      * @param petId  (required)
      * @param photoId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1945,12 +2288,24 @@ class PetApi :
         petId: Long,
         photoId: Long,
         options: GetPetPhotoPngOptions?,
-    ): ApiResult<ByteStream> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<ByteStream> =
+        invokeForStream(
+            getPetPhotoPngDescribed(petId, photoId, options),
+        )
+
+    /** Builds the request of [getPetPhotoPng] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getPetPhotoPngAsRequest(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoPngOptions?,
+    ): BuiltRequest = buildRequest(getPetPhotoPngDescribed(petId, photoId, options))
+
+    // Checks the arguments of getPetPhotoPng and describes its call, for every method that sends or builds it.
+    private fun getPetPhotoPngDescribed(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoPngOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetPhotoPng"
         }
@@ -1968,20 +2323,22 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForStream(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("image/png"),
+            listOf("image/png"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
             operationId = "getPetPhoto_png",
             urlTemplate = "/pet/{petId}/photos/{photoId}",
         )
@@ -1995,7 +2352,7 @@ class PetApi :
      * `hello`
      * @param petId  (required)
      * @param asOf Summary date, sent as a matrix-style path segment (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return String
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2023,12 +2380,24 @@ class PetApi :
         petId: Long,
         asOf: LocalDate,
         options: GetPetSummaryOptions,
-    ): ApiResult<String> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    ): ApiResult<String> =
+        invokeForResult<String>(
+            getPetSummaryDescribed(petId, asOf, options),
+        )
+
+    /** Builds the request of [getPetSummary] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getPetSummaryAsRequest(
+        petId: Long,
+        asOf: LocalDate,
+        options: GetPetSummaryOptions,
+    ): BuiltRequest = buildRequest(getPetSummaryDescribed(petId, asOf, options))
+
+    // Checks the arguments of getPetSummary and describes its call, for every method that sends or builds it.
+    private fun getPetSummaryDescribed(
+        petId: Long,
+        asOf: LocalDate,
+        options: GetPetSummaryOptions,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetSummary"
         }
@@ -2075,33 +2444,40 @@ class PetApi :
         if (cookieParts.isNotEmpty()) {
             headerParams["Cookie"] = cookieParts.joinToString("; ")
         }
-        return invokeApiForResult<
-            String,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("text/plain"),
+            listOf("text/plain"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.getPetSummary",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            operation = "PetApi.getPetSummary",
             operationId = "getPetSummary",
             urlTemplate = "/pet/{petId}/summary/{asOf}",
         )
     }
 
+    /** Same as [getPetSummary] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getPetSummaryWithStreamingResponse(
+        petId: Long,
+        asOf: LocalDate,
+        options: GetPetSummaryOptions,
+    ): ByteStream = openStream(getPetSummaryDescribed(petId, asOf, options))
+
     /**
      * Get a tag for a pet
      * @param petId  (required)
      * @param tagName  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -2128,12 +2504,24 @@ class PetApi :
         petId: Long,
         tagName: String,
         options: GetPetTagOptions?,
-    ): ApiResult<Pet> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Pet> =
+        invokeForResult<Pet>(
+            getPetTagDescribed(petId, tagName, options),
+        )
+
+    /** Builds the request of [getPetTag] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getPetTagAsRequest(
+        petId: Long,
+        tagName: String,
+        options: GetPetTagOptions?,
+    ): BuiltRequest = buildRequest(getPetTagDescribed(petId, tagName, options))
+
+    // Checks the arguments of getPetTag and describes its call, for every method that sends or builds it.
+    private fun getPetTagDescribed(
+        petId: Long,
+        tagName: String,
+        options: GetPetTagOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getPetTag"
         }
@@ -2185,32 +2573,39 @@ class PetApi :
         if (options?.xFingerprint != null) {
             headerParams["X-Fingerprint"] = ValueSerializer.serializeStyled("X-Fingerprint", options!!.xFingerprint, "header", "string", null, "simple", false) as String
         }
-        return invokeApiForResult<
-            Pet,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.getPetTag",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.getPetTag",
             operationId = "getPetTag",
             urlTemplate = "/pet/{petId}/tag/{tagName}",
         )
     }
 
+    /** Same as [getPetTag] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getPetTagWithStreamingResponse(
+        petId: Long,
+        tagName: String,
+        options: GetPetTagOptions?,
+    ): ByteStream = openStream(getPetTagDescribed(petId, tagName, options))
+
     /**
      * Get staging pet info
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @param server the server to send the request to; when null the default server is used
      * @return Pet
      * @throws ApiException if fails to make API call
@@ -2238,12 +2633,24 @@ class PetApi :
         petId: Long,
         server: GetStagingPetInfoServer?,
         options: GetStagingPetInfoOptions?,
-    ): ApiResult<Pet> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Pet> =
+        invokeForResult<Pet>(
+            getStagingPetInfoDescribed(petId, server, options),
+        )
+
+    /** Builds the request of [getStagingPetInfo] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getStagingPetInfoAsRequest(
+        petId: Long,
+        server: GetStagingPetInfoServer?,
+        options: GetStagingPetInfoOptions?,
+    ): BuiltRequest = buildRequest(getStagingPetInfoDescribed(petId, server, options))
+
+    // Checks the arguments of getStagingPetInfo and describes its call, for every method that sends or builds it.
+    private fun getStagingPetInfoDescribed(
+        petId: Long,
+        server: GetStagingPetInfoServer?,
+        options: GetStagingPetInfoOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.getStagingPetInfo"
         }
@@ -2261,31 +2668,38 @@ class PetApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Pet,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.getStagingPetInfo",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.getStagingPetInfo",
             operationId = "getStagingPetInfo",
             urlTemplate = "/pet/{petId}/staging",
         )
     }
 
+    /** Same as [getStagingPetInfo] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getStagingPetInfoWithStreamingResponse(
+        petId: Long,
+        server: GetStagingPetInfoServer?,
+        options: GetStagingPetInfoOptions?,
+    ): ByteStream = openStream(getStagingPetInfoDescribed(petId, server, options))
+
     /**
      * Lists archived pets; it looks paged, and the generator option says it is not
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return PetArchivePage
      * @throws ApiException if fails to make API call
      */
@@ -2302,43 +2716,50 @@ class PetApi :
         }
 
     /** Same as [listPetArchive] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun listPetArchiveWithHttpInfo(options: ListPetArchiveOptions?): ApiResult<PetArchivePage> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    override suspend fun listPetArchiveWithHttpInfo(options: ListPetArchiveOptions?): ApiResult<PetArchivePage> =
+        invokeForResult<PetArchivePage>(
+            listPetArchiveDescribed(options),
+        )
+
+    /** Builds the request of [listPetArchive] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun listPetArchiveAsRequest(options: ListPetArchiveOptions?): BuiltRequest = buildRequest(listPetArchiveDescribed(options))
+
+    // Checks the arguments of listPetArchive and describes its call, for every method that sends or builds it.
+    private fun listPetArchiveDescribed(options: ListPetArchiveOptions?): DescribedCall {
         var path = "/pet/archive"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.cursor != null) {
             ValueSerializer.putQuery(queryParams, "cursor", ValueSerializer.serializeStyled("cursor", options!!.cursor, "query", "string", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            PetArchivePage,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBearer"),
-            "PetApi.listPetArchive",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.listPetArchive",
             operationId = "listPetArchive",
             urlTemplate = "/pet/archive",
         )
     }
 
+    /** Same as [listPetArchive] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun listPetArchiveWithStreamingResponse(options: ListPetArchiveOptions?): ByteStream = openStream(listPetArchiveDescribed(options))
+
     /**
      * Lists the pet catalog one page at a time with a next-cursor token
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return PetCatalogPage
      * @throws ApiException if fails to make API call
      */
@@ -2355,12 +2776,16 @@ class PetApi :
         }
 
     /** Same as [listPetCatalog] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun listPetCatalogWithHttpInfo(options: ListPetCatalogOptions?): ApiResult<PetCatalogPage> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    override suspend fun listPetCatalogWithHttpInfo(options: ListPetCatalogOptions?): ApiResult<PetCatalogPage> =
+        invokeForResult<PetCatalogPage>(
+            listPetCatalogDescribed(options),
+        )
+
+    /** Builds the request of [listPetCatalog] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun listPetCatalogAsRequest(options: ListPetCatalogOptions?): BuiltRequest = buildRequest(listPetCatalogDescribed(options))
+
+    // Checks the arguments of listPetCatalog and describes its call, for every method that sends or builds it.
+    private fun listPetCatalogDescribed(options: ListPetCatalogOptions?): DescribedCall {
         var path = "/pet/catalog"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.bucket != null) {
@@ -2373,27 +2798,30 @@ class PetApi :
             ValueSerializer.putQuery(queryParams, "cursor", ValueSerializer.serializeStyled("cursor", options!!.cursor, "query", "string", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            PetCatalogPage,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBearer"),
-            "PetApi.listPetCatalog",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.listPetCatalog",
             operationId = "listPetCatalog",
             urlTemplate = "/pet/catalog",
         )
     }
+
+    /** Same as [listPetCatalog] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun listPetCatalogWithStreamingResponse(options: ListPetCatalogOptions?): ByteStream = openStream(listPetCatalogDescribed(options))
 
     /**
      * Lists the pet catalog one page at a time with a next-cursor token
@@ -2404,7 +2832,7 @@ class PetApi :
      * The value of the `cursor` option is where the list
      * starts, and the page after each one is requested with the `next_cursor`
      * it returned.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return the paginator over the items
      */
     override fun listPetCatalogPages(options: ListPetCatalogOptions?): Paginator<Pet, String> {
@@ -2412,7 +2840,7 @@ class PetApi :
         return Paginator.ofCursor<Pet, String, PetCatalogPage>(
             start = pageOptions.cursor,
             fetch = { pageCursor ->
-                listPetCatalogWithHttpInfo(pageOptions.copy(cursor = pageCursor))
+                listPetCatalogWithHttpInfo(pageOptions.copy(cursor = pageCursor, requestUrl = pageOptions.requestUrl.takeIf { pageCursor == pageOptions.cursor }))
             },
             items = { page -> page.items },
             next = { page -> page.nextCursor },
@@ -2422,7 +2850,7 @@ class PetApi :
 
     /**
      * Lists pet events; only the generator option says it is paged
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return PetEventPage
      * @throws ApiException if fails to make API call
      */
@@ -2439,39 +2867,46 @@ class PetApi :
         }
 
     /** Same as [listPetEvents] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun listPetEventsWithHttpInfo(options: ListPetEventsOptions?): ApiResult<PetEventPage> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    override suspend fun listPetEventsWithHttpInfo(options: ListPetEventsOptions?): ApiResult<PetEventPage> =
+        invokeForResult<PetEventPage>(
+            listPetEventsDescribed(options),
+        )
+
+    /** Builds the request of [listPetEvents] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun listPetEventsAsRequest(options: ListPetEventsOptions?): BuiltRequest = buildRequest(listPetEventsDescribed(options))
+
+    // Checks the arguments of listPetEvents and describes its call, for every method that sends or builds it.
+    private fun listPetEventsDescribed(options: ListPetEventsOptions?): DescribedCall {
         var path = "/pet/events"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.since != null) {
             ValueSerializer.putQuery(queryParams, "since", ValueSerializer.serializeStyled("since", options!!.since, "query", "string", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            PetEventPage,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBearer"),
-            "PetApi.listPetEvents",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.listPetEvents",
             operationId = "listPetEvents",
             urlTemplate = "/pet/events",
         )
     }
+
+    /** Same as [listPetEvents] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun listPetEventsWithStreamingResponse(options: ListPetEventsOptions?): ByteStream = openStream(listPetEventsDescribed(options))
 
     /**
      * Lists pet events; only the generator option says it is paged
@@ -2482,7 +2917,7 @@ class PetApi :
      * The value of the `since` option is where the list
      * starts, and the page after each one is requested with the `upto`
      * it returned.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return the paginator over the items
      */
     override fun listPetEventsPages(options: ListPetEventsOptions?): Paginator<String, String> {
@@ -2490,7 +2925,7 @@ class PetApi :
         return Paginator.ofCursor<String, String, PetEventPage>(
             start = pageOptions.since,
             fetch = { pageCursor ->
-                listPetEventsWithHttpInfo(pageOptions.copy(since = pageCursor))
+                listPetEventsWithHttpInfo(pageOptions.copy(since = pageCursor, requestUrl = pageOptions.requestUrl.takeIf { pageCursor == pageOptions.since }))
             },
             items = { page -> page.events },
             next = { page -> page.upto },
@@ -2500,7 +2935,7 @@ class PetApi :
 
     /**
      * Lists the pet feed one page at a time with a Link header
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      */
@@ -2523,43 +2958,46 @@ class PetApi :
     private suspend fun listPetFeedPage(
         options: ListPetFeedOptions?,
         pageUrl: String?,
-    ): ApiResult<List<Pet>> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<List<Pet>> =
+        invokeForResult<List<Pet>>(
+            listPetFeedDescribed(options).atPage(pageUrl),
+        )
+
+    /** Builds the request of [listPetFeed] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun listPetFeedAsRequest(options: ListPetFeedOptions?): BuiltRequest = buildRequest(listPetFeedDescribed(options))
+
+    // Checks the arguments of listPetFeed and describes its call, for every method that sends or builds it.
+    private fun listPetFeedDescribed(options: ListPetFeedOptions?): DescribedCall {
         var path = "/pet/feed"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.limit != null) {
             ValueSerializer.putQuery(queryParams, "limit", ValueSerializer.serializeStyled("limit", options!!.limit, "query", "integer", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        if (pageUrl != null) {
-            path = pageUrl
-            queryParams.clear()
-        }
-        return invokeApiForResult<
-            List<Pet>,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBearer"),
-            "PetApi.listPetFeed",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = if (pageUrl != null) null else callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.listPetFeed",
             operationId = "listPetFeed",
             urlTemplate = "/pet/feed",
         )
     }
+
+    /** Same as [listPetFeed] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun listPetFeedWithStreamingResponse(options: ListPetFeedOptions?): ByteStream = openStream(listPetFeedDescribed(options))
 
     /**
      * Lists the pet feed one page at a time with a Link header
@@ -2569,7 +3007,7 @@ class PetApi :
      * ordinary call of [listPetFeedWithHttpInfo], with the same options on each page.
      * The page after each one is the `rel="next"` link of its `Link` header, followed only within
      * the origin of the client.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return the paginator over the items
      */
     override fun listPetFeedPages(options: ListPetFeedOptions?): Paginator<Pet, Unit> =
@@ -2582,7 +3020,7 @@ class PetApi :
 
     /**
      * Finds pets and their owners; two lists make it ambiguous, so it is not paged
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return PetMatchPage
      * @throws ApiException if fails to make API call
      */
@@ -2599,43 +3037,50 @@ class PetApi :
         }
 
     /** Same as [listPetMatches] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun listPetMatchesWithHttpInfo(options: ListPetMatchesOptions?): ApiResult<PetMatchPage> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    override suspend fun listPetMatchesWithHttpInfo(options: ListPetMatchesOptions?): ApiResult<PetMatchPage> =
+        invokeForResult<PetMatchPage>(
+            listPetMatchesDescribed(options),
+        )
+
+    /** Builds the request of [listPetMatches] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun listPetMatchesAsRequest(options: ListPetMatchesOptions?): BuiltRequest = buildRequest(listPetMatchesDescribed(options))
+
+    // Checks the arguments of listPetMatches and describes its call, for every method that sends or builds it.
+    private fun listPetMatchesDescribed(options: ListPetMatchesOptions?): DescribedCall {
         var path = "/pet/matches"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.cursor != null) {
             ValueSerializer.putQuery(queryParams, "cursor", ValueSerializer.serializeStyled("cursor", options!!.cursor, "query", "string", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            PetMatchPage,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBearer"),
-            "PetApi.listPetMatches",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.listPetMatches",
             operationId = "listPetMatches",
             urlTemplate = "/pet/matches",
         )
     }
 
+    /** Same as [listPetMatches] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun listPetMatchesWithStreamingResponse(options: ListPetMatchesOptions?): ByteStream = openStream(listPetMatchesDescribed(options))
+
     /**
      * Lists pets with the URL of the next page in the body
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return PetNextUrlPage
      * @throws ApiException if fails to make API call
      */
@@ -2658,43 +3103,46 @@ class PetApi :
     private suspend fun listPetNextUrlPage(
         options: ListPetNextUrlOptions?,
         pageUrl: String?,
-    ): ApiResult<PetNextUrlPage> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<PetNextUrlPage> =
+        invokeForResult<PetNextUrlPage>(
+            listPetNextUrlDescribed(options).atPage(pageUrl),
+        )
+
+    /** Builds the request of [listPetNextUrl] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun listPetNextUrlAsRequest(options: ListPetNextUrlOptions?): BuiltRequest = buildRequest(listPetNextUrlDescribed(options))
+
+    // Checks the arguments of listPetNextUrl and describes its call, for every method that sends or builds it.
+    private fun listPetNextUrlDescribed(options: ListPetNextUrlOptions?): DescribedCall {
         var path = "/pet/next"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.limit != null) {
             ValueSerializer.putQuery(queryParams, "limit", ValueSerializer.serializeStyled("limit", options!!.limit, "query", "integer", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        if (pageUrl != null) {
-            path = pageUrl
-            queryParams.clear()
-        }
-        return invokeApiForResult<
-            PetNextUrlPage,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBearer"),
-            "PetApi.listPetNextUrl",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = if (pageUrl != null) null else callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.listPetNextUrl",
             operationId = "listPetNextUrl",
             urlTemplate = "/pet/next",
         )
     }
+
+    /** Same as [listPetNextUrl] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun listPetNextUrlWithStreamingResponse(options: ListPetNextUrlOptions?): ByteStream = openStream(listPetNextUrlDescribed(options))
 
     /**
      * Lists pets with the URL of the next page in the body
@@ -2704,7 +3152,7 @@ class PetApi :
      * ordinary call of [listPetNextUrlWithHttpInfo], with the same options on each page.
      * The page after each one is the URL in its `next_url`
      * property, followed only within the origin of the client.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return the paginator over the items
      */
     override fun listPetNextUrlPages(options: ListPetNextUrlOptions?): Paginator<Pet, Unit> =
@@ -2718,7 +3166,7 @@ class PetApi :
 
     /**
      * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return PetNotePage
      * @throws ApiException if fails to make API call
      */
@@ -2735,39 +3183,46 @@ class PetApi :
         }
 
     /** Same as [listPetNotes] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun listPetNotesWithHttpInfo(options: ListPetNotesOptions?): ApiResult<PetNotePage> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    override suspend fun listPetNotesWithHttpInfo(options: ListPetNotesOptions?): ApiResult<PetNotePage> =
+        invokeForResult<PetNotePage>(
+            listPetNotesDescribed(options),
+        )
+
+    /** Builds the request of [listPetNotes] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun listPetNotesAsRequest(options: ListPetNotesOptions?): BuiltRequest = buildRequest(listPetNotesDescribed(options))
+
+    // Checks the arguments of listPetNotes and describes its call, for every method that sends or builds it.
+    private fun listPetNotesDescribed(options: ListPetNotesOptions?): DescribedCall {
         var path = "/pet/notes"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.pos != null) {
             ValueSerializer.putQuery(queryParams, "pos", ValueSerializer.serializeStyled("pos", options!!.pos, "query", "string", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            PetNotePage,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBearer"),
-            "PetApi.listPetNotes",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.listPetNotes",
             operationId = "listPetNotes",
             urlTemplate = "/pet/notes",
         )
     }
+
+    /** Same as [listPetNotes] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun listPetNotesWithStreamingResponse(options: ListPetNotesOptions?): ByteStream = openStream(listPetNotesDescribed(options))
 
     /**
      * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
@@ -2778,7 +3233,7 @@ class PetApi :
      * The value of the `pos` option is where the list
      * starts, and the page after each one is requested with the `following`
      * it returned.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return the paginator over the items
      */
     override fun listPetNotesPages(options: ListPetNotesOptions?): Paginator<String, String> {
@@ -2786,7 +3241,7 @@ class PetApi :
         return Paginator.ofCursor<String, String, PetNotePage>(
             start = pageOptions.pos,
             fetch = { pageCursor ->
-                listPetNotesWithHttpInfo(pageOptions.copy(pos = pageCursor))
+                listPetNotesWithHttpInfo(pageOptions.copy(pos = pageCursor, requestUrl = pageOptions.requestUrl.takeIf { pageCursor == pageOptions.pos }))
             },
             items = { page -> page.rows },
             next = { page -> page.following },
@@ -2796,7 +3251,7 @@ class PetApi :
 
     /**
      * Lists pets by offset and limit; the list ends on an empty page
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return PetOffsetPage
      * @throws ApiException if fails to make API call
      */
@@ -2813,12 +3268,16 @@ class PetApi :
         }
 
     /** Same as [listPetOffsets] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun listPetOffsetsWithHttpInfo(options: ListPetOffsetsOptions?): ApiResult<PetOffsetPage> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    override suspend fun listPetOffsetsWithHttpInfo(options: ListPetOffsetsOptions?): ApiResult<PetOffsetPage> =
+        invokeForResult<PetOffsetPage>(
+            listPetOffsetsDescribed(options),
+        )
+
+    /** Builds the request of [listPetOffsets] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun listPetOffsetsAsRequest(options: ListPetOffsetsOptions?): BuiltRequest = buildRequest(listPetOffsetsDescribed(options))
+
+    // Checks the arguments of listPetOffsets and describes its call, for every method that sends or builds it.
+    private fun listPetOffsetsDescribed(options: ListPetOffsetsOptions?): DescribedCall {
         var path = "/pet/offsets"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.offset != null) {
@@ -2828,27 +3287,30 @@ class PetApi :
             ValueSerializer.putQuery(queryParams, "limit", ValueSerializer.serializeStyled("limit", options!!.limit, "query", "integer", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            PetOffsetPage,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBearer"),
-            "PetApi.listPetOffsets",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.listPetOffsets",
             operationId = "listPetOffsets",
             urlTemplate = "/pet/offsets",
         )
     }
+
+    /** Same as [listPetOffsets] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun listPetOffsetsWithStreamingResponse(options: ListPetOffsetsOptions?): ByteStream = openStream(listPetOffsetsDescribed(options))
 
     /**
      * Lists pets by offset and limit; the list ends on an empty page
@@ -2859,7 +3321,7 @@ class PetApi :
      * The value of the `offset` option is the offset of the
      * first item, and each page after one is requested at the offset past the items it received. The
      * list ends on an empty page or when its `hasMore` is false.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return the paginator over the items
      */
     override fun listPetOffsetsPages(options: ListPetOffsetsOptions?): Paginator<Pet, Int> {
@@ -2867,7 +3329,7 @@ class PetApi :
         return Paginator.ofOffset<Pet, PetOffsetPage>(
             start = pageOptions.offset,
             fetch = { pageOffset ->
-                listPetOffsetsWithHttpInfo(pageOptions.copy(offset = pageOffset))
+                listPetOffsetsWithHttpInfo(pageOptions.copy(offset = pageOffset, requestUrl = pageOptions.requestUrl.takeIf { pageOffset == pageOptions.offset }))
             },
             items = { page -> page.items },
             hasMore = { page -> page.hasMore },
@@ -2877,7 +3339,7 @@ class PetApi :
 
     /**
      * Lists pets one numbered page at a time; the list ends on an empty page
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return PetPageNumberPage
      * @throws ApiException if fails to make API call
      */
@@ -2894,12 +3356,16 @@ class PetApi :
         }
 
     /** Same as [listPetPageNumbers] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun listPetPageNumbersWithHttpInfo(options: ListPetPageNumbersOptions?): ApiResult<PetPageNumberPage> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    override suspend fun listPetPageNumbersWithHttpInfo(options: ListPetPageNumbersOptions?): ApiResult<PetPageNumberPage> =
+        invokeForResult<PetPageNumberPage>(
+            listPetPageNumbersDescribed(options),
+        )
+
+    /** Builds the request of [listPetPageNumbers] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun listPetPageNumbersAsRequest(options: ListPetPageNumbersOptions?): BuiltRequest = buildRequest(listPetPageNumbersDescribed(options))
+
+    // Checks the arguments of listPetPageNumbers and describes its call, for every method that sends or builds it.
+    private fun listPetPageNumbersDescribed(options: ListPetPageNumbersOptions?): DescribedCall {
         var path = "/pet/pages"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.page != null) {
@@ -2909,27 +3375,30 @@ class PetApi :
             ValueSerializer.putQuery(queryParams, "per_page", ValueSerializer.serializeStyled("per_page", options!!.perPage, "query", "integer", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            PetPageNumberPage,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBearer"),
-            "PetApi.listPetPageNumbers",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.listPetPageNumbers",
             operationId = "listPetPageNumbers",
             urlTemplate = "/pet/pages",
         )
     }
+
+    /** Same as [listPetPageNumbers] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun listPetPageNumbersWithStreamingResponse(options: ListPetPageNumbersOptions?): ByteStream = openStream(listPetPageNumbersDescribed(options))
 
     /**
      * Lists pets one numbered page at a time; the list ends on an empty page
@@ -2940,7 +3409,7 @@ class PetApi :
      * The value of the `page` option is the page number of
      * the first request, and each page after one is requested with the next page number. The list ends
      * on an empty page or when its `hasMore` is false.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return the paginator over the items
      */
     override fun listPetPageNumbersPages(options: ListPetPageNumbersOptions?): Paginator<Pet, Int> {
@@ -2948,7 +3417,7 @@ class PetApi :
         return Paginator.ofPage<Pet, PetPageNumberPage>(
             start = pageOptions.page,
             fetch = { pageNumber ->
-                listPetPageNumbersWithHttpInfo(pageOptions.copy(page = pageNumber))
+                listPetPageNumbersWithHttpInfo(pageOptions.copy(page = pageNumber, requestUrl = pageOptions.requestUrl.takeIf { pageNumber == pageOptions.page }))
             },
             items = { page -> page.items },
             hasMore = { page -> page.hasMore },
@@ -2958,7 +3427,7 @@ class PetApi :
 
     /**
      * Lists pets after the id of the last one; the has_more flag says when the list ends
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return PetAfterPage
      * @throws ApiException if fails to make API call
      */
@@ -2975,12 +3444,16 @@ class PetApi :
         }
 
     /** Same as [listPetsAfter] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun listPetsAfterWithHttpInfo(options: ListPetsAfterOptions?): ApiResult<PetAfterPage> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    override suspend fun listPetsAfterWithHttpInfo(options: ListPetsAfterOptions?): ApiResult<PetAfterPage> =
+        invokeForResult<PetAfterPage>(
+            listPetsAfterDescribed(options),
+        )
+
+    /** Builds the request of [listPetsAfter] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun listPetsAfterAsRequest(options: ListPetsAfterOptions?): BuiltRequest = buildRequest(listPetsAfterDescribed(options))
+
+    // Checks the arguments of listPetsAfter and describes its call, for every method that sends or builds it.
+    private fun listPetsAfterDescribed(options: ListPetsAfterOptions?): DescribedCall {
         var path = "/pet/after"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.startingAfter != null) {
@@ -2990,27 +3463,30 @@ class PetApi :
             ValueSerializer.putQuery(queryParams, "limit", ValueSerializer.serializeStyled("limit", options!!.limit, "query", "integer", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            PetAfterPage,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBearer"),
-            "PetApi.listPetsAfter",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.listPetsAfter",
             operationId = "listPetsAfter",
             urlTemplate = "/pet/after",
         )
     }
+
+    /** Same as [listPetsAfter] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun listPetsAfterWithStreamingResponse(options: ListPetsAfterOptions?): ByteStream = openStream(listPetsAfterDescribed(options))
 
     /**
      * Lists pets after the id of the last one; the has_more flag says when the list ends
@@ -3021,7 +3497,7 @@ class PetApi :
      * The value of the `starting_after` option is where the list
      * starts, the page after each one is requested with the `last_id`
      * it returned, and the list ends when its `hasMore` is false.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return the paginator over the items
      */
     override fun listPetsAfterPages(options: ListPetsAfterOptions?): Paginator<Pet, String> {
@@ -3029,7 +3505,7 @@ class PetApi :
         return Paginator.ofCursor<Pet, String, PetAfterPage>(
             start = pageOptions.startingAfter,
             fetch = { pageCursor ->
-                listPetsAfterWithHttpInfo(pageOptions.copy(startingAfter = pageCursor))
+                listPetsAfterWithHttpInfo(pageOptions.copy(startingAfter = pageCursor, requestUrl = pageOptions.requestUrl.takeIf { pageCursor == pageOptions.startingAfter }))
             },
             items = { page -> page.data },
             next = { page -> page.lastId },
@@ -3041,7 +3517,7 @@ class PetApi :
     /**
      * Post a note in either JSON or XML
      * @param postNoteRequest  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      */
     override suspend fun postNote(
@@ -3058,33 +3534,45 @@ class PetApi :
     override suspend fun postNoteWithHttpInfo(
         postNoteRequest: PostNoteRequest,
         options: PostNoteOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            postNoteDescribed(postNoteRequest, options),
+        )
+
+    /** Builds the request of [postNote] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun postNoteAsRequest(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteOptions?,
+    ): BuiltRequest = buildRequest(postNoteDescribed(postNoteRequest, options))
+
+    // Checks the arguments of postNote and describes its call, for every method that sends or builds it.
+    private fun postNoteDescribed(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteOptions?,
+    ): DescribedCall {
         requireNotNull(postNoteRequest) {
             "Missing the required parameter 'postNoteRequest' when calling PetApi.postNote"
         }
         var path = "/notes"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             postNoteRequest,
-            arrayOf(),
+            listOf(),
             "application/json",
             NoAuth,
-            "PetApi.postNote",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.postNote",
             operationId = "postNote",
             urlTemplate = "/notes",
         )
@@ -3093,7 +3581,7 @@ class PetApi :
     /**
      * Post a note in either JSON or XML
      * @param postNoteRequest  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      */
     override suspend fun postNoteXml(
@@ -3110,33 +3598,45 @@ class PetApi :
     override suspend fun postNoteXmlWithHttpInfo(
         postNoteRequest: PostNoteRequest,
         options: PostNoteXmlOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            postNoteXmlDescribed(postNoteRequest, options),
+        )
+
+    /** Builds the request of [postNoteXml] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun postNoteXmlAsRequest(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteXmlOptions?,
+    ): BuiltRequest = buildRequest(postNoteXmlDescribed(postNoteRequest, options))
+
+    // Checks the arguments of postNoteXml and describes its call, for every method that sends or builds it.
+    private fun postNoteXmlDescribed(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteXmlOptions?,
+    ): DescribedCall {
         requireNotNull(postNoteRequest) {
             "Missing the required parameter 'postNoteRequest' when calling PetApi.postNoteXml"
         }
         var path = "/notes"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             postNoteRequest,
-            arrayOf(),
+            listOf(),
             "application/xml",
             NoAuth,
-            "PetApi.postNoteXml",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.postNoteXml",
             operationId = "postNote_xml",
             urlTemplate = "/notes",
         )
@@ -3147,7 +3647,7 @@ class PetApi :
      * Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
      * Requires the OAuth scopes `pets:read` of `machineAuth`.
      * @param petId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return Pet
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3172,12 +3672,22 @@ class PetApi :
     override suspend fun readPetAsMachineWithHttpInfo(
         petId: Long,
         options: ReadPetAsMachineOptions?,
-    ): ApiResult<Pet> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Pet> =
+        invokeForResult<Pet>(
+            readPetAsMachineDescribed(petId, options),
+        )
+
+    /** Builds the request of [readPetAsMachine] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun readPetAsMachineAsRequest(
+        petId: Long,
+        options: ReadPetAsMachineOptions?,
+    ): BuiltRequest = buildRequest(readPetAsMachineDescribed(petId, options))
+
+    // Checks the arguments of readPetAsMachine and describes its call, for every method that sends or builds it.
+    private fun readPetAsMachineDescribed(
+        petId: Long,
+        options: ReadPetAsMachineOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.readPetAsMachine"
         }
@@ -3189,33 +3699,39 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Pet,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("machineAuth", scopes = mapOf("machineAuth" to listOf("pets:read"))),
-            "PetApi.readPetAsMachine",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.readPetAsMachine",
             operationId = "readPetAsMachine",
             urlTemplate = "/pet/{petId}/machine-read",
         )
     }
 
+    /** Same as [readPetAsMachine] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun readPetAsMachineWithStreamingResponse(
+        petId: Long,
+        options: ReadPetAsMachineOptions?,
+    ): ByteStream = openStream(readPetAsMachineDescribed(petId, options))
+
     /**
      * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
      * @param petId  (required)
      * @param petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      */
     override suspend fun recordPetCatalogEntry(
@@ -3235,12 +3751,24 @@ class PetApi :
         petId: Long,
         petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: RecordPetCatalogEntryOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            recordPetCatalogEntryDescribed(petId, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, options),
+        )
+
+    /** Builds the request of [recordPetCatalogEntry] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun recordPetCatalogEntryAsRequest(
+        petId: Long,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: RecordPetCatalogEntryOptions?,
+    ): BuiltRequest = buildRequest(recordPetCatalogEntryDescribed(petId, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, options))
+
+    // Checks the arguments of recordPetCatalogEntry and describes its call, for every method that sends or builds it.
+    private fun recordPetCatalogEntryDescribed(
+        petId: Long,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: RecordPetCatalogEntryOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.recordPetCatalogEntry"
         }
@@ -3255,21 +3783,23 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-            arrayOf(),
+            listOf(),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.recordPetCatalogEntry",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.recordPetCatalogEntry",
             operationId = "recordPetCatalogEntry",
             urlTemplate = "/pet/{petId}/catalog-entries",
         )
@@ -3278,7 +3808,7 @@ class PetApi :
     /**
      * Registers a callback for a pet, with a uri query parameter and a required uri form field
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      */
     override suspend fun registerPetWebhook(
@@ -3295,12 +3825,22 @@ class PetApi :
     override suspend fun registerPetWebhookWithHttpInfo(
         petId: Long,
         options: RegisterPetWebhookOptions,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            registerPetWebhookDescribed(petId, options),
+        )
+
+    /** Builds the request of [registerPetWebhook] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun registerPetWebhookAsRequest(
+        petId: Long,
+        options: RegisterPetWebhookOptions,
+    ): BuiltRequest = buildRequest(registerPetWebhookDescribed(petId, options))
+
+    // Checks the arguments of registerPetWebhook and describes its call, for every method that sends or builds it.
+    private fun registerPetWebhookDescribed(
+        petId: Long,
+        options: RegisterPetWebhookOptions,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.registerPetWebhook"
         }
@@ -3325,21 +3865,23 @@ class PetApi :
         val formBody = mutableMapOf<String, Any?>()
         formBody["Url"] = options.url
 
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             formBody,
-            arrayOf(),
+            listOf(),
             "application/x-www-form-urlencoded",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.registerPetWebhook",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            operation = "PetApi.registerPetWebhook",
             operationId = "registerPetWebhook",
             urlTemplate = "/pet/{petId}/webhooks",
         )
@@ -3349,7 +3891,7 @@ class PetApi :
      * Schedule a reminder for a pet
      * @param petId  (required)
      * @param petLabel  (optional)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3370,12 +3912,24 @@ class PetApi :
         petId: Long,
         options: SchedulePetReminderOptions,
         petLabel: PetLabel?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            schedulePetReminderDescribed(petId, options, petLabel),
+        )
+
+    /** Builds the request of [schedulePetReminder] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun schedulePetReminderAsRequest(
+        petId: Long,
+        options: SchedulePetReminderOptions,
+        petLabel: PetLabel?,
+    ): BuiltRequest = buildRequest(schedulePetReminderDescribed(petId, options, petLabel))
+
+    // Checks the arguments of schedulePetReminder and describes its call, for every method that sends or builds it.
+    private fun schedulePetReminderDescribed(
+        petId: Long,
+        options: SchedulePetReminderOptions,
+        petLabel: PetLabel?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.schedulePetReminder"
         }
@@ -3397,21 +3951,23 @@ class PetApi :
         }
         ValueSerializer.putQuery(queryParams, "channel", ValueSerializer.serializeStyled("channel", options.channel, "query", "string", null, "form", true), false)
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             petLabel,
-            arrayOf(),
+            listOf(),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.schedulePetReminder",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            operation = "PetApi.schedulePetReminder",
             operationId = "schedulePetReminder",
             urlTemplate = "/pet/{petId}/reminder",
         )
@@ -3419,7 +3975,7 @@ class PetApi :
 
     /**
      * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return PetNotePage
      * @throws ApiException if fails to make API call
      */
@@ -3436,12 +3992,16 @@ class PetApi :
         }
 
     /** Same as [searchPetsByOwner] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun searchPetsByOwnerWithHttpInfo(options: SearchPetsByOwnerOptions): ApiResult<PetNotePage> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    override suspend fun searchPetsByOwnerWithHttpInfo(options: SearchPetsByOwnerOptions): ApiResult<PetNotePage> =
+        invokeForResult<PetNotePage>(
+            searchPetsByOwnerDescribed(options),
+        )
+
+    /** Builds the request of [searchPetsByOwner] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun searchPetsByOwnerAsRequest(options: SearchPetsByOwnerOptions): BuiltRequest = buildRequest(searchPetsByOwnerDescribed(options))
+
+    // Checks the arguments of searchPetsByOwner and describes its call, for every method that sends or builds it.
+    private fun searchPetsByOwnerDescribed(options: SearchPetsByOwnerOptions): DescribedCall {
         requireNotNull(options.owner) {
             "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner"
         }
@@ -3464,27 +4024,30 @@ class PetApi :
             ValueSerializer.putQuery(queryParams, "cursor", ValueSerializer.serializeStyled("cursor", options.cursor, "query", "string", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            PetNotePage,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBearer"),
-            "PetApi.searchPetsByOwner",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            operation = "PetApi.searchPetsByOwner",
             operationId = "searchPetsByOwner",
             urlTemplate = "/pet/search",
         )
     }
+
+    /** Same as [searchPetsByOwner] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun searchPetsByOwnerWithStreamingResponse(options: SearchPetsByOwnerOptions): ByteStream = openStream(searchPetsByOwnerDescribed(options))
 
     /**
      * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
@@ -3495,7 +4058,7 @@ class PetApi :
      * The value of the `cursor` option is where the list
      * starts, and the page after each one is requested with the `following`
      * it returned.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return the paginator over the items
      */
     override fun searchPetsByOwnerPages(options: SearchPetsByOwnerOptions): Paginator<String, String> {
@@ -3503,7 +4066,7 @@ class PetApi :
         return Paginator.ofCursor<String, String, PetNotePage>(
             start = pageOptions.cursor,
             fetch = { pageCursor ->
-                searchPetsByOwnerWithHttpInfo(pageOptions.copy(cursor = pageCursor))
+                searchPetsByOwnerWithHttpInfo(pageOptions.copy(cursor = pageCursor, requestUrl = pageOptions.requestUrl.takeIf { pageCursor == pageOptions.cursor }))
             },
             items = { page -> page.rows },
             next = { page -> page.following },
@@ -3516,7 +4079,7 @@ class PetApi :
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param petId  (required)
      * @param setPetAvatarRequest  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3537,12 +4100,24 @@ class PetApi :
         petId: Long,
         setPetAvatarRequest: SetPetAvatarRequest,
         options: SetPetAvatarOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            setPetAvatarDescribed(petId, setPetAvatarRequest, options),
+        )
+
+    /** Builds the request of [setPetAvatar] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun setPetAvatarAsRequest(
+        petId: Long,
+        setPetAvatarRequest: SetPetAvatarRequest,
+        options: SetPetAvatarOptions?,
+    ): BuiltRequest = buildRequest(setPetAvatarDescribed(petId, setPetAvatarRequest, options))
+
+    // Checks the arguments of setPetAvatar and describes its call, for every method that sends or builds it.
+    private fun setPetAvatarDescribed(
+        petId: Long,
+        setPetAvatarRequest: SetPetAvatarRequest,
+        options: SetPetAvatarOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.setPetAvatar"
         }
@@ -3557,21 +4132,23 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "PUT",
             path,
             queryParams,
             headerParams,
             setPetAvatarRequest,
-            arrayOf(),
+            listOf(),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.setPetAvatar",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.setPetAvatar",
             operationId = "setPetAvatar",
             urlTemplate = "/pet/{petId}/avatar",
         )
@@ -3582,7 +4159,7 @@ class PetApi :
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param petId  (required)
      * @param body  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3603,12 +4180,24 @@ class PetApi :
         petId: Long,
         body: BodySource,
         options: SetPetAvatarJpegOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            setPetAvatarJpegDescribed(petId, body, options),
+        )
+
+    /** Builds the request of [setPetAvatarJpeg] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun setPetAvatarJpegAsRequest(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarJpegOptions?,
+    ): BuiltRequest = buildRequest(setPetAvatarJpegDescribed(petId, body, options))
+
+    // Checks the arguments of setPetAvatarJpeg and describes its call, for every method that sends or builds it.
+    private fun setPetAvatarJpegDescribed(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarJpegOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.setPetAvatarJpeg"
         }
@@ -3623,21 +4212,23 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "PUT",
             path,
             queryParams,
             headerParams,
             body,
-            arrayOf(),
+            listOf(),
             "image/jpeg",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.setPetAvatarJpeg",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.setPetAvatarJpeg",
             operationId = "setPetAvatar_jpeg",
             urlTemplate = "/pet/{petId}/avatar",
         )
@@ -3648,7 +4239,7 @@ class PetApi :
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param petId  (required)
      * @param body  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3669,12 +4260,24 @@ class PetApi :
         petId: Long,
         body: BodySource,
         options: SetPetAvatarPngOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            setPetAvatarPngDescribed(petId, body, options),
+        )
+
+    /** Builds the request of [setPetAvatarPng] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun setPetAvatarPngAsRequest(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarPngOptions?,
+    ): BuiltRequest = buildRequest(setPetAvatarPngDescribed(petId, body, options))
+
+    // Checks the arguments of setPetAvatarPng and describes its call, for every method that sends or builds it.
+    private fun setPetAvatarPngDescribed(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarPngOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.setPetAvatarPng"
         }
@@ -3689,21 +4292,23 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "PUT",
             path,
             queryParams,
             headerParams,
             body,
-            arrayOf(),
+            listOf(),
             "image/png",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.setPetAvatarPng",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.setPetAvatarPng",
             operationId = "setPetAvatar_png",
             urlTemplate = "/pet/{petId}/avatar",
         )
@@ -3714,7 +4319,7 @@ class PetApi :
      * Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
      * @param petId  (required)
      * @param setPetAvatarThumbnailRequest  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -3735,12 +4340,24 @@ class PetApi :
         petId: Long,
         setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
         options: SetPetAvatarThumbnailOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            setPetAvatarThumbnailDescribed(petId, setPetAvatarThumbnailRequest, options),
+        )
+
+    /** Builds the request of [setPetAvatarThumbnail] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun setPetAvatarThumbnailAsRequest(
+        petId: Long,
+        setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
+        options: SetPetAvatarThumbnailOptions?,
+    ): BuiltRequest = buildRequest(setPetAvatarThumbnailDescribed(petId, setPetAvatarThumbnailRequest, options))
+
+    // Checks the arguments of setPetAvatarThumbnail and describes its call, for every method that sends or builds it.
+    private fun setPetAvatarThumbnailDescribed(
+        petId: Long,
+        setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
+        options: SetPetAvatarThumbnailOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.setPetAvatarThumbnail"
         }
@@ -3755,21 +4372,23 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "PUT",
             path,
             queryParams,
             headerParams,
             setPetAvatarThumbnailRequest,
-            arrayOf(),
+            listOf(),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.setPetAvatarThumbnail",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.setPetAvatarThumbnail",
             operationId = "setPetAvatarThumbnail",
             urlTemplate = "/pet/{petId}/avatar/thumbnail",
         )
@@ -3779,7 +4398,7 @@ class PetApi :
      * Update a pet's notification preferences
      * Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3804,12 +4423,22 @@ class PetApi :
     override suspend fun setPetPreferencesWithHttpInfo(
         petId: Long,
         options: SetPetPreferencesOptions,
-    ): ApiResult<ApiResponse> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    ): ApiResult<ApiResponse> =
+        invokeForResult<ApiResponse>(
+            setPetPreferencesDescribed(petId, options),
+        )
+
+    /** Builds the request of [setPetPreferences] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun setPetPreferencesAsRequest(
+        petId: Long,
+        options: SetPetPreferencesOptions,
+    ): BuiltRequest = buildRequest(setPetPreferencesDescribed(petId, options))
+
+    // Checks the arguments of setPetPreferences and describes its call, for every method that sends or builds it.
+    private fun setPetPreferencesDescribed(
+        petId: Long,
+        options: SetPetPreferencesOptions,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.setPetPreferences"
         }
@@ -3871,33 +4500,39 @@ class PetApi :
                 )
         }
 
-        return invokeApiForResult<
-            ApiResponse,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             formBody,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/x-www-form-urlencoded",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.setPetPreferences",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            operation = "PetApi.setPetPreferences",
             operationId = "setPetPreferences",
             urlTemplate = "/pet/{petId}/preferences",
         )
     }
 
+    /** Same as [setPetPreferences] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun setPetPreferencesWithStreamingResponse(
+        petId: Long,
+        options: SetPetPreferencesOptions,
+    ): ByteStream = openStream(setPetPreferencesDescribed(petId, options))
+
     /**
      * Update an existing pet
      * @param petId ID of pet to update (required)
      * @param pet Pet object that needs to be updated (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return Pet
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -3926,12 +4561,24 @@ class PetApi :
         petId: Long,
         pet: Pet,
         options: UpdatePetOptions?,
-    ): ApiResult<Pet> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Pet> =
+        invokeForResult<Pet>(
+            updatePetDescribed(petId, pet, options),
+        )
+
+    /** Builds the request of [updatePet] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun updatePetAsRequest(
+        petId: Long,
+        pet: Pet,
+        options: UpdatePetOptions?,
+    ): BuiltRequest = buildRequest(updatePetDescribed(petId, pet, options))
+
+    // Checks the arguments of updatePet and describes its call, for every method that sends or builds it.
+    private fun updatePetDescribed(
+        petId: Long,
+        pet: Pet,
+        options: UpdatePetOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.updatePet"
         }
@@ -3946,34 +4593,41 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Pet,
-        >(
+        return DescribedCall(
             "PUT",
             path,
             queryParams,
             headerParams,
             pet,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.updatePet",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.updatePet",
             operationId = "updatePet",
             urlTemplate = "/pet/{petId}",
         )
     }
+
+    /** Same as [updatePet] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun updatePetWithStreamingResponse(
+        petId: Long,
+        pet: Pet,
+        options: UpdatePetOptions?,
+    ): ByteStream = openStream(updatePetDescribed(petId, pet, options))
 
     /**
      * Update a part of a pet's profile
      * A property that is left out keeps its value, and a property that is null is cleared.
      * @param petId ID of the pet to update (required)
      * @param petProfileUpdate  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @throws ApiException if fails to make API call
      */
     override suspend fun updatePetProfile(
@@ -3993,12 +4647,24 @@ class PetApi :
         petId: Long,
         petProfileUpdate: PetProfileUpdate,
         options: UpdatePetProfileOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            updatePetProfileDescribed(petId, petProfileUpdate, options),
+        )
+
+    /** Builds the request of [updatePetProfile] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun updatePetProfileAsRequest(
+        petId: Long,
+        petProfileUpdate: PetProfileUpdate,
+        options: UpdatePetProfileOptions?,
+    ): BuiltRequest = buildRequest(updatePetProfileDescribed(petId, petProfileUpdate, options))
+
+    // Checks the arguments of updatePetProfile and describes its call, for every method that sends or builds it.
+    private fun updatePetProfileDescribed(
+        petId: Long,
+        petProfileUpdate: PetProfileUpdate,
+        options: UpdatePetProfileOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.updatePetProfile"
         }
@@ -4013,21 +4679,23 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "PATCH",
             path,
             queryParams,
             headerParams,
             petProfileUpdate,
-            arrayOf(),
+            listOf(),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.updatePetProfile",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.updatePetProfile",
             operationId = "updatePetProfile",
             urlTemplate = "/pet/{petId}/profile",
         )
@@ -4037,7 +4705,7 @@ class PetApi :
      * Upload the pet's adoption certificate
      * Attaches a single adoption certificate document. No metadata fields are required alongside the file.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -4062,12 +4730,22 @@ class PetApi :
     override suspend fun uploadPetCertificateWithHttpInfo(
         petId: Long,
         options: UploadPetCertificateOptions,
-    ): ApiResult<ApiResponse> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    ): ApiResult<ApiResponse> =
+        invokeForResult<ApiResponse>(
+            uploadPetCertificateDescribed(petId, options),
+        )
+
+    /** Builds the request of [uploadPetCertificate] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun uploadPetCertificateAsRequest(
+        petId: Long,
+        options: UploadPetCertificateOptions,
+    ): BuiltRequest = buildRequest(uploadPetCertificateDescribed(petId, options))
+
+    // Checks the arguments of uploadPetCertificate and describes its call, for every method that sends or builds it.
+    private fun uploadPetCertificateDescribed(
+        petId: Long,
+        options: UploadPetCertificateOptions,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.uploadPetCertificate"
         }
@@ -4085,33 +4763,39 @@ class PetApi :
         val formBody = mutableMapOf<String, Any?>()
         formBody["file"] = options._file
 
-        return invokeApiForResult<
-            ApiResponse,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             formBody,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "multipart/form-data",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.uploadPetCertificate",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            operation = "PetApi.uploadPetCertificate",
             operationId = "uploadPetCertificate",
             urlTemplate = "/pet/{petId}/certificate",
         )
     }
 
+    /** Same as [uploadPetCertificate] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun uploadPetCertificateWithStreamingResponse(
+        petId: Long,
+        options: UploadPetCertificateOptions,
+    ): ByteStream = openStream(uploadPetCertificateDescribed(petId, options))
+
     /**
      * Attach a vet document or health record
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * @param petId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -4136,12 +4820,22 @@ class PetApi :
     override suspend fun uploadPetDocumentWithHttpInfo(
         petId: Long,
         options: UploadPetDocumentOptions,
-    ): ApiResult<ApiResponse> {
-        val callTimeout: Long? = options.timeout
-        val callHeaders: Map<String, String>? = options.headers
-        val callMaxRetries: Int? = options.maxRetries
-        val callRawQuery: String? = options.rawQuery
-        val callRawBody: Map<String, Any?>? = options.rawBody
+    ): ApiResult<ApiResponse> =
+        invokeForResult<ApiResponse>(
+            uploadPetDocumentDescribed(petId, options),
+        )
+
+    /** Builds the request of [uploadPetDocument] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun uploadPetDocumentAsRequest(
+        petId: Long,
+        options: UploadPetDocumentOptions,
+    ): BuiltRequest = buildRequest(uploadPetDocumentDescribed(petId, options))
+
+    // Checks the arguments of uploadPetDocument and describes its call, for every method that sends or builds it.
+    private fun uploadPetDocumentDescribed(
+        petId: Long,
+        options: UploadPetDocumentOptions,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.uploadPetDocument"
         }
@@ -4177,34 +4871,40 @@ class PetApi :
             formBody["swatch"] = options.swatch
         }
 
-        return invokeApiForResult<
-            ApiResponse,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             formBody,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "multipart/form-data",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.uploadPetDocument",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options.timeout,
+            maxRetries = options.maxRetries,
+            headers = options.headers,
+            rawQuery = options.rawQuery,
+            rawBody = options.rawBody,
+            omitHeaders = options.omitHeaders,
+            requestUrl = options.requestUrl,
+            operation = "PetApi.uploadPetDocument",
             operationId = "uploadPetDocument",
             urlTemplate = "/pet/{petId}/documents",
         )
     }
+
+    /** Same as [uploadPetDocument] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun uploadPetDocumentWithStreamingResponse(
+        petId: Long,
+        options: UploadPetDocumentOptions,
+    ): ByteStream = openStream(uploadPetDocumentDescribed(petId, options))
 
     /**
      * Attach a vet document or health record
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * @param petId  (required)
      * @param body  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -4232,12 +4932,24 @@ class PetApi :
         petId: Long,
         body: BodySource,
         options: UploadPetDocumentOctetOptions?,
-    ): ApiResult<ApiResponse> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<ApiResponse> =
+        invokeForResult<ApiResponse>(
+            uploadPetDocumentOctetDescribed(petId, body, options),
+        )
+
+    /** Builds the request of [uploadPetDocumentOctet] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun uploadPetDocumentOctetAsRequest(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetDocumentOctetOptions?,
+    ): BuiltRequest = buildRequest(uploadPetDocumentOctetDescribed(petId, body, options))
+
+    // Checks the arguments of uploadPetDocumentOctet and describes its call, for every method that sends or builds it.
+    private fun uploadPetDocumentOctetDescribed(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetDocumentOctetOptions?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.uploadPetDocumentOctet"
         }
@@ -4252,34 +4964,41 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            ApiResponse,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             body,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/octet-stream",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "PetApi.uploadPetDocumentOctet",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "PetApi.uploadPetDocumentOctet",
             operationId = "uploadPetDocument_octet",
             urlTemplate = "/pet/{petId}/documents",
         )
     }
+
+    /** Same as [uploadPetDocumentOctet] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun uploadPetDocumentOctetWithStreamingResponse(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetDocumentOctetOptions?,
+    ): ByteStream = openStream(uploadPetDocumentOctetDescribed(petId, body, options))
 
     /**
      * Upload a scan of the pet's paperwork
      * Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
      * @param petId  (required)
      * @param body The scanned paperwork (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
      * @return ByteStream
      * @throws ApiException if fails to make API call
@@ -4311,12 +5030,26 @@ class PetApi :
         body: BodySource,
         options: UploadPetScanOptions?,
         requestContentType: String?,
-    ): ApiResult<ByteStream> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<ByteStream> =
+        invokeForStream(
+            uploadPetScanDescribed(petId, body, options, requestContentType),
+        )
+
+    /** Builds the request of [uploadPetScan] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun uploadPetScanAsRequest(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetScanOptions?,
+        requestContentType: String?,
+    ): BuiltRequest = buildRequest(uploadPetScanDescribed(petId, body, options, requestContentType))
+
+    // Checks the arguments of uploadPetScan and describes its call, for every method that sends or builds it.
+    private fun uploadPetScanDescribed(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetScanOptions?,
+        requestContentType: String?,
+    ): DescribedCall {
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.uploadPetScan"
         }
@@ -4355,20 +5088,22 @@ class PetApi :
                     "Unsupported request content-type '$requestContentType' for uploadPetScan; declared types are $declaredConsumes",
                 )
             }
-        return invokeApiForStream(
+        return DescribedCall(
             "PUT",
             path,
             queryParams,
             headerParams,
             body,
-            arrayOf("*/*"),
+            listOf("*/*"),
             effectiveRequestContentType,
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
             operationId = "uploadPetScan",
             urlTemplate = "/pet/{petId}/scan",
         )

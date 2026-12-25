@@ -90,11 +90,11 @@ class KotlinApiViewsTest {
     void aBinaryStreamIsInvokedAsAStreamAndTakesNoNamedBlock() {
         final Map<String, Object> set = view(Map.of("streamsBinary", true));
         assertEquals(List.of(), set.get("nameArguments"));
-        assertEquals("invokeApiForStream", set.get("invoker"));
+        assertEquals("invokeForStream", set.get("invoker"));
         assertEquals(List.of(), set.get("typeArguments"));
         final Map<String, Object> unset = view(Map.of("callName", "ThingApi.find"));
-        assertEquals(List.of("\"ThingApi.find\","), unset.get("nameArguments"));
-        assertEquals("invokeApiForResult<Unit>", unset.get("invoker"));
+        assertEquals(List.of("operation = \"ThingApi.find\","), unset.get("nameArguments"));
+        assertEquals("invokeForResult<Unit>", unset.get("invoker"));
         assertEquals(List.of(), unset.get("typeArguments"));
     }
 
@@ -148,7 +148,7 @@ class KotlinApiViewsTest {
                     "pagination", Map.of(row.get(0), true, "requestParamName", "after"),
                     "signatureArgs", List.of(Map.of("paramName", "id"), Map.of("paramName", "options", "isOptions", true))));
             assertEquals("", items(view, "signature").get(0).get("pagePosition"));
-            assertEquals("after = " + row.get(1) + ")", items(view, "signature").get(1).get("pagePosition"));
+            assertEquals(KotlinApiViews.pagePosition("after", row.get(1)), items(view, "signature").get(1).get("pagePosition"));
         }
     }
 
@@ -158,10 +158,10 @@ class KotlinApiViewsTest {
         assertEquals(List.of(true), typed.get("returns"));
         assertEquals(List.of("@return Thing"), typed.get("returnDocs"));
         assertEquals(List.of(), view(Map.of()).get("returnDocs"));
-        assertEquals("invokeApiForResult", typed.get("invoker"));
+        assertEquals("invokeForResult", typed.get("invoker"));
         assertEquals(List.of("Thing"), typed.get("typeArguments"));
         final Map<String, Object> unit = view(Map.of());
-        assertEquals("invokeApiForResult<Unit>", unit.get("invoker"));
+        assertEquals("invokeForResult<Unit>", unit.get("invoker"));
         assertEquals(List.of(), unit.get("typeArguments"));
     }
 
@@ -430,10 +430,10 @@ class KotlinApiViewsTest {
     @Test
     void theOptionsDocLineNamesTheOptionsOnlyWhenThereAreSome() {
         assertEquals(
-                "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody",
+                "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl",
                 KotlinApiViews.optionsDocLine(true));
         assertEquals(
-                "the per-call timeout, headers, maxRetries, rawQuery and rawBody", KotlinApiViews.optionsDocLine(false));
+                "the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl", KotlinApiViews.optionsDocLine(false));
     }
 
     @Test
@@ -452,7 +452,7 @@ class KotlinApiViewsTest {
     void aBinaryStreamIsInvokedAsAStreamWhetherOrNotItReturns() {
         for (final String returnType : new String[] {"Bytes", null}) {
             final Map<String, Object> binary = view(Map.of("streamsBinary", true), op -> op.returnType = returnType, "");
-            assertEquals("invokeApiForStream", binary.get("invoker"));
+            assertEquals("invokeForStream", binary.get("invoker"));
             assertEquals(List.of(), binary.get("typeArguments"));
         }
     }
@@ -479,9 +479,43 @@ class KotlinApiViewsTest {
     }
 
     @Test
-    void aPagedCallAfterItsFirstPageSendsNoRawQuery() {
-        assertEquals("if (pageUrl != null) null else callRawQuery", KotlinApiViews.rawQueryArgument(true));
-        assertEquals("callRawQuery", KotlinApiViews.rawQueryArgument(false));
+    void aListPagedByUrlDescribesTheCallOfThePage() {
+        assertEquals(".atPage(pageUrl)", view(Map.of("pagination", Map.of("isUrlPaged", true))).get("pageCall"));
+        assertEquals("", view(Map.of()).get("pageCall"));
+    }
+
+    @Test
+    void onlyTheFirstPageKeepsTheRequestUrl() {
+        assertEquals("after = pageCursor, requestUrl = pageOptions.requestUrl.takeIf { pageCursor == pageOptions.after })",
+                KotlinApiViews.pagePosition("after", "pageCursor"));
+    }
+
+    @Test
+    void everyMethodOfAnOperationStartsFromItsDescribedCall() {
+        final Map<String, Object> view = view(Map.of(
+                "helperName", "findThing", "hasMultipleConsumes", true,
+                "signatureArgs", List.of(Map.of("paramName", "id"), Map.of("paramName", "options", "isOptions", true))));
+        assertEquals("findThingDescribed", view.get("describedName"));
+        assertEquals("findThingDescribed(id, options, requestContentType)", view.get("describedCall"));
+        assertEquals("findThingDescribed(id, options, requestContentType)", view.get("buildArguments"));
+        assertEquals("findDescribed()", KotlinApiViews.describedCall("findDescribed", List.of(), false));
+    }
+
+    @Test
+    void theRequestOfAStreamTakesTheStreamSettings() {
+        final Map<String, Object> stream = view(Map.of(
+                "streamOnly", true, "helperName", "watch", "streamMethodName", "watchStream", "callName", "ThingApi.watch"));
+        assertEquals("watchStream", stream.get("sentName"));
+        assertEquals("watchDescribed(), streamOptions", stream.get("buildArguments"));
+        assertEquals(", streamOptions: StreamOptions?", stream.get("streamOptionsParameter"));
+        assertEquals(", streamOptions: StreamOptions? = null", stream.get("streamOptionsDefault"));
+        assertEquals(", streamOptions = streamOptions", stream.get("streamOptionsNamed"));
+        assertEquals(List.of(), stream.get("nameArguments"));
+        final Map<String, Object> buffered = view(Map.of("helperName", "watch"));
+        assertEquals("watchDescribed()", buffered.get("buildArguments"));
+        for (final String key : List.of("streamOptionsParameter", "streamOptionsDefault", "streamOptionsNamed")) {
+            assertEquals("", buffered.get(key), key);
+        }
     }
 
     @Test

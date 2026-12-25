@@ -418,6 +418,12 @@ template kotlin/api/api_cursor_paged_head.mustache
 template kotlin/api/api_stream_only.mustache
 template kotlin/api/api_buffered_call.mustache
 template kotlin/api/api_interface_buffered_call.mustache
+template kotlin/api/api_request.mustache
+template kotlin/api/api_request_interface.mustache
+template kotlin/api/api_streaming_response.mustache
+template kotlin/api/api_streaming_response_interface.mustache
+template kotlin/built_request.mustache
+loop vendorExtensions.decided.when.opHasStreamingResponse
 template kotlin/api/content_type_selection.mustache
 template kotlin/models/written_equality.mustache
 loop vendorExtensions.kotlinOrdered
