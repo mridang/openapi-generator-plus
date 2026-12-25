@@ -591,4 +591,43 @@ class OAuth2ClientCredentialsAuthenticatorTest {
             client.lastBody,
         )
     }
+
+    @Test
+    @Tag("authoauthtwoclientcred950")
+    @DisplayName("the client credentials authenticator sends its token parameters, hands its token to the listener and revokes it with its own client authentication")
+    fun sendsItsTokenParametersHandsItsTokenToTheListenerAndRevokesIt() =
+        runBlocking<Unit> {
+            val client = FakeApiClient()
+            client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
+            client.enqueue("")
+            val auth =
+                OAuth2ClientCredentialsAuthenticator(
+                    host = "https://api.example.com",
+                    clientId = "my-client-id",
+                    clientSecret = "my-client-secret",
+                    tokenUrl = "https://auth.example.com/token",
+                    scopes = listOf("read", "write"),
+                    clientAuthMethod = ClientAuthMethod.BASIC,
+                )
+            auth.setApiClient(client)
+            auth.setTokenParams(mapOf("audience" to "a"))
+            val saved = mutableListOf<String>()
+            auth.setTokenListener { saved.add(it.accessToken.expose()) }
+
+            auth.getAuthHeaders()
+            val grant = client.lastBody!!
+            auth.revokeToken("https://auth.example.com/revoke")
+
+            assertEquals(listOf("tok1"), saved)
+            assertTrue(grant.endsWith("&audience=a"), grant)
+            assertEquals("https://auth.example.com/revoke", client.lastUrl)
+            assertEquals("token=tok1&token_type_hint=access_token", client.lastBody)
+            assertEquals(
+                "Basic " +
+                    java.util.Base64
+                        .getEncoder()
+                        .encodeToString("my-client-id:my-client-secret".toByteArray()),
+                client.lastHeaders["Authorization"],
+            )
+        }
 }
