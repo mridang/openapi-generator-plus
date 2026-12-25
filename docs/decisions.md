@@ -30,7 +30,7 @@ When a response carries an enum value, or a discriminator value, that the SDK do
 
 ## D117: An unknown enum value decodes to a catch-all member (superseded by D200)
 
-**Decision (superseded).** Every enum had a catch-all member that an unknown wire value decoded to, and writing that member raised the serialization error. It was built in [#176](https://github.com/mridang/openapi-generator-plus/pull/176) for [#160](https://github.com/mridang/openapi-generator-plus/issues/160) and removed again by D200; no SDK has the member any more.
+**Decision (superseded).** Every enum had a catch-all member that an unknown wire value decoded to, and writing that member raised the serialization error. It was built in [#176](https://github.com/mridang/kaminoid/pull/176) for [#160](https://github.com/mridang/kaminoid/issues/160) and removed again by D200; no SDK has the member any more.
 
 ## Repeated response headers keep every value
 
@@ -42,7 +42,7 @@ Swift is the one place the platform joins repeated lines before the SDK sees the
 
 ## D115: Header parameters named Accept, Content-Type or Authorization are ignored
 
-**Context.** The OpenAPI specification says a header parameter named `Accept`, `Content-Type` or `Authorization` shall be ignored, because those headers are defined by the media-type and security objects. The SDKs turned such a parameter into an option that overrode the negotiated header ([#125](https://github.com/mridang/openapi-generator-plus/issues/125)).
+**Context.** The OpenAPI specification says a header parameter named `Accept`, `Content-Type` or `Authorization` shall be ignored, because those headers are defined by the media-type and security objects. The SDKs turned such a parameter into an option that overrode the negotiated header ([#125](https://github.com/mridang/kaminoid/issues/125)).
 
 **Options considered.** (1) Keep the override. (2) Ignore the parameter in every generator and let the SDK own the three headers. (3) Fail generation on such a parameter.
 
@@ -68,7 +68,7 @@ Swift is the one place the platform joins repeated lines before the SDK sees the
 
 ## D118: Streaming goes through one transport method that returns an unread body
 
-**Context.** The transport contract of all twelve SDKs (`sendRequest` returning a response whose body is a string) reads every response in full before it returns, so it cannot carry a server-sent event feed, a JSON Lines export or a large download, and the finding F837 deferred streaming for that reason ([#114](https://github.com/mridang/openapi-generator-plus/issues/114)). The injected transport is the only escape hatch and it makes every user rebuild signing, error mapping and decoding.
+**Context.** The transport contract of all twelve SDKs (`sendRequest` returning a response whose body is a string) reads every response in full before it returns, so it cannot carry a server-sent event feed, a JSON Lines export or a large download, and the finding F837 deferred streaming for that reason ([#114](https://github.com/mridang/kaminoid/issues/114)). The injected transport is the only escape hatch and it makes every user rebuild signing, error mapping and decoding.
 
 **Options considered.** (1) Keep the buffered contract and document the injected transport as the only way to stream. (2) Replace the buffered method with a streaming one everywhere. (3) Add one method next to the buffered one that returns the response with its body not read yet, with a default implementation that throws. (4) A callback or reactive style (the AWS Java event stream handlers).
 
@@ -80,7 +80,7 @@ Swift is the one place the platform joins repeated lines before the SDK sees the
 
 ## D119: Binary responses are streams in all twelve SDKs
 
-**Context.** Today the shape of a binary response differs: java, csharp and ruby return an object that looks like a stream but is memory-backed, and the other nine return bytes in memory. Either way the whole body is read before the caller sees it, so a large download can exhaust the memory of the caller's process ([#114](https://github.com/mridang/openapi-generator-plus/issues/114), findings F837 and F332).
+**Context.** Today the shape of a binary response differs: java, csharp and ruby return an object that looks like a stream but is memory-backed, and the other nine return bytes in memory. Either way the whole body is read before the caller sees it, so a large download can exhaust the memory of the caller's process ([#114](https://github.com/mridang/kaminoid/issues/114), findings F837 and F332).
 
 **Options considered.** (1) Bytes in the base method and a stream only in a separate method. (2) A stream in the base method in all twelve, with a helper to read it all. (3) Leave the three different shapes.
 
@@ -92,7 +92,7 @@ Swift is the one place the platform joins repeated lines before the SDK sees the
 
 ## D120: JSON Lines and server-sent events get a `<op>Stream` method that returns a typed sequence of items
 
-**Context.** Specifications that describe an endless or very long response (`text/event-stream`, `application/x-ndjson`, `application/jsonl`) are generated as an operation that reads the whole body, which never ends for an event feed ([#114](https://github.com/mridang/openapi-generator-plus/issues/114), [#71](https://github.com/mridang/openapi-generator-plus/issues/71), [#72](https://github.com/mridang/openapi-generator-plus/issues/72)).
+**Context.** Specifications that describe an endless or very long response (`text/event-stream`, `application/x-ndjson`, `application/jsonl`) are generated as an operation that reads the whole body, which never ends for an event feed ([#114](https://github.com/mridang/kaminoid/issues/114), [#71](https://github.com/mridang/kaminoid/issues/71), [#72](https://github.com/mridang/kaminoid/issues/72)).
 
 **Options considered.** (1) A generator option or a vendor extension that switches streaming on. (2) A method chosen by a request parameter such as `stream: true` (Speakeasy fragments, Fern `stream-condition`). (3) A method generated from the response media type alone.
 
@@ -128,7 +128,7 @@ Swift is the one place the platform joins repeated lines before the SDK sees the
 
 ## D123: A paged operation gets a `<op>Pages` method that returns a paginator
 
-**Context.** None of the twelve SDKs helps with a paged list: the caller reads the next-page token, offset or `Link` header from each response and writes the loop again ([#163](https://github.com/mridang/openapi-generator-plus/issues/163)). F1100 (java) and the C# note already say that pagination, when added, is a separate additive method and never a change to the return type of the existing one.
+**Context.** None of the twelve SDKs helps with a paged list: the caller reads the next-page token, offset or `Link` header from each response and writes the loop again ([#163](https://github.com/mridang/kaminoid/issues/163)). F1100 (java) and the C# note already say that pagination, when added, is a separate additive method and never a change to the return type of the existing one.
 
 **Options considered.** (A) The existing method returns a page object. (B) A new method returns only an item sequence. (C) A new method returns a paginator with an item view and a page view. (D) An explicit cursor object. (E) Callbacks. (F) Reactive publishers. (G) Eager collect-all.
 
@@ -140,7 +140,7 @@ Swift is the one place the platform joins repeated lines before the SDK sees the
 
 ## D124: Pagination is detected conservatively, with vendor extensions as hints and an override
 
-**Context.** An OpenAPI document has no pagination keyword, and the repository forbids a template to read a spec-sourced `x-*` key, forbids client-side validation and says an ambiguous spec must leave the manual call ([#163](https://github.com/mridang/openapi-generator-plus/issues/163)).
+**Context.** An OpenAPI document has no pagination keyword, and the repository forbids a template to read a spec-sourced `x-*` key, forbids client-side validation and says an ambiguous spec must leave the manual call ([#163](https://github.com/mridang/kaminoid/issues/163)).
 
 **Options considered.** A vendor extension read by the generator (Speakeasy, Fern, Stainless, Kiota), a service-model trait (Smithy), a structural convention (Google AIP-158), the run-time `Link` header (Octokit), conservative inference with an override (the Spring option `autoXSpringPaginated` is the only precedent in openapi-generator).
 
@@ -552,7 +552,7 @@ The value schema of a pattern is read like any other schema of the model, so a t
 
 **Context.** ogen reads the formats `unix`, `unix-seconds`, `unix-milli`, `unix-micro` and `unix-nano` on an integer or a string as a Go `time.Time` ([docs/comparisons/ogen-source-review.md](comparisons/ogen-source-review.md), section A5). Our SDKs read such a value as the integer or string it is declared as.
 
-**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)): these are ogen's own formats, not standard OpenAPI, and no caller has asked for them. Supporting them would mean five new semantics that all twelve SDKs must read and write byte for byte, beside the fixed `date-time` wire form.
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/kaminoid/issues/131)): these are ogen's own formats, not standard OpenAPI, and no caller has asked for them. Supporting them would mean five new semantics that all twelve SDKs must read and write byte for byte, beside the fixed `date-time` wire form.
 
 **Consequences.** A spec author models a Unix timestamp as an `integer` (`int64`), and the caller converts it with the language's own date library. An unknown `format` is ignored as before.
 
@@ -560,7 +560,7 @@ The value schema of a pattern is read like any other schema of the model, so a t
 
 **Context.** ogen maps `int8` to `int64`, `uint` to `uint64` and string-encoded integers to Go's sized and unsigned types ([docs/comparisons/ogen-source-review.md](comparisons/ogen-source-review.md), section A5). Our SDKs know `int32`, `int64` and the unformatted integer, which is 64-bit (D113).
 
-**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)): these are ogen's own formats, not standard OpenAPI, and no caller has asked for them. Several of the twelve languages have no unsigned or small integer type, so the type table could not be the same in all of them.
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/kaminoid/issues/131)): these are ogen's own formats, not standard OpenAPI, and no caller has asked for them. Several of the twelve languages have no unsigned or small integer type, so the type table could not be the same in all of them.
 
 **Consequences.** Such a format gets no type of its own. A spec author declares `int32` or `int64` and states a narrower range with `minimum` and `maximum`, which the server enforces and D189 checks on a request body when it is turned on; a string-encoded integer stays a string.
 
@@ -568,7 +568,7 @@ The value schema of a pattern is read like any other schema of the model, so a t
 
 **Context.** ogen generates a server, a router and a `Handler` interface from the same document as its client ([docs/comparisons/ogen.md](comparisons/ogen.md), row "Server generation").
 
-**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)): this project generates client SDKs only. A server is a second product with its own templates in every language, and even a spike is declined. Webhook clients stay out of scope with it (S11).
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/kaminoid/issues/131)): this project generates client SDKs only. A server is a second product with its own templates in every language, and even a spike is declined. Webhook clients stay out of scope with it (S11).
 
 **Consequences.** Nothing in the generator, the templates or the tests serves requests. A feature that matters only to a server (routing, request validation on receipt, server middleware) is out of scope.
 
@@ -576,7 +576,7 @@ The value schema of a pattern is read like any other schema of the model, so a t
 
 **Context.** ogen can add struct tags such as `db` or `validate` to generated Go fields (`x-oapi-codegen-extra-tags`).
 
-**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)). The tags serve an ORM or a server, not a client, and a Go-only option would break the rule that the twelve SDKs have the same capabilities. Models are immutable (F868).
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/kaminoid/issues/131)). The tags serve an ORM or a server, not a client, and a Go-only option would break the rule that the twelve SDKs have the same capabilities. Models are immutable (F868).
 
 **Consequences.** A caller who needs such tags wraps the generated model in a type of its own.
 
@@ -584,7 +584,7 @@ The value schema of a pattern is read like any other schema of the model, so a t
 
 **Context.** ogen lets the user choose the initialisms of Go identifiers (`Id` or `ID`).
 
-**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)): there is no Go naming option. A Go-only option would change public identifiers and fork the naming rules from the other eleven (D40 to D46), and no caller has asked for it. The fixed list of upper-case initialisms (`URL`, `ID`, `HTTP`) stays.
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/kaminoid/issues/131)): there is no Go naming option. A Go-only option would change public identifiers and fork the naming rules from the other eleven (D40 to D46), and no caller has asked for it. The fixed list of upper-case initialisms (`URL`, `ID`, `HTTP`) stays.
 
 **Consequences.** To get other names, rename the schema or operation through the OpenAPI normaliser (the `RUN_SCRIPT` rule, set with `--openapi-normalizer`), which renames it in all twelve SDKs at once.
 
@@ -592,7 +592,7 @@ The value schema of a pattern is read like any other schema of the model, so a t
 
 **Context.** progenitor can generate a command-line program for an API from its build script (`Generator::cli`) ([docs/comparisons/progenitor.md](comparisons/progenitor.md), row "CLI and httpmock generators").
 
-**Decision.** Declined (owner decision in [#134](https://github.com/mridang/openapi-generator-plus/issues/134)): a command-line program is not a client SDK.
+**Decision.** Declined (owner decision in [#134](https://github.com/mridang/kaminoid/issues/134)): a command-line program is not a client SDK.
 
 **Consequences.** A caller who wants a command line builds one on top of the SDK. The mock half of the same row is covered by the client and API groups that can be replaced in tests (#122).
 
@@ -600,7 +600,7 @@ The value schema of a pattern is read like any other schema of the model, so a t
 
 **Context.** progenitor turns an operation marked with the Dropshot extension `x-dropshot-websocket` into a method that returns the upgraded connection ([docs/comparisons/progenitor.md](comparisons/progenitor.md), row "WebSocket").
 
-**Decision.** Declined (owner decision in [#134](https://github.com/mridang/openapi-generator-plus/issues/134)): the operation is driven by a vendor extension, which templates never read (root `AGENTS.md`), and a websocket client is not a feature that can be given the same shape in all twelve languages. The Dropshot pagination extension, declined in the same issue, is now only a hint the generator reads for D124.
+**Decision.** Declined (owner decision in [#134](https://github.com/mridang/kaminoid/issues/134)): the operation is driven by a vendor extension, which templates never read (root `AGENTS.md`), and a websocket client is not a feature that can be given the same shape in all twelve languages. The Dropshot pagination extension, declined in the same issue, is now only a hint the generator reads for D124.
 
 **Consequences.** Such an operation is generated as an ordinary HTTP call. Streamed responses go through the streaming methods of D118 to D122.
 
@@ -676,7 +676,7 @@ The value schema of a pattern is read like any other schema of the model, so a t
 
 ## D206: Collections passed into a model or a server variable are not copied in five SDKs
 
-**Context.** The catalogue promises that a collection passed into a model or a server variable is copied, and that reading the undeclared keys returns a copy (`servers024`, `servers026`, `misc139`, `misc145`). Kotlin, PHP, Python, Node.js and Dart do not keep that promise today, and keeping it would change their public API ([#169](https://github.com/mridang/openapi-generator-plus/issues/169)).
+**Context.** The catalogue promises that a collection passed into a model or a server variable is copied, and that reading the undeclared keys returns a copy (`servers024`, `servers026`, `misc139`, `misc145`). Kotlin, PHP, Python, Node.js and Dart do not keep that promise today, and keeping it would change their public API ([#169](https://github.com/mridang/kaminoid/issues/169)).
 
 **Decision.** Left as it is (owner decision of 2026-11-29). Kotlin models and `ServerVariable` are data classes that keep the `List` or `Map` you passed, because a frozen copy would turn each into a regular class with hand-written `equals`, `hashCode` and `copy`. PHP returns the stored `Ds` collection from a readonly property, and `Ds` has no frozen form. Python and Kotlin expose the undeclared keys as the model's own map field. A Node.js model constructor assigns its data without copying or freezing it, while decoded collections are frozen copies. A Dart model or `ServerVariable` is built by a `const` constructor, which cannot copy a list or a map. In those SDKs, do not change a collection after you hand it to a model or a server variable, and copy the undeclared keys before you change them.
 
@@ -858,7 +858,7 @@ A security scheme that declares several OAuth2 flows used to get an authenticato
 
 ## D260: Server-sent event data is typed by its contentSchema, and a streamed media type reads itemSchema
 
-**Context.** Issue [#269](https://github.com/mridang/openapi-generator-plus/issues/269) asked how a `text/event-stream` response types its events. A streamed media type that declared both `schema` and `itemSchema` silently used `schema`, because the loader kept it and dropped `itemSchema`. The reading rule per OpenAPI version is in [streaming.md](design/streaming.md) section 4.1.1.
+**Context.** Issue [#269](https://github.com/mridang/kaminoid/issues/269) asked how a `text/event-stream` response types its events. A streamed media type that declared both `schema` and `itemSchema` silently used `schema`, because the loader kept it and dropped `itemSchema`. The reading rule per OpenAPI version is in [streaming.md](design/streaming.md) section 4.1.1.
 
 **Decision.** For a `text/event-stream` response the schema is read as the event envelope only when it has a `data` property. When `data` declares a JSON `contentMediaType` (`application/json` or a `+json` type) with a `contentSchema`, each event's data is decoded into that model; otherwise `data` is a string. A schema with no `data` property is the event data itself, so the stream is typed by that schema: `watchOrders` in the petstore fixture is a stream of `Order` in every SDK. In a streamed media type (JSON Lines, JSON text sequences, server-sent events) that declares both `schema` and an item schema, the item schema is used and `schema` is ignored with a generation-time warning. The item schema is `itemSchema` in OpenAPI 3.2 and `x-oai-itemSchema` in 3.0 and 3.1. The rule is `StreamedMediaTypeRule`, run from `SpecPreChecks` before the stock normaliser.
 
@@ -874,7 +874,7 @@ A success response is typed from the same primary type: its schema comes from th
 
 **Consequences.** `setPetAvatar`, the JSON variant of `image/jpeg`, `image/png` and `application/json`, now takes the typed `SetPetAvatarRequest` instead of a body source, and `setPetAvatarJpeg` and `setPetAvatarPng` take the body source. `postNote` and `postNoteXml` take the same request model; `uploadPetDocument` keeps its multipart method and gains `uploadPetDocumentOctet`. The fixture gained `addPetLabel` (JSON and form, method `addPetLabelForm` for the form) and `getPetPassport` declares a second success type with the same schema, `application/vnd.petstore.passport+json`, so both the shared-schema decode and the variant names are tested in all twelve SDKs.
 
-**Status.** The request methods and the primary response typing are generated in all twelve SDKs. The raw-bytes path for a response in a non-primary type with a different schema is verified only by the client specs in CI. Issue [#270](https://github.com/mridang/openapi-generator-plus/issues/270).
+**Status.** The request methods and the primary response typing are generated in all twelve SDKs. The raw-bytes path for a response in a non-primary type with a different schema is verified only by the client specs in CI. Issue [#270](https://github.com/mridang/kaminoid/issues/270).
 
 **An operation without an `operationId` (#799).** The id is optional. An operation that declares none gets the id the generator derives from its path and method (`textPost` for `POST /text`) before any decision reads it, so its media type methods are named `textPost` and `textPostText`, and an operation with two success bodies gets its result union (`TextPostResponse`) like a named one. A 3.2 `QUERY` or additional operation is named from the path and the method the document declares (`thingsQuery`, #832), not from the way the loader holds it.
 
@@ -884,13 +884,13 @@ A success response is typed from the same primary type: its schema comes from th
 
 **Decision.** The generated doc comment of each operation and the Operations table in the README list the OAuth scopes that its security requirement declares, per accepted scheme, as written in the spec (for example `pets:read` of `machineAuth`). An operation whose accepted schemes name no scope says none. How the declared scopes are used when a call is made is decided in D279, which replaced this decision's original "listing only, no per-operation token cache".
 
-**Consequences.** The generator carries each requirement's scopes on `securityAlternatives` (`requirementScopes`), so the same listing is produced in all twelve SDKs. The petstore fixture gains `readPetAsMachine`, which requires `pets:read` of `machineAuth`, so the listing is tested in every SDK. Issue [#271](https://github.com/mridang/openapi-generator-plus/issues/271).
+**Consequences.** The generator carries each requirement's scopes on `securityAlternatives` (`requirementScopes`), so the same listing is produced in all twelve SDKs. The petstore fixture gains `readPetAsMachine`, which requires `pets:read` of `machineAuth`, so the listing is tested in every SDK. Issue [#271](https://github.com/mridang/kaminoid/issues/271).
 
 ## D263: Documentation types are computed once, in the shared layer
 
 **Decision.** Every property and parameter carries its documentation type as `vendorExtensions.docType`, computed once by the shared pass from its item tree. A language spells the containers in its own syntax through a hook: PHP writes `list<T>` for an Options field and `\Ds\Vector<T>` or `\Ds\Set<T>` for a property, `array<string, T>` and `\Ds\Map<string, T>` for maps; RBS writes `Array[T]`, `Set[T]` and `Hash[String, T]`. A doc tag value such as `@example` goes through the shared tag renderer, and PHP quotes a value that begins with a parenthesis, which PHPStan reads as a type and rejects, and writes every other value as it is.
 
-**Consequences.** A template prints the value and builds no generic of its own, so a spelling the language does not use (`Enum<string>` in PHPDoc, `Array<String>` in an RBS member) cannot come from a template. The petstore fixture gains `searchDocuments`, an array query parameter of an inline enum, and `DocumentShapes`, an array of arrays of an inline enum, an enum-typed property and a regular expression as an example. Issues [#303](https://github.com/mridang/openapi-generator-plus/issues/303) and [#304](https://github.com/mridang/openapi-generator-plus/issues/304).
+**Consequences.** A template prints the value and builds no generic of its own, so a spelling the language does not use (`Enum<string>` in PHPDoc, `Array<String>` in an RBS member) cannot come from a template. The petstore fixture gains `searchDocuments`, an array query parameter of an inline enum, and `DocumentShapes`, an array of arrays of an inline enum, an enum-typed property and a regular expression as an example. Issues [#303](https://github.com/mridang/kaminoid/issues/303) and [#304](https://github.com/mridang/kaminoid/issues/304).
 
 ## Models are not validated when you build them
 
@@ -982,7 +982,7 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Decision.** The typed error of a schema `Foo` that an error response carries is `FooException`. When that is the name of an error type the SDK declares itself, such as a status class, `NetworkException` or the root error, the typed error is `FooModelException`: the schema `not_implemented` has the model `NotImplemented` and the error `NotImplementedModelException`, which extends the 501 class `NotImplementedException`. The name is the same in all twelve SDKs. The model is not renamed.
 
-**Why.** Both classes are declared in the same namespace, so the SDK did not compile ([#445](https://github.com/mridang/openapi-generator-plus/issues/445)). Renaming only the error class leaves every reference to the model as it was. The suffix follows D253.
+**Why.** Both classes are declared in the same namespace, so the SDK did not compile ([#445](https://github.com/mridang/kaminoid/issues/445)). Renaming only the error class leaves every reference to the model as it was. The suffix follows D253.
 
 ## D275: A schema named like an operation's Options or Server class takes the `Model` suffix
 
@@ -1028,7 +1028,7 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Context.** A Security Requirement Object lists the OAuth scopes an operation needs, but every OAuth authenticator requested the scopes it was configured with, so all operations shared one token.
 
-**Decision.** Owner decision ([#271](https://github.com/mridang/openapi-generator-plus/issues/271)). In all twelve SDKs a client-credentials or password authenticator requests the token of an operation with the scopes that operation declares for its scheme, and caches one token per scope set: the order and repetition of the scopes do not matter, and the configured set shares the authenticator's own token. An operation that declares no scopes uses the configured scopes. No operation takes a new argument. When the client holds no credential for the operation's schemes, its single authenticator is scoped in the same way, provided exactly one scheme of the operation names scopes. When several alternatives name the same scheme, the scopes of the first are used.
+**Decision.** Owner decision ([#271](https://github.com/mridang/kaminoid/issues/271)). In all twelve SDKs a client-credentials or password authenticator requests the token of an operation with the scopes that operation declares for its scheme, and caches one token per scope set: the order and repetition of the scopes do not matter, and the configured set shares the authenticator's own token. An operation that declares no scopes uses the configured scopes. No operation takes a new argument. When the client holds no credential for the operation's schemes, its single authenticator is scoped in the same way, provided exactly one scheme of the operation names scopes. When several alternatives name the same scheme, the scopes of the first are used.
 
 **Consequences.** A `401` drops the token of the scope set that was rejected and leaves the others. The authorization code, implicit, device authorization and OpenID Connect authenticators are unchanged: their token is the one the user consented to, and a client cannot obtain another scope set without the user. Scopes are requested, not checked: the server decides what the token grants.
 
@@ -1064,17 +1064,17 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 Nothing below is decided. Each item is an open issue, and the list can change.
 
-* [#69](https://github.com/mridang/openapi-generator-plus/issues/69): positional multipart parts with `prefixEncoding` and `itemEncoding` (deferred by D172, then generated in all twelve SDKs by D287).
-* [#85](https://github.com/mridang/openapi-generator-plus/issues/85): typed tuples for `prefixItems` (done by D188).
-* [#111](https://github.com/mridang/openapi-generator-plus/issues/111): test the minimum supported runtimes (the code fences are compiled already).
-* [#115](https://github.com/mridang/openapi-generator-plus/issues/115): cover the Dart browser client and derive the keyword lists from the toolchains.
-* [#121](https://github.com/mridang/openapi-generator-plus/issues/121): harmonise the generated test suites of the twelve languages.
-* [#131](https://github.com/mridang/openapi-generator-plus/issues/131), [#134](https://github.com/mridang/openapi-generator-plus/issues/134) and [#153](https://github.com/mridang/openapi-generator-plus/issues/153): the comparisons with ogen, progenitor and swift-openapi-generator.
-* [#189](https://github.com/mridang/openapi-generator-plus/issues/189): keep every SDK portable to alternative targets (wasm, GraalVM, AOT, browser).
+* [#69](https://github.com/mridang/kaminoid/issues/69): positional multipart parts with `prefixEncoding` and `itemEncoding` (deferred by D172, then generated in all twelve SDKs by D287).
+* [#85](https://github.com/mridang/kaminoid/issues/85): typed tuples for `prefixItems` (done by D188).
+* [#111](https://github.com/mridang/kaminoid/issues/111): test the minimum supported runtimes (the code fences are compiled already).
+* [#115](https://github.com/mridang/kaminoid/issues/115): cover the Dart browser client and derive the keyword lists from the toolchains.
+* [#121](https://github.com/mridang/kaminoid/issues/121): harmonise the generated test suites of the twelve languages.
+* [#131](https://github.com/mridang/kaminoid/issues/131), [#134](https://github.com/mridang/kaminoid/issues/134) and [#153](https://github.com/mridang/kaminoid/issues/153): the comparisons with ogen, progenitor and swift-openapi-generator.
+* [#189](https://github.com/mridang/kaminoid/issues/189): keep every SDK portable to alternative targets (wasm, GraalVM, AOT, browser).
 
 ## D291: A multipart/mixed response with an item schema streams like JSON Lines
 
-**Context.** OpenAPI 3.2 sequential media types include `multipart/mixed`, where `itemSchema` types each part ([#71](https://github.com/mridang/openapi-generator-plus/issues/71)). An ordinary `multipart/mixed` object body (a request with named parts) must not change.
+**Context.** OpenAPI 3.2 sequential media types include `multipart/mixed`, where `itemSchema` types each part ([#71](https://github.com/mridang/kaminoid/issues/71)). An ordinary `multipart/mixed` object body (a request with named parts) must not change.
 
 **Options.** (1) A new stream type. (2) A third reading mode of the existing JSON Lines stream. (3) Leave it buffered.
 
@@ -1111,7 +1111,7 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 ## D286: Positional multipart encodings are reported, not dropped
 
-**Context.** OpenAPI 3.2 adds `prefixEncoding` and `itemEncoding` to a multipart Media Type Object, for unnamed, ordered parts ([#69](https://github.com/mridang/openapi-generator-plus/issues/69)). D172 deferred them because an ordered list of unnamed parts needs a new request body kind and a new public argument in all twelve transports. Until then the stock reader dropped both keywords with no message, so a document that relied on them was generated as if they were absent.
+**Context.** OpenAPI 3.2 adds `prefixEncoding` and `itemEncoding` to a multipart Media Type Object, for unnamed, ordered parts ([#69](https://github.com/mridang/kaminoid/issues/69)). D172 deferred them because an ordered list of unnamed parts needs a new request body kind and a new public argument in all twelve transports. Until then the stock reader dropped both keywords with no message, so a document that relied on them was generated as if they were absent.
 
 **Options.** (1) Generate the ordered parts now in all twelve SDKs. (2) Keep the keywords out of the loader as before. (3) Carry them to carriers and report them as not generated, as the other 3.2 gaps are.
 
@@ -1142,7 +1142,7 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 **Consequences.** This is a public Go type change: a field such as `Defaults.Label` moves from `*string` to `models.Nullable[string]`, and its readers use `Get()` or `Ptr()` in place of a nil test. A model built as a struct literal and a model built with its `New` function both write the default when the field is unset, and a decode that leaves the key out sets the default as a value. `Without<Property>` leaves such a field unset, so it writes the default, as it leaves every other optional field unset. The constraint checks and the exact decimal encoder read the value through `Ptr()`, so a limit applies to a value and never to a null, as before. Test: the runtime is covered by `TestNullable_*` in `test/model_test.mustache`, and the decisions by the Java unit tests named in `go/AGENTS.md` (the presence cell, the form texts, the seeded fields and a rendered Go model).
 ## D290: Swift keeps URLSession on every platform; Linux proxy and CA pinning are a documented limit
 
-**Context.** The Swift SDK declares macOS 13, iOS 16, tvOS 16 and watchOS 9 and is tested on Linux ([#485](https://github.com/mridang/openapi-generator-plus/issues/485), related to [#189](https://github.com/mridang/openapi-generator-plus/issues/189)). Built on a Mac, the library compiles for all four Apple platforms; the only Apple failure was the generated tests, where a model named `Category` clashed with the Objective-C runtime type of that name. On Linux, swift-corelibs-foundation `URLSession` has no proxy support (a `TODO` in `EasyHandle.swift`), no per-session CA setting (the CA file is the process-wide `URLSessionCertificateAuthorityInfoFile` environment variable), sends no body on a followed redirect and joins repeated response headers.
+**Context.** The Swift SDK declares macOS 13, iOS 16, tvOS 16 and watchOS 9 and is tested on Linux ([#485](https://github.com/mridang/kaminoid/issues/485), related to [#189](https://github.com/mridang/kaminoid/issues/189)). Built on a Mac, the library compiles for all four Apple platforms; the only Apple failure was the generated tests, where a model named `Category` clashed with the Objective-C runtime type of that name. On Linux, swift-corelibs-foundation `URLSession` has no proxy support (a `TODO` in `EasyHandle.swift`), no per-session CA setting (the CA file is the process-wide `URLSessionCertificateAuthorityInfoFile` environment variable), sends no body on a followed redirect and joins repeated response headers.
 
 **Options considered.** (1) A pluggable transport with `URLSession` on Apple platforms and AsyncHTTPClient on Linux. swift-openapi-generator's runtime does this, but as separate packages: swift-openapi-urlsession says streaming on Linux needs the swift-openapi-async-http-client package, and neither is a dependency of the generated code. Soto uses AsyncHTTPClient everywhere, and Alamofire says it is unsupported on Linux because of swift-corelibs-foundation gaps. (2) Add AsyncHTTPClient as a Linux-only dependency of the SDK. It brings swift-nio, swift-nio-ssl, swift-nio-http2, swift-nio-extras, swift-log and swift-algorithms into every Linux consumer's build, and a second implementation of the buffered call, the streams, redirects, decompression, cancellation and timeouts that `DefaultApiClient` already has, which would have to stay byte for byte equal to the first. (3) Keep `URLSession`, document the limits, point to the supported ways around them, and leave the transport replaceable through `ApiClient`.
 
@@ -1152,7 +1152,7 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 ## D296: A schema key becomes one model name by the same rule in every SDK, and a name is never empty, accented or longer than 128 characters
 
-**Context.** [#282](https://github.com/mridang/openapi-generator-plus/issues/282) asked what the established generators call models with dotted, long and symbol-laden keys, before any rule is chosen. The comparison is in [model-names.md](comparisons/model-names.md).
+**Context.** [#282](https://github.com/mridang/kaminoid/issues/282) asked what the established generators call models with dotted, long and symbol-laden keys, before any rule is chosen. The comparison is in [model-names.md](comparisons/model-names.md).
 
 **Options.** (1) Keep the full key as one PascalCase name. (2) Take the last dotted segment when it is unique. (3) Drop repeated words. (4) Honour a name extension.
 
@@ -1162,7 +1162,7 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 ## D292: Generation removes its quadratic lookups first, and parallelises only the per-file work it owns
 
-**Context.** A large spec generated one SDK on one busy core ([#471](https://github.com/mridang/openapi-generator-plus/issues/471)). Measured for Java on the OpenAI spec (4.4 MB, 3,907 files, `-Xmx1500m`, formatter skipped, JFR execution samples of the whole run): 22.4 s wall, 50.5 s CPU, so 2.3 cores, most of them the JIT and the collector. The main thread spent about 68% of its samples in `generateModels` (of which `toModelName` called by upstream's `updateCodegenPropertyEnum` was 35% and `sameComponents` 12%), 10% in `generateApis`, 8% in the parse and configure step, and only about 4% rendering and writing templates. PHP spent a further 26% of its samples in the line-length guard.
+**Context.** A large spec generated one SDK on one busy core ([#471](https://github.com/mridang/kaminoid/issues/471)). Measured for Java on the OpenAI spec (4.4 MB, 3,907 files, `-Xmx1500m`, formatter skipped, JFR execution samples of the whole run): 22.4 s wall, 50.5 s CPU, so 2.3 cores, most of them the JIT and the collector. The main thread spent about 68% of its samples in `generateModels` (of which `toModelName` called by upstream's `updateCodegenPropertyEnum` was 35% and `sameComponents` 12%), 10% in `generateApis`, 8% in the parse and configure step, and only about 4% rendering and writing templates. PHP spent a further 26% of its samples in the line-length guard.
 
 **Options.** (1) Render and write the files on several threads. (2) Run the languages at once. (3) Compute the model and operation decisions on several threads. (4) Remove the repeated work first, then parallelise what is independent per file.
 
@@ -1170,12 +1170,12 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 **Not parallelised, and why.** Rendering and writing templates is about 4-7% of the run, and the loops that do it are inside upstream's `DefaultGenerator`, which writes each file as it decides it from state the codegen mutates (the model maps, the file list, the codegen fields the templates read). Hooking them needs a `DefaultGenerator` subclass that every caller (the CLI, the Maven plugin) would have to use, for at most a 5% gain. The model and operation decisions run in `postProcessAllModels` and `fromOperation`, which are barriers over shared mutable maps; the shared model pipeline (`SharedModelGenerator`, about 11%) has a renderer with a current-model field and lazily built caches, so it is not pure. The upstream `updateCodegenPropertyEnum` still scans every component once per enum property; that is upstream code. Languages already run at once in the Maven suite (`parallel=methods`, the twelve `Generate*ClientTest` classes and the specs under the JUnit fixed pool), so no change was made there. The benchmark runner still parses the spec once more for its title; that is benchmark tooling only. Core use stays near 3.2 cores for the whole JVM (user plus system CPU over wall time, 2.3 before), because the remaining time is the single-threaded upstream loop.
 
-**Consequences.** `generationThreads` and `codegen.threads` are new, with no effect on any generated byte. `LineLengthGuardTest` generates with 1 and with 8 threads and compares the trees. Since the model stages and the file writes run on the shared pool as well, the value 1 also makes them serial ([#644](https://github.com/mridang/openapi-generator-plus/issues/644)): that run is the reference the thread-count tests compare with, on a document with more than two thousand schemas.
+**Consequences.** `generationThreads` and `codegen.threads` are new, with no effect on any generated byte. `LineLengthGuardTest` generates with 1 and with 8 threads and compares the trees. Since the model stages and the file writes run on the shared pool as well, the value 1 also makes them serial ([#644](https://github.com/mridang/kaminoid/issues/644)): that run is the reference the thread-count tests compare with, on a document with more than two thousand schemas.
 
 
 ## D294: A success media type with its own schema gets a method of its own
 
-**Context.** D261 typed the plain method from the primary success media type and left every other type to the raw-response call with an explicit `Accept`, so a caller who wanted the `image/jpeg` body of an operation whose primary type is JSON got no typed method ([#270](https://github.com/mridang/openapi-generator-plus/issues/270), point 2).
+**Context.** D261 typed the plain method from the primary success media type and left every other type to the raw-response call with an explicit `Accept`, so a caller who wanted the `image/jpeg` body of an operation whose primary type is JSON got no typed method ([#270](https://github.com/mridang/kaminoid/issues/270), point 2).
 
 **Options.** (1) Suffixed methods that keep the plain method as it is. (2) Suffixed methods that also change the plain method's return type. (3) One method returning a union decoded by the response `Content-Type`.
 
@@ -1185,7 +1185,7 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 ## D295: Headers of an error response are read through a type named for the status
 
-**Context.** D168 typed only the headers of 2xx responses; the headers declared on a 404, a `5XX` or a `default` response were reachable only raw from the error ([#269](https://github.com/mridang/openapi-generator-plus/issues/269), point 4). Error classes are shared per status across operations, so one operation's headers cannot become fields of the class.
+**Context.** D168 typed only the headers of 2xx responses; the headers declared on a 404, a `5XX` or a `default` response were reachable only raw from the error ([#269](https://github.com/mridang/kaminoid/issues/269), point 4). Error classes are shared per status across operations, so one operation's headers cannot become fields of the class.
 
 **Options.** (a) A type per operation and status, read from the caught error's response headers. (b) Per-operation error subclasses. (c) Error classes parameterised by a headers type.
 
@@ -1215,7 +1215,7 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 ## D299: Each SDK has a native transport and a browser transport, chosen by target, with the same capabilities and the same refusals
 
-**Context.** D110 declared the Rust `wasm32-unknown-unknown` target unsupported. [#189](https://github.com/mridang/openapi-generator-plus/issues/189) asks that every SDK stay portable to browsers and WebAssembly, and Dart (a conditional import of `default_api_client_web.dart`) and Node (the `#transport` import map entry) already pick a transport per platform. The Rust crate failed on `wasm32-unknown-unknown` in layers: a multi-threaded Tokio and `fs`, a `uuid` with no random source, the C library behind `zstd`, a reqwest that has no proxy, TLS root, redirect or streaming-body API on `fetch`, and futures that are not `Send` ([#510](https://github.com/mridang/openapi-generator-plus/issues/510)).
+**Context.** D110 declared the Rust `wasm32-unknown-unknown` target unsupported. [#189](https://github.com/mridang/kaminoid/issues/189) asks that every SDK stay portable to browsers and WebAssembly, and Dart (a conditional import of `default_api_client_web.dart`) and Node (the `#transport` import map entry) already pick a transport per platform. The Rust crate failed on `wasm32-unknown-unknown` in layers: a multi-threaded Tokio and `fs`, a `uuid` with no random source, the C library behind `zstd`, a reqwest that has no proxy, TLS root, redirect or streaming-body API on `fetch`, and futures that are not `Send` ([#510](https://github.com/mridang/kaminoid/issues/510)).
 
 **Options.** (a) Keep Rust native only and document it (D110). (b) `cfg` branches through the shared transport. (c) One browser backend file chosen by target, behind the same shared transport, with a `Send` marker that leaves every public and private signature as it is. (d) A `MaybeSend` alias or `?Send` futures, which change the signatures.
 
@@ -1235,7 +1235,7 @@ Item 1 is in the generated code of the languages listed above; item 2 (a passwor
 
 ## D301: The C# SDK builds for Blazor WebAssembly and WASI, and its browser transport follows D299
 
-**Context.** [#512](https://github.com/mridang/openapi-generator-plus/issues/512) asks for the C# SDK to be built for WebAssembly, as Go, Rust and Dart already are. The committed golden compiled for `browser-wasm` and `wasi-wasm`, and a Blazor WebAssembly app built against it, with no change, because .NET compiles to the same IL and reference assemblies on every target. The compile does not show the browser problem: the platform analyzer (CA1416) reports that the browser does not provide the proxy, the custom root and certificate-validation handler, the redirect and cookie policy of `HttpClientHandler`, `BrotliStream`, `X509Chain.Build` and MD5 (digest authentication). A call to one of them throws `PlatformNotSupportedException` at run time, so a clean build does not prove the browser works.
+**Context.** [#512](https://github.com/mridang/kaminoid/issues/512) asks for the C# SDK to be built for WebAssembly, as Go, Rust and Dart already are. The committed golden compiled for `browser-wasm` and `wasi-wasm`, and a Blazor WebAssembly app built against it, with no change, because .NET compiles to the same IL and reference assemblies on every target. The compile does not show the browser problem: the platform analyzer (CA1416) reports that the browser does not provide the proxy, the custom root and certificate-validation handler, the redirect and cookie policy of `HttpClientHandler`, `BrotliStream`, `X509Chain.Build` and MD5 (digest authentication). A call to one of them throws `PlatformNotSupportedException` at run time, so a clean build does not prove the browser works.
 
 **Decision.** The browser transport is the one D299 describes. On `OperatingSystem.IsBrowser()` the client is `new HttpClient()` with the browser's own handler and no handler configuration. A proxy, a custom CA bundle or disabled TLS verification is refused when the options are built, with an `ArgumentException` whose message is the same as the Dart and Rust refusals. The SDK sends no `Accept-Encoding` of its own, passes on a body the browser has decoded, and leaves redirects and cookies to the browser. Digest authentication computes MD5 in managed code (RFC 1321), because the browser has no MD5. The guards are run-time checks, not compile-time symbols, because a consumer compiles the SDK once for its own target. The public API does not change; every change is `internal` or `private`.
 
@@ -1245,7 +1245,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D302: The Java SDK builds with GraalVM native-image, and its reflection metadata covers every class Jackson and the codecs load
 
-**Context.** [#514](https://github.com/mridang/openapi-generator-plus/issues/514) asked whether the Java SDK builds ahead of time with GraalVM native-image and whether Graal's experimental wasm backend builds it. The reflection metadata the generator shipped listed the models and their inline enums only. A native binary of the petstore then failed at run time: Jackson could not find the `build` method of a model's nested `Builder`, could not construct a nested tuple or union codec, and `Class.forName` of the zstd codec loaded its native library, whose failure is a `LinkageError` and not the `ClassNotFoundException` the code caught, so a client crashed on its first request.
+**Context.** [#514](https://github.com/mridang/kaminoid/issues/514) asked whether the Java SDK builds ahead of time with GraalVM native-image and whether Graal's experimental wasm backend builds it. The reflection metadata the generator shipped listed the models and their inline enums only. A native binary of the petstore then failed at run time: Jackson could not find the `build` method of a model's nested `Builder`, could not construct a nested tuple or union codec, and `Class.forName` of the zstd codec loaded its native library, whose failure is a `LinkageError` and not the `ClassNotFoundException` the code caught, so a client crashed on its first request.
 
 **Decision.** The reflection metadata registers, for every model, its nested `Builder`; for a tuple, its serializer and deserializer; for a union that is not a discriminated base and does not extend its variants, its deserializer; and the optional brotli and zstd codec classes. A codec whose class or native library cannot load is unavailable: the client does not advertise it and a response in that encoding fails with the usual unavailable-library error, whether the failure is a `ClassNotFoundException` or a `LinkageError`. `JavaGraalWasmSpec` builds the petstore with native-image and runs the binary, opt-in with `-Dwasm.graal=true`.
 
@@ -1253,9 +1253,9 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D303: The Java SDK stays blocking, and JSPI is the route to a JS host
 
-**Context.** [#525](https://github.com/mridang/openapi-generator-plus/issues/525) asks for every SDK to run on a WebAssembly JS host, where HTTP goes through `fetch`, which returns a Promise. The Java client blocks the calling thread. GraalVM Web Image has one Java thread. `Unsafe.park` throws, `Thread.start` does nothing and virtual threads throw, so a blocking call has nothing to wait on. A spike showed that a `CompletableFuture` completed from a `fetch` callback works and that `future.get()` traps.
+**Context.** [#525](https://github.com/mridang/kaminoid/issues/525) asks for every SDK to run on a WebAssembly JS host, where HTTP goes through `fetch`, which returns a Promise. The Java client blocks the calling thread. GraalVM Web Image has one Java thread. `Unsafe.park` throws, `Thread.start` does nothing and virtual threads throw, so a blocking call has nothing to wait on. A spike showed that a `CompletableFuture` completed from a `fetch` callback works and that `future.get()` traps.
 
-**Options.** (a) An async-only Java client. (b) A second async client beside the blocking one, as in [#529](https://github.com/mridang/openapi-generator-plus/issues/529). (c) Keep the blocking client and let blocking code suspend on a Promise with JSPI on a JS host.
+**Options.** (a) An async-only Java client. (b) A second async client beside the blocking one, as in [#529](https://github.com/mridang/kaminoid/issues/529). (c) Keep the blocking client and let blocking code suspend on a Promise with JSPI on a JS host.
 
 **Decision.** Option (c). Stainless, Speakeasy, Fern and the AWS SDK give Java two clients or two return types for the same operations. Kiota went the other way and removed its futures. An async-only client would break every current Java user and would still need the same change in the other eleven SDKs. The twelve SDKs share one API shape, so a second async surface in Java would have to be built in the other eleven as well. Virtual threads already give the blocking style its concurrency on Java 21 and later. On a JS host a loader would wrap one named `@JS` import in `WebAssembly.Suspending` and the `main` export in `WebAssembly.promising`, and the generated JS would stay as Graal wrote it. A spike proved this on a small program. Graal has no option for it today. The mechanism, its tests and its limits are in `docs/design/wasm-and-wasi-support.md`.
 
@@ -1263,7 +1263,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D304: An upstream upgrade does not change the generated SDKs
 
-**Context.** [#542](https://github.com/mridang/openapi-generator-plus/issues/542) moves the generator from OpenAPI Generator 7.22.0 to 7.28.0. The newer release rewrites OpenAPI 3.1 documents differently before a generator sees them, so model names, property types and comments of a published SDK would change although neither the document nor our templates did. The difference is a handful of files in the petstore SDK and about seventy in the shape matrix SDK, in every language.
+**Context.** [#542](https://github.com/mridang/kaminoid/issues/542) moves the generator from OpenAPI Generator 7.22.0 to 7.28.0. The newer release rewrites OpenAPI 3.1 documents differently before a generator sees them, so model names, property types and comments of a published SDK would change although neither the document nor our templates did. The difference is a handful of files in the petstore SDK and about seventy in the shape matrix SDK, in every language.
 
 **Options.** (a) Accept the new output, which removes and renames public models of SDKs that are already in use. (b) Stay on the old release, which also gives up its parser and security fixes. (c) Take the new release and undo the rewrites that change the output in the shared layer.
 
@@ -1273,7 +1273,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D305: The OpenID Connect discovery document is checked by one rule
 
-**Context.** [#582](https://github.com/mridang/openapi-generator-plus/issues/582) found the discovery document checked differently in each SDK. Ten accepted a document without an `issuer`. Ten fetched the document over clear text from any host. What counted as a loopback host differed in five ways, and PHP and Swift took any name that starts with `127.`, such as `127.example.com`. A `max-age` too long for an integer was one year in some SDKs and one day in Java, Go and Rust.
+**Context.** [#582](https://github.com/mridang/kaminoid/issues/582) found the discovery document checked differently in each SDK. Ten accepted a document without an `issuer`. Ten fetched the document over clear text from any host. What counted as a loopback host differed in five ways, and PHP and Swift took any name that starts with `127.`, such as `127.example.com`. A `max-age` too long for an integer was one year in some SDKs and one day in Java, Go and Rust.
 
 **Decision.** The strict reading of OpenID Connect Discovery 1.0 holds in all twelve. The document must name an `issuer`, equal to the discovery URL without `/.well-known/openid-configuration`; a trailing slash is ignored. The discovery URL and both endpoints must be https, or http on a loopback host. A loopback host is `localhost`, an address of `127.0.0.0/8` or `::1`. A discovery URL that is neither is refused as an argument error before any request; an unusable document is the SDK's serialization error, with the same text in every language. An over-long `max-age` is the one-year ceiling.
 
@@ -1281,7 +1281,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D306: A wrong timeout or stream setting is refused with one message, wherever it is set
 
-**Context.** [#593](https://github.com/mridang/openapi-generator-plus/issues/593) and [#584](https://github.com/mridang/openapi-generator-plus/issues/584) found the same setting checked on one path and accepted on another. Node and Ruby took any `timeout` on direct construction of the transport options, Elixir took one that is not an integer, and Ruby, Node, Go and C# had their own text for a refused per-call timeout. Seven SDKs accepted any `maxReconnects`, `reconnectDelay` and `maxEventBytes`, so a `maxReconnects` of -5 reconnected for ever.
+**Context.** [#593](https://github.com/mridang/kaminoid/issues/593) and [#584](https://github.com/mridang/kaminoid/issues/584) found the same setting checked on one path and accepted on another. Node and Ruby took any `timeout` on direct construction of the transport options, Elixir took one that is not an integer, and Ruby, Node, Go and C# had their own text for a refused per-call timeout. Seven SDKs accepted any `maxReconnects`, `reconnectDelay` and `maxEventBytes`, so a `maxReconnects` of -5 reconnected for ever.
 
 **Decision.** A setting has one rule and one message on every path. The timeout is null or a positive number of milliseconds, at least one: `Invalid timeout: must be a positive number of milliseconds (got N)` on the builder, on a public constructor and on a call. The stream settings are checked before the first request: `Invalid maxReconnects: must be -1 or more (got N)`, `Invalid reconnectDelay: must not be negative (got N)` and `Invalid maxEventBytes: must be positive (got N)`. Each is the argument error of the language. Go writes the first word in lower case and wraps `ErrInvalidTimeout` or `ErrInvalidStreamOption`; Swift and Rust raise their `ConfigurationException`.
 
@@ -1289,7 +1289,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D307: One grammar reads a Retry-After header
 
-**Context.** [#580](https://github.com/mridang/openapi-generator-plus/issues/580) found the header read by the lenient number and date parsers of each language. `1e1` was ten seconds in one SDK and nothing in another, some accepted a signed number, `Infinity` or an ISO 8601 date, and the two obsolete forms of an HTTP date worked only in some. The event-stream reconnects of PHP and Ruby had a second reader of their own.
+**Context.** [#580](https://github.com/mridang/kaminoid/issues/580) found the header read by the lenient number and date parsers of each language. `1e1` was ten seconds in one SDK and nothing in another, some accepted a signed number, `Infinity` or an ISO 8601 date, and the two obsolete forms of an HTTP date worked only in some. The event-stream reconnects of PHP and Ruby had a second reader of their own.
 
 **Decision.** The value is digits with an optional fraction, or an HTTP date in one of the three forms of RFC 9110: `Sun, 06 Nov 1994 08:49:37 GMT`, `Sunday, 06-Nov-94 08:49:37 GMT` and `Sun Nov  6 08:49:37 1994`. The names are case-sensitive and the date must exist. A two-digit year is the latest one that is at most 50 years ahead. The wait is at most 60 seconds and a date in the past is no wait. Any other value is ignored, and the normal backoff applies. The retries and the event-stream reconnects use the same reader.
 
@@ -1297,7 +1297,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D308: The image starts from an AOT cache
 
-**Context.** More than half of the CPU time of a cold run on a large document is the JIT compiler ([#568](https://github.com/mridang/openapi-generator-plus/issues/568)). JVM flags and the JDK 25 AOT cache change that without a source change ([#570](https://github.com/mridang/openapi-generator-plus/issues/570)). A change was to be kept only if it is at least 5 percent faster in wall time, costs no more CPU and changes no byte.
+**Context.** More than half of the CPU time of a cold run on a large document is the JIT compiler ([#568](https://github.com/mridang/kaminoid/issues/568)). JVM flags and the JDK 25 AOT cache change that without a source change ([#570](https://github.com/mridang/kaminoid/issues/570)). A change was to be kept only if it is at least 5 percent faster in wall time, costs no more CPU and changes no byte.
 
 **Options.** (a) Another collector, compact object headers, a fixed heap, fewer compiler threads or other compilation limits. (b) An AppCDS archive. (c) An AOT cache recorded in the image. (d) An AOT cache together with flags of (a).
 
@@ -1331,7 +1331,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D320: One reading of integers, uuids and string decimals, and one order for keys and sets
 
-**Context.** An audit ([#658](https://github.com/mridang/openapi-generator-plus/issues/658) to [#663](https://github.com/mridang/openapi-generator-plus/issues/663), [#666](https://github.com/mridang/openapi-generator-plus/issues/666) to [#668](https://github.com/mridang/openapi-generator-plus/issues/668)) found payloads that some SDKs decoded and others refused, because the text went to the language's own parser and each parser reads a different set. It also found that a map in a model was written in insertion order by some SDKs and in key order by others, and that the READMEs said a `uniqueItems` array is not sorted while every SDK sorts it.
+**Context.** An audit ([#658](https://github.com/mridang/kaminoid/issues/658) to [#663](https://github.com/mridang/kaminoid/issues/663), [#666](https://github.com/mridang/kaminoid/issues/666) to [#668](https://github.com/mridang/kaminoid/issues/668)) found payloads that some SDKs decoded and others refused, because the text went to the language's own parser and each parser reads a different set. It also found that a map in a model was written in insertion order by some SDKs and in key order by others, and that the READMEs said a `uniqueItems` array is not sorted while every SDK sorts it.
 
 **Options.** (a) Let each language keep its parser's grammar and document it. (b) Test the text against one grammar before the native parser reads it.
 
@@ -1341,7 +1341,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D331: A 401 drops only the access token that the refused request carried
 
-**Context.** [#748](https://github.com/mridang/openapi-generator-plus/issues/748) found that a 401 dropped the cached access token whatever it was. When a call was refused with an old token after another call had already renewed it, the renewed token was dropped too, so one expired token cost several token requests. [#865](https://github.com/mridang/openapi-generator-plus/issues/865) found that Go and PHP never replayed a 401 when one security requirement names several schemes, because the combined authenticator had no way to drop a token. [#866](https://github.com/mridang/openapi-generator-plus/issues/866) found that Python dropped the token on the event loop, where the token manager can wait for the token request of another call. [#867](https://github.com/mridang/openapi-generator-plus/issues/867) found that the Go OpenID Connect authenticator held its mutex across the discovery request, so a waiting call could not leave and the session could not be read.
+**Context.** [#748](https://github.com/mridang/kaminoid/issues/748) found that a 401 dropped the cached access token whatever it was. When a call was refused with an old token after another call had already renewed it, the renewed token was dropped too, so one expired token cost several token requests. [#865](https://github.com/mridang/kaminoid/issues/865) found that Go and PHP never replayed a 401 when one security requirement names several schemes, because the combined authenticator had no way to drop a token. [#866](https://github.com/mridang/kaminoid/issues/866) found that Python dropped the token on the event loop, where the token manager can wait for the token request of another call. [#867](https://github.com/mridang/kaminoid/issues/867) found that the Go OpenID Connect authenticator held its mutex across the discovery request, so a waiting call could not leave and the session could not be read.
 
 **Decision.** Every OAuth2 and OpenID Connect authenticator, and the token manager, has `invalidateRefusedToken` (spelled in each language's idiom). It takes the access token the refused request carried and clears the cached token only while it is still that one, in every scoped manager as well. On a 401 the SDK reads the Bearer token from the headers it sent and calls it; a request with no Bearer header drops whatever token is cached, as before. An authenticator that does not override it falls back to dropping the cached token. A requirement that names several schemes renews the token of the member that caches one and replays the request, in Go and PHP as in the other ten. Python runs the drop on a worker thread. The Go OpenID Connect authenticator holds a lock of one slot across the discovery request, as the token manager does across a token request, and its mutex only to read and commit; a waiting call leaves when its own context ends.
 
@@ -1349,7 +1349,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D325: A template may read a flag only around an optional block
 
-**Context.** The thin-template check read every section under `when`, `unless`, `clientWhen`, `clientUnless` and `opt` as a loop, so 1,564 flag sections counted as nothing ([#681](https://github.com/mridang/openapi-generator-plus/issues/681)). About a third of them chose one line, 84 were negated, and many sat inside another flag.
+**Context.** The thin-template check read every section under `when`, `unless`, `clientWhen`, `clientUnless` and `opt` as a loop, so 1,564 flag sections counted as nothing ([#681](https://github.com/mridang/kaminoid/issues/681)). About a third of them chose one line, 84 were negated, and many sat inside another flag.
 
 **Options.** (a) No section on a flag at all, which would move multi-line code and documentation blocks into Java, where the layout rule (#563) forbids them. (b) Allow a flag to add a whole block, and nothing else.
 
@@ -1358,7 +1358,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 **Consequences.** `ThinTemplateScanner` counts every other use as a violation and the baseline stays empty. `DecidedFlags` has no negated form. A block with an inner condition is a partial, so each file reads as plain text and lists. `TemplatesStayThinTest` prints how many optional blocks each language has.
 ## D334: Redirects, default headers and retries are independent
 
-**Context.** Five SDKs had one switch for refusing redirects and for leaving out the default headers of the transport, so OpenID Connect discovery could not follow a redirect in four of them ([#686](https://github.com/mridang/openapi-generator-plus/issues/686), [#687](https://github.com/mridang/openapi-generator-plus/issues/687)). Java counted retries for each redirect hop ([#688](https://github.com/mridang/openapi-generator-plus/issues/688)), and Java and Kotlin sent the first authentication headers again on a retry ([#689](https://github.com/mridang/openapi-generator-plus/issues/689)).
+**Context.** Five SDKs had one switch for refusing redirects and for leaving out the default headers of the transport, so OpenID Connect discovery could not follow a redirect in four of them ([#686](https://github.com/mridang/kaminoid/issues/686), [#687](https://github.com/mridang/kaminoid/issues/687)). Java counted retries for each redirect hop ([#688](https://github.com/mridang/kaminoid/issues/688)), and Java and Kotlin sent the first authentication headers again on a retry ([#689](https://github.com/mridang/kaminoid/issues/689)).
 
 **Decision.** The two switches are independent. A token request refuses redirects and leaves out the default headers. Discovery follows redirects and leaves out the default headers, and the issuer is still checked against the configured URL. One call has one retry count; a retry starts from the first URL and asks the authenticator for its headers again. A header that the caller gave for the call, or that the call hook changed, stays as it was.
 
@@ -1366,43 +1366,43 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D335: A null item ends a stream
 
-**Context.** An item of a JSON Lines, JSON sequence or multipart stream that is only `null` had four outcomes ([#701](https://github.com/mridang/openapi-generator-plus/issues/701)).
+**Context.** An item of a JSON Lines, JSON sequence or multipart stream that is only `null` had four outcomes ([#701](https://github.com/mridang/kaminoid/issues/701)).
 
 **Decision.** It raises the serialization error, and the message names the line, the record or the part. The rule holds for a nullable item schema too, because a decoder in a dynamic language cannot see that the schema is nullable, and an iterator cannot give null in every language.
 
 ## D336: One text for an API error
 
-**Context.** The text of an API error named the request in three places ([#695](https://github.com/mridang/openapi-generator-plus/issues/695)).
+**Context.** The text of an API error named the request in three places ([#695](https://github.com/mridang/kaminoid/issues/695)).
 
 **Decision.** The message is `API returned status code 404`. The text has the HTTP status line, the `Request:` line without the query string, the response headers and the response body, in this order.
 
 ## D360: An operation parameter overrides a referenced path-level parameter
 
-**Context.** A parameter of an operation replaces the path-level parameter with the same `name` and `in`, but the stock generator compared a path-level `$ref` before following it, so the two stayed side by side or the wrong one won ([#833](https://github.com/mridang/openapi-generator-plus/issues/833)).
+**Context.** A parameter of an operation replaces the path-level parameter with the same `name` and `in`, but the stock generator compared a path-level `$ref` before following it, so the two stayed side by side or the wrong one won ([#833](https://github.com/mridang/kaminoid/issues/833)).
 
 **Decision.** A shared rule follows the reference first, gives each operation the path-level parameters it does not override and clears the path-level list. All twelve SDKs therefore have one argument for the header. An OpenAPI 3.0 document, where the parser has already merged the two and dropped the operation's own parameter, is not covered yet and stays open on the issue.
 
 ## D361: A list response header is read from every line it arrives on
 
-**Context.** Ruby, Node and Rust read a declared array header from its first line only, where the other nine read all lines ([#848](https://github.com/mridang/openapi-generator-plus/issues/848)).
+**Context.** Ruby, Node and Rust read a declared array header from its first line only, where the other nine read all lines ([#848](https://github.com/mridang/kaminoid/issues/848)).
 
 **Decision.** In every SDK the lines of a declared list header are joined with a comma and the result is split on the commas, so `X-Labels: a` and `X-Labels: b` give `["a", "b"]` and `a,b,` keeps its empty last item. A `Set-Cookie` list still takes one item per line and is never split.
 
 ## D362: The charset parameter of a response is found by its exact name
 
-**Context.** Node and Dart found `charset` by a substring search ([#731](https://github.com/mridang/openapi-generator-plus/issues/731)).
+**Context.** Node and Dart found `charset` by a substring search ([#731](https://github.com/mridang/kaminoid/issues/731)).
 
 **Decision.** The parameter is matched by its exact name, without case, with optional spaces around the equals sign, so `xcharset=` is not a charset and `charset = iso-8859-1` is. Java, Kotlin, C#, Python, Go, Rust, Swift and Elixir already did this; Node and Dart now do. PHP's error path and Ruby's streamed text still use the loose pattern and stay open on the issue.
 
 ## D363: The built query joins a URL that already has a query with an ampersand
 
-**Context.** Swift joined the query with a second question mark to a paged link that already carried one ([#726](https://github.com/mridang/openapi-generator-plus/issues/726)).
+**Context.** Swift joined the query with a second question mark to a paged link that already carried one ([#726](https://github.com/mridang/kaminoid/issues/726)).
 
 **Decision.** The query the SDK builds is appended with `&` when the URL has a `?`, in every SDK, exactly as the raw query already was.
 
 ## D313: The https to http body refusal covers 301, 302, 307 and 308
 
-**Context.** D70 said the refusal of a request body on a redirect from https to http fired only for 307 and 308, while all twelve SDKs also refuse it for 301 and 302 and let only 303 through ([#728](https://github.com/mridang/openapi-generator-plus/issues/728)).
+**Context.** D70 said the refusal of a request body on a redirect from https to http fired only for 307 and 308, while all twelve SDKs also refuse it for 301 and 302 and let only 303 through ([#728](https://github.com/mridang/kaminoid/issues/728)).
 
 **Decision.** A request with a non-empty body that is answered by 301, 302, 307 or 308 with an `http` Location from an `https` URL fails with `Refusing to replay request body across HTTPS->HTTP redirect`. A 303 is followed because the next request carries no body. Catalogue rows `misc124` and `redirects040` test this in all twelve.
 
@@ -1410,7 +1410,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D337: A PKCE verifier is spent by a successful exchange
 
-**Context.** The PKCE code verifier of the authorization code flow had three lifetimes: dropped before the exchange in Java and Go, dropped after a success in nine SDKs and never dropped in Elixir ([#750](https://github.com/mridang/openapi-generator-plus/issues/750)).
+**Context.** The PKCE code verifier of the authorization code flow had three lifetimes: dropped before the exchange in Java and Go, dropped after a success in nine SDKs and never dropped in Elixir ([#750](https://github.com/mridang/kaminoid/issues/750)).
 
 **Decision.** The verifier built with the authorization URL is sent with every code exchange until one succeeds, then it is forgotten. A failed exchange keeps it, so the same code can be tried again with it. A refresh never sends it. A verifier drawn by a later authorization URL is not forgotten by an exchange that sent the earlier one.
 
@@ -1418,7 +1418,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D338: A 3xx at the operation layer is an API error
 
-**Context.** A 3xx that reached the operation layer was a success in Go and in Python (without `Location`) and an `ApiException` in the other ten SDKs ([#729](https://github.com/mridang/openapi-generator-plus/issues/729)).
+**Context.** A 3xx that reached the operation layer was a success in Go and in Python (without `Location`) and an `ApiException` in the other ten SDKs ([#729](https://github.com/mridang/kaminoid/issues/729)).
 
 **Decision.** The transport returns a 3xx without a usable `Location` as it is (D70, `misc225`). An operation treats only 200 to 299 as success: any other status, a 3xx included, is raised as the API error of that status (`misc264`).
 
@@ -1426,7 +1426,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D339: A proxy is checked at build and an empty string is refused
 
-**Context.** An invalid proxy URL was refused in the setter in Node, Python and Ruby, an empty string cleared the proxy in five SDKs, and six SDKs printed texts that D79 does not have ([#759](https://github.com/mridang/openapi-generator-plus/issues/759), [#760](https://github.com/mridang/openapi-generator-plus/issues/760), [#761](https://github.com/mridang/openapi-generator-plus/issues/761)).
+**Context.** An invalid proxy URL was refused in the setter in Node, Python and Ruby, an empty string cleared the proxy in five SDKs, and six SDKs printed texts that D79 does not have ([#759](https://github.com/mridang/kaminoid/issues/759), [#760](https://github.com/mridang/kaminoid/issues/760), [#761](https://github.com/mridang/kaminoid/issues/761)).
 
 **Decision.** The proxy setter only stores the value and `build()` validates it (`options013`). An empty string is refused like any other value that is not an http or https URL with a host, and a proxy is cleared with no value (`null`, `None`, `nil`), never with an empty string (D109, `misc056`, `options031`). Go gains `ClearProxy()` and Rust `clear_proxy()` for the clear, because their setters take a string that cannot be absent. A URL that cannot be parsed at all is `Invalid proxy URL: <url>`, a value with another scheme or none is `Invalid proxy URL (must use http or https scheme): <url>` and a value with no host is `Invalid proxy URL (missing host): <url>`, each with the userinfo shown as `***@` (D79). No text names a parser detail such as an unterminated IPv6 literal.
 
@@ -1434,7 +1434,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D340: One text when a token and a token provider are both passed
 
-**Context.** The refusal of a token together with a provider had five wordings, and Swift let the provider win silently ([#809](https://github.com/mridang/openapi-generator-plus/issues/809)).
+**Context.** The refusal of a token together with a provider had five wordings, and Swift let the provider win silently ([#809](https://github.com/mridang/kaminoid/issues/809)).
 
 **Decision.** Passing both is refused in every SDK that can receive both (D108, `auth039`) with `Pass either token or tokenProvider, not both`, and for an API key `Pass either apiKey or apiKeyProvider, not both`, the names written the way the language writes them (`token_provider`, `api_key_provider` in Python and Ruby).
 
@@ -1442,7 +1442,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D341: A server decides a retry with X-Should-Retry and Retry-After-Ms
 
-**Context.** The SDKs of Anthropic and OpenAI that Stainless generates read two headers beyond `Retry-After` ([#894](https://github.com/mridang/openapi-generator-plus/issues/894), [#896](https://github.com/mridang/openapi-generator-plus/issues/896), [#900](https://github.com/mridang/openapi-generator-plus/issues/900)). Ours retried on a fixed status list and read only `Retry-After`, so a server could neither forbid the retry of a 5xx, nor ask for one on another status, nor ask for a wait under a second.
+**Context.** The SDKs of Anthropic and OpenAI that Stainless generates read two headers beyond `Retry-After` ([#894](https://github.com/mridang/kaminoid/issues/894), [#896](https://github.com/mridang/kaminoid/issues/896), [#900](https://github.com/mridang/kaminoid/issues/900)). Ours retried on a fixed status list and read only `Retry-After`, so a server could neither forbid the retry of a 5xx, nor ask for one on another status, nor ask for a wait under a second.
 
 **Decision.** For a response with a status of 400 or more, an `X-Should-Retry` header of `true` retries and `false` does not, whatever the status; the value is trimmed and matched without regard to case, and any other value leaves the status list (F823) to decide. A response below 400 is never retried. The wait is the `Retry-After-Ms` header when it is digits with an optional fraction (milliseconds, the fraction cut off, at most 60 seconds), else the `Retry-After` header (D307), else the backoff; an unreadable `Retry-After-Ms` falls through to the next. Both rules are in all twelve SDKs. Tests: `retries064`, `retries065`.
 
@@ -1450,7 +1450,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D345: The languages of one run are generated two at a time, not all at once
 
-**Context.** Generating all twelve languages in one JVM ran out of memory at `-Xmx9g` and was killed by the kernel at `-Xmx12g` on the 32.8 MB Cloudflare document ([#471](https://github.com/mridang/openapi-generator-plus/issues/471), [#568](https://github.com/mridang/openapi-generator-plus/issues/568), [#569](https://github.com/mridang/openapi-generator-plus/issues/569)). A language holds the whole model and operation graph of the document until it ends (about 1.2 to 1.4 GB live for Go: 10,225 models, about 4,200 operations, 286,000 properties). A thread dump 60 s into the old run showed all twelve languages inside `GenerationRun.generate` at once: the languages were twelve units of one ForkJoin pool, and a worker that waits for the units of its own stage picks up any waiting unit, which is another language. After a language ends, nothing of it stays: with one language at a time in one JVM the live heap falls from 1.28 GB to 330 MB (the shared document, the raw document held softly and the caches) after each language.
+**Context.** Generating all twelve languages in one JVM ran out of memory at `-Xmx9g` and was killed by the kernel at `-Xmx12g` on the 32.8 MB Cloudflare document ([#471](https://github.com/mridang/kaminoid/issues/471), [#568](https://github.com/mridang/kaminoid/issues/568), [#569](https://github.com/mridang/kaminoid/issues/569)). A language holds the whole model and operation graph of the document until it ends (about 1.2 to 1.4 GB live for Go: 10,225 models, about 4,200 operations, 286,000 properties). A thread dump 60 s into the old run showed all twelve languages inside `GenerationRun.generate` at once: the languages were twelve units of one ForkJoin pool, and a worker that waits for the units of its own stage picks up any waiting unit, which is another language. After a language ends, nothing of it stays: with one language at a time in one JVM the live heap falls from 1.28 GB to 330 MB (the shared document, the raw document held softly and the caches) after each language.
 
 **Options.** (1) Keep all twelve at once and ask for a bigger heap. (2) Trim the models and operations of a language as soon as their files are written. (3) Start only a few languages at a time, and hand the next one to the pool when one has ended.
 
@@ -1460,7 +1460,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D346: The JVM options of a run favour a short run
 
-**Context.** After D308 the C2 compiler still took 42 of the 75 CPU seconds of Go alone on the 32.8 MB Cloudflare document, more than the generator ([#569](https://github.com/mridang/openapi-generator-plus/issues/569)). D308 measured flags one at a time and kept none.
+**Context.** After D308 the C2 compiler still took 42 of the 75 CPU seconds of Go alone on the 32.8 MB Cloudflare document, more than the generator ([#569](https://github.com/mridang/kaminoid/issues/569)). D308 measured flags one at a time and kept none.
 
 **Options.** (1) Stop at C1. (2) Raise the C2 thresholds. (3) Lower the C2 inlining limits. (4) Give the common pool no thread, so the upstream Caffeine caches do not wake one while names are read. (5) The parallel collector.
 
@@ -1470,7 +1470,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D347: The languages of a run share the normalised document
 
-**Context.** Every language of a run normalised its own copy of the parsed document and moved its inline schemas into components, twelve times with the same result ([#569](https://github.com/mridang/openapi-generator-plus/issues/569)).
+**Context.** Every language of a run normalised its own copy of the parsed document and moved its inline schemas into components, twelve times with the same result ([#569](https://github.com/mridang/kaminoid/issues/569)).
 
 **Options.** (1) Keep the stages per language. (2) Run them once and give each language a copy of the result. (3) Also share the stages after them (`preprocessOpenAPI`, the model graph).
 
@@ -1480,90 +1480,90 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## D370: A path value is encoded once, and a content path value is encoded as a path segment
 
-**Context.** PHP encoded every styled path value twice, so `a b` reached the server as `a%2520b` ([#717](https://github.com/mridang/openapi-generator-plus/issues/717)). Python and Elixir encoded a `content:` path value with the unreserved set where the other ten kept the path-segment characters literal ([#722](https://github.com/mridang/openapi-generator-plus/issues/722)).
+**Context.** PHP encoded every styled path value twice, so `a b` reached the server as `a%2520b` ([#717](https://github.com/mridang/kaminoid/issues/717)). Python and Elixir encoded a `content:` path value with the unreserved set where the other ten kept the path-segment characters literal ([#722](https://github.com/mridang/kaminoid/issues/722)).
 
 **Decision.** A path value is encoded exactly once, by the serializer of its style. A `content:` path value is the JSON text of the serializer encoded as a path segment, which keeps `;=,:@!$&'()*+` literal, in all twelve SDKs.
 
 ## D371: A percent sign in an allowReserved query value is encoded
 
-**Context.** Node and C# kept an existing percent triplet in an `allowReserved` query value and ten SDKs wrote `%25` ([#723](https://github.com/mridang/openapi-generator-plus/issues/723)), so the value `a%2Fb` reached the server as two different values.
+**Context.** Node and C# kept an existing percent triplet in an `allowReserved` query value and ten SDKs wrote `%25` ([#723](https://github.com/mridang/kaminoid/issues/723)), so the value `a%2Fb` reached the server as two different values.
 
 **Decision.** D49 lists the characters that stay literal and `%` is not one of them. A percent sign is encoded as `%25` in all twelve SDKs, whether or not two digits follow it.
 
 ## D372: A text response keeps a leading byte order mark, and its charset parameter is found by its exact name
 
-**Context.** Node, Dart and Rust removed a leading U+FEFF from a UTF-8 text body where the others kept it ([#732](https://github.com/mridang/openapi-generator-plus/issues/732)). Node, Dart, PHP and Ruby found `charset` anywhere in the `Content-Type`, so `xcharset` was honoured and `charset = x` was not ([#731](https://github.com/mridang/openapi-generator-plus/issues/731)).
+**Context.** Node, Dart and Rust removed a leading U+FEFF from a UTF-8 text body where the others kept it ([#732](https://github.com/mridang/kaminoid/issues/732)). Node, Dart, PHP and Ruby found `charset` anywhere in the `Content-Type`, so `xcharset` was honoured and `charset = x` was not ([#731](https://github.com/mridang/kaminoid/issues/731)).
 
 **Decision.** D18 removes the mark on JSON paths only; a text body keeps it in all twelve SDKs. The `charset` parameter is the parameter of that exact name, matched without case and with white space around the equals sign allowed.
 
 ## D373: A response header of type integer is 32 bits, and a list header reads every line
 
-**Context.** A plain integer response header was limited to 32 bits in six SDKs, to 64 bits in three and not at all in three ([#849](https://github.com/mridang/openapi-generator-plus/issues/849)). Ruby, Node and Rust read only the first line of a repeated list header ([#848](https://github.com/mridang/openapi-generator-plus/issues/848)).
+**Context.** A plain integer response header was limited to 32 bits in six SDKs, to 64 bits in three and not at all in three ([#849](https://github.com/mridang/kaminoid/issues/849)). Ruby, Node and Rust read only the first line of a repeated list header ([#848](https://github.com/mridang/kaminoid/issues/848)).
 
 **Decision.** D168 lists integer and long as separate kinds: an integer header outside the 32-bit range is a serialization error and a long header is held to 64 bits. A list header reads every line of the header and splits each line on its commas, keeping empty items.
 
 ## D374: A negative body length is refused with one text
 
-**Context.** A negative length given to a `BodySource` was refused four ways, accepted by Go and written as `Content-Length: -5` by Swift, and the text form of the type had four shapes ([#823](https://github.com/mridang/openapi-generator-plus/issues/823)).
+**Context.** A negative length given to a `BodySource` was refused four ways, accepted by Go and written as `Content-Length: -5` by Swift, and the text form of the type had four shapes ([#823](https://github.com/mridang/kaminoid/issues/823)).
 
 **Decision.** Every SDK that can receive a negative length refuses it with the text `The length of a body cannot be negative` and the argument error of its language (a panic in Go and a precondition in Swift). The text form is `BodySource[kind, N bytes]` or `BodySource[kind, length unknown]`, with `single use` as the kind of a body that is read once.
 
 ## D375: A multipart body has one boundary format and one reading of a null item
 
-**Context.** The boundary had five formats ([#854](https://github.com/mridang/openapi-generator-plus/issues/854)), a `multipart/mixed` response with two `boundary` parameters was split on a different one per SDK ([#730](https://github.com/mridang/openapi-generator-plus/issues/730)), a null item of a list field had three outcomes ([#847](https://github.com/mridang/openapi-generator-plus/issues/847)) and a nested part ended differently in three SDKs ([#850](https://github.com/mridang/openapi-generator-plus/issues/850)).
+**Context.** The boundary had five formats ([#854](https://github.com/mridang/kaminoid/issues/854)), a `multipart/mixed` response with two `boundary` parameters was split on a different one per SDK ([#730](https://github.com/mridang/kaminoid/issues/730)), a null item of a list field had three outcomes ([#847](https://github.com/mridang/kaminoid/issues/847)) and a nested part ended differently in three SDKs ([#850](https://github.com/mridang/kaminoid/issues/850)).
 
 **Decision.** The boundary of a request is a lower-case UUID with dashes. A response uses the first `boundary` parameter, and a quote is removed only as a pair. A null item of a list field is no part. The inner body of a nested part ends with its closing delimiter and then the line break that ends the part.
 
 ## D376: An unset secret prints as null, and a secret is not written by the native serialisation
 
-**Context.** A `format: password` property that was not set printed as `***` in four SDKs ([#858](https://github.com/mridang/openapi-generator-plus/issues/858)), and `serialize()` and `Marshal.dump` wrote the raw value in PHP and Ruby ([#785](https://github.com/mridang/openapi-generator-plus/issues/785)).
+**Context.** A `format: password` property that was not set printed as `***` in four SDKs ([#858](https://github.com/mridang/kaminoid/issues/858)), and `serialize()` and `Marshal.dump` wrote the raw value in PHP and Ruby ([#785](https://github.com/mridang/kaminoid/issues/785)).
 
 **Decision.** A set secret prints the placeholder and an unset one prints null (Rust and Swift print the optional as it is), so a log shows whether a secret was present. PHP and Ruby refuse the native serialisation of a secret like Python refuses to pickle one. The JSON form of the Rust and Swift type stays the codec of the SDK and is left open in #785.
 
 ## D377: An event stream read after close ends with no items
 
-**Context.** Elixir raised when a server-sent event stream was read after it was closed and the other eleven SDKs ended the iteration ([#786](https://github.com/mridang/openapi-generator-plus/issues/786)).
+**Context.** Elixir raised when a server-sent event stream was read after it was closed and the other eleven SDKs ended the iteration ([#786](https://github.com/mridang/kaminoid/issues/786)).
 
 **Decision.** Reading a closed event stream ends with no items in all twelve SDKs. A `ByteStream` read after close stays an error (`streaming019`).
 
 ## D378: A success body of a type the operation cannot decode is the Content-Type error
 
-**Context.** Elixir and Rust used their own text for the refusal of a non-JSON success body ([#734](https://github.com/mridang/openapi-generator-plus/issues/734)), PHP returned base64-decoded bytes in place of a model ([#852](https://github.com/mridang/openapi-generator-plus/issues/852)) and treated a body of white space as no data ([#735](https://github.com/mridang/openapi-generator-plus/issues/735)).
+**Context.** Elixir and Rust used their own text for the refusal of a non-JSON success body ([#734](https://github.com/mridang/kaminoid/issues/734)), PHP returned base64-decoded bytes in place of a model ([#852](https://github.com/mridang/kaminoid/issues/852)) and treated a body of white space as no data ([#735](https://github.com/mridang/kaminoid/issues/735)).
 
 **Decision.** D32 holds in all twelve SDKs: a non-JSON success body for a return that is not a string, text or binary is a serialization error with the text `Unexpected response Content-Type '<media-type>' for <Api>.<operation>: expected a JSON body`. A body of only white space is a body and goes to the decoder.
 
 ## D379: An empty object in a non-exploded form query is sent as an empty value
 
-**Context.** Python and Go left the parameter out where nine SDKs sent `name=` ([#721](https://github.com/mridang/openapi-generator-plus/issues/721)).
+**Context.** Python and Go left the parameter out where nine SDKs sent `name=` ([#721](https://github.com/mridang/kaminoid/issues/721)).
 
 **Decision.** An object with no set field in a query parameter of `form` style with `explode: false` is written as `name=`, like an empty array.
 ## D390: A declared property never shares the name of the additional-properties holder
 
-**Context.** A model that takes undeclared properties holds them in a member with a fixed name (`additionalProperties`, `AdditionalProperties`, `additional_properties`), and a declared property of that name got the same identifier ([#863](https://github.com/mridang/openapi-generator-plus/issues/863)).
+**Context.** A model that takes undeclared properties holds them in a member with a fixed name (`additionalProperties`, `AdditionalProperties`, `additional_properties`), and a declared property of that name got the same identifier ([#863](https://github.com/mridang/kaminoid/issues/863)).
 
 **Decision.** In all twelve languages the field-naming step reserves the holder's name in the language's casing, so the declared property is numbered (`additionalProperties2`) like a property that clashes with a reserved member.
 
 ## D391: A number enum reads any JSON number token
 
-**Context.** Dart cast the token of a number enum to `double`, so the whole-number token `1` that a JavaScript server writes for `1.0` failed on the VM ([#805](https://github.com/mridang/openapi-generator-plus/issues/805)).
+**Context.** Dart cast the token of a number enum to `double`, so the whole-number token `1` that a JavaScript server writes for `1.0` failed on the VM ([#805](https://github.com/mridang/kaminoid/issues/805)).
 
 **Decision.** A number enum is read from a JSON number of any spelling and converted to a double before the member lookup, as a plain double property already is.
 
 ## D392: A schema pattern is compiled in Unicode mode by both ECMAScript SDKs
 
-**Context.** Node compiled a `pattern` with the `u` flag and Dart without it, so `.` and an identity escape meant different things ([#807](https://github.com/mridang/openapi-generator-plus/issues/807)).
+**Context.** Node compiled a `pattern` with the `u` flag and Dart without it, so `.` and an identity escape meant different things ([#807](https://github.com/mridang/kaminoid/issues/807)).
 
 **Decision.** Dart compiles a pattern with `unicode: true`, and a pattern that does not compile in that mode is not enforced, as in Node.
 
 ## D393: The numeric keywords apply to a Python decimal
 
-**Context.** The Python validator guarded every numeric check with `int` or `float`, so a plain `type: number` property, which is a `Decimal`, was never checked ([#800](https://github.com/mridang/openapi-generator-plus/issues/800)).
+**Context.** The Python validator guarded every numeric check with `int` or `float`, so a plain `type: number` property, which is a `Decimal`, was never checked ([#800](https://github.com/mridang/kaminoid/issues/800)).
 
 **Decision.** A `Decimal` is a number for `minimum`, `maximum`, the exclusive bounds and `multipleOf`, as in the other eleven SDKs.
 
 ## D394: A union accessor answers null for a variant it does not hold
 
-**Context.** The C# `anyOf` accessor of a value-type variant returned zero or false ([#772](https://github.com/mridang/openapi-generator-plus/issues/772)).
+**Context.** The C# `anyOf` accessor of a value-type variant returned zero or false ([#772](https://github.com/mridang/kaminoid/issues/772)).
 
 **Decision.** Every accessor of a variant that is not held returns null, whatever the variant's type.
 
@@ -1571,13 +1571,13 @@ A C# `anyOf` also has a typed factory per variant (`ReadingLevel.FromLong`), as 
 
 ## D395: The quickstart names the unset environment variable
 
-**Context.** The Java, Kotlin and Go quickstarts passed an unset variable on, and the failure did not name it ([#793](https://github.com/mridang/openapi-generator-plus/issues/793)).
+**Context.** The Java, Kotlin and Go quickstarts passed an unset variable on, and the failure did not name it ([#793](https://github.com/mridang/kaminoid/issues/793)).
 
 **Decision.** All twelve quickstarts stop with `<NAME> is not set` before they build the client.
 
 ## D396: A field name the language cannot hold as written
 
-**Context.** A property whose wire name starts with an underscore kept it in Python, where pydantic refuses to register such a field ([#862](https://github.com/mridang/openapi-generator-plus/issues/862)).
+**Context.** A property whose wire name starts with an underscore kept it in Python, where pydantic refuses to register such a field ([#862](https://github.com/mridang/kaminoid/issues/862)).
 
 **Decision.** A Python field loses the leading underscores of its name (`_id` is `id`) and keeps the wire name as its alias. A Python field named like a member of pydantic's `BaseModel` (`model_config`, `model_dump` and the others) takes the reserved-word escape.
 
@@ -1585,19 +1585,19 @@ A C# `anyOf` also has a typed factory per variant (`ReadingLevel.FromLong`), as 
 
 ## D400: An operation parameter overrides a referenced path-level parameter
 
-**Context.** A parameter of an operation replaces the parameter of its path item with the same name and place. The reader of a 3.0 document merged the path-level parameter into the operation and dropped the operation's own one when the path-level parameter was a `$ref` ([#833](https://github.com/mridang/openapi-generator-plus/issues/833)).
+**Context.** A parameter of an operation replaces the parameter of its path item with the same name and place. The reader of a 3.0 document merged the path-level parameter into the operation and dropped the operation's own one when the path-level parameter was a `$ref` ([#833](https://github.com/mridang/kaminoid/issues/833)).
 
 **Decision.** The operation's own parameter wins in 3.0, 3.1 and 3.2 alike, whether the path-level parameter is written inline or by reference. `OverridePathParametersRule` restores the parameter from the document as written.
 
 ## D401: The no-model warning names operations only
 
-**Context.** The warning that an inline schema of an operation declares no model printed for a document whose operations hold no such schema, because the base generator types a model's own schema through the same resolver ([#836](https://github.com/mridang/openapi-generator-plus/issues/836)).
+**Context.** The warning that an inline schema of an operation declares no model printed for a document whose operations hold no such schema, because the base generator types a model's own schema through the same resolver ([#836](https://github.com/mridang/kaminoid/issues/836)).
 
 **Decision.** The warning is written only when an operation is being built, never while a model is.
 
 ## D402: Wording of the failures that every SDK raises
 
-**Context.** The same failure had up to ten texts across the SDKs ([#696](https://github.com/mridang/openapi-generator-plus/issues/696), [#697](https://github.com/mridang/openapi-generator-plus/issues/697), [#709](https://github.com/mridang/openapi-generator-plus/issues/709), [#738](https://github.com/mridang/openapi-generator-plus/issues/738), [#753](https://github.com/mridang/openapi-generator-plus/issues/753), [#727](https://github.com/mridang/openapi-generator-plus/issues/727)). No language feature forces a difference in the words.
+**Context.** The same failure had up to ten texts across the SDKs ([#696](https://github.com/mridang/kaminoid/issues/696), [#697](https://github.com/mridang/kaminoid/issues/697), [#709](https://github.com/mridang/kaminoid/issues/709), [#738](https://github.com/mridang/kaminoid/issues/738), [#753](https://github.com/mridang/kaminoid/issues/753), [#727](https://github.com/mridang/kaminoid/issues/727)). No language feature forces a difference in the words.
 
 **Decision.** Each failure has one text, with the error kind the language already uses for it, and the placeholders are the value as the spec or the wire states it:
 
@@ -1621,7 +1621,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D403: Behaviour that was left to each SDK
 
-**Context.** Several cases had no shared rule, and each SDK did something different ([#735](https://github.com/mridang/openapi-generator-plus/issues/735), [#749](https://github.com/mridang/openapi-generator-plus/issues/749), [#754](https://github.com/mridang/openapi-generator-plus/issues/754), [#755](https://github.com/mridang/openapi-generator-plus/issues/755), [#719](https://github.com/mridang/openapi-generator-plus/issues/719), [#801](https://github.com/mridang/openapi-generator-plus/issues/801), [#802](https://github.com/mridang/openapi-generator-plus/issues/802), [#806](https://github.com/mridang/openapi-generator-plus/issues/806)).
+**Context.** Several cases had no shared rule, and each SDK did something different ([#735](https://github.com/mridang/kaminoid/issues/735), [#749](https://github.com/mridang/kaminoid/issues/749), [#754](https://github.com/mridang/kaminoid/issues/754), [#755](https://github.com/mridang/kaminoid/issues/755), [#719](https://github.com/mridang/kaminoid/issues/719), [#801](https://github.com/mridang/kaminoid/issues/801), [#802](https://github.com/mridang/kaminoid/issues/802), [#806](https://github.com/mridang/kaminoid/issues/806)).
 
 **Decision.**
 
@@ -1636,7 +1636,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D404: The body decoding, cookie and multipart cases that were left to each SDK
 
-**Context.** The SDKs disagreed on a few byte-level cases the earlier decisions did not reach ([#846](https://github.com/mridang/openapi-generator-plus/issues/846), [#853](https://github.com/mridang/openapi-generator-plus/issues/853), [#850](https://github.com/mridang/openapi-generator-plus/issues/850), [#818](https://github.com/mridang/openapi-generator-plus/issues/818), [#819](https://github.com/mridang/openapi-generator-plus/issues/819), [#829](https://github.com/mridang/openapi-generator-plus/issues/829)).
+**Context.** The SDKs disagreed on a few byte-level cases the earlier decisions did not reach ([#846](https://github.com/mridang/kaminoid/issues/846), [#853](https://github.com/mridang/kaminoid/issues/853), [#850](https://github.com/mridang/kaminoid/issues/850), [#818](https://github.com/mridang/kaminoid/issues/818), [#819](https://github.com/mridang/kaminoid/issues/819), [#829](https://github.com/mridang/kaminoid/issues/829)).
 
 **Decision.**
 
@@ -1649,7 +1649,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D420: A bad CA certificate file is refused where the client is made, with the text of D79
 
-**Context.** A CA certificate file that is missing or does not parse was refused when the options were built in Go and Rust and when the client was made in the other ten SDKs, and the reason for a file with no PEM block had three forms ([#763](https://github.com/mridang/openapi-generator-plus/issues/763)). D73 did not name the point.
+**Context.** A CA certificate file that is missing or does not parse was refused when the options were built in Go and Rust and when the client was made in the other ten SDKs, and the reason for a file with no PEM block had three forms ([#763](https://github.com/mridang/kaminoid/issues/763)). D73 did not name the point.
 
 **Options.** (1) Refuse at the options build in all twelve, which means reading a file in a value builder. (2) Refuse when the client is made in all twelve. (3) Refuse when the client is made, and where the client constructor cannot fail or the options already hold the parsed bytes, refuse when the options are built.
 
@@ -1659,7 +1659,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D421: A supplied HTTP client refuses a proxy, a CA path and `verifySsl(false)`, with one sentence
 
-**Context.** The SDKs refused a supplied HTTP client combined with settings for different sets of settings, at different points and with a sentence of their own ([#764](https://github.com/mridang/openapi-generator-plus/issues/764)). Shared rule S9 and row `lifecycle041` say "proxy, TLS verification or redirect settings".
+**Context.** The SDKs refused a supplied HTTP client combined with settings for different sets of settings, at different points and with a sentence of their own ([#764](https://github.com/mridang/kaminoid/issues/764)). Shared rule S9 and row `lifecycle041` say "proxy, TLS verification or redirect settings".
 
 **Decision.** The set is the proxy, a CA path and `verifySsl(false)`: eight SDKs refuse exactly these, and they are the settings the native client owns and the SDK cannot apply to it afterwards. A redirect setting is not refused: the SDK applies its own redirect policy to a supplied client (Dart, Node) or the setting is a no-op for the caller and the redirect settings of the supplied client stay with it. The refusal is raised when the options are built. The sentence is `A supplied <NativeClient> owns its proxy and TLS settings; do not combine it with proxy, caCertPath or verifySsl(false)`, where `<NativeClient>` is the name of the native client type (`HttpClient`, `HttpClient`, `fetch`, `Net::HTTP`, `URLSession`, `reqwest::Client`, ...) and the setting names are those of the language.
 
@@ -1667,7 +1667,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D422: The generic OAuth 2 authenticators take the client id as an argument and read no environment
 
-**Context.** Dart and Elixir read the client id and secret from the environment when none is given, and the other ten require them ([#756](https://github.com/mridang/openapi-generator-plus/issues/756)); the constructors also differ in shape.
+**Context.** Dart and Elixir read the client id and secret from the environment when none is given, and the other ten require them ([#756](https://github.com/mridang/kaminoid/issues/756)); the constructors also differ in shape.
 
 **Decision.** The generic OAuth 2 authenticators (password, client credentials, authorization code, device) require the client id and read nothing from the environment, as ten SDKs do. The environment fallback stays where a generated scheme class builds its authenticator from the scheme name (F862). Optional values (client secret, refresh URL, scopes) are optional in every language with the idiom of the language: Go and Rust take the refresh URL as a string where the empty string means none. Dart takes the positional shape of D191.
 
@@ -1675,7 +1675,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D430: Three-state optional and nullable properties are an opt-in of PATCH request bodies (built as D460)
 
-**Context.** An optional and nullable property keeps the language's own optional type, so an absent key and an explicit `null` read and write the same (F834, D112). A caller cannot clear a field with a PATCH body ([#902](https://github.com/mridang/openapi-generator-plus/issues/902)). D112 asked for a design that is identical in all twelve before it is revisited.
+**Context.** An optional and nullable property keeps the language's own optional type, so an absent key and an explicit `null` read and write the same (F834, D112). A caller cannot clear a field with a PATCH body ([#902](https://github.com/mridang/kaminoid/issues/902)). D112 asked for a design that is identical in all twelve before it is revisited.
 
 **Decision.** A generator option `threeStateOptional` (off by default, so the default API shape does not move) gives each optional or nullable property of a PATCH request body one value with three states: absent (the key is not written), null (written as `null`) and a value. The shared Java layer decides which properties qualify and the encode and decode rule; the templates only print the decided type. Languages that already express absence natively keep it: Node and TypeScript use `undefined` against `null`, Kotlin, Swift, Rust, Go, C#, Java, Python, PHP, Ruby, Dart and Elixir get the same option and the same rule through one small wrapper of their own idiom (`Optional`, `Option<Option<T>>`, a `JsonNullable`-style type). Response models and every other request body are unchanged.
 
@@ -1683,7 +1683,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D431: C# uses System.Text.Json source generation for Native AOT (built as D470 to D472)
 
-**Context.** The C# SDK serialises by reflection and says that Native AOT is not supported ([#905](https://github.com/mridang/openapi-generator-plus/issues/905)). Source generation was blocked because each model's enum converter is a private nested class (SYSLIB1220).
+**Context.** The C# SDK serialises by reflection and says that Native AOT is not supported ([#905](https://github.com/mridang/kaminoid/issues/905)). Source generation was blocked because each model's enum converter is a private nested class (SYSLIB1220).
 
 **Decision.** The SDK generates one `JsonSerializerContext` that lists every model, and the enum converters become `internal`, so the context can name them. The project sets `IsAotCompatible` only when a build with the trimming and AOT analysers reports no IL2026 and IL3050 warning. The model shape and the public API do not change, and the other eleven languages need nothing.
 
@@ -1691,7 +1691,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D432: Ruby ships Sorbet RBI files made from the same decided types as the RBS (built as D480)
 
-**Context.** Ruby ships RBS only; Sorbet users have no `.rbi` files ([#899](https://github.com/mridang/openapi-generator-plus/issues/899)).
+**Context.** Ruby ships RBS only; Sorbet users have no `.rbi` files ([#899](https://github.com/mridang/kaminoid/issues/899)).
 
 **Decision.** The generator writes an `rbi/` tree beside `sig/`, with one file per model, API class and options class, and one for the shared classes. Both trees are written from the same decided types in Java (`RbsSpelling` gains the RBI spelling), the RBI files use `sig` blocks with `T.nilable`, `T::Array` and `T::Hash`, and the gem takes no `sorbet-runtime` dependency because RBI files are never loaded at run time. The test checks that each RBS signature has an RBI signature of the same shape.
 
@@ -1699,7 +1699,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D440: The OpenTelemetry adapters and recipes set no span status description and no instrument description
 
-**Context.** [#780](https://github.com/mridang/openapi-generator-plus/issues/780): the Rust adapter and the Ruby, Elixir and Swift recipes set the error status of the span with the error type as its description, and the other adapters and recipes set none. D141 says they record the same span and the same instruments and was silent on both texts.
+**Context.** [#780](https://github.com/mridang/kaminoid/issues/780): the Rust adapter and the Ruby, Elixir and Swift recipes set the error status of the span with the error type as its description, and the other adapters and recipes set none. D141 says they record the same span and the same instruments and was silent on both texts.
 
 **Options considered.** (1) Every adapter writes the error type as the description. (2) Every adapter writes no description and no instrument description.
 
@@ -1709,7 +1709,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D406: The JSON form of a secret in Rust and Swift is the codec, and the other forms print the placeholder
 
-**Context.** [#785](https://github.com/mridang/openapi-generator-plus/issues/785): D288 says that every default text, structure or JSON form of a secret prints the placeholder and that the codec reads and writes the plain string. In Rust and Swift the `Serialize` and `Encodable` conformance of the type is the codec of the SDK, so the two sentences cannot both hold for it. PHP and Ruby refuse or mask the native serialisation of a secret, Python refuses to pickle it, and Java, Kotlin, C#, Go, Node and Dart write the placeholder from their stand-alone JSON form.
+**Context.** [#785](https://github.com/mridang/kaminoid/issues/785): D288 says that every default text, structure or JSON form of a secret prints the placeholder and that the codec reads and writes the plain string. In Rust and Swift the `Serialize` and `Encodable` conformance of the type is the codec of the SDK, so the two sentences cannot both hold for it. PHP and Ruby refuse or mask the native serialisation of a secret, Python refuses to pickle it, and Java, Kotlin, C#, Go, Node and Dart write the placeholder from their stand-alone JSON form.
 
 **Options considered.** (1) Keep the conformance as the codec and record it. (2) Give every secret field of every model a field-level `serialize_with` or `encode` and make the conformance write the placeholder.
 
@@ -1719,7 +1719,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D407: The factories of Paginator are hidden in every SDK and the set is one
 
-**Context.** [#784](https://github.com/mridang/openapi-generator-plus/issues/784): the factories of `Paginator` are public in seven SDKs and hidden in five, and D123 names only `items()` and `pages()` as the public surface.
+**Context.** [#784](https://github.com/mridang/kaminoid/issues/784): the factories of `Paginator` are public in seven SDKs and hidden in five, and D123 names only `items()` and `pages()` as the public surface.
 
 **Decision.** Following D123, the public surface of a paginator is `items()` and `pages()`. Every factory is hidden in the idiom of the language (`internal`, unexported, `@doc false`, `@internal`, package-private). The factory set is `ofCursor` with a `hasMore` argument, and nothing else: the separate `ofId` of Node, C# and Elixir and the `from_pages` of Rust fold into it, and PHP builds the same closure in the base API class.
 
@@ -1727,7 +1727,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D408: A stream exposes no counter and no closed flag
 
-**Context.** [#788](https://github.com/mridang/openapi-generator-plus/issues/788): the bytes delivered, the lines read and the closed flag of a stream are public in Ruby, Rust and Elixir only.
+**Context.** [#788](https://github.com/mridang/kaminoid/issues/788): the bytes delivered, the lines read and the closed flag of a stream are public in Ruby, Rust and Elixir only.
 
 **Decision.** The nine SDKs without the accessors are the majority and D118 gives a stream no surface beyond reading and closing it, so no SDK exposes the counters or the flag. They stay in the text form of the stream, whose field names are #712.
 
@@ -1735,7 +1735,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D409: One public version constant in every SDK
 
-**Context.** [#789](https://github.com/mridang/openapi-generator-plus/issues/789): `__version__` in Python and `VERSION` in Ruby are the only public constants, and the version is written in two or three places in the other SDKs.
+**Context.** [#789](https://github.com/mridang/kaminoid/issues/789): `__version__` in Python and `VERSION` in Ruby are the only public constants, and the version is written in two or three places in the other SDKs.
 
 **Decision.** Every SDK has one public constant, spelled in the idiom of the language: `VERSION` in Java, Kotlin, C#, PHP, Ruby, Dart, Swift, Elixir (`@version` with `version/0`) and Rust (`VERSION` from `CARGO_PKG_VERSION`), `__version__` in Python, `VERSION` in Node, and `Version` in Go. The default `User-Agent` and the telemetry scope read it.
 
@@ -1743,7 +1743,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D410: The generated Makefiles share one set of target names
 
-**Context.** [#791](https://github.com/mridang/openapi-generator-plus/issues/791).
+**Context.** [#791](https://github.com/mridang/kaminoid/issues/791).
 
 **Decision.** Every Makefile has `build`, `install`, `test`, `lint`, `format`, `analyze`, `docs`, `clean`, `examples` and `examples-run`, and `audit` where D181 gives one. `analyze` runs the static analysis of the language (`typecheck`, `vet`, `dialyzer` and the like map to it), and is a no-op that prints that there is none in a language without one. `install` fetches the dependencies, or does nothing where the build tool does. The old names stay as aliases until the next major version. `all` and `format-check` are not part of the set.
 
@@ -1751,7 +1751,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D411: The pagination tests live in the test file of the paginator
 
-**Context.** [#795](https://github.com/mridang/openapi-generator-plus/issues/795).
+**Context.** [#795](https://github.com/mridang/kaminoid/issues/795).
 
 **Decision.** A unit test mirrors its source file, so the `pagination` catalogue rows are in `PaginatorTest`, `paginator_test` or its spelling in every SDK, as they already are in PHP and Go, and no row stays in the base API test or in the pet API test.
 
@@ -1759,25 +1759,25 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D450: One idempotency key for all the retries of a call
 
-**Context.** A retried `POST` carries nothing the server can use to see that it is the same call, and a caller who sets a key by hand gets it repeated only by accident ([#895](https://github.com/mridang/openapi-generator-plus/issues/895)). Speakeasy and Stainless SDKs reuse one key over the retries of a call.
+**Context.** A retried `POST` carries nothing the server can use to see that it is the same call, and a caller who sets a key by hand gets it repeated only by accident ([#895](https://github.com/mridang/kaminoid/issues/895)). Speakeasy and Stainless SDKs reuse one key over the retries of a call.
 
 **Decision.** The transport options take one optional setting, the name of the idempotency header (`idempotencyHeader` and the spelling of the language; it is unset by default, so nothing changes without it). The name is checked like a default header name and refused when it is not valid. When it is set, a call whose method is not `GET`, `HEAD`, `OPTIONS` or `TRACE` (the list is `IdempotencyRules.safeMethods`) and that carries no header of that name, compared without case, in the default headers or the per-call headers, gets one generated key: a random UUID version 4 in lower-case hyphenated form. The key is made once per call, before the call hook starts, so the hook sees it and can replace it. Every retry, every redirect hop and the replay after a `401` sends the same value. A key the caller sends is kept and repeated the same way. Unlike the `X-Request-ID` the SDK chooses, which is new for each attempt, the key belongs to the call. There is no per-call setting: a per-call header already does the job (D21).
 
 ## D451: The call hook is told of each retry
 
-**Context.** A caller could not see how many attempts a call made, why one was retried or how long the SDK waited ([#906](https://github.com/mridang/openapi-generator-plus/issues/906)). Fern's Rust SDK has a retry observer.
+**Context.** A caller could not see how many attempts a call made, why one was retried or how long the SDK waited ([#906](https://github.com/mridang/kaminoid/issues/906)). Fern's Rust SDK has a retry observer.
 
 **Decision.** The observer a call hook returns gets one more optional notification, `retry`, next to `finish`, in every SDK and in the idiom of the language. A language that cannot add a member to an existing observer type adds an optional second callback of the same name. It is told, for each retry and before the wait starts: the number of the attempt that failed (1 for the first send), the wait chosen in the unit and type the language uses for the duration of a call (the larger of the backoff and the server's `Retry-After-Ms` or `Retry-After`, capped as before), the status code of the failed attempt (0 when no response arrived) and the error that caused it (none for a status). It is called once per retry, in the order of the hooks of a chain, on the calling thread, and an error it throws is swallowed like one thrown by `finish`. It is not called for the last attempt, for a retry the time budget refuses, for the replay after a `401` or for a redirect, because none of them is a retry. A notification is optional: an observer written before it exists keeps working and nothing changes without one. The number of attempts of a call is one more than the number of notifications, so `CallOutcome` is not changed. The OpenTelemetry hooks are not changed either; they can record an event from `retry` in a later change.
 
 ## D452: The path of the property in a decode error
 
-**Context.** A response that failed to decode told the caller what was wrong but not where, so a failure in `items[2].price` of a long body was a search ([#907](https://github.com/mridang/openapi-generator-plus/issues/907)). The stock Rust generator has `useSerdePathToError` for it.
+**Context.** A response that failed to decode told the caller what was wrong but not where, so a failure in `items[2].price` of a long body was a search ([#907](https://github.com/mridang/kaminoid/issues/907)). The stock Rust generator has `useSerdePathToError` for it.
 
 **Decision.** When a model, a list or a map inside a body fails to decode, the `SerializationException` of the language carries the path of the failing value at the end of its text: the text the decoder gave, then ` (at <path>)`. The path is written by `DecodePathSyntax` and printed into every SDK from `decodePath`: the wire names of the properties and the keys of maps joined by a dot, a list index in brackets, so `items[2].price` and `[0].id`. A name outside letters, digits, underscore and hyphen is written as a quoted key in brackets (`labels["a.b"]`), with `"` and `\` escaped by a backslash. A failure of the whole body, with no property above it, has no path and keeps its text exactly. The path is only in the text; no new member is added to the error, and no dependency is added (Rust tracks the path itself instead of taking `serde_path_to_error`). The same rule holds for the decode of a response and for `ObjectSerializer.deserialize` called by the caller, and for failures that the decoder raises and those the SDK raises itself (an unknown enum value, a missing discriminator, a number out of range, a failed constraint check).
 
 ## D405: Undocumented fields and endpoints: `rawBody` on a call and `request` on the client
 
-**Context.** The Stainless-generated SDKs (Anthropic, Increase) let a caller send a body field the document does not declare (`extra_body`) and call an endpoint the document does not describe (`client.request`), and keep authentication, retries and hooks while doing it. Only the extra query (D208) and the extra headers existed here ([#897](https://github.com/mridang/openapi-generator-plus/issues/897), [#898](https://github.com/mridang/openapi-generator-plus/issues/898), [#901](https://github.com/mridang/openapi-generator-plus/issues/901), [#903](https://github.com/mridang/openapi-generator-plus/issues/903)).
+**Context.** The Stainless-generated SDKs (Anthropic, Increase) let a caller send a body field the document does not declare (`extra_body`) and call an endpoint the document does not describe (`client.request`), and keep authentication, retries and hooks while doing it. Only the extra query (D208) and the extra headers existed here ([#897](https://github.com/mridang/kaminoid/issues/897), [#898](https://github.com/mridang/kaminoid/issues/898), [#901](https://github.com/mridang/kaminoid/issues/901), [#903](https://github.com/mridang/kaminoid/issues/903)).
 
 **Decision.** One shape in all twelve SDKs, in the casing of each language (`rawBody`; `raw_body` in Python, Ruby, Rust and Elixir; `RawBody` in C#; `WithRawBody` in Go).
 
@@ -1790,7 +1790,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 ## D412: A parameter has one public name in every SDK, and an Options member is never renamed
 
-**Context.** A parameter whose name equals a local of the generated method is renamed with a suffix, and each language listed its own locals, so the path parameter `path` was `pathParam` in nine SDKs and `path` in three, and the optional form parameter `url` was `urlParam` in Kotlin and C# only ([#857](https://github.com/mridang/openapi-generator-plus/issues/857)).
+**Context.** A parameter whose name equals a local of the generated method is renamed with a suffix, and each language listed its own locals, so the path parameter `path` was `pathParam` in nine SDKs and `path` in three, and the optional form parameter `url` was `urlParam` in Kotlin and C# only ([#857](https://github.com/mridang/kaminoid/issues/857)).
 
 **Decision.**
 
@@ -1805,15 +1805,15 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 **Decision.**
 
-- **Inline enum on an operation parameter ([#825](https://github.com/mridang/openapi-generator-plus/issues/825)).** The option keeps the plain wire type in all twelve SDKs, as ten of them do today. Go's typed enum (F876) and Node's unused constant are removed, and the check that the value is one of the declared values is the server's, as for a free string. A model property keeps its typed enum, because the model is what the caller reads back.
-- **A binary member beside a JSON success body ([#835](https://github.com/mridang/openapi-generator-plus/issues/835)).** The method returns the union of the success bodies, and the decoder of the union reads the member declared binary from the raw bytes of the response for its status, never from the decoded text. The shared rule `DecidedStream.of` keeps the binary kind only when no JSON success is declared beside it; it changes in the same pull request as the decoders of the twelve SDKs.
-- **The replay after a 401 ([#822](https://github.com/mridang/openapi-generator-plus/issues/822)).** The replay is part of the call: it runs under the end-to-end deadline of the call (D137) and under the retries the first send left, in every SDK, and PHP sends it through the retrying path with the per-call timeout.
-- **Package metadata options ([#864](https://github.com/mridang/openapi-generator-plus/issues/864)).** `repositoryUrl`, `homepageUrl`, `authors`, `documentationUrl`, `issueTrackerUrl` and `licenseId` are registered once in `AbstractBetterCodegen` and read once. `homepageUrl` falls back to `repositoryUrl`, `authors` is split on a comma, and an empty value counts as absent. The language pages list the same shared options.
-- **Operation documentation ([#828](https://github.com/mridang/openapi-generator-plus/issues/828), [#831](https://github.com/mridang/openapi-generator-plus/issues/831)).** The sentence for the `server` argument, the options argument (it names the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision), the `WithHttpInfo` variant (the summary of the operation followed by its status code, headers and body), the parameter examples and the read-only and write-only notes is decided once in the shared Java code and printed by every template. The `WithHttpInfo` variant keeps the external documentation link of the operation.
+- **Inline enum on an operation parameter ([#825](https://github.com/mridang/kaminoid/issues/825)).** The option keeps the plain wire type in all twelve SDKs, as ten of them do today. Go's typed enum (F876) and Node's unused constant are removed, and the check that the value is one of the declared values is the server's, as for a free string. A model property keeps its typed enum, because the model is what the caller reads back.
+- **A binary member beside a JSON success body ([#835](https://github.com/mridang/kaminoid/issues/835)).** The method returns the union of the success bodies, and the decoder of the union reads the member declared binary from the raw bytes of the response for its status, never from the decoded text. The shared rule `DecidedStream.of` keeps the binary kind only when no JSON success is declared beside it; it changes in the same pull request as the decoders of the twelve SDKs.
+- **The replay after a 401 ([#822](https://github.com/mridang/kaminoid/issues/822)).** The replay is part of the call: it runs under the end-to-end deadline of the call (D137) and under the retries the first send left, in every SDK, and PHP sends it through the retrying path with the per-call timeout.
+- **Package metadata options ([#864](https://github.com/mridang/kaminoid/issues/864)).** `repositoryUrl`, `homepageUrl`, `authors`, `documentationUrl`, `issueTrackerUrl` and `licenseId` are registered once in `AbstractBetterCodegen` and read once. `homepageUrl` falls back to `repositoryUrl`, `authors` is split on a comma, and an empty value counts as absent. The language pages list the same shared options.
+- **Operation documentation ([#828](https://github.com/mridang/kaminoid/issues/828), [#831](https://github.com/mridang/kaminoid/issues/831)).** The sentence for the `server` argument, the options argument (it names the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision), the `WithHttpInfo` variant (the summary of the operation followed by its status code, headers and body), the parameter examples and the read-only and write-only notes is decided once in the shared Java code and printed by every template. The `WithHttpInfo` variant keeps the external documentation link of the operation.
 
 ## D460: Three states of an optional nullable property in a PATCH body are an opt-in
 
-**Context.** An optional and nullable property keeps the language's own optional type, so an absent key and an explicit `null` read the same and neither is written (F834, D112). In a PATCH body the two mean different things to the server (RFC 7396): an absent key leaves the field as it is and a `null` clears it, so a caller could not clear a field ([#902](https://github.com/mridang/openapi-generator-plus/issues/902)). D112 left a three-state value out until one rule fits all twelve languages. This is that rule.
+**Context.** An optional and nullable property keeps the language's own optional type, so an absent key and an explicit `null` read the same and neither is written (F834, D112). In a PATCH body the two mean different things to the server (RFC 7396): an absent key leaves the field as it is and a `null` clears it, so a caller could not clear a field ([#902](https://github.com/mridang/kaminoid/issues/902)). D112 left a three-state value out until one rule fits all twelve languages. This is that rule.
 
 **Decision.** The generator option `threeStateOptional` is off by default, and without it no SDK changes. With it, in all twelve:
 
@@ -1848,7 +1848,7 @@ No language is left out. What differs is what each one already has to tell absen
 
 ## D470: C# reads and writes JSON through a source-generated context
 
-**Context.** The C# SDK serialised by reflection. Trimming needed a keep-list and suppressed warnings, and Native AOT, which has no reflection for JSON, was not supported ([#905](https://github.com/mridang/openapi-generator-plus/issues/905)).
+**Context.** The C# SDK serialised by reflection. Trimming needed a keep-list and suppressed warnings, and Native AOT, which has no reflection for JSON, was not supported ([#905](https://github.com/mridang/kaminoid/issues/905)).
 
 **Options.** (a) One generated `JsonSerializerContext` that names every type. (b) Metadata written by our own templates through `JsonMetadataServices`. (c) A handwritten reader and writer per model.
 
@@ -1868,7 +1868,7 @@ No language is left out. What differs is what each one already has to tell absen
 
 ## D480: Ruby ships Sorbet RBI files that are written from the finished RBS files
 
-**Context.** Ruby shipped RBS only, so a Sorbet user had no types for the SDK ([#899](https://github.com/mridang/openapi-generator-plus/issues/899)). The Stainless Ruby SDKs ship an `rbi/` tree with no `sorbet-runtime` dependency, and Tapioca imports the `rbi/` folder of a gem.
+**Context.** Ruby shipped RBS only, so a Sorbet user had no types for the SDK ([#899](https://github.com/mridang/kaminoid/issues/899)). The Stainless Ruby SDKs ship an `rbi/` tree with no `sorbet-runtime` dependency, and Tapioca imports the `rbi/` folder of a gem.
 
 **Options considered.** (1) A second set of templates for the RBI files, next to the RBS ones. (2) A Java step that reads each finished RBS file and gives the same declarations to one template.
 
@@ -1885,13 +1885,27 @@ No language is left out. What differs is what each one already has to tell absen
 
 ## D490: A flag handed over as a list is still a flag
 
-**Context.** D325 lets a flag stand only around a block of several lines or a partial, and never inside another flag. A view that returned `OptionalBlock.when(flag)`, a list of one item or none, was outside the rule: `TemplatesStayThinTest` read the name as a loop over prepared data. The Elixir, Rust, Kotlin and Swift templates chose a single line, or a part of one, by such a list in some 200 places, and nested one in a flag in some 80 ([#400](https://github.com/mridang/openapi-generator-plus/issues/400)).
+**Context.** D325 lets a flag stand only around a block of several lines or a partial, and never inside another flag. A view that returned `OptionalBlock.when(flag)`, a list of one item or none, was outside the rule: `TemplatesStayThinTest` read the name as a loop over prepared data. The Elixir, Rust, Kotlin and Swift templates chose a single line, or a part of one, by such a list in some 200 places, and nested one in a flag in some 80 ([#400](https://github.com/mridang/kaminoid/issues/400)).
 
 **Options.** (a) List the names as flags by hand. The vocabulary is shared by the twelve languages, so a name that is a flag in one and a list of rows in another could not be listed. (b) Read the names from the generator classes of the language: an accessor that returns `List<Boolean>`, and a key that holds the result of `OptionalBlock.when`.
 
 **Decision.** Option (b). The rule of D325 holds for those names. A single line is a text that Java decides and hands over with `OptionalBlock.of`, and the template prints it. A block with an inner condition is a partial. A section that holds only a line break is layout, so it stays. Within one language a name is either a flag or a list of rows, never both.
 
 **Consequences.** `TemplatesStayThinTest.aFlagHandedOverAsAListAddsABlockAndNothingElse` checks Elixir, Kotlin, Rust and Swift. The other eight languages still choose single lines this way and are not checked yet. The generated SDKs do not change.
+
+## D1090: The project is called kaminoid
+
+**Context.** The project was called openapi-generator-plus, which reads as a part of OpenAPI Generator, and its README called it Opigen. The GitHub repository is now `mridang/kaminoid` ([#973](https://github.com/mridang/kaminoid/issues/973)).
+
+**Options considered.** (1) Rename everything, the Java packages, the Maven coordinates and the generator ids included. (2) Rename what people read and download, and keep the names that a build or a configuration file holds.
+
+**Decision.** Option 2.
+
+- The new name is on the documentation, the repository URLs, the native binary and its release archives, the container image `ghcr.io/mridang/kaminoid`, the npm package `@mridang/kaminoid-wasm`, the playground and the `Code generated by kaminoid. DO NOT EDIT.` line of the generated Go files.
+- The Java packages `io.github.mridang.codegen`, the Maven group `io.github.mridang` and artifact `codegen-plus`, and the generator ids such as `java-plus` keep their names, because a new name breaks every build and configuration that uses them.
+- Two old names stay in the generated code, because a new one changes the output for existing users: the Ruby module `Opigen::Client`, which is the default when no `moduleName` is set, and the marker `:"$openapi_generator_plus_no_auth$"` in a type of the Elixir SDK. Names that only the build and the playground use internally stay too.
+
+**Consequences.** GitHub redirects the old address of the repository. A container registry does not redirect, so new images are only under the new name and a script that pulls `ghcr.io/mridang/openapi-generator-plus` has to be changed to get them. Regenerating a Go SDK changes the first line of its files. The other eleven languages write no such line, so their output does not change.
 
 ## D1100: Query parameters set once on the client are an untyped map
 
@@ -1941,7 +1955,7 @@ The other six are left as they are:
 
 ## D960: A file part takes its filename and media type from the BodySource
 
-**Context.** A multipart file part was always sent under the field name (D234), so an API that stores the name, or reads the format from the extension, got `file` instead of `invoice.pdf` ([#936](https://github.com/mridang/openapi-generator-plus/issues/936)). The Stainless SDKs let the caller name the part.
+**Context.** A multipart file part was always sent under the field name (D234), so an API that stores the name, or reads the format from the extension, got `file` instead of `invoice.pdf` ([#936](https://github.com/mridang/kaminoid/issues/936)). The Stainless SDKs let the caller name the part.
 
 **Decision.** `BodySource` gets two optional values, `filename` and `contentType`, set by `withFilename` and `withContentType` next to `withLength` (in the casing of the language). Each returns a copy, so a source can be shared, and each has a reader of the same name. They are written in the headers of a file part and nowhere else; a raw binary body ignores them, because the operation declares its media type.
 
@@ -1954,7 +1968,7 @@ The other six are left as they are:
 
 ## D961: A call can leave out a default header
 
-**Context.** A call could add or replace a default header but not remove it ([#956](https://github.com/mridang/openapi-generator-plus/issues/956)). The Stainless TypeScript SDK removes a header whose value is `null`. Go, Rust and Swift have no null in a map of strings, so that form cannot be the same in twelve languages.
+**Context.** A call could add or replace a default header but not remove it ([#956](https://github.com/mridang/kaminoid/issues/956)). The Stainless TypeScript SDK removes a header whose value is `null`. Go, Rust and Swift have no null in a map of strings, so that form cannot be the same in twelve languages.
 
 **Decision.** The per-call options take `omitHeaders`, a list of header names compared without case. The call is sent as if neither the configuration nor the transport options held a default header of that name. This one sentence decides every other case: a header the call sets itself is sent even when its name is in the list, a header the SDK writes (`Accept`, `Content-Type`, `User-Agent`, the credential, the trace context, the request id) still goes out, and a generated idempotency key is no longer held back by the default header it replaces. A name that no default header has does nothing. Every retry, redirect, page and reconnect of the call leaves the header out, and the next call sends it again. The `RequestOptions` of `client.request` take it too. The SDK's own client is told the names with the request. A transport that the caller wrote is told them only where its interface already takes per-request options that can grow (Go, Node and the languages like them). Elsewhere a new argument would break it, so it keeps its own default headers and only those of the configuration are left out.
 
@@ -1962,7 +1976,7 @@ The other six are left as they are:
 
 ## D962: The attempt number is sent in a header the caller names
 
-**Context.** A server cannot tell a retry from a first attempt ([#955](https://github.com/mridang/openapi-generator-plus/issues/955)). Stainless and Kiota send a count of their own; the names differ (`X-Stainless-Retry-Count`, `Retry-Attempt`) and no standard one exists.
+**Context.** A server cannot tell a retry from a first attempt ([#955](https://github.com/mridang/kaminoid/issues/955)). Stainless and Kiota send a count of their own; the names differ (`X-Stainless-Retry-Count`, `Retry-Attempt`) and no standard one exists.
 
 **Decision.** The transport options take `attemptHeader`, the name of the header, next to `idempotencyHeader` (D450) and checked by the same rule. It is unset by default. When it is set, every send carries the number of the attempt: `1` for the first and one more for each retry. It is the number that the retry notification reports (D451), so a client log and a server log agree, and the replay after a `401` starts at `1` again as it does there. A redirect hop carries the number of its attempt, to another origin too. A header of that name that the caller sends, in the default or the per-call headers, is kept. The number is on the headers before the call hook sees them.
 
@@ -1970,7 +1984,7 @@ The other six are left as they are:
 
 ## D963: A request body is compressed with gzip on request
 
-**Context.** The SDKs decode compressed responses (D205) and send every body as it is ([#949](https://github.com/mridang/openapi-generator-plus/issues/949)). Kiota has an opt-in handler that compresses the body and sends it again as it is after a `415`.
+**Context.** The SDKs decode compressed responses (D205) and send every body as it is ([#949](https://github.com/mridang/kaminoid/issues/949)). Kiota has an opt-in handler that compresses the body and sends it again as it is after a `415`.
 
 **Decision.** The transport options take `compressRequests`, `false` by default. When it is on, a body that the SDK serialised itself (JSON, form, text) is sent gzipped with `Content-Encoding: gzip`. The body is compressed once per call and every attempt sends the same bytes.
 
@@ -1983,7 +1997,7 @@ The other six are left as they are:
 
 ## D964: Every operation can hand over its request without sending it
 
-**Context.** Batching, a custom sender and a preview need the finished request ([#957](https://github.com/mridang/openapi-generator-plus/issues/957)). Kiota has `ToGetRequestInformation` on every request builder. The supplied transport and the call hook only see a request that is being sent.
+**Context.** Batching, a custom sender and a preview need the finished request ([#957](https://github.com/mridang/kaminoid/issues/957)). Kiota has `ToGetRequestInformation` on every request builder. The supplied transport and the call hook only see a request that is being sent.
 
 **Options considered.** (1) One method per operation. (2) A mode of the client in which every operation returns its request: the return type of each method would have to change, which a typed language cannot do. (3) A transport that records the request and throws: this works today and is what the issue calls serving it in part.
 
@@ -1995,7 +2009,7 @@ The name does not end in `Request` alone: documents have both `getAccess` and `g
 
 ## D965: Any operation can hand over its unread response
 
-**Context.** Only a binary, JSON Lines or event stream response streams (D118, D119). A very large JSON body had to fit in memory ([#954](https://github.com/mridang/openapi-generator-plus/issues/954)). The Stainless SDKs hand over the raw response of any call.
+**Context.** Only a binary, JSON Lines or event stream response streams (D118, D119). A very large JSON body had to fit in memory ([#954](https://github.com/mridang/kaminoid/issues/954)). The Stainless SDKs hand over the raw response of any call.
 
 **Decision.** Every operation that decodes a body gets `<operation>WithStreamingResponse`. It takes the same arguments and returns the `ByteStream` of D119, which has the status code, the headers and the unread body, as soon as the headers arrive. Everything before that is the call it stands beside: the same retries, redirects, authentication, call hook and `Accept` header, and a status outside 2xx raises the same typed error. After that the rules of a stream hold (D121): the call timeout has ended, the idle timeout of the transport bounds the gap between two reads, nothing is retried and the caller closes the stream. The body is not decoded. An operation that already returns a stream, and one that returns nothing, gets no second method. A transport that cannot stream fails the call as it does for a binary response.
 
@@ -2003,11 +2017,11 @@ The name does not end in `Request` alone: documents have both `getAccess` and `g
 
 ## D966: A documented operation can run against a URL that the server returned
 
-**Context.** A saved link or a delta link could only be followed inside a paginator, or with `client.request`, which returns untyped JSON ([#947](https://github.com/mridang/openapi-generator-plus/issues/947)). Kiota has `WithUrl` on every request builder.
+**Context.** A saved link or a delta link could only be followed inside a paginator, or with `client.request`, which returns untyped JSON ([#947](https://github.com/mridang/kaminoid/issues/947)). Kiota has `WithUrl` on every request builder.
 
 **Decision.** The per-call options take `requestUrl`, an absolute `http` or `https` URL. It takes the place of the base URL, the path and the documented query of the operation, because a URL from a server already holds them; the path and query arguments of that call are not sent. Everything else is the operation: the method, the body, the headers, the typed result and the typed errors. The `rawQuery` of the same call is still appended, and a fragment in the URL is dropped. Any other text is refused before anything is sent with `requestUrl must be an absolute http or https URL`, the argument error of the language.
 
-The credential follows the rule of `client.request` with an absolute URL ([#935](https://github.com/mridang/openapi-generator-plus/issues/935)). It is sent only when the origin of the URL (scheme, host and port) is the origin of the base URL of the client; to any other origin the call goes out without it. A URL with user information, or with a backslash before its path, counts as another origin, because two parsers can read a different host from it. A next link that a paginator resolved and checked is no such URL: it keeps the credential, also when the base URL itself holds user information. The default headers are sent wherever the call goes; a call that must not carry one leaves it out with `omitHeaders` (D961).
+The credential follows the rule of `client.request` with an absolute URL ([#935](https://github.com/mridang/kaminoid/issues/935)). It is sent only when the origin of the URL (scheme, host and port) is the origin of the base URL of the client; to any other origin the call goes out without it. A URL with user information, or with a backslash before its path, counts as another origin, because two parsers can read a different host from it. A next link that a paginator resolved and checked is no such URL: it keeps the credential, also when the base URL itself holds user information. The default headers are sent wherever the call goes; a call that must not carry one leaves it out with `omitHeaders` (D961).
 
 On a `<operation>Pages` method the URL is the first page, which is how a delta link is read. The later pages are found as the document says: a next link is followed, and a cursor, an offset or a page number is sent to the documented URL.
 
@@ -2047,7 +2061,7 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 
 ## D970: A reference page with a call of every operation, and its export as `x-codeSamples`
 
-**Context.** An SDK shipped one quickstart and a table of its operations, and four of the six generators we compared commit a page with a ready call per operation ([#939](https://github.com/mridang/openapi-generator-plus/issues/939)).
+**Context.** An SDK shipped one quickstart and a table of its operations, and four of the six generators we compared commit a page with a ready call per operation ([#939](https://github.com/mridang/kaminoid/issues/939)).
 
 **Options considered.** (1) Examples that take every argument as a parameter of the function around them, which always compile and show nothing about how a value is built. (2) Examples with values, made from the schema.
 
@@ -2064,7 +2078,7 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 
 ## D971: The deprecation marker carries the reason, the replacement and the dates
 
-**Context.** The marker of a deprecated operation always read `This operation is deprecated.`, so a migration hint in the document never reached the editor ([#943](https://github.com/mridang/openapi-generator-plus/issues/943)).
+**Context.** The marker of a deprecated operation always read `This operation is deprecated.`, so a migration hint in the document never reached the editor ([#943](https://github.com/mridang/kaminoid/issues/943)).
 
 **Decision.** The sentence stays and is followed, on the same line, by what the document declares: the reason (`x-speakeasy-deprecation-message`, else the `description` of `x-ms-deprecation`), `Use <method> instead.` (`x-speakeasy-deprecation-replacement`, an operation id, printed as the method the SDK gives that operation), `Deprecated since version <version> (<date>).` and `It will be removed on <removalDate>.` (`x-ms-deprecation`). The text is the same in all twelve SDKs but for the name of the method, and it stands where each language keeps its marker.
 
@@ -2076,7 +2090,7 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 
 ## D972: A pre-release operation says so
 
-**Context.** D170 could print `x-fern-availability` as a line of text, and no SDK marked the operation ([#959](https://github.com/mridang/openapi-generator-plus/issues/959)).
+**Context.** D170 could print `x-fern-availability` as a line of text, and no SDK marked the operation ([#959](https://github.com/mridang/kaminoid/issues/959)).
 
 **Decision.** An operation whose `x-fern-availability` (a plain value, or the `status` of an object) is `alpha`, `beta` or `preview` ends its description with `Pre-release (<stage>): this operation can change or be removed without notice.` and the `message` of the object, in all twelve SDKs. Every other value adds nothing. Node also writes the TSDoc tag, `@alpha`, or `@beta` for a beta and a preview, as Fern does.
 
@@ -2211,7 +2225,7 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 **Consequences.** A job that works across the SDKs calls one name for one task. Test: `metadata040` in all twelve.
 ## D950: `request` sends the credential to the origin of the base URL only
 
-**Context.** `client.request` (D405) takes an absolute URL and applied the authenticator of the client to it, so a URL taken from a response could carry the token to another host. A test in each language showed it. Redirects and next-page links already had an origin rule; this was the one path without it ([#935](https://github.com/mridang/openapi-generator-plus/issues/935)). Kiota keeps a list of hosts that may receive the credential.
+**Context.** `client.request` (D405) takes an absolute URL and applied the authenticator of the client to it, so a URL taken from a response could carry the token to another host. A test in each language showed it. Redirects and next-page links already had an origin rule; this was the one path without it ([#935](https://github.com/mridang/kaminoid/issues/935)). Kiota keeps a list of hosts that may receive the credential.
 
 **Decision.** A call to `request` with an absolute URL applies the authenticator (its headers, query parameters and cookies, and the renewal after a 401) only when the origin of the URL, which is its scheme, host and port, is that of the base URL of the client or one the call allows. To any other origin the request is sent without a credential; it is not refused. The per-call options gain `credentialOrigins`, a list of origins such as `https://files.example.com` (`WithCredentialOrigins` in Go). An origin that is not a URL allows nothing. The comparison is the one the redirects use. A URL whose authority holds user information or a backslash matches no origin, because two URL parsers can read a different host from it.
 
@@ -2219,7 +2233,7 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 
 ## D951: Extra parameters on the token request
 
-**Context.** Some authorization servers refuse a token request without a parameter of their own, such as `audience` at Auth0, so a caller had to write an authenticator by hand ([#938](https://github.com/mridang/openapi-generator-plus/issues/938)).
+**Context.** Some authorization servers refuse a token request without a parameter of their own, such as `audience` at Auth0, so a caller had to write an authenticator by hand ([#938](https://github.com/mridang/kaminoid/issues/938)).
 
 **Decision.** Every authenticator that asks a token endpoint for a token (client credentials, password, authorization code, device authorization and OpenID Connect) and the token manager have `setTokenParams`, a map of names and values that is added to every token request: the grant, the code exchange, the device poll and the refresh. It adds fields and never replaces one: a field the grant itself sends keeps its value. The body keeps the order of D10, so an extra parameter stands after the known ones, sorted by name.
 
@@ -2227,7 +2241,7 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 
 ## D952: A token can be saved and used again in a later process
 
-**Context.** Tokens lived in memory only, so a command-line tool or a serverless function lost its token at the end of the process, and with the authorization code flow the user had to give consent again ([#937](https://github.com/mridang/openapi-generator-plus/issues/937)). APIMatic and Fern have a callback and a stored token.
+**Context.** Tokens lived in memory only, so a command-line tool or a serverless function lost its token at the end of the process, and with the authorization code flow the user had to give consent again ([#937](https://github.com/mridang/kaminoid/issues/937)). APIMatic and Fern have a callback and a stored token.
 
 **Options.** (a) A store interface with a read and a write. (b) A listener for new tokens and a method that restores one.
 
@@ -2242,14 +2256,14 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 
 ## D953: Token revocation, and what waits
 
-**Context.** A sign-out should end the token at the server ([#953](https://github.com/mridang/openapi-generator-plus/issues/953)).
+**Context.** A sign-out should end the token at the server ([#953](https://github.com/mridang/kaminoid/issues/953)).
 
 **Decision.** The five authenticators have `revokeToken(revocationUrl)`. It sends one form POST per held session (RFC 7009): the refresh token when there is one, because the server then ends its access tokens too, else the access token, with `token_type_hint` and the client authentication of the grant. The tokens of every scope set are revoked as well. Nothing is sent when no token is held. After a success the session is forgotten, so the interactive flows need a new exchange or approval and the other flows fetch a new token. A call that waited for the revocation does not refresh with the revoked token: it fails with the text of D403. A refusal is the OAuth 2 server error and the token is kept, so the call can be repeated. OpenAPI has no field for the revocation URL, so the caller passes it.
 
 **Consequences.** DPoP (RFC 9449) needs a key, a signature per request and a signing API or library in each of the twelve languages, and a refresh through a plain JSON endpoint has no description in OpenAPI to generate from. Neither is cheap and no user has asked, so both stay open in the issue. Tests: `authoauthtwotokenmgr954`, `authoauthtwotokenmgr955`, `authoauthtwotokenmgr957` and the tests of each authenticator.
 ## D980: An allow-list of origins for external references
 
-**Context.** swagger-parser fetches whatever URL a `$ref` names, so a document from someone else makes a run connect to any host it likes, one inside the user's network included ([#958](https://github.com/mridang/openapi-generator-plus/issues/958)). Kiota has `AllowedExternalOriginsStreamLoader`.
+**Context.** swagger-parser fetches whatever URL a `$ref` names, so a document from someone else makes a run connect to any host it likes, one inside the user's network included ([#958](https://github.com/mridang/kaminoid/issues/958)). Kiota has `AllowedExternalOriginsStreamLoader`.
 
 **Options considered.** (1) The `safelyResolveURL` option and the allow-list of swagger-parser. The configurator of OpenAPI Generator builds the parse options itself and has no setting for them, a private address that is allowed by name is needed for internal schemas, and a redirect between two hosts of one scheme is followed by the JDK without a check. (2) A generator option in the configuration file. It is read after the document was parsed, which is too late. (3) An option of the command line, checked before the parser runs.
 
@@ -2265,7 +2279,7 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 
 ## D981: Kotlin supports Android 8.0 and ships its shrinker rules
 
-**Context.** No page said whether an SDK runs on Android, and no shrunk build had been tested ([#948](https://github.com/mridang/openapi-generator-plus/issues/948)). Kiota and Stainless support Android and ship keep rules in the jar. A test with R8 found four faults in the Kotlin SDK. A UUID in a multipart or form field was recognised by the name of its class, so a shrunk build sent it in quotes. Eleven calls used the `URLEncoder` and `URLDecoder` methods that take a `Charset`, which Android has from API level 33 only. A shrunk build stopped at the missing classes of OpenTelemetry. With that silenced, the app ran and lost the additional properties of every model without an error, because the serializer reads them by reflection.
+**Context.** No page said whether an SDK runs on Android, and no shrunk build had been tested ([#948](https://github.com/mridang/kaminoid/issues/948)). Kiota and Stainless support Android and ship keep rules in the jar. A test with R8 found four faults in the Kotlin SDK. A UUID in a multipart or form field was recognised by the name of its class, so a shrunk build sent it in quotes. Eleven calls used the `URLEncoder` and `URLDecoder` methods that take a `Charset`, which Android has from API level 33 only. A shrunk build stopped at the missing classes of OpenTelemetry. With that silenced, the app ran and lost the additional properties of every model without an error, because the serializer reads them by reflection.
 
 **Options considered.** (1) An `androidTarget()` in the multiplatform build. It needs the Android SDK and the Android Gradle plugin in every build of the generated project, and it would hold the same classes, since Ktor's CIO engine and `java.time` are the same on both. (2) The jar of the `jvm()` target, tested against Android and with rules in `META-INF/proguard`.
 
@@ -2275,7 +2289,7 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 
 ## D982: Python can send on the event loop with httpx
 
-**Context.** The Python operations are `async def` over a blocking urllib3 pool, through `asyncio.to_thread`. The default thread pool holds `min(32, cores + 4)` threads, so more calls than that wait for each other ([#946](https://github.com/mridang/openapi-generator-plus/issues/946)). Fern runs its async client on httpx. D299 allows a transport per target with the same capabilities and the same refusals.
+**Context.** The Python operations are `async def` over a blocking urllib3 pool, through `asyncio.to_thread`. The default thread pool holds `min(32, cores + 4)` threads, so more calls than that wait for each other ([#946](https://github.com/mridang/kaminoid/issues/946)). Fern runs its async client on httpx. D299 allows a transport per target with the same capabilities and the same refusals.
 
 **Options considered.** (1) Move the SDK to httpx. Every user would get four more dependencies, and `pool_manager` would lose its meaning, which is a break. (2) A second, separate transport written for httpx. The rules of a call (header order, redirect guards, decoding, error texts) are some 900 lines, and two copies drift. (3) One set of rules and two ways to do the I/O. (4) Let the user pass a larger executor. It still costs a thread per call.
 
@@ -2291,4 +2305,4 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), D1060 to D1089, which are held for the third review of the older issues, D970 to D972, which are the reference page, the deprecation text and the pre-release note (D973 to D979 are held for the same work), and D1030 to D1034, which are those of the second review of the older issues (D1035 to D1059 are held for it), and D980 to D982, which are the platform gaps (D983 to D989 are held for that work), and D950 to D953, which are the credential and token decisions, and D1000 to D1002, which are the review findings of #690 to #764 (D1003 to D1029 are held for that work), and D960 to D966, which are the request controls of the competitor research (D967 to D969 are held for that work), and D1100 to D1103, which are the retry, default query and union decisions of the competitor gaps (D1104 to D1119 are held for that work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), D1060 to D1089, which are held for the third review of the older issues, D970 to D972, which are the reference page, the deprecation text and the pre-release note (D973 to D979 are held for the same work), and D1030 to D1034, which are those of the second review of the older issues (D1035 to D1059 are held for it), and D980 to D982, which are the platform gaps (D983 to D989 are held for that work), and D950 to D953, which are the credential and token decisions, and D1000 to D1002, which are the review findings of #690 to #764 (D1003 to D1029 are held for that work), and D960 to D966, which are the request controls of the competitor research (D967 to D969 are held for that work), and D1100 to D1103, which are the retry, default query and union decisions of the competitor gaps (D1104 to D1119 are held for that work), and D1090, which is the new name of the project (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

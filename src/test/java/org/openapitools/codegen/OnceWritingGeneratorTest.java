@@ -77,6 +77,12 @@ class OnceWritingGeneratorTest {
 
         static final String SLOW_FILE = "slow.txt";
 
+        /** The pending files belong to one thread, and this language adds one while an operation is built. */
+        @Override
+        protected boolean buildsInParallel() {
+            return false;
+        }
+
         @Override
         public CodegenOperation fromOperation(String path, String httpMethod, Operation operation,
                 List<Server> servers) {

@@ -32,7 +32,7 @@ concurrency:
 env:
   # The release GraalVM of nativePolyglotVersion in build.gradle and of the images in Dockerfile.native.
   GRAALVM_VERSION: '25.0.4'
-  IMAGE: ghcr.io/mridang/openapi-generator-plus
+  IMAGE: ghcr.io/mridang/kaminoid
   # The tag that is built. A build of a branch or a pull request has none.
   VERSION: ${{ github.event.release.tag_name || inputs.tag || '0.0.0-dev' }}
 
@@ -104,15 +104,15 @@ jobs:
 
       - name: Package Binary
         run: |
-          name="openapi-generator-plus-${VERSION#v}-${{ matrix.target }}"
+          name="kaminoid-${VERSION#v}-${{ matrix.target }}"
           mkdir -p "dist/$name"
           cp LICENSE README.md "dist/$name/"
           if [ "$RUNNER_OS" = Windows ]; then
-            cp build/native/openapi-generator-plus.exe "dist/$name/"
+            cp build/native/kaminoid.exe "dist/$name/"
             archive="$name.zip"
             (cd dist && 7z a -bso0 "$archive" "$name")
           else
-            cp build/native/openapi-generator-plus "dist/$name/"
+            cp build/native/kaminoid "dist/$name/"
             archive="$name.tar.gz"
             tar -czf "dist/$archive" -C dist "$name"
           fi
@@ -122,7 +122,7 @@ jobs:
           else
             shasum -a 256 "$archive" > "$archive.sha256"
           fi
-          echo "binary=$PWD/$name/openapi-generator-plus" >> "$GITHUB_ENV"
+          echo "binary=$PWD/$name/kaminoid" >> "$GITHUB_ENV"
 
       # The packed copy, away from the libraries native-image leaves beside the one it built.
       - name: Run Smoke Test

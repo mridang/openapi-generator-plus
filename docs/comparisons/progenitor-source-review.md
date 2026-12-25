@@ -13,7 +13,7 @@ Source-level pass. Read-only on the repository. Everything is under /tmp/progeni
 - Runtime: tests/runtime.rs in each generated crate (copies: runtime_builder.rs, runtime_positional.rs; outputs runtime_builder.out, runtime_positional.out). A `std::net::TcpListener` thread answers: 400 with a JSON body, 404 with a JSON body, 503 with a JSON body, 200, and a 17 s sleep.
 - Typify behaviour: `types30.yaml` (oneOf+discriminator, anyOf, allOf, enums, nullable, defaults, constraints, formats), generated to out-types/src/lib.rs (401 lines).
 - Panic probes: pan/*.yaml via `pan.sh` and mkpan.rb.
-- Existing issues: `gh issue list --repo mridang/openapi-generator-plus --state open --limit 250` (101 open, saved in issues.txt).
+- Existing issues: `gh issue list --repo mridang/kaminoid --state open --limit 250` (101 open, saved in issues.txt).
 
 ## Part A results
 

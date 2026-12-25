@@ -2056,8 +2056,6 @@ langswift095 | A single use request body refuses a second send with an invalid s
 langswift096 | A negative offset keeps the instant and is written in UTC
 langswift097 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 langswift098 | The properties of a nested multipart part follow the declaration order of the object, and the part ends with its closing delimiter and a blank line.
-langswift099 | A renewal that fails with its own error after a 401 leaves the 401 as the answer.
-langswift098 | The properties of a nested multipart part follow the declaration order of the object.
 langswift099 | A renewal that fails with an error of the SDK after a 401 leaves the 401 as the answer.
 langswift100 | A cancelled renewal after a 401 is a cancellation and not the 401.
 langswift101 | An empty cookie header is treated as absent when a credential cookie is added.

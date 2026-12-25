@@ -1,6 +1,6 @@
 # Comparison with swift-openapi-generator
 
-This page compares this project, through its generated Swift SDK (`BetterSwiftCodegen`, the `swift-plus` generator), with [swift-openapi-generator](https://github.com/apple/swift-openapi-generator), Apple's generator for Swift clients and servers. Issue [#153](https://github.com/mridang/openapi-generator-plus/issues/153) asked for this page. Claims about swift-openapi-generator were checked against its repository (a shallow clone at commit a800057676919e8ec551922d92dcbb4d386df4c5, dated 2025-11-25) and its documentation. Claims about our side cite files in this repository. A claim that was not checked is marked "not verified".
+This page compares this project, through its generated Swift SDK (`BetterSwiftCodegen`, the `swift-plus` generator), with [swift-openapi-generator](https://github.com/apple/swift-openapi-generator), Apple's generator for Swift clients and servers. Issue [#153](https://github.com/mridang/kaminoid/issues/153) asked for this page. Claims about swift-openapi-generator were checked against its repository (a shallow clone at commit a800057676919e8ec551922d92dcbb4d386df4c5, dated 2025-11-25) and its documentation. Claims about our side cite files in this repository. A claim that was not checked is marked "not verified".
 
 ## How this was verified
 

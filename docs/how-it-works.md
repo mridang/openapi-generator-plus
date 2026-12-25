@@ -29,7 +29,7 @@ swagger-parser shares one OpenAPI 3.1 dereferencer between every parse in the JV
 A `$ref` can name a document at any URL, and the parser fetches it. For a specification from someone else that means the specification decides which hosts the generator connects to. `--allowed-ref-origins` takes the origins that may be fetched, separated by commas, each one a scheme, a host and an optional port:
 
 ```shell
-openapi-generator-plus generate --input-spec spec.yaml --output sdk --generator-name go-plus,java-plus \
+kaminoid generate --input-spec spec.yaml --output sdk --generator-name go-plus,java-plus \
   --allowed-ref-origins "https://schemas.example.com,https://specs.example.com:8443"
 ```
 
@@ -103,7 +103,7 @@ The JVM options of the generator are in `etc/generator.jvmopts`, which the image
 
 ### The native command line
 
-The command line is also built as a GraalVM native binary. It holds the classes of the JVM image in the same order, all the generators of OpenAPI Generator included, so it takes the same commands and writes the same bytes. `./gradlew nativeCompile` builds it into `build/native` and needs `GRAALVM_HOME` to name a GraalVM for JDK 25. `-PnativeLinkage=musl` gives a static binary (Linux x64 only), `-PnativeLinkage=mostly-static` leaves only glibc dynamic, and `-PnativeImageArgs=-Ob` builds faster and runs slower. `etc/native-smoke.sh build/native/openapi-generator-plus` generates all twelve SDKs of a small document with the binary and with the JVM and compares every file. `Dockerfile.native` builds the image, and the workflow `release-native.yml` builds, tests and publishes both for a release.
+The command line is also built as a GraalVM native binary. It holds the classes of the JVM image in the same order, all the generators of OpenAPI Generator included, so it takes the same commands and writes the same bytes. `./gradlew nativeCompile` builds it into `build/native` and needs `GRAALVM_HOME` to name a GraalVM for JDK 25. `-PnativeLinkage=musl` gives a static binary (Linux x64 only), `-PnativeLinkage=mostly-static` leaves only glibc dynamic, and `-PnativeImageArgs=-Ob` builds faster and runs slower. `etc/native-smoke.sh build/native/kaminoid` generates all twelve SDKs of a small document with the binary and with the JVM and compares every file. `Dockerfile.native` builds the image, and the workflow `release-native.yml` builds, tests and publishes both for a release.
 
 A native binary knows only the classes, members and resources it was told about when it was built. The list is `src/main/resources/META-INF/native-image/io.github.mridang/codegen-plus/reachability-metadata.json`, and `./gradlew refreshNativeMetadata` writes it again. One part of it is what the GraalVM tracing agent sees in a few runs. The agent only sees what a document reaches, so `ReachabilityMetadata` adds every class that a template, a script or the document copier can meet and every folder of templates, whatever the document. `nativeCompile` adds the classes that are newer than the committed file. A reflective lookup by the generator or the template engine that is still not covered stops the run with the name of the member; it never leaves something out of the SDK silently.
 
@@ -146,7 +146,7 @@ No private key is committed, in the repository or in a generated SDK. `TestCerti
 
 ### The public API shape
 
-A script that compared the public surfaces of the twelve SDKs was removed, so nothing in the build tells you yet when a public signature changes or leaks an internal type. The replacement is a set of Java specs that keep a reviewed snapshot of each surface, check that every public type is exported and that no public signature exposes a third-party type, and it is tracked in [#122](https://github.com/mridang/openapi-generator-plus/issues/122). Until it lands, the rule is that a public member is added to all twelve in the same change and that a difference between two languages needs a named language feature behind it.
+A script that compared the public surfaces of the twelve SDKs was removed, so nothing in the build tells you yet when a public signature changes or leaks an internal type. The replacement is a set of Java specs that keep a reviewed snapshot of each surface, check that every public type is exported and that no public signature exposes a third-party type, and it is tracked in [#122](https://github.com/mridang/kaminoid/issues/122). Until it lands, the rule is that a public member is added to all twelve in the same change and that a difference between two languages needs a named language feature behind it.
 
 ### The test parity check
 
