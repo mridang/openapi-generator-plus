@@ -765,3 +765,53 @@ async fn a_new_client_credentials_grant_without_expires_in_clears_the_expiry_of_
 
     assert_eq!("Bearer open-ended", third.get("Authorization").unwrap());
 }
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwoclientcred950 */
+async fn the_token_parameters_the_listener_and_the_revocation_reach_the_token_manager() {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue(r#"{"access_token":"tok1","expires_in":3600}"#, 200);
+    client.enqueue("", 200);
+    let auth = Arc::new(create_authenticator().with_client_auth_method(ClientAuthMethod::Basic));
+    let held_by_the_client: Box<dyn Authenticator> = Box::new(auth.clone());
+    held_by_the_client.inject_api_client(client.clone());
+    auth.set_token_params(HashMap::from([("audience".to_string(), "a".to_string())]));
+    let saved = Arc::new(Mutex::new(Vec::new()));
+    let sink = saved.clone();
+    auth.set_token_listener(Some(Arc::new(move |token| {
+        sink.lock()
+            .unwrap()
+            .push(token.access_token.expose().to_string());
+        Ok(())
+    })));
+
+    held_by_the_client
+        .try_auth_headers()
+        .await
+        .expect("the grant succeeds");
+    let grant = client.last_body().expect("the grant must send a body");
+    assert!(grant.ends_with("&audience=a"), "{}", grant);
+    assert_eq!(vec!["tok1".to_string()], *saved.lock().unwrap());
+
+    auth.revoke_token("https://auth.example.com/revoke")
+        .await
+        .expect("the revocation succeeds");
+    assert_eq!(
+        Some("https://auth.example.com/revoke"),
+        client.last_url().as_deref()
+    );
+    assert_eq!(
+        Some("token=tok1&token_type_hint=access_token"),
+        client.last_body().as_deref()
+    );
+    let headers = client
+        .last_headers()
+        .expect("the revocation must send headers");
+    assert_eq!(
+        Some(format!(
+            "Basic {}",
+            BASE64_STANDARD.encode("my-client-id:my-client-secret")
+        )),
+        headers.get("Authorization").cloned()
+    );
+}

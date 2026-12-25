@@ -481,6 +481,29 @@ impl BaseApi {
         self.config.base_url()
     }
 
+    /// Whether an undocumented call may send the credential of the client to
+    /// `path`: always for a path under the base URL, and for an absolute URL only
+    /// when its origin is that of the base URL or one of `origins`. A URL that
+    /// holds user information or a backslash before its path is refused, because
+    /// two URL parsers can read a different host from it.
+    pub(crate) fn credential_allowed(&self, path: &str, origins: &[String]) -> bool {
+        if path.starts_with('/') {
+            return true;
+        }
+        let rest = path.split_once("://").map_or("", |(_, rest)| rest);
+        let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+        let Ok(target) = reqwest::Url::parse(path) else {
+            return false;
+        };
+        if authority.contains(['@', '\\']) {
+            return false;
+        }
+        std::iter::once(self.config.base_url())
+            .chain(origins.iter().map(String::as_str))
+            .filter_map(|origin| reqwest::Url::parse(origin).ok())
+            .any(|origin| crate::default_api_client::same_origin(&origin, &target))
+    }
+
     /// Creates an API instance with a custom API client, configuration, and
     /// default authenticator (used for operations without explicit auth).
     pub fn new(
