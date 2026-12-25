@@ -445,6 +445,55 @@ public class BaseApiTest {
         }
 
         @Test
+        @Tag("retries062")
+        @DisplayName("a retry whose credential the SDK cannot renew reports the failure that asked for it")
+        void retryWhoseCredentialTheSdkCannotRenewReportsTheFailureThatAskedForIt() throws Exception {
+            com.sun.net.httpserver.HttpServer server =
+                    com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+            server.createContext("/", exchange -> {
+                exchange.getResponseHeaders().set("Retry-After", "0");
+                exchange.sendResponseHeaders(503, -1);
+                exchange.close();
+            });
+            server.start();
+            try {
+                String base = "http://127.0.0.1:" + server.getAddress().getPort();
+                for (RuntimeException failure : List.of(
+                        new {{invokerPackage}}.errors.OAuth2TokenException("no token"),
+                        new IllegalStateException("the disk is full"))) {
+                    java.util.concurrent.atomic.AtomicInteger issued = new java.util.concurrent.atomic.AtomicInteger();
+                    Authenticator auth =
+                            new Authenticator() {
+                                @Override
+                                public String getHost() {
+                                    return base;
+                                }
+
+                                @Override
+                                public Map<String, String> getAuthHeaders() {
+                                    if (issued.incrementAndGet() > 1) {
+                                        throw failure;
+                                    }
+                                    return Map.of("Authorization", "Bearer t1");
+                                }
+                            };
+                    TestableApi api = new TestableApi(
+                            new DefaultApiClient(TransportOptions.builder().maxRetries(1).build()), base, auth);
+                    RuntimeException raised = assertThrows(RuntimeException.class, () -> api.call(
+                            "GET", "/items", new HashMap<>(), new HashMap<>(), null,
+                            new String[] {"application/json"}, "application/json", null, auth));
+                    assertEquals(
+                            failure instanceof IllegalStateException
+                                    ? IllegalStateException.class
+                                    : {{invokerPackage}}.errors.ServiceUnavailableException.class,
+                            raised.getClass());
+                }
+            } finally {
+                server.stop(0);
+            }
+        }
+
+        @Test
         @Tag("authintegration021")
         @DisplayName(
                 "a 401 replays with the token another call has renewed and drops only the refused one")

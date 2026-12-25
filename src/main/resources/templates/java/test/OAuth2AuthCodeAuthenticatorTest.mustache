@@ -554,9 +554,11 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
         auth.exchangeCode("a");
         auth.exchangeCode("b");
-        assertThrowsExactly(OAuth2ServerException.class, auth::getAuthHeaders);
+        RuntimeException refused = assertThrowsExactly(
+                {{invokerPackage}}.errors.OAuth2TokenException.class, auth::getAuthHeaders);
 
-        assertTrue(bodies.get(2).matches("(.*&)?refresh_token=(&.*)?"), bodies.get(2));
+        assertEquals("The access token has expired and no refresh token is held", refused.getMessage());
+        assertEquals(2, bodies.size());
     }
 
     @Test

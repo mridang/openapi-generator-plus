@@ -375,10 +375,10 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
     }
     Map<String, String> params = new LinkedHashMap<>();
     params.put("grant_type", "refresh_token");
-    /* An OP that issued no refresh_token leaves none to send. Put an empty
-     * value rather than null (which would fail to form-encode) so the OP
-     * answers with its typed OAuth2ServerException. RFC 6749 section 6:
-     * the refresh authenticates the client like the code exchange did. */
+    /* An OP that issued no refresh_token leaves none to send: the token
+     * manager then refuses an expired access token without a request (D403).
+     * RFC 6749 section 6: the refresh authenticates the client like the code
+     * exchange did. */
     String refreshToken = tokenManager.getRefreshToken();
     params.put("refresh_token", refreshToken != null ? refreshToken : "");
     params.put("client_id", clientId);

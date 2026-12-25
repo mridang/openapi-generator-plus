@@ -281,7 +281,7 @@ authoauthtwotokenmgr802 | A caller that waits for a token request in flight park
 authoauthtwotokenmgr950 | The token parameters a caller sets are sent with every token request, refreshes included, after the fields of the grant, and never replace one of them
 authoauthtwotokenmgr951 | The token listener is given every token that a grant or a refresh obtains, with its refresh token and expiry, and is not told of a cached token
 authoauthtwotokenmgr952 | A restored token is used without a token request until it expires, and its refresh token then obtains the next one
-authoauthtwotokenmgr953 | An error of the token listener fails the call and keeps the token, and the original grant is not run again
+authoauthtwotokenmgr953 | An error of the token listener fails the call and keeps the token, and the original grant is not run again | multi
 authoauthtwotokenmgr954 | Revoking posts the refresh token, or the access token when no refresh token is held, with the client authentication and forgets the session, and a refused revocation keeps it
 authoauthtwotokenmgr955 | A scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes
 authoauthtwotokenmgr956 | A token restored while a token request is in flight is the session that is kept, and the answer of that request does not replace it
@@ -2825,7 +2825,7 @@ retries051 | A request with a body is refused, and fails with status 307, when a
 retries052 | Retry-After is digits with an optional fraction or one of the three HTTP date forms, and any other value is ignored and the backoff applies
 retries060 | A request id that the caller sends stays the same on every retry, also when the client injects request ids
 retries061 | A retryable answer after a redirect starts the call again from its first URL with one retry count
-retries062 | A retry after a wait sends the authentication headers the authenticator gives then
+retries062 | A retry after a wait sends the authentication headers the authenticator gives then | multi
 retries064 | An X-Should-Retry header decides whether an error response is retried
 retries065 | A Retry-After-Ms header in milliseconds wins over Retry-After
 retries066 | With an idempotency header named in the transport options, a call whose method is not GET, HEAD, OPTIONS or TRACE and that carries no such header is sent with one generated key, and every retry of the call sends the same key

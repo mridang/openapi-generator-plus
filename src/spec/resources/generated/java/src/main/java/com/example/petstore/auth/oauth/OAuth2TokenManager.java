@@ -374,7 +374,8 @@ public class OAuth2TokenManager {
    */
   private Map<String, String> withHeldRefreshToken(Map<String, String> params) {
     boolean held = refreshToken != null && !refreshToken.isEmpty();
-    if (!"refresh_token".equals(params.get("grant_type")) || (!held && !revoked)) {
+    boolean given = !params.getOrDefault("refresh_token", "").isEmpty();
+    if (!"refresh_token".equals(params.get("grant_type")) || (!held && given && !revoked)) {
       return params;
     }
     if (!held) {
