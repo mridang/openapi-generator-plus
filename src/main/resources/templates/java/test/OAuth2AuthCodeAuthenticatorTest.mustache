@@ -907,4 +907,32 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         assertTrue(first.matches("[A-Za-z0-9_-]{43}"), first);
         assertNotEquals(first, second);
     }
+
+    @Test
+    @Tag("authoauthtwoauthcode950")
+    @DisplayName("a restored token needs no code exchange and a revoked one needs a new one")
+    void restoredTokenNeedsNoCodeExchangeAndARevokedOneNeedsANewOne() {
+        List<String> bodies = new java.util.ArrayList<>();
+        ApiClient client = (method, url, headers, body) -> {
+            bodies.add(String.valueOf(body));
+            return new ApiHttpResponse(200, bodies.size() == 1
+                    ? "{\"access_token\":\"tok2\",\"refresh_token\":\"ref2\",\"expires_in\":3600}" : "",
+                    ApiHttpResponse.ResponseHeaders.empty());
+        };
+        OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
+        auth.setApiClient(client);
+        auth.restoreToken(new OAuth2Token(new {{invokerPackage}}.{{secretTypeName}}(""),
+                new {{invokerPackage}}.{{secretTypeName}}("ref1"), null, List.of()));
+        List<OAuth2Token> saved = new java.util.ArrayList<>();
+        auth.setTokenListener(saved::add);
+
+        assertEquals(Map.of("Authorization", "Bearer tok2"), auth.getAuthHeaders());
+        assertEquals("ref2", java.util.Objects.requireNonNull(saved.get(0).refreshToken()).expose());
+        auth.revokeToken("https://auth.example.com/revoke");
+
+        assertEquals("client_id=my-client-id&client_secret=my-client-secret"
+                + "&token=ref2&token_type_hint=refresh_token", bodies.get(1));
+        IllegalStateException after = assertThrowsExactly(IllegalStateException.class, auth::getAuthHeaders);
+        assertEquals("Must call exchangeCode() before making API requests", after.getMessage());
+    }
 }

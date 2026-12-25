@@ -1558,4 +1558,36 @@ class OpenIdConnectAuthenticatorTest {
     firstCaller.join();
     waiter.join();
   }
+
+  @Test
+  @Tag("authoidc950")
+  @DisplayName(
+      "a token restored before the first discovery needs no code exchange and a revoked one needs a"
+          + " new one")
+  void tokenRestoredBeforeTheFirstDiscoveryNeedsNoCodeExchangeAndARevokedOneNeedsANewOne() {
+    List<String> bodies = new java.util.ArrayList<>();
+    ApiClient client =
+        (method, url, headers, body) -> {
+          bodies.add(String.valueOf(body));
+          return new ApiHttpResponse(
+              200,
+              bodies.size() == 1 ? DISCOVERY_RESPONSE : "",
+              ApiHttpResponse.ResponseHeaders.empty());
+        };
+    OpenIdConnectAuthenticator auth = createAuthenticator();
+    auth.setApiClient(client);
+    auth.restoreToken(
+        new OAuth2Token(new com.example.petstore.SecretString("saved"), null, null, List.of()));
+
+    assertEquals(Map.of("Authorization", "Bearer saved"), auth.getAuthHeaders());
+    auth.revokeToken("https://auth.example.com/revoke");
+
+    assertEquals(
+        "client_id=my-client-id&client_secret=my-client-secret"
+            + "&token=saved&token_type_hint=access_token",
+        bodies.get(1));
+    IllegalStateException after =
+        assertThrowsExactly(IllegalStateException.class, auth::getAuthHeaders);
+    assertEquals("Must call exchangeCode() before making API requests", after.getMessage());
+  }
 }

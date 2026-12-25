@@ -204,15 +204,6 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
   }
 
   /**
-   * The token manager that owns this authenticator's session.
-   *
-   * @return the token manager
-   */
-  OAuth2TokenManager tokenManager() {
-    return tokenManager;
-  }
-
-  /**
    * Take over the pending PKCE verifier of the authenticator this one replaces, so an OpenID
    * Connect rediscovery between the authorization URL and the code exchange does not lose it.
    *
@@ -303,6 +294,53 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
     if (verifier != null) {
       pkceVerifier.compareAndSet(verifier, null);
     }
+  }
+
+  /**
+   * Set fields to add to every token request, refreshes included, such as the {@code audience} some
+   * servers require. A field the grant itself sends keeps its value.
+   *
+   * @param tokenParams the fields by name
+   */
+  public void setTokenParams(Map<String, String> tokenParams) {
+    tokenManager.setTokenParams(tokenParams);
+  }
+
+  /**
+   * Set the function told of every token this authenticator obtains, by a grant or a refresh, so
+   * that it can be saved for a later process. An error it throws fails the call that obtained the
+   * token; the token is kept. It must not call the authenticator.
+   *
+   * @param tokenListener the listener, or {@code null} to remove it
+   */
+  public void setTokenListener(@Nullable java.util.function.Consumer<OAuth2Token> tokenListener) {
+    tokenManager.setTokenListener(tokenListener);
+  }
+
+  /**
+   * Use a token saved earlier, as if the authenticator had obtained it itself. No code exchange is
+   * needed then.
+   *
+   * @param token the saved token
+   */
+  public void restoreToken(OAuth2Token token) {
+    tokenManager.restoreToken(token);
+  }
+
+  /**
+   * Revoke the held tokens (RFC 7009) and forget them, for a sign-out: a new code must be exchanged
+   * before the next request. It sends the refresh token, which ends its access tokens too, or the
+   * access token when there is no refresh token.
+   *
+   * @param revocationUrl the revocation endpoint URL
+   * @throws com.example.petstore.errors.OAuth2ServerException if the server refuses; the token is
+   *     then kept
+   */
+  public void revokeToken(String revocationUrl) {
+    tokenManager.revokeToken(
+        revocationUrl,
+        Map.of("client_id", clientId, "client_secret", clientSecret.expose()),
+        Map.of());
   }
 
   /**

@@ -79,6 +79,10 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
   private volatile Clock clock = new SystemClock();
 
   @Nullable private OAuth2AuthorizationCodeAuthenticator delegate;
+
+  /** The session of the user, which outlives every delegate. */
+  private final OAuth2TokenManager tokenManager = new OAuth2TokenManager();
+
   @Nullable private String discoveredEndpoints;
   private Instant discoveryExpiry = Instant.EPOCH;
 
@@ -147,6 +151,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     try {
       this.apiClient = apiClient;
       this.clock = apiClient == null ? new SystemClock() : apiClient.clock();
+      tokenManager.setApiClient(apiClient);
     } finally {
       lock.unlock();
     }
@@ -215,7 +220,8 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
                 authorizationEndpoint,
                 tokenEndpoint,
                 redirectUri,
-                scopes);
+                scopes,
+                tokenManager);
       } else if (!endpoints.equals(discoveredEndpoints)) {
         OAuth2AuthorizationCodeAuthenticator previous = current;
         current =
@@ -227,7 +233,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
                 tokenEndpoint,
                 redirectUri,
                 scopes,
-                previous.tokenManager());
+                tokenManager);
         /* A PKCE verifier issued with an authorization URL must still be
          * there when the code comes back after a rediscovery. */
         current.adoptPkceVerifierFrom(previous);
@@ -469,6 +475,53 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     byte[] bytes = new byte[32];
     RANDOM.nextBytes(bytes);
     return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+  }
+
+  /**
+   * Set fields to add to every token request, refreshes included, such as the {@code audience} some
+   * servers require. A field the grant itself sends keeps its value.
+   *
+   * @param tokenParams the fields by name
+   */
+  public void setTokenParams(Map<String, String> tokenParams) {
+    tokenManager.setTokenParams(tokenParams);
+  }
+
+  /**
+   * Set the function told of every token this authenticator obtains, by a grant or a refresh, so
+   * that it can be saved for a later process. An error it throws fails the call that obtained the
+   * token; the token is kept. It must not call the authenticator.
+   *
+   * @param tokenListener the listener, or {@code null} to remove it
+   */
+  public void setTokenListener(@Nullable java.util.function.Consumer<OAuth2Token> tokenListener) {
+    tokenManager.setTokenListener(tokenListener);
+  }
+
+  /**
+   * Use a token saved earlier, as if the authenticator had obtained it itself. No code exchange is
+   * needed then.
+   *
+   * @param token the saved token
+   */
+  public void restoreToken(OAuth2Token token) {
+    tokenManager.restoreToken(token);
+  }
+
+  /**
+   * Revoke the held tokens (RFC 7009) and forget them, for a sign-out: a new code must be exchanged
+   * before the next request. It sends the refresh token, which ends its access tokens too, or the
+   * access token when there is no refresh token.
+   *
+   * @param revocationUrl the revocation endpoint URL
+   * @throws com.example.petstore.errors.OAuth2ServerException if the server refuses; the token is
+   *     then kept
+   */
+  public void revokeToken(String revocationUrl) {
+    tokenManager.revokeToken(
+        revocationUrl,
+        Map.of("client_id", clientId, "client_secret", clientSecret.expose()),
+        Map.of());
   }
 
   /**

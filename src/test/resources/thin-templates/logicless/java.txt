@@ -32,6 +32,7 @@ template java/auth/challenge_authenticator.mustache
 template java/auth/digest_authenticator.mustache
 template java/auth/http_aware_authenticator.mustache
 template java/auth/oauth/client_auth_method.mustache
+template java/auth/oauth/oauth2_token.mustache
 template java/auth/oauth/oauth2_auth_code_authenticator.mustache
 template java/auth/oauth/oauth2_client_credentials_authenticator.mustache
 template java/auth/oauth/oauth2_device_authorization_authenticator.mustache
