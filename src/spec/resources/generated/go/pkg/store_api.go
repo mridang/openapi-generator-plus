@@ -408,7 +408,7 @@ var _ StoreApiInterface = (*StoreApi)(nil)
 // AUDITR153 Checks the ticket audit log
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/tickets/audits
 func (a *StoreApi) AUDITR153(ctx context.Context, callOptions ...RequestOption) error {
@@ -493,7 +493,7 @@ func (a *StoreApi) AUDITR153AsRequest(ctx context.Context, callOptions ...Reques
 // AuditShelves Audit the shelves, answering with the slots or with a task that was accepted
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/shelf-audit
 func (a *StoreApi) AuditShelves(ctx context.Context, callOptions ...RequestOption) (*AuditShelvesResponse, error) {
@@ -688,7 +688,7 @@ func (a *StoreApi) AuditShelvesWithStreamingResponse(ctx context.Context, callOp
 // CountShelves Count the shelves, answering with the counts or with a task that was accepted
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/shelf-count
 func (a *StoreApi) CountShelves(ctx context.Context, callOptions ...RequestOption) (*CountShelvesResponse, error) {
@@ -883,7 +883,7 @@ func (a *StoreApi) CountShelvesWithStreamingResponse(ctx context.Context, callOp
 // CreateAccount Create an account
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /store/account
 func (a *StoreApi) CreateAccount(ctx context.Context, account Account, callOptions ...RequestOption) (*Account, error) {
@@ -984,7 +984,7 @@ func (a *StoreApi) CreateAccountWithHTTPInfo(ctx context.Context, account Accoun
 
 /* createAccountParams checks the arguments of CreateAccount and describes its call. */
 func (a *StoreApi) createAccountParams(ctx context.Context, account Account, callOptions []RequestOption) (*invokeApiParams, error) {
-	settings, err := newCallSettings(callOptions)
+	settings, err := newCallSettings(callOptions, WithMaxRetries(0))
 	if err != nil {
 		return nil, err
 	}
@@ -1050,7 +1050,7 @@ func (a *StoreApi) CreateAccountWithStreamingResponse(ctx context.Context, accou
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param orderId: ID of the order to delete (required)
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -1153,7 +1153,7 @@ func (a *StoreApi) DeleteOrderAsRequest(ctx context.Context, orderId int64, call
 // ExportOrderLinesStream Exports every order as JSON Lines, with an item schema beside the array schema
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithIdleTimeout and WithMaxEventBytes)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry, WithIdleTimeout and WithMaxEventBytes)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
@@ -1221,7 +1221,7 @@ func (a *StoreApi) ExportOrderLinesStreamAsRequest(ctx context.Context, callOpti
 // ExportOrderPartsStream Exports every order as a multipart/mixed body, one order per part
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithIdleTimeout and WithMaxEventBytes)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry, WithIdleTimeout and WithMaxEventBytes)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
@@ -1289,7 +1289,7 @@ func (a *StoreApi) ExportOrderPartsStreamAsRequest(ctx context.Context, callOpti
 // ExportOrdersStream Exports every order as JSON Lines
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithIdleTimeout and WithMaxEventBytes)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry, WithIdleTimeout and WithMaxEventBytes)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
@@ -1357,7 +1357,7 @@ func (a *StoreApi) ExportOrdersStreamAsRequest(ctx context.Context, callOptions 
 // ExportOrdersSequenceStream Exports every order as a JSON text sequence
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithIdleTimeout and WithMaxEventBytes)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry, WithIdleTimeout and WithMaxEventBytes)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
@@ -1425,7 +1425,7 @@ func (a *StoreApi) ExportOrdersSequenceStreamAsRequest(ctx context.Context, call
 // ExportShelves Export the shelves, answering with the file or with the receipt of an export that was accepted
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/shelf-export
 func (a *StoreApi) ExportShelves(ctx context.Context, callOptions ...RequestOption) (*ExportShelvesResponse, error) {
@@ -1620,7 +1620,7 @@ func (a *StoreApi) ExportShelvesWithStreamingResponse(ctx context.Context, callO
 // FollowOrders Returns the latest order change, or streams the changes as server-sent events
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/orders/feed
 func (a *StoreApi) FollowOrders(ctx context.Context, callOptions ...RequestOption) (*Order, error) {
@@ -1786,7 +1786,7 @@ func (a *StoreApi) FollowOrdersWithStreamingResponse(ctx context.Context, callOp
 // FollowOrdersStream Returns the latest order change, or streams the changes as server-sent events
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
@@ -1856,7 +1856,7 @@ func (a *StoreApi) FollowOrdersStreamAsRequest(ctx context.Context, callOptions 
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/audit
 func (a *StoreApi) GetAuditTrail(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -2023,7 +2023,7 @@ func (a *StoreApi) GetAuditTrailWithStreamingResponse(ctx context.Context, optio
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/by-swatch/{pathSwatch}
 func (a *StoreApi) GetBySwatch(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*Category, error) {
@@ -2221,7 +2221,7 @@ func (a *StoreApi) GetBySwatchWithStreamingResponse(ctx context.Context, pathSwa
 // GetDefaults Returns a model exercising schema defaults on deserialize.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/defaults
 func (a *StoreApi) GetDefaults(ctx context.Context, callOptions ...RequestOption) (*Defaults, error) {
@@ -2387,7 +2387,7 @@ func (a *StoreApi) GetDefaultsWithStreamingResponse(ctx context.Context, callOpt
 // GetDepartment Returns a department (mutual-recursion codegen fixture).
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/department
 func (a *StoreApi) GetDepartment(ctx context.Context, callOptions ...RequestOption) (*Department, error) {
@@ -2553,7 +2553,7 @@ func (a *StoreApi) GetDepartmentWithStreamingResponse(ctx context.Context, callO
 // GetGroupedCategories Returns categories grouped into an array of string-keyed maps.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/grouped-categories
 func (a *StoreApi) GetGroupedCategories(ctx context.Context, callOptions ...RequestOption) ([]map[string]Category, error) {
@@ -2720,7 +2720,7 @@ func (a *StoreApi) GetGroupedCategoriesWithStreamingResponse(ctx context.Context
 // GetInventory Returns pet inventories by status
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/inventory
 func (a *StoreApi) GetInventory(ctx context.Context, callOptions ...RequestOption) (map[string]int32, error) {
@@ -2889,7 +2889,7 @@ func (a *StoreApi) GetInventoryWithStreamingResponse(ctx context.Context, callOp
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/ledgers/{accountId}/{path}
 func (a *StoreApi) GetLedgerEntry(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -3092,7 +3092,7 @@ func (a *StoreApi) GetLedgerEntryWithStreamingResponse(ctx context.Context, acco
 // GetMatrix Returns a matrix as an array of integer arrays.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/matrix
 func (a *StoreApi) GetMatrix(ctx context.Context, callOptions ...RequestOption) ([][]int32, error) {
@@ -3261,7 +3261,7 @@ func (a *StoreApi) GetMatrixWithStreamingResponse(ctx context.Context, callOptio
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param memoId: The memo to address (required)
 // param server: The server to send the request to, or nil for the default.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 // Example for `memoId` — Example: m1
 //
 // Response 200 example: A short memo
@@ -3457,7 +3457,7 @@ func (a *StoreApi) GetMemoWithStreamingResponse(ctx context.Context, memoId stri
 // GetNativeAmount Reads one exact decimal as the whole response body.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/native-values/amount
 func (a *StoreApi) GetNativeAmount(ctx context.Context, callOptions ...RequestOption) (*decimal.Decimal, error) {
@@ -3624,7 +3624,7 @@ func (a *StoreApi) GetNativeAmountWithStreamingResponse(ctx context.Context, cal
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/native-values
 func (a *StoreApi) GetNativeValues(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*NativeValues, error) {
@@ -3845,7 +3845,7 @@ func (a *StoreApi) GetNativeValuesWithStreamingResponse(ctx context.Context, opt
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param orderId: ID of order to return (required)
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -4030,7 +4030,7 @@ func (a *StoreApi) GetOrderByIdWithStreamingResponse(ctx context.Context, orderI
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/order/by-tracking/{trackingId}
 func (a *StoreApi) GetOrderByTrackingId(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*Order, error) {
@@ -4232,7 +4232,7 @@ func (a *StoreApi) GetOrderByTrackingIdWithStreamingResponse(ctx context.Context
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/stock-item
 func (a *StoreApi) GetStockItem(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*StockItem, error) {
@@ -4407,7 +4407,7 @@ func (a *StoreApi) GetStockItemWithStreamingResponse(ctx context.Context, option
 // GetSwatch Returns a bare enum (value-type response codegen fixture).
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/swatch
 func (a *StoreApi) GetSwatch(ctx context.Context, callOptions ...RequestOption) (*Swatch, error) {
@@ -4573,7 +4573,7 @@ func (a *StoreApi) GetSwatchWithStreamingResponse(ctx context.Context, callOptio
 // GetSwatchGroups Returns swatches grouped as an array of string-keyed enum maps.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/swatch-groups
 func (a *StoreApi) GetSwatchGroups(ctx context.Context, callOptions ...RequestOption) ([]map[string]Swatch, error) {
@@ -4740,7 +4740,7 @@ func (a *StoreApi) GetSwatchGroupsWithStreamingResponse(ctx context.Context, cal
 // GetTimestampGroups Returns timestamps grouped as an array of string-keyed maps.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/timestamp-groups
 func (a *StoreApi) GetTimestampGroups(ctx context.Context, callOptions ...RequestOption) ([]map[string]DateTime, error) {
@@ -4907,7 +4907,7 @@ func (a *StoreApi) GetTimestampGroupsWithStreamingResponse(ctx context.Context, 
 // GetTree Returns a self-referential tree (recursive-type codegen fixture)
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/tree
 func (a *StoreApi) GetTree(ctx context.Context, callOptions ...RequestOption) (*TreeNode, error) {
@@ -5074,7 +5074,7 @@ func (a *StoreApi) GetTreeWithStreamingResponse(ctx context.Context, callOptions
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Response 200 example: Example
 // {"accept":"*/*"}
@@ -5280,7 +5280,7 @@ func (a *StoreApi) GetWorkspaceWithStreamingResponse(ctx context.Context, quote 
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param memoId: The memo whose revisions are read or changed (required)
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 // Example for `memoId` — Example: m1
 //
 // HEAD /store/memos/{memoId}/revisions
@@ -5380,7 +5380,7 @@ func (a *StoreApi) HeadMemoAsRequest(ctx context.Context, memoId string, callOpt
 // ListNativeAmounts Reads a list of exact decimals as the whole response body.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/native-values/amounts
 func (a *StoreApi) ListNativeAmounts(ctx context.Context, callOptions ...RequestOption) ([]decimal.Decimal, error) {
@@ -5548,7 +5548,7 @@ func (a *StoreApi) ListNativeAmountsWithStreamingResponse(ctx context.Context, c
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/account/lookup
 func (a *StoreApi) LookupAccount(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (*Account, error) {
@@ -5737,7 +5737,7 @@ func (a *StoreApi) LookupAccountWithStreamingResponse(ctx context.Context, optio
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param memoId: The memo whose revisions are read or changed (required)
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 // Example for `memoId` — Example: m1
 //
 // OPTIONS /store/memos/{memoId}/revisions
@@ -5840,7 +5840,7 @@ func (a *StoreApi) OptionsMemoAsRequest(ctx context.Context, memoId string, call
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param memoId: The memo whose revisions are read or changed (required)
 // param memo: The fields of the memo to change (required)
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 // Example for `memoId` — Example: m1
 //
 // Request body example: A short memo
@@ -6030,7 +6030,7 @@ func (a *StoreApi) PatchMemoWithStreamingResponse(ctx context.Context, memoId st
 // PlaceOrder Place an order for a pet
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -6200,7 +6200,7 @@ func (a *StoreApi) PlaceOrderWithStreamingResponse(ctx context.Context, order *O
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /store/shelf-plan
 func (a *StoreApi) PlanShelves(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*File2, error) {
@@ -6384,7 +6384,7 @@ func (a *StoreApi) PlanShelvesWithStreamingResponse(ctx context.Context, options
 // Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -6583,7 +6583,7 @@ func (a *StoreApi) ReserveStockWithStreamingResponse(ctx context.Context, callOp
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/search
 func (a *StoreApi) SearchStore(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) ([]Order, error) {
@@ -6785,7 +6785,7 @@ func (a *StoreApi) SearchStoreWithStreamingResponse(ctx context.Context, options
 // SubmitAllowance Submit an allowance whose schema uses every validation keyword
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /store/allowance
 func (a *StoreApi) SubmitAllowance(ctx context.Context, allowance Allowance, callOptions ...RequestOption) error {
@@ -6871,7 +6871,7 @@ func (a *StoreApi) SubmitAllowanceAsRequest(ctx context.Context, allowance Allow
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Request body example: A ticket that refers to an external schema URL.
 // The first line of the description and its second line.
@@ -7060,7 +7060,7 @@ func (a *StoreApi) SubmitTicketWithStreamingResponse(ctx context.Context, submit
 // SubmitTicket_0 Submits the last ticket again
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /store/tickets/resubmissions
 func (a *StoreApi) SubmitTicket_0(ctx context.Context, callOptions ...RequestOption) error {
@@ -7145,7 +7145,7 @@ func (a *StoreApi) SubmitTicket_0AsRequest(ctx context.Context, callOptions ...R
 // TicketsSettings Reads the settings of a ticket
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /store/tickets/settings/{ticketCode}
 func (a *StoreApi) TicketsSettings(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*TicketSettings, error) {
@@ -7327,7 +7327,7 @@ func (a *StoreApi) TicketsSettingsWithStreamingResponse(ctx context.Context, tic
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param memoId: The memo whose revisions are read or changed (required)
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 // Example for `memoId` — Example: m1
 //
 // TRACE /store/memos/{memoId}/revisions
@@ -7427,7 +7427,7 @@ func (a *StoreApi) TraceMemoAsRequest(ctx context.Context, memoId string, callOp
 // WatchNoticesStream Streams plain text notices as server-sent events
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
@@ -7495,7 +7495,7 @@ func (a *StoreApi) WatchNoticesStreamAsRequest(ctx context.Context, callOptions 
 // WatchOrderEnvelopesStream Streams order changes as server-sent events whose data is JSON
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
@@ -7564,7 +7564,7 @@ func (a *StoreApi) WatchOrderEnvelopesStreamAsRequest(ctx context.Context, callO
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID)
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.

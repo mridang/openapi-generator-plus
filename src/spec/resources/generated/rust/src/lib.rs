@@ -105,7 +105,9 @@ pub use auth::Authenticator;
 pub use body_source::BodySource;
 pub use built_request::BuiltRequest;
 pub use byte_stream::ByteStream;
-pub use call_hook::{CallCancelled, CallHook, CallInfo, CallObserver, CallOutcome, RetryInfo};
+pub use call_hook::{
+    CallCancelled, CallHook, CallInfo, CallObserver, CallOutcome, RetryInfo, ShouldRetry,
+};
 pub use client::Client;
 pub use client::ClientTrait;
 pub use clock::{Clock, SystemClock};

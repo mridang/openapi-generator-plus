@@ -410,7 +410,7 @@ fun clientWithTransport(authenticator: Authenticator): Client {
 
 ### Retries
 
-`TransportOptions.builder().maxRetries(n)` sets how many times a failed request is sent again (default 2, `0` disables). A network error before a response and a 408, 409, 429 or 5xx (not 501) answer are retried after 0.5 s doubling to 8 s with up to 25% jitter, or the `Retry-After` header (seconds or HTTP date, capped at 60 s). Retries share the single end-to-end `timeout` and are never extended past it; a timeout is not retried. Each retry rebuilds the request headers, and a request whose body is a single-use `BodySource` is never retried.
+`TransportOptions.builder().maxRetries(n)` sets how many times a failed request is sent again (default 2, `0` disables). A network error before a response and a 408, 409, 429 or 5xx (not 501) answer are retried after 0.5 s doubling to 8 s with up to 25% jitter, or the `Retry-After` header (seconds or HTTP date, capped at 60 s). Retries share the single end-to-end `timeout` and are never extended past it; a timeout is not retried. Each retry rebuilds the request headers, and a request whose body is a single-use `BodySource` is never retried. `shouldRetry` in the per-call options is given each failed attempt and the decision of the SDK, and its answer decides for that call. An operation whose document sets `x-fern-retries` with `disabled: true` is sent once.
 
 `TransportOptions.builder().clock(clock)` injects the clock the SDK reads time from and waits on: a `Clock` (by default `SystemClock`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `CallInfo.clock` is the clock the client was built with, so a call hook that needs the start of a call reads it there. `TransportOptions.builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
@@ -509,6 +509,8 @@ The generator finds a paged operation by its names and shape. The operation must
 Operations are `suspend` functions: cancel the calling coroutine or wrap the call in `withTimeout`, and the call raises `kotlinx.coroutines.CancellationException`. `NetworkTimeoutException` is only for the SDK's own `TransportOptions` timeout. A `Job` set with `TransportOptions.builder().cancellationToken(job)` cancels every call of the client: `job.cancel()` aborts the calls in flight and refuses the later ones with a `CancellationException` ("The call was cancelled"). It covers a streamed body for its whole life: cancelling it while the body is open aborts the connection, and the next read raises the same error.
 
 ### Per-call options
+
+`Client(host, defaultQueryParams = map)` sets query parameters for every request; one the call sends itself wins.
 
 Every operation takes an options object, also one with no parameters and no security. It takes `timeout` (milliseconds, one end-to-end budget), `headers` (replace a header of the same name), `maxRetries` (`0` disables), `rawQuery`, `rawBody`, `omitHeaders` and `requestUrl` (see Request controls) for that call only, in place of the client-wide setting. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. For example:
 

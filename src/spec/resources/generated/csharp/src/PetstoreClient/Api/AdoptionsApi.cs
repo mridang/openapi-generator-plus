@@ -55,7 +55,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
     /// <param name="adoption"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Adoption]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -97,7 +97,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
     /// <param name="adoption"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -145,6 +145,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -195,7 +196,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <summary>
     /// Finds Pets by status
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Pet>]]></returns>
     /// <seealso href="https://example.com/docs/filtering">Find out more about filtering</seealso>
@@ -239,7 +240,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <summary>
     /// Finds Pets by status, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <seealso href="https://example.com/docs/filtering">Find out more about filtering</seealso>
@@ -357,6 +358,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -409,7 +411,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.</para>
     /// <param name="adoptionId"> (required)</param>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[AdoptionResult]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -452,7 +454,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.</para>
     /// <param name="adoptionId"> (required)</param>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -548,6 +550,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -600,7 +603,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// </summary>
     /// <param name="adoptionId"> (required)</param>
     /// <param name="body"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -621,7 +624,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// </summary>
     /// <param name="adoptionId"> (required)</param>
     /// <param name="body"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -687,6 +690,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,

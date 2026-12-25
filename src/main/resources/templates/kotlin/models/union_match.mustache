@@ -1,0 +1,22 @@
+
+  /**
+   * Calls the function of the variant this union holds and returns its result. There is one function
+   * per variant, so a variant that the document gains later is a compile error here and never a case
+   * that is silently missed. The first declared variant that holds is the one called.
+   *
+{{#matchCases}}
+   * @param on{{name}} called with the held [{{{typeText}}}]
+{{/matchCases}}
+   * @return what the called function returned
+   * @throws IllegalStateException if this union holds no declared variant
+   */
+  inline fun <R> match(
+{{#matchCases}}
+    on{{name}}: ({{{typeText}}}) -> R,
+{{/matchCases}}
+  ): R {
+{{#matchCases}}
+    as{{name}}()?.let { return on{{name}}(it) }
+{{/matchCases}}
+    throw IllegalStateException("The {{classname}} union holds no declared variant")
+  }

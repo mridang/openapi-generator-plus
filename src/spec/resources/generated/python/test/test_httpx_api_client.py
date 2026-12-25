@@ -135,9 +135,18 @@ def _options() -> TransportOptionsBuilder:
     return TransportOptions.builder().async_transport(True).max_retries(0)
 
 
-def _api(client: DefaultApiClient, url: str, token: Optional[str] = None) -> BaseApi:
+def _api(
+    client: DefaultApiClient,
+    url: str,
+    token: Optional[str] = None,
+    query: Optional[Dict[str, Any]] = None,
+) -> BaseApi:
     authenticator = None if token is None else BearerAuthenticator(url, token)
-    return BaseApi(client, Configuration.builder().base_url(url).build(), authenticator)
+    return BaseApi(
+        client,
+        Configuration.builder().base_url(url).default_query_params(query or {}).build(),
+        authenticator,
+    )
 
 
 async def _get(
@@ -212,8 +221,10 @@ class TestTheSameRequest:
             yield b"one"
             yield b"two"
 
-        async def send(client: DefaultApiClient) -> List[Any]:
-            api = _api(client, server.url, "secret")
+        async def send(
+            client: DefaultApiClient, query: Optional[Dict[str, Any]] = None
+        ) -> List[Any]:
+            api = _api(client, server.url, "secret", query)
             await api._request(
                 "GET", "/a%2fb/\u00fc;x=1/it's", {"q": ["a b", "\u00fc&=+"], "n": 1}
             )
@@ -264,13 +275,14 @@ class TestTheSameRequest:
             .compress_requests(True)
             .build()
         )
-        by_httpx = await send(HttpxApiClient(controlled))
-        assert by_httpx == await send(DefaultApiClient(controlled))
+        by_httpx = await send(HttpxApiClient(controlled), {"tenant": "one"})
+        assert by_httpx == await send(DefaultApiClient(controlled), {"tenant": "one"})
         assert ["('X-Team', 'core')" in request for request in by_httpx] == [
             True
         ] * 3 + [False] + [True] * 3
         assert all("('X-Attempt', '1')" in request for request in by_httpx)
         assert "('Content-Encoding', 'gzip')" in by_httpx[1]
+        assert all("tenant=one HTTP/1.1" in request for request in by_httpx)
 
         for client in (HttpxApiClient(_options().build()), DefaultApiClient(plain)):
             with pytest.raises(ValueError, match="Not supported URL scheme ftp"):

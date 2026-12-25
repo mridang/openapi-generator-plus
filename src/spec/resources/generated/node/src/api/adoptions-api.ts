@@ -167,7 +167,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Create an adoption request
    * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    * @param adoption  (required)
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Adoption
    * @throws {ApiException} if fails to make API call
    */
@@ -196,7 +196,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Create an adoption request, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
   async createAdoptionWithHttpInfo(
@@ -285,7 +285,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * @param options.bornAfter Only return pets born on or after this date (optional)
    * @param options.n2ndPage  (optional)
    * @param options.reportDate Reference date for the report (optional)
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Array<Pet>
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -317,7 +317,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Finds Pets by status, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
@@ -463,7 +463,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * @param options The query, header, form and cookie parameters.
    * @param options.maxFee Highest fee in USD the caller will pay (optional)
    * @param options.minFee  (optional)
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return AdoptionResult
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -495,7 +495,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Fetch the decision on an adoption, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -626,7 +626,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Upload the signed adoption contract
    * @param adoptionId  (required)
    * @param body  (required)
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -644,7 +644,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Upload the signed adoption contract, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */

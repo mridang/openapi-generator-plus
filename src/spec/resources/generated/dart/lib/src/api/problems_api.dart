@@ -159,7 +159,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   });
 
   /// Read a fallback, declaring a default response
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `UnexpectedFailureException` on HTTP default with a `UnexpectedFailure` body.
   @override
   Future<Result> getFallback(
@@ -266,6 +266,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -290,7 +291,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read a member, declaring a 404 with a different schema
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `MemberNotFoundException` on HTTP 404 with a `MemberNotFound` body.
   @override
   Future<Result> getMember(String memberId, GetMemberOptions? options) async {
@@ -391,6 +392,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -413,7 +415,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read a project, declaring a 404 with its own schema
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `ProjectNotFoundException` on HTTP 404 with a `ProjectNotFound` body.
   @override
   Future<Result> getProject(
@@ -517,6 +519,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -539,7 +542,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read a range, declaring one schema for every 4XX status
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `RejectedRequestException` on HTTP 4XX with a `RejectedRequest` body.
   @override
   Future<Result> getRange(String rangeId, GetRangeOptions? options) async {
@@ -640,6 +643,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -662,7 +666,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read an upstream, declaring one schema for every 5XX status
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `UpstreamFailureException` on HTTP 5XX with a `UpstreamFailure` body.
   @override
   Future<Result> getUpstream(
@@ -769,6 +773,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -791,7 +796,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Take a lock, declaring one schema under two statuses
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `StateConflictException` on HTTP 409 with a `StateConflict` body.
   /// Throws `StateConflictException` on HTTP 423 with a `StateConflict` body.
   @override
@@ -894,6 +899,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,

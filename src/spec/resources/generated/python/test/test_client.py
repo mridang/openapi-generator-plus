@@ -320,6 +320,7 @@ class TestClientSchemeCredentials:
             "pool_manager",
             "call_hook",
             "clock",
+            "default_query_params",
             "pet_store_basic",
             "admin_basic",
             "archive_digest",
@@ -1540,6 +1541,23 @@ class TestRequest:
         assert str(path.value) == "The path must start with '/' or be an absolute URL"
         assert str(scheme.value) == "The path must start with '/' or be an absolute URL"
         assert server.requests == []
+
+    @pytest.mark.bhv("options972")
+    async def test_the_request_method_sends_the_default_query_parameters_and_lets_its_own_query_win(
+        self,
+    ) -> None:
+        with _Answering() as server:
+            client = self._client(
+                server, default_query_params={"tenant": "one", "version": 2}
+            )
+
+            await client.request("GET", "/x", {"version": 3})
+            await client.request("GET", server.url + "/y")
+
+        assert [sent["path"] for sent in server.requests] == [
+            "/x?version=3&tenant=one",
+            "/y?tenant=one&version=2",
+        ]
 
     @pytest.mark.bhv("options811")
     async def test_the_request_method_reports_the_call_to_the_call_hook_with_the_operation_id_request_and_the_path_as_the_url_template(

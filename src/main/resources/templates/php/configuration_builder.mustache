@@ -21,6 +21,9 @@ final class ConfigurationBuilder
     /** @var bool Whether every request body is checked against its schema's validation keywords. */
     private bool $validateConstraints = false;
 
+    /** @var array<string, mixed> Query parameters added to every API request. */
+    private array $defaultQueryParams = [];
+
     /**
      * Set the base URL for all API requests.
      *
@@ -74,6 +77,23 @@ final class ConfigurationBuilder
     }
 
     /**
+     * Set query parameters that every request carries, for example a tenant or an API version.
+     * A parameter the call sends itself, as a documented parameter or in its raw query, wins over
+     * the default of the same name. The defaults go to every URL the client calls, like a default
+     * header; the OAuth2 token and OpenID Connect discovery requests do not carry them.
+     *
+     * @param array<string, mixed> $params the values by name, sent in the order of the array: a string,
+     *                                     number or boolean, or a list of them (the name repeats); a
+     *                                     null value is left out
+     * @return self this builder
+     */
+    public function defaultQueryParams(array $params): self
+    {
+        $this->defaultQueryParams = array_replace($this->defaultQueryParams, $params);
+        return $this;
+    }
+
+    /**
      * Turn the check of every request body against the validation keywords of
      * its schema on or off. Off by default; when on, a body that breaks one is
      * refused with an \InvalidArgumentException before anything is sent.
@@ -115,6 +135,7 @@ final class ConfigurationBuilder
             defaultHeaders: $this->defaultHeaders,
             callHook: $this->callHook,
             validateConstraints: $this->validateConstraints,
+            defaultQueryParams: $this->defaultQueryParams,
         );
     }
 }

@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Dict, Mapping, Optional
+from typing import Any, Dict, Mapping, Optional
 
 from .call_hook import CallHook
 from .server_configuration import ServerConfiguration
@@ -58,15 +58,28 @@ class Configuration:
     raises ``ValueError``.
     """
 
+    default_query_params: Mapping[str, Any] = field(default_factory=lambda: MappingProxyType({}))
+    """Query parameters added to every request, in the order of the mapping.
+
+    A parameter the call sends itself, as a documented parameter or in its raw
+    query, wins over the default of the same name. The defaults go to every URL
+    the client calls, like a default header; the OAuth2 token and OpenID Connect discovery requests do not
+    carry them. A value is a string, number or boolean, or a list of them (the
+    name repeats); a ``None`` value is left out.
+    """
+
     def __post_init__(self) -> None:
         if not isinstance(self.default_headers, MappingProxyType):
             object.__setattr__(self, 'default_headers', MappingProxyType(dict(self.default_headers)))
+        if not isinstance(self.default_query_params, MappingProxyType):
+            object.__setattr__(self, 'default_query_params', MappingProxyType(dict(self.default_query_params)))
 
     def __repr__(self) -> str:
-        """Redacts credential-bearing default header values."""
+        """Redacts credential-bearing default header and default query parameter values."""
         return (
             f'{type(self).__name__}(base_url={self.base_url!r}, '
-            f'default_headers={_redact_headers(self.default_headers)!r})'
+            f'default_headers={_redact_headers(self.default_headers)!r}, '
+            f'default_query_params={_redact_headers(self.default_query_params)!r})'
         )
 
     @classmethod
@@ -100,6 +113,7 @@ class ConfigurationBuilder:
         self._default_headers: Dict[str, str] = {}
         self._call_hook: Optional[CallHook] = None
         self._validate_constraints: bool = False
+        self._default_query_params: Dict[str, Any] = {}
 
     def base_url(self, base_url: str) -> 'ConfigurationBuilder':
         """Set the base URL for all API requests.
@@ -136,6 +150,25 @@ class ConfigurationBuilder:
             This builder.
         """
         self._default_headers.update(headers)
+        return self
+
+    def default_query_params(self, params: Mapping[str, Any]) -> 'ConfigurationBuilder':
+        """Set query parameters that every request carries, for example a tenant or an API version.
+
+        A parameter the call sends itself, as a documented parameter or in its
+        raw query, wins over the default of the same name. The defaults go to
+        every URL the client calls, like a default header; the OAuth2 token and OpenID Connect discovery
+        requests do not carry them.
+
+        Args:
+            params: The values by name, sent in the order of the mapping: a
+                string, number or boolean, or a list of them (the name
+                repeats). A ``None`` value is left out.
+
+        Returns:
+            This builder.
+        """
+        self._default_query_params.update(params)
         return self
 
     def call_hook(self, hook: Optional[CallHook]) -> 'ConfigurationBuilder':
@@ -198,4 +231,5 @@ class ConfigurationBuilder:
             default_headers=self._default_headers,
             call_hook=self._call_hook,
             validate_constraints=self._validate_constraints,
+            default_query_params=self._default_query_params,
         )

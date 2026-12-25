@@ -198,6 +198,10 @@ class Client implements \PetstoreClient\ClientInterface
      * @param CallHook|null       $callHook         Hook called once around every operation call; it can edit the
      *                                              request headers and observe the outcome, and it fires with a
      *                                              supplied transport too. See {@see CallHook}.
+     * @param array<string, mixed> $defaultQueryParams Query parameters that every request of the client carries, for
+     *                                              example a tenant or an API version: a string, number or boolean,
+     *                                              or a list of them. A parameter the call sends itself under the
+     *                                              same name wins.
      * @throws \InvalidArgumentException when neither an authenticator nor a scheme credential is given
      */
     public function __construct(
@@ -224,7 +228,8 @@ class Client implements \PetstoreClient\ClientInterface
         ?Authenticator $adoptionClientAuth = null,
         ?Authenticator $ssoAuth = null,
         ?Authenticator $partnerAuth = null,
-        ?CallHook $callHook = null
+        ?CallHook $callHook = null,
+        array $defaultQueryParams = []
     ) {
         $schemeAuthenticators = [];
         if ($petStoreBasic instanceof \PetstoreClient\Auth\Authenticator) {
@@ -314,6 +319,7 @@ class Client implements \PetstoreClient\ClientInterface
         $config = Configuration::builder()
             ->baseUrl($hostAuthenticator->getHost())
             ->callHook($callHook)
+            ->defaultQueryParams($defaultQueryParams)
             ->build();
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->requests = new RequestApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
@@ -384,7 +390,8 @@ class Client implements \PetstoreClient\ClientInterface
 
     /**
      * Sends a request to an endpoint the document does not describe. It goes through the same
-     * authentication, default headers, call hook, retries, redirects, timeout and errors as a documented
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * authentication, default headers and query parameters, call hook, retries, redirects, timeout and errors as a documented
      * call, and returns the status, the headers, the raw body and the decoded JSON of the response.
      *
      * @param string                     $method  GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS or TRACE, in any case
@@ -455,6 +462,7 @@ class Client implements \PetstoreClient\ClientInterface
      * @param TransportOptions|null $transportOptions Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).
      * @param ApiClient|null $apiClient Optional custom transport (e.g. a {@see Psr18ApiClient}).
      * @param CallHook|null $callHook Optional hook called once around every operation call.
+     * @param array<string, mixed> $defaultQueryParams Optional query parameters added to every request.
      * @return self Configured client instance.
      */
     public static function withToken(
@@ -462,7 +470,8 @@ class Client implements \PetstoreClient\ClientInterface
         string $accessToken,
         ?TransportOptions $transportOptions = null,
         ?ApiClient $apiClient = null,
-        ?CallHook $callHook = null
+        ?CallHook $callHook = null,
+        array $defaultQueryParams = []
     ): self {
         return new self(
             new BearerAuthenticator($host, $accessToken),
@@ -488,7 +497,8 @@ class Client implements \PetstoreClient\ClientInterface
             null,
             null,
             null,
-            $callHook
+            $callHook,
+            $defaultQueryParams
         );
     }
 
@@ -507,13 +517,15 @@ class Client implements \PetstoreClient\ClientInterface
      * @param TransportOptions|null $transportOptions Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).
      * @param ApiClient|null $apiClient Optional custom transport (e.g. a {@see Psr18ApiClient}).
      * @param CallHook|null $callHook Optional hook called once around every operation call.
+     * @param array<string, mixed> $defaultQueryParams Optional query parameters added to every request.
      * @return self Configured client instance.
      */
     public static function withAuthenticator(
         Authenticator $authenticator,
         ?TransportOptions $transportOptions = null,
         ?ApiClient $apiClient = null,
-        ?CallHook $callHook = null
+        ?CallHook $callHook = null,
+        array $defaultQueryParams = []
     ): self {
         return new self(
             $authenticator,
@@ -539,7 +551,8 @@ class Client implements \PetstoreClient\ClientInterface
             null,
             null,
             null,
-            $callHook
+            $callHook,
+            $defaultQueryParams
         );
     }
 
@@ -561,6 +574,7 @@ class Client implements \PetstoreClient\ClientInterface
      * @param StreamFactoryInterface  $streamFactory    PSR-17 factory used to build request bodies.
      * @param TransportOptions|null   $transportOptions Request-level options (default headers, User-Agent, request id).
      * @param CallHook|null           $callHook         Optional hook called once around every operation call.
+     * @param array<string, mixed> $defaultQueryParams Optional query parameters added to every request.
      * @return self Configured client instance.
      * @throws \InvalidArgumentException when $transportOptions sets a proxy, a CA bundle or disables TLS
      *                                   verification, which the supplied client owns.
@@ -571,7 +585,8 @@ class Client implements \PetstoreClient\ClientInterface
         RequestFactoryInterface $requestFactory,
         StreamFactoryInterface $streamFactory,
         ?TransportOptions $transportOptions = null,
-        ?CallHook $callHook = null
+        ?CallHook $callHook = null,
+        array $defaultQueryParams = []
     ): self {
         $transportOptions ??= TransportOptions::builder()->build();
         $conflicts = $transportOptions->proxy !== null
@@ -608,7 +623,8 @@ class Client implements \PetstoreClient\ClientInterface
             null,
             null,
             null,
-            $callHook
+            $callHook,
+            $defaultQueryParams
         );
     }
 }

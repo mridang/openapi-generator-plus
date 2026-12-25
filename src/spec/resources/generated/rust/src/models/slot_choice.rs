@@ -38,3 +38,19 @@ impl<'de> serde::Deserialize<'de> for SlotChoice {
         ))
     }
 }
+
+impl SlotChoice {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_text_choice: impl FnOnce(&TextChoice) -> R,
+        on_number_choice: impl FnOnce(&NumberChoice) -> R,
+    ) -> R {
+        match self {
+            SlotChoice::TextChoice(value) => on_text_choice(value),
+            SlotChoice::NumberChoice(value) => on_number_choice(value),
+        }
+    }
+}

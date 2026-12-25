@@ -383,6 +383,40 @@ import Testing
         #expect(mockClient.lastHeaders["Preferred-Swatch"] == nil)
     }
 
+    private func storeApi(_ server: LoopbackServer) -> StoreApi {
+        let config = ConfigurationBuilder().baseURL(server.origin).build()
+        return StoreApi(apiClient: DefaultApiClient(), config: config)
+    }
+
+    // bhv: retries976
+    @Test("an operation whose document turns retries off is sent once whatever max retries and shouldRetry say")
+    func testAnOperationWhoseDocumentTurnsRetriesOffIsSentOnceWhateverMaxRetriesAndShouldRetrySay() async throws {
+        let server = try LoopbackServer { _, _ in LoopbackResponse(status: 503, headers: ["Retry-After": "0"]) }
+        defer { server.stop() }
+        let api = storeApi(server)
+        await #expect(throws: ApiException.self) {
+            try await api.createAccount(
+                account: Account(username: "u", password: "p"),
+                options: CreateAccountOptions(maxRetries: 3, shouldRetry: { _, _ in true }))
+        }
+        #expect(server.requests.count == 1)
+    }
+
+    // bhv: retries977
+    @Test("the shouldRetry of the per call options decides for that call only")
+    func testTheShouldRetryOfThePerCallOptionsDecidesForThatCallOnly() async throws {
+        let server = try LoopbackServer { _, _ in LoopbackResponse(status: 503, headers: ["Retry-After": "0"]) }
+        defer { server.stop() }
+        let api = storeApi(server)
+        await #expect(throws: ApiException.self) {
+            try await api.getBySwatch(
+                pathSwatch: .blue, options: GetBySwatchOptions(shouldRetry: { _, _ in false }))
+        }
+        #expect(server.requests.count == 1)
+        await #expect(throws: ApiException.self) { try await api.getBySwatch(pathSwatch: .blue) }
+        #expect(server.requests.count == 4)
+    }
+
     /* An operation under a path item that declares its own servers is sent to the server chosen from them. */
     // bhv: servers031
     @Test("an operation under a path item with its own servers is sent to a server chosen from them")

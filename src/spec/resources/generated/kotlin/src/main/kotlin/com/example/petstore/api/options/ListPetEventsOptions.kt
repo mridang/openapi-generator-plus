@@ -49,12 +49,20 @@ class ListPetEventsOptions(
      * port) of the base URL. On a `Pages` method the URL is the first page.
      */
     val requestUrl: String? = null,
+    /**
+     * Decides for this call only whether a failed attempt is sent again. It is asked before each
+     * retry that is still possible, with the attempt that failed and whether the SDK would retry it
+     * by its own rule, and its answer decides: `false` stops, `true` retries. It is not asked when no
+     * retry is left, when the body can be sent only once, when the timeout leaves no time for the
+     * wait, or after a timeout or a 401. What it throws ends the call. Null keeps the SDK's own rule.
+     */
+    val shouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = null,
 ) {
     /**
      * Returns a copy of these options with the given values: every parameter, the timeout, the retry
-     * count, the headers, the raw query, the raw body, the omitted headers and the request URL keep the
-     * value they have here unless a new one is passed. A paged list uses it to send each page with its own
-     * cursor and leaves the caller's options untouched.
+     * count, the headers, the raw query, the raw body, the omitted headers, the request URL and the retry
+     * decision keep the value they have here unless a new one is passed. A paged list uses it to send each
+     * page with its own cursor and leaves the caller's options untouched.
      */
     internal fun copy(
         since: String? = this.since,
@@ -65,6 +73,7 @@ class ListPetEventsOptions(
         rawBody: Map<String, Any?>? = this.rawBody,
         omitHeaders: List<String>? = this.omitHeaders,
         requestUrl: String? = this.requestUrl,
+        shouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = this.shouldRetry,
     ): ListPetEventsOptions =
         ListPetEventsOptions(
             since = since,
@@ -75,5 +84,6 @@ class ListPetEventsOptions(
             rawBody = rawBody,
             omitHeaders = omitHeaders,
             requestUrl = requestUrl,
+            shouldRetry = shouldRetry,
         )
 }

@@ -482,3 +482,6 @@ loop plainCalls
 loop feedCalls
 loop downloadCalls
 loop vendorExtensions.dartOp.httpInfoSummaryDocs
+loop vendorExtensions.dartModel.matches
+loop matchCases
+template dart/models/union_match.mustache

@@ -349,6 +349,13 @@ public final class PythonOperationView {
         return when(rawBodiesFlag());
     }
 
+    /** The retry count that wins over the options of the call, 0 when the document turns retries off (D1102). */
+    public List<String> maxRetriesArgument() {
+        final Object view = operation.vendorExtensions.get("decided");
+        return OptionalBlock.of(
+                view instanceof DecidedOperationView decided && decided.callNeverRetries() ? "0" : null);
+    }
+
     /** The item type argument of a typed stream, as one item or none. */
     public List<String> streamItemArgument() {
         return OptionalBlock.of(streamTyped() ? Objects.toString(decorators.get("streamItem"), "") : null);

@@ -365,7 +365,7 @@ func makeClient(authenticator: any Authenticator) throws -> Client {
 
 ### Retries
 
-Failed calls are retried automatically: `TransportOptions.builder().maxRetries(n)` sets the count (default 2, `0` disables). The SDK retries network errors that happened before a response and statuses 408, 409, 429 and 500 to 599 except 501, waiting 0.5 s doubling to 8 s with 25% jitter or the server's `Retry-After` (seconds or HTTP date, capped at 60 s). The `timeout` stays the one end-to-end budget, a single-use `BodySource` is never retried, and each retry re-applies the authentication headers.
+Failed calls are retried automatically: `TransportOptions.builder().maxRetries(n)` sets the count (default 2, `0` disables). The SDK retries network errors that happened before a response and statuses 408, 409, 429 and 500 to 599 except 501, waiting 0.5 s doubling to 8 s with 25% jitter or the server's `Retry-After` (seconds or HTTP date, capped at 60 s). The `timeout` stays the one end-to-end budget, a single-use `BodySource` is never retried, and each retry re-applies the authentication headers. `shouldRetry` in the per-call options is given each failed attempt and the decision of the SDK, and its answer decides for that call. An operation whose document sets `x-fern-retries` with `disabled: true` is sent once.
 
 `TransportOptionsBuilder().idempotencyHeader("Idempotency-Key")` (off by default) adds one generated key to every call whose method is not GET, HEAD, OPTIONS or TRACE; every retry of the call sends the same value, and a key you send yourself is kept.
 
@@ -468,7 +468,9 @@ Cancel the Swift `_Concurrency.Task` that made the call and the call throws `Can
 
 ### Per-call options
 
-An operation's options struct also takes `timeout` (milliseconds, greater than zero), `maxRetries` (`0` turns retries off), `headers`, `omitHeaders`, `rawBody`, `rawQuery` and `requestUrl` for that call alone; a `nil` keeps the transport's setting. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. Every operation takes an options struct as its last argument, even one with no parameters and no security requirement, so each call can carry them.
+`Client(authenticator: authenticator, defaultQueryParams: map)` sets query parameters for every request; one the call sends itself wins.
+
+An operation's options struct also takes `timeout` (milliseconds, greater than zero), `maxRetries` (`0` turns retries off), `headers`, `omitHeaders`, `rawBody`, `rawQuery`, `requestUrl` and `shouldRetry` for that call alone; a `nil` keeps the transport's setting. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. Every operation takes an options struct as its last argument, even one with no parameters and no security requirement, so each call can carry them.
 
 ### Undocumented fields and endpoints
 

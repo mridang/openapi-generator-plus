@@ -45,6 +45,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
   SerializationException,
+  ServiceUnavailableException,
   UnauthorizedException,
   UnprocessableEntityException,
 } from "../../src/errors/index.js";
@@ -1062,6 +1063,63 @@ describe("StoreApi named-enum parameters", () => {
     } finally {
       server.close();
     }
+  });
+});
+
+describe("StoreApi retries of one call", () => {
+  let hits: number;
+  let server: http.Server;
+  let store: StoreApi;
+
+  /* A server that answers 503 to every request and counts them. */
+  beforeEach(async () => {
+    hits = 0;
+    server = http.createServer((req, res) => {
+      hits++;
+      req.resume();
+      req.on("end", () => {
+        res.writeHead(503, { "Retry-After": "0" });
+        res.end();
+      });
+    });
+    await new Promise<void>((resolve) =>
+      server.listen(0, "127.0.0.1", resolve),
+    );
+    const { port } = server.address() as { port: number };
+    store = new StoreApi(
+      new DefaultApiClient(),
+      Configuration.builder().baseUrl(`http://127.0.0.1:${port}`).build(),
+    );
+  });
+
+  afterEach(async () => {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  });
+
+  // bhv: retries976
+  test("an operation whose document turns retries off is sent once whatever max retries and shouldRetry say", async () => {
+    const account = new Account({
+      username: "u",
+      password: new SecretString("p"),
+    });
+
+    await expect(
+      store.createAccount(account, { maxRetries: 3, shouldRetry: () => true }),
+    ).rejects.toThrow(ServiceUnavailableException);
+    expect(hits).toBe(1);
+  });
+
+  // bhv: retries977
+  test("the shouldRetry of the per call options decides for that call only", async () => {
+    await expect(
+      store.getBySwatch(Swatch.Blue, undefined, { shouldRetry: () => false }),
+    ).rejects.toThrow(ServiceUnavailableException);
+    expect(hits).toBe(1);
+    await expect(store.getBySwatch(Swatch.Blue)).rejects.toThrow(
+      ServiceUnavailableException,
+    );
+    expect(hits).toBe(4);
   });
 });
 

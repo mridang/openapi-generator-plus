@@ -314,7 +314,7 @@ const client = new {{clientClassName}}(authenticator, transport);
 
 ### Retries
 
-`TransportOptions.builder().maxRetries(n)` sets the automatic retries (default `2`, `0` disables them). A request is retried after a network error before any response and after a `408`, `409`, `429` or `5xx` other than `501`, waiting 0.5 s doubling to 8 s with up to 25% jitter or the server's `Retry-After` (at most 60 s). The retries share the single `timeout` and stop when the call is cancelled; each one rebuilds the headers and asks the authenticator again; a single-use `BodySource` is never retried.
+`TransportOptions.builder().maxRetries(n)` sets the automatic retries (default `2`, `0` disables them). A request is retried after a network error before any response and after a `408`, `409`, `429` or `5xx` other than `501`, waiting 0.5 s doubling to 8 s with up to 25% jitter or the server's `Retry-After` (at most 60 s). The retries share the single `timeout` and stop when the call is cancelled; each one rebuilds the headers and asks the authenticator again; a single-use `BodySource` is never retried. `shouldRetry` in the per-call options is given each failed attempt and the decision of the SDK, and its answer decides for that call. An operation whose document sets `x-fern-retries` with `disabled: true` is sent once.
 
 `TransportOptions.builder().idempotencyHeader('{{{idempotency.exampleHeader}}}')` (off by default) adds one generated key to every call whose method is not {{{idempotency.safeMethodsText}}}; every retry of the call sends the same value, and a key you send yourself is kept.
 
@@ -469,7 +469,9 @@ async function {{nickname}}Cancelled(client: {{clientClassName}}, authenticator:
 
 ### Per-call options
 
-Every operation takes a trailing `RequestOptions` object: `{ signal?, timeout?, maxRetries?, headers?, omitHeaders?, rawQuery?, rawBody?, requestUrl? }`. `timeout` (positive milliseconds, or `null` to wait indefinitely) and `maxRetries` (a non-negative integer) replace the transport's values for that call; `headers` are extra request headers that replace a client default or operation header of the same name but never the authentication headers. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An invalid value throws a `TypeError` before the request is sent.
+`new {{clientClassName}}(authenticator, undefined, { defaultQueryParams })` sets query parameters for every request; one the call sends itself wins.
+
+Every operation takes a trailing `RequestOptions` object: `{ signal?, timeout?, maxRetries?, headers?, omitHeaders?, rawQuery?, rawBody?, requestUrl?, shouldRetry? }`. `timeout` (positive milliseconds, or `null` to wait indefinitely) and `maxRetries` (a non-negative integer) replace the transport's values for that call; `headers` are extra request headers that replace a client default or operation header of the same name but never the authentication headers. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An invalid value throws a `TypeError` before the request is sent.
 
 ### Undocumented fields and endpoints
 

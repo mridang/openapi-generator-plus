@@ -72,6 +72,29 @@ public struct DossierSeconds: Codable, @unchecked Sendable {
     return _values.lazy.compactMap { $0 as? Double }.first
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onDouble: Called with a `Double`.
+  ///   - onDouble2: Called with a `Double`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onDouble: (Double) throws -> R,
+    onDouble2: (Double) throws -> R
+  ) rethrows -> R {
+    if let value = asDouble {
+      return try onDouble(value)
+    }
+    if let value = asDouble2 {
+      return try onDouble2(value)
+    }
+    preconditionFailure("The DossierSeconds union holds no declared variant")
+  }
+
   public init(from decoder: Decoder) throws {
     let container = try decoder.singleValueContainer()
     let data = try container.decode(AnyCodable.self)

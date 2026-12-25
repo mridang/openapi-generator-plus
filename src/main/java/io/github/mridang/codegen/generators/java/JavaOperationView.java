@@ -171,9 +171,25 @@ public final class JavaOperationView {
         return call().callPassesSettings() ? "callTimeout" : "null";
     }
 
-    /** The retry argument of a call: the call's own count, or null when the client's setting applies. */
+    /** The retry argument of a call: the call's own count, or null when the client's setting applies, or 0 when the document turns retries off. */
     public String maxRetriesArgument() {
-        return call().callPassesSettings() ? "callMaxRetries" : "null";
+        if (call().callPassesSettings()) {
+            return "callMaxRetries";
+        }
+        return call().callNeverRetries() ? "0" : "null";
+    }
+
+    /** The retry count a call reads from its options, or 0 when the document turns its retries off. */
+    public String maxRetriesValue() {
+        if (call().callNeverRetries()) {
+            return "0";
+        }
+        return call().callOptionsOptional() ? "options != null ? options.maxRetries() : null" : "options.maxRetries()";
+    }
+
+    /** The retry decision argument of a call: the caller's own, or null when the SDK's rule applies. */
+    public String shouldRetryArgument() {
+        return call().callPassesSettings() ? "callShouldRetry" : "null";
     }
 
     /** The raw query argument of a call: the call's own query, or null when the client's setting applies. */

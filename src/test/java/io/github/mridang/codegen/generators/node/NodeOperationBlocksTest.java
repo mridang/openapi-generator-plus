@@ -218,6 +218,15 @@ class NodeOperationBlocksTest {
     }
 
     @Test
+    void anOperationWhoseDocumentTurnsRetriesOffIsSentOnce() {
+        final CodegenOperation once = new CodegenOperation();
+        once.vendorExtensions.put("decided", new DecidedOperationView(once, key -> null));
+        once.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+        assertEquals(": { ...requestOptions, maxRetries: 0 }", view(once, Map.of()).get("optionsAlias"));
+        assertEquals(": { ...streamOptions, maxRetries: 0 }", view(once, Map.of("streamOnly", true)).get("optionsAlias"));
+    }
+
+    @Test
     void onlyABufferedResultIsPassedADecoder() {
         assertEquals(",", view(new CodegenOperation(), Map.of()).get("decoderComma"));
         final Map<String, Object> binary = view(new CodegenOperation(), Map.of("streamsBinary", true));

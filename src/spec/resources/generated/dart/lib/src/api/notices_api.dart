@@ -72,7 +72,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
   });
 
   /// Acknowledge a notice
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -170,6 +170,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -189,7 +190,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
   }
 
   /// Attach an image to the notice board
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> attachNoticeImage(
     BodySource body,
@@ -285,6 +286,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,

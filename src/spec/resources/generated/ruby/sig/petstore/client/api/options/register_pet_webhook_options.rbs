@@ -16,7 +16,8 @@ module Petstore::Client
         attr_reader raw_body: Hash[String, untyped]?
         attr_reader omit_headers: Array[String]?
         attr_reader request_url: String?
-        def initialize: (callback_uri: String, url: String, ?filter: untyped?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?, ?omit_headers: Array[String]?, ?request_url: String?) -> void
+        attr_reader should_retry: (^(::Petstore::Client::RetryInfo, bool) -> bool)?
+        def initialize: (callback_uri: String, url: String, ?filter: untyped?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?, ?omit_headers: Array[String]?, ?request_url: String?, ?should_retry: (^(::Petstore::Client::RetryInfo, bool) -> bool)?) -> void
       end
     end
   end

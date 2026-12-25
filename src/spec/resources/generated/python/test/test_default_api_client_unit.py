@@ -279,6 +279,7 @@ class TestDefaultApiClientUnit:
             raw_body = None
             omit_headers = None
             request_url = None
+            should_retry = None
 
         client = DefaultApiClient(
             TransportOptions.builder().default_header("X-Client", "kept").build()

@@ -58,6 +58,7 @@ final class KotlinModelViews {
         out.put("ktMembers", enumeration ? members(view) : List.of());
         out.put("ktNestedEnums", nestedEnums(view));
         variants(out, exclusive || inclusive ? view.variants() : List.of());
+        out.put("ktMatches", matches(view));
         out.put("ktDiscriminatorDoc", comment.apply(view.discriminator() == null ? "" : view.discriminator()));
         out.put("ktMappings", mapped || base ? mappings(view) : List.of());
         out.put("ktUnionMappings", mapped ? unionMappings(view) : List.of());
@@ -84,6 +85,15 @@ final class KotlinModelViews {
         final String parent = view.parent();
         out.put("ktParents", OptionalBlock.of(OptionalBlock.isSet(parent) ? parent : null));
         return out;
+    }
+
+    /**
+     * The {@code match} function of a union (D1103), as a list that is empty for a model that has none:
+     * every variant needs its {@code is} test, which an erased generic type does not have.
+     */
+    static List<Map<String, Object>> matches(DecidedModel view) {
+        final boolean matched = view.matchable() && view.variants().stream().allMatch(DecidedModel.Variant::testable);
+        return matched ? List.of(Map.of("matchCases", view.variants())) : List.of();
     }
 
     /** What the additional properties add to the hash: a map of byte arrays is hashed by content. */

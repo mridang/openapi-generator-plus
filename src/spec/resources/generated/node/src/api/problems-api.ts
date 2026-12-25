@@ -222,7 +222,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a fallback, declaring a default response
    * @param fallbackId  (required)
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws UnexpectedFailureException on HTTP default with a UnexpectedFailure body
@@ -252,7 +252,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a fallback, declaring a default response, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws UnexpectedFailureException on HTTP default with a UnexpectedFailure body
    */
@@ -356,7 +356,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a member, declaring a 404 with a different schema
    * @param memberId  (required)
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws MemberNotFoundException on HTTP 404 with a MemberNotFound body
@@ -386,7 +386,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws MemberNotFoundException on HTTP 404 with a MemberNotFound body
    */
@@ -490,7 +490,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a project, declaring a 404 with its own schema
    * @param projectId  (required)
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws ProjectNotFoundException on HTTP 404 with a ProjectNotFound body
@@ -520,7 +520,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws ProjectNotFoundException on HTTP 404 with a ProjectNotFound body
    */
@@ -624,7 +624,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a range, declaring one schema for every 4XX status
    * @param rangeId  (required)
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws RejectedRequestException on HTTP 4XX with a RejectedRequest body
@@ -654,7 +654,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws RejectedRequestException on HTTP 4XX with a RejectedRequest body
    */
@@ -758,7 +758,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read an upstream, declaring one schema for every 5XX status
    * @param upstreamId  (required)
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws UpstreamFailureException on HTTP 5XX with a UpstreamFailure body
@@ -788,7 +788,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws UpstreamFailureException on HTTP 5XX with a UpstreamFailure body
    */
@@ -892,7 +892,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Take a lock, declaring one schema under two statuses
    * @param lockId  (required)
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws StateConflictException on HTTP 409 with a StateConflict body
@@ -923,7 +923,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws StateConflictException on HTTP 409 with a StateConflict body
    * @throws StateConflictException on HTTP 423 with a StateConflict body

@@ -27,7 +27,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Parameters:
   ///   - adoption: The request body.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws
     -> Adoption
   {
@@ -82,6 +82,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -110,7 +111,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   /// See https://example.com/docs/filtering Find out more about filtering
   ///
   /// - Parameters:
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -212,6 +213,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -254,7 +256,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Parameters:
   ///   - adoptionId: The adoptionId path parameter.
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -337,6 +339,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -369,7 +372,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   /// - Parameters:
   ///   - adoptionId: The adoptionId path parameter.
   ///   - body: The request body.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -434,6 +437,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl

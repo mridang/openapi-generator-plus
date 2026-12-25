@@ -180,7 +180,7 @@ public interface ApiClient extends AutoCloseable {
 
     /**
      * Send an HTTP request like the 8-argument overload, leaving some of the transport's own default
-     * headers off it, and with the plain form of a compressed body.
+     * headers off it, with the plain form of a compressed body, and with a retry decision of the caller for this one call.
      *
      * <p>A transport that has default headers should override this method and leave out those that
      * {@code omitDefaultHeaders} names. One that answers {@code true} from {@link
@@ -188,7 +188,7 @@ public interface ApiClient extends AutoCloseable {
      * header; when the server answers {{{requestControls.plainBodyStatus}}} it sends the request once more, at once, with the
      * body that {@code plainBody} gives and without that header. That is not a retry: it holds for
      * every method, is not counted and is not told to the listener. The default implementation
-     * ignores both arguments and delegates to the 8-argument overload.
+     * ignores these arguments and delegates to the 8-argument overload.
      *
      * @param method        HTTP method
      * @param url           Fully qualified URL
@@ -202,6 +202,9 @@ public interface ApiClient extends AutoCloseable {
      *                      this one request; the headers passed with it are sent whatever their name
      * @param plainBody     asked once for the body to send in the place of a compressed one when the
      *                      server answers {{{requestControls.plainBodyStatus}}}, or {@code null} when the body is not compressed
+     * @param shouldRetry   decides whether a failed attempt is sent again, or {@code null} for the rule
+     *                      of the transport; it is asked before each retry that is still possible, with
+     *                      what the listener would be told and whether the transport would retry
      * @return ApiHttpResponse containing status code, body, and headers
      * @throws ApiException if the request fails
      */
@@ -215,7 +218,8 @@ public interface ApiClient extends AutoCloseable {
             @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
             @Nullable java.util.function.Consumer<RetryInfo> retryListener,
             List<String> omitDefaultHeaders,
-            @Nullable java.util.function.Supplier<String> plainBody) {
+            @Nullable java.util.function.Supplier<String> plainBody,
+            @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry) {
         return sendRequest(
                 method, url, headers, body, timeoutMillis, maxRetries, retryHeaders, retryListener);
     }
@@ -351,11 +355,11 @@ public interface ApiClient extends AutoCloseable {
 
     /**
      * Send a streaming request like the 9-argument overload, leaving some of the transport's own
-     * default headers off it, and with the plain form of a compressed body, as {@link
+     * default headers off it, with the plain form of a compressed body, and with a retry decision of the caller for this one call, as {@link
      * #sendRequest(String, String, Map, Object, Integer, Integer, java.util.function.Supplier,
-     * java.util.function.Consumer, List, java.util.function.Supplier)} does.
+     * java.util.function.Consumer, List, java.util.function.Supplier, java.util.function.BiPredicate)} does.
      *
-     * <p>The default implementation ignores both arguments and delegates to the 9-argument overload.
+     * <p>The default implementation ignores these arguments and delegates to the 9-argument overload.
      *
      * @param method HTTP method
      * @param url Fully qualified URL
@@ -370,6 +374,9 @@ public interface ApiClient extends AutoCloseable {
      *                      this one request; the headers passed with it are sent whatever their name
      * @param plainBody     asked once for the body to send in the place of a compressed one when the
      *                      server answers {{{requestControls.plainBodyStatus}}}, or {@code null} when the body is not compressed
+     * @param shouldRetry   decides whether a failed attempt is sent again, or {@code null} for the rule
+     *                      of the transport; it is asked before each retry that is still possible, with
+     *                      what the listener would be told and whether the transport would retry
      * @return the status, the lower-cased headers and the open body
      * @throws UnsupportedOperationException if this transport cannot stream
      * @throws ApiException if the request fails
@@ -385,7 +392,8 @@ public interface ApiClient extends AutoCloseable {
             @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
             @Nullable java.util.function.Consumer<RetryInfo> retryListener,
             List<String> omitDefaultHeaders,
-            @Nullable java.util.function.Supplier<String> plainBody) {
+            @Nullable java.util.function.Supplier<String> plainBody,
+            @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry) {
         return sendStreaming(
                 method, url, headers, body, timeoutMillis, maxRetries, idleTimeoutMillis,
                 retryHeaders, retryListener);

@@ -173,6 +173,7 @@ class GenerateElixirClientTest {
                     :raw_body,
                     :request_url,
                     :cancellation_token,
+                    :should_retry,
                     :server
                   ])\
             """)
@@ -200,6 +201,7 @@ class GenerateElixirClientTest {
             .contains("max_retries: non_neg_integer() | nil")
             .contains("omit_headers: [String.t()] | nil")
             .contains("request_url: String.t() | nil")
+            .contains("should_retry: (PetstoreClient.RetryInfo.t(), boolean() -> boolean()) | nil")
             .doesNotContainPattern("(?m)^\\s*auth:");
       }
     }
@@ -245,6 +247,7 @@ class GenerateElixirClientTest {
             OUTPUT_DIR.resolve("lib/petstore_client/api/options/get_inventory_options.ex"));
     assertThat(options)
         .contains("max_retries: non_neg_integer() | nil")
+        .contains("should_retry: (PetstoreClient.RetryInfo.t(), boolean() -> boolean()) | nil")
         .doesNotContain("auth:");
     final String storeApi =
         Files.readString(OUTPUT_DIR.resolve("lib/petstore_client/api/store_api.ex"));

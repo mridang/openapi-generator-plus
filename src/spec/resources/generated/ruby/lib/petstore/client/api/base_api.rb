@@ -163,8 +163,8 @@ module Petstore::Client
       # @param operation_id [String, nil] the calling operation as +Class.operation+, named in a
       #   serialization error (defaults to the API class name)
       # @param request_options [Object, nil] the per-call options of the operation: its +timeout+
-      #   (milliseconds), +headers+, +omit_headers+, +max_retries+, +raw_query+ and +raw_body+ apply to
-      #   this call alone, and nil members keep the client's values. A custom ApiClient receives the headers, the raw
+      #   (milliseconds), +headers+, +omit_headers+, +max_retries+, +raw_query+, +raw_body+ and +should_retry+
+      #   apply to this call alone, and nil members keep the client's values. A custom ApiClient receives the headers, the raw
       #   query (in the URL) and the raw body (in the body) only.
       # @param error_schemas [Hash{String => Class}, nil] the error classes the operation declares,
       #   by declared status (+'404'+, +'4XX'+, +'5XX'+ or +'default'+), nil when it declares none
@@ -176,6 +176,8 @@ module Petstore::Client
       #   data is then the open {ByteStream} and the raw body is empty (see {#invoke_api_for_stream})
       # @param idle_timeout [Numeric, nil] for a stream call, the longest silence in the body in
       #   milliseconds (+0+ disables it); nil keeps the transport's
+      # @param max_retries [Integer, nil] the retry count that wins over the one of +request_options+:
+      #   0 for an operation whose document turns its retries off (D1102)
       # @return [ApiResult] ApiResult containing deserialized data, status code, raw body, and headers
       # @raise [Errors::ApiException] if the API call fails
       # @raise [Errors::SerializationException] if the response body cannot be decoded; the error
@@ -183,7 +185,8 @@ module Petstore::Client
       def invoke_api_for_result(
         method, path, query_params, header_params, body,
         accepts, content_type, return_type, auth = nil, raw_body: false, operation_id: nil, request_options: nil,
-        error_schemas: nil, spec_operation_id: nil, url_template: nil, stream: false, idle_timeout: nil
+        error_schemas: nil, spec_operation_id: nil, url_template: nil, stream: false, idle_timeout: nil,
+        max_retries: nil
       )
         started_at = ::Petstore::Client.clock_of(@api_client).monotonic
         call = prepare_call(method, path, query_params, header_params, body, accepts, content_type, auth, raw_body, request_options)
@@ -230,6 +233,7 @@ module Petstore::Client
             sent_headers
           end
           call_options = transport_call_options(request_options)
+          call_options = call_options.merge(max_retries: max_retries) unless max_retries.nil?
           call_options = remaining_deadline(call_options, started_at)
           call_options = call_options.merge(idle_timeout: idle_timeout) if stream && !idle_timeout.nil?
           # The retry notification is optional: an observer without it is told nothing.
@@ -350,13 +354,13 @@ module Petstore::Client
       def invoke_api_for_stream(
         method, path, query_params, header_params, body,
         accepts, content_type, auth = nil, raw_body: false, operation_id: nil, request_options: nil,
-        error_schemas: nil, spec_operation_id: nil, url_template: nil
+        error_schemas: nil, spec_operation_id: nil, url_template: nil, max_retries: nil
       )
         invoke_api_for_result(
           method, path, query_params, header_params, body,
           accepts, content_type, nil, auth, raw_body: raw_body, operation_id: operation_id,
                                             request_options: request_options, error_schemas: error_schemas,
-                                            spec_operation_id: spec_operation_id, url_template: url_template, stream: true
+                                            spec_operation_id: spec_operation_id, url_template: url_template, stream: true, max_retries: max_retries
         )
       end
 
@@ -385,7 +389,8 @@ module Petstore::Client
       def invoke_api_for_json_lines(
         method, path, query_params, header_params, body,
         accepts, content_type, auth = nil, item_type: nil, stream_options: nil, raw_body: false, operation_id: nil,
-        request_options: nil, error_schemas: nil, spec_operation_id: nil, url_template: nil, record_separated: false
+        request_options: nil, error_schemas: nil, spec_operation_id: nil, url_template: nil, record_separated: false,
+        max_retries: nil
       )
         options = stream_options || ::Petstore::Client::StreamOptions.new
         source = invoke_api_for_result(
@@ -393,7 +398,7 @@ module Petstore::Client
           accepts, content_type, nil, auth, raw_body: raw_body, operation_id: operation_id,
                                             request_options: request_options, error_schemas: error_schemas,
                                             spec_operation_id: spec_operation_id, url_template: url_template, stream: true,
-                                            idle_timeout: options.idle_timeout
+                                            idle_timeout: options.idle_timeout, max_retries: max_retries
         ).data
         ::Petstore::Client::JsonLinesStream.new(
           source: source, decoder: stream_decoder(item_type), max_line_bytes: options.max_event_bytes || (1024 * 1024),
@@ -430,7 +435,8 @@ module Petstore::Client
       def invoke_api_for_sse(
         method, path, query_params, header_params, body,
         accepts, content_type, auth = nil, item_type: nil, terminator: nil, stream_options: nil, raw_body: false,
-        operation_id: nil, request_options: nil, error_schemas: nil, spec_operation_id: nil, url_template: nil
+        operation_id: nil, request_options: nil, error_schemas: nil, spec_operation_id: nil, url_template: nil,
+        max_retries: nil
       )
         options = stream_options || ::Petstore::Client::StreamOptions.new
         event_headers = event_stream_headers(header_params, request_options)
@@ -442,7 +448,7 @@ module Petstore::Client
             accepts, content_type, nil, auth, raw_body: raw_body, operation_id: operation_id,
                                               request_options: request_options, error_schemas: error_schemas,
                                               spec_operation_id: spec_operation_id, url_template: url_template, stream: true,
-                                              idle_timeout: options.idle_timeout
+                                              idle_timeout: options.idle_timeout, max_retries: max_retries
           ).data
         end
         ::Petstore::Client::SseStream.open(
@@ -485,7 +491,7 @@ module Petstore::Client
 
       # Sends a request to an endpoint the specification does not describe, through
       # the same pipeline as a documented call: the client's authenticator, the
-      # default headers, the call hook (operation id +request+, the path as the URL
+      # default headers and query parameters, the call hook (operation id +request+, the path as the URL
       # template), retries, redirects, the timeout and cancellation.
       #
       # @param method [String, Symbol] one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
@@ -499,7 +505,7 @@ module Petstore::Client
       # @param body [Object, nil] any JSON value, sent as JSON unless +headers+ name another
       #   content type; nil sends no body
       # @param options [RequestOptions, nil] the +timeout+, +max_retries+, +cancellation_token+,
-      #   +credential_origins+ and +omit_headers+ of this call
+      #   +credential_origins+, +omit_headers+ and +should_retry+ of this call
       # @return [ApiResult] the status, headers and raw body of the response; its data is the
       #   decoded JSON when the response is JSON and not empty, else nil
       # @raise [ArgumentError] if the method or the path is not valid, before anything is sent
@@ -511,7 +517,8 @@ module Petstore::Client
 
         call_options = {
           timeout: options&.timeout, max_retries: options&.max_retries,
-          cancellation_token: options&.cancellation_token, headers: headers, omit_headers: options&.omit_headers
+          cancellation_token: options&.cancellation_token, headers: headers, omit_headers: options&.omit_headers,
+          should_retry: options&.should_retry
         }
         result = invoke_api_for_result(
           verb.to_sym, path, request_query(query), {}, body.nil? ? nil : ::Petstore::Client::ObjectSerializer.serialize_json_value(body),
@@ -575,7 +582,7 @@ module Petstore::Client
 
         query_string = build_query_string(query_params)
         url = "#{url}#{url.include?('?') ? '&' : '?'}#{query_string}" unless query_string.empty?
-        url = append_raw_query(url, raw_query)
+        url = append_raw_query(with_default_query(url, raw_query), raw_query)
 
         is_multipart = content_type == 'multipart/form-data'
         selected = @header_selector.select_headers(accepts, content_type || '', is_multipart)
@@ -1039,7 +1046,7 @@ module Petstore::Client
         )
       end
 
-      # The timeout and retry count of one call, checked, as the keywords the
+      # The timeout, retry count and retry decision of one call, checked, as the keywords the
       # transport takes; a member left nil is left out, so the transport's own
       # value applies.
       def transport_call_options(request_options)
@@ -1047,9 +1054,10 @@ module Petstore::Client
         max_retries = option_of(request_options, :max_retries)
         ::Petstore::Client::TransportOptions.validate_timeout!(timeout)
         ::Petstore::Client::TransportOptions.validate_max_retries!(max_retries) unless max_retries.nil?
+        should_retry = ::Petstore::Client::TransportOptions.validate_should_retry!(option_of(request_options, :should_retry))
         omitted = option_of(request_options, :omit_headers)
         { timeout: timeout, max_retries: max_retries, cancellation_token: option_of(request_options, :cancellation_token),
-          omit_default_headers: omitted.nil? || omitted.empty? ? nil : omitted }
+          omit_default_headers: omitted.nil? || omitted.empty? ? nil : omitted, should_retry: should_retry }
           .compact
       end
 
@@ -1103,6 +1111,21 @@ module Petstore::Client
         return "#{url}?#{raw_query}" unless url.include?('?')
 
         url.end_with?('?') ? "#{url}#{raw_query}" : "#{url}&#{raw_query}"
+      end
+
+      # Adds the default query parameters of the client to +url+, in their own
+      # order (D1100). One whose name the URL or the raw query of the call already
+      # carries is left out, so what the call sends wins.
+      def with_default_query(url, raw_query)
+        defaults = @config.default_query_params
+        return url if defaults.empty?
+
+        pairs = [url.split('?', 2)[1], raw_query].compact.flat_map { |text| text.split('&') }
+        sent = pairs.map { |pair| pair.split('=', 2).first.to_s }
+        missing = request_query(defaults).reject do |name, _|
+          sent.include?(name) || sent.include?(CGI.escape(name).gsub('+', '%20'))
+        end
+        append_raw_query(url, build_query_string(missing))
       end
 
       # The call options with the per-call timeout reduced by what credential

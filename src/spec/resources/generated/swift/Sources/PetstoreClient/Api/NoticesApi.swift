@@ -24,7 +24,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
   /// Acknowledge a notice
   ///
   /// - Parameters:
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -93,6 +93,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -121,7 +122,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
   ///
   /// - Parameters:
   ///   - body: The request body.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - requestContentType: Optional request Content-Type, chosen from the declared types (image/*). Defaults to the first declared type (application/octet-stream) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
   public func attachNoticeImage(
     body: BodySource, options: AttachNoticeImageOptions? = nil, requestContentType: String? = nil
@@ -201,6 +202,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl

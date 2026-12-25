@@ -307,6 +307,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.addPet",
             operationId = "addPet",
             urlTemplate = "/pet",
@@ -394,6 +395,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.addPetLabel",
             operationId = "addPetLabel",
             urlTemplate = "/pet/{petId}/label",
@@ -404,7 +406,7 @@ class PetApi :
      * Add a label to a pet
      * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
      * @param petId  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -476,6 +478,7 @@ class PetApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "PetApi.addPetLabelForm",
             operationId = "addPetLabel_form",
             urlTemplate = "/pet/{petId}/label",
@@ -486,7 +489,7 @@ class PetApi :
      * Add photos to the pet's gallery
      * Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
      * @param petId  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return List<Photo>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -571,6 +574,7 @@ class PetApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "PetApi.addPetPhotos",
             operationId = "addPetPhotos",
             urlTemplate = "/pet/{petId}/photos",
@@ -663,6 +667,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.addPetTreatment",
             operationId = "addPetTreatment",
             urlTemplate = "/pet/{petId}/treatment",
@@ -679,7 +684,7 @@ class PetApi :
     /**
      * Appends a note to a pet, where every option is optional and the body is a form
      * @param petId  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws ApiException if fails to make API call
      */
     override suspend fun appendPetNote(
@@ -749,6 +754,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.appendPetNote",
             operationId = "appendPetNote",
             urlTemplate = "/pet/{petId}/notes/append",
@@ -759,7 +765,7 @@ class PetApi :
      * Attach files in a multipart/mixed request
      * Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
      * @param petId  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -842,6 +848,7 @@ class PetApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "PetApi.attachPetFiles",
             operationId = "attachPetFiles",
             urlTemplate = "/pet/{petId}/attachments",
@@ -858,7 +865,7 @@ class PetApi :
      * Upload an image whose content type the caller chooses
      * The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
      * @param petId  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -946,6 +953,7 @@ class PetApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "PetApi.attachPetImage",
             operationId = "attachPetImage",
             urlTemplate = "/pet/{petId}/images",
@@ -1025,6 +1033,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.createAdoption",
             operationId = "createAdoption",
             urlTemplate = "/adoptions",
@@ -1041,7 +1050,7 @@ class PetApi :
      * Deletes a pet
      * Requires the OAuth scopes `pets:write` of `machineAuth`.
      * @param petId Pet id to delete (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      */
@@ -1124,6 +1133,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.deletePet",
             operationId = "deletePet",
             urlTemplate = "/pet/{petId}",
@@ -1215,6 +1225,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "downloadPetDocument",
             urlTemplate = "/pet/{petId}/documents/{documentId}",
         )
@@ -1291,6 +1302,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.findPetsBornOn",
             operationId = "findPetsBornOn",
             urlTemplate = "/pet/born-on/{bornOn}",
@@ -1305,7 +1317,7 @@ class PetApi :
 
     /**
      * Finds Pets by status
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1376,6 +1388,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.findPetsByStatus",
             operationId = "findPetsByStatus",
             urlTemplate = "/pet/findByStatus",
@@ -1469,6 +1482,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.getExternalPetInfo",
             operationId = "getExternalPetInfo",
             urlTemplate = "/pet/{petId}/external",
@@ -1565,6 +1579,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.getMultiServerPetInfo",
             operationId = "getMultiServerPetInfo",
             urlTemplate = "/pet/{petId}/multi",
@@ -1651,6 +1666,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "getPetAvatar",
             urlTemplate = "/pet/{petId}/avatar",
         )
@@ -1729,6 +1745,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.getPetAvatarThumbnail",
             operationId = "getPetAvatarThumbnail",
             urlTemplate = "/pet/{petId}/avatar/thumbnail",
@@ -1834,6 +1851,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.getPetById",
             operationId = "getPetById",
             urlTemplate = "/pet/{petId}",
@@ -1851,7 +1869,7 @@ class PetApi :
     /**
      * Look up a pet by name (simple string path param + required query)
      * @param name  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -1937,6 +1955,7 @@ class PetApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "PetApi.getPetByName",
             operationId = "getPetByName",
             urlTemplate = "/pet/byName/{name}",
@@ -1951,7 +1970,7 @@ class PetApi :
 
     /**
      * Look up a pet by note (required query parameters whose value may be null)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -2014,6 +2033,7 @@ class PetApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "PetApi.getPetByNote",
             operationId = "getPetByNote",
             urlTemplate = "/pet/byNote",
@@ -2096,6 +2116,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.getPetPassport",
             operationId = "getPetPassport",
             urlTemplate = "/pet/{petId}/passport",
@@ -2193,6 +2214,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "getPetPhoto",
             urlTemplate = "/pet/{petId}/photos/{photoId}",
         )
@@ -2283,6 +2305,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "getPetPhoto_jpeg",
             urlTemplate = "/pet/{petId}/photos/{photoId}",
         )
@@ -2373,6 +2396,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "getPetPhoto_png",
             urlTemplate = "/pet/{petId}/photos/{photoId}",
         )
@@ -2386,7 +2410,7 @@ class PetApi :
      * `hello`
      * @param petId  (required)
      * @param asOf Summary date, sent as a matrix-style path segment (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return String
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2496,6 +2520,7 @@ class PetApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "PetApi.getPetSummary",
             operationId = "getPetSummary",
             urlTemplate = "/pet/{petId}/summary/{asOf}",
@@ -2513,7 +2538,7 @@ class PetApi :
      * Get a tag for a pet
      * @param petId  (required)
      * @param tagName  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -2627,6 +2652,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.getPetTag",
             operationId = "getPetTag",
             urlTemplate = "/pet/{petId}/tag/{tagName}",
@@ -2723,6 +2749,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.getStagingPetInfo",
             operationId = "getStagingPetInfo",
             urlTemplate = "/pet/{petId}/staging",
@@ -2738,7 +2765,7 @@ class PetApi :
 
     /**
      * Lists archived pets; it looks paged, and the generator option says it is not
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return PetArchivePage
      * @throws ApiException if fails to make API call
      */
@@ -2789,6 +2816,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.listPetArchive",
             operationId = "listPetArchive",
             urlTemplate = "/pet/archive",
@@ -2800,7 +2828,7 @@ class PetApi :
 
     /**
      * Lists the pet catalog one page at a time with a next-cursor token
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return PetCatalogPage
      * @throws ApiException if fails to make API call
      */
@@ -2857,6 +2885,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.listPetCatalog",
             operationId = "listPetCatalog",
             urlTemplate = "/pet/catalog",
@@ -2875,7 +2904,7 @@ class PetApi :
      * The value of the `cursor` option is where the list
      * starts, and the page after each one is requested with the `next_cursor`
      * it returned.
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return the paginator over the items
      */
     override fun listPetCatalogPages(options: ListPetCatalogOptions?): Paginator<Pet, String> {
@@ -2893,7 +2922,7 @@ class PetApi :
 
     /**
      * Lists pet events; only the generator option says it is paged
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return PetEventPage
      * @throws ApiException if fails to make API call
      */
@@ -2944,6 +2973,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.listPetEvents",
             operationId = "listPetEvents",
             urlTemplate = "/pet/events",
@@ -2962,7 +2992,7 @@ class PetApi :
      * The value of the `since` option is where the list
      * starts, and the page after each one is requested with the `upto`
      * it returned.
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return the paginator over the items
      */
     override fun listPetEventsPages(options: ListPetEventsOptions?): Paginator<String, String> {
@@ -2980,7 +3010,7 @@ class PetApi :
 
     /**
      * Lists the pet feed one page at a time with a Link header
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      */
@@ -3037,6 +3067,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.listPetFeed",
             operationId = "listPetFeed",
             urlTemplate = "/pet/feed",
@@ -3054,7 +3085,7 @@ class PetApi :
      * ordinary call of [listPetFeedWithHttpInfo], with the same options on each page.
      * The page after each one is the `rel="next"` link of its `Link` header, followed only within
      * the origin of the client.
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return the paginator over the items
      */
     override fun listPetFeedPages(options: ListPetFeedOptions?): Paginator<Pet, Unit> =
@@ -3067,7 +3098,7 @@ class PetApi :
 
     /**
      * Finds pets and their owners; two lists make it ambiguous, so it is not paged
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return PetMatchPage
      * @throws ApiException if fails to make API call
      */
@@ -3118,6 +3149,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.listPetMatches",
             operationId = "listPetMatches",
             urlTemplate = "/pet/matches",
@@ -3129,7 +3161,7 @@ class PetApi :
 
     /**
      * Lists pets with the URL of the next page in the body
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return PetNextUrlPage
      * @throws ApiException if fails to make API call
      */
@@ -3186,6 +3218,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.listPetNextUrl",
             operationId = "listPetNextUrl",
             urlTemplate = "/pet/next",
@@ -3203,7 +3236,7 @@ class PetApi :
      * ordinary call of [listPetNextUrlWithHttpInfo], with the same options on each page.
      * The page after each one is the URL in its `next_url`
      * property, followed only within the origin of the client.
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return the paginator over the items
      */
     override fun listPetNextUrlPages(options: ListPetNextUrlOptions?): Paginator<Pet, Unit> =
@@ -3217,7 +3250,7 @@ class PetApi :
 
     /**
      * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return PetNotePage
      * @throws ApiException if fails to make API call
      */
@@ -3268,6 +3301,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.listPetNotes",
             operationId = "listPetNotes",
             urlTemplate = "/pet/notes",
@@ -3286,7 +3320,7 @@ class PetApi :
      * The value of the `pos` option is where the list
      * starts, and the page after each one is requested with the `following`
      * it returned.
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return the paginator over the items
      */
     override fun listPetNotesPages(options: ListPetNotesOptions?): Paginator<String, String> {
@@ -3304,7 +3338,7 @@ class PetApi :
 
     /**
      * Lists pets by offset and limit; the list ends on an empty page
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return PetOffsetPage
      * @throws ApiException if fails to make API call
      */
@@ -3358,6 +3392,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.listPetOffsets",
             operationId = "listPetOffsets",
             urlTemplate = "/pet/offsets",
@@ -3376,7 +3411,7 @@ class PetApi :
      * The value of the `offset` option is the offset of the
      * first item, and each page after one is requested at the offset past the items it received. The
      * list ends on an empty page or when its `hasMore` is false.
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return the paginator over the items
      */
     override fun listPetOffsetsPages(options: ListPetOffsetsOptions?): Paginator<Pet, Int> {
@@ -3394,7 +3429,7 @@ class PetApi :
 
     /**
      * Lists pets one numbered page at a time; the list ends on an empty page
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return PetPageNumberPage
      * @throws ApiException if fails to make API call
      */
@@ -3448,6 +3483,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.listPetPageNumbers",
             operationId = "listPetPageNumbers",
             urlTemplate = "/pet/pages",
@@ -3466,7 +3502,7 @@ class PetApi :
      * The value of the `page` option is the page number of
      * the first request, and each page after one is requested with the next page number. The list ends
      * on an empty page or when its `hasMore` is false.
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return the paginator over the items
      */
     override fun listPetPageNumbersPages(options: ListPetPageNumbersOptions?): Paginator<Pet, Int> {
@@ -3484,7 +3520,7 @@ class PetApi :
 
     /**
      * Lists pets after the id of the last one; the has_more flag says when the list ends
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return PetAfterPage
      * @throws ApiException if fails to make API call
      */
@@ -3538,6 +3574,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.listPetsAfter",
             operationId = "listPetsAfter",
             urlTemplate = "/pet/after",
@@ -3556,7 +3593,7 @@ class PetApi :
      * The value of the `starting_after` option is where the list
      * starts, the page after each one is requested with the `last_id`
      * it returned, and the list ends when its `hasMore` is false.
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return the paginator over the items
      */
     override fun listPetsAfterPages(options: ListPetsAfterOptions?): Paginator<Pet, String> {
@@ -3632,6 +3669,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.postNote",
             operationId = "postNote",
             urlTemplate = "/notes",
@@ -3697,6 +3735,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.postNoteXml",
             operationId = "postNote_xml",
             urlTemplate = "/notes",
@@ -3777,6 +3816,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.readPetAsMachine",
             operationId = "readPetAsMachine",
             urlTemplate = "/pet/{petId}/machine-read",
@@ -3862,6 +3902,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.recordPetCatalogEntry",
             operationId = "recordPetCatalogEntry",
             urlTemplate = "/pet/{petId}/catalog-entries",
@@ -3871,7 +3912,7 @@ class PetApi :
     /**
      * Registers a callback for a pet, with a uri query parameter and a required uri form field
      * @param petId  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws ApiException if fails to make API call
      */
     override suspend fun registerPetWebhook(
@@ -3946,6 +3987,7 @@ class PetApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "PetApi.registerPetWebhook",
             operationId = "registerPetWebhook",
             urlTemplate = "/pet/{petId}/webhooks",
@@ -3956,7 +3998,7 @@ class PetApi :
      * Schedule a reminder for a pet
      * @param petId  (required)
      * @param petLabel  (optional)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -4034,6 +4076,7 @@ class PetApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "PetApi.schedulePetReminder",
             operationId = "schedulePetReminder",
             urlTemplate = "/pet/{petId}/reminder",
@@ -4042,7 +4085,7 @@ class PetApi :
 
     /**
      * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return PetNotePage
      * @throws ApiException if fails to make API call
      */
@@ -4109,6 +4152,7 @@ class PetApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "PetApi.searchPetsByOwner",
             operationId = "searchPetsByOwner",
             urlTemplate = "/pet/search",
@@ -4127,7 +4171,7 @@ class PetApi :
      * The value of the `cursor` option is where the list
      * starts, and the page after each one is requested with the `following`
      * it returned.
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return the paginator over the items
      */
     override fun searchPetsByOwnerPages(options: SearchPetsByOwnerOptions): Paginator<String, String> {
@@ -4218,6 +4262,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.setPetAvatar",
             operationId = "setPetAvatar",
             urlTemplate = "/pet/{petId}/avatar",
@@ -4299,6 +4344,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.setPetAvatarJpeg",
             operationId = "setPetAvatar_jpeg",
             urlTemplate = "/pet/{petId}/avatar",
@@ -4380,6 +4426,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.setPetAvatarPng",
             operationId = "setPetAvatar_png",
             urlTemplate = "/pet/{petId}/avatar",
@@ -4461,6 +4508,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.setPetAvatarThumbnail",
             operationId = "setPetAvatarThumbnail",
             urlTemplate = "/pet/{petId}/avatar/thumbnail",
@@ -4471,7 +4519,7 @@ class PetApi :
      * Update a pet's notification preferences
      * Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
      * @param petId  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -4591,6 +4639,7 @@ class PetApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "PetApi.setPetPreferences",
             operationId = "setPetPreferences",
             urlTemplate = "/pet/{petId}/preferences",
@@ -4685,6 +4734,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.updatePet",
             operationId = "updatePet",
             urlTemplate = "/pet/{petId}",
@@ -4772,6 +4822,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.updatePetProfile",
             operationId = "updatePetProfile",
             urlTemplate = "/pet/{petId}/profile",
@@ -4782,7 +4833,7 @@ class PetApi :
      * Upload the pet's adoption certificate
      * Attaches a single adoption certificate document. No metadata fields are required alongside the file.
      * @param petId  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -4858,6 +4909,7 @@ class PetApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "PetApi.uploadPetCertificate",
             operationId = "uploadPetCertificate",
             urlTemplate = "/pet/{petId}/certificate",
@@ -4874,7 +4926,7 @@ class PetApi :
      * Attach a vet document or health record
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * @param petId  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -4968,6 +5020,7 @@ class PetApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "PetApi.uploadPetDocument",
             operationId = "uploadPetDocument",
             urlTemplate = "/pet/{petId}/documents",
@@ -5062,6 +5115,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "PetApi.uploadPetDocumentOctet",
             operationId = "uploadPetDocument_octet",
             urlTemplate = "/pet/{petId}/documents",
@@ -5187,6 +5241,7 @@ class PetApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "uploadPetScan",
             urlTemplate = "/pet/{petId}/scan",
         )

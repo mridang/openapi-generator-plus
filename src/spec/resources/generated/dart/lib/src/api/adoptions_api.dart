@@ -133,7 +133,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /// Create an adoption request
   /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Adoption> createAdoption(
     Adoption adoption,
@@ -219,6 +219,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -243,7 +244,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   /// `filter` Filter criteria as key-value pairs (optional)
   /// `bornAfter` Only return pets born on or after this date (optional)
   /// `reportDate` Reference date for the report (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
   @Deprecated(
@@ -388,6 +389,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -413,7 +415,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   /// Fetch the decision on an adoption
   /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
   /// `maxFee` Highest fee in USD the caller will pay (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<AdoptionResult> getAdoption(
@@ -550,6 +552,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -571,7 +574,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   }
 
   /// Upload the signed adoption contract
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> uploadAdoptionContract(
@@ -668,6 +671,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,

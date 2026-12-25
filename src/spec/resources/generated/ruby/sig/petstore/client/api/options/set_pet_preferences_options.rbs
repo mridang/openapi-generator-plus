@@ -26,7 +26,8 @@ module Petstore::Client
         attr_reader raw_body: Hash[String, untyped]?
         attr_reader omit_headers: Array[String]?
         attr_reader request_url: String?
-        def initialize: (nickname: String, ?tags: Array[String]?, ?note: String?, ?renewal_date: Date?, ?reminder: Time?, ?interval_days: Integer?, ?ratio: Float?, ?urgent: bool?, ?snooze: ISO8601::Duration?, ?route: String?, ?aliases: Array[String]?, ?limits: Hash[String, Integer]?, ?labels: Array[String]?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?, ?omit_headers: Array[String]?, ?request_url: String?) -> void
+        attr_reader should_retry: (^(::Petstore::Client::RetryInfo, bool) -> bool)?
+        def initialize: (nickname: String, ?tags: Array[String]?, ?note: String?, ?renewal_date: Date?, ?reminder: Time?, ?interval_days: Integer?, ?ratio: Float?, ?urgent: bool?, ?snooze: ISO8601::Duration?, ?route: String?, ?aliases: Array[String]?, ?limits: Hash[String, Integer]?, ?labels: Array[String]?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?, ?omit_headers: Array[String]?, ?request_url: String?, ?should_retry: (^(::Petstore::Client::RetryInfo, bool) -> bool)?) -> void
       end
     end
   end

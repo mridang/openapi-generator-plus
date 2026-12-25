@@ -23,7 +23,7 @@ public final class DocumentsApi: BaseApi, DocumentsApiProtocol, @unchecked Senda
 
   ///
   /// - Parameters:
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func searchDocuments(options: SearchDocumentsOptions? = nil) async throws -> DocumentShapes
   {
     let result = try await searchDocumentsWithHTTPInfo(options: options)
@@ -81,6 +81,7 @@ public final class DocumentsApi: BaseApi, DocumentsApiProtocol, @unchecked Senda
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl

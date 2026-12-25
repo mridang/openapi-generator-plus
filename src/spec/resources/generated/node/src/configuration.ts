@@ -59,18 +59,29 @@ export class Configuration {
    */
   public readonly validateConstraints: boolean;
 
+  /**
+   * Query parameters added to every request, in the order of the map. A
+   * parameter the call sends itself, as a documented parameter or in its raw
+   * query, wins over the default of the same name.
+   */
+  public readonly defaultQueryParams: Readonly<Record<string, unknown>>;
+
   constructor(
     options?: Partial<{
       baseUrl: string;
       defaultHeaders: Record<string, string>;
       callHook: CallHook;
       validateConstraints: boolean;
+      defaultQueryParams: Readonly<Record<string, unknown>>;
     }>,
   ) {
     this.baseUrl = options?.baseUrl ?? "/api/v3";
     this.defaultHeaders = Object.freeze({ ...(options?.defaultHeaders ?? {}) });
     this.callHook = options?.callHook;
     this.validateConstraints = options?.validateConstraints ?? false;
+    this.defaultQueryParams = Object.freeze({
+      ...(options?.defaultQueryParams ?? {}),
+    });
   }
 
   /**
@@ -99,13 +110,14 @@ export class Configuration {
     return {
       baseUrl: this.baseUrl,
       defaultHeaders: redactHeaders(this.defaultHeaders),
+      defaultQueryParams: redactHeaders(this.defaultQueryParams),
     };
   }
 
   /**
-   * String form with the value of every secret default header (Authorization,
-   * Proxy-Authorization, Cookie, or a name containing key, token or secret)
-   * replaced by `***`.
+   * String form with the value of every secret default header or default query
+   * parameter (Authorization, Proxy-Authorization, Cookie, or a name containing
+   * key, token or secret) replaced by `***`.
    */
   toString(): string {
     return `Configuration(${JSON.stringify(this.toJSON())})`;
@@ -124,6 +136,7 @@ export class ConfigurationBuilder {
   private _defaultHeaders: Record<string, string> = {};
   private _callHook: CallHook | undefined;
   private _validateConstraints = false;
+  private _defaultQueryParams: Record<string, unknown> = {};
 
   /**
    * Set the call hook that runs around every operation call: it can edit the
@@ -135,6 +148,22 @@ export class ConfigurationBuilder {
    */
   callHook(hook: CallHook | undefined): this {
     this._callHook = hook;
+    return this;
+  }
+
+  /**
+   * Set query parameters that every request carries, for example a tenant or an
+   * API version. A parameter the call sends itself, as a documented parameter or
+   * in its raw query, wins over the default of the same name. The defaults go to
+   * every URL the client calls, like a default header; the OAuth2 token and OpenID Connect discovery requests
+   * do not carry them.
+   *
+   * @param params the values by name, sent in the order of the map: a string,
+   *   number or boolean, or a list of them (the name repeats); `null` is left out
+   * @returns this builder
+   */
+  defaultQueryParams(params: Readonly<Record<string, unknown>>): this {
+    Object.assign(this._defaultQueryParams, params);
     return this;
   }
 
@@ -215,6 +244,7 @@ export class ConfigurationBuilder {
       defaultHeaders: this._defaultHeaders,
       callHook: this._callHook,
       validateConstraints: this._validateConstraints,
+      defaultQueryParams: this._defaultQueryParams,
     });
   }
 }

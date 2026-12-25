@@ -40,3 +40,23 @@ impl<'de> serde::Deserialize<'de> for Tally {
         ))
     }
 }
+
+impl Tally {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_std_collections_hash_map_string_i32: impl FnOnce(
+            &std::collections::HashMap<String, i32>,
+        ) -> R,
+        on_medication: impl FnOnce(&Medication) -> R,
+    ) -> R {
+        match self {
+            Tally::StdCollectionsHashMapStringI32(value) => {
+                on_std_collections_hash_map_string_i32(value)
+            }
+            Tally::Medication(value) => on_medication(value),
+        }
+    }
+}

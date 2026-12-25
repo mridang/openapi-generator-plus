@@ -49,6 +49,25 @@ class CatalogEntry {
     return v is EpisodeEntry ? v : null;
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(TrackEntry value) onTrackEntry,
+    required R Function(EpisodeEntry value) onEpisodeEntry,
+  }) {
+    if (asTrackEntry case final value?) {
+      return onTrackEntry(value);
+    }
+    if (asEpisodeEntry case final value?) {
+      return onEpisodeEntry(value);
+    }
+    throw StateError('The CatalogEntry union holds no declared variant');
+  }
+
   /// Converts this union type to a JSON value. A held value that is not one
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {

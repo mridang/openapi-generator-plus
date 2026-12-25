@@ -778,6 +778,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param bool                            $compress   true to send a string body gzipped (D963); set to false when the
      *                                                    server answers 415 and the body goes out as it is
+     * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry asked before each retry that is still possible;
+     *                                                    its answer replaces the rule of the SDK (D1101)
      *
      * @return ApiHttpResponse the response of the last attempt
      *
@@ -793,6 +795,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         ?CallObserver $observer = null,
         array $omitDefaultHeaders = [],
         bool &$compress = false,
+        ?\Closure $shouldRetry = null,
     ): ApiHttpResponse {
         if (is_array($body)) {
             /* Encoded once, so every attempt sends the same parts behind the same boundary. */
@@ -816,7 +819,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     omitDefaultHeaders: $omitDefaultHeaders
                 ),
                 $observer,
-                $compress
+                $compress,
+                $shouldRetry
             );
             assert($response instanceof ApiHttpResponse);
 
@@ -919,6 +923,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * @param CallObserver|null $observer told of each retry when it is a {@see RetryObserver}
      * @param list<string> $omitDefaultHeaders names of the transport default headers to leave off every attempt
      * @param bool $compress true to send a string body gzipped, as in {@see sendWithRetries()}
+     * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry asked before each retry that is still possible;
+     *                                                    its answer replaces the rule of the SDK (D1101)
      *
      * @throws ApiException if the request fails before the headers arrive
      */
@@ -933,6 +939,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         ?CallObserver $observer = null,
         array $omitDefaultHeaders = [],
         bool &$compress = false,
+        ?\Closure $shouldRetry = null,
     ): ByteStream {
         if (is_array($body) || $body instanceof OrderedParts) {
             [$boundary, $body] = $this->multipartSource($body);
@@ -957,7 +964,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     $omitDefaultHeaders
                 ),
                 $observer,
-                $compress
+                $compress,
+                $shouldRetry
             );
             assert($response instanceof ByteStream);
 
@@ -1154,6 +1162,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * @param \Closure(array<string, string>, mixed): (ApiHttpResponse|ByteStream) $send performs one attempt
      * @param CallObserver|null $observer told of each retry when it is a {@see RetryObserver}
      * @param bool $compress true to send a string body gzipped; set to false when the server refuses it
+     * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry asked before each retry that is still possible;
+     *                                                    its answer replaces the rule of the SDK (D1101)
      */
     private function sendAndRetry(
         string $method,
@@ -1164,6 +1174,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         \Closure $send,
         ?CallObserver $observer = null,
         bool &$compress = false,
+        ?\Closure $shouldRetry = null,
     ): ApiHttpResponse|ByteStream {
         if ($this->closed) {
             throw new \LogicException(ClientLifecycle::CLOSED_MESSAGE);
@@ -1171,7 +1182,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         /* A call admitted before close() finishes, including its retries. */
         $this->inCall = true;
         try {
-            return $this->attemptLoop($method, $headers, $body, $timeout, $retries, $send, $observer, $compress);
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            return $this->attemptLoop($method, $headers, $body, $timeout, $retries, $send, $observer, $compress, $shouldRetry);
         } finally {
             $this->inCall = false;
         }
@@ -1185,6 +1197,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * @param \Closure(array<string, string>, mixed): (ApiHttpResponse|ByteStream) $send performs one attempt
      * @param CallObserver|null $observer told of each retry when it is a {@see RetryObserver}
      * @param bool $compress true to send a string body gzipped; set to false when the server refuses it
+     * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry asked before each retry that is still possible;
+     *                                                    its answer replaces the rule of the SDK (D1101)
      */
     private function attemptLoop(
         string $method,
@@ -1195,6 +1209,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         \Closure $send,
         ?CallObserver $observer = null,
         bool &$compress = false,
+        ?\Closure $shouldRetry = null,
     ): ApiHttpResponse|ByteStream {
         /* A body source, a multipart body among them, can be sent again unless it is single use. */
         $maxRetries = ($body === null || is_string($body) || ($body instanceof BodySource && $body->isReplayable()))
@@ -1228,8 +1243,10 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             } catch (NetworkException $e) {
                 /* misc161: a dropped connection is retried only for idempotent
                  * methods, since the request may already have reached the server.
-                 * misc170: a TLS or certificate failure is never retried. */
-                if (!$this->isIdempotentMethod($method) || $this->isTlsFailure($e)) {
+                 * misc170: a TLS or certificate failure is never retried.
+                 * D1101: the caller's decision may retry any other dropped connection. */
+                $byDefault = $this->isIdempotentMethod($method);
+                if ((!$byDefault && !$shouldRetry instanceof \Closure) || $this->isTlsFailure($e)) {
                     throw $e;
                 }
                 $response = null;
@@ -1251,8 +1268,12 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 }
                 continue;
             }
-            if (!$failure instanceof \PetstoreClient\Errors\NetworkException && !$this->shouldRetry($response)) {
-                return $response;
+            if ($response !== null) {
+                $byDefault = $this->shouldRetry($response);
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                if ($response->statusCode < 400 || (!$byDefault && (!$shouldRetry instanceof \Closure || $response->statusCode === 401))) {
+                    return $response;
+                }
             }
             if ($attempt >= $maxRetries) {
                 break;
@@ -1264,12 +1285,27 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             if ($budgetEnd !== null && $this->monotonic() + $delay >= $budgetEnd) {
                 break;
             }
+            $retry = $this->retryInfo($attempt + 1, $delay, $response->statusCode ?? 0, $failure);
+            /* A 401 is answered by the renewal of the credential and never by the caller (D1101). */
+            if ($shouldRetry instanceof \Closure && $response?->statusCode !== 401) {
+                try {
+                    $agreed = $shouldRetry($retry, $byDefault);
+                } catch (\Throwable $thrown) {
+                    if ($response instanceof ByteStream) {
+                        $response->close();
+                    }
+                    throw $thrown;
+                }
+                if (!$agreed) {
+                    break;
+                }
+            }
             /* A retried streaming response is closed unread before the wait. */
             if ($response instanceof ByteStream) {
                 $response->close();
             }
             if ($observer instanceof RetryObserver) {
-                $this->notifyRetry($observer, $attempt + 1, $delay, $response->statusCode ?? 0, $failure);
+                $this->notifyRetry($observer, $retry);
             }
             $this->pause($delay);
             $attempt++;
@@ -1348,20 +1384,19 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * Tells the observer of a retry before its wait. An exception thrown by the observer is swallowed,
      * so the call goes on.
      */
-    private function notifyRetry(
-        RetryObserver $observer,
-        int $attempt,
-        float $delay,
-        int $statusCode,
-        ?\Throwable $error,
-    ): void {
+    private function notifyRetry(RetryObserver $observer, RetryInfo $retry): void
+    {
         try {
-            $observer->retry(
-                /* phpcs:ignore Generic.Files.LineLength.TooLong */
-                new RetryInfo($attempt, PreciseDuration::ofMicroseconds((int) round($delay * 1000000)), $statusCode, $error)
-            );
+            $observer->retry($retry);
         } catch (\Throwable) {
         }
+    }
+
+    /** What the caller's decision and the observer are told of a failed attempt. */
+    private function retryInfo(int $attempt, float $delay, int $statusCode, ?\Throwable $error): RetryInfo
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        return new RetryInfo($attempt, PreciseDuration::ofMicroseconds((int) round($delay * 1000000)), $statusCode, $error);
     }
 
     /**

@@ -49,6 +49,25 @@ class TicketSettingsPace {
     return v is TicketTempo ? v : null;
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(TicketMood value) onTicketMood,
+    required R Function(TicketTempo value) onTicketTempo,
+  }) {
+    if (asTicketMood case final value?) {
+      return onTicketMood(value);
+    }
+    if (asTicketTempo case final value?) {
+      return onTicketTempo(value);
+    }
+    throw StateError('The TicketSettingsPace union holds no declared variant');
+  }
+
   /// Converts this union type to a JSON value. A held value that is not one
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {

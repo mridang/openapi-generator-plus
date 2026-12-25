@@ -117,8 +117,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    *
    * <p>Response 200 example: Example {@code pong}
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code String}
    * @throws ApiException if fails to make API call
    */
@@ -133,8 +133,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    *
    * <p>Response 200 example: Example {@code pong}
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code String}
    * @throws ApiException if fails to make API call
    */
@@ -156,6 +156,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -182,7 +184,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -226,8 +229,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * <p>Response 200 example: Example {@code ok}
    *
    * @param probe (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code String}
    * @throws ApiException if fails to make API call
    */
@@ -243,8 +246,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * <p>Response 200 example: Example {@code ok}
    *
    * @param probe (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code String}
    * @throws ApiException if fails to make API call
    */
@@ -279,6 +282,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -305,7 +310,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override

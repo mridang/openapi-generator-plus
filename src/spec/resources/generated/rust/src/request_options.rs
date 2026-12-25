@@ -23,6 +23,9 @@ pub struct RequestOptions {
     /// Replaces the client's retry budget for this call; `Some(0)` turns the
     /// retries off.
     pub max_retries: Option<u32>,
+    /// Decides for this call whether a failed attempt is sent again; `None` keeps the
+    /// SDK's own rule.
+    pub should_retry: Option<crate::call_hook::ShouldRetry>,
     /// Cancels this call when the token is cancelled: the call fails with
     /// `CancelledException`, and a token that is already cancelled sends nothing.
     pub cancellation_token: Option<CancellationToken>,
@@ -51,6 +54,21 @@ impl RequestOptions {
     /// Sets the retry budget of this call, replacing the client's.
     pub fn max_retries(mut self, max_retries: u32) -> Self {
         self.max_retries = Some(max_retries);
+        self
+    }
+
+    /// Decides for this call only whether a failed attempt is sent again. The closure is
+    /// asked before each retry that is still possible, with the attempt that failed and
+    /// whether the SDK would retry it by its own rule, and its answer decides: `false`
+    /// stops, `true` retries. It is not asked when no retry is left, when the body can be
+    /// sent only once, when the timeout leaves no time for the wait, or after a timeout or a 401.
+    /// It runs inline in the call's task, so it must not block, and a panic in it unwinds
+    /// to the caller.
+    pub fn should_retry(
+        mut self,
+        should_retry: impl Fn(&crate::call_hook::RetryInfo<'_>, bool) -> bool + Send + Sync + 'static,
+    ) -> Self {
+        self.should_retry = Some(crate::call_hook::ShouldRetry::new(should_retry));
         self
     }
 

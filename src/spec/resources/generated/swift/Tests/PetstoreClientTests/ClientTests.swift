@@ -1885,6 +1885,28 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(server.requests.isEmpty)
   }
 
+  // bhv: options972
+  @Test("the request method sends the default query parameters and lets its own query win")
+  func testTheRequestMethodSendsTheDefaultQueryParametersAndLetsItsOwnQueryWin() async throws {
+    let server = try LoopbackServer { _, _ in .ok() }
+    defer { server.stop() }
+    let defaults: [String: AnyCodable] = ["tenant": AnyCodable("one"), "version": AnyCodable(2)]
+    let clients = [
+      try Client(host: server.origin, accessToken: "t", defaultQueryParams: defaults),
+      try Client.withToken(host: server.origin, accessToken: "t", defaultQueryParams: defaults),
+      try Client.withAuthenticator(
+        try BearerAuthenticator(host: server.origin, token: "t"), defaultQueryParams: defaults),
+      try Client.fromEnvironment(host: server.origin, token: "t", defaultQueryParams: defaults),
+    ]
+    for client in clients {
+      defer { client.close() }
+      _ = try await client.request(method: "GET", path: "/x", query: ["version": AnyCodable(3)])
+      #expect(server.requests.last?.target == "/x?version=3&tenant=one")
+      _ = try await client.request(method: "GET", path: server.origin + "/y")
+      #expect(server.requests.last?.target == "/y?tenant=one&version=2")
+    }
+  }
+
   /* The request method reports the call to the call hook with the operation id request and the path as the URL template. */
   // bhv: options811
   @Test("request reports the call to the call hook with the operation id request and the path")

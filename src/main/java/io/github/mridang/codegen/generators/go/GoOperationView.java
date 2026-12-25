@@ -298,6 +298,11 @@ public final class GoOperationView {
                 + (bufferedCalls() ? "response, err := a.invokeApi(" : "");
     }
 
+    /** The call that reads the options of a call; the retries are fixed at none when the document turns them off. */
+    public String settingsCall() {
+        return "newCallSettings(callOptions" + (decided().callNeverRetries() ? ", WithMaxRetries(0)" : "") + ")";
+    }
+
     /** The authentication argument of the call: the noAuth sentinel, or nil for the client's own. */
     public String authArgument() {
         return (noAuth() ? "noAuth" : "") + (clientAuth() ? "nil" : "");

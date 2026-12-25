@@ -42,7 +42,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Audit the shelves, answering with the slots or with a task that was accepted
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func auditShelves(options: AuditShelvesOptions? = nil) async throws -> AuditShelvesResponse
   {
     let result = try await auditShelvesWithHTTPInfo(options: options)
@@ -128,6 +128,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -155,7 +156,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Checks the ticket audit log
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func auditr153(options: AUDITR153Options? = nil) async throws {
     let result = try await auditr153WithHTTPInfo(options: options)
     _ = result
@@ -198,6 +199,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -214,7 +216,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Count the shelves, answering with the counts or with a task that was accepted
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func countShelves(options: CountShelvesOptions? = nil) async throws -> CountShelvesResponse
   {
     let result = try await countShelvesWithHTTPInfo(options: options)
@@ -300,6 +302,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -328,7 +331,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - account: The request body.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func createAccount(account: Account, options: CreateAccountOptions? = nil) async throws
     -> Account
   {
@@ -382,7 +385,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
-        maxRetries: options?.maxRetries,
+        maxRetries: 0,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -411,7 +415,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - orderId: ID of the order to delete (required)
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -471,6 +475,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -489,7 +494,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Exports every order as JSON Lines, with an item schema beside the array schema
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func exportOrderLinesStream(
     options: ExportOrderLinesOptions? = nil, streamOptions: StreamOptions? = nil
@@ -529,6 +534,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -548,7 +554,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Exports every order as a multipart/mixed body, one order per part
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func exportOrderPartsStream(
     options: ExportOrderPartsOptions? = nil, streamOptions: StreamOptions? = nil
@@ -588,6 +594,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -607,7 +614,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Exports every order as JSON Lines
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func exportOrdersStream(
     options: ExportOrdersOptions? = nil, streamOptions: StreamOptions? = nil
@@ -647,6 +654,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -666,7 +674,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Exports every order as a JSON text sequence
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func exportOrdersSequenceStream(
     options: ExportOrdersSequenceOptions? = nil, streamOptions: StreamOptions? = nil
@@ -709,6 +717,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -728,7 +737,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Export the shelves, answering with the file or with the receipt of an export that was accepted
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func exportShelves(options: ExportShelvesOptions? = nil) async throws
     -> ExportShelvesResponse
   {
@@ -815,6 +824,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -842,7 +852,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns the latest order change, or streams the changes as server-sent events
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func followOrders(options: FollowOrdersOptions? = nil) async throws -> Order {
     let result = try await followOrdersWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -893,6 +903,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -920,7 +931,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns the latest order change, or streams the changes as server-sent events
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func followOrdersStream(
     options: FollowOrdersOptions? = nil, streamOptions: StreamOptions? = nil
@@ -960,6 +971,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -980,7 +992,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// One security requirement that names two schemes, so a request carries both credentials.
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getAuditTrail(options: GetAuditTrailOptions? = nil) async throws -> ApiResponse {
     let result = try await getAuditTrailWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1031,6 +1043,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -1059,7 +1072,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - pathSwatch: The pathSwatch path parameter.
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getBySwatch(pathSwatch: Swatch, options: GetBySwatchOptions? = nil) async throws
     -> Category
   {
@@ -1133,6 +1146,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -1160,7 +1174,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a model exercising schema defaults on deserialize.
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getDefaults(options: GetDefaultsOptions? = nil) async throws -> Defaults {
     let result = try await getDefaultsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1211,6 +1225,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -1237,7 +1252,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a department (mutual-recursion codegen fixture).
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getDepartment(options: GetDepartmentOptions? = nil) async throws -> Department {
     let result = try await getDepartmentWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1288,6 +1303,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -1315,7 +1331,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns categories grouped into an array of string-keyed maps.
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getGroupedCategories(options: GetGroupedCategoriesOptions? = nil) async throws
     -> [[String: Category]]
   {
@@ -1370,6 +1386,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -1397,7 +1414,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns pet inventories by status
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getInventory(options: GetInventoryOptions? = nil) async throws -> [String: Int] {
     let result = try await getInventoryWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1448,6 +1465,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -1478,7 +1496,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - accountId: The accountId path parameter.
   ///   - pathParam: The pathParam path parameter.
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getLedgerEntry(
     accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil
   ) async throws -> ApiResponse {
@@ -1558,6 +1576,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -1587,7 +1606,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a matrix as an array of integer arrays.
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getMatrix(options: GetMatrixOptions? = nil) async throws -> [[Int]] {
     let result = try await getMatrixWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1638,6 +1657,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -1665,7 +1685,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - memoId: The memo to address (required)
   ///   - server: The server to send the request to, or nil for the default.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1755,6 +1775,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -1786,7 +1807,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Reads one exact decimal as the whole response body.
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getNativeAmount(options: GetNativeAmountOptions? = nil) async throws -> ExactDecimal {
     let result = try await getNativeAmountWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1837,6 +1858,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -1864,7 +1886,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Reads values of the formats the SDKs type natively.
   ///
   /// - Parameters:
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getNativeValues(options: GetNativeValuesOptions? = nil) async throws -> NativeValues {
     let result = try await getNativeValuesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1951,6 +1973,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -1979,7 +2002,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - orderId: ID of order to return (required)
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -2049,6 +2072,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -2081,7 +2105,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - trackingId: The trackingId path parameter.
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions)
     async throws -> Order
   {
@@ -2160,6 +2184,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         rawBodyFields: options.rawBody,
         requestUrl: options.requestUrl
@@ -2189,7 +2214,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
   ///
   /// - Parameters:
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getStockItem(options: GetStockItemOptions? = nil) async throws -> StockItem {
     let result = try await getStockItemWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2246,6 +2271,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -2273,7 +2299,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a bare enum (value-type response codegen fixture).
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getSwatch(options: GetSwatchOptions? = nil) async throws -> Swatch {
     let result = try await getSwatchWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2324,6 +2350,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -2349,7 +2376,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns swatches grouped as an array of string-keyed enum maps.
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getSwatchGroups(options: GetSwatchGroupsOptions? = nil) async throws -> [[String:
     Swatch]]
   {
@@ -2402,6 +2429,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -2429,7 +2457,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns timestamps grouped as an array of string-keyed maps.
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getTimestampGroups(options: GetTimestampGroupsOptions? = nil) async throws
     -> [[String: Date]]
   {
@@ -2484,6 +2512,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -2511,7 +2540,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a self-referential tree (recursive-type codegen fixture)
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func getTree(options: GetTreeOptions? = nil) async throws -> TreeNode {
     let result = try await getTreeWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2562,6 +2591,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -2588,7 +2618,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - quote: The quote path parameter.
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -2665,6 +2695,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         rawBodyFields: options.rawBody,
         requestUrl: options.requestUrl
@@ -2694,7 +2725,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - memoId: The memo whose revisions are read or changed (required)
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// ### `memoId` — Example
   ///
@@ -2751,6 +2782,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -2769,7 +2801,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Reads a list of exact decimals as the whole response body.
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func listNativeAmounts(options: ListNativeAmountsOptions? = nil) async throws
     -> [ExactDecimal]
   {
@@ -2823,6 +2855,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -2850,7 +2883,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Looks an account up by a password-formatted query and header value
   ///
   /// - Parameters:
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func lookupAccount(options: LookupAccountOptions) async throws -> Account {
     let result = try await lookupAccountWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2914,6 +2947,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         rawBodyFields: options.rawBody,
         requestUrl: options.requestUrl
@@ -2941,7 +2975,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - memoId: The memo whose revisions are read or changed (required)
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// ### `memoId` — Example
   ///
@@ -3000,6 +3034,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -3021,7 +3056,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - memoId: The memo whose revisions are read or changed (required)
   ///   - memo: The fields of the memo to change (required)
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// ### `memoId` — Example
   ///
@@ -3107,6 +3142,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -3135,7 +3171,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - order: The request body.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -3196,6 +3232,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -3226,7 +3263,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Plan the shelves
   ///
   /// - Parameters:
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func planShelves(options: PlanShelvesOptions) async throws -> File2 {
     let result = try await planShelvesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3291,6 +3328,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         rawBodyFields: options.rawBody,
         requestUrl: options.requestUrl
@@ -3317,7 +3355,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -3409,6 +3447,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -3439,7 +3478,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
   ///
   /// - Parameters:
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func searchStore(options: SearchStoreOptions? = nil) async throws -> [Order] {
     let result = try await searchStoreWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3512,6 +3551,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -3539,7 +3579,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - allowance: The request body.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func submitAllowance(allowance: Allowance, options: SubmitAllowanceOptions? = nil)
     async throws
   {
@@ -3586,6 +3626,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -3605,7 +3646,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - submitTicket: The request body.
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``AccessRefusalException`` on HTTP 403 with a ``AccessRefusal`` body
@@ -3682,6 +3723,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -3719,7 +3761,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Submits the last ticket again
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func submitTicket_0(options: SubmitTicket0Options? = nil) async throws {
     let result = try await submitTicket_0WithHTTPInfo(options: options)
     _ = result
@@ -3762,6 +3804,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -3781,7 +3824,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - ticketCode: The ticketCode path parameter.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func ticketsSettings(ticketCode: String, options: TicketsSettingsOptions? = nil)
     async throws -> TicketSettings
   {
@@ -3845,6 +3888,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -3874,7 +3918,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - memoId: The memo whose revisions are read or changed (required)
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// ### `memoId` — Example
   ///
@@ -3932,6 +3976,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -3950,7 +3995,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Streams plain text notices as server-sent events
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func watchNoticesStream(
     options: WatchNoticesOptions? = nil, streamOptions: StreamOptions? = nil
@@ -3990,6 +4035,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -4009,7 +4055,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Streams order changes as server-sent events whose data is JSON
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func watchOrderEnvelopesStream(
     options: WatchOrderEnvelopesOptions? = nil, streamOptions: StreamOptions? = nil
@@ -4051,6 +4097,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -4070,7 +4117,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Streams order changes as server-sent events
   ///
   /// - Parameters:
-  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func watchOrdersStream(
     options: WatchOrdersOptions? = nil, streamOptions: StreamOptions? = nil
@@ -4116,6 +4163,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl

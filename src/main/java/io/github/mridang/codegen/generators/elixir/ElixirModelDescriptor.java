@@ -39,7 +39,8 @@ public final class ElixirModelDescriptor {
                 .operationCasing(NamingConvention.SNAKE_CASE)
                 .injectedArguments("_param", "api", "opts", "options", "auth", "path", "query_params",
                         "header_params", "request_body", "cookie_parts", "declared_content_types", "server",
-                        "server_module", "server_url", "call", "timeout", "headers", "max_retries")
+                        "server_module", "server_url", "call", "timeout", "headers", "max_retries",
+                        "should_retry")
                 // A module is PascalCase, and a struct field, an enum atom and a file are snake_case.
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.SNAKE_CASE)

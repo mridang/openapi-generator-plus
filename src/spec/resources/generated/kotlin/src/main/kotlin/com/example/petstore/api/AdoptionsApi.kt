@@ -117,6 +117,7 @@ class AdoptionsApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "AdoptionsApi.createAdoption",
             operationId = "createAdoption",
             urlTemplate = "/adoptions",
@@ -131,7 +132,7 @@ class AdoptionsApi :
 
     /**
      * Finds Pets by status
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -202,6 +203,7 @@ class AdoptionsApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "AdoptionsApi.findPetsByStatus",
             operationId = "findPetsByStatus",
             urlTemplate = "/pet/findByStatus",
@@ -216,7 +218,7 @@ class AdoptionsApi :
      * Fetch the decision on an adoption
      * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
      * @param adoptionId  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return AdoptionResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -292,6 +294,7 @@ class AdoptionsApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "AdoptionsApi.getAdoption",
             operationId = "getAdoption",
             urlTemplate = "/adoptions/{adoptionId}",
@@ -378,6 +381,7 @@ class AdoptionsApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "AdoptionsApi.uploadAdoptionContract",
             operationId = "uploadAdoptionContract",
             urlTemplate = "/adoptions/{adoptionId}/contract",

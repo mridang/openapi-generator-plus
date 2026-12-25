@@ -113,6 +113,25 @@ class DossierSeconds(
     /** The first retained [BigDecimal], or null when this union retained none. */
     fun asBigDecimal2(): BigDecimal? = matchedInstances.firstOrNull { it is BigDecimal } as? BigDecimal
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onBigDecimal called with the held [BigDecimal]
+     * @param onBigDecimal2 called with the held [BigDecimal]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onBigDecimal: (BigDecimal) -> R,
+        onBigDecimal2: (BigDecimal) -> R,
+    ): R {
+        asBigDecimal()?.let { return onBigDecimal(it) }
+        asBigDecimal2()?.let { return onBigDecimal2(it) }
+        throw IllegalStateException("The DossierSeconds union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [BigDecimal] as this union. */
         fun fromBigDecimal(value: BigDecimal): DossierSeconds = DossierSeconds(value)

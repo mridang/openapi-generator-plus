@@ -279,7 +279,9 @@
 {{/vendorExtensions.javaOp.when.selectableContentType}}
 {{#vendorExtensions.javaOp.when.callOptionsOptional}}
         Integer callTimeout = options != null ? options.timeout() : null;
-        Integer callMaxRetries = options != null ? options.maxRetries() : null;
+        Integer callMaxRetries = {{{vendorExtensions.javaOp.maxRetriesValue}}};
+        java.util.function.BiPredicate<{{invokerPackage}}.RetryInfo, Boolean> callShouldRetry =
+                options != null ? options.shouldRetry() : null;
         Map<String, String> callHeaders = options != null ? options.headers() : null;
         String callRawQuery = options != null ? options.rawQuery() : null;
         Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -291,7 +293,9 @@
 {{/vendorExtensions.javaOp.when.callOptionsOptional}}
 {{#vendorExtensions.javaOp.when.mandatoryOptions}}
         Integer callTimeout = options.timeout();
-        Integer callMaxRetries = options.maxRetries();
+        Integer callMaxRetries = {{{vendorExtensions.javaOp.maxRetriesValue}}};
+        java.util.function.BiPredicate<{{invokerPackage}}.RetryInfo, Boolean> callShouldRetry =
+                options.shouldRetry();
         Map<String, String> callHeaders = options.headers();
         String callRawQuery = options.rawQuery();
         Map<String, Object> callRawBody = options.rawBody();

@@ -87,6 +87,25 @@ class ExportShelvesResponse(
     /** The held variant as a [ReservationReceipt], or null when this union holds another variant. */
     fun asReservationReceipt(): ReservationReceipt? = actualInstance as? ReservationReceipt
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onByteArray called with the held [ByteArray]
+     * @param onReservationReceipt called with the held [ReservationReceipt]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onByteArray: (ByteArray) -> R,
+        onReservationReceipt: (ReservationReceipt) -> R,
+    ): R {
+        asByteArray()?.let { return onByteArray(it) }
+        asReservationReceipt()?.let { return onReservationReceipt(it) }
+        throw IllegalStateException("The ExportShelvesResponse union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [ByteArray] as this union. */
         fun fromByteArray(value: ByteArray): ExportShelvesResponse = ExportShelvesResponse(value)

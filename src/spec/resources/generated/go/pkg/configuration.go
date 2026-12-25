@@ -13,6 +13,7 @@ package petstore
 
 import (
 	"fmt"
+	"maps"
 	"net/url"
 	"sort"
 	"strings"
@@ -36,13 +37,15 @@ type Configuration struct {
 	defaultHeaders      map[string]string
 	callHook            CallHook
 	validateConstraints bool
+	defaultQueryParams  map[string]any
 }
 
 // NewConfigurationBuilder creates a new builder for constructing Configuration instances.
 func NewConfigurationBuilder() *ConfigurationBuilder {
 	return &ConfigurationBuilder{
-		baseURL:        "/api/v3",
-		defaultHeaders: make(map[string]string),
+		baseURL:            "/api/v3",
+		defaultHeaders:     make(map[string]string),
+		defaultQueryParams: make(map[string]any),
 	}
 }
 
@@ -75,6 +78,12 @@ func (c *Configuration) DefaultHeaders() map[string]string {
 	return result
 }
 
+// DefaultQueryParams returns the query parameters added to every request that
+// does not send them itself. The returned map is a copy.
+func (c *Configuration) DefaultQueryParams() map[string]any {
+	return maps.Clone(c.defaultQueryParams)
+}
+
 // CallHook returns the hook that runs around every operation call, or nil when
 // none is set.
 func (c *Configuration) CallHook() CallHook {
@@ -93,6 +102,7 @@ type ConfigurationBuilder struct {
 	defaultHeaders      map[string]string
 	callHook            CallHook
 	validateConstraints bool
+	defaultQueryParams  map[string]any
 }
 
 // BaseURL sets the base URL for all API requests.
@@ -112,6 +122,18 @@ func (b *ConfigurationBuilder) DefaultHeaders(headers map[string]string) *Config
 	for k, v := range headers {
 		b.defaultHeaders[k] = v
 	}
+	return b
+}
+
+// DefaultQueryParams adds query parameters that every request carries, for example
+// a tenant or an API version. A parameter the call sends itself, as a documented
+// parameter or in its raw query, wins over the default of the same name. A value
+// is a string, a number, a boolean or a list of them (the name repeats), and a nil
+// value is left out; the names are sent in sorted order. The defaults go to every
+// URL the client calls, like a default header; the OAuth2 token and OpenID Connect discovery requests do not
+// carry them.
+func (b *ConfigurationBuilder) DefaultQueryParams(params map[string]any) *ConfigurationBuilder {
+	maps.Copy(b.defaultQueryParams, params)
 	return b
 }
 
@@ -159,6 +181,7 @@ func (b *ConfigurationBuilder) Build() *Configuration {
 		defaultHeaders:      headers,
 		callHook:            b.callHook,
 		validateConstraints: b.validateConstraints,
+		defaultQueryParams:  maps.Clone(b.defaultQueryParams),
 	}
 }
 
@@ -174,7 +197,7 @@ func isSecretHeaderName(name string) bool {
 	return strings.Contains(lower, "key") || strings.Contains(lower, "secret") || strings.Contains(lower, "token")
 }
 
-// redactedHeaders renders default headers in sorted name order with every
+// redactedHeaders renders default headers or query parameters in sorted name order with every
 // secret value replaced by ***.
 func redactedHeaders(headers map[string]string) string {
 	names := make([]string, 0, len(headers))
@@ -212,9 +235,13 @@ func redactedProxy(proxy *url.URL) string {
 }
 
 // String returns a representation that masks the secrets held in the default
-// headers, so credentials never leak into logs.
+// headers and query parameters, so credentials never leak into logs.
 func (c Configuration) String() string {
-	return fmt.Sprintf("Configuration{baseURL: %q, defaultHeaders: %s}", c.baseURL, redactedHeaders(c.defaultHeaders))
+	query := make(map[string]string, len(c.defaultQueryParams))
+	for name, value := range c.defaultQueryParams {
+		query[name] = fmt.Sprint(value)
+	}
+	return fmt.Sprintf("Configuration{baseURL: %q, defaultHeaders: %s, defaultQueryParams: %s}", c.baseURL, redactedHeaders(c.defaultHeaders), redactedHeaders(query))
 }
 
 // GoString redacts the same secrets for the %#v verb, which would otherwise

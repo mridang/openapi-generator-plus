@@ -208,7 +208,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * {{{.}}}
 {{/vendorExtensions.nodeView.responseSummaryLines}}
 {{>api/operation_doc_examples}}
-{{>api/operation_param_docs}}   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+{{>api/operation_param_docs}}   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody`, `requestUrl` and `shouldRetry`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return {{{returnType}}} the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
 {{>api/operation_throws_docs}}
@@ -248,7 +248,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * {{{.}}}
 {{/vendorExtensions.nodeView.responseSummaryLines}}
 {{>api/operation_doc_examples}}
-{{>api/operation_param_docs}}   * @param requestOptions {{{vendorExtensions.nodeView.settingsDoc}}} `signal` cancels the call, and `rawBody` adds fields to its body.
+{{>api/operation_param_docs}}   * @param requestOptions {{{vendorExtensions.nodeView.settingsDoc}}} `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
 {{#vendorExtensions.nodeView.returnTypeLines}}
    * @return {{{.}}}
 {{/vendorExtensions.nodeView.returnTypeLines}}
@@ -288,7 +288,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 
   /**
    * {{{vendorExtensions.nodeView.httpInfoSummary}}}
-   * @param requestOptions {{{vendorExtensions.nodeView.settingsDoc}}} `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions {{{vendorExtensions.nodeView.settingsDoc}}} `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
 {{>api/operation_throws_docs}}
 {{#vendorExtensions.nodeView.stageTags}}
@@ -389,7 +389,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * property, followed only within the origin of the client.
 {{/vendorExtensions.nodeView.nextUrlBlocks}}
    *
-{{>api/operation_page_param_docs}}   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery` and `rawBody` apply to each page, and `requestUrl` is the first page
+{{>api/operation_page_param_docs}}   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `shouldRetry` apply to each page, and `requestUrl` is the first page
    * @returns the paginator over the items
 {{#vendorExtensions.nodeView.stageTags}}
    * {{{.}}}

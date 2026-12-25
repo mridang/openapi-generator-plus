@@ -915,6 +915,38 @@ void main() {
     );
 
     test(
+      'the request method sends the default query parameters and lets its own query win',
+      tags: ['options972'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(seen);
+        try {
+          final client = {{clientClassName}}(
+            authenticator: BearerAuthenticator(
+              host: server.url(''),
+              token: 'tok',
+            ),
+            defaultQueryParams: {'tenant': 'one', 'version': 2},
+          );
+
+          await client.request('GET', '/x', query: {'version': 3});
+          expect(
+            seen.last.line,
+            equals('GET /x?version=3&tenant=one HTTP/1.1'),
+          );
+
+          await client.request('GET', server.url('/y'));
+          expect(
+            seen.last.line,
+            equals('GET /y?tenant=one&version=2 HTTP/1.1'),
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
       'the request method reports the call to the call hook with the operation id request and the path as the URL template',
       tags: ['options811'],
       () async {

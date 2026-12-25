@@ -1,4 +1,5 @@
 import '../../cancellation_token.dart';
+import '../../retry_info.dart';
 
 import '../../models/tag.dart';
 
@@ -52,6 +53,15 @@ class SearchPetsByOwnerOptions {
   /// the transport's value.
   final int? maxRetries;
 
+  /// Decides for this call only whether a failed attempt is sent again. It is
+  /// asked before each retry that is still possible, with the attempt that
+  /// failed and whether the SDK would retry it by its own rule, and its answer
+  /// decides: `false` stops, `true` retries. It is not asked when no retry is
+  /// left, when the body can be sent only once, when the timeout leaves no time
+  /// for the wait, or after a timeout or a 401. What it throws ends the call. Null keeps
+  /// the SDK's own rule.
+  final bool Function(RetryInfo retry, bool byDefault)? shouldRetry;
+
   /// Query text appended after the encoded query parameters exactly as written, for a parameter
   /// the specification does not declare. It may hold only URL query characters and complete
   /// percent-encodings.
@@ -92,6 +102,7 @@ class SearchPetsByOwnerOptions {
     this.headers,
     this.omitHeaders,
     this.maxRetries,
+    this.shouldRetry,
     this.rawQuery,
     this.rawBody,
     this.requestUrl,
@@ -100,9 +111,9 @@ class SearchPetsByOwnerOptions {
 
   /// Returns a copy of these options that continues the list at [cursor]: the
   /// same value for every other parameter and the same timeout, headers,
-  /// omitted headers, retry count, raw query, raw body and cancellation token.
-  /// A paged list uses it to send each page with its own cursor. The
-  /// `requestUrl` is not copied, because it names the first page only.
+  /// omitted headers, retry count, retry decision, raw query, raw body and
+  /// cancellation token. A paged list uses it to send each page with its own
+  /// cursor. The `requestUrl` is not copied, because it names the first page only.
   SearchPetsByOwnerOptions withCursor(String cursor) =>
       SearchPetsByOwnerOptions(
         owner: owner,
@@ -114,6 +125,7 @@ class SearchPetsByOwnerOptions {
         headers: headers,
         omitHeaders: omitHeaders,
         maxRetries: maxRetries,
+        shouldRetry: shouldRetry,
         rawQuery: rawQuery,
         rawBody: rawBody,
         cancellationToken: cancellationToken,

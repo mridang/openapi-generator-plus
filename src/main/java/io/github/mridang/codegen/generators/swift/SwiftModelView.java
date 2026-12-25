@@ -361,6 +361,26 @@ public final class SwiftModelView {
         return variants;
     }
 
+    /**
+     * The {@code match} method of a union (D1103), as a list that is empty for a model that has none.
+     * Every variant has its {@code is} property, a list or a map included, because Swift keeps the
+     * element type of a collection at run time. The base of an allOf family is no union.
+     */
+    public List<Map<String, Object>> matches() {
+        if (!required().exclusiveUnion() && !required().inclusiveUnion()) {
+            return List.of();
+        }
+        final var variants = required().variants();
+        final List<Map<String, Object>> cases = new ArrayList<>();
+        for (final var variant : variants) {
+            cases.add(Map.of(
+                    "name", variant.name(),
+                    "typeText", variant.typeText(),
+                    "comma", cases.size() == variants.size() - 1 ? "" : ","));
+        }
+        return cases.isEmpty() ? List.of() : List.of(Map.of("matchCases", cases));
+    }
+
     /** The binding that holds a variant when the JSON decodes as it; a tuple is decoded through its box. */
     static String decodeBinding(String type, boolean tuple) {
         return "let v = try? ObjectSerializer.decodeFromData(rawData, as: " + type

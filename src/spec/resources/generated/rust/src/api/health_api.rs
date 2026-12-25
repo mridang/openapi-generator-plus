@@ -75,8 +75,17 @@ impl HealthApi {
         self
     }
 
+    /// Sets the default query parameters of this API.
+    pub(crate) fn with_default_query_params(
+        mut self,
+        params: Vec<(String, crate::json_value::JsonValue)>,
+    ) -> Self {
+        self.base = self.base.with_default_query_params(params);
+        self
+    }
+
     /// Reports that the service is up, with a body that names no model
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     ///
     /// Response 200 example: Example
     /// ```json
@@ -201,7 +210,7 @@ impl HealthApi {
     }
 
     /// Probes one component, whose path parameter is an inline union with no schema name
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     ///
     /// Response 200 example: Example
     /// ```json

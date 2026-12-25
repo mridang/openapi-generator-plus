@@ -90,7 +90,7 @@ var _ AdoptionsApiInterface = (*AdoptionsApi)(nil)
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /adoptions
 func (a *AdoptionsApi) CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error) {
@@ -259,7 +259,7 @@ func (a *AdoptionsApi) CreateAdoptionWithStreamingResponse(ctx context.Context, 
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -490,7 +490,7 @@ func (a *AdoptionsApi) FindPetsByStatusWithStreamingResponse(ctx context.Context
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -692,7 +692,7 @@ func (a *AdoptionsApi) GetAdoptionWithStreamingResponse(ctx context.Context, ado
 // UploadAdoptionContract Upload the signed adoption contract
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException

@@ -172,11 +172,17 @@ Future<RawServer> _listServer() =>
     });
 
 /// The group sending through the real transport to [server].
-PetApi _wireApi(RawServer server) => PetApi(
+PetApi _wireApi(
+  RawServer server, {
+  Map<String, Object?> defaultQueryParams = const {},
+}) => PetApi(
   apiClient: DefaultApiClient(
     transportOptions: TransportOptionsBuilder().maxRetries(0).build(),
   ),
-  config: ConfigurationBuilder().baseUrl(server.url('')).build(),
+  config: ConfigurationBuilder()
+      .baseUrl(server.url(''))
+      .defaultQueryParams(defaultQueryParams)
+      .build(),
 );
 
 /// The query of the request line in [head] as it was on the wire: the text
@@ -3457,7 +3463,7 @@ void main() {
           source,
           contains(
             '  /// `server` The server to send the request to, or null for the default.\n'
-            '  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.\n'
+            '  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.\n'
             '  /// ### `petId` ',
           ),
         );
@@ -3485,7 +3491,7 @@ void main() {
         expect(
           source,
           contains(
-            '  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.\n'
+            '  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.\n'
             '  /// Throws `BadRequestException` on HTTP 400.\n'
             '  @override\n'
             '  Future<Pet> addPet(',
@@ -3494,7 +3500,7 @@ void main() {
         expect(
           source,
           contains(
-            '  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.\n'
+            '  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.\n'
             '  /// Throws `BadRequestException` on HTTP 400.\n'
             '  @override\n'
             '  Future<void> deletePet(',
@@ -3504,7 +3510,7 @@ void main() {
           source,
           contains(
             '  /// `days` Extra dates to summarise (optional)\n'
-            '  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.\n'
+            '  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.\n'
             '  ///\n'
             '  /// Response 200 example: Example\n'
             '  /// ```json\n'
@@ -3860,6 +3866,72 @@ void main() {
 
           expect(_wireQuery(server.heads[0]), equals('a=1'));
           expect(_wireQuery(server.heads[1]), equals('status=sold'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+  });
+
+  group('default query parameters', () {
+    test(
+      'the default query parameters are added to every request after the parameters of the call and before its raw query',
+      tags: ['options970'],
+      () async {
+        final server = await _listServer();
+        try {
+          final api = _wireApi(
+            server,
+            defaultQueryParams: {
+              'tenant': 'a b',
+              'version': 2,
+              'beta': true,
+              'tag': ['x', null, 'y'],
+              'none': null,
+            },
+          );
+
+          await api.findPetsByStatus(
+            const FindPetsByStatusOptions(status: 'sold', rawQuery: 'z=1'),
+          );
+          await api.findPetsByStatus(null);
+
+          expect(
+            _wireQuery(server.heads[0]),
+            equals(
+              'status=sold&tenant=a%20b&version=2&beta=true&tag=x&tag=y&z=1',
+            ),
+          );
+          expect(
+            _wireQuery(server.heads[1]),
+            equals('tenant=a%20b&version=2&beta=true&tag=x&tag=y'),
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'a default query parameter is left out when the call sends the same name as a parameter or in its raw query',
+      tags: ['options971'],
+      () async {
+        final server = await _listServer();
+        try {
+          await _wireApi(
+            server,
+            defaultQueryParams: {'status': 'pending', 'tenant': 'one'},
+          ).findPetsByStatus(
+            const FindPetsByStatusOptions(
+              status: 'sold',
+              rawQuery: 'tenant=two',
+            ),
+          );
+
+          expect(
+            _wireQuery(server.heads.single),
+            equals('status=sold&tenant=two'),
+          );
         } finally {
           await server.close();
         }

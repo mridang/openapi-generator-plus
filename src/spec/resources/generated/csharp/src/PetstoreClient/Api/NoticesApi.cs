@@ -50,7 +50,7 @@ public class NoticesApi : BaseApi, INoticesApi
     /// <summary>
     /// Acknowledge a notice
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -94,7 +94,7 @@ public class NoticesApi : BaseApi, INoticesApi
     /// <summary>
     /// Acknowledge a notice, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -148,6 +148,7 @@ public class NoticesApi : BaseApi, INoticesApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -193,7 +194,7 @@ public class NoticesApi : BaseApi, INoticesApi
     /// Attach an image to the notice board
     /// </summary>
     /// <param name="body"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/*). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -218,7 +219,7 @@ public class NoticesApi : BaseApi, INoticesApi
     /// Attach an image to the notice board, with its status code, headers and body.
     /// </summary>
     /// <param name="body"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/*). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
@@ -309,6 +310,7 @@ public class NoticesApi : BaseApi, INoticesApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,

@@ -26,7 +26,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - fallbackId: The fallbackId path parameter.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UnexpectedFailureException`` on HTTP default with a ``UnexpectedFailure`` body
@@ -96,6 +96,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -130,7 +131,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - memberId: The memberId path parameter.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``MemberNotFoundException`` on HTTP 404 with a ``MemberNotFound`` body
@@ -199,6 +200,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -233,7 +235,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - projectId: The projectId path parameter.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``ProjectNotFoundException`` on HTTP 404 with a ``ProjectNotFound`` body
@@ -303,6 +305,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -337,7 +340,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - rangeId: The rangeId path parameter.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``RejectedRequestException`` on HTTP 4XX with a ``RejectedRequest`` body
@@ -404,6 +407,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -438,7 +442,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - upstreamId: The upstreamId path parameter.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UpstreamFailureException`` on HTTP 5XX with a ``UpstreamFailure`` body
@@ -508,6 +512,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -542,7 +547,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - lockId: The lockId path parameter.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``StateConflictException`` on HTTP 409 with a ``StateConflict`` body
@@ -610,6 +615,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,

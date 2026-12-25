@@ -288,6 +288,16 @@ def _validated_omit_headers(omit_headers: Optional[Sequence[str]]) -> Optional[T
     return tuple(omit_headers)
 
 
+def _assert_valid_should_retry(should_retry: Any) -> None:
+    """Reject a retry decision that cannot be called.
+
+    Raises:
+        ValueError: If the decision is neither ``None`` nor callable.
+    """
+    if should_retry is not None and not callable(should_retry):
+        raise ValueError('Invalid shouldRetry: must be a function')
+
+
 def _validated_call_headers(
     timeout: Optional[int],
     headers: Optional[Mapping[str, str]],
@@ -295,6 +305,7 @@ def _validated_call_headers(
     raw_query: Optional[str] = None,
     raw_body: Optional[Mapping[str, Any]] = None,
     request_url: Optional[str] = None,
+    should_retry: Any = None,
 ) -> Optional[Mapping[str, str]]:
     """Validate the per-call settings of an Options object and freeze its headers.
 
@@ -302,13 +313,13 @@ def _validated_call_headers(
     millisecond, the retry budget a whole number of at least zero. The raw query
     holds only URL query characters and complete percent-encodings. The raw body
     is a mapping with string keys. The request URL is an absolute ``http`` or
-    ``https`` URL.
+    ``https`` URL. The retry decision is callable.
 
     Raises:
         ValueError: If the timeout or the retry budget is out of range, the
             raw query holds a character that is not allowed in a URL query,
-            the raw body is not a mapping with string keys, or the request URL
-            is not an absolute URL.
+            the raw body is not a mapping with string keys, the request URL is
+            not an absolute URL, or the retry decision is not callable.
     """
     _assert_valid_timeout(timeout)
     if max_retries is not None:
@@ -316,6 +327,7 @@ def _validated_call_headers(
     _assert_valid_raw_query(raw_query)
     _assert_valid_raw_body(raw_body)
     _assert_valid_request_url(request_url)
+    _assert_valid_should_retry(should_retry)
     return None if headers is None else MappingProxyType(dict(headers))
 
 
@@ -332,7 +344,7 @@ def _is_sensitive_header(name: str) -> bool:
     )
 
 
-def _redact_headers(headers: Mapping[str, str]) -> Dict[str, str]:
+def _redact_headers(headers: Mapping[str, Any]) -> Dict[str, Any]:
     """Copy of ``headers`` with every credential-bearing value replaced by ``{{secretPlaceholder}}``."""
     return {
         name: _REDACTED if _is_sensitive_header(name) else value

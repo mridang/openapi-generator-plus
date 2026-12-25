@@ -61,3 +61,19 @@ impl<'de> serde::Deserialize<'de> for CatalogEntry {
         }
     }
 }
+
+impl CatalogEntry {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_track_entry: impl FnOnce(&TrackEntry) -> R,
+        on_episode_entry: impl FnOnce(&EpisodeEntry) -> R,
+    ) -> R {
+        match self {
+            CatalogEntry::TrackEntry(value) => on_track_entry(value),
+            CatalogEntry::EpisodeEntry(value) => on_episode_entry(value),
+        }
+    }
+}

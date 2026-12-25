@@ -56,6 +56,26 @@ import {
 import { injectTraceContext } from "../trace-context-util.js";
 
 /**
+ * The query values by name without the absent ones: a null value, or a null item of a list.
+ *
+ * @param query the values by name
+ * @returns a copy that holds only what is sent
+ */
+export function presentQuery(
+  query: Readonly<Record<string, unknown>>,
+): Record<string, unknown> {
+  const present: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(query)) {
+    if (Array.isArray(value)) {
+      present[name] = value.filter((item) => item != null);
+    } else if (value != null) {
+      present[name] = value;
+    }
+  }
+  return present;
+}
+
+/**
  * One call of an operation, as the private method of the operation that checks its arguments
  * describes it. Every way to make the call (the result, a stream, one page of a list, the request
  * that is not sent) starts from it.
@@ -328,6 +348,7 @@ export abstract class BaseApi {
    * @param requestOptions per-call options: its `signal` cancels this call and is
    *   merged with the client-level `cancellationToken` of the transport options; its
    *   `timeout` and `maxRetries` replace the transport's for this call; its
+   *   `shouldRetry` decides whether a failed attempt is sent again; its
    *   `headers` are sent in addition to the operation's own headers
    * @param errorSchemas the typed error schemas of the operation, by status
    * @param operationId the operation id exactly as written in the spec, given
@@ -951,45 +972,12 @@ export abstract class BaseApi {
       }
     }
 
-    const filteredParams = Object.entries(queryParams)
-      .flatMap(([k, rawValue]) => {
-        /* OAS allowReserved: a wrapped value keeps RFC 3986 reserved
-         * characters literal instead of percent-encoding them. Unwrap the
-         * marker and pick the matching encoder; plain values are encoded
-         * exactly as before. */
-        let value: unknown = rawValue;
-        let allowReserved = false;
-        if (value instanceof AllowReservedValue) {
-          value = value.value;
-          allowReserved = true;
-        }
-        if (value == null) {
-          return [];
-        }
-        const encodeQueryValue = (v: string): string =>
-          allowReserved
-            ? ValueSerializer.encodeQueryAllowingReserved(v)
-            : ValueSerializer.encodeQueryComponent(v);
-        if (value instanceof ExplodedObject) {
-          /* An exploded object contributes one entry per property, under the
-           * property's own name. */
-          return value.entries.map(
-            ([name, entry]) =>
-              `${ValueSerializer.encodeQueryComponent(name)}=${encodeQueryValue(entry)}`,
-          );
-        }
-        const encodedKey = ValueSerializer.encodeQueryComponent(k);
-        return Array.isArray(value)
-          ? value.map(
-              (item) => `${encodedKey}=${encodeQueryValue(String(item))}`,
-            )
-          : [`${encodedKey}=${encodeQueryValue(String(value))}`];
-      })
-      .join("&");
-    if (filteredParams) {
+    const encodedQuery = BaseApi.encodeQuery(queryParams);
+    if (encodedQuery) {
       /* A Link page URL already has a query; an authentication query joins it. */
-      url += (url.includes("?") ? "&" : "?") + filteredParams;
+      url += (url.includes("?") ? "&" : "?") + encodedQuery;
     }
+    url = this.withDefaultQuery(url, requestOptions?.rawQuery);
     url = BaseApi.appendRawQuery(url, requestOptions?.rawQuery);
 
     const isMultipart = contentType === "multipart/form-data";
@@ -1227,6 +1215,9 @@ export abstract class BaseApi {
         ...(callMaxRetries !== undefined ? { maxRetries: callMaxRetries } : {}),
         ...(callIdleTimeout !== undefined
           ? { idleTimeout: callIdleTimeout }
+          : {}),
+        ...(requestOptions?.shouldRetry !== undefined
+          ? { shouldRetry: requestOptions.shouldRetry }
           : {}),
         ...(observer?.retry
           ? {
@@ -1489,6 +1480,7 @@ export abstract class BaseApi {
    * @param requestOptions per-call options: its `signal` cancels this call and is
    *   merged with the client-level `cancellationToken` of the transport options; its
    *   `timeout` and `maxRetries` replace the transport's for this call; its
+   *   `shouldRetry` decides whether a failed attempt is sent again; its
    *   `headers` are sent in addition to the operation's own headers
    * @param errorSchemas the typed error schemas of the operation, by status
    * @param operationId the operation id exactly as written in the spec, given
@@ -2013,11 +2005,13 @@ export abstract class BaseApi {
 
   /**
    * Validate the per-call `timeout` and `maxRetries` with the rules the
-   * transport options apply to their own values, and the per-call `rawQuery`.
+   * transport options apply to their own values, and the per-call
+   * `shouldRetry` and `rawQuery`.
    *
    * @param requestOptions the per-call options, if any
    * @throws TypeError if the timeout is not a positive number (or null), the
-   *   retry count is not a non-negative integer, or the raw query holds a
+   *   retry count is not a non-negative integer, the retry decision is not a
+   *   function, or the raw query holds a
    *   character that is not a URL query character or an incomplete
    *   percent-encoding
    */
@@ -2034,6 +2028,10 @@ export abstract class BaseApi {
       throw new TypeError(
         `Invalid maxRetries: must be a non-negative integer (got ${maxRetries})`,
       );
+    }
+    const shouldRetry: unknown = requestOptions?.shouldRetry;
+    if (shouldRetry !== undefined && typeof shouldRetry !== "function") {
+      throw new TypeError("Invalid shouldRetry: must be a function");
     }
     const idleTimeout = requestOptions?.idleTimeout;
     if (
@@ -2052,6 +2050,81 @@ export abstract class BaseApi {
         "Invalid raw query: must hold only URL query characters and complete percent-encodings",
       );
     }
+  }
+
+  /**
+   * The encoded query of a map of values, in the order of the map; an absent value is left out.
+   *
+   * @param queryParams the values by name
+   * @returns the query text without its `?`, empty when nothing is sent
+   */
+  private static encodeQuery(queryParams: Record<string, unknown>): string {
+    return Object.entries(queryParams)
+      .flatMap(([k, rawValue]) => {
+        /* OAS allowReserved: a wrapped value keeps RFC 3986 reserved
+         * characters literal instead of percent-encoding them. Unwrap the
+         * marker and pick the matching encoder; plain values are encoded
+         * exactly as before. */
+        let value: unknown = rawValue;
+        let allowReserved = false;
+        if (value instanceof AllowReservedValue) {
+          value = value.value;
+          allowReserved = true;
+        }
+        if (value == null) {
+          return [];
+        }
+        const encodeQueryValue = (v: string): string =>
+          allowReserved
+            ? ValueSerializer.encodeQueryAllowingReserved(v)
+            : ValueSerializer.encodeQueryComponent(v);
+        if (value instanceof ExplodedObject) {
+          /* An exploded object contributes one entry per property, under the
+           * property's own name. */
+          return value.entries.map(
+            ([name, entry]) =>
+              `${ValueSerializer.encodeQueryComponent(name)}=${encodeQueryValue(entry)}`,
+          );
+        }
+        const encodedKey = ValueSerializer.encodeQueryComponent(k);
+        return Array.isArray(value)
+          ? value.map(
+              (item) => `${encodedKey}=${encodeQueryValue(String(item))}`,
+            )
+          : [`${encodedKey}=${encodeQueryValue(String(value))}`];
+      })
+      .join("&");
+  }
+
+  /**
+   * Add the default query parameters of the client to a URL, in their own order (D1100). One whose
+   * name the URL or the raw query of the call already carries is left out, so what the call sends
+   * wins.
+   *
+   * @param url the request URL with its encoded query
+   * @param rawQuery the per-call raw query, already validated
+   * @returns the URL with the missing defaults appended
+   */
+  private withDefaultQuery(url: string, rawQuery: string | undefined): string {
+    const defaults = Object.entries(
+      presentQuery(this.config.defaultQueryParams),
+    );
+    if (defaults.length === 0) {
+      return url;
+    }
+    const mark = url.indexOf("?");
+    const pairs =
+      `${mark === -1 ? "" : url.slice(mark + 1)}&${rawQuery ?? ""}`.split("&");
+    const sent = new Set(pairs.map((pair) => pair.split("=", 1)[0]));
+    const missing = defaults.filter(
+      ([name]) =>
+        !sent.has(name) &&
+        !sent.has(ValueSerializer.encodeQueryComponent(name)),
+    );
+    return BaseApi.appendRawQuery(
+      url,
+      BaseApi.encodeQuery(Object.fromEntries(missing)),
+    );
   }
 
   /** RFC 3986 query characters, and `%` only as the start of a complete percent-encoding. */

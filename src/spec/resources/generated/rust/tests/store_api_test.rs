@@ -1610,3 +1610,66 @@ async fn a_patch_head_options_or_trace_operation_is_sent_with_its_own_http_metho
         vec!["PATCH", "HEAD", "OPTIONS", "TRACE"]
     );
 }
+
+/// A store API with the default retries on a server that answers every request with a 503 that
+/// asks for no wait, and the number of requests it got.
+fn new_store_api_unavailable() -> (StoreApi, Arc<std::sync::atomic::AtomicUsize>) {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
+    let base_url = format!("http://{}", listener.local_addr().expect("local address"));
+    let hits = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counted = hits.clone();
+    thread::spawn(move || {
+        for stream in listener.incoming() {
+            let mut stream = stream.expect("a connection");
+            let mut buf = [0u8; 4096];
+            let _ = stream.read(&mut buf);
+            counted.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let _ = std::io::Write::write_all(
+                &mut stream,
+                b"HTTP/1.1 503 Service Unavailable\r\nRetry-After: 0\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            );
+        }
+    });
+    let config = ConfigurationBuilder::new().base_url(&base_url).build();
+    (
+        StoreApi::new(Arc::new(DefaultApiClient::new(None)), config, None),
+        hits,
+    )
+}
+
+#[tokio::test]
+/* bhv: retries976 */
+async fn an_operation_whose_document_turns_retries_off_is_sent_once_whatever_max_retries_and_should_retry_say(
+) {
+    let (api, hits) = new_store_api_unavailable();
+    let options = CreateAccountOptions::new()
+        .max_retries(3)
+        .should_retry(|_, _| true);
+
+    let err = api
+        .create_account(Account::new("u".to_string()), Some(&options))
+        .await
+        .expect_err("a 503");
+
+    assert!(
+        matches!(err, petstore::errors::Error::ServiceUnavailable(_)),
+        "{err:?}"
+    );
+    assert_eq!(1, hits.load(std::sync::atomic::Ordering::SeqCst));
+}
+
+#[tokio::test]
+/* bhv: retries977 */
+async fn the_should_retry_of_the_per_call_options_decides_for_that_call_only() {
+    let (api, hits) = new_store_api_unavailable();
+    let options = GetBySwatchOptions::new().should_retry(|_, _| false);
+
+    api.get_by_swatch(Swatch::Blue, Some(&options))
+        .await
+        .expect_err("a 503");
+    assert_eq!(1, hits.load(std::sync::atomic::Ordering::SeqCst));
+    api.get_by_swatch(Swatch::Blue, None)
+        .await
+        .expect_err("a 503");
+    assert_eq!(4, hits.load(std::sync::atomic::Ordering::SeqCst));
+}

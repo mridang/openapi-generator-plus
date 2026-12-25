@@ -72,8 +72,17 @@ impl NoticesApi {
         self
     }
 
+    /// Sets the default query parameters of this API.
+    pub(crate) fn with_default_query_params(
+        mut self,
+        params: Vec<(String, crate::json_value::JsonValue)>,
+    ) -> Self {
+        self.base = self.base.with_default_query_params(params);
+        self
+    }
+
     /// Acknowledge a notice
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     ///
     /// Response 200 example: Example
     /// ```json
@@ -214,7 +223,7 @@ impl NoticesApi {
     /// * `request_content_type`: the request Content-Type to send, one of
     ///   `image/*`; `None` sends the first declared one. Only the header changes:
     ///   the caller supplies a body the server accepts for the chosen type.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn attach_notice_image(
         &self,
         body: BodySource,

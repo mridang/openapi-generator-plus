@@ -24,7 +24,8 @@ use PetstoreClient\RequestOptions;
 /**
  * Sends the calls of {@see \PetstoreClient\Client::request()}: one request to a method and a path the
  * document does not describe, through the pipeline every operation uses (the authenticator of the client,
- * the default headers, the call hook, the retries, the redirects, the timeout and the cancellation).
+ * phpcs:ignore Generic.Files.LineLength.TooLong
+ * the default headers and query parameters, the call hook, the retries, the redirects, the timeout and the cancellation).
  *
  * @internal
  */
@@ -80,7 +81,8 @@ final class RequestApi extends BaseApi
             operationId: 'request',
             urlTemplate: $path,
             cancellationToken: $options?->cancellationToken,
-            omitHeaders: $options->omitHeaders ?? []
+            omitHeaders: $options->omitHeaders ?? [],
+            shouldRetry: $options?->shouldRetry
         );
 
         $data = $this->decoded($verb, $path, $result);

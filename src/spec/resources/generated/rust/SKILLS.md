@@ -367,7 +367,7 @@ fn new_client(authenticator: Box<dyn Authenticator>) -> Result<Client, Configura
 
 ### Retries
 
-A call is retried up to `max_retries` times (default 2; `.max_retries(0)` disables it) after a network error before a response, and after a status of 408, 409, 429 or 500-599 except 501. The wait is 0.5 s doubling to 8 s with 25% jitter, or the `Retry-After` header (at most 60 s). Each retry is a fresh request with its authentication headers rebuilt, all inside the one `timeout`; a single-use `BodySource`, or a multipart body with a single-use file part, is never retried.
+A call is retried up to `max_retries` times (default 2; `.max_retries(0)` disables it) after a network error before a response, and after a status of 408, 409, 429 or 500-599 except 501. The wait is 0.5 s doubling to 8 s with 25% jitter, or the `Retry-After` header (at most 60 s). Each retry is a fresh request with its authentication headers rebuilt, all inside the one `timeout`; a single-use `BodySource`, or a multipart body with a single-use file part, is never retried. `should_retry` in the per-call options is given each failed attempt and the decision of the SDK, and its answer decides for that call. An operation whose document sets `x-fern-retries` with `disabled: true` is sent once.
 
 ```rust file
 use petstore::{ConfigurationException, TransportOptions};
@@ -507,7 +507,9 @@ Drop the future to cancel a call, or wrap it in `tokio::time::timeout` or `tokio
 
 ### Per-call options
 
-Every operation takes `options: Option<&...Options>`, including one with no parameters and no security. Besides the operation's own optional parameters it carries `timeout(Duration)`, `max_retries(u32)`, `header(name, value)`, `omit_headers(&[&str])`, `raw_query(&str)`, `raw_body(Vec<(String, JsonValue)>)` and `request_url(&str)` for that one call; they replace the client's timeout and retry budget and win over its default headers. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+`client.with_default_query_params(params)` sets query parameters for every request; one the call sends itself wins.
+
+Every operation takes `options: Option<&...Options>`, including one with no parameters and no security. Besides the operation's own optional parameters it carries `timeout(Duration)`, `max_retries(u32)`, `header(name, value)`, `omit_headers(&[&str])`, `raw_query(&str)`, `raw_body(Vec<(String, JsonValue)>)`, `request_url(&str)` and `should_retry(closure)` for that one call; they replace the client's timeout and retry budget and win over its default headers. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ### Undocumented fields and endpoints
 

@@ -274,9 +274,18 @@ impl PetApi {
         self
     }
 
+    /// Sets the default query parameters of this API.
+    pub(crate) fn with_default_query_params(
+        mut self,
+        params: Vec<(String, crate::json_value::JsonValue)>,
+    ) -> Self {
+        self.base = self.base.with_default_query_params(params);
+        self
+    }
+
     /// Add a new pet to the store
     /// * `pet`: Create a new pet in the store (required)
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -409,7 +418,7 @@ impl PetApi {
 
     /// Add a label to a pet
     /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -540,7 +549,7 @@ impl PetApi {
     /// Add a label to a pet
     /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
     /// * `label`: The label text. (required)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -683,7 +692,7 @@ impl PetApi {
 
     /// Add photos to the pet's gallery
     /// Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -880,7 +889,7 @@ impl PetApi {
     }
 
     /// Record a treatment for a pet
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn add_pet_treatment(
         &self,
         pet_id: i64,
@@ -1030,7 +1039,7 @@ impl PetApi {
     }
 
     /// Appends a note to a pet, where every option is optional and the body is a form
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn append_pet_note(
         &self,
         pet_id: i64,
@@ -1165,7 +1174,7 @@ impl PetApi {
 
     /// Attach files in a multipart/mixed request
     /// Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn attach_pet_files(
         &self,
         pet_id: i64,
@@ -1355,7 +1364,7 @@ impl PetApi {
 
     /// Upload an image whose content type the caller chooses
     /// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn attach_pet_image(
         &self,
         pet_id: i64,
@@ -1560,7 +1569,7 @@ impl PetApi {
 
     /// Create an adoption request
     /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn create_adoption(
         &self,
         adoption: Adoption,
@@ -1696,7 +1705,7 @@ impl PetApi {
     /// Requires the OAuth scopes `pets:write` of `machineAuth`.
     /// * `pet_id`: Pet id to delete (required)
     /// * `api_key`: Session cookie used for authentication (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -1861,7 +1870,7 @@ impl PetApi {
 
     /// Download a vet document
     /// Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2027,7 +2036,7 @@ impl PetApi {
 
     /// List pets born on a given date
     /// * `born_on`: Date of birth to match (required)
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn find_pets_born_on(
         &self,
         born_on: chrono::NaiveDate,
@@ -2182,7 +2191,7 @@ impl PetApi {
     /// * `filter`: Filter criteria as key-value pairs (optional)
     /// * `born_after`: Only return pets born on or after this date (optional)
     /// * `report_date`: Reference date for the report (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2426,7 +2435,7 @@ impl PetApi {
 
     /// Get external pet info
     /// * `server`: The server to send the request to, or `None` for the default.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_external_pet_info(
         &self,
         pet_id: i64,
@@ -2586,7 +2595,7 @@ impl PetApi {
 
     /// Get multi-server pet info
     /// * `server`: The server to send the request to, or `None` for the default.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_multi_server_pet_info(
         &self,
         pet_id: i64,
@@ -2748,7 +2757,7 @@ impl PetApi {
 
     /// Get the pet's profile photo
     /// Returns the raw image bytes of the pet's current avatar.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2886,7 +2895,7 @@ impl PetApi {
 
     /// Get the pet's avatar thumbnail as base64
     /// Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3044,7 +3053,7 @@ impl PetApi {
     /// Returns a single pet
     /// * `pet_id`: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
     /// * `server`: The server to send the request to, or `None` for the default.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3227,7 +3236,7 @@ impl PetApi {
     }
 
     /// Look up a pet by name (simple string path param + required query)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_pet_by_name(
         &self,
         name: String,
@@ -3472,7 +3481,7 @@ impl PetApi {
     }
 
     /// Look up a pet by note (required query parameters whose value may be null)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_pet_by_note(
         &self,
         options: Option<&GetPetByNoteOptions>,
@@ -3685,7 +3694,7 @@ impl PetApi {
 
     /// Get the pet's passport
     /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3840,7 +3849,7 @@ impl PetApi {
 
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -4003,7 +4012,7 @@ impl PetApi {
 
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -4166,7 +4175,7 @@ impl PetApi {
 
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -4332,7 +4341,7 @@ impl PetApi {
     /// * `as_of`: Summary date, sent as a matrix-style path segment (required)
     /// * `session`: Session token: "a\<b\>" & it's required (required)
     /// * `days`: Extra dates to summarise (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -4593,7 +4602,7 @@ impl PetApi {
     /// * `revision`: Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon. (optional)
     /// * `criteria`: Object-valued query parameter, form style exploded (the OAS default for query) (optional)
     /// * `fingerprint`: Opaque bytes, base64 on the wire (OAS format byte) (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_pet_tag(
         &self,
         pet_id: i64,
@@ -4980,7 +4989,7 @@ impl PetApi {
 
     /// Get staging pet info
     /// * `server`: The server to send the request to, or `None` for the default.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_staging_pet_info(
         &self,
         pet_id: i64,
@@ -5139,7 +5148,7 @@ impl PetApi {
     }
 
     /// Lists archived pets; it looks paged, and the generator option says it is not
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn list_pet_archive(
         &self,
         options: Option<&ListPetArchiveOptions>,
@@ -5290,7 +5299,7 @@ impl PetApi {
     /// * `bucket`: Bucket to filter the catalog by, an integer enum with non-contiguous values (optional)
     /// * `limit`: The number of pets on a page (optional)
     /// * `cursor`: Where to continue, as returned in next_cursor of the previous page (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn list_pet_catalog(
         &self,
         options: Option<&ListPetCatalogOptions>,
@@ -5534,7 +5543,7 @@ impl PetApi {
     }
 
     /// Lists pet events; only the generator option says it is paged
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn list_pet_events(
         &self,
         options: Option<&ListPetEventsOptions>,
@@ -5731,7 +5740,7 @@ impl PetApi {
 
     /// Lists the pet feed one page at a time with a Link header
     /// * `limit`: The number of pets on a page (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn list_pet_feed(
         &self,
         options: Option<&ListPetFeedOptions>,
@@ -5919,7 +5928,7 @@ impl PetApi {
     }
 
     /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn list_pet_matches(
         &self,
         options: Option<&ListPetMatchesOptions>,
@@ -6068,7 +6077,7 @@ impl PetApi {
 
     /// Lists pets with the URL of the next page in the body
     /// * `limit`: The number of pets on a page (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn list_pet_next_url(
         &self,
         options: Option<&ListPetNextUrlOptions>,
@@ -6257,7 +6266,7 @@ impl PetApi {
     }
 
     /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn list_pet_notes(
         &self,
         options: Option<&ListPetNotesOptions>,
@@ -6454,7 +6463,7 @@ impl PetApi {
     /// Lists pets by offset and limit; the list ends on an empty page
     /// * `offset`: The offset of the first pet on the page (optional)
     /// * `limit`: The number of pets on a page (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn list_pet_offsets(
         &self,
         options: Option<&ListPetOffsetsOptions>,
@@ -6676,7 +6685,7 @@ impl PetApi {
     /// Lists pets one numbered page at a time; the list ends on an empty page
     /// * `page`: The number of the page, from 1 (optional)
     /// * `per_page`: The number of pets on a page (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn list_pet_page_numbers(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
@@ -6898,7 +6907,7 @@ impl PetApi {
     /// Lists pets after the id of the last one; the has_more flag says when the list ends
     /// * `starting_after`: The id of the last pet of the previous page (optional)
     /// * `limit`: The number of pets on a page (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn list_pets_after(
         &self,
         options: Option<&ListPetsAfterOptions>,
@@ -7122,7 +7131,7 @@ impl PetApi {
     }
 
     /// Post a note in either JSON or XML
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn post_note(
         &self,
         post_note_request: PostNoteRequest,
@@ -7220,7 +7229,7 @@ impl PetApi {
     }
 
     /// Post a note in either JSON or XML
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn post_note_xml(
         &self,
         post_note_request: PostNoteRequest,
@@ -7320,7 +7329,7 @@ impl PetApi {
     /// Reads a pet as a machine client
     /// Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
     /// Requires the OAuth scopes `pets:read` of `machineAuth`.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7473,7 +7482,7 @@ impl PetApi {
     }
 
     /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn record_pet_catalog_entry(
         &self,
         pet_id: i64,
@@ -7615,7 +7624,7 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Registers a callback for a pet, with a uri query parameter and a required uri form field
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn register_pet_webhook(
         &self,
         pet_id: i64,
@@ -7809,7 +7818,7 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Schedule a reminder for a pet
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8013,7 +8022,7 @@ self.record_pet_catalog_entry_prepared_call(
     /// * `tags`: Tags the pets must carry. (optional)
     /// * `ids`: Pet ids to match. (optional)
     /// * `owners`: Tag objects the pets must match. (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn search_pets_by_owner(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
@@ -8289,7 +8298,7 @@ self.record_pet_catalog_entry_prepared_call(
 
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8422,7 +8431,7 @@ self.record_pet_catalog_entry_prepared_call(
 
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8559,7 +8568,7 @@ self.record_pet_catalog_entry_prepared_call(
 
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8696,7 +8705,7 @@ self.record_pet_catalog_entry_prepared_call(
 
     /// Set the pet's avatar thumbnail as base64
     /// Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8842,7 +8851,7 @@ self.record_pet_catalog_entry_prepared_call(
 
     /// Update a pet's notification preferences
     /// Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -9071,7 +9080,7 @@ self.record_pet_catalog_entry_prepared_call(
     /// Update an existing pet
     /// * `pet_id`: ID of pet to update (required)
     /// * `pet`: Pet object that needs to be updated (required)
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -9230,7 +9239,7 @@ self.record_pet_catalog_entry_prepared_call(
     /// Update a part of a pet's profile
     /// A property that is left out keeps its value, and a property that is null is cleared.
     /// * `pet_id`: ID of the pet to update (required)
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn update_pet_profile(
         &self,
         pet_id: i64,
@@ -9358,7 +9367,7 @@ self.record_pet_catalog_entry_prepared_call(
 
     /// Upload the pet's adoption certificate
     /// Attaches a single adoption certificate document. No metadata fields are required alongside the file.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -9535,7 +9544,7 @@ self.record_pet_catalog_entry_prepared_call(
 
     /// Attach a vet document or health record
     /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -9748,7 +9757,7 @@ self.record_pet_catalog_entry_prepared_call(
 
     /// Attach a vet document or health record
     /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -9921,7 +9930,7 @@ self.record_pet_catalog_entry_prepared_call(
     /// * `request_content_type`: the request Content-Type to send, one of
     ///   `image/*`; `None` sends the first declared one. Only the header changes:
     ///   the caller supplies a body the server accepts for the chosen type.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:

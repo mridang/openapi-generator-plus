@@ -81,6 +81,8 @@ ask the authenticator for its headers again. A timeout and a failure while readi
 response body that did arrive are not retried, and neither is a request whose body is a
 single-use `BodySource`.
 
+`shouldRetry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `false` stops, `true` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `maxRetries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout or for a 401, which the credential renewal answers. An error it throws ends the call. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
+
 Set `clock` in the `ClientOptions` argument, as `{ clock }`, to inject the clock the SDK reads time from and waits on: an object with `now()`, `monotonic()` and `sleep(ms, signal)` (by default `systemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 ### Idempotency key
@@ -281,9 +283,9 @@ A new operation in the API adds a member to the interface, so a fake typed as th
 ### Per-call options
 
 Every operation takes a trailing `RequestOptions` object. Besides the `signal` below it
-carries four overrides for that one call: `timeout` (milliseconds, a positive number,
+carries five overrides for that one call: `timeout` (milliseconds, a positive number,
 or `null` to wait indefinitely), `maxRetries` (a non-negative integer, `0` disables
-retries), `headers` (extra request headers) and `rawQuery` (query text). They replace the
+retries), `shouldRetry` (a function that decides on each retry), `headers` (extra request headers) and `rawQuery` (query text). They replace the
 transport's `timeout` and `maxRetries` for the call; `headers` replace a client default or
 an operation header of the same name, whatever its case, but never the authentication
 headers. `rawQuery` appends query text after the encoded query parameters exactly as
@@ -645,6 +647,10 @@ credentials. An `ApiException` renders its response headers with the credential-
 ### Configuration and transport options
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
+### Default query parameters
+
+`new Client(authenticator, undefined, { defaultQueryParams })` (or `Configuration.builder().defaultQueryParams(map)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the OAuth2 token endpoint or the OpenID Connect discovery document.
 
 ### Versioning
 

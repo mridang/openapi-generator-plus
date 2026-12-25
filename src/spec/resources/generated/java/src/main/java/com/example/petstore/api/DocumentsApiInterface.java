@@ -56,7 +56,7 @@ public interface DocumentsApiInterface {
    * Calls searchDocuments.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code DocumentShapes}
    * @throws ApiException if fails to make API call
    */
@@ -66,7 +66,7 @@ public interface DocumentsApiInterface {
    * Calls searchDocuments, with its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code DocumentShapes}
    * @throws ApiException if fails to make API call
    */
@@ -80,7 +80,7 @@ public interface DocumentsApiInterface {
    * the call hook is not called.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
@@ -105,7 +105,7 @@ public interface DocumentsApiInterface {
    * unread and undecoded, so a very large response can be read as a stream.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the open response body; close it when you are done
    * @throws ApiException if fails to make API call
    */

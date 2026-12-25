@@ -266,6 +266,7 @@ defmodule PetstoreClient.EventStream do
     :timeout,
     :headers,
     :max_retries,
+    :should_retry,
     :raw_query,
     :raw_body,
     :omit_headers,

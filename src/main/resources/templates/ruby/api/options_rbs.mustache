@@ -16,6 +16,7 @@ module {{moduleName}}
         attr_reader raw_body: Hash[String, untyped]?
         attr_reader omit_headers: Array[String]?
         attr_reader request_url: String?
+        attr_reader should_retry: {{{shouldRetryType}}}
         def initialize: ({{initializeSignature}}) -> void
 {{#copyMethods}}
         def copy_with: (**untyped) -> {{className}}

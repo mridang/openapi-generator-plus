@@ -395,6 +395,9 @@ pub(crate) struct CallOptions {
     /// Replaces the client's retry budget for this call; `Some(0)` turns the
     /// retries off.
     pub max_retries: Option<u32>,
+    /// The caller's decision whether a failed attempt is sent again; `None` keeps the
+    /// SDK's own rule.
+    pub should_retry: Option<crate::call_hook::ShouldRetry>,
     /// Headers added to this call after the client's default headers and the
     /// operation's own header parameters, so they win over both; the
     /// authentication headers are applied after them.
@@ -510,6 +513,12 @@ impl BaseApi {
     /// Sets the call hook of this API.
     pub(crate) fn with_call_hook(mut self, hook: Arc<dyn crate::call_hook::CallHook>) -> Self {
         self.config = self.config.with_call_hook(hook);
+        self
+    }
+
+    /// Sets the default query parameters of this API.
+    pub(crate) fn with_default_query_params(mut self, params: Vec<(String, crate::json_value::JsonValue)>) -> Self {
+        self.config = self.config.with_default_query_params(params);
         self
     }
 
@@ -775,15 +784,10 @@ impl BaseApi {
             let joiner = if request_url.contains('?') { '&' } else { '?' };
             request_url = format!("{}{}{}", request_url, joiner, query_string);
         }
+        let raw_query = params.call.raw_query.as_deref().unwrap_or_default();
+        request_url = with_default_query(request_url, raw_query, self.config.default_query_params())?;
         /* The per-call raw query goes after everything the SDK encoded, as written. */
-        if let Some(raw) = params.call.raw_query.as_deref().filter(|raw| !raw.is_empty()) {
-            let joiner = match request_url.find('?') {
-                None => "?",
-                Some(index) if index + 1 == request_url.len() => "",
-                Some(_) => "&",
-            };
-            request_url = format!("{}{}{}", request_url, joiner, raw);
-        }
+        request_url = append_raw_query(request_url, raw_query);
 
         /* Select headers */
         let is_multipart = params.content_type == "multipart/form-data";
@@ -1026,6 +1030,9 @@ impl BaseApi {
          * the attempts of from one again. */
         let mut spent: u32 = 0;
         let mut renewed_after_401 = false;
+        /* The caller's decision, when there is one, is asked last and takes the place of
+         * the SDK's own rule, which is `by_default`. */
+        let should_retry_of = params.call.should_retry.as_ref();
         let response = loop {
             /* A stream call is sent through `send_streaming`: the retries, the
              * replay after a 401 and the error contract below run on the headers
@@ -1064,9 +1071,15 @@ impl BaseApi {
                 Ok(response) => response,
                 Err(err) => {
                     let err = crate::errors::api_exception::attach_request(err, params.method, request_path);
-                    if attempt < max_retries && is_idempotent_method(params.method) && is_retryable_error(err.as_ref()) {
+                    let by_default = is_idempotent_method(params.method);
+                    if attempt < max_retries
+                        && (should_retry_of.is_some() || by_default)
+                        && is_retryable_error(err.as_ref())
+                    {
                         let delay = retry_delay(attempt, None, jitter_sample(self.api_client.jitter()));
                         if fits_budget(clock.as_ref(), deadline, delay)
+                            && should_retry_of
+                                .is_none_or(|asked| asked.decide(attempt - spent + 1, delay, 0, Some(err.as_ref()), by_default))
                             && refresh_request_headers(effective_auth, &mut headers, &own_headers, trace, hooked, params.method, &request_url).await?
                         {
                             scope.retrying(attempt - spent + 1, delay, 0, Some(err.as_ref()));
@@ -1135,11 +1148,18 @@ impl BaseApi {
                 }
             }
 
-            if attempt < max_retries && should_retry(response.status_code(), response.headers().get("x-should-retry").as_deref()) {
+            let status = response.status_code();
+            let by_default = should_retry(status, response.headers().get("x-should-retry").as_deref());
+            /* A 401 is answered by the renewal of the credential and never by the caller (D1101). */
+            let should_retry_of = should_retry_of.filter(|_| status != 401);
+            if attempt < max_retries && status >= 400 && (should_retry_of.is_some() || by_default) {
                 let retry_after = retry_after_of(response.headers(), clock.now());
                 let delay = retry_delay(attempt, retry_after, jitter_sample(self.api_client.jitter()));
-                if fits_budget(clock.as_ref(), deadline, delay) && refresh_request_headers(effective_auth, &mut headers, &own_headers, trace, hooked, params.method, &request_url).await? {
-                    scope.retrying(attempt - spent + 1, delay, response.status_code(), None);
+                if fits_budget(clock.as_ref(), deadline, delay)
+                    && should_retry_of
+                        .is_none_or(|asked| asked.decide(attempt - spent + 1, delay, status, None, by_default))
+                    && refresh_request_headers(effective_auth, &mut headers, &own_headers, trace, hooked, params.method, &request_url).await? {
+                    scope.retrying(attempt - spent + 1, delay, status, None);
                     clock.sleep(delay).await;
                     attempt += 1;
                     continue;
@@ -1996,6 +2016,84 @@ fn is_raw_query(text: &str) -> bool {
         index += 1;
     }
     true
+}
+
+/// The query values of `request` and of the configuration as encodable pairs: a list
+/// repeats its name, and a null value or list item is left out.
+pub(crate) fn query_pairs(
+    query: &[(String, crate::json_value::JsonValue)],
+) -> Result<Vec<(String, String, bool)>, ConfigurationException> {
+    let mut pairs = Vec::new();
+    for (name, value) in query {
+        match serde_json::Value::from(value.clone()) {
+            serde_json::Value::Array(items) => {
+                for item in &items {
+                    if let Some(text) = query_text(name, item)? {
+                        pairs.push((name.clone(), text, false));
+                    }
+                }
+            }
+            single => {
+                if let Some(text) = query_text(name, &single)? {
+                    pairs.push((name.clone(), text, false));
+                }
+            }
+        }
+    }
+    Ok(pairs)
+}
+
+/// The text a `request` query value is sent as, `None` for `null`: a string,
+/// number or boolean is written as it is, anything else is refused.
+fn query_text(name: &str, value: &serde_json::Value) -> Result<Option<String>, ConfigurationException> {
+    match value {
+        serde_json::Value::Null => Ok(None),
+        serde_json::Value::String(text) => Ok(Some(text.clone())),
+        serde_json::Value::Number(number) => Ok(Some(number.to_string())),
+        serde_json::Value::Bool(flag) => Ok(Some(flag.to_string())),
+        _ => Err(ConfigurationException::InvalidArgument(format!(
+            "The query value '{}' must be a string, number, boolean or list of those",
+            name
+        ))),
+    }
+}
+
+/// Appends a raw query to a URL as written: after `&` when the URL already has a
+/// query, after `?` otherwise. An empty raw query adds nothing.
+fn append_raw_query(url: String, raw_query: &str) -> String {
+    if raw_query.is_empty() {
+        return url;
+    }
+    let joiner = match url.find('?') {
+        None => "?",
+        Some(index) if index + 1 == url.len() => "",
+        Some(_) => "&",
+    };
+    format!("{}{}{}", url, joiner, raw_query)
+}
+
+/// Adds the default query parameters of the client to a URL, in their own order. One
+/// whose name the URL or the raw query of the call already carries is left out, so what
+/// the call sends wins.
+fn with_default_query(
+    url: String,
+    raw_query: &str,
+    defaults: &[(String, crate::json_value::JsonValue)],
+) -> Result<String, ConfigurationException> {
+    if defaults.is_empty() {
+        return Ok(url);
+    }
+    let mut missing = query_pairs(defaults)?;
+    let sent: Vec<&str> = url
+        .split_once('?')
+        .map_or("", |(_, query)| query)
+        .split('&')
+        .chain(raw_query.split('&'))
+        .map(|pair| pair.split_once('=').map_or(pair, |(name, _)| name))
+        .collect();
+    missing.retain(|(name, _, _)| !sent.iter().any(|held| *held == name || *held == urlencoding::encode(name)));
+    let query = build_query_string(&missing);
+    Ok(append_raw_query(url, &query))
 }
 
 fn build_query_string(query_params: &[(String, String, bool)]) -> String {
@@ -4409,5 +4507,94 @@ mod tests {
         assert_eq!(2, sent.len(), "the stream asked again after the feed ended");
         assert_eq!(Some(&"Bearer t1".to_string()), sent[0].get("Authorization"));
         assert_eq!(Some(&"Bearer t2".to_string()), sent[1].get("Authorization"));
+    }
+
+    /* A server that answers every connection with `response` (an empty one drops it), and
+     * how often it is asked by one call with `should_retry`, buffered and streamed alike. */
+    async fn sends_of(
+        method: &'static str,
+        response: &str,
+        should_retry: impl Fn(&crate::call_hook::RetryInfo<'_>, bool) -> bool + Clone + Send + Sync + 'static,
+    ) -> usize {
+        let mut sends = Vec::new();
+        for stream in [false, true] {
+            let (origin, origin_url) = bind_local_server();
+            let log = Arc::new(std::sync::Mutex::new(Vec::new()));
+            serve_scripted(origin, vec![response.to_string(); 4], log.clone());
+            let transport = crate::transport_options::TransportOptionsBuilder::new()
+                .build()
+                .expect("valid transport options");
+            let api = api_with_transport(&origin_url, transport);
+            let should_retry = Some(crate::call_hook::ShouldRetry::new(should_retry.clone()));
+            let params = InvokeApiParams {
+                method,
+                ..call_params(CallOptions { should_retry, ..CallOptions::default() })
+            };
+            if stream {
+                let _ = api.invoke_api_for_stream(params).await;
+            } else {
+                let _ = api.invoke_api(params).await;
+            }
+            sends.push(log.lock().unwrap().len());
+        }
+        assert_eq!(sends[0], sends[1], "a streamed call is sent as often as a buffered one");
+        sends[0]
+    }
+
+    fn response_of(status: u16) -> String {
+        format!("HTTP/1.1 {status} Scripted\r\nRetry-After: 0\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+    }
+
+    #[tokio::test]
+    /* bhv: retries971 */
+    async fn a_should_retry_that_answers_false_stops_a_retry_the_sdk_would_make() {
+        assert_eq!(1, sends_of("GET", &response_of(503), |_, _| false).await);
+        assert_eq!(3, sends_of("GET", &response_of(503), |_, by_default| by_default).await);
+    }
+
+    #[tokio::test]
+    /* bhv: retries972 */
+    async fn a_should_retry_that_answers_true_retries_a_status_the_sdk_would_not_up_to_max_retries() {
+        assert_eq!(3, sends_of("POST", &response_of(423), |_, _| true).await);
+        assert_eq!(1, sends_of("POST", &response_of(423), |_, by_default| by_default).await);
+    }
+
+    #[tokio::test]
+    /* bhv: retries973 */
+    async fn a_should_retry_is_given_each_failed_attempt_and_the_decision_of_the_sdk_and_is_not_asked_for_a_success_or_without_a_retry_left() {
+        for (status, expected) in [
+            (503, vec![(1, 503, true), (2, 503, true)]),
+            (404, vec![(1, 404, false), (2, 404, false)]),
+            (401, vec![]),
+            (304, vec![]),
+            (200, vec![]),
+        ] {
+            let asked = Arc::new(std::sync::Mutex::new(Vec::new()));
+            let kept = asked.clone();
+            sends_of("GET", &response_of(status), move |retry, by_default| {
+                assert!(retry.error.is_none(), "a status has no error");
+                kept.lock().unwrap().push((retry.attempt, retry.status_code, by_default));
+                true
+            })
+            .await;
+            /* Once for the buffered call and once for the streamed one. */
+            assert_eq!([expected.clone(), expected].concat(), *asked.lock().unwrap(), "{status}");
+        }
+    }
+
+    #[tokio::test]
+    /* bhv: retries974 */
+    async fn a_should_retry_can_retry_a_dropped_connection_of_a_post_which_the_sdk_does_not_retry() {
+        let asked = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let kept = asked.clone();
+        let sends = sends_of("POST", "", move |retry, by_default| {
+            kept.lock().unwrap().push((retry.status_code, retry.error.is_some(), by_default));
+            true
+        })
+        .await;
+
+        assert_eq!(3, sends);
+        assert_eq!(vec![(0, true, false); 4], *asked.lock().unwrap());
+        assert_eq!(1, sends_of("POST", "", |_, by_default| by_default).await);
     }
 }

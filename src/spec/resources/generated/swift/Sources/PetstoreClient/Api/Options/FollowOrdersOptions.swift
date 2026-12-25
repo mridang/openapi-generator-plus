@@ -11,6 +11,13 @@ public struct FollowOrdersOptions: Sendable {
   /// Per-call retry limit. Replaces the transport's `maxRetries` for this
   /// call; 0 turns retries off and nil keeps the transport's value.
   public let maxRetries: Int?
+  /// Decides for this call only whether a failed attempt is sent again. It is
+  /// asked before each retry that is still possible, with the attempt that
+  /// failed and whether the SDK would retry it by its own rule, and its answer
+  /// decides: `false` stops, `true` retries. It is not asked when no retry is
+  /// left, when the body can be sent only once, when the timeout leaves no
+  /// time for the wait, or after a timeout or a 401. Nil keeps the SDK's own rule.
+  public let shouldRetry: (@Sendable (_ retry: RetryInfo, _ byDefault: Bool) -> Bool)?
   /// Query text appended after the encoded query parameters exactly as
   /// written, for a parameter the specification does not declare. It may hold
   /// only URL query characters and complete percent-encodings.
@@ -37,11 +44,13 @@ public struct FollowOrdersOptions: Sendable {
   public init(
     timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil,
     rawQuery: String? = nil, rawBody: [String: AnyCodable]? = nil, omitHeaders: [String]? = nil,
-    requestUrl: String? = nil
+    requestUrl: String? = nil,
+    shouldRetry: (@Sendable (_ retry: RetryInfo, _ byDefault: Bool) -> Bool)? = nil
   ) {
     self.timeout = timeout
     self.headers = headers
     self.maxRetries = maxRetries
+    self.shouldRetry = shouldRetry
     self.rawQuery = rawQuery
     self.rawBody = rawBody
     self.omitHeaders = omitHeaders

@@ -25,7 +25,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   /// Reports that the service is up, with a body that names no model
   ///
   /// - Parameters:
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -81,6 +81,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl
@@ -107,7 +108,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - probe: The probe path parameter.
-  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -174,6 +175,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl

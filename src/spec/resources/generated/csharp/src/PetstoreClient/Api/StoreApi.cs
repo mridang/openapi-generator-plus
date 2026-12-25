@@ -149,7 +149,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Checks the ticket audit log
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task AUDITR153Async(
@@ -167,7 +167,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Checks the ticket audit log, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -209,6 +209,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -234,7 +235,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Audit the shelves, answering with the slots or with a task that was accepted
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[AuditShelvesResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -273,7 +274,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -348,6 +349,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -392,7 +394,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Count the shelves, answering with the counts or with a task that was accepted
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[CountShelvesResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -431,7 +433,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -506,6 +508,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -551,7 +554,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Create an account
     /// </summary>
     /// <param name="account"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Account]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -592,7 +595,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Create an account, with its status code, headers and body.
     /// </summary>
     /// <param name="account"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -636,7 +639,8 @@ public class StoreApi : BaseApi, IStoreApi
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
-                MaxRetries = options?.MaxRetries,
+                MaxRetries = 0,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -684,7 +688,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Delete purchase order by ID
     /// </summary>
     /// <param name="orderId">ID of the order to delete (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
@@ -707,7 +711,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Delete purchase order by ID, with its status code, headers and body.
     /// </summary>
     /// <param name="orderId">ID of the order to delete (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -768,6 +772,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -794,7 +799,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Exports every order as JSON Lines, with an item schema beside the array schema
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -840,6 +845,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -870,7 +876,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Exports every order as a multipart/mixed body, one order per part
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -916,6 +922,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -946,7 +953,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Exports every order as JSON Lines
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -992,6 +999,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -1018,7 +1026,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Exports every order as a JSON text sequence
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -1065,6 +1073,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -1095,7 +1104,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Export the shelves, answering with the file or with the receipt of an export that was accepted
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ExportShelvesResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1134,7 +1143,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1209,6 +1218,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -1253,7 +1263,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns the latest order change, or streams the changes as server-sent events
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1294,7 +1304,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1338,6 +1348,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -1382,7 +1393,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns the latest order change, or streams the changes as server-sent events
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -1427,6 +1438,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -1458,7 +1470,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Read the audit trail, which needs a bearer token and an API key together
     /// </summary>
     /// <remarks>One security requirement that names two schemes, so a request carries both credentials.</remarks>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1498,7 +1510,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
     /// </summary>
     /// <remarks>One security requirement that names two schemes, so a request carries both credentials.</remarks>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1544,6 +1556,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -1589,7 +1602,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Echoes a swatch supplied via path, query and header parameters.
     /// </summary>
     /// <param name="pathSwatch"> (required)</param>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Category]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1630,7 +1643,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
     /// </summary>
     /// <param name="pathSwatch"> (required)</param>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1717,6 +1730,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -1767,7 +1781,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a model exercising schema defaults on deserialize.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Defaults]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1806,7 +1820,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1850,6 +1864,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -1894,7 +1909,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a department (mutual-recursion codegen fixture).
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Department]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1933,7 +1948,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1977,6 +1992,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -2021,7 +2037,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns categories grouped into an array of string-keyed maps.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, Category>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2062,7 +2078,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2106,6 +2122,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -2150,7 +2167,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns pet inventories by status
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Dictionary<string, int>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2189,7 +2206,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns pet inventories by status, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2233,6 +2250,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -2280,7 +2298,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <remarks>The query parameter has the wire name of a path parameter, and the path parameter is named path.</remarks>
     /// <param name="accountId"> (required)</param>
     /// <param name="pathParam"> (required)</param>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2324,7 +2342,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <remarks>The query parameter has the wire name of a path parameter, and the path parameter is named path.</remarks>
     /// <param name="accountId"> (required)</param>
     /// <param name="pathParam"> (required)</param>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2431,6 +2449,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -2483,7 +2502,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a matrix as an array of integer arrays.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<List<int>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2522,7 +2541,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a matrix as an array of integer arrays, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2566,6 +2585,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -2613,7 +2633,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="memoId">The memo to address (required)</param>
     /// <example>Example: m1</example>
     /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -2669,7 +2689,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// </summary>
     /// <param name="memoId">The memo to address (required)</param>
     /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -2758,6 +2778,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -2810,7 +2831,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Reads one exact decimal as the whole response body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[decimal]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2849,7 +2870,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Reads one exact decimal as the whole response body, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2893,6 +2914,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -2937,7 +2959,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Reads values of the formats the SDKs type natively.
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[NativeValues]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2976,7 +2998,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Reads values of the formats the SDKs type natively, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3108,6 +3130,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -3153,7 +3176,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Find purchase order by ID
     /// </summary>
     /// <param name="orderId">ID of order to return (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3199,7 +3222,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Find purchase order by ID, with its status code, headers and body.
     /// </summary>
     /// <param name="orderId">ID of order to return (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3260,6 +3283,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -3307,7 +3331,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Find purchase order by tracking id
     /// </summary>
     /// <param name="trackingId"> (required)</param>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3348,7 +3372,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Find purchase order by tracking id, with its status code, headers and body.
     /// </summary>
     /// <param name="trackingId"> (required)</param>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3466,6 +3490,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -3516,7 +3541,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[StockItem]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3555,7 +3580,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3614,6 +3639,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -3658,7 +3684,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a bare enum (value-type response codegen fixture).
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Swatch]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3699,7 +3725,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3741,6 +3767,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -3785,7 +3812,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns swatches grouped as an array of string-keyed enum maps.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, Swatch>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3826,7 +3853,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3870,6 +3897,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -3914,7 +3942,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns timestamps grouped as an array of string-keyed maps.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, DateTimeOffset>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3958,7 +3986,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4002,6 +4030,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -4046,7 +4075,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a self-referential tree (recursive-type codegen fixture)
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[TreeNode]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4087,7 +4116,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4129,6 +4158,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -4174,7 +4204,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Reads a workspace
     /// </summary>
     /// <param name="quote"> (required)</param>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -4220,7 +4250,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Reads a workspace, with its status code, headers and body.
     /// </summary>
     /// <param name="quote"> (required)</param>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -4329,6 +4359,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -4378,7 +4409,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
     /// <example>Example: m1</example>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task HeadMemoAsync(
@@ -4400,7 +4431,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4464,6 +4495,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -4490,7 +4522,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Reads a list of exact decimals as the whole response body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<decimal>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4529,7 +4561,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Reads a list of exact decimals as the whole response body, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4573,6 +4605,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -4617,7 +4650,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Looks an account up by a password-formatted query and header value
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Account]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4656,7 +4689,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Looks an account up by a password-formatted query and header value, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4744,6 +4777,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -4791,7 +4825,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
     /// <example>Example: m1</example>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task OptionsMemoAsync(
@@ -4813,7 +4847,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4879,6 +4913,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -4909,7 +4944,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
     /// <example>Example: m1</example>
     /// <param name="memo">The fields of the memo to change (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -4974,7 +5009,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
     /// <param name="memo">The fields of the memo to change (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -5056,6 +5091,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -5109,7 +5145,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Place an order for a pet
     /// </summary>
     /// <param name="order"> (optional)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5154,7 +5190,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Place an order for a pet, with its status code, headers and body.
     /// </summary>
     /// <param name="order"> (optional)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5198,6 +5234,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -5244,7 +5281,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Plan the shelves
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[File2]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5285,7 +5322,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Plan the shelves, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5352,6 +5389,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -5397,7 +5435,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Reserve stock, answering with the existing or a new reservation
     /// </summary>
     /// <remarks>Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.</remarks>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ReserveStockResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5438,7 +5476,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
     /// </summary>
     /// <remarks>Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.</remarks>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5514,6 +5552,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -5558,7 +5597,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Order>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5597,7 +5636,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5682,6 +5721,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -5727,7 +5767,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Submit an allowance whose schema uses every validation keyword
     /// </summary>
     /// <param name="allowance"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task SubmitAllowanceAsync(
@@ -5745,7 +5785,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
     /// </summary>
     /// <param name="allowance"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5793,6 +5833,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -5824,7 +5865,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Submits a support ticket
     /// </summary>
     /// <param name="submitTicket"> (required)</param>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -5874,7 +5915,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Submits a support ticket, with its status code, headers and body.
     /// </summary>
     /// <param name="submitTicket"> (required)</param>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -5944,6 +5985,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -6000,7 +6042,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Submits the last ticket again
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task SubmitTicket_0Async(
@@ -6016,7 +6058,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Submits the last ticket again, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6060,6 +6102,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -6086,7 +6129,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Reads the settings of a ticket
     /// </summary>
     /// <param name="ticketCode"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[TicketSettings]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6127,7 +6170,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// Reads the settings of a ticket, with its status code, headers and body.
     /// </summary>
     /// <param name="ticketCode"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6193,6 +6236,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -6246,7 +6290,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
     /// <example>Example: m1</example>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task TraceMemoAsync(
@@ -6268,7 +6312,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6332,6 +6376,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -6358,7 +6403,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Streams plain text notices as server-sent events
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -6404,6 +6449,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -6430,7 +6476,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Streams order changes as server-sent events whose data is JSON
     /// </summary>
-    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -6477,6 +6523,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
@@ -6507,7 +6554,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Streams order changes as server-sent events
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
@@ -6567,6 +6614,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
                 MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,

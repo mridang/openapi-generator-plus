@@ -75,8 +75,17 @@ impl ProblemsApi {
         self
     }
 
+    /// Sets the default query parameters of this API.
+    pub(crate) fn with_default_query_params(
+        mut self,
+        params: Vec<(String, crate::json_value::JsonValue)>,
+    ) -> Self {
+        self.base = self.base.with_default_query_params(params);
+        self
+    }
+
     /// Read a fallback, declaring a default response
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -243,7 +252,7 @@ impl ProblemsApi {
     }
 
     /// Read a member, declaring a 404 with a different schema
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -405,7 +414,7 @@ impl ProblemsApi {
     }
 
     /// Read a project, declaring a 404 with its own schema
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -570,7 +579,7 @@ impl ProblemsApi {
     }
 
     /// Read a range, declaring one schema for every 4XX status
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -732,7 +741,7 @@ impl ProblemsApi {
     }
 
     /// Read an upstream, declaring one schema for every 5XX status
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -899,7 +908,7 @@ impl ProblemsApi {
     }
 
     /// Take a lock, declaring one schema under two statuses
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:

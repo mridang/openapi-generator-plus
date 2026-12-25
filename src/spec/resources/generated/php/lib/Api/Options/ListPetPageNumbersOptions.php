@@ -45,6 +45,13 @@ class ListPetPageNumbersOptions
      * phpcs:ignore Generic.Files.LineLength.TooLong
      *                                client is sent only when the URL has the origin (scheme, host and port) of the base
      *                                URL. On a Pages method the URL is the first page.
+     * @param (\Closure(\PetstoreClient\RetryInfo, bool): bool)|null $shouldRetry Decides for this call only whether a
+     *                                           failed attempt is sent again. It is asked before each retry that is
+     *                                           still possible, with the attempt that failed and whether the SDK would
+     *                                           retry it by its own rule, and its answer decides: false stops, true
+     *                                           retries. It is not asked when no retry is left, when the body can be
+     *                                           sent only once, when the timeout leaves no time for the wait, or after
+     *                                           a timeout or a 401. What it throws ends the call.
      */
     public function __construct(
         public readonly ?int $page = null,
@@ -57,6 +64,7 @@ class ListPetPageNumbersOptions
         public readonly ?\PetstoreClient\CancellationToken $cancellationToken = null,
         public readonly ?array $omitHeaders = null,
         public readonly ?string $requestUrl = null,
+        public readonly ?\Closure $shouldRetry = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {
             throw new \InvalidArgumentException(
@@ -81,8 +89,10 @@ class ListPetPageNumbersOptions
 
     /**
      * Returns a copy of these options with another value for the cursor parameter: the same value for
-     * every other parameter, the same timeout, retry count, headers, raw query, raw body, cancellation and omitted
-     * headers. A paged list uses it to send each page after the first with its own cursor, so the request URL, which
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * every other parameter, the same timeout, retry count, headers, raw query, raw body, cancellation, omitted headers and
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * retry decision. A paged list uses it to send each page after the first with its own cursor, so the request URL, which
      * names the first page only, is not copied.
      *
      * @param int|null $cursor the cursor of the page to request, or null for the first
@@ -99,6 +109,7 @@ class ListPetPageNumbersOptions
             rawBody: $this->rawBody,
             cancellationToken: $this->cancellationToken,
             omitHeaders: $this->omitHeaders,
+            shouldRetry: $this->shouldRetry,
         );
     }
 }

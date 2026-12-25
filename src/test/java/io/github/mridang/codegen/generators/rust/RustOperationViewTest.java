@@ -30,6 +30,15 @@ class RustOperationViewTest {
         view = new RustOperationView(op, new DocText(RustModelDescriptor.DESCRIPTOR));
     }
 
+    @Test
+    void theDocumentCanFixTheRetriesOfACallAtNone() {
+        final String settings = "options.map(|o| o.call_options()).unwrap_or_default()";
+        assertEquals(settings, view.callSettings());
+        op.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+        assertEquals("crate::api::base_api::CallOptions { max_retries: Some(0), .." + settings + " }",
+                view.callSettings());
+    }
+
     private static CodegenParameter parameter(String name, boolean required) {
         final CodegenParameter parameter = new CodegenParameter();
         parameter.paramName = name;

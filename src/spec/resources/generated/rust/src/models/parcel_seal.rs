@@ -62,3 +62,19 @@ impl<'de> serde::Deserialize<'de> for ParcelSeal {
         }
     }
 }
+
+impl ParcelSeal {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_parcel_seal_keyed: impl FnOnce(&ParcelSealKeyed) -> R,
+        on_crate_json_value_json_value: impl FnOnce(&crate::json_value::JsonValue) -> R,
+    ) -> R {
+        match self {
+            ParcelSeal::ParcelSealKeyed(value) => on_parcel_seal_keyed(value),
+            ParcelSeal::CrateJsonValueJsonValue(value) => on_crate_json_value_json_value(value),
+        }
+    }
+}

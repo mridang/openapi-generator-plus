@@ -672,6 +672,43 @@ public class StoreApiTest
         Assert.Contains("\"username\":\"u\"", client.SentBody!.ToString(), StringComparison.Ordinal);
     }
 
+    private static RawServer UnavailableServer()
+    {
+        return RawServer.Serve(async (_, socket, _, head) =>
+        {
+            _ = await RawServer.ReadUploadAsync(socket, head);
+            await RawServer.HeadAsync(socket, 503, "Retry-After: 0", "Content-Length: 0");
+        });
+    }
+
+    [Fact(DisplayName = "an operation whose document turns retries off is sent once whatever max retries and shouldRetry say")]
+    [Trait("bhv", "retries976")]
+    public async {{builtin.Task}} AnOperationWhoseDocumentTurnsRetriesOffIsSentOnce()
+    {
+        using RawServer server = UnavailableServer();
+        var api = new StoreApi(new DefaultApiClient(), Configuration.Builder().BaseUrl(server.Url("")).Build());
+
+        await Assert.ThrowsAnyAsync<ApiException>(() => api.CreateAccountAsync(
+            new Account("u") { Password = "p" },
+            new CreateAccountOptions { MaxRetries = 3, ShouldRetry = (_, _) => true }));
+
+        Assert.Single(server.Heads);
+    }
+
+    [Fact(DisplayName = "the shouldRetry of the per call options decides for that call only")]
+    [Trait("bhv", "retries977")]
+    public async {{builtin.Task}} TheShouldRetryOfThePerCallOptionsDecidesForThatCallOnly()
+    {
+        using RawServer server = UnavailableServer();
+        var api = new StoreApi(new DefaultApiClient(), Configuration.Builder().BaseUrl(server.Url("")).Build());
+
+        await Assert.ThrowsAnyAsync<ApiException>(
+            () => api.GetBySwatchAsync(Swatch.Blue, new GetBySwatchOptions { ShouldRetry = (_, _) => false }));
+        Assert.Single(server.Heads);
+        await Assert.ThrowsAnyAsync<ApiException>(() => api.GetBySwatchAsync(Swatch.Blue));
+        Assert.Equal(4, server.Heads.Count);
+    }
+
     [Fact(DisplayName = "get department decodes the mutually recursive models")]
     [Trait("bhv", "operations108")]
     public async {{builtin.Task}} GetDepartmentDecodesTheMutuallyRecursiveModels()

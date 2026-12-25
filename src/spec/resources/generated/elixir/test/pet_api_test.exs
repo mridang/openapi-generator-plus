@@ -322,10 +322,10 @@ defmodule PetstoreClient.Api.PetApiTest do
   test "no operation options object offers a per call authenticator" do
     options_plain =
       "* `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count," <>
-        " headers, raw query, raw body, omitted headers and request URL."
+        " headers, raw query, raw body, omitted headers, request URL and retry decision."
 
     options_settings_only =
-      "* `options` - The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL."
+      "* `options` - The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision."
 
     for name <- [:add_pet, :delete_pet, :get_pet_by_name, :get_pet_avatar] do
       [doc] = function_docs(name)
@@ -381,7 +381,7 @@ defmodule PetstoreClient.Api.PetApiTest do
 
     assert_raise ArgumentError,
                  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
-                 ~r/unknown keys \[:server\] in .*, the allowed keys are: \[:timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, :request_url, :cancellation_token\]/,
+                 ~r/unknown keys \[:server\] in .*, the allowed keys are: \[:timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, :request_url, :cancellation_token, :should_retry\]/,
                  fn -> PetstoreClient.Api.PetApi.update_pet(api, 1, pet, nil, server: server) end
   end
 
@@ -389,7 +389,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   test "a misspelt content type option is rejected rather than ignored", %{api: api} do
     assert_raise ArgumentError,
                  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
-                 ~r/unknown keys \[:contnet_type\] in .*, the allowed keys are: \[:timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, :request_url, :cancellation_token\]/,
+                 ~r/unknown keys \[:contnet_type\] in .*, the allowed keys are: \[:timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, :request_url, :cancellation_token, :should_retry\]/,
                  fn ->
                    PetstoreClient.Api.PetApi.set_pet_avatar_jpeg(
                      api,
@@ -1153,6 +1153,64 @@ defmodule PetstoreClient.Api.PetApiTest do
       )
 
     assert query_sent(name) == "status=sold"
+    Agent.stop(name)
+  end
+
+  defp default_query_api(defaults) do
+    {:ok, name} = PathCapturingApiClient.start()
+
+    config =
+      PetstoreClient.Configuration.new(
+        base_url: "http://localhost",
+        default_query_params: defaults
+      )
+
+    api = PetstoreClient.Api.PetApi.new(PathCapturingApiClient, config)
+    {api, name}
+  end
+
+  @tag bhv: "options970"
+  test "the default query parameters are added to every request after the parameters of the call and before its raw query" do
+    defaults = [
+      {"tenant", "a b"},
+      {"version", 2},
+      {:beta, true},
+      {"tag", ["x", nil, "y"]},
+      {"none", nil}
+    ]
+
+    for {given, sent} <- [
+          {defaults, "tenant=a%20b&version=2&beta=true&tag=x&tag=y"},
+          {Map.new(defaults), "beta=true&tag=x&tag=y&tenant=a%20b&version=2"}
+        ] do
+      {api, name} = default_query_api(given)
+
+      options = %PetstoreClient.Api.Options.FindPetsByStatusOptions{
+        status: "sold",
+        raw_query: "z=1"
+      }
+
+      _result = PetstoreClient.Api.PetApi.find_pets_by_status(api, options)
+      assert query_sent(name) == "status=sold&#{sent}&z=1"
+
+      _result = PetstoreClient.Api.PetApi.find_pets_by_status(api)
+      assert query_sent(name) == sent
+      Agent.stop(name)
+    end
+  end
+
+  @tag bhv: "options971"
+  test "a default query parameter is left out when the call sends the same name as a parameter or in its raw query" do
+    {api, name} = default_query_api(%{"status" => "pending", "tenant" => "one"})
+
+    options = %PetstoreClient.Api.Options.FindPetsByStatusOptions{
+      status: "sold",
+      raw_query: "tenant=two"
+    }
+
+    _result = PetstoreClient.Api.PetApi.find_pets_by_status(api, options)
+
+    assert query_sent(name) == "status=sold&tenant=two"
     Agent.stop(name)
   end
 

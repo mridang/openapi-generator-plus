@@ -2,6 +2,9 @@ package io.github.mridang.codegen.generators.swift;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.mridang.codegen.generators.helpers.ModelFixtures;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -88,5 +91,29 @@ class SwiftModelViewTest {
     void anAdditionalPropertiesInitParameterFollowsTheDeclaredKeysAndTheValueType() {
         assertEquals(", additionalProperties: [String: AnyCodable] = [:]", SwiftModelView.additionalInitParameter(true, null));
         assertEquals("additionalProperties: [String: Int?] = [:]", SwiftModelView.additionalInitParameter(false, "Int?"));
+    }
+
+    @Test
+    @SuppressWarnings("NullAway")
+    void everyUnionHasOneMatchCasePerVariant() {
+        final Map<String, io.swagger.v3.oas.models.media.Schema<?>> components = Map.of(
+                "Id", ModelFixtures.oneOf(null, ModelFixtures.string(null), ModelFixtures.array(ModelFixtures.string(null))),
+                "Plain", ModelFixtures.object(Map.of("a", ModelFixtures.string(null))));
+        final List<Map<String, Object>> matches = decidedView(components, "Id").matches();
+        assertEquals(1, matches.size());
+        final List<?> cases = (List<?>) matches.get(0).get("matchCases");
+        assertEquals(List.of("String", "[String]"), cases.stream().map(row -> ((Map<?, ?>) row).get("typeText")).toList());
+        assertEquals(List.of(",", ""), cases.stream().map(row -> ((Map<?, ?>) row).get("comma")).toList());
+        assertEquals(List.of(), decidedView(components, "Plain").matches());
+    }
+
+    @SuppressWarnings("NullAway")
+    private static SwiftModelView decidedView(
+            Map<String, io.swagger.v3.oas.models.media.Schema<?>> components, String name) {
+        final CodegenModel codegen = new CodegenModel();
+        codegen.vendorExtensions.put("decided", java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, SwiftModelDescriptor.DESCRIPTOR)
+                        .models().get(ModelId.of(name))));
+        return new SwiftModelView(codegen, text -> text, text -> text);
     }
 }

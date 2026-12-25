@@ -123,6 +123,7 @@ class ProblemsApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "default" to
@@ -218,6 +219,7 @@ class ProblemsApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "404" to
@@ -313,6 +315,7 @@ class ProblemsApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "404" to
@@ -408,6 +411,7 @@ class ProblemsApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "4XX" to
@@ -503,6 +507,7 @@ class ProblemsApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "5XX" to
@@ -599,6 +604,7 @@ class ProblemsApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "409" to

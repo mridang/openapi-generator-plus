@@ -845,6 +845,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             maxRetries,
             null,
             null,
+            null,
             cancellationToken
         );
     }
@@ -875,6 +876,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             maxRetries,
             onRetry,
             null,
+            null,
             cancellationToken
         );
     }
@@ -892,6 +894,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         int? maxRetries,
         Action<RetryInfo>? onRetry,
         Func<object?>? plainBody,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         CancellationToken cancellationToken
     )
     {
@@ -908,6 +911,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             maxRetries,
             onRetry,
             plainBody,
+            shouldRetry,
             cancellationToken
         );
     }
@@ -924,6 +928,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         int? maxRetries,
         Action<RetryInfo>? onRetry,
         Func<object?>? plainBody,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         CancellationToken cancellationToken
     )
     {
@@ -949,6 +954,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     maxRetries,
                     onRetry,
                     plainBody,
+                    shouldRetry,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -1000,6 +1006,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         int? maxRetries,
         Action<RetryInfo>? onRetry,
         Func<object?>? plainBody,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         CancellationToken cancellationToken
     )
     {
@@ -1013,6 +1020,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             maxRetries,
             onRetry,
             plainBody,
+            shouldRetry,
             (attemptHeaders, attemptBody, timeoutSource, state, timeoutToken) =>
                 SendAttemptAsync(
                     method,
@@ -1038,7 +1046,9 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     /// returns differs. <paramref name="discard"/> releases a retryable response
     /// that is not returned because another attempt follows. <paramref name="plainBody"/> gives the body
     /// before it was compressed: it is sent once in place of a compressed body that the server refuses,
-    /// at once, and that is no retry (D963).
+    /// at once, and that is no retry (D963). <paramref name="shouldRetry"/> is
+    /// asked before each retry that is still possible, before <paramref name="onRetry"/> is told of
+    /// it, and its answer replaces the rule of the SDK (D1101).
     /// </summary>
     private async global::System.Threading.Tasks.Task<T> SendWithRetriesAsync<T>(
         string method,
@@ -1050,6 +1060,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         int? maxRetries,
         Action<RetryInfo>? onRetry,
         Func<object?>? plainBody,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         Func<
             Dictionary<string, string>,
             object?,
@@ -1102,6 +1113,8 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             AttemptState state = new();
             TimeSpan delay;
             RetryInfo retry;
+            bool byDefault;
+            Func<RetryInfo, bool, bool>? decision = shouldRetry;
             T? refused = default;
             System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
             try
@@ -1116,10 +1129,16 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     attemptHeaders = WithoutHeaders(attemptHeaders, ["Content-Encoding"]);
                     continue;
                 }
+                byDefault = ShouldRetry(statusOf(result), headersOf(result));
+                if (statusOf(result) == 401)
+                {
+                    /* A 401 is answered by the renewal of the credential and never by the caller (D1101). */
+                    decision = null;
+                }
                 if (
                     !canRetry
                     || attempt >= effectiveMaxRetries
-                    || !ShouldRetry(statusOf(result), headersOf(result))
+                    || !(byDefault || (decision is not null && statusOf(result) >= 400))
                 )
                 {
                     return result;
@@ -1142,10 +1161,11 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     && attempt < effectiveMaxRetries
                     && !state.ResponseReceived
                     && ex is not Errors.NetworkTimeoutException
-                    && IsIdempotent(method)
+                    && (shouldRetry is not null || IsIdempotent(method))
                     && !IsTlsFailure(ex)
                 )
             {
+                byDefault = IsIdempotent(method);
                 delay = RetryDelay(
                     attempt,
                     ResponseHeaders.From(new Dictionary<string, string>()),
@@ -1163,6 +1183,12 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             bool reported = false;
             try
             {
+                if (decision is not null && !decision(retry, byDefault))
+                {
+                    failure?.Throw();
+                    reported = true;
+                    return refused!;
+                }
                 onRetry?.Invoke(retry);
                 try
                 {
@@ -2034,6 +2060,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             idleTimeout,
             onRetry,
             null,
+            null,
             cancellationToken
         );
     }
@@ -2051,6 +2078,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         int? idleTimeout,
         Action<RetryInfo>? onRetry,
         Func<object?>? plainBody,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         CancellationToken cancellationToken
     )
     {
@@ -2083,6 +2111,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     maxRetries,
                     onRetry,
                     plainBody,
+                    shouldRetry,
                     (attemptHeaders, attemptBody, timeoutSource, state, timeoutToken) =>
                         OpenStreamAttemptAsync(
                             method,

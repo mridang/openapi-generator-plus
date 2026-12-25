@@ -4,6 +4,7 @@ import io.github.mridang.codegen.generators.model.DocExamples;
 import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.swagger.v3.core.util.Json;
 import java.util.ArrayList;
@@ -164,7 +165,10 @@ final class NodeOperationBlocks {
         final boolean streamOnly = on(decided.get("streamOnly"));
         view.put("methodName", streamOnly ? text(decided.get("streamMethodName")) : text(op.nickname));
         view.put("callName", "#" + text(decided.get("helperName")) + "Call");
-        view.put("optionsAlias", streamOnly ? ": streamOptions" : "");
+        final String options = streamOnly ? "streamOptions" : "requestOptions";
+        // A document that turns retries off wins over what the caller sets (D1102).
+        final boolean once = op.vendorExtensions.get("decided") instanceof DecidedOperationView call && call.callNeverRetries();
+        view.put("optionsAlias", once ? ": { ..." + options + ", maxRetries: 0 }" : streamOnly ? ": streamOptions" : "");
         view.put("summaryLines", NodeTemplateBlocks.text(op.summary, UnaryOperator.identity()));
         view.put("notesLines", NodeTemplateBlocks.text(op.notes, UnaryOperator.identity()));
         view.put("scopeBlocks", when(decided.get("hasScopeSummary")));

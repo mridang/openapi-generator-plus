@@ -699,6 +699,46 @@ describe Petstore::Client::Api::StoreApi do
     end
   end
 
+  describe 'the retries of one call' do
+    # A server that answers 503 to every request and records them.
+    def unavailable
+      hits = Queue.new
+      server = RawServer.serve do |_server, socket, _hit, head|
+        RawHttp.read_body(socket, head)
+        hits << head
+        RawHttp.head(socket, 503, 'Retry-After: 0', 'Content-Length: 0')
+      end
+      config = Petstore::Client::Configuration.builder.base_url(server.url('')).build
+      [Petstore::Client::Api::StoreApi.new(Petstore::Client::DefaultApiClient.new, config), server, hits]
+    end
+
+    # bhv: retries976
+    it 'an operation whose document turns retries off is sent once whatever max retries and should_retry say' do
+      store, server, hits = unavailable
+      account = Petstore::Client::Models::Account.new(username: 'u', password: Petstore::Client::SecretString.new('p'))
+      options = Petstore::Client::Api::Options::CreateAccountOptions.new(max_retries: 3, should_retry: ->(_retry, _by_default) { true })
+
+      _(-> { store.create_account(account, options) }).must_raise Petstore::Client::Errors::ServiceUnavailableException
+      _(hits.length).must_equal 1
+    ensure
+      server&.close
+    end
+
+    # bhv: retries977
+    it 'the should_retry of the per call options decides for that call only' do
+      store, server, hits = unavailable
+      options = Petstore::Client::Api::Options::GetBySwatchOptions.new(should_retry: ->(_retry, _by_default) { false })
+      blue = Petstore::Client::Models::Swatch::BLUE
+
+      _(-> { store.get_by_swatch(blue, options) }).must_raise Petstore::Client::Errors::ServiceUnavailableException
+      _(hits.length).must_equal 1
+      _(-> { store.get_by_swatch(blue) }).must_raise Petstore::Client::Errors::ServiceUnavailableException
+      _(hits.length).must_equal 4
+    ensure
+      server&.close
+    end
+  end
+
   describe '#create_account' do
     # bhv: operations098
     it 'createAccount sends the writeOnly password and decodes the readOnly id' do

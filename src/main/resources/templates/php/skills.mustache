@@ -347,7 +347,7 @@ function clientWithTransport(Authenticator $authenticator): {{clientClassName}}
 
 ### Retries
 
-`TransportOptions::builder()->maxRetries(int)` sets the retries after a transient failure (default 2; 0 disables). Network errors before a response and 408, 409, 429 and 5xx (not 501) are retried with a 0.5 s to 8 s backoff and `Retry-After` honoured (at most 60 s). The retries stay inside the request timeout, a single-use `BodySource`, or a multipart body with a single-use file part, is never retried, and each retry rebuilds the headers, authentication included.
+`TransportOptions::builder()->maxRetries(int)` sets the retries after a transient failure (default 2; 0 disables). Network errors before a response and 408, 409, 429 and 5xx (not 501) are retried with a 0.5 s to 8 s backoff and `Retry-After` honoured (at most 60 s). The retries stay inside the request timeout, a single-use `BodySource`, or a multipart body with a single-use file part, is never retried, and each retry rebuilds the headers, authentication included. `shouldRetry` in the per-call options is given each failed attempt and the decision of the SDK, and its answer decides for that call. An operation whose document sets `x-fern-retries` with `disabled: true` is sent once.
 
 ```php statements
 use {{invokerPackage}}\TransportOptions;
@@ -510,7 +510,9 @@ Pass a `CancellationToken` in the options of a call (`cancellationToken:`) or to
 
 ### Per-call options
 
-Every operation takes an options object as its last argument, including one with no parameters and no security scheme, and it carries `timeout` (ms), `headers`, `maxRetries`, `rawQuery`, `rawBody`, `omitHeaders` and `requestUrl` (see Request controls) for that call only, replacing the transport settings. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+`new {{clientClassName}}(..., defaultQueryParams: $map)` sets query parameters for every request; one the call sends itself wins.
+
+Every operation takes an options object as its last argument, including one with no parameters and no security scheme, and it carries `timeout` (ms), `headers`, `maxRetries`, `rawQuery`, `rawBody`, `omitHeaders`, `requestUrl` (see Request controls) and `shouldRetry` for that call only, replacing the transport settings. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 {{#phpDocs.exampleOperations}}
 {{#phpDocs.exampleOperations}}

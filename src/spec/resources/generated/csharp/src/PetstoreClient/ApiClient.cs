@@ -248,7 +248,8 @@ public interface IApiClient : IDisposable
     ///
     /// The default implementation knows neither the default headers of the transport nor its retry
     /// loop, so it delegates to the ten-argument overload; a transport that adds default headers, or
-    /// that answers <see cref="CompressesRequestsFor"/> with <c>true</c>, should implement this method.
+    /// that answers <see cref="CompressesRequestsFor"/> with <c>true</c>, should implement this method,
+    /// and so should one that retries, to ask <paramref name="shouldRetry"/>.
     /// </summary>
     /// <param name="method">HTTP method</param>
     /// <param name="url">Fully qualified URL</param>
@@ -265,6 +266,11 @@ public interface IApiClient : IDisposable
     /// compressed body is answered with 415, the transport calls it once and sends what it returns
     /// at once, without the <c>Content-Encoding</c> header, and does not count that as a retry.
     /// </param>
+    /// <param name="shouldRetry">
+    /// Decides whether a failed attempt is sent again, or null for the rule of the transport. It is
+    /// asked before each retry that is still possible, given what <paramref name="onRetry"/> would be
+    /// told and whether the transport would retry by its own rule, and its answer replaces that rule.
+    /// </param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
     /// <returns>ApiHttpResponse containing status code, body, and headers</returns>
     global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
@@ -279,6 +285,7 @@ public interface IApiClient : IDisposable
         int? maxRetries,
         Action<RetryInfo>? onRetry,
         Func<object?>? plainBody,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         CancellationToken cancellationToken
     ) =>
         SendRequestAsync(
@@ -402,6 +409,11 @@ public interface IApiClient : IDisposable
     /// <param name="idleTimeout">The longest silence in the body in milliseconds, 0 to disable it, or null for the transport's.</param>
     /// <param name="onRetry">Told of each retry before its wait, or null. It must not throw.</param>
     /// <param name="plainBody">Returns the body before it was compressed, as for <c>SendRequestAsync</c>, or null.</param>
+    /// <param name="shouldRetry">
+    /// Decides whether a failed attempt is sent again, or null for the rule of the transport. It is
+    /// asked before each retry that is still possible, given what <paramref name="onRetry"/> would be
+    /// told and whether the transport would retry by its own rule, and its answer replaces that rule.
+    /// </param>
     /// <param name="cancellationToken">Token that cancels the request and the open body.</param>
     /// <returns>The status, the lower-cased headers and the open body.</returns>
     /// <exception cref="NotSupportedException">This transport cannot stream.</exception>
@@ -417,6 +429,7 @@ public interface IApiClient : IDisposable
         int? idleTimeout,
         Action<RetryInfo>? onRetry,
         Func<object?>? plainBody,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         CancellationToken cancellationToken
     ) =>
         SendStreamingAsync(

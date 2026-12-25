@@ -120,7 +120,7 @@ class ClientProtocol(Protocol):
         """Send a request the specification does not describe.
 
         It goes through the same pipeline as a documented call: the authenticator of
-        the client, the default headers, the call hook (operation id ``request``, the
+        the client, the default headers and query parameters, the call hook (operation id ``request``, the
         path as the URL template), retries, redirects, the timeout and cancellation.
 
         Args:
@@ -133,8 +133,8 @@ class ClientProtocol(Protocol):
                 key repeats); a ``None`` value is left out.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON; ``None`` sends no body.
-            options: The ``timeout``, ``max_retries``, ``credential_origins`` and
-                ``omit_headers`` of this call.
+            options: The ``timeout``, ``max_retries``, ``credential_origins``,
+                ``omit_headers`` and ``should_retry`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON
@@ -191,6 +191,7 @@ class Client:
         pool_manager: Optional[Any] = None,
         call_hook: Optional[CallHook] = None,
         clock: Optional[Clock] = None,
+        default_query_params: Optional[Mapping[str, Any]] = None,
         *,
         pet_store_basic: Optional[Authenticator] = None,
         admin_basic: Optional[Authenticator] = None,
@@ -242,6 +243,10 @@ class Client:
             clock: The source of time the client reads and waits on (token
                 expiry, the OIDC discovery cache, deadlines, retry backoff and
                 polling). ``None`` uses :class:`SystemClock`; tests pass a fake.
+            default_query_params: Query parameters that every request of the
+                client carries, for example a tenant or an API version: a string,
+                number or boolean, or a list of them, by name. A parameter the
+                call sends itself under the same name wins.
             pet_store_basic: The credential of the ``petStoreBasic`` security scheme.
             admin_basic: The credential of the ``adminBasic`` security scheme.
             archive_digest: The credential of the ``archiveDigest`` security scheme.
@@ -328,6 +333,7 @@ class Client:
             Configuration.builder()
             .base_url(credentials[0].get_host())
             .call_hook(call_hook)
+            .default_query_params(default_query_params or {})
             .build()
         )
         # API operations for the AdoptionsApi group.
@@ -369,7 +375,7 @@ class Client:
         """Send a request the specification does not describe.
 
         It goes through the same pipeline as a documented call: the authenticator of
-        the client, the default headers, the call hook (operation id ``request``, the
+        the client, the default headers and query parameters, the call hook (operation id ``request``, the
         path as the URL template), retries, redirects, the timeout and cancellation.
 
         Args:
@@ -382,8 +388,8 @@ class Client:
                 key repeats); a ``None`` value is left out.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON; ``None`` sends no body.
-            options: The ``timeout``, ``max_retries``, ``credential_origins`` and
-                ``omit_headers`` of this call.
+            options: The ``timeout``, ``max_retries``, ``credential_origins``,
+                ``omit_headers`` and ``should_retry`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON
@@ -407,6 +413,7 @@ class Client:
         token_provider: Optional[Callable[[], str]] = None,
         call_hook: Optional[CallHook] = None,
         clock: Optional[Clock] = None,
+        default_query_params: Optional[Mapping[str, Any]] = None,
     ) -> "Client":
         """Creates a client authenticated with a Bearer token.
 
@@ -427,6 +434,7 @@ class Client:
                 It replaces ``access_token`` and the environment variable.
             call_hook: Optional :class:`CallHook` around every operation call.
             clock: Optional :class:`Clock`; ``None`` uses :class:`SystemClock`.
+            default_query_params: Optional query parameters that every request carries.
 
         Returns:
             Configured client instance.
@@ -462,7 +470,14 @@ class Client:
                     "or set SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
                 )
             authenticator = BearerAuthenticator(resolved_host, resolved_token)
-        return cls(authenticator, transport_options, pool_manager, call_hook, clock)
+        return cls(
+            authenticator,
+            transport_options,
+            pool_manager,
+            call_hook,
+            clock,
+            default_query_params,
+        )
 
     @classmethod
     def with_authenticator(
@@ -472,6 +487,7 @@ class Client:
         pool_manager: Optional[Any] = None,
         call_hook: Optional[CallHook] = None,
         clock: Optional[Clock] = None,
+        default_query_params: Optional[Mapping[str, Any]] = None,
     ) -> "Client":
         """Creates a client from a ready-made authenticator.
 
@@ -489,11 +505,19 @@ class Client:
             pool_manager: Optional caller-owned ``urllib3.PoolManager``.
             call_hook: Optional :class:`CallHook` around every operation call.
             clock: Optional :class:`Clock`; ``None`` uses :class:`SystemClock`.
+            default_query_params: Optional query parameters that every request carries.
 
         Returns:
             Configured client instance.
         """
-        return cls(authenticator, transport_options, pool_manager, call_hook, clock)
+        return cls(
+            authenticator,
+            transport_options,
+            pool_manager,
+            call_hook,
+            clock,
+            default_query_params,
+        )
 
     def close(self) -> None:
         """Closes the client gracefully; calling it again does nothing.

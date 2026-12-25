@@ -21,7 +21,7 @@ module Petstore::Client
       end
 
       # Reports that the service is up, with a body that names no model
-      # @param options [PingHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [PingHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       #
       # Response 200 example: Example
       # pong
@@ -57,7 +57,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [PingHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [PingHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def ping_health_with_streaming_response(options = nil)
@@ -69,7 +69,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [PingHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [PingHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def ping_health_as_request(options = nil)
@@ -107,7 +107,7 @@ module Petstore::Client
 
       # Probes one component, whose path parameter is an inline union with no schema name
       # @param probe [ProbeHealthProbeParameter] (required)
-      # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       #
       # Response 200 example: Example
       # ok
@@ -144,7 +144,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param probe [ProbeHealthProbeParameter] (required)
-      # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def probe_health_with_streaming_response(probe, options = nil)
@@ -157,7 +157,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param probe [ProbeHealthProbeParameter] (required)
-      # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def probe_health_as_request(probe, options = nil)

@@ -45,7 +45,7 @@ class TasksApi extends BaseApi implements TasksApiInterface {
     super.schemeAuthenticators,
   });
 
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Task> getCurrentTask(GetCurrentTaskOptions? options) async {
     final result = await getCurrentTaskWithHttpInfo(options);
@@ -116,6 +116,7 @@ class TasksApi extends BaseApi implements TasksApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,

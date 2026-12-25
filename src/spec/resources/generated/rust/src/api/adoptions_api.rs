@@ -76,9 +76,18 @@ impl AdoptionsApi {
         self
     }
 
+    /// Sets the default query parameters of this API.
+    pub(crate) fn with_default_query_params(
+        mut self,
+        params: Vec<(String, crate::json_value::JsonValue)>,
+    ) -> Self {
+        self.base = self.base.with_default_query_params(params);
+        self
+    }
+
     /// Create an adoption request
     /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn create_adoption(
         &self,
         adoption: Adoption,
@@ -216,7 +225,7 @@ impl AdoptionsApi {
     /// * `filter`: Filter criteria as key-value pairs (optional)
     /// * `born_after`: Only return pets born on or after this date (optional)
     /// * `report_date`: Reference date for the report (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -461,7 +470,7 @@ impl AdoptionsApi {
     /// Fetch the decision on an adoption
     /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
     /// * `max_fee`: Highest fee in USD the caller will pay (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -667,7 +676,7 @@ impl AdoptionsApi {
     }
 
     /// Upload the signed adoption contract
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:

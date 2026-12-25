@@ -39,7 +39,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * Response 200 example: Example
      * {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -71,7 +71,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * Acknowledge a notice, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return ApiResult<\PetstoreClient\Models\NoticeAcknowledgement>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -92,7 +92,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * Checks the arguments of acknowledgeNotice and describes its call.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return array<string, mixed>
      */
     private function callOfAcknowledgeNotice(?AcknowledgeNoticeOptions $options = null): array
@@ -138,6 +138,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
+            'shouldRetry' => $options?->shouldRetry,
         ];
     }
 
@@ -147,7 +148,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * call hook is not called.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -161,7 +162,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -178,7 +179,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
     /**
      * Attach an image to the notice board
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
      * @throws \PetstoreClient\Errors\ApiException
@@ -196,7 +197,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * Attach an image to the notice board, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
      * @return ApiResult<null>
@@ -220,7 +221,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * Checks the arguments of attachNoticeImage and describes its call.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
      * @return array<string, mixed>
@@ -296,6 +297,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
+            'shouldRetry' => $options?->shouldRetry,
         ];
     }
 
@@ -305,7 +307,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * call hook is not called.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token

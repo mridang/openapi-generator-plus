@@ -108,8 +108,8 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
   /**
    * Calls getCurrentTask.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Task}
    * @throws ApiException if fails to make API call
    */
@@ -121,8 +121,8 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
   /**
    * Calls getCurrentTask, with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Task}
    * @throws ApiException if fails to make API call
    */
@@ -144,6 +144,8 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -170,7 +172,8 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override

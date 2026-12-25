@@ -55,6 +55,29 @@ public struct TicketSettingsPace: Codable, @unchecked Sendable {
     return _value as? TicketTempo
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onTicketMood: Called with a `TicketMood`.
+  ///   - onTicketTempo: Called with a `TicketTempo`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onTicketMood: (TicketMood) throws -> R,
+    onTicketTempo: (TicketTempo) throws -> R
+  ) rethrows -> R {
+    if let value = asTicketMood {
+      return try onTicketMood(value)
+    }
+    if let value = asTicketTempo {
+      return try onTicketTempo(value)
+    }
+    preconditionFailure("The TicketSettingsPace union holds no declared variant")
+  }
+
   public init(from decoder: Decoder) throws {
     let container = try decoder.singleValueContainer()
     let data = try container.decode(AnyCodable.self)

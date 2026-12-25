@@ -4201,6 +4201,101 @@ class DefaultApiClientUnitTest {
     }
   }
 
+  private static int sentWith(
+      String method, int status, java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry)
+      throws Exception {
+    var hits = new java.util.concurrent.atomic.AtomicInteger();
+    HttpServer scripted = scriptedServer(n -> new Reply(status, "0"), hits);
+    try {
+      new DefaultApiClient()
+          .sendRequest(method, urlOf(scripted), Map.of(), null, null, null, null, null, List.of(), null, shouldRetry);
+      return hits.get();
+    } finally {
+      scripted.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("retries971")
+  @DisplayName("a shouldRetry that answers false stops a retry the SDK would make")
+  void shouldRetryThatAnswersFalseStopsARetryTheSDKWouldMake() throws Exception {
+    assertEquals(1, sentWith("GET", 503, (retry, byDefault) -> false));
+    assertEquals(3, sentWith("GET", 503, (retry, byDefault) -> byDefault));
+  }
+
+  @Test
+  @Tag("retries972")
+  @DisplayName("a shouldRetry that answers true retries a status the SDK would not up to max retries")
+  void shouldRetryThatAnswersTrueRetriesAStatusTheSDKWouldNotUpToMaxRetries() throws Exception {
+    assertEquals(3, sentWith("POST", 423, (retry, byDefault) -> true));
+    assertEquals(1, sentWith("POST", 423, (retry, byDefault) -> byDefault));
+  }
+
+  @Test
+  @Tag("retries973")
+  @DisplayName("a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left")
+  void shouldRetryIsGivenEachFailedAttemptAndTheDecisionOfTheSDK() throws Exception {
+    List<String> asked = new java.util.ArrayList<>();
+    java.util.function.BiPredicate<RetryInfo, Boolean> record =
+        (retry, byDefault) -> {
+          asked.add(retry.attempt() + " " + retry.statusCode() + " " + byDefault);
+          return true;
+        };
+    sentWith("GET", 503, record);
+    sentWith("GET", 404, record);
+    sentWith("GET", 401, record);
+    sentWith("GET", 200, record);
+    assertEquals(List.of("1 503 true", "2 503 true", "1 404 false", "2 404 false"), asked);
+  }
+
+  @Test
+  @Tag("retries974")
+  @DisplayName("a shouldRetry can retry a dropped connection of a POST which the SDK does not retry")
+  void shouldRetryCanRetryADroppedConnectionOfAPOST() throws Exception {
+    var accepted = new java.util.concurrent.atomic.AtomicInteger();
+    try (var listener = new java.net.ServerSocket(0)) {
+      Thread closer =
+          new Thread(
+              () -> {
+                while (!listener.isClosed()) {
+                  try (java.net.Socket socket = listener.accept()) {
+                    accepted.incrementAndGet();
+                    socket.getInputStream().read();
+                  } catch (IOException ignored) {
+                    /* the listener was closed */
+                  }
+                }
+              });
+      closer.setDaemon(true);
+      closer.start();
+      String url = "http://localhost:" + listener.getLocalPort() + "/";
+      DefaultApiClient client =
+          new DefaultApiClient(TransportOptions.builder().maxRetries(1).jitter(false).build());
+      List<String> asked = new java.util.ArrayList<>();
+      assertThrows(
+          {{invokerPackage}}.errors.NetworkException.class,
+          () -> client.sendRequest("POST", url, Map.of(), "{}", null, null, null, null, List.of(), null,
+              (retry, byDefault) -> {
+                asked.add(retry.statusCode() + " " + (retry.error() != null) + " " + byDefault);
+                return true;
+              }));
+      assertEquals(List.of("0 true false"), asked);
+    }
+  }
+
+  @Test
+  @Tag("retries975")
+  @DisplayName("an error that shouldRetry throws ends the call and reaches the caller")
+  void anErrorThatShouldRetryThrowsEndsTheCallAndReachesTheCaller() {
+    IllegalStateException thrown =
+        assertThrows(
+            IllegalStateException.class,
+            () -> sentWith("GET", 503, (retry, byDefault) -> {
+              throw new IllegalStateException("no decision");
+            }));
+    assertEquals("no decision", thrown.getMessage());
+  }
+
   @Test
   @Tag("retries014")
   @DisplayName("a per call max retries of 0 disables the retries the transport allows")

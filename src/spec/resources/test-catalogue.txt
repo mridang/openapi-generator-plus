@@ -1056,6 +1056,7 @@ langgo159 | A binary result keeps the bytes of a body that is sent as JSON.
 langgo160 | A per-call Cookie header is joined with the cookie of the authenticator, which comes last.
 langgo163 | An empty object in a non-exploded form query is sent as an empty value.
 langgo860 | The replay after a 401 is part of the call: it has the retries that the first send left.
+langgo970 | A fixed option of the operation wins over the option of the call
 langjava001 | Closing a client leaves a transport the caller injected open, so another client can reuse it.
 langjava002 | A default header the caller sets wins over the SDK header of the same name, whatever the case of the name.
 langjava003 | The sensitive header names the SDK masks are stored lowercased so that lookups ignore case.
@@ -1494,6 +1495,7 @@ langphp096 | The replay after a 401 is part of the same call: it is retried unde
 langphp860 | A bounded read of a stream returns the buffered response: the status, the headers, and the text or the base64 text of a binary body.
 langphp861 | The replay after a 401 is part of the call: it has the retries that the first send left.
 langphp862 | A nested multipart part keeps the property order, and ends with its closing delimiter and a blank line.
+langphp970 | Every way to create a client takes the default query parameters
 langpython001 | Operation prose reaches the docstring verbatim.
 langpython002 | Path parameter doc carries the required label.
 langpython003 | Every constructor chains the given cause.
@@ -2720,6 +2722,10 @@ options961 | A header named in omitHeaders is still sent when the call sets it i
 options962 | A call with requestUrl is sent to that URL in place of the base URL, the path and the documented query, and returns the typed model of the operation
 options963 | A call with requestUrl on another origin than the base URL goes out without the credential of the client, and so does one whose URL holds user information
 options964 | A requestUrl that is not an absolute http or https URL is refused before any request with the canonical message
+options970 | The default query parameters of the client are added to every request after the parameters of the call and before its raw query, a list repeats the name and a null is left out
+options971 | A default query parameter is left out when the call sends the same name as a documented parameter or in its raw query
+options972 | The request method sends the default query parameters, also to an absolute URL, and its own query wins over a default of the same name
+options973 | The text form of a configuration masks the value of a default query parameter whose name is sensitive
 pagination001 | A paged operation reads no page until the first item or page is requested
 pagination002 | A token-cursor operation yields every item of every page in order and sends the next page's cursor
 pagination003 | The next request is sent only when the consumer asks for more items
@@ -2876,6 +2882,13 @@ retries069 | An idempotency header name that is not a valid header name is refus
 retries960 | With attemptHeader set every send carries the number of its attempt, 1 for the first, and it equals the number that the retry notification reports
 retries961 | Without attemptHeader no attempt number is sent, and a header of that name that the caller sends is kept on every attempt
 retries962 | An attemptHeader that is not a valid header name is refused when the transport options are built
+retries971 | A shouldRetry that answers false stops a retry the SDK would make
+retries972 | A shouldRetry that answers true retries a status the SDK would not, and never more often than max retries allows
+retries973 | A shouldRetry is given each failed attempt and whether the SDK would retry it, and is not asked for a success or when no retry is left
+retries974 | A shouldRetry can retry a dropped connection of a POST, which the SDK does not retry
+retries975 | An error that shouldRetry throws ends the call and reaches the caller
+retries976 | An operation whose document turns retries off is sent once, whatever max retries and shouldRetry say
+retries977 | The shouldRetry of the per-call options decides for that call only
 secretparam001 | A password parameter is sent as its plain value and shows the placeholder in its text
 secretstring001 | Every default text form of a secret prints the placeholder and never the value | multi
 secretstring002 | Only the accessor reveals the value of a secret | multi
@@ -3732,3 +3745,5 @@ unions304 | An allOf base payload without its discriminator fails
 unions700 | A discriminated union with a defaultMapping decodes a payload whose discriminator is missing or not in the mapping as the default variant, and a listed value still picks its own variant
 unions701 | A discriminator value that the document maps to a variant with no properties decodes as that plain object, and a value mapped to a model variant still decodes as the model
 unions702 | A discriminator mapping entry that names a schema outside the union is ignored, so its value fails to decode with the SDK's serialization error
+unions971 | Match calls the function of the variant the union holds and returns its result
+unions972 | Match on a union that holds no declared variant fails and names the union

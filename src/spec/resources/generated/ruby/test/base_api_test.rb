@@ -2558,7 +2558,8 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(RecordingDefaultApiClient.new, config)
 
-    [CallOptions.new(0, nil, nil), CallOptions.new(nil, nil, -1), CallOptions.new(nil, { 'X' => 1 }, nil)].each do |options|
+    [CallOptions.new(0, nil, nil), CallOptions.new(nil, nil, -1), CallOptions.new(nil, { 'X' => 1 }, nil),
+     Struct.new(:should_retry).new(true)].each do |options|
       _(lambda do
         test_api.call_for_result(:get, '/items', {}, {}, nil, ['application/json'], 'application/json', nil,
                                  request_options: options)

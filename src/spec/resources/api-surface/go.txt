@@ -1020,6 +1020,7 @@ func petstore/pkg.UnmarshalDurationProtoJSON(string) (time.Duration, error)
 func petstore/pkg.WithCallHook(petstore/pkg.CallHook) petstore/pkg.ClientOption
 func petstore/pkg.WithClock(petstore/pkg.Clock) petstore/pkg.ClientOption
 func petstore/pkg.WithCredentialOrigins(...string) petstore/pkg.RequestOption
+func petstore/pkg.WithDefaultQueryParams(map[string]any) petstore/pkg.ClientOption
 func petstore/pkg.WithHeaders(map[string]string) petstore/pkg.RequestOption
 func petstore/pkg.WithIdleTimeout(time.Duration) petstore/pkg.RequestOption
 func petstore/pkg.WithLastEventID(string) petstore/pkg.RequestOption
@@ -1032,6 +1033,7 @@ func petstore/pkg.WithRawQuery(string) petstore/pkg.RequestOption
 func petstore/pkg.WithReconnectDelay(time.Duration) petstore/pkg.RequestOption
 func petstore/pkg.WithRequestContentType(string) petstore/pkg.RequestOption
 func petstore/pkg.WithRequestURL(string) petstore/pkg.RequestOption
+func petstore/pkg.WithShouldRetry(func(retry petstore/pkg.RetryInfo, byDefault bool) bool) petstore/pkg.RequestOption
 func petstore/pkg.WithTimeout(time.Duration) petstore/pkg.RequestOption
 func petstore/pkg/auth.NewAdminBasicAuthenticator(string, string, string) (*petstore/pkg/auth.AdminBasicAuthenticator, error)
 func petstore/pkg/auth.NewApiKeyAuthenticator(string, string, string, petstore/pkg/auth.ApiKeyLocation) (*petstore/pkg/auth.ApiKeyAuthenticator, error)
@@ -1522,12 +1524,14 @@ method (*petstore/pkg.Client).TasksApi() petstore/pkg.TasksApiInterface
 method (*petstore/pkg.Configuration).BaseURL() string
 method (*petstore/pkg.Configuration).CallHook() petstore/pkg.CallHook
 method (*petstore/pkg.Configuration).DefaultHeaders() map[string]string
+method (*petstore/pkg.Configuration).DefaultQueryParams() map[string]any
 method (*petstore/pkg.Configuration).ValidateConstraints() bool
 method (*petstore/pkg.ConfigurationBuilder).BaseURL(string) *petstore/pkg.ConfigurationBuilder
 method (*petstore/pkg.ConfigurationBuilder).Build() *petstore/pkg.Configuration
 method (*petstore/pkg.ConfigurationBuilder).CallHook(petstore/pkg.CallHook) *petstore/pkg.ConfigurationBuilder
 method (*petstore/pkg.ConfigurationBuilder).DefaultHeader(string, string) *petstore/pkg.ConfigurationBuilder
 method (*petstore/pkg.ConfigurationBuilder).DefaultHeaders(map[string]string) *petstore/pkg.ConfigurationBuilder
+method (*petstore/pkg.ConfigurationBuilder).DefaultQueryParams(map[string]any) *petstore/pkg.ConfigurationBuilder
 method (*petstore/pkg.ConfigurationBuilder).Server(*petstore/pkg.ServerConfiguration, map[string]string) (*petstore/pkg.ConfigurationBuilder, error)
 method (*petstore/pkg.ConfigurationBuilder).ValidateConstraints(bool) *petstore/pkg.ConfigurationBuilder
 method (*petstore/pkg.DefaultApiClient).Close() error

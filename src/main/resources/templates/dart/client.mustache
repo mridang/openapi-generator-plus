@@ -71,10 +71,11 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
     required Map<String, Authenticator> schemes,
     required DefaultApiClient apiClient,
     CallHook? callHook,
+    required Map<String, Object?> defaultQueryParams,
   }) : _apiClient = apiClient,
-       _requests = _createRequestApi(host, apiClient, callHook),
+       _requests = _createRequestApi(host, apiClient, callHook, defaultQueryParams),
 {{#dartApiGroups}}
-       {{clientPropertyName}} = _create{{classname}}(host, authenticator, schemes, apiClient, callHook){{{terminator}}}
+       {{clientPropertyName}} = _create{{classname}}(host, authenticator, schemes, apiClient, callHook, defaultQueryParams){{{terminator}}}
 {{/dartApiGroups}}
 
   /// Creates a new client from its credentials and transport options.
@@ -97,6 +98,9 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
   ///     timeouts, etc.)
   ///   - [callHook]: called around every operation call of every API group
   ///     (see [CallHook])
+  ///   - [defaultQueryParams]: query parameters that every request carries, for
+  ///     example a tenant or an API version: a string, number or boolean, or a
+  ///     list of them; one the call sends itself under the same name wins
   factory {{clientClassName}}({
     Authenticator? authenticator,
 {{#dartSchemes}}
@@ -104,6 +108,7 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
 {{/dartSchemes}}
     TransportOptions? transportOptions,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams = const {},
     Clock? clock,
   }) {
     final schemes = <String, Authenticator>{
@@ -130,6 +135,7 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
       schemes: schemes,
       apiClient: apiClient,
       callHook: callHook,
+      defaultQueryParams: defaultQueryParams,
     );
   }
 
@@ -140,9 +146,13 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
     Map<String, Authenticator> schemes,
     DefaultApiClient apiClient,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams,
   ) {
-    final config =
-        ConfigurationBuilder().baseUrl(host.host()).callHook(callHook).build();
+    final config = ConfigurationBuilder()
+        .baseUrl(host.host())
+        .callHook(callHook)
+        .defaultQueryParams(defaultQueryParams)
+        .build();
     return {{classname}}(
       apiClient: apiClient,
       config: config,
@@ -156,10 +166,12 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
     Authenticator host,
     DefaultApiClient apiClient,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams,
   ) {
     final config = ConfigurationBuilder()
         .baseUrl(host.host())
         .callHook(callHook)
+        .defaultQueryParams(defaultQueryParams)
         .build();
     return BaseApi(apiClient: apiClient, config: config, authenticator: host);
   }
@@ -177,7 +189,7 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
   /// Sends a request to an endpoint the document does not describe.
   ///
   /// It goes through the same authentication (the credential the base URL came
-  /// from), default headers, call hook (operation id `request`, with [path] as
+  /// from), default headers and query parameters, call hook (operation id `request`, with [path] as
   /// the URL template), retries, redirects, timeout, error mapping and
   /// cancellation as a documented call, and returns the same [ApiResult]: the
   /// status code, the lower-cased headers, the raw body and `data`, which is the
@@ -227,12 +239,16 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
   ///   - [transportOptions]: optional HTTP transport configuration (proxy,
   ///     TLS, timeouts, etc.)
   ///   - [callHook]: called around every operation call (see [CallHook])
+  ///   - [defaultQueryParams]: query parameters that every request carries, for
+  ///     example a tenant or an API version: a string, number or boolean, or a
+  ///     list of them; one the call sends itself under the same name wins
   factory {{clientClassName}}.withToken({
     required String host,
     String? accessToken,
     FutureOr<String> Function()? tokenProvider,
     TransportOptions? transportOptions,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams = const {},
     Clock? clock,
   }) {
     return {{clientClassName}}(
@@ -243,6 +259,7 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
       ),
       transportOptions: transportOptions,
       callHook: callHook,
+      defaultQueryParams: defaultQueryParams,
       clock: clock,
     );
   }

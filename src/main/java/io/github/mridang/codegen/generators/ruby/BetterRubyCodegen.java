@@ -1387,11 +1387,12 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         }
         // The per-call request options, on every Options object: a timeout in
         // milliseconds, extra headers, a retry count, a raw query, a raw body, the
-        // default headers to leave out and the URL to call, that apply to this call alone (nil keeps the client's value). There is no
+        // default headers to leave out, the URL to call and a retry decision, that
+        // apply to this call alone (nil keeps the client's value). There is no
         // per-call authenticator (F857): an operation uses the credential of
         // the scheme its spec names, held by the client.
         if (!first) sig.append(", ");
-        sig.append("timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil, omit_headers: nil, request_url: nil");
+        sig.append("timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil, omit_headers: nil, request_url: nil, should_retry: nil");
 
         // Single grouped attr_accessor line (Style/AccessorGrouping): all
         // option params plus the per-call request options.
@@ -1403,7 +1404,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             accessors.append(':').append(p.paramName);
         }
         if (!firstAcc) accessors.append(", ");
-        accessors.append(":timeout, :headers, :max_retries, :raw_query, :raw_body, :omit_headers, :request_url");
+        accessors.append(":timeout, :headers, :max_retries, :raw_query, :raw_body, :omit_headers, :request_url, :should_retry");
 
         context.put("moduleName", moduleName);
         context.put("initializeSignature", sig.toString());
@@ -1468,6 +1469,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return isRequiredNullableQuery(p) ? type + "?" : type;
     }
 
+    /** The RBS type of the per-call retry decision, which every Options object holds (D1101). */
+    private String shouldRetryType() {
+        return "(^(::" + moduleName + "::RetryInfo, bool) -> bool)?";
+    }
+
     /**
      * Generates the RBS type-signature file for an Options class.
      * The file is written alongside the source file and relocated
@@ -1502,12 +1508,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             sig.append('?').append(p.paramName).append(": ").append(rbsType).append('?');
         }
         if (!first) sig.append(", ");
-        sig.append("?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?, ?omit_headers: Array[String]?, ?request_url: String?");
+        sig.append("?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?, ?omit_headers: Array[String]?, ?request_url: String?, ?should_retry: ")
+                .append(shouldRetryType());
 
         final Map<String, Object> context = new HashMap<>();
         context.put("className", className);
         context.put("moduleName", moduleName);
         context.put("params", params);
+        context.put("shouldRetryType", shouldRetryType());
         context.put("initializeSignature", sig.toString());
         context.put("copyMethods", io.github.mridang.codegen.generators.OptionalBlock.when(hasPagesMethod(op)));
 
@@ -1531,7 +1539,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     /**
      * Every operation gets an Options object (F827), so each call has a slot for
      * the optional per-call {@code timeout}, {@code headers}, {@code max_retries},
-     * {@code raw_query}, {@code raw_body}, {@code omit_headers} and {@code request_url} even when it has no parameter of its own.
+     * {@code raw_query}, {@code raw_body}, {@code omit_headers}, {@code request_url} and
+     * {@code should_retry} even when it has no parameter of its own.
      */
     @Override
     protected boolean mintsOptionsForEveryOperation() {

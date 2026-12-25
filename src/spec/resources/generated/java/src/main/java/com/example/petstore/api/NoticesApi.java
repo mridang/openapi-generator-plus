@@ -114,7 +114,7 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * enforcement ladder][Mozilla CoC]"}}
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code NoticeAcknowledgement}
    * @throws ApiException if fails to make API call
    */
@@ -130,7 +130,7 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * enforcement ladder][Mozilla CoC]"}}
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code NoticeAcknowledgement}
    * @throws ApiException if fails to make API call
    */
@@ -158,6 +158,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
 
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -184,7 +186,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -227,8 +230,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Attach an image to the notice board
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -245,8 +248,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * selector.
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @throws ApiException if fails to make API call
    */
@@ -266,8 +269,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Passing {@code null} defaults to the first declared type.
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
@@ -284,8 +287,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Attach an image to the notice board, with its status code, headers and body.
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -358,6 +361,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -384,7 +389,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**

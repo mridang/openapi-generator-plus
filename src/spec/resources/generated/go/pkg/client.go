@@ -97,8 +97,9 @@ type Client struct {
 type ClientOption func(*clientSettings)
 
 type clientSettings struct {
-	callHook CallHook
-	clock    clock.Clock
+	callHook           CallHook
+	clock              clock.Clock
+	defaultQueryParams map[string]any
 }
 
 // Clock is the source of time the client reads and waits on: token expiry, OIDC
@@ -118,6 +119,16 @@ func WithClock(c Clock) ClientOption {
 func WithCallHook(hook CallHook) ClientOption {
 	return func(settings *clientSettings) {
 		settings.callHook = hook
+	}
+}
+
+// WithDefaultQueryParams sets query parameters that every request of the client
+// carries, for example a tenant or an API version. A value is a string, a number,
+// a boolean or a list of them, and a parameter the call sends itself under the
+// same name wins; see ConfigurationBuilder.DefaultQueryParams.
+func WithDefaultQueryParams(params map[string]any) ClientOption {
+	return func(settings *clientSettings) {
+		settings.defaultQueryParams = params
 	}
 }
 
@@ -211,7 +222,7 @@ func (c *Client) TasksApi() TasksApiInterface {
 
 // Request sends a request to an endpoint the specification does not describe.
 // It goes through the same authentication (the authenticator the client was
-// built with), default headers, call hook (operation id
+// built with), default headers and query parameters, call hook (operation id
 // request, the path as the URL template), retries,
 // redirects, timeout and typed errors as a documented call, and returns the
 // status, the headers, the raw body and, when the response is JSON and not
@@ -226,8 +237,8 @@ func (c *Client) TasksApi() TasksApiInterface {
 // or a list of those (the key repeats); a nil value is left out; the keys are
 // sent in sorted order. headers win over the default headers. The body is any
 // JSON value, sent as application/json unless headers set a content type; a nil
-// body sends none. The per-call options WithTimeout, WithMaxRetries and
-// WithHeaders apply as they do to an operation. A refused method or path
+// body sends none. The per-call options WithTimeout, WithMaxRetries, WithShouldRetry
+// and WithHeaders apply as they do to an operation. A refused method or path
 // returns ErrUnsupportedMethod or ErrInvalidRequestPath before any request.
 //
 //	result, err := client.Request(ctx, "POST", "/v1/experimental", map[string]any{"verbose": true}, nil, map[string]any{"name": "rex"})
@@ -296,6 +307,7 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 	config := NewConfigurationBuilder().
 		BaseURL(host).
 		CallHook(settings.callHook).
+		DefaultQueryParams(settings.defaultQueryParams).
 		Build()
 
 	apiAdoptions := NewAdoptionsApi(apiClient, config, authenticator, Credentials{})

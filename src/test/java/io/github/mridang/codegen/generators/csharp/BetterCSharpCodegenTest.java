@@ -845,6 +845,15 @@ class BetterCSharpCodegenTest {
   }
 
   @Test
+  @DisplayName("the retry count is the one of the options, or 0 when the document turns retries off")
+  void maxRetriesValueIsDecidedPerOperation() {
+    final org.openapitools.codegen.CodegenOperation once = new org.openapitools.codegen.CodegenOperation();
+    assertEquals("options?.MaxRetries", operationTextWith(once, new HashMap<>()).maxRetriesValue());
+    once.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+    assertEquals("0", operationTextWith(once, new HashMap<>()).maxRetriesValue());
+  }
+
+  @Test
   @DisplayName("a stream adds its terminator, text flag, stream options and record separation, in call order")
   void streamArgumentsAreDecidedPerOperation() {
     final org.openapitools.codegen.CodegenOperation sse =
@@ -979,9 +988,9 @@ class BetterCSharpCodegenTest {
     assertEquals(List.of(), plain.exampleMarkerLines());
     assertEquals(List.of(), plain.extensionMarkerLines());
     assertEquals(List.of(), plain.fieldOptionsDocLines());
-    assertEquals(List.of("/// <param name=\"options\">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL."
+    assertEquals(List.of("/// <param name=\"options\">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision."
         + "</param>"), plain.settingsOptionsDocLines());
-    assertEquals(List.of("/// <param name=\"options\">The per-call timeout, retry count, headers, raw query, raw body and omitted headers,"
+    assertEquals(List.of("/// <param name=\"options\">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and retry decision,"
         + " sent with every page, and the request URL of the first page.</param>"), plain.optionsArgumentLines());
     assertEquals(List.of(), plain.optionNullGuardLines());
     assertEquals(List.of("ArgumentNullException.ThrowIfNull(options);"),
@@ -1514,6 +1523,17 @@ class BetterCSharpCodegenTest {
       final BetterCSharpCodegen.ModelText one = view(
           decide(schemas("Id", oneOf(null, string(null), primitive("integer", "int64"))), "Id"), new CodegenModel());
       assertEquals(2, one.variantRows().size());
+    }
+
+    @Test
+    void aUnionHasOneMatchCasePerVariantAndAPlainModelHasNone() {
+      final BetterCSharpCodegen.ModelText one = view(
+          decide(schemas("Id", oneOf(null, string(null), primitive("integer", "int64"))), "Id"), new CodegenModel());
+      final List<?> cases = (List<?>) java.util.Objects.requireNonNull(one.matches().get(0).get("matchCases"));
+      assertEquals(List.of("AsString() is { } heldString", "AsLong() is { } heldLong"),
+          cases.stream().map(row -> ((Map<?, ?>) row).get("test")).toList());
+      assertEquals(List.of(",", ")"), cases.stream().map(row -> ((Map<?, ?>) row).get("end")).toList());
+      assertEquals(List.of(), base("Animal").matches());
     }
 
     @Test

@@ -209,12 +209,18 @@ defmodule {{moduleName}}.TransportOptions do
   @doc false
   @spec redact_headers(term()) :: term()
   def redact_headers(headers) when is_map(headers) do
-    Map.new(headers, fn {name, value} ->
-      if sensitive_header?(name), do: {name, "{{secretPlaceholder}}"}, else: {name, value}
-    end)
+    Map.new(headers, &redact_pair/1)
   end
 
+  # A list of `{name, value}` pairs, as the default query parameters may be, keeps its order.
+  def redact_headers(headers) when is_list(headers), do: Enum.map(headers, &redact_pair/1)
   def redact_headers(headers), do: headers
+
+  defp redact_pair({name, value}) do
+    if sensitive_header?(name), do: {name, "{{secretPlaceholder}}"}, else: {name, value}
+  end
+
+  defp redact_pair(_other), do: "{{secretPlaceholder}}"
 
   @doc false
   # Each req_options key stays visible so the printed form shows what was set;

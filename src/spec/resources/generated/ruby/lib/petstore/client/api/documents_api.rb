@@ -20,7 +20,7 @@ module Petstore::Client
       end
 
       #
-      # @param options [SearchDocumentsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [SearchDocumentsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [DocumentShapes]
       # @raise [ApiException] if fails to make API call
       def search_documents(options = nil)
@@ -53,7 +53,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [SearchDocumentsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [SearchDocumentsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def search_documents_with_streaming_response(options = nil)
@@ -65,7 +65,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [SearchDocumentsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [SearchDocumentsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def search_documents_as_request(options = nil)

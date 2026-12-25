@@ -175,15 +175,19 @@ module Petstore::Client
     sig { returns(T::Boolean) }
     attr_reader :validate_constraints
 
+    sig { returns(T::Hash[String, T.untyped]) }
+    attr_reader :default_query_params
+
     sig do
       params(
         base_url: String,
         default_headers: T::Hash[String, String],
         call_hook: T.untyped,
-        validate_constraints: T::Boolean
+        validate_constraints: T::Boolean,
+        default_query_params: T::Hash[String, T.untyped]
       ).void
     end
-    def initialize(base_url:, default_headers:, call_hook: T.unsafe(nil), validate_constraints: T.unsafe(nil)); end
+    def initialize(base_url:, default_headers:, call_hook: T.unsafe(nil), validate_constraints: T.unsafe(nil), default_query_params: T.unsafe(nil)); end
 
     sig { returns(Configuration::Builder) }
     def self.builder; end
@@ -206,6 +210,9 @@ module Petstore::Client
 
       sig { params(arg0: T::Hash[String, String]).returns(Builder) }
       def default_headers(arg0); end
+
+      sig { params(arg0: T::Hash[String, T.untyped]).returns(Builder) }
+      def default_query_params(arg0); end
 
       sig { params(arg0: T.untyped).returns(Builder) }
       def call_hook(arg0); end
@@ -322,6 +329,9 @@ module Petstore::Client
     def self.validate_max_retries!(arg0); end
 
     sig { params(arg0: T.untyped).returns(T.untyped) }
+    def self.validate_should_retry!(arg0); end
+
+    sig { params(arg0: T.untyped).returns(T.untyped) }
     def self.validate_max_redirects!(arg0); end
 
     sig { params(arg0: T.untyped).returns(T.nilable(T.any(Integer, Float))) }
@@ -348,7 +358,7 @@ module Petstore::Client
     sig { params(arg0: T.untyped, arg1: T::Boolean, arg2: T.nilable(String), arg3: T.nilable(String)).void }
     def self.validate_connection!(arg0, arg1, arg2, arg3); end
 
-    sig { params(arg0: T::Hash[String, String]).returns(T::Hash[String, String]) }
+    sig { params(arg0: T::Hash[String, T.untyped]).returns(T::Hash[String, T.untyped]) }
     def self.redact_headers(arg0); end
 
     sig { params(arg0: T.nilable(String)).returns(T.nilable(String)) }
@@ -847,16 +857,20 @@ module Petstore::Client
     sig { returns(T.nilable(T::Array[String])) }
     attr_reader :omit_headers
 
+    sig { returns(T.nilable(T.proc.params(arg0: RetryInfo, arg1: T::Boolean).returns(T::Boolean))) }
+    attr_reader :should_retry
+
     sig do
       params(
         timeout: T.nilable(Numeric),
         max_retries: T.nilable(Integer),
         cancellation_token: T.nilable(CancellationToken),
         credential_origins: T.nilable(T::Array[String]),
-        omit_headers: T.nilable(T::Array[String])
+        omit_headers: T.nilable(T::Array[String]),
+        should_retry: T.nilable(T.proc.params(arg0: RetryInfo, arg1: T::Boolean).returns(T::Boolean))
       ).void
     end
-    def initialize(timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil), credential_origins: T.unsafe(nil), omit_headers: T.unsafe(nil)); end
+    def initialize(timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil), credential_origins: T.unsafe(nil), omit_headers: T.unsafe(nil), should_retry: T.unsafe(nil)); end
   end
 
   module EventStream
@@ -1963,10 +1977,11 @@ module Petstore::Client
         cancellation_token: T.nilable(CancellationToken),
         on_retry: T.nilable(T.proc.params(arg0: RetryInfo).returns(T.untyped)),
         omit_default_headers: T::Array[String],
-        plain_body: T.nilable(T.proc.returns(String))
+        plain_body: T.nilable(T.proc.returns(String)),
+        should_retry: T.nilable(T.proc.params(arg0: RetryInfo, arg1: T::Boolean).returns(T::Boolean))
       ).returns(ApiHttpResponse)
     end
-    def send_request(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil), on_retry: T.unsafe(nil), omit_default_headers: T.unsafe(nil), plain_body: T.unsafe(nil)); end
+    def send_request(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil), on_retry: T.unsafe(nil), omit_default_headers: T.unsafe(nil), plain_body: T.unsafe(nil), should_retry: T.unsafe(nil)); end
 
     sig do
       params(
@@ -1982,10 +1997,11 @@ module Petstore::Client
         idle_timeout: T.nilable(T.any(Integer, Float)),
         on_retry: T.nilable(T.proc.params(arg0: RetryInfo).returns(T.untyped)),
         omit_default_headers: T::Array[String],
-        plain_body: T.nilable(T.proc.returns(String))
+        plain_body: T.nilable(T.proc.returns(String)),
+        should_retry: T.nilable(T.proc.params(arg0: RetryInfo, arg1: T::Boolean).returns(T::Boolean))
       ).returns(ApiStreamResponse)
     end
-    def send_streaming(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), idle_timeout: T.unsafe(nil), on_retry: T.unsafe(nil), omit_default_headers: T.unsafe(nil), plain_body: T.unsafe(nil)); end
+    def send_streaming(arg0, arg1, arg2, arg3, no_redirect: T.unsafe(nil), retry_headers: T.unsafe(nil), no_default_headers: T.unsafe(nil), timeout: T.unsafe(nil), max_retries: T.unsafe(nil), idle_timeout: T.unsafe(nil), on_retry: T.unsafe(nil), omit_default_headers: T.unsafe(nil), plain_body: T.unsafe(nil), should_retry: T.unsafe(nil)); end
 
     sig do
       type_parameters(:T).params(
@@ -3003,10 +3019,11 @@ module Petstore::Client
         sso_auth: T.nilable(Auth::Authenticator),
         partner_auth: T.nilable(Auth::Authenticator),
         call_hook: T.untyped,
+        default_query_params: T::Hash[String, T.untyped],
         clock: T.untyped
       ).void
     end
-    def initialize(arg0 = T.unsafe(nil), arg1 = T.unsafe(nil), pet_store_basic: T.unsafe(nil), admin_basic: T.unsafe(nil), archive_digest: T.unsafe(nil), pet_store_bearer: T.unsafe(nil), service_token: T.unsafe(nil), api_key_header: T.unsafe(nil), internal_api_key: T.unsafe(nil), api_key_query: T.unsafe(nil), session_cookie: T.unsafe(nil), api_key: T.unsafe(nil), machine_auth: T.unsafe(nil), legacy_auth: T.unsafe(nil), user_auth: T.unsafe(nil), browser_auth: T.unsafe(nil), device_auth: T.unsafe(nil), adoption_auth: T.unsafe(nil), pkce_auth: T.unsafe(nil), adoption_client_auth: T.unsafe(nil), sso_auth: T.unsafe(nil), partner_auth: T.unsafe(nil), call_hook: T.unsafe(nil), clock: T.unsafe(nil)); end
+    def initialize(arg0 = T.unsafe(nil), arg1 = T.unsafe(nil), pet_store_basic: T.unsafe(nil), admin_basic: T.unsafe(nil), archive_digest: T.unsafe(nil), pet_store_bearer: T.unsafe(nil), service_token: T.unsafe(nil), api_key_header: T.unsafe(nil), internal_api_key: T.unsafe(nil), api_key_query: T.unsafe(nil), session_cookie: T.unsafe(nil), api_key: T.unsafe(nil), machine_auth: T.unsafe(nil), legacy_auth: T.unsafe(nil), user_auth: T.unsafe(nil), browser_auth: T.unsafe(nil), device_auth: T.unsafe(nil), adoption_auth: T.unsafe(nil), pkce_auth: T.unsafe(nil), adoption_client_auth: T.unsafe(nil), sso_auth: T.unsafe(nil), partner_auth: T.unsafe(nil), call_hook: T.unsafe(nil), default_query_params: T.unsafe(nil), clock: T.unsafe(nil)); end
 
     sig { void }
     def close; end
@@ -3030,20 +3047,22 @@ module Petstore::Client
         arg2: T.nilable(TransportOptions),
         token_provider: T.nilable(T.proc.returns(String)),
         call_hook: T.untyped,
+        default_query_params: T::Hash[String, T.untyped],
         clock: T.untyped
       ).returns(Petstore)
     end
-    def self.with_token(arg0, arg1 = T.unsafe(nil), arg2 = T.unsafe(nil), token_provider: T.unsafe(nil), call_hook: T.unsafe(nil), clock: T.unsafe(nil)); end
+    def self.with_token(arg0, arg1 = T.unsafe(nil), arg2 = T.unsafe(nil), token_provider: T.unsafe(nil), call_hook: T.unsafe(nil), default_query_params: T.unsafe(nil), clock: T.unsafe(nil)); end
 
     sig do
       params(
         arg0: Auth::Authenticator,
         arg1: T.nilable(TransportOptions),
         call_hook: T.untyped,
+        default_query_params: T::Hash[String, T.untyped],
         clock: T.untyped
       ).returns(Petstore)
     end
-    def self.with_authenticator(arg0, arg1 = T.unsafe(nil), call_hook: T.unsafe(nil), clock: T.unsafe(nil)); end
+    def self.with_authenticator(arg0, arg1 = T.unsafe(nil), call_hook: T.unsafe(nil), default_query_params: T.unsafe(nil), clock: T.unsafe(nil)); end
   end
 
   module Models

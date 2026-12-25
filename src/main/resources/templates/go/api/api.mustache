@@ -169,7 +169,7 @@ var _ {{operations.apiInterfaceName}} = (*{{operations.classname}})(nil)
 {{#vendorExtensions.go.serverDocLines}}
 // {{{.}}}
 {{/vendorExtensions.go.serverDocLines}}
-// param callOptions: {{{vendorExtensions.go.callOptionsDoc}}} (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL{{{vendorExtensions.go.callOptionsNote}}})
+// param callOptions: {{{vendorExtensions.go.callOptionsDoc}}} (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry{{{vendorExtensions.go.callOptionsNote}}})
 {{#vendorExtensions.go.argumentExamples}}
 // Example for `{{paramName}}` — {{{label}}}: {{{value}}}
 {{/vendorExtensions.go.argumentExamples}}

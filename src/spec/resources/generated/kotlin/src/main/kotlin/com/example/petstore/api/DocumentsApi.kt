@@ -44,7 +44,7 @@ class DocumentsApi :
 
     /**
      *
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return DocumentShapes
      * @throws ApiException if fails to make API call
      */
@@ -95,6 +95,7 @@ class DocumentsApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "DocumentsApi.searchDocuments",
             operationId = "searchDocuments",
             urlTemplate = "/search/documents",

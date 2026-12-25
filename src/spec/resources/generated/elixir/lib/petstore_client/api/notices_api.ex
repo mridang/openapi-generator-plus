@@ -159,11 +159,11 @@ defmodule PetstoreClient.Api.NoticesApi do
 
   ## Parameters
 
-    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none) and `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none), `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one) and `:should_retry` (a function of the failed attempt, a `PetstoreClient.RetryInfo`, and of whether the SDK would send it again, whose answer decides). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   Response 200 example: Example
 
@@ -240,7 +240,7 @@ defmodule PetstoreClient.Api.NoticesApi do
   defp acknowledge_notice_call_params(%__MODULE__{} = api, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
     # `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`,
-    # `:request_url`, `:cancellation_token`, `:server` when it declares
+    # `:request_url`, `:cancellation_token`, `:should_retry`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
@@ -253,11 +253,12 @@ defmodule PetstoreClient.Api.NoticesApi do
         :raw_query,
         :raw_body,
         :request_url,
-        :cancellation_token
+        :cancellation_token,
+        :should_retry
       ])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `omit_headers`, `max_retries`, `raw_query`, `raw_body` and `request_url`,
+    # `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url` and `should_retry`,
     # overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
@@ -364,11 +365,11 @@ defmodule PetstoreClient.Api.NoticesApi do
   ## Parameters
     * `body` - PetstoreClient.BodySource.t()
 
-    * `options` - The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    * `options` - The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
 
     * `opts` - Keyword list. Supports `:content_type` (select the request content-type among the declared types `image/*`; defaults to `application/octet-stream`).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none) and `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none), `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one) and `:should_retry` (a function of the failed attempt, a `PetstoreClient.RetryInfo`, and of whether the SDK would send it again, whose answer decides). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -431,7 +432,7 @@ defmodule PetstoreClient.Api.NoticesApi do
   defp attach_notice_image_call_params(%__MODULE__{} = api, body, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
     # `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`,
-    # `:request_url`, `:cancellation_token`, `:server` when it declares
+    # `:request_url`, `:cancellation_token`, `:should_retry`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
@@ -445,11 +446,12 @@ defmodule PetstoreClient.Api.NoticesApi do
         :raw_body,
         :request_url,
         :cancellation_token,
+        :should_retry,
         :content_type
       ])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `omit_headers`, `max_retries`, `raw_query`, `raw_body` and `request_url`,
+    # `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url` and `should_retry`,
     # overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 

@@ -12,6 +12,7 @@ import type {
   SendRequestOptions,
   SendStreamingOptions,
 } from "./api-client.js";
+import type { RetryInfo } from "./call-hook.js";
 /* Through the errors barrel, which loads every status-specific error, so
  * ApiException.fromResponse knows them all. */
 import { ApiException, OpenAPIException } from "./errors/index.js";
@@ -785,13 +786,25 @@ export abstract class AbstractApiClient implements ApiClient {
         }
         return response;
       };
-      const retryable =
+      const byDefault =
         response != null
           ? AbstractApiClient.shouldRetry(
               response.statusCode,
               response.headers?.get("x-should-retry"),
             )
-          : AbstractApiClient.isRetryableFailure(failure, method);
+          : AbstractApiClient.isRetryableFailure(failure) &&
+            AbstractApiClient.idempotentMethods.has(method.toUpperCase());
+      /* The decision of the caller takes the place of the rule for any status of 400 or more and
+       * for a dropped connection of any method, but not for a 401, which the renewal of the
+       * credential answers (D1101). */
+      const shouldRetry =
+        response?.statusCode === 401 ? undefined : options?.shouldRetry;
+      const retryable =
+        shouldRetry === undefined
+          ? byDefault
+          : response != null
+            ? response.statusCode >= 400
+            : AbstractApiClient.isRetryableFailure(failure);
       if (!retryable || spent || attemptNumber >= maxRetries) {
         return finish();
       }
@@ -802,14 +815,29 @@ export abstract class AbstractApiClient implements ApiClient {
       ) {
         return finish();
       }
-      options?.onRetry?.({
-        attempt: attemptNumber + 1,
-        delay: Temporal.Duration.from({
-          nanoseconds: Math.round(delay * 1_000_000),
-        }),
-        statusCode: response?.statusCode ?? 0,
-        error: response == null ? failure : null,
-      });
+      if (shouldRetry !== undefined || options?.onRetry !== undefined) {
+        const info: RetryInfo = {
+          attempt: attemptNumber + 1,
+          delay: Temporal.Duration.from({
+            nanoseconds: Math.round(delay * 1_000_000),
+          }),
+          statusCode: response?.statusCode ?? 0,
+          error: response == null ? failure : null,
+        };
+        let wanted: boolean;
+        try {
+          wanted = shouldRetry === undefined || shouldRetry(info, byDefault);
+        } catch (error) {
+          if (response != null && discard != null) {
+            await discard(response);
+          }
+          throw error;
+        }
+        if (!wanted) {
+          return finish();
+        }
+        options?.onRetry?.(info);
+      }
       earlier = finish;
       if (response != null && discard != null) {
         await discard(response);
@@ -1236,23 +1264,21 @@ export abstract class AbstractApiClient implements ApiClient {
   ]);
 
   /**
-   * Whether a failure is a network error that happened before any response,
-   * for a method that may be sent again: not a timeout (the deadline is
-   * spent), not a failure while reading a body, not a TLS or certificate
-   * failure, not any other error, and not a non-idempotent method (a POST
-   * or PATCH whose connection dropped may already have been applied).
+   * Whether a failure is a network error that happened before any response:
+   * not a timeout (the deadline is spent), not a failure while reading a body,
+   * not a TLS or certificate failure and not any other error. The SDK itself
+   * repeats it only for an idempotent method, because a POST or PATCH whose
+   * connection dropped may already have been applied.
    *
    * @param failure the value the attempt rejected with
-   * @param method the HTTP method of the request
-   * @returns true when the request is worth repeating
+   * @returns true when the request can be sent again
    */
-  private static isRetryableFailure(failure: unknown, method: string): boolean {
+  private static isRetryableFailure(failure: unknown): boolean {
     return (
       failure instanceof NetworkException &&
       !(failure instanceof NetworkTimeoutException) &&
       !AbstractApiClient.afterResponse.has(failure) &&
-      !AbstractApiClient.tlsFailures.has(failure) &&
-      AbstractApiClient.idempotentMethods.has(method.toUpperCase())
+      !AbstractApiClient.tlsFailures.has(failure)
     );
   }
 

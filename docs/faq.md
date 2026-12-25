@@ -66,6 +66,14 @@ Decision D225: yes, in all twelve SDKs and for every type. An optional property 
 
 Decision D226: no. Every SDK has one fixed shape, and the generator options each language page lists are the only switches. A flag would double the tests and goldens of every language.
 
+## Can I set a query parameter once for every call?
+
+Decision D1100: yes. `defaultQueryParams` on the client is an untyped map of query parameters that every request carries, and a parameter the call sends itself wins. The SDK does not turn a parameter of the document into a typed client option, because no OpenAPI keyword marks one.
+
+## Can I choose which failures are retried?
+
+Decisions D1101 and D1102: for one call, with the `shouldRetry` callback of the per-call options, which can stop or force a retry. The list of retried statuses is fixed. The author of a document can turn the retries of one operation off with `x-fern-retries: {disabled: true}`.
+
 ## Can I generate only some of the operations?
 
 Yes. Pass the normaliser rule `FILTER` with `operationId`, `tag`, `method` or `path` values, and the other operations are dropped before any code is written: `--openapi-normalizer "FILTER=operationId:addPet|getPetById ; tag:store"`. The repository's `FILTER_TAGS`, `FILTER_METHODS` and `FILTER_PATHS` rules do the same job. The generator has no option of its own for this (D230). `method:query` and the name of a custom method keep the OpenAPI 3.2 operations declared with them.

@@ -12,7 +12,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crate::api::base_api::{no_auth_sentinel, BaseApi, CallOptions, InvokeApiParams};
+use crate::api::base_api::{no_auth_sentinel, query_pairs, BaseApi, CallOptions, InvokeApiParams};
 use crate::api::AdoptionsApi;
 use crate::api::DocumentsApi;
 use crate::api::HealthApi;
@@ -268,8 +268,25 @@ impl Client {
         self
     }
 
+    /// Sets query parameters that every request of every API group carries, for
+    /// example a tenant or an API version. A value is a string, a number, a boolean or
+    /// a list of them, and a parameter the call sends itself under the same name wins.
+    /// See [`ConfigurationBuilder::default_query_params`].
+    pub fn with_default_query_params(mut self, params: Vec<(String, JsonValue)>) -> Self {
+        self.base = self.base.with_default_query_params(params.clone());
+        self.adoptions = self.adoptions.with_default_query_params(params.clone());
+        self.documents = self.documents.with_default_query_params(params.clone());
+        self.health = self.health.with_default_query_params(params.clone());
+        self.notices = self.notices.with_default_query_params(params.clone());
+        self.pet = self.pet.with_default_query_params(params.clone());
+        self.problems = self.problems.with_default_query_params(params.clone());
+        self.store = self.store.with_default_query_params(params.clone());
+        self.tasks = self.tasks.with_default_query_params(params.clone());
+        self
+    }
+
     /// Sends a request to an endpoint the document does not describe. It goes
-    /// through the same authentication, default headers, call hook (operation id
+    /// through the same authentication, default headers and query parameters, call hook (operation id
     /// `request`, the path as the URL template), retries, redirects,
     /// timeout and cancellation as a documented call, and returns the status code,
     /// the lower-cased headers, the raw body and, when the response content type
@@ -307,23 +324,7 @@ impl Client {
         if !(path.starts_with('/') || path.starts_with("http://") || path.starts_with("https://")) {
             return Err(ConfigurationException::InvalidRequestPath.into());
         }
-        let mut query_params: Vec<(String, String, bool)> = Vec::new();
-        for (name, value) in query.unwrap_or_default() {
-            match serde_json::Value::from(value.clone()) {
-                serde_json::Value::Array(items) => {
-                    for item in &items {
-                        if let Some(text) = query_text(name, item)? {
-                            query_params.push((name.clone(), text, false));
-                        }
-                    }
-                }
-                single => {
-                    if let Some(text) = query_text(name, &single)? {
-                        query_params.push((name.clone(), text, false));
-                    }
-                }
-            }
-        }
+        let query_params = query_pairs(query.unwrap_or_default())?;
         let request_body = match body.filter(|value| !value.is_null()) {
             None => None,
             Some(value) => Some(
@@ -364,6 +365,7 @@ impl Client {
             call: CallOptions {
                 timeout: options.timeout,
                 max_retries: options.max_retries,
+                should_retry: options.should_retry,
                 headers: headers.cloned().unwrap_or_default(),
                 cancellation_token: options.cancellation_token,
                 omit_headers: options.omit_headers,
@@ -459,24 +461,6 @@ impl Client {
         transport_options: Option<TransportOptions>,
     ) -> Self {
         Self::new(authenticator, transport_options)
-    }
-}
-
-/// The text a `request` query value is sent as, `None` for `null`: a string,
-/// number or boolean is written as it is, anything else is refused.
-fn query_text(
-    name: &str,
-    value: &serde_json::Value,
-) -> Result<Option<String>, ConfigurationException> {
-    match value {
-        serde_json::Value::Null => Ok(None),
-        serde_json::Value::String(text) => Ok(Some(text.clone())),
-        serde_json::Value::Number(number) => Ok(Some(number.to_string())),
-        serde_json::Value::Bool(flag) => Ok(Some(flag.to_string())),
-        _ => Err(ConfigurationException::InvalidArgument(format!(
-            "The query value '{}' must be a string, number, boolean or list of those",
-            name
-        ))),
     }
 }
 

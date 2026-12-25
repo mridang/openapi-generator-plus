@@ -132,6 +132,34 @@ public record TreatmentRecord
             .FirstOrDefault();
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onSurgery">Called with the held <c>Surgery</c>.</param>
+    /// <param name="onMedication">Called with the held <c>Medication</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<Surgery, TResult> onSurgery,
+        Func<Medication, TResult> onMedication
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onSurgery);
+        ArgumentNullException.ThrowIfNull(onMedication);
+        if (AsSurgery() is { } heldSurgery)
+        {
+            return onSurgery(heldSurgery);
+        }
+        if (AsMedication() is { } heldMedication)
+        {
+            return onMedication(heldMedication);
+        }
+        throw new InvalidOperationException("The TreatmentRecord union holds no declared variant");
+    }
+
     internal sealed class TreatmentRecordConverter : JsonConverter<TreatmentRecord>
     {
         public override TreatmentRecord? Read(

@@ -3,7 +3,11 @@ package io.github.mridang.codegen.generators.kotlin;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import io.github.mridang.codegen.generators.helpers.ModelFixtures;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DecidedModel.Equality.Mode;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.HashMap;
 import java.util.List;
@@ -152,6 +156,25 @@ class KotlinModelViewsTest {
         assertEquals(" = 3", KotlinModelViews.initializer("3", true));
         assertEquals(" = 3", KotlinModelViews.initializer("3", false));
         assertEquals(" = ", KotlinModelViews.initializer("", false));
+    }
+
+    @Test
+    @SuppressWarnings("NullAway")
+    void aUnionHasOneMatchCasePerVariantAndAListVariantLeavesItWithout() {
+        final List<Map<String, Object>> matches =
+                KotlinModelViews.matches(union(ModelFixtures.string(null), ModelFixtures.primitive("integer", "int64")));
+        assertEquals(1, matches.size());
+        final List<?> cases = (List<?>) java.util.Objects.requireNonNull(matches.getFirst().get("matchCases"));
+        assertEquals(List.of("String", "Long"), cases.stream().map(row -> ((DecidedModel.Variant) row).name()).toList());
+        assertEquals(List.of(), KotlinModelViews.matches(
+                union(ModelFixtures.string(null), ModelFixtures.array(ModelFixtures.string(null)))));
+    }
+
+    @SuppressWarnings("NullAway")
+    private static DecidedModel union(io.swagger.v3.oas.models.media.Schema<?>... variants) {
+        return java.util.Objects.requireNonNull(SharedModelGenerator.generate(
+                        Map.of("Id", ModelFixtures.oneOf(null, variants)), KotlinModelDescriptor.DESCRIPTOR)
+                .models().get(ModelId.of("Id")));
     }
 
     @Test

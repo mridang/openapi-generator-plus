@@ -19,12 +19,13 @@
                 {{{vendorExtensions.kt.contentTypeArgument}}},
                 {{{vendorExtensions.kt.authArgument}}},
                 timeout = options{{{vendorExtensions.kotlinOptionsAccess}}}timeout,
-                maxRetries = options{{{vendorExtensions.kotlinOptionsAccess}}}maxRetries,
+                maxRetries = {{{vendorExtensions.kt.maxRetriesValue}}},
                 headers = options{{{vendorExtensions.kotlinOptionsAccess}}}headers,
                 rawQuery = options{{{vendorExtensions.kotlinOptionsAccess}}}rawQuery,
                 rawBody = options{{{vendorExtensions.kotlinOptionsAccess}}}rawBody,
                 omitHeaders = options{{{vendorExtensions.kotlinOptionsAccess}}}omitHeaders,
                 requestUrl = options{{{vendorExtensions.kotlinOptionsAccess}}}requestUrl,
+                shouldRetry = options{{{vendorExtensions.kotlinOptionsAccess}}}shouldRetry,
 {{#vendorExtensions.kt.typedErrors}}
                 errorSchemas = mapOf(
 {{#vendorExtensions.kt.errorSchemas}}

@@ -329,6 +329,7 @@ public sealed class ClientTest : IDisposable
             "partnerAuth",
             "transportOptions",
             "callHook",
+            "defaultQueryParams",
         };
         Assert.Equal(
             expected.OrderBy(n => n, StringComparer.Ordinal),
@@ -2330,10 +2331,16 @@ public sealed class ClientTest : IDisposable
     private static Client ClientOf(
         RawServer server,
         TransportOptions? transport = null,
-        ICallHook? hook = null
+        ICallHook? hook = null,
+        IReadOnlyDictionary<string, object?>? defaultQueryParams = null
     )
     {
-        return new Client(new BearerAuthenticator(server.Url(""), "test-token"), transport, hook);
+        return new Client(
+            new BearerAuthenticator(server.Url(""), "test-token"),
+            transport,
+            hook,
+            defaultQueryParams
+        );
     }
 
     private static string RequestLine(string head)
@@ -2522,6 +2529,30 @@ public sealed class ClientTest : IDisposable
             Calls.Add(info);
             return null;
         }
+    }
+
+    [Fact(
+        DisplayName = "the request method sends the default query parameters and lets its own query win"
+    )]
+    [Trait("bhv", "options972")]
+    public async global::System.Threading.Tasks.Task TheRequestMethodSendsTheDefaultQueryParametersAndLetsItsOwnQueryWin()
+    {
+        List<string> bodies = [];
+        using RawServer server = ReplyingServer(bodies);
+        using var client = ClientOf(
+            server,
+            defaultQueryParams: new Dictionary<string, object?>
+            {
+                ["tenant"] = "one",
+                ["version"] = 2,
+            }
+        );
+
+        await client.RequestAsync("GET", "/x", new Dictionary<string, object?> { ["version"] = 3 });
+        await client.RequestAsync("GET", server.Url("/y"));
+
+        Assert.Equal("GET /x?version=3&tenant=one HTTP/1.1", RequestLine(server.Heads[0]));
+        Assert.Equal("GET /y?tenant=one&version=2 HTTP/1.1", RequestLine(server.Heads[1]));
     }
 
     [Fact(

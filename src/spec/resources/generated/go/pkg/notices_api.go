@@ -63,7 +63,7 @@ var _ NoticesApiInterface = (*NoticesApi)(nil)
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Response 200 example: Example
 // {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
@@ -238,7 +238,7 @@ func (a *NoticesApi) AcknowledgeNoticeWithStreamingResponse(ctx context.Context,
 // AttachNoticeImage Attach an image to the notice board
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithRequestContentType)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry, WithRequestContentType)
 //
 // PUT /notices/attachment
 func (a *NoticesApi) AttachNoticeImage(ctx context.Context, body *BodySource, callOptions ...RequestOption) error {

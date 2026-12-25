@@ -91,6 +91,36 @@ public final class DartModelView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(decided());
     }
 
+    /**
+     * The {@code match} method of a union (D1103), as a list that is empty for a model that has none. A
+     * list or bytes variant has no {@code isX}, so a union with one has no such method. A free-form
+     * object is held as an {@code Object}, which every value is, so it may only be the last variant: a
+     * variant after it would never be called.
+     */
+    public List<Map<String, Object>> matches() {
+        final DecidedModel view = decided();
+        if (view.positional() || !(view.exclusiveUnion() || view.inclusiveUnion())) {
+            return List.of();
+        }
+        final List<Map<String, String>> cases = new ArrayList<>();
+        for (final DecidedModel.Variant variant : view.variants()) {
+            final Shape shape = variant.shape();
+            final boolean last = cases.size() == view.variants().size() - 1;
+            if (shape == null || !hasAccessors(shape) || (!last && "Object".equals(variant.typeText()))) {
+                return List.of();
+            }
+            cases.add(Map.of(
+                    "name", pascalCase.apply(text(variant.distinctTypeText())),
+                    "typeText", text(variant.typeText())));
+        }
+        return List.of(Map.of("matchCases", cases));
+    }
+
+    /** Whether a variant of the shape has an {@code isX} and an {@code asX}. */
+    private static boolean hasAccessors(Shape shape) {
+        return (!shape.list() && !shape.map() && !shape.bytes()) || (shape.map() && shape.freeForm());
+    }
+
     /** The class declaration of the model, as a list of one item for a model that is a class and none for a tuple. */
     public List<Boolean> classBody() {
         return OptionalBlock.when(!decided().positional());
@@ -421,8 +451,7 @@ public final class DartModelView {
         final Map<String, Object> row = new HashMap<>();
         final Shape shape = variant.shape();
         row.put("typeText", text(variant.typeText()));
-        row.put("accessors", shape != null
-                        && ((!shape.list() && !shape.map() && !shape.bytes()) || (shape.map() && shape.freeForm()))
+        row.put("accessors", shape != null && hasAccessors(shape)
                 ? List.of(Map.of(
                         "constructorName", camelCase.apply(text(variant.distinctTypeText())),
                         "accessorName", pascalCase.apply(text(variant.distinctTypeText()))))

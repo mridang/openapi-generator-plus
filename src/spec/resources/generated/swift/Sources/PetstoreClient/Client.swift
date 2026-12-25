@@ -69,15 +69,19 @@ public final class Client: ClientProtocol, Sendable {
   ///   - transportOptions: HTTP transport configuration (proxy, TLS, timeouts, etc.);
   ///     default transport settings when omitted.
   ///   - callHook: Hook called around every operation call (see ``CallHook``); none when omitted.
+  ///   - defaultQueryParams: Query parameters that every request carries, for example a tenant or
+  ///     an API version: a string, number or boolean, or a list of them. One the call sends itself
+  ///     under the same name wins.
   /// - Throws: ``ConfigurationException`` if a configured custom CA certificate cannot
   ///   be read or parsed.
   public convenience init(
     authenticator: Authenticator, transportOptions: TransportOptions? = nil,
-    callHook: (any CallHook)? = nil
+    callHook: (any CallHook)? = nil, defaultQueryParams: [String: AnyCodable] = [:]
   ) throws {
     try self.init(
       baseURL: authenticator.host(), authenticator: authenticator, schemes: [:],
-      transportOptions: transportOptions, callHook: callHook)
+      transportOptions: transportOptions, callHook: callHook, defaultQueryParams: defaultQueryParams
+    )
   }
 
   /// Creates a new client that holds one optional credential per security scheme
@@ -87,7 +91,7 @@ public final class Client: ClientProtocol, Sendable {
   /// you gave here; a call cannot pick another scheme. An operation none of
   /// whose schemes has a credential is sent without one. A credential that
   /// conforms to ``HttpAwareAuthenticator`` gets the shared ``ApiClient``, as the
-  /// authenticator of ``init(authenticator:transportOptions:callHook:)`` does.
+  /// authenticator of ``init(authenticator:transportOptions:callHook:defaultQueryParams:)`` does.
   ///
   /// - Parameters:
   ///   - host: API base URL.
@@ -114,6 +118,9 @@ public final class Client: ClientProtocol, Sendable {
   ///   - transportOptions: HTTP transport configuration (proxy, TLS, timeouts, etc.);
   ///     default transport settings when omitted.
   ///   - callHook: Hook called around every operation call (see ``CallHook``); none when omitted.
+  ///   - defaultQueryParams: Query parameters that every request carries, for example a tenant or
+  ///     an API version: a string, number or boolean, or a list of them. One the call sends itself
+  ///     under the same name wins.
   /// - Throws: ``ConfigurationException`` if a configured custom CA certificate cannot
   ///   be read or parsed.
   public convenience init(
@@ -139,7 +146,7 @@ public final class Client: ClientProtocol, Sendable {
     ssoAuth: Authenticator? = nil,
     partnerAuth: Authenticator? = nil,
     transportOptions: TransportOptions? = nil,
-    callHook: (any CallHook)? = nil
+    callHook: (any CallHook)? = nil, defaultQueryParams: [String: AnyCodable] = [:]
   ) throws {
     var schemes: [String: Authenticator] = [:]
     if let credential = petStoreBasic {
@@ -204,7 +211,7 @@ public final class Client: ClientProtocol, Sendable {
     }
     try self.init(
       baseURL: host, authenticator: nil, schemes: schemes, transportOptions: transportOptions,
-      callHook: callHook)
+      callHook: callHook, defaultQueryParams: defaultQueryParams)
   }
 
   private init(
@@ -212,7 +219,7 @@ public final class Client: ClientProtocol, Sendable {
     authenticator: Authenticator?,
     schemes: [String: Authenticator],
     transportOptions: TransportOptions?,
-    callHook: (any CallHook)?
+    callHook: (any CallHook)?, defaultQueryParams: [String: AnyCodable]
   ) throws {
     let opts = transportOptions ?? TransportOptions.defaults
     let apiClient = try DefaultApiClient(transportOptions: opts)
@@ -230,6 +237,7 @@ public final class Client: ClientProtocol, Sendable {
     let config = ConfigurationBuilder()
       .baseURL(baseURL)
       .callHook(callHook)
+      .defaultQueryParams(defaultQueryParams)
       .build()
 
     self.adoptions = AdoptionsApi(
@@ -262,7 +270,7 @@ public final class Client: ClientProtocol, Sendable {
   }
 
   /// Sends a request to an endpoint the API description does not declare. It goes
-  /// through the same authentication, default headers, call hook, retries,
+  /// through the same authentication, default headers and query parameters, call hook, retries,
   /// redirects, timeout and errors as a documented call, and cancelling the task
   /// that awaits it cancels it.
   ///
@@ -278,7 +286,7 @@ public final class Client: ClientProtocol, Sendable {
   ///   - headers: Request headers, which replace a default header of the same name.
   ///   - body: Any JSON value, sent as `application/json` unless `headers` sets
   ///     its own content type; nil or null sends no body.
-  ///   - options: Per-call `timeout`, `maxRetries`, `credentialOrigins` and `omitHeaders`.
+  ///   - options: Per-call `timeout`, `maxRetries`, `credentialOrigins`, `omitHeaders` and `shouldRetry`.
   /// - Returns: The status code, headers and raw body of the response, and as `data`
   ///   its decoded JSON when the response is JSON with a body; otherwise `data` is nil.
   /// - Throws: ``ConfigurationException`` for a method or path that is refused before
@@ -311,15 +319,19 @@ public final class Client: ClientProtocol, Sendable {
   ///   - accessToken: Bearer token.
   ///   - transportOptions: Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).
   ///   - callHook: Hook called around every operation call (see ``CallHook``); none when omitted.
+  ///   - defaultQueryParams: Query parameters that every request carries, for example a tenant or
+  ///     an API version: a string, number or boolean, or a list of them. One the call sends itself
+  ///     under the same name wins.
   /// - Throws: ``ConfigurationException`` if a configured custom CA certificate cannot
   ///   be read or parsed.
   public convenience init(
     host: String, accessToken: String, transportOptions: TransportOptions? = nil,
-    callHook: (any CallHook)? = nil
+    callHook: (any CallHook)? = nil, defaultQueryParams: [String: AnyCodable] = [:]
   ) throws {
     try self.init(
       authenticator: BearerAuthenticator(host: host, token: accessToken),
-      transportOptions: transportOptions, callHook: callHook)
+      transportOptions: transportOptions, callHook: callHook, defaultQueryParams: defaultQueryParams
+    )
   }
 
   /// Creates a client from explicit arguments first and the environment second.
@@ -337,6 +349,9 @@ public final class Client: ClientProtocol, Sendable {
   ///   - tokenProvider: Returns the current bearer token before each request.
   ///   - transportOptions: Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).
   ///   - callHook: Hook called around every operation call (see ``CallHook``); none when omitted.
+  ///   - defaultQueryParams: Query parameters that every request carries, for example a tenant or
+  ///     an API version: a string, number or boolean, or a list of them. One the call sends itself
+  ///     under the same name wins.
   /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when no host or no credential
   ///   is available, or the token is not valid.
   public static func fromEnvironment(
@@ -344,22 +359,23 @@ public final class Client: ClientProtocol, Sendable {
     token: String? = nil,
     tokenProvider: (@Sendable () async throws -> String)? = nil,
     transportOptions: TransportOptions? = nil,
-    callHook: (any CallHook)? = nil
+    callHook: (any CallHook)? = nil, defaultQueryParams: [String: AnyCodable] = [:]
   ) throws -> Client {
     return try fromEnvironment(
       host: host, token: token, tokenProvider: tokenProvider,
       transportOptions: transportOptions, callHook: callHook,
+      defaultQueryParams: defaultQueryParams,
       environment: ProcessInfo.processInfo.environment)
   }
 
-  /// The same as ``fromEnvironment(host:token:tokenProvider:transportOptions:callHook:)`` over a
+  /// The same as ``fromEnvironment(host:token:tokenProvider:transportOptions:callHook:defaultQueryParams:)`` over a
   /// given environment, so the lookup can be exercised without touching the process's own.
   static func fromEnvironment(
     host: String?,
     token: String?,
     tokenProvider: (@Sendable () async throws -> String)?,
     transportOptions: TransportOptions?,
-    callHook: (any CallHook)? = nil,
+    callHook: (any CallHook)? = nil, defaultQueryParams: [String: AnyCodable] = [:],
     environment: [String: String]
   ) throws -> Client {
     func firstSet(_ explicit: String?, _ variable: String) -> String? {
@@ -387,7 +403,8 @@ public final class Client: ClientProtocol, Sendable {
     if let tokenProvider = tokenProvider {
       return try Client(
         authenticator: BearerAuthenticator(host: resolvedHost, tokenProvider: tokenProvider),
-        transportOptions: transportOptions, callHook: callHook)
+        transportOptions: transportOptions, callHook: callHook,
+        defaultQueryParams: defaultQueryParams)
     }
     guard let resolvedToken = firstSet(token, "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN") else {
       throw ConfigurationException.invalidArgument(
@@ -396,19 +413,21 @@ public final class Client: ClientProtocol, Sendable {
     }
     return try Client(
       authenticator: BearerAuthenticator(host: resolvedHost, token: resolvedToken),
-      transportOptions: transportOptions, callHook: callHook)
+      transportOptions: transportOptions, callHook: callHook, defaultQueryParams: defaultQueryParams
+    )
   }
 
   /// Creates a client authenticated with a static Bearer token. The named
-  /// factory form of ``init(host:accessToken:transportOptions:callHook:)``, the
-  /// counterpart of ``withAuthenticator(_:transportOptions:callHook:)`` and the
+  /// factory form of ``init(host:accessToken:transportOptions:callHook:defaultQueryParams:)``, the
+  /// counterpart of ``withAuthenticator(_:transportOptions:callHook:defaultQueryParams:)`` and the
   /// `withToken` factory the other SDKs expose.
   public static func withToken(
     host: String, accessToken: String, transportOptions: TransportOptions? = nil,
-    callHook: (any CallHook)? = nil
+    callHook: (any CallHook)? = nil, defaultQueryParams: [String: AnyCodable] = [:]
   ) throws -> Client {
     try Client(
-      host: host, accessToken: accessToken, transportOptions: transportOptions, callHook: callHook)
+      host: host, accessToken: accessToken, transportOptions: transportOptions, callHook: callHook,
+      defaultQueryParams: defaultQueryParams)
   }
 
   /// Creates a client from any ``Authenticator``, with optional transport options.
@@ -419,9 +438,10 @@ public final class Client: ClientProtocol, Sendable {
   /// customize the underlying transport (proxy, TLS, timeouts).
   public static func withAuthenticator(
     _ authenticator: Authenticator, transportOptions: TransportOptions? = nil,
-    callHook: (any CallHook)? = nil
+    callHook: (any CallHook)? = nil, defaultQueryParams: [String: AnyCodable] = [:]
   ) throws -> Client {
     try Client(
-      authenticator: authenticator, transportOptions: transportOptions, callHook: callHook)
+      authenticator: authenticator, transportOptions: transportOptions, callHook: callHook,
+      defaultQueryParams: defaultQueryParams)
   }
 }

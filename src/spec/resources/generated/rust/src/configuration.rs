@@ -14,6 +14,7 @@ use std::sync::Arc;
 
 use crate::call_hook::CallHook;
 use crate::errors::configuration_exception::ConfigurationException;
+use crate::json_value::JsonValue;
 use crate::server_configuration::ServerConfiguration;
 
 /// API-level configuration for generated client classes.
@@ -52,11 +53,15 @@ pub struct Configuration {
     /// Whether every request body is checked against the validation keywords
     /// of its schema before it is sent.
     validate_constraints: bool,
+
+    /// The query parameters added to every request that does not send them itself, in
+    /// the order they are sent.
+    default_query_params: Vec<(String, JsonValue)>,
 }
 
 impl std::fmt::Debug for Configuration {
-    /// Renders the base URL and default headers, masking the value of any
-    /// credential-bearing header as `***`.
+    /// Renders the base URL, the default headers and the default query parameters,
+    /// masking the value of any credential-bearing one as `***`.
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Configuration")
             .field("base_url", &self.base_url)
@@ -66,6 +71,10 @@ impl std::fmt::Debug for Configuration {
             )
             .field("call_hook", &self.call_hook.as_ref().map(|_| "<hook>"))
             .field("validate_constraints", &self.validate_constraints)
+            .field(
+                "default_query_params",
+                &crate::transport_options::redact_query_params(&self.default_query_params),
+            )
             .finish()
     }
 }
@@ -101,6 +110,18 @@ impl Configuration {
         self
     }
 
+    /// Returns the query parameters added to every request that does not send them
+    /// itself, in the order they are sent.
+    pub fn default_query_params(&self) -> &[(String, JsonValue)] {
+        &self.default_query_params
+    }
+
+    /// Returns this configuration with `params` as its default query parameters.
+    pub(crate) fn with_default_query_params(mut self, params: Vec<(String, JsonValue)>) -> Self {
+        self.default_query_params = params;
+        self
+    }
+
     /// Returns whether every request body is checked against the validation
     /// keywords of its schema before it is sent. Off by default.
     pub fn validate_constraints(&self) -> bool {
@@ -125,6 +146,10 @@ pub struct ConfigurationBuilder {
     default_headers: HashMap<String, String>,
     call_hook: Option<Arc<dyn CallHook>>,
     validate_constraints: bool,
+
+    /// The query parameters added to every request that does not send them itself, in
+    /// the order they are sent.
+    default_query_params: Vec<(String, JsonValue)>,
 }
 
 impl ConfigurationBuilder {
@@ -135,6 +160,7 @@ impl ConfigurationBuilder {
             default_headers: HashMap::new(),
             call_hook: None,
             validate_constraints: false,
+            default_query_params: Vec::new(),
         }
     }
 
@@ -162,6 +188,17 @@ impl ConfigurationBuilder {
     /// afterwards. Combine several with [`chain`](crate::call_hook::chain).
     pub fn call_hook(mut self, hook: Arc<dyn CallHook>) -> Self {
         self.call_hook = Some(hook);
+        self
+    }
+
+    /// Sets query parameters that every request carries, for example a tenant or an API
+    /// version. A parameter the call sends itself, as a documented parameter or in its
+    /// raw query, wins over the default of the same name. A value is a string, a number,
+    /// a boolean or a list of them (the name repeats), and `null` is left out; they are
+    /// sent in the order given. The defaults go to every URL the client calls, like a
+    /// default header; the OAuth2 token and OpenID Connect discovery requests do not carry them.
+    pub fn default_query_params(mut self, params: Vec<(String, JsonValue)>) -> Self {
+        self.default_query_params = params;
         self
     }
 
@@ -203,6 +240,7 @@ impl ConfigurationBuilder {
             default_headers: self.default_headers,
             call_hook: self.call_hook,
             validate_constraints: self.validate_constraints,
+            default_query_params: self.default_query_params,
         }
     }
 }

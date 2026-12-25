@@ -429,6 +429,13 @@ class KotlinApiViewsTest {
     }
 
     @Test
+    void theRetryCountIsZeroWhenTheDocumentTurnsRetriesOff() {
+        assertEquals("0", KotlinApiViews.maxRetriesValue(true, "?."));
+        assertEquals("options?.maxRetries", KotlinApiViews.maxRetriesValue(false, "?."));
+        assertEquals("options.maxRetries", KotlinApiViews.maxRetriesValue(false, "."));
+    }
+
+    @Test
     void theReturnPrefixIsReturnOnlyForAReturningCall() {
         assertEquals("return ", KotlinApiViews.returnPrefix(true));
         assertEquals("", KotlinApiViews.returnPrefix(false));

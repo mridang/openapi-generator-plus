@@ -95,7 +95,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
    *
    * Response 200 example: Example
    * pong
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return string
    * @throws {ApiException} if fails to make API call
    */
@@ -118,7 +118,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
 
   /**
    * Reports that the service is up, with a body that names no model, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
   async pingHealthWithHttpInfo(
@@ -189,7 +189,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
    * Response 200 example: Example
    * ok
    * @param probe  (required)
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return string
    * @throws {ApiException} if fails to make API call
    */
@@ -218,7 +218,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
 
   /**
    * Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
   async probeHealthWithHttpInfo(

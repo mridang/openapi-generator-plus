@@ -168,7 +168,7 @@ public final class Client implements ClientInterface {
    * @throws IllegalArgumentException if a configured custom CA certificate cannot be read or parsed
    */
   public Client(Authenticator authenticator, TransportOptions transportOptions) {
-    this(hostOf(authenticator), authenticator, Map.of(), transportOptions, null);
+    this(hostOf(authenticator), authenticator, Map.of(), transportOptions, null, Map.of());
   }
 
   private Client(
@@ -176,7 +176,8 @@ public final class Client implements ClientInterface {
       @Nullable Authenticator authenticator,
       Map<String, Authenticator> schemeAuthenticators,
       TransportOptions transportOptions,
-      @Nullable CallHook callHook) {
+      @Nullable CallHook callHook,
+      Map<String, Object> defaultQueryParams) {
     ApiClient apiClient = new DefaultApiClient(transportOptions);
     this.apiClient = apiClient;
 
@@ -189,7 +190,12 @@ public final class Client implements ClientInterface {
       }
     }
 
-    Configuration config = Configuration.builder().baseUrl(host).callHook(callHook).build();
+    Configuration config =
+        Configuration.builder()
+            .baseUrl(host)
+            .callHook(callHook)
+            .defaultQueryParams(defaultQueryParams)
+            .build();
     this.requester = new Requester(apiClient, config, authenticator, schemeAuthenticators);
     this.adoptions = new AdoptionsApi(apiClient, config, authenticator, schemeAuthenticators);
     this.documents = new DocumentsApi(apiClient, config, authenticator, schemeAuthenticators);
@@ -224,6 +230,7 @@ public final class Client implements ClientInterface {
     private final Map<String, Authenticator> schemes = new LinkedHashMap<>();
     @Nullable private TransportOptions transportOptions;
     @Nullable private CallHook callHook;
+    private final Map<String, Object> defaultQueryParams = new LinkedHashMap<>();
 
     private Builder(String host) {
       this.host = Objects.requireNonNull(host, "host");
@@ -455,6 +462,18 @@ public final class Client implements ClientInterface {
     }
 
     /**
+     * Sets query parameters that every request of the client carries, for example a tenant or an
+     * API version. A parameter the call sends itself under the same name wins.
+     *
+     * @param params the values by name: a string, number or boolean, or a list of them
+     * @return this builder
+     */
+    public Builder defaultQueryParams(Map<String, ?> params) {
+      this.defaultQueryParams.putAll(params);
+      return this;
+    }
+
+    /**
      * Creates the client.
      *
      * @return the configured client
@@ -464,7 +483,8 @@ public final class Client implements ClientInterface {
     public Client build() {
       TransportOptions transport =
           transportOptions != null ? transportOptions : TransportOptions.builder().build();
-      return new Client(host, null, new LinkedHashMap<>(schemes), transport, callHook);
+      return new Client(
+          host, null, new LinkedHashMap<>(schemes), transport, callHook, defaultQueryParams);
     }
 
     private Builder scheme(String schemeId, @Nullable Authenticator authenticator) {
@@ -566,9 +586,9 @@ public final class Client implements ClientInterface {
 
   /**
    * Sends a request to an endpoint the document does not describe. It goes through the same
-   * authentication, default headers, call hook, retries, redirects, timeout and errors as a
-   * documented operation, and the call hook sees the operation id {@code request} and the path as
-   * the URL template. A non-2xx answer raises the typed error of its status.
+   * authentication, default headers and query parameters, call hook, retries, redirects, timeout
+   * and errors as a documented operation, and the call hook sees the operation id {@code request}
+   * and the path as the URL template. A non-2xx answer raises the typed error of its status.
    *
    * @param method one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
    * @param path a path that starts with {@code /}, which is joined to the base URL, or an absolute
@@ -602,7 +622,8 @@ public final class Client implements ClientInterface {
         options == null ? null : options.timeout(),
         options == null ? null : options.maxRetries(),
         options == null ? List.of() : options.credentialOrigins(),
-        options == null ? null : options.omitHeaders());
+        options == null ? null : options.omitHeaders(),
+        options == null ? null : options.shouldRetry());
   }
 
   /** The API class behind {@link #request}: it holds no operation, only the shared pipeline. */
@@ -625,7 +646,8 @@ public final class Client implements ClientInterface {
         @Nullable Integer timeoutMillis,
         @Nullable Integer maxRetries,
         List<String> credentialOrigins,
-        @Nullable List<String> omitHeaders) {
+        @Nullable List<String> omitHeaders,
+        @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry) {
       return invokeRequest(
           method,
           path,
@@ -635,7 +657,8 @@ public final class Client implements ClientInterface {
           timeoutMillis,
           maxRetries,
           credentialOrigins,
-          omitHeaders);
+          omitHeaders,
+          shouldRetry);
     }
   }
 

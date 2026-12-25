@@ -100,7 +100,8 @@ module Petstore::Client
     attr_reader default_headers: Hash[String, String]
     attr_reader call_hook: _CallHook?
     attr_reader validate_constraints: bool
-    def initialize: (base_url: String, default_headers: Hash[String, String], ?call_hook: _CallHook?, ?validate_constraints: bool) -> void
+    attr_reader default_query_params: Hash[String, untyped]
+    def initialize: (base_url: String, default_headers: Hash[String, String], ?call_hook: _CallHook?, ?validate_constraints: bool, ?default_query_params: Hash[String, untyped]) -> void
     def self.builder: () -> Configuration::Builder
     def self.default_configuration: () -> Configuration
     def inspect: () -> String
@@ -110,6 +111,7 @@ module Petstore::Client
       def base_url: (String) -> Builder
       def default_header: (String, String) -> Builder
       def default_headers: (Hash[String, String]) -> Builder
+      def default_query_params: (Hash[String, untyped]) -> Builder
       def call_hook: (untyped) -> Builder
       def validate_constraints: (bool) -> Builder
       def server: (ServerConfiguration, ?Hash[String, String]) -> Builder
@@ -145,6 +147,7 @@ module Petstore::Client
     def self.validate_proxy!: (String?) -> void
     def self.validate_timeout!: (untyped) -> Numeric?
     def self.validate_max_retries!: (untyped) -> Integer
+    def self.validate_should_retry!: (untyped) -> untyped
     def self.validate_max_redirects!: (untyped) -> untyped
     def self.validate_idle_timeout!: (untyped) -> (Integer | Float)?
     def self.validate_max_response_bytes!: (untyped) -> Integer?
@@ -155,7 +158,7 @@ module Petstore::Client
     def self.validate_omit_headers!: (untyped) -> Array[String]?
     def self.validate_content_decoders!: (Hash[String, _ContentDecoder]) -> Hash[String, _ContentDecoder]
     def self.validate_connection!: (untyped, bool, String?, String?) -> void
-    def self.redact_headers: (Hash[String, String]) -> Hash[String, String]
+    def self.redact_headers: (Hash[String, untyped]) -> Hash[String, untyped]
     def self.redact_url: (String?) -> String?
     def self.mask_userinfo: (String) -> String
     def self.sensitive_header?: (String) -> bool
@@ -378,7 +381,8 @@ module Petstore::Client
     attr_reader cancellation_token: CancellationToken?
     attr_reader credential_origins: Array[String]?
     attr_reader omit_headers: Array[String]?
-    def initialize: (?timeout: Numeric?, ?max_retries: Integer?, ?cancellation_token: CancellationToken?, ?credential_origins: Array[String]?, ?omit_headers: Array[String]?) -> void
+    attr_reader should_retry: (^(RetryInfo, bool) -> bool)?
+    def initialize: (?timeout: Numeric?, ?max_retries: Integer?, ?cancellation_token: CancellationToken?, ?credential_origins: Array[String]?, ?omit_headers: Array[String]?, ?should_retry: (^(RetryInfo, bool) -> bool)?) -> void
   end
 
   module EventStream
@@ -840,8 +844,8 @@ module Petstore::Client
     def write_multipart: (Hash[String, String], untyped) -> [Hash[String, String], String | BodySource]
 
     def initialize: (?TransportOptions?, ?clock: untyped) -> void
-    def send_request: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?, ?cancellation_token: CancellationToken?, ?on_retry: (^(RetryInfo) -> untyped)?, ?omit_default_headers: Array[String], ?plain_body: (^() -> String)?) -> ApiHttpResponse
-    def send_streaming: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?, ?idle_timeout: (Integer | Float)?, ?on_retry: (^(RetryInfo) -> untyped)?, ?omit_default_headers: Array[String], ?plain_body: (^() -> String)?) -> ApiStreamResponse
+    def send_request: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?, ?cancellation_token: CancellationToken?, ?on_retry: (^(RetryInfo) -> untyped)?, ?omit_default_headers: Array[String], ?plain_body: (^() -> String)?, ?should_retry: (^(RetryInfo, bool) -> bool)?) -> ApiHttpResponse
+    def send_streaming: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?, ?idle_timeout: (Integer | Float)?, ?on_retry: (^(RetryInfo) -> untyped)?, ?omit_default_headers: Array[String], ?plain_body: (^() -> String)?, ?should_retry: (^(RetryInfo, bool) -> bool)?) -> ApiStreamResponse
     def with_client_cancellation: [T] (?CancellationToken?) { () -> T } -> T
     def remaining_call_options: (Hash[Symbol, untyped], Float, Integer) -> Hash[Symbol, untyped]
     def close: () -> void
@@ -856,19 +860,20 @@ module Petstore::Client
     private
     def default_headers_for: (bool, Array[String]) -> Hash[String, String]
     def unless_default: (String?, Array[String]) -> String?
-    def perform_stream: (Symbol | String, String, Hash[String, String], untyped, bool, (^() -> Hash[String, String])?, Hash[String, String], (Numeric | false)?, Integer?, (Integer | Float)?, ?(^(RetryInfo) -> untyped)?, ?(^() -> String)?) -> ApiStreamResponse
+    def perform_stream: (Symbol | String, String, Hash[String, String], untyped, bool, (^() -> Hash[String, String])?, Hash[String, String], (Numeric | false)?, Integer?, (Integer | Float)?, ?(^(RetryInfo) -> untyped)?, ?(^() -> String)?, ?(^(RetryInfo, bool) -> bool)?) -> ApiStreamResponse
     def open_stream: (StreamBody) -> ApiStreamResponse
     def register_stream: (StreamBody) -> void
     def abort_hop: (untyped) -> void
     def open_hop: (Symbol, String, untyped, Hash[String, String], Float?, Numeric?, StreamSpec) -> StreamBody
-    def perform_request: (Symbol | String, String, Hash[String, String], untyped, bool, (^() -> Hash[String, String])?, Hash[String, String], (Numeric | false)?, Integer?, ?(^(RetryInfo) -> untyped)?, ?(^() -> String)?) -> ApiHttpResponse
+    def perform_request: (Symbol | String, String, Hash[String, String], untyped, bool, (^() -> Hash[String, String])?, Hash[String, String], (Numeric | false)?, Integer?, ?(^(RetryInfo) -> untyped)?, ?(^() -> String)?, ?(^(RetryInfo, bool) -> bool)?) -> ApiHttpResponse
     def enter_request: () -> void
     def leave_request: () -> void
     def release_connection: () -> void
     def transmit: (Symbol | String, String, Hash[String, String], untyped, bool, Float?, Hash[String, String], Numeric?, ?StreamSpec?) -> untyped
-    def transmit_with_retries: (Symbol | String, String, Hash[String, String], untyped, bool, Float?, (^() -> Hash[String, String])?, Hash[String, String], Numeric?, Integer, ?StreamSpec?, ?(^(RetryInfo) -> untyped)?, ?(^() -> String)?) -> untyped
+    def transmit_with_retries: (Symbol | String, String, Hash[String, String], untyped, bool, Float?, (^() -> Hash[String, String])?, Hash[String, String], Numeric?, Integer, ?StreamSpec?, ?(^(RetryInfo) -> untyped)?, ?(^() -> String)?, ?(^(RetryInfo, bool) -> bool)?) -> untyped
     def guarded_notice: ((^(RetryInfo) -> untyped)?, ?CancellationToken?) -> (^(RetryInfo) -> untyped)?
-    def notify_retry: (^(RetryInfo) -> untyped, Integer, Float, untyped, Errors::NetworkException?) -> void
+    def retry_info: (Integer, Float, untyped, Errors::NetworkException?) -> RetryInfo
+    def retry_refused?: (^(RetryInfo, bool) -> bool, RetryInfo, bool, untyped) -> bool
     def give_up: (Errors::NetworkException?, untyped) -> untyped
     def retryable_network_error?: (Errors::NetworkException) -> bool
     def renewed_headers: (^() -> Hash[String, String], untyped) -> Hash[String, String]?
@@ -1413,11 +1418,11 @@ module Petstore::Client
     attr_reader tasks: Api::TasksApi
     @api_client: DefaultApiClient
     @generic_api: Api::BaseApi
-    def initialize: (?Auth::Authenticator?, ?TransportOptions?, ?pet_store_basic: Auth::Authenticator?, ?admin_basic: Auth::Authenticator?, ?archive_digest: Auth::Authenticator?, ?pet_store_bearer: Auth::Authenticator?, ?service_token: Auth::Authenticator?, ?api_key_header: Auth::Authenticator?, ?internal_api_key: Auth::Authenticator?, ?api_key_query: Auth::Authenticator?, ?session_cookie: Auth::Authenticator?, ?api_key: Auth::Authenticator?, ?machine_auth: Auth::Authenticator?, ?legacy_auth: Auth::Authenticator?, ?user_auth: Auth::Authenticator?, ?browser_auth: Auth::Authenticator?, ?device_auth: Auth::Authenticator?, ?adoption_auth: Auth::Authenticator?, ?pkce_auth: Auth::Authenticator?, ?adoption_client_auth: Auth::Authenticator?, ?sso_auth: Auth::Authenticator?, ?partner_auth: Auth::Authenticator?, ?call_hook: _CallHook?, ?clock: untyped) -> void
+    def initialize: (?Auth::Authenticator?, ?TransportOptions?, ?pet_store_basic: Auth::Authenticator?, ?admin_basic: Auth::Authenticator?, ?archive_digest: Auth::Authenticator?, ?pet_store_bearer: Auth::Authenticator?, ?service_token: Auth::Authenticator?, ?api_key_header: Auth::Authenticator?, ?internal_api_key: Auth::Authenticator?, ?api_key_query: Auth::Authenticator?, ?session_cookie: Auth::Authenticator?, ?api_key: Auth::Authenticator?, ?machine_auth: Auth::Authenticator?, ?legacy_auth: Auth::Authenticator?, ?user_auth: Auth::Authenticator?, ?browser_auth: Auth::Authenticator?, ?device_auth: Auth::Authenticator?, ?adoption_auth: Auth::Authenticator?, ?pkce_auth: Auth::Authenticator?, ?adoption_client_auth: Auth::Authenticator?, ?sso_auth: Auth::Authenticator?, ?partner_auth: Auth::Authenticator?, ?call_hook: _CallHook?, ?default_query_params: Hash[String, untyped], ?clock: untyped) -> void
     def close: () -> void
     def request: ((String | Symbol), String, ?Hash[String, untyped]?, ?Hash[String, String]?, ?untyped, ?RequestOptions?) -> ApiResult[untyped]
-    def self.with_token: (String, ?String?, ?TransportOptions?, ?token_provider: (^() -> String)?, ?call_hook: _CallHook?, ?clock: untyped) -> Petstore
-    def self.with_authenticator: (Auth::Authenticator, ?TransportOptions?, ?call_hook: _CallHook?, ?clock: untyped) -> Petstore
+    def self.with_token: (String, ?String?, ?TransportOptions?, ?token_provider: (^() -> String)?, ?call_hook: _CallHook?, ?default_query_params: Hash[String, untyped], ?clock: untyped) -> Petstore
+    def self.with_authenticator: (Auth::Authenticator, ?TransportOptions?, ?call_hook: _CallHook?, ?default_query_params: Hash[String, untyped], ?clock: untyped) -> Petstore
   end
 
   module Models
@@ -1435,10 +1440,10 @@ module Petstore::Client
       private def requirement_authenticator: (*Array[String], ?scopes: Hash[String, Array[String]]) -> Auth::Authenticator?
       private def scoped_authenticator: (Auth::Authenticator, Array[String]?) -> Auth::Authenticator
       private def scoped_fallback: (Hash[String, Array[String]]) -> Auth::Authenticator?
-      private def invoke_api_for_result: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, (String | Hash[Integer | String, String])?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?stream: bool, ?idle_timeout: Numeric?) -> ApiResult[untyped]
-      private def invoke_api_for_json_lines: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?record_separated: bool) -> JsonLinesStream
-      private def invoke_api_for_sse: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?terminator: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?) -> SseStream
-      private def invoke_api_for_stream: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?) -> ApiResult[ByteStream]
+      private def invoke_api_for_result: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, (String | Hash[Integer | String, String])?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?stream: bool, ?idle_timeout: Numeric?, ?max_retries: Integer?) -> ApiResult[untyped]
+      private def invoke_api_for_json_lines: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?record_separated: bool, ?max_retries: Integer?) -> JsonLinesStream
+      private def invoke_api_for_sse: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?terminator: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?max_retries: Integer?) -> SseStream
+      private def invoke_api_for_stream: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?max_retries: Integer?) -> ApiResult[ByteStream]
       private def invoke_api: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, String?, ?(Auth::Authenticator | Object)?, ?operation_id: String?) -> untyped
       def request: ((String | Symbol), String, ?Hash[String, untyped]?, ?Hash[String, String]?, ?untyped, ?RequestOptions?) -> ApiResult[untyped]
       class CallDescription
@@ -1495,6 +1500,7 @@ module Petstore::Client
       REQUEST_METHODS: Array[String]
       def validate_raw_query: (untyped) -> void
       def append_raw_query: (String, String?) -> String
+      def with_default_query: (String, String?) -> String
       def transport_call_options: (untyped) -> Hash[Symbol, untyped]
       def option_of: (untyped, Symbol) -> untyped
       def merged_raw_body: (untyped, untyped, String?, bool) -> String?

@@ -651,7 +651,7 @@ var _ PetApiInterface = (*PetApi)(nil)
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param pet: Create a new pet in the store (required)
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -821,7 +821,7 @@ func (a *PetApi) AddPetWithStreamingResponse(ctx context.Context, pet Pet, optio
 // Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -925,7 +925,7 @@ func (a *PetApi) AddPetLabelAsRequest(ctx context.Context, petId int64, petLabel
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -1039,7 +1039,7 @@ func (a *PetApi) AddPetLabelFormAsRequest(ctx context.Context, petId int64, opti
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -1235,7 +1235,7 @@ func (a *PetApi) AddPetPhotosWithStreamingResponse(ctx context.Context, petId in
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /pet/{petId}/treatment
 func (a *PetApi) AddPetTreatment(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*PetTreatment, error) {
@@ -1416,7 +1416,7 @@ func (a *PetApi) AddPetTreatmentWithStreamingResponse(ctx context.Context, petId
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /pet/{petId}/notes/append
 func (a *PetApi) AppendPetNote(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) error {
@@ -1526,7 +1526,7 @@ func (a *PetApi) AppendPetNoteAsRequest(ctx context.Context, petId int64, option
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /pet/{petId}/attachments
 func (a *PetApi) AttachPetFiles(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -1721,7 +1721,7 @@ func (a *PetApi) AttachPetFilesWithStreamingResponse(ctx context.Context, petId 
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /pet/{petId}/images
 func (a *PetApi) AttachPetImage(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -1928,7 +1928,7 @@ func (a *PetApi) AttachPetImageWithStreamingResponse(ctx context.Context, petId 
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /adoptions
 func (a *PetApi) CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error) {
@@ -2098,7 +2098,7 @@ func (a *PetApi) CreateAdoptionWithStreamingResponse(ctx context.Context, adopti
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param petId: Pet id to delete (required)
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -2223,7 +2223,7 @@ func (a *PetApi) DeletePetAsRequest(ctx context.Context, petId int64, options *o
 // Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -2351,7 +2351,7 @@ func (a *PetApi) DownloadPetDocumentAsRequest(ctx context.Context, petId int64, 
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param bornOn: Date of birth to match (required)
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/born-on/{bornOn}
 func (a *PetApi) FindPetsBornOn(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) ([]Pet, error) {
@@ -2532,7 +2532,7 @@ func (a *PetApi) FindPetsBornOnWithStreamingResponse(ctx context.Context, bornOn
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -2762,7 +2762,7 @@ func (a *PetApi) FindPetsByStatusWithStreamingResponse(ctx context.Context, opti
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param server: The server to send the request to, or nil for the default.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/{petId}/external
 func (a *PetApi) GetExternalPetInfo(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*Pet, error) {
@@ -2949,7 +2949,7 @@ func (a *PetApi) GetExternalPetInfoWithStreamingResponse(ctx context.Context, pe
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param server: The server to send the request to, or nil for the default.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/{petId}/multi
 func (a *PetApi) GetMultiServerPetInfo(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*Pet, error) {
@@ -3136,7 +3136,7 @@ func (a *PetApi) GetMultiServerPetInfoWithStreamingResponse(ctx context.Context,
 // Returns the raw image bytes of the pet's current avatar.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -3250,7 +3250,7 @@ func (a *PetApi) GetPetAvatarAsRequest(ctx context.Context, petId int64, callOpt
 // Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -3437,7 +3437,7 @@ func (a *PetApi) GetPetAvatarThumbnailWithStreamingResponse(ctx context.Context,
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param petId: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes. (required)
 // param server: The server to send the request to, or nil for the default.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 // Example for `petId` — Small breed ID (A common small-breed pet identifier): 1
 // Example for `petId` — Large breed ID (A common large-breed pet identifier): 42
 // Example for `petId` — Any id of a list kept in C:\users\Nina or under */* (An id read from C:\users\Nina, whatever the type */* is): 7
@@ -3639,7 +3639,7 @@ func (a *PetApi) GetPetByIdWithStreamingResponse(ctx context.Context, petId int6
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/byName/{name}
 func (a *PetApi) GetPetByName(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*Pet, error) {
@@ -3846,7 +3846,7 @@ func (a *PetApi) GetPetByNameWithStreamingResponse(ctx context.Context, name str
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/byNote
 func (a *PetApi) GetPetByNote(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*Pet, error) {
@@ -4047,7 +4047,7 @@ func (a *PetApi) GetPetByNoteWithStreamingResponse(ctx context.Context, options 
 // Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -4231,7 +4231,7 @@ func (a *PetApi) GetPetPassportWithStreamingResponse(ctx context.Context, petId 
 // Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -4359,7 +4359,7 @@ func (a *PetApi) GetPetPhotoAsRequest(ctx context.Context, petId int64, photoId 
 // Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -4487,7 +4487,7 @@ func (a *PetApi) GetPetPhotoJpegAsRequest(ctx context.Context, petId int64, phot
 // Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -4617,7 +4617,7 @@ func (a *PetApi) GetPetPhotoPngAsRequest(ctx context.Context, petId int64, photo
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param asOf: Summary date, sent as a matrix-style path segment (required)
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Response 200 example: Example
 // hello
@@ -4857,7 +4857,7 @@ func (a *PetApi) GetPetSummaryWithStreamingResponse(ctx context.Context, petId i
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/{petId}/tag/{tagName}
 func (a *PetApi) GetPetTag(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*Pet, error) {
@@ -5147,7 +5147,7 @@ func (a *PetApi) GetPetTagWithStreamingResponse(ctx context.Context, petId int64
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param server: The server to send the request to, or nil for the default.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/{petId}/staging
 func (a *PetApi) GetStagingPetInfo(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*Pet, error) {
@@ -5334,7 +5334,7 @@ func (a *PetApi) GetStagingPetInfoWithStreamingResponse(ctx context.Context, pet
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/archive
 func (a *PetApi) ListPetArchive(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (*PetArchivePage, error) {
@@ -5510,7 +5510,7 @@ func (a *PetApi) ListPetArchiveWithStreamingResponse(ctx context.Context, option
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/catalog
 func (a *PetApi) ListPetCatalog(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (*PetCatalogPage, error) {
@@ -5737,7 +5737,7 @@ func (a *PetApi) ListPetCatalogPages(ctx context.Context, options *opts.ListPetC
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/events
 func (a *PetApi) ListPetEvents(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (*PetEventPage, error) {
@@ -5946,7 +5946,7 @@ func (a *PetApi) ListPetEventsPages(ctx context.Context, options *opts.ListPetEv
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/feed
 func (a *PetApi) ListPetFeed(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) ([]Pet, error) {
@@ -6152,7 +6152,7 @@ func (a *PetApi) ListPetFeedPages(ctx context.Context, options *opts.ListPetFeed
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/matches
 func (a *PetApi) ListPetMatches(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (*PetMatchPage, error) {
@@ -6328,7 +6328,7 @@ func (a *PetApi) ListPetMatchesWithStreamingResponse(ctx context.Context, option
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/next
 func (a *PetApi) ListPetNextUrl(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*PetNextUrlPage, error) {
@@ -6541,7 +6541,7 @@ func (a *PetApi) ListPetNextUrlPages(ctx context.Context, options *opts.ListPetN
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/notes
 func (a *PetApi) ListPetNotes(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (*PetNotePage, error) {
@@ -6750,7 +6750,7 @@ func (a *PetApi) ListPetNotesPages(ctx context.Context, options *opts.ListPetNot
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/offsets
 func (a *PetApi) ListPetOffsets(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (*PetOffsetPage, error) {
@@ -6966,7 +6966,7 @@ func (a *PetApi) ListPetOffsetsPages(ctx context.Context, options *opts.ListPetO
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/pages
 func (a *PetApi) ListPetPageNumbers(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (*PetPageNumberPage, error) {
@@ -7183,7 +7183,7 @@ func (a *PetApi) ListPetPageNumbersPages(ctx context.Context, options *opts.List
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/after
 func (a *PetApi) ListPetsAfter(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*PetAfterPage, error) {
@@ -7403,7 +7403,7 @@ func (a *PetApi) ListPetsAfterPages(ctx context.Context, options *opts.ListPetsA
 // PostNote Post a note in either JSON or XML
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /notes
 func (a *PetApi) PostNote(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) error {
@@ -7488,7 +7488,7 @@ func (a *PetApi) PostNoteAsRequest(ctx context.Context, postNoteRequest PostNote
 // PostNoteXml Post a note in either JSON or XML
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /notes
 func (a *PetApi) PostNoteXml(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) error {
@@ -7576,7 +7576,7 @@ func (a *PetApi) PostNoteXmlAsRequest(ctx context.Context, postNoteRequest PostN
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -7760,7 +7760,7 @@ func (a *PetApi) ReadPetAsMachineWithStreamingResponse(ctx context.Context, petI
 // RecordPetCatalogEntry Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /pet/{petId}/catalog-entries
 func (a *PetApi) RecordPetCatalogEntry(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) error {
@@ -7860,7 +7860,7 @@ func (a *PetApi) RecordPetCatalogEntryAsRequest(ctx context.Context, petId int64
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // POST /pet/{petId}/webhooks
 func (a *PetApi) RegisterPetWebhook(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) error {
@@ -7991,7 +7991,7 @@ func (a *PetApi) RegisterPetWebhookAsRequest(ctx context.Context, petId int64, o
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -8118,7 +8118,7 @@ func (a *PetApi) SchedulePetReminderAsRequest(ctx context.Context, petId int64, 
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /pet/search
 func (a *PetApi) SearchPetsByOwner(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*PetNotePage, error) {
@@ -8369,7 +8369,7 @@ func (a *PetApi) SearchPetsByOwnerPages(ctx context.Context, options *opts.Searc
 // Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -8472,7 +8472,7 @@ func (a *PetApi) SetPetAvatarAsRequest(ctx context.Context, petId int64, setPetA
 // Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -8576,7 +8576,7 @@ func (a *PetApi) SetPetAvatarJpegAsRequest(ctx context.Context, petId int64, bod
 // Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -8680,7 +8680,7 @@ func (a *PetApi) SetPetAvatarPngAsRequest(ctx context.Context, petId int64, body
 // Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -8784,7 +8784,7 @@ func (a *PetApi) SetPetAvatarThumbnailAsRequest(ctx context.Context, petId int64
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -9024,7 +9024,7 @@ func (a *PetApi) SetPetPreferencesWithStreamingResponse(ctx context.Context, pet
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param petId: ID of pet to update (required)
 // param pet: Pet object that needs to be updated (required)
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -9210,7 +9210,7 @@ func (a *PetApi) UpdatePetWithStreamingResponse(ctx context.Context, petId int64
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param petId: ID of the pet to update (required)
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // PATCH /pet/{petId}/profile
 func (a *PetApi) UpdatePetProfile(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions ...RequestOption) error {
@@ -9311,7 +9311,7 @@ func (a *PetApi) UpdatePetProfileAsRequest(ctx context.Context, petId int64, pet
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -9506,7 +9506,7 @@ func (a *PetApi) UploadPetCertificateWithStreamingResponse(ctx context.Context, 
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -9718,7 +9718,7 @@ func (a *PetApi) UploadPetDocumentWithStreamingResponse(ctx context.Context, pet
 // Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -9904,7 +9904,7 @@ func (a *PetApi) UploadPetDocumentOctetWithStreamingResponse(ctx context.Context
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param body: The scanned paperwork (required)
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithRequestContentType)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry, WithRequestContentType)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException

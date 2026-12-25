@@ -61,3 +61,19 @@ impl<'de> serde::Deserialize<'de> for PetFood {
         }
     }
 }
+
+impl PetFood {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_dry_food: impl FnOnce(&DryFood) -> R,
+        on_wet_food: impl FnOnce(&WetFood) -> R,
+    ) -> R {
+        match self {
+            PetFood::DryFood(value) => on_dry_food(value),
+            PetFood::WetFood(value) => on_wet_food(value),
+        }
+    }
+}

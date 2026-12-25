@@ -536,6 +536,13 @@ public final class DartOperationView {
                 : "invokeForResult<" + resultType() + ">";
     }
 
+    /** The retry count argument of the call: the one of its options, or 0 when the document turns retries off. */
+    public String maxRetriesArgument() {
+        return decided().callNeverRetries()
+                ? "0"
+                : "options" + Objects.toString(deco().get("optionsSafeAccess"), "") + ".maxRetries";
+    }
+
     /** The rawQuery argument of the call: a page fetch that has its own URL sends no query of its own. */
     public String rawQueryArgument() {
         return (urlPaged() ? "pageUrl != null ? null : " : "") + optionsValue("rawQuery");

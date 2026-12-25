@@ -24,6 +24,12 @@ defmodule PetstoreClient.RequestOptions do
     any other origin goes out without the credential.
   * `omit_headers` - Names of default headers that this call leaves out, in any case. A header
     passed to the call itself, and the credential, are still sent.
+  * `should_retry` - Decides for this call whether a failed attempt is sent again: a function of
+    the failed attempt, a `#{inspect(PetstoreClient.RetryInfo)}`, and of whether the SDK would retry it
+    by its own rule. It is asked before each retry that is still possible, and its answer decides:
+    `false` stops, `true` retries. It is not asked when no retry is left, when the body can be sent
+    only once, when the timeout leaves no time for the wait, or after a timeout or a 401. What it raises ends
+    the call.
 
   A field that is `nil` keeps the setting of the client. `request/7` also takes a keyword list
   with the same keys.
@@ -38,12 +44,14 @@ defmodule PetstoreClient.RequestOptions do
           max_retries: non_neg_integer() | nil,
           cancellation_token: PetstoreClient.CancellationToken.t() | nil,
           credential_origins: [String.t()] | nil,
-          omit_headers: [String.t()] | nil
+          omit_headers: [String.t()] | nil,
+          should_retry: (PetstoreClient.RetryInfo.t(), boolean() -> boolean()) | nil
         }
 
   defstruct timeout: nil,
             max_retries: nil,
             cancellation_token: nil,
             credential_origins: nil,
-            omit_headers: nil
+            omit_headers: nil,
+            should_retry: nil
 end

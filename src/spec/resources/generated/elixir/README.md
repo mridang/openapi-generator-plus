@@ -65,6 +65,8 @@ defmodule Retries do
 end
 ```
 
+`should_retry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `false` stops, `true` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `max_retries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout or for a 401, which the credential renewal answers. An error it raises ends the call. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
+
 `PetstoreClient.TransportOptions.new(clock: MyClock)` injects the clock the SDK reads time from and waits on: a module that implements the `PetstoreClient.Clock` behaviour (by default `PetstoreClient.Clock.System`), which supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `PetstoreClient.TransportOptions.new(jitter: false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 ### Idempotency key
@@ -211,7 +213,7 @@ A new operation in the API adds a callback to the behaviour, and the loop above 
 
 ### Per-call options
 
-Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries the per-call settings `timeout` (milliseconds), `headers` (a map), `omit_headers` (a list of names), `max_retries`, `raw_query`, `raw_body` and `request_url`; there is no per-call credential (see Credentials). The same settings can also be passed as `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body` and `:request_url` in the trailing `opts` keyword list. A setting replaces the client's own for that call only; the `opts` key wins over the options struct. `headers` are merged after the default headers and before the authentication headers, and replace a header of the same name in any casing. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `raw_body` is a map from a field name to any JSON value; see Undocumented fields and endpoints. `omit_headers` and `request_url` are described in Request controls.
+Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries the per-call settings `timeout` (milliseconds), `headers` (a map), `omit_headers` (a list of names), `max_retries`, `raw_query`, `raw_body`, `request_url` and `should_retry` (see Automatic retries); there is no per-call credential (see Credentials). The same settings can also be passed as `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:request_url` and `:should_retry` in the trailing `opts` keyword list. A setting replaces the client's own for that call only; the `opts` key wins over the options struct. `headers` are merged after the default headers and before the authentication headers, and replace a header of the same name in any casing. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `raw_body` is a map from a field name to any JSON value; see Undocumented fields and endpoints. `omit_headers` and `request_url` are described in Request controls.
 
 ```elixir file
 defmodule PerCall do
@@ -639,6 +641,10 @@ The SDK writes no logs. To log requests, wrap a call, or give `TransportOptions`
 ### Configuration and transport options
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
+### Default query parameters
+
+`PetstoreClient.Client.new(authenticator, nil, [], default_query_params: map)` (or `PetstoreClient.Configuration.new(default_query_params: map)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the OAuth2 token endpoint or the OpenID Connect discovery document.
 
 ### Versioning
 

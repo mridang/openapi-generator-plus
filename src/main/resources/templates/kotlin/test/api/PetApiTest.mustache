@@ -1561,6 +1561,7 @@ class PetApiTest {
         private fun capturingPetApi(
             responseBody: String,
             contentType: String = "application/json",
+            defaultQueryParams: Map<String, Any?> = emptyMap(),
             capture: (io.ktor.client.request.HttpRequestData, String) -> Unit,
         ): PetApi {
             val engine =
@@ -1572,7 +1573,7 @@ class PetApiTest {
                         headers = headersOf("Content-Type", contentType),
                     )
                 }
-            val config = Configuration.builder().baseUrl("http://localhost").build()
+            val config = Configuration.builder().baseUrl("http://localhost").defaultQueryParams(defaultQueryParams).build()
             return PetApi(DefaultApiClient(HttpClient(engine)), config)
         }
 
@@ -2147,19 +2148,19 @@ class PetApiTest {
             // There is no per-call scheme override, so no Options object exposes
             // an auth field. An unsecured operation with path params only
             // (getPetById) still takes an Options object, which holds just the
-            // per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and
-            // requestUrl (F827, D208, D405, D961, D966).
+            // per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders,
+            // requestUrl and shouldRetry (F827, D208, D405, D961, D966, D1101).
             val opts = FindPetsByStatusOptions(status = "available")
             assertNotNull(opts)
             val callSettingsOnly = {{apiPackage}}.options.GetPetByIdOptions(timeout = 1000L, maxRetries = 0)
             assertEquals(1000L, callSettingsOnly.timeout)
             assertEquals(
-                listOf("headers", "maxRetries", "omitHeaders", "rawBody", "rawQuery", "requestUrl", "timeout"),
+                listOf("headers", "maxRetries", "omitHeaders", "rawBody", "rawQuery", "requestUrl", "shouldRetry", "timeout"),
                 {{apiPackage}}.options.GetPetByIdOptions::class.java.declaredFields.map { it.name }.sorted(),
             )
             // AddPetOptions (secured op) carries no auth field either.
             assertEquals(
-                listOf("headers", "maxRetries", "omitHeaders", "rawBody", "rawQuery", "requestUrl", "timeout"),
+                listOf("headers", "maxRetries", "omitHeaders", "rawBody", "rawQuery", "requestUrl", "shouldRetry", "timeout"),
                 AddPetOptions::class.java.declaredFields.map { it.name }.sorted(),
             )
         }
@@ -2916,6 +2917,37 @@ class PetApiTest {
 
             runBlocking { api.findPetsByStatus(FindPetsByStatusOptions(status = "sold", rawQuery = "")) }
             assertEquals("status=sold", query)
+        }
+
+        @Test
+        @Tag("options970")
+        @DisplayName("the default query parameters are added to every request after the parameters of the call and before its raw query")
+        fun theDefaultQueryParametersAreAddedToEveryRequest() {
+            val defaults =
+                linkedMapOf("tenant" to "a b", "version" to 2, "beta" to true, "tag" to listOf("x", null, "y"), "none" to null)
+            var query: String? = null
+            val api = capturingPetApi("[]", defaultQueryParams = defaults) { request, _ -> query = request.url.encodedQuery }
+
+            runBlocking { api.findPetsByStatus(FindPetsByStatusOptions(status = "sold", rawQuery = "z=1")) }
+            assertEquals("status=sold&tenant=a%20b&version=2&beta=true&tag=x&tag=y&z=1", query)
+
+            runBlocking { api.findPetsByStatus(FindPetsByStatusOptions()) }
+            assertEquals("tenant=a%20b&version=2&beta=true&tag=x&tag=y", query)
+        }
+
+        @Test
+        @Tag("options971")
+        @DisplayName("a default query parameter is left out when the call sends the same name as a parameter or in its raw query")
+        fun aDefaultQueryParameterIsLeftOutWhenTheCallSendsTheSameName() {
+            var query: String? = null
+            val api =
+                capturingPetApi("[]", defaultQueryParams = mapOf("status" to "pending", "tenant" to "one")) { request, _ ->
+                    query = request.url.encodedQuery
+                }
+
+            runBlocking { api.findPetsByStatus(FindPetsByStatusOptions(status = "sold", rawQuery = "tenant=two")) }
+
+            assertEquals("status=sold&tenant=two", query)
         }
 
         private fun jsonObjectOf(text: String): kotlinx.serialization.json.JsonObject {

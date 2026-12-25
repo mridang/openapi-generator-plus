@@ -140,7 +140,7 @@ public final class CodeNames {
             "declaredConsumes", "declaredContentTypes", "deepObj", "effectiveRequestContentType",
             "headerParams", "headers", "inDeclaredRange", "maxRetries", "omitHeaders", "options", "opts", "path",
             "queryParams", "rawQuery", "requestContentType", "requestUrl", "result", "server", "serverUrl",
-            "timeout", "url");
+            "shouldRetry", "timeout", "url");
 
     /** A name written in snake case, in camel case: {@code query_params} is {@code queryParams}. */
     private static String camelCaseOf(String name) {

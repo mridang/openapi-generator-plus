@@ -13,6 +13,7 @@ package com.example.petstore.api
 
 import com.example.petstore.*
 import com.example.petstore.FakeEngine
+import com.example.petstore.api.options.CreateAccountOptions
 import com.example.petstore.api.options.GetBySwatchOptions
 import com.example.petstore.api.options.GetInventoryOptions
 import com.example.petstore.api.options.GetMemo404ResponseHeaders
@@ -335,6 +336,48 @@ class StoreApiTest {
             assertTrue(sent.contains("\"password\":\"p\""), sent)
             assertEquals(7L, created.id)
             assertEquals("p", created.password?.expose())
+        }
+
+        private fun unavailableStoreApi(hit: () -> Unit): StoreApi {
+            val engine =
+                FakeEngine { _ ->
+                    hit()
+                    respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
+                }
+            // The constructor that takes only a Ktor client turns the retries off, so the options are passed too.
+            val apiClient = DefaultApiClient(HttpClient(engine) { followRedirects = false }, TransportOptions.builder().build())
+            return StoreApi(apiClient, Configuration.builder().baseUrl("http://localhost").build())
+        }
+
+        @Test
+        @Tag("retries976")
+        @DisplayName("an operation whose document turns retries off is sent once whatever max retries and shouldRetry say")
+        fun anOperationWhoseDocumentTurnsRetriesOffIsSentOnce() {
+            var hits = 0
+            val api = unavailableStoreApi { hits++ }
+            val account = Account(username = "u", password = SecretString("p"))
+
+            assertThrows(ApiException::class.java) {
+                runBlocking {
+                    api.createAccount(account, CreateAccountOptions(maxRetries = 3, shouldRetry = { _, _ -> true }))
+                }
+            }
+            assertEquals(1, hits)
+        }
+
+        @Test
+        @Tag("retries977")
+        @DisplayName("the shouldRetry of the per call options decides for that call only")
+        fun theShouldRetryOfThePerCallOptionsDecidesForThatCallOnly() {
+            var hits = 0
+            val api = unavailableStoreApi { hits++ }
+
+            assertThrows(ApiException::class.java) {
+                runBlocking { api.getBySwatch(Swatch.BLUE, GetBySwatchOptions(shouldRetry = { _, _ -> false })) }
+            }
+            assertEquals(1, hits)
+            assertThrows(ApiException::class.java) { runBlocking { api.getBySwatch(Swatch.BLUE) } }
+            assertEquals(4, hits)
         }
 
         @Test

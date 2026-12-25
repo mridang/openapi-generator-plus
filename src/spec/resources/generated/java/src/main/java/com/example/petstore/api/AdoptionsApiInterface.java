@@ -66,8 +66,8 @@ public interface AdoptionsApiInterface {
    * Create an adoption request Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    *
    * @param adoption (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Adoption}
    * @throws ApiException if fails to make API call
    */
@@ -77,8 +77,8 @@ public interface AdoptionsApiInterface {
    * Create an adoption request, with its status code, headers and body.
    *
    * @param adoption (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Adoption}
    * @throws ApiException if fails to make API call
    */
@@ -93,8 +93,8 @@ public interface AdoptionsApiInterface {
    * the call hook is not called.
    *
    * @param adoption (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
@@ -120,8 +120,8 @@ public interface AdoptionsApiInterface {
    * unread and undecoded, so a very large response can be read as a stream.
    *
    * @param adoption (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the open response body; close it when you are done
    * @throws ApiException if fails to make API call
    */
@@ -175,7 +175,7 @@ public interface AdoptionsApiInterface {
    * Finds Pets by status
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -191,7 +191,7 @@ public interface AdoptionsApiInterface {
    * Finds Pets by status, with its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -211,7 +211,7 @@ public interface AdoptionsApiInterface {
    * the call hook is not called.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
@@ -238,7 +238,7 @@ public interface AdoptionsApiInterface {
    * unread and undecoded, so a very large response can be read as a stream.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the open response body; close it when you are done
    * @throws ApiException if fails to make API call
    */
@@ -294,7 +294,7 @@ public interface AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code AdoptionResult}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -306,7 +306,7 @@ public interface AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code AdoptionResult}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -323,7 +323,7 @@ public interface AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
@@ -350,7 +350,7 @@ public interface AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the open response body; close it when you are done
    * @throws ApiException if fails to make API call
    */
@@ -406,8 +406,8 @@ public interface AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -419,8 +419,8 @@ public interface AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -437,8 +437,8 @@ public interface AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */

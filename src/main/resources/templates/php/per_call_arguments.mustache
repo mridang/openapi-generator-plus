@@ -1,6 +1,6 @@
             'timeout' => $options{{{vendorExtensions.phpView.optionsArrow}}}timeout,
             'headers' => $options{{{vendorExtensions.phpView.optionsArrow}}}headers,
-            'maxRetries' => $options{{{vendorExtensions.phpView.optionsArrow}}}maxRetries,
+            'maxRetries' => {{{vendorExtensions.phpView.maxRetriesArgument}}},
             'rawQuery' => $options{{{vendorExtensions.phpView.optionsArrow}}}rawQuery,
             'extraBody' => $options{{{vendorExtensions.phpView.optionsArrow}}}rawBody,
             'securityRequirements' => {{{vendorExtensions.phpSecurityRequirements}}},
@@ -15,3 +15,4 @@
             'cancellationToken' => $options{{{vendorExtensions.phpView.optionsArrow}}}cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options{{{vendorExtensions.phpView.optionsArrow}}}requestUrl,
+            'shouldRetry' => $options{{{vendorExtensions.phpView.optionsArrow}}}shouldRetry,

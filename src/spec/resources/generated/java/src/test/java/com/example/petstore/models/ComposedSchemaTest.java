@@ -506,6 +506,33 @@ class ComposedSchemaTest {
     }
 
     @Test
+    @Tag("unions971")
+    @DisplayName("match calls the function of the variant the union holds and returns its result")
+    void matchCallsTheFunctionOfTheVariantTheUnionHoldsAndReturnsItsResult() {
+      PetFood dry =
+          Objects.requireNonNull(
+              serializer.deserialize("{\"foodType\":\"dry\",\"weightKg\":2.5}", PET_FOOD_TYPE));
+      assertThat(dry.<String>match(food -> "dry " + food.weightKg, food -> "wet"))
+          .isEqualTo("dry 2.5");
+
+      SlotChoice slot =
+          Objects.requireNonNull(serializer.deserialize("{\"text\":\"a\"}", SlotChoice.class));
+      assertThat(slot.<String>match(text -> "text " + text.text, number -> "number"))
+          .isEqualTo("text a");
+    }
+
+    @Test
+    @Tag("unions972")
+    @DisplayName("match on a union that holds no declared variant fails and names the union")
+    void matchOnAUnionThatHoldsNoDeclaredVariantFailsAndNamesTheUnion() {
+      SlotChoice foreign = new SlotChoice(java.time.Duration.ZERO);
+
+      assertThatThrownBy(() -> foreign.<String>match(text -> "text", number -> "number"))
+          .isExactlyInstanceOf(IllegalStateException.class)
+          .hasMessage("The SlotChoice union holds no declared variant");
+    }
+
+    @Test
     @Tag("unions049")
     @DisplayName("an empty object sent to a union decodes as the variant built from it")
     void emptyObjectSentToAUnionDecodesAsTheVariantBuiltFromIt() {

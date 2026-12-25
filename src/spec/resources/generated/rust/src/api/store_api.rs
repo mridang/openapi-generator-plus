@@ -94,8 +94,17 @@ impl StoreApi {
         self
     }
 
+    /// Sets the default query parameters of this API.
+    pub(crate) fn with_default_query_params(
+        mut self,
+        params: Vec<(String, crate::json_value::JsonValue)>,
+    ) -> Self {
+        self.base = self.base.with_default_query_params(params);
+        self
+    }
+
     /// Audit the shelves, answering with the slots or with a task that was accepted
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn audit_shelves(
         &self,
         options: Option<&AuditShelvesOptions>,
@@ -229,7 +238,7 @@ impl StoreApi {
     }
 
     /// Checks the ticket audit log
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn auditr153(&self, options: Option<&Auditr153Options>) -> Result<(), crate::Error> {
         let result = self.auditr153_with_http_info(options).await?;
         let _ = result;
@@ -317,7 +326,7 @@ impl StoreApi {
     }
 
     /// Count the shelves, answering with the counts or with a task that was accepted
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn count_shelves(
         &self,
         options: Option<&CountShelvesOptions>,
@@ -451,7 +460,7 @@ impl StoreApi {
     }
 
     /// Create an account
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn create_account(
         &self,
         account: Account,
@@ -555,7 +564,10 @@ impl StoreApi {
             accepts: vec!["application/json"],
             content_type: request_content_type.to_string(),
             return_type: "Account",
-            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            call: crate::api::base_api::CallOptions {
+                max_retries: Some(0),
+                ..options.map(|o| o.call_options()).unwrap_or_default()
+            },
             error_schemas: &[],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
@@ -578,7 +590,7 @@ impl StoreApi {
 
     /// Delete purchase order by ID
     /// * `order_id`: ID of the order to delete (required)
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -1071,7 +1083,7 @@ impl StoreApi {
     }
 
     /// Export the shelves, answering with the file or with the receipt of an export that was accepted
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn export_shelves(
         &self,
         options: Option<&ExportShelvesOptions>,
@@ -1203,7 +1215,7 @@ impl StoreApi {
     }
 
     /// Returns the latest order change, or streams the changes as server-sent events
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn follow_orders(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -1419,7 +1431,7 @@ impl StoreApi {
 
     /// Read the audit trail, which needs a bearer token and an API key together
     /// One security requirement that names two schemes, so a request carries both credentials.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_audit_trail(
         &self,
         options: Option<&GetAuditTrailOptions>,
@@ -1543,7 +1555,7 @@ impl StoreApi {
     }
 
     /// Echoes a swatch supplied via path, query and header parameters.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_by_swatch(
         &self,
         path_swatch: Swatch,
@@ -1740,7 +1752,7 @@ impl StoreApi {
     }
 
     /// Returns a model exercising schema defaults on deserialize.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_defaults(
         &self,
         options: Option<&GetDefaultsOptions>,
@@ -1860,7 +1872,7 @@ impl StoreApi {
     }
 
     /// Returns a department (mutual-recursion codegen fixture).
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_department(
         &self,
         options: Option<&GetDepartmentOptions>,
@@ -1980,7 +1992,7 @@ impl StoreApi {
     }
 
     /// Returns categories grouped into an array of string-keyed maps.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_grouped_categories(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
@@ -2105,7 +2117,7 @@ impl StoreApi {
     }
 
     /// Returns pet inventories by status
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_inventory(
         &self,
         options: Option<&GetInventoryOptions>,
@@ -2229,7 +2241,7 @@ impl StoreApi {
 
     /// Read a ledger entry, whose path parameter is named like a local of the generated method
     /// The query parameter has the wire name of a path parameter, and the path parameter is named path.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_ledger_entry(
         &self,
         account_id: String,
@@ -2443,7 +2455,7 @@ impl StoreApi {
     }
 
     /// Returns a matrix as an array of integer arrays.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_matrix(
         &self,
         options: Option<&GetMatrixOptions>,
@@ -2565,7 +2577,7 @@ impl StoreApi {
     /// Reads a memo from the server its path declares
     /// * `memo_id`: The memo to address (required)
     /// * `server`: The server to send the request to, or `None` for the default.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2747,7 +2759,7 @@ impl StoreApi {
     }
 
     /// Reads one exact decimal as the whole response body.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_native_amount(
         &self,
         options: Option<&GetNativeAmountOptions>,
@@ -2867,7 +2879,7 @@ impl StoreApi {
     }
 
     /// Reads values of the formats the SDKs type natively.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_native_values(
         &self,
         options: Option<&GetNativeValuesOptions>,
@@ -3129,7 +3141,7 @@ impl StoreApi {
 
     /// Find purchase order by ID
     /// * `order_id`: ID of order to return (required)
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3284,7 +3296,7 @@ impl StoreApi {
     }
 
     /// Find purchase order by tracking id
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_order_by_tracking_id(
         &self,
         tracking_id: uuid::Uuid,
@@ -3497,7 +3509,7 @@ impl StoreApi {
 
     /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
     /// * `as_of`: Only consider stock as of this instant (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_stock_item(
         &self,
         options: Option<&GetStockItemOptions>,
@@ -3641,7 +3653,7 @@ impl StoreApi {
     }
 
     /// Returns a bare enum (value-type response codegen fixture).
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_swatch(
         &self,
         options: Option<&GetSwatchOptions>,
@@ -3761,7 +3773,7 @@ impl StoreApi {
     }
 
     /// Returns swatches grouped as an array of string-keyed enum maps.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_swatch_groups(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
@@ -3884,7 +3896,7 @@ impl StoreApi {
     }
 
     /// Returns timestamps grouped as an array of string-keyed maps.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_timestamp_groups(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -4009,7 +4021,7 @@ impl StoreApi {
     }
 
     /// Returns a self-referential tree (recursive-type codegen fixture)
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn get_tree(
         &self,
         options: Option<&GetTreeOptions>,
@@ -4129,7 +4141,7 @@ impl StoreApi {
     }
 
     /// Reads a workspace
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     ///
     /// Response 200 example: Example
     /// ```json
@@ -4311,7 +4323,7 @@ impl StoreApi {
     /// Checks that a memo exists with a HEAD request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed (required)
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -4440,7 +4452,7 @@ impl StoreApi {
     }
 
     /// Reads a list of exact decimals as the whole response body.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn list_native_amounts(
         &self,
         options: Option<&ListNativeAmountsOptions>,
@@ -4561,7 +4573,7 @@ impl StoreApi {
     }
 
     /// Looks an account up by a password-formatted query and header value
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn lookup_account(
         &self,
         options: Option<&LookupAccountOptions>,
@@ -4742,7 +4754,7 @@ impl StoreApi {
     /// Lists the methods a memo accepts with an OPTIONS request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed (required)
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -4874,7 +4886,7 @@ impl StoreApi {
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed (required)
     /// * `memo`: The fields of the memo to change (required)
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -5056,7 +5068,7 @@ impl StoreApi {
     }
 
     /// Place an order for a pet
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -5198,7 +5210,7 @@ impl StoreApi {
     }
 
     /// Plan the shelves
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn plan_shelves(
         &self,
         options: Option<&PlanShelvesOptions>,
@@ -5343,7 +5355,7 @@ impl StoreApi {
 
     /// Reserve stock, answering with the existing or a new reservation
     /// Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -5480,7 +5492,7 @@ impl StoreApi {
 
     /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
     /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`) (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn search_store(
         &self,
         options: Option<&SearchStoreOptions>,
@@ -5652,7 +5664,7 @@ impl StoreApi {
     }
 
     /// Submit an allowance whose schema uses every validation keyword
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn submit_allowance(
         &self,
         allowance: Allowance,
@@ -5754,7 +5766,7 @@ impl StoreApi {
     }
 
     /// Submits a support ticket
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -5931,7 +5943,7 @@ impl StoreApi {
     }
 
     /// Submits the last ticket again
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn submit_ticket_0(
         &self,
         options: Option<&SubmitTicket0Options>,
@@ -6022,7 +6034,7 @@ impl StoreApi {
     }
 
     /// Reads the settings of a ticket
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn tickets_settings(
         &self,
         ticket_code: String,
@@ -6176,7 +6188,7 @@ impl StoreApi {
     /// Echoes a memo request with a TRACE request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed (required)
-    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     /// ### `memo_id` — Example
     ///
     /// ```json

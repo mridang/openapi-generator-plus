@@ -24,6 +24,7 @@ public final class RequestOptions {
   @Nullable private Integer maxRetries;
   private List<String> credentialOrigins = List.of();
   @Nullable private List<String> omitHeaders;
+  @Nullable private java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry;
 
   /** Creates options that keep the settings of the client. */
   public RequestOptions() {}
@@ -126,5 +127,31 @@ public final class RequestOptions {
   @Nullable
   public List<String> omitHeaders() {
     return omitHeaders;
+  }
+
+  /**
+   * Decides for this call only whether a failed attempt is sent again. It is asked before each
+   * retry that is still possible, with the attempt that failed and whether the SDK would retry it
+   * by its own rule, and its answer decides: {@code false} stops, {@code true} retries. It is not
+   * asked when no retry is left, when the body can be sent only once, when the timeout leaves no
+   * time for the wait, or after a timeout or a 401. What it throws ends the call.
+   *
+   * @param shouldRetry the decision, or {@code null} for the SDK's own rule
+   * @return this options instance for chaining
+   */
+  public RequestOptions shouldRetry(
+      @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry) {
+    this.shouldRetry = shouldRetry;
+    return this;
+  }
+
+  /**
+   * Returns the retry decision of this call.
+   *
+   * @return the decision, or {@code null} for the SDK's own rule
+   */
+  @Nullable
+  public java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry() {
+    return shouldRetry;
   }
 }

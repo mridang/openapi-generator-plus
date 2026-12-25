@@ -58,6 +58,13 @@ class GoOperationViewTest {
   }
 
   @Test
+  void theDocumentCanFixTheRetriesOfACallAtNone() {
+    assertEquals("newCallSettings(callOptions)", view().settingsCall());
+    op.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+    assertEquals("newCallSettings(callOptions, WithMaxRetries(0))", view().settingsCall());
+  }
+
+  @Test
   void flagsBecomeListsOfOneItemOrNone() {
     GoOperationView v = view();
     assertEquals(false, v.deprecations());
@@ -158,7 +165,7 @@ class GoOperationViewTest {
     decisions.put("hasOptionsParam", true);
     assertEquals(
         List.of("param options: The query, header, form and cookie parameters."), view().optionsDocLines());
-    assertEquals("The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.",
+    assertEquals("The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.",
         view().callOptionsDoc());
   }
 

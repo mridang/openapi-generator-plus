@@ -126,6 +126,36 @@ public record WorkspaceChannels
         return MatchedInstances.OfType<bool>().Select(instance => (bool?)instance).FirstOrDefault();
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onListString">Called with the held <c><![CDATA[List<string>]]></c>.</param>
+    /// <param name="onBool">Called with the held <c>bool</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<List<string>, TResult> onListString,
+        Func<bool, TResult> onBool
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onListString);
+        ArgumentNullException.ThrowIfNull(onBool);
+        if (AsListString() is { } heldListString)
+        {
+            return onListString(heldListString);
+        }
+        if (AsBool() is { } heldBool)
+        {
+            return onBool(heldBool);
+        }
+        throw new InvalidOperationException(
+            "The WorkspaceChannels union holds no declared variant"
+        );
+    }
+
     internal sealed class WorkspaceChannelsConverter : JsonConverter<WorkspaceChannels>
     {
         public override WorkspaceChannels? Read(

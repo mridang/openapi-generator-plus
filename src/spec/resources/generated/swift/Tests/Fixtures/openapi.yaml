@@ -2542,6 +2542,9 @@ paths:
         - store
       summary: Create an account
       operationId: createAccount
+      # The author turns retries off, so a failed call is sent once whatever the caller sets (#941).
+      x-fern-retries:
+        disabled: true
       security: []
       requestBody:
         required: true

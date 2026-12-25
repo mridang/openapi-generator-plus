@@ -129,14 +129,21 @@ class Client implements ClientInterface {
     required Map<String, Authenticator> schemes,
     required DefaultApiClient apiClient,
     CallHook? callHook,
+    required Map<String, Object?> defaultQueryParams,
   }) : _apiClient = apiClient,
-       _requests = _createRequestApi(host, apiClient, callHook),
+       _requests = _createRequestApi(
+         host,
+         apiClient,
+         callHook,
+         defaultQueryParams,
+       ),
        adoptions = _createAdoptionsApi(
          host,
          authenticator,
          schemes,
          apiClient,
          callHook,
+         defaultQueryParams,
        ),
        documents = _createDocumentsApi(
          host,
@@ -144,6 +151,7 @@ class Client implements ClientInterface {
          schemes,
          apiClient,
          callHook,
+         defaultQueryParams,
        ),
        health = _createHealthApi(
          host,
@@ -151,6 +159,7 @@ class Client implements ClientInterface {
          schemes,
          apiClient,
          callHook,
+         defaultQueryParams,
        ),
        notices = _createNoticesApi(
          host,
@@ -158,14 +167,23 @@ class Client implements ClientInterface {
          schemes,
          apiClient,
          callHook,
+         defaultQueryParams,
        ),
-       pet = _createPetApi(host, authenticator, schemes, apiClient, callHook),
+       pet = _createPetApi(
+         host,
+         authenticator,
+         schemes,
+         apiClient,
+         callHook,
+         defaultQueryParams,
+       ),
        problems = _createProblemsApi(
          host,
          authenticator,
          schemes,
          apiClient,
          callHook,
+         defaultQueryParams,
        ),
        store = _createStoreApi(
          host,
@@ -173,6 +191,7 @@ class Client implements ClientInterface {
          schemes,
          apiClient,
          callHook,
+         defaultQueryParams,
        ),
        tasks = _createTasksApi(
          host,
@@ -180,6 +199,7 @@ class Client implements ClientInterface {
          schemes,
          apiClient,
          callHook,
+         defaultQueryParams,
        );
 
   /// Creates a new client from its credentials and transport options.
@@ -202,6 +222,9 @@ class Client implements ClientInterface {
   ///     timeouts, etc.)
   ///   - [callHook]: called around every operation call of every API group
   ///     (see [CallHook])
+  ///   - [defaultQueryParams]: query parameters that every request carries, for
+  ///     example a tenant or an API version: a string, number or boolean, or a
+  ///     list of them; one the call sends itself under the same name wins
   factory Client({
     Authenticator? authenticator,
     Authenticator? petStoreBasic,
@@ -226,6 +249,7 @@ class Client implements ClientInterface {
     Authenticator? partnerAuth,
     TransportOptions? transportOptions,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams = const {},
     Clock? clock,
   }) {
     final schemes = <String, Authenticator>{
@@ -273,6 +297,7 @@ class Client implements ClientInterface {
       schemes: schemes,
       apiClient: apiClient,
       callHook: callHook,
+      defaultQueryParams: defaultQueryParams,
     );
   }
 
@@ -282,10 +307,12 @@ class Client implements ClientInterface {
     Map<String, Authenticator> schemes,
     DefaultApiClient apiClient,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams,
   ) {
     final config = ConfigurationBuilder()
         .baseUrl(host.host())
         .callHook(callHook)
+        .defaultQueryParams(defaultQueryParams)
         .build();
     return AdoptionsApi(
       apiClient: apiClient,
@@ -301,10 +328,12 @@ class Client implements ClientInterface {
     Map<String, Authenticator> schemes,
     DefaultApiClient apiClient,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams,
   ) {
     final config = ConfigurationBuilder()
         .baseUrl(host.host())
         .callHook(callHook)
+        .defaultQueryParams(defaultQueryParams)
         .build();
     return DocumentsApi(
       apiClient: apiClient,
@@ -320,10 +349,12 @@ class Client implements ClientInterface {
     Map<String, Authenticator> schemes,
     DefaultApiClient apiClient,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams,
   ) {
     final config = ConfigurationBuilder()
         .baseUrl(host.host())
         .callHook(callHook)
+        .defaultQueryParams(defaultQueryParams)
         .build();
     return HealthApi(
       apiClient: apiClient,
@@ -339,10 +370,12 @@ class Client implements ClientInterface {
     Map<String, Authenticator> schemes,
     DefaultApiClient apiClient,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams,
   ) {
     final config = ConfigurationBuilder()
         .baseUrl(host.host())
         .callHook(callHook)
+        .defaultQueryParams(defaultQueryParams)
         .build();
     return NoticesApi(
       apiClient: apiClient,
@@ -358,10 +391,12 @@ class Client implements ClientInterface {
     Map<String, Authenticator> schemes,
     DefaultApiClient apiClient,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams,
   ) {
     final config = ConfigurationBuilder()
         .baseUrl(host.host())
         .callHook(callHook)
+        .defaultQueryParams(defaultQueryParams)
         .build();
     return PetApi(
       apiClient: apiClient,
@@ -377,10 +412,12 @@ class Client implements ClientInterface {
     Map<String, Authenticator> schemes,
     DefaultApiClient apiClient,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams,
   ) {
     final config = ConfigurationBuilder()
         .baseUrl(host.host())
         .callHook(callHook)
+        .defaultQueryParams(defaultQueryParams)
         .build();
     return ProblemsApi(
       apiClient: apiClient,
@@ -396,10 +433,12 @@ class Client implements ClientInterface {
     Map<String, Authenticator> schemes,
     DefaultApiClient apiClient,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams,
   ) {
     final config = ConfigurationBuilder()
         .baseUrl(host.host())
         .callHook(callHook)
+        .defaultQueryParams(defaultQueryParams)
         .build();
     return StoreApi(
       apiClient: apiClient,
@@ -415,10 +454,12 @@ class Client implements ClientInterface {
     Map<String, Authenticator> schemes,
     DefaultApiClient apiClient,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams,
   ) {
     final config = ConfigurationBuilder()
         .baseUrl(host.host())
         .callHook(callHook)
+        .defaultQueryParams(defaultQueryParams)
         .build();
     return TasksApi(
       apiClient: apiClient,
@@ -432,10 +473,12 @@ class Client implements ClientInterface {
     Authenticator host,
     DefaultApiClient apiClient,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams,
   ) {
     final config = ConfigurationBuilder()
         .baseUrl(host.host())
         .callHook(callHook)
+        .defaultQueryParams(defaultQueryParams)
         .build();
     return BaseApi(apiClient: apiClient, config: config, authenticator: host);
   }
@@ -453,7 +496,7 @@ class Client implements ClientInterface {
   /// Sends a request to an endpoint the document does not describe.
   ///
   /// It goes through the same authentication (the credential the base URL came
-  /// from), default headers, call hook (operation id `request`, with [path] as
+  /// from), default headers and query parameters, call hook (operation id `request`, with [path] as
   /// the URL template), retries, redirects, timeout, error mapping and
   /// cancellation as a documented call, and returns the same [ApiResult]: the
   /// status code, the lower-cased headers, the raw body and `data`, which is the
@@ -503,12 +546,16 @@ class Client implements ClientInterface {
   ///   - [transportOptions]: optional HTTP transport configuration (proxy,
   ///     TLS, timeouts, etc.)
   ///   - [callHook]: called around every operation call (see [CallHook])
+  ///   - [defaultQueryParams]: query parameters that every request carries, for
+  ///     example a tenant or an API version: a string, number or boolean, or a
+  ///     list of them; one the call sends itself under the same name wins
   factory Client.withToken({
     required String host,
     String? accessToken,
     FutureOr<String> Function()? tokenProvider,
     TransportOptions? transportOptions,
     CallHook? callHook,
+    Map<String, Object?> defaultQueryParams = const {},
     Clock? clock,
   }) {
     return Client(
@@ -519,6 +566,7 @@ class Client implements ClientInterface {
       ),
       transportOptions: transportOptions,
       callHook: callHook,
+      defaultQueryParams: defaultQueryParams,
       clock: clock,
     );
   }

@@ -620,6 +620,14 @@ public final class RustOperationView {
         return (is(decided().pagingLink()) ? "of_link" : "") + (is(decided().pagingBody()) ? "of_next_url" : "");
     }
 
+    /** The per-call settings of the call: those of the options, with no retries when the document turns them off. */
+    public String callSettings() {
+        final String settings = "options.map(|o| o.call_options()).unwrap_or_default()";
+        return decided().callNeverRetries()
+                ? "crate::api::base_api::CallOptions { max_retries: Some(0), .." + settings + " }"
+                : settings;
+    }
+
     /** The request source argument: the streamed body when there is one, else none. */
     public String sourceArgument() {
         return streamedBody() ? "request_source" : "None";

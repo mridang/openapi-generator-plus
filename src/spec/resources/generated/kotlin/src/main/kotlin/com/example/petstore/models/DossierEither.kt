@@ -112,6 +112,25 @@ class DossierEither(
     /** The first retained [DossierParcel], or null when this union retained none. */
     fun asDossierParcel(): DossierParcel? = matchedInstances.firstOrNull { it is DossierParcel } as? DossierParcel
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onDossierLetter called with the held [DossierLetter]
+     * @param onDossierParcel called with the held [DossierParcel]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onDossierLetter: (DossierLetter) -> R,
+        onDossierParcel: (DossierParcel) -> R,
+    ): R {
+        asDossierLetter()?.let { return onDossierLetter(it) }
+        asDossierParcel()?.let { return onDossierParcel(it) }
+        throw IllegalStateException("The DossierEither union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [DossierLetter] as this union. */
         fun fromDossierLetter(value: DossierLetter): DossierEither = DossierEither(value)

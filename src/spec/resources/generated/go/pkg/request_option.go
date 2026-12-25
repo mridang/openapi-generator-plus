@@ -71,6 +71,7 @@ type callSettings struct {
 	timeout     *time.Duration
 	headers     map[string]string
 	maxRetries  *int
+	shouldRetry func(retry RetryInfo, byDefault bool) bool
 	contentType *string
 	rawQuery    string
 	rawBody     map[string]any
@@ -182,6 +183,19 @@ func WithMaxRetries(maxRetries int) RequestOption {
 			return
 		}
 		s.maxRetries = &maxRetries
+	}
+}
+
+// WithShouldRetry decides for this call only whether a failed attempt is sent
+// again. The function is asked before each retry that is still possible, with the
+// attempt that failed and whether the SDK would retry it by its own rule, and its
+// answer decides: false stops, true retries. It is not asked when no retry is
+// left, when the body can be sent only once, when the timeout leaves no time for
+// the wait, or after a timeout or a 401. It runs on the calling goroutine, and a panic in
+// it is not recovered. A nil function keeps the rule of the SDK.
+func WithShouldRetry(shouldRetry func(retry RetryInfo, byDefault bool) bool) RequestOption {
+	return func(s *callSettings) {
+		s.shouldRetry = shouldRetry
 	}
 }
 
@@ -453,13 +467,17 @@ func (s *callSettings) fail(err error) {
 }
 
 /* newCallSettings applies the options in order; a later option of the same
- * kind replaces an earlier one. A nil option is skipped. */
-func newCallSettings(options []RequestOption) (*callSettings, error) {
+ * kind replaces an earlier one, and the fixed options of the operation come last. A
+ * nil option is skipped. */
+func newCallSettings(options []RequestOption, fixed ...RequestOption) (*callSettings, error) {
 	settings := &callSettings{}
 	for _, option := range options {
 		if option != nil {
 			option(settings)
 		}
+	}
+	for _, option := range fixed {
+		option(settings)
 	}
 	if settings.err != nil {
 		return nil, settings.err

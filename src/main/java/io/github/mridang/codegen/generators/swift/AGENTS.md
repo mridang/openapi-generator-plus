@@ -363,6 +363,10 @@ Why: Foundation has no gzip encoder, and `import zlib` works on Apple platforms 
 Where: `api/api_request.mustache`, `api/api_streaming_response.mustache`, `api/api_protocol_request.mustache`, `built_request.mustache`, `api/options.mustache`, `request_options.mustache`, `base_api.mustache`, `default_api_client.mustache`, `body_source.mustache`, `transport_options.mustache`.
 Test: `test/api/PetApiTests.mustache` (operations960 to 963, options960 to 964, streaming960 and 961), `test/BaseApiTests.mustache` (retries960 and 961, transport960 to 962, operations960 for unnamed parts, options960 for a hand-written transport), `test/PaginatorTests.mustache` (pagination960), `test/TransportOptionsTests.mustache` (retries962).
 
+### Default query, retry decision, retry switch and match (D1100 to D1103)
+Rule (D1100): `BaseApi.withDefaultQuery` runs in `prepareCall` after the query of the call and before `appendRawQuery`, so the Digest answer covers the defaults; the order is the key order. Rule (D1101): the closure goes the way of `onRetry`, through the internal `sendObserved` and `openStreaming` to `withRetries`, which asks it after the budget check and before the response is discarded. It cannot throw. Rule (D1102): `SwiftOperationView.maxRetriesArgument` prints `0`. Rule (D1103): `SwiftModelView.matches` gives every union a `match`, because `is` tests the element type of a list or a map; the trap at its end is unreachable, as a union is built only from its variants.
+Test: `PetApiTests`, `ClientTests`, `ConfigurationTests` (options970 to options973), `BaseApiTests`, `StoreApiTests` (retries971 to retries974, retries976, retries977), `ComposedSchemaTests` (unions971).
+
 ## Streaming: binary responses (capability 1 of #114, D118 to D122)
 
 ### The transport returns an unread body

@@ -54,6 +54,15 @@ public sealed class ListPetPageNumbersOptions
     public int? MaxRetries { get; init; }
 
     /// <summary>
+    /// Decides for this call only whether a failed attempt is sent again. It is asked before each
+    /// retry that is still possible, with the attempt that failed and whether the SDK would retry it
+    /// by its own rule, and its answer decides: false stops, true retries. It is not asked when no
+    /// retry is left, when the body can be sent only once, when the timeout leaves no time for the
+    /// wait, or after a timeout or a 401. What it throws ends the call. When null the rule of the SDK applies.
+    /// </summary>
+    public Func<RetryInfo, bool, bool>? ShouldRetry { get; init; }
+
+    /// <summary>
     /// Query text appended after the encoded query parameters exactly as written, for a
     /// parameter the specification does not declare. It may hold only URL query characters
     /// and complete percent-encodings.
@@ -87,8 +96,8 @@ public sealed class ListPetPageNumbersOptions
 
     /// <summary>
     /// Returns a copy of these options that starts at another cursor: the same value for every
-    /// other parameter, the same timeout, retry count, headers, raw query, raw body and omitted headers.
-    /// A paged list uses it to send each page with its own cursor.
+    /// other parameter, the same timeout, retry count, headers, raw query, raw body, omitted headers and
+    /// retry decision. A paged list uses it to send each page with its own cursor.
     /// </summary>
     /// <param name="cursor">The cursor of the copy.</param>
     /// <param name="firstPage">Whether the copy is of the first page, the only one the request URL names.</param>
@@ -102,6 +111,7 @@ public sealed class ListPetPageNumbersOptions
             Headers = this.Headers,
             OmitHeaders = this.OmitHeaders,
             MaxRetries = this.MaxRetries,
+            ShouldRetry = this.ShouldRetry,
             RawQuery = this.RawQuery,
             RawBody = this.RawBody,
             RequestUrl = firstPage ? this.RequestUrl : null,

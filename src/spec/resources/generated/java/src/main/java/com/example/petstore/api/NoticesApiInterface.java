@@ -61,7 +61,7 @@ public interface NoticesApiInterface {
    * enforcement ladder][Mozilla CoC]"}}
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code NoticeAcknowledgement}
    * @throws ApiException if fails to make API call
    */
@@ -74,7 +74,7 @@ public interface NoticesApiInterface {
    * enforcement ladder][Mozilla CoC]"}}
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code NoticeAcknowledgement}
    * @throws ApiException if fails to make API call
    */
@@ -89,7 +89,7 @@ public interface NoticesApiInterface {
    * the call hook is not called.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
@@ -114,7 +114,7 @@ public interface NoticesApiInterface {
    * unread and undecoded, so a very large response can be read as a stream.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the open response body; close it when you are done
    * @throws ApiException if fails to make API call
    */
@@ -163,8 +163,8 @@ public interface NoticesApiInterface {
    * Attach an image to the notice board
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   void attachNoticeImage(BodySource body, @Nullable AttachNoticeImageOptions options);
@@ -178,8 +178,8 @@ public interface NoticesApiInterface {
    * selector.
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @throws ApiException if fails to make API call
    */
@@ -196,8 +196,8 @@ public interface NoticesApiInterface {
    * Passing {@code null} defaults to the first declared type.
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
@@ -211,8 +211,8 @@ public interface NoticesApiInterface {
    * Attach an image to the notice board, with its status code, headers and body.
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -227,8 +227,8 @@ public interface NoticesApiInterface {
    * the call hook is not called.
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
@@ -245,8 +245,8 @@ public interface NoticesApiInterface {
    * content-type.
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */

@@ -56,6 +56,29 @@ public struct AuditShelvesResponse: Codable, @unchecked Sendable {
     return _value as? [String: AnyCodable]
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onShelfSlotList: Called with a `[ShelfSlot]`.
+  ///   - onStringAnyCodableMap: Called with a `[String: AnyCodable]`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onShelfSlotList: ([ShelfSlot]) throws -> R,
+    onStringAnyCodableMap: ([String: AnyCodable]) throws -> R
+  ) rethrows -> R {
+    if let value = asShelfSlotList {
+      return try onShelfSlotList(value)
+    }
+    if let value = asStringAnyCodableMap {
+      return try onStringAnyCodableMap(value)
+    }
+    preconditionFailure("The AuditShelvesResponse union holds no declared variant")
+  }
+
   public init(from decoder: Decoder) throws {
     let container = try decoder.singleValueContainer()
     let data = try container.decode(AnyCodable.self)

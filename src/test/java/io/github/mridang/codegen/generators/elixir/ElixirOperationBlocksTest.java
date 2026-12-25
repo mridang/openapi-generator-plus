@@ -447,9 +447,16 @@ class ElixirOperationBlocksTest {
     }
 
     @Test
+    void theCallSettingsAreFollowedByNoRetryWhenTheDocumentTurnsRetriesOff() {
+        assertThat(blocks().retrySwitch()).isEmpty();
+        op.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+        assertThat(blocks().retrySwitch()).isEqualTo(" |> Keyword.put(:max_retries, 0)");
+    }
+
+    @Test
     void aStreamValidatesOnlyTheOptionsItTakes() {
         final String base = ":timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, :request_url, "
-                + ":cancellation_token, :idle_timeout, :max_event_bytes";
+                + ":cancellation_token, :should_retry, :idle_timeout, :max_event_bytes";
         assertThat(blocks().streamValidateKeys()).isEqualTo(base);
         decided.put("streamsSse", true);
         op.servers = List.of(new CodegenServer());
@@ -488,7 +495,7 @@ class ElixirOperationBlocksTest {
     @Test
     void aCallValidatesTheKeysOnlyItTakes() {
         final String base = ":timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, :request_url, "
-                + ":cancellation_token";
+                + ":cancellation_token, :should_retry";
         assertThat(blocks().validateKeys()).isEqualTo(base);
         decorate(Map.of("streamsAny", true));
         op.servers = List.of(new CodegenServer());

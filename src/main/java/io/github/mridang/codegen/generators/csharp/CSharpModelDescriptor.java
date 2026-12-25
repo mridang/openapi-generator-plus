@@ -41,7 +41,7 @@ public final class CSharpModelDescriptor {
             .operationCasing(NamingConvention.PASCAL_CASE)
             .parameterCasing(NamingConvention.CAMEL_CASE)
             .injectedArguments("Param", "options", "server", "cancellationToken", "requestContentType",
-                    "timeout", "headers", "maxRetries", "path", "url", "serverUrl", "schemeAuthenticators",
+                    "timeout", "headers", "maxRetries", "shouldRetry", "path", "url", "serverUrl", "schemeAuthenticators",
                     "queryParams", "headerParams", "formBody", "effectiveRequestContentType", "deepObj",
                     "cookieName", "cookieValue", "cookieParts", "cookiePairs", "entry", "task", "stream",
                     "streamOptions", "chosenConcrete", "chosenEssence", "chosenSlash", "inDeclaredRange",
@@ -56,10 +56,12 @@ public final class CSharpModelDescriptor {
             .forbidsMemberNamedLikeType()
             // An inherited property named Object is no clash: the model has no member of that name.
             .composedNamesDoNotClaimFields()
-            // System.Object's members (CS0108), Clone (CS8859 on a record), HashCode (CA1721) and System, which
+            // System.Object's members, Clone (CS8859 on a record), HashCode (CA1721) and System, which
             // would hide the namespace the generated models name (CS0120).
             .reservedMembers(Set.of("ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone",
                     "Finalize", "Clone", "HashCode", "System"))
+            // A variant derives from its discriminated union and may not hide its Match (CS0108).
+            .unionMembers(Set.of("Match"))
             .emptyEnumMember("Empty")
             .casesNumericMembers(true)
             // The built-ins the SDK's templates name that a model of the same name shadows (#300).

@@ -96,7 +96,7 @@ public final class DartModelDescriptor {
             .operationCasing(NamingConvention.CAMEL_CASE)
             .injectedArguments("Param", "options", "server", "requestContentType", "path", "auth",
                     "serverUrl", "timeout", "headers", "maxRetries", "rawQuery", "rawBody", "omitHeaders",
-                    "requestUrl", "queryParams",
+                    "requestUrl", "shouldRetry", "queryParams",
                     "headerParams", "cookieParts", "operationCookieValueRe", "formBody", "requestBody",
                     "declaredConsumes")
             .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)

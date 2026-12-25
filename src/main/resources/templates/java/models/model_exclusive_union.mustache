@@ -15,6 +15,9 @@ public abstract class {{classname}} {
 
   /** Creates a new instance. */
   protected {{classname}}() {}
+{{#vendorExtensions.javaModel.matches}}
+{{>models/union_match}}
+{{/vendorExtensions.javaModel.matches}}
 }
 {{/vendorExtensions.javaModel.when.variantsExtendIt}}
 {{#vendorExtensions.javaModel.when.customDeserializer}}
@@ -105,6 +108,9 @@ public class {{classname}} {
   }
 {{/tests}}
 {{/vendorExtensions.javaModel.variants}}
+{{#vendorExtensions.javaModel.matches}}
+{{>models/union_match}}
+{{/vendorExtensions.javaModel.matches}}
 
   /* Value equality on the wrapped variant, so two unions decoded from the
    * same JSON compare equal (byte[] and List variants by content). */

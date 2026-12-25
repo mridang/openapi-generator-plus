@@ -421,6 +421,8 @@ template java/models/model_required_constructor.mustache
 loop vendorExtensions.javaOp.positionalBody
 loop nestedClasses
 loop vendorExtensions.javaModel.dispatches
+loop vendorExtensions.javaModel.matches
+loop matchCases
 loop entries
 loop vendorExtensions.javaModel.trials
 loop queryStringValue
@@ -485,3 +487,4 @@ loop summaries
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+template java/models/union_match.mustache

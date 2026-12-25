@@ -12,7 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from petstore_client.models.pet_criteria import PetCriteria
 from pydantic import StrictStr
-from typing import Any, List, Mapping, Optional, Sequence
+from typing import Any, Callable, List, Mapping, Optional, Sequence
+from petstore_client.call_hook import RetryInfo
 from petstore_client.transport_options import (
     _validated_call_headers,
     _validated_omit_headers,
@@ -23,14 +24,14 @@ from petstore_client.transport_options import (
 class GetPetTagOptions:
     r"""Options for the get_pet_tag operation.
 
-    Besides the operation's own parameters, every Options object carries seven
+    Besides the operation's own parameters, every Options object carries eight
     per-call settings that override the client's for this call only: a
     ``timeout`` in milliseconds (one end-to-end budget, at least 1), extra
     request ``headers`` (they replace a default header of the same name),
     ``max_retries`` (at least 0; ``0`` turns retrying off), ``raw_query``,
-    ``raw_body``, ``omit_headers`` and ``request_url``. ``None`` keeps the
-    client's setting. A custom ``ApiClient`` owns its own timeout, so only the
-    other settings reach it.
+    ``raw_body``, ``omit_headers``, ``request_url`` and ``should_retry``. ``None``
+    keeps the client's setting. A custom ``ApiClient`` owns its own timeout, so
+    only the other settings reach it.
 
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
@@ -56,6 +57,14 @@ class GetPetTagOptions:
     method the URL is the first page. Any other text is refused with a
     ``ValueError``.
 
+    ``should_retry``: Decides for this call only whether a failed attempt is
+    sent again. It is asked before each retry that is still possible, with the
+    attempt that failed and whether the SDK would retry it by its own rule, and
+    its answer decides: ``False`` stops, ``True`` retries. It is not asked when
+    no retry is left, when the body can be sent only once, when the timeout
+    leaves no time for the wait, or after a timeout or a 401. What it raises ends the
+    call. It is a plain function called on the event loop, so it must not block.
+
     Attributes:
         revision: Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon.
         criteria: Object-valued query parameter, form style exploded (the OAS default for query)
@@ -79,6 +88,7 @@ class GetPetTagOptions:
     raw_body: Optional[Mapping[str, Any]] = None
     omit_headers: Optional[Sequence[str]] = None
     request_url: Optional[str] = None
+    should_retry: Optional[Callable[[RetryInfo, bool], bool]] = None
 
     def __post_init__(self) -> None:
         object.__setattr__(
@@ -91,6 +101,7 @@ class GetPetTagOptions:
                 self.raw_query,
                 self.raw_body,
                 self.request_url,
+                self.should_retry,
             ),
         )
         object.__setattr__(

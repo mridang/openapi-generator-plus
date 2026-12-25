@@ -433,3 +433,6 @@ loop plainCalls
 loop feedCalls
 loop downloadCalls
 loop swiftExamples
+loop matches
+loop matchCases
+template swift/models/union_match.mustache

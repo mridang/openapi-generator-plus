@@ -154,6 +154,14 @@ class PythonOperationViewTest {
     }
 
     @Test
+    void theRetryCountIsPassedOnlyWhenTheDocumentTurnsRetriesOff() {
+        op.vendorExtensions.put("decided", new DecidedOperationView(op, decorators::get));
+        assertEquals(List.of(), view().maxRetriesArgument());
+        op.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+        assertEquals(List.of("0"), view().maxRetriesArgument());
+    }
+
+    @Test
     void theRawBodyArgumentIsPrintedOnlyForABinaryBody() {
         assertEquals(NO, view().rawBodyArgument());
         op.bodyParam = new CodegenParameter();

@@ -27,4 +27,27 @@ public abstract class CatalogEntry {
 
   /** Creates a new instance. */
   protected CatalogEntry() {}
+
+  /**
+   * Calls the function of the variant this union holds and returns its result. There is one
+   * function per variant, so a variant that the document gains later is a compile error here and
+   * never a case that is silently missed. The first declared variant that holds is the one called.
+   *
+   * @param onTrackEntry called with a {@code TrackEntry}
+   * @param onEpisodeEntry called with a {@code EpisodeEntry}
+   * @param <R> the type of the result
+   * @return what the called function returned
+   * @throws IllegalStateException if this union holds no declared variant
+   */
+  public <R> R match(
+      java.util.function.Function<? super TrackEntry, ? extends R> onTrackEntry,
+      java.util.function.Function<? super EpisodeEntry, ? extends R> onEpisodeEntry) {
+    if (this instanceof TrackEntry variant) {
+      return onTrackEntry.apply(variant);
+    }
+    if (this instanceof EpisodeEntry variant) {
+      return onEpisodeEntry.apply(variant);
+    }
+    throw new IllegalStateException("The CatalogEntry union holds no declared variant");
+  }
 }

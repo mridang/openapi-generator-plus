@@ -112,6 +112,25 @@ class ReadingInlineLevel(
     /** The first retained [Long], or null when this union retained none. */
     fun asLong(): Long? = matchedInstances.firstOrNull { it is Long } as? Long
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onString called with the held [String]
+     * @param onLong called with the held [Long]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onString: (String) -> R,
+        onLong: (Long) -> R,
+    ): R {
+        asString()?.let { return onString(it) }
+        asLong()?.let { return onLong(it) }
+        throw IllegalStateException("The ReadingInlineLevel union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [String] as this union. */
         fun fromString(value: String): ReadingInlineLevel = ReadingInlineLevel(value)

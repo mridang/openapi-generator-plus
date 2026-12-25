@@ -24,12 +24,18 @@ package com.example.petstore
  * @property omitHeaders the names of default headers to leave out of this call: it is sent as if
  *   neither the configuration nor the transport options held a header of these names, in any case. A
  *   header the call sets itself, and the credential of the client, are still sent
+ * @property shouldRetry decides for this call only whether a failed attempt is sent again. It is asked
+ *   before each retry that is still possible, with the attempt that failed and whether the SDK would
+ *   retry it by its own rule, and its answer decides: `false` stops, `true` retries. It is not asked
+ *   when no retry is left, when the body can be sent only once, when the timeout leaves no time for
+ *   the wait, or after a timeout or a 401. What it throws ends the call. Null keeps the SDK's own rule.
  */
 class RequestOptions(
     val timeout: Long? = null,
     val maxRetries: Int? = null,
     val credentialOrigins: List<String>? = null,
     val omitHeaders: List<String>? = null,
+    val shouldRetry: ((RetryInfo, Boolean) -> Boolean)? = null,
 ) {
     override fun toString(): String = "RequestOptions(timeout=$timeout, maxRetries=$maxRetries, credentialOrigins=$credentialOrigins, omitHeaders=$omitHeaders)"
 }

@@ -10,6 +10,10 @@ public final class ListPetPageNumbersOptions {
   @Nullable private Integer perPage;
   @Nullable private Integer timeout;
   @Nullable private Integer maxRetries;
+
+  @Nullable
+  private java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> shouldRetry;
+
   @Nullable private Map<String, String> headers;
   @Nullable private String rawQuery;
   @Nullable private Map<String, Object> rawBody;
@@ -71,8 +75,8 @@ public final class ListPetPageNumbersOptions {
 
   /**
    * Returns an independent copy of these options: the same value for every parameter, the same
-   * timeout, retry count, headers, raw query, raw body, omitted headers and request URL. A paged
-   * list uses it to send each page with its own cursor.
+   * timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry
+   * decision. A paged list uses it to send each page with its own cursor.
    *
    * @return the copy
    */
@@ -82,6 +86,7 @@ public final class ListPetPageNumbersOptions {
     copy.perPage = this.perPage;
     copy.timeout = timeout;
     copy.maxRetries = maxRetries;
+    copy.shouldRetry = shouldRetry;
     copy.headers = headers == null ? null : java.util.Map.copyOf(headers);
     copy.rawQuery = rawQuery;
     copy.rawBody = rawBody;
@@ -143,6 +148,33 @@ public final class ListPetPageNumbersOptions {
   @Nullable
   public Integer maxRetries() {
     return maxRetries;
+  }
+
+  /**
+   * Decides for this call only whether a failed attempt is sent again. It is asked before each
+   * retry that is still possible, with the attempt that failed and whether the SDK would retry it
+   * by its own rule, and its answer decides: {@code false} stops, {@code true} retries. It is not
+   * asked when no retry is left, when the body can be sent only once, when the timeout leaves no
+   * time for the wait, or after a timeout or a 401. What it throws ends the call.
+   *
+   * @param shouldRetry the decision, or {@code null} for the SDK's own rule
+   * @return this options instance for chaining
+   */
+  public ListPetPageNumbersOptions shouldRetry(
+      @Nullable
+          java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> shouldRetry) {
+    this.shouldRetry = shouldRetry;
+    return this;
+  }
+
+  /**
+   * Returns the retry decision of this call.
+   *
+   * @return the decision, or {@code null} for the SDK's own rule
+   */
+  @Nullable
+  public java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> shouldRetry() {
+    return shouldRetry;
   }
 
   /**

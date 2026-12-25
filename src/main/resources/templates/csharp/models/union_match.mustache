@@ -1,0 +1,28 @@
+
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+{{#matchCases}}
+    /// <param name="on{{name}}">Called with the held <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c>.</param>
+{{/matchCases}}
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+{{#matchCases}}
+        Func<{{{typeText}}}, TResult> on{{name}}{{{end}}}
+{{/matchCases}}
+    {
+{{#matchCases}}
+        ArgumentNullException.ThrowIfNull(on{{name}});
+{{/matchCases}}
+{{#matchCases}}
+        if ({{{test}}})
+        {
+            return on{{name}}(held{{name}});
+        }
+{{/matchCases}}
+        throw new InvalidOperationException("The {{classname}} union holds no declared variant");
+    }

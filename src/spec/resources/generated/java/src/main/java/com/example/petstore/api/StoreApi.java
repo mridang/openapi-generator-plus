@@ -317,8 +317,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -331,8 +331,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Audit the shelves, answering with the slots or with a task that was accepted, with its status
    * code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -375,6 +375,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -401,7 +403,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -439,8 +442,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Checks the ticket audit log
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -451,8 +454,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Checks the ticket audit log, with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -474,6 +477,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -500,7 +505,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
@@ -534,8 +540,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -548,8 +554,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Count the shelves, answering with the counts or with a task that was accepted, with its status
    * code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -592,6 +598,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -618,7 +626,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -660,8 +669,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Create an account
    *
    * @param account (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Account}
    * @throws ApiException if fails to make API call
    */
@@ -674,8 +683,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Create an account, with its status code, headers and body.
    *
    * @param account (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Account}
    * @throws ApiException if fails to make API call
    */
@@ -703,7 +712,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
-    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Integer callMaxRetries = 0;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -730,7 +741,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -777,8 +789,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Delete purchase order by ID
    *
    * @param orderId ID of the order to delete (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -792,8 +804,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Delete purchase order by ID, with its status code, headers and body.
    *
    * @param orderId ID of the order to delete (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -828,6 +840,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -854,14 +868,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Exports every order as JSON Lines, with an item schema beside the array schema
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -886,6 +901,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -912,14 +929,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Exports every order as a multipart/mixed body, one order per part
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -944,6 +962,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -970,14 +990,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Exports every order as JSON Lines
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -1002,6 +1023,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1028,14 +1051,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Exports every order as a JSON text sequence
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -1061,6 +1085,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1087,7 +1113,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
@@ -1121,8 +1148,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Export the shelves, answering with the file or with the receipt of an export that was accepted
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code ExportShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -1135,8 +1162,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Export the shelves, answering with the file or with the receipt of an export that was accepted,
    * with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code ExportShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -1177,6 +1204,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1203,7 +1232,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -1243,8 +1273,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    */
@@ -1257,8 +1287,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns the latest order change, or streams the changes as server-sent events, with its status
    * code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    */
@@ -1280,6 +1310,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1306,7 +1338,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -1317,8 +1350,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -1343,6 +1376,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1369,7 +1404,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
@@ -1404,8 +1440,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Read the audit trail, which needs a bearer token and an API key together One security
    * requirement that names two schemes, so a request carries both credentials.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -1419,8 +1455,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * headers and body. One security requirement that names two schemes, so a request carries both
    * credentials.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -1442,6 +1478,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1468,7 +1506,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -1512,7 +1551,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param pathSwatch (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code Category}
    * @throws ApiException if fails to make API call
    */
@@ -1527,7 +1566,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param pathSwatch (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code Category}
    * @throws ApiException if fails to make API call
    */
@@ -1583,6 +1622,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1609,7 +1650,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -1650,8 +1692,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a model exercising schema defaults on deserialize.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Defaults}
    * @throws ApiException if fails to make API call
    */
@@ -1664,8 +1706,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a model exercising schema defaults on deserialize, with its status code, headers and
    * body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Defaults}
    * @throws ApiException if fails to make API call
    */
@@ -1687,6 +1729,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1713,7 +1757,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -1752,8 +1797,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a department (mutual-recursion codegen fixture).
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Department}
    * @throws ApiException if fails to make API call
    */
@@ -1766,8 +1811,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a department (mutual-recursion codegen fixture), with its status code, headers and
    * body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Department}
    * @throws ApiException if fails to make API call
    */
@@ -1789,6 +1834,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1815,7 +1862,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -1855,8 +1903,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns categories grouped into an array of string-keyed maps.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
    */
@@ -1870,8 +1918,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns categories grouped into an array of string-keyed maps, with its status code, headers
    * and body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
    */
@@ -1895,6 +1943,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1921,7 +1971,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -1962,8 +2013,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns pet inventories by status
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
    */
@@ -1975,8 +2026,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns pet inventories by status, with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
    */
@@ -1999,6 +2050,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2025,7 +2078,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -2072,7 +2126,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param accountId (required)
    * @param pathParam (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -2090,7 +2144,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param accountId (required)
    * @param pathParam (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -2142,6 +2196,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2168,7 +2224,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -2209,8 +2266,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a matrix as an array of integer arrays.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
    */
@@ -2222,8 +2279,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a matrix as an array of integer arrays, with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
    */
@@ -2245,6 +2302,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2271,7 +2330,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -2287,8 +2347,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2307,8 +2367,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2361,8 +2421,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param server The server to send the request to, or {@code null} for the default.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
@@ -2383,8 +2443,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param server The server to send the request to, or {@code null} for the default.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
@@ -2428,6 +2488,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2454,7 +2516,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -2495,8 +2558,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Reads one exact decimal as the whole response body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code BigDecimal}
    * @throws ApiException if fails to make API call
    */
@@ -2508,8 +2571,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Reads one exact decimal as the whole response body, with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code BigDecimal}
    * @throws ApiException if fails to make API call
    */
@@ -2532,6 +2595,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2558,7 +2623,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -2599,7 +2665,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads values of the formats the SDKs type natively.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code NativeValues}
    * @throws ApiException if fails to make API call
    */
@@ -2612,7 +2678,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads values of the formats the SDKs type natively, with its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code NativeValues}
    * @throws ApiException if fails to make API call
    */
@@ -2682,6 +2748,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2708,7 +2776,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -2755,8 +2824,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Find purchase order by ID
    *
    * @param orderId ID of order to return (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2771,8 +2840,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Find purchase order by ID, with its status code, headers and body.
    *
    * @param orderId ID of order to return (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2807,6 +2876,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2833,7 +2904,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -2848,7 +2920,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param trackingId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    */
@@ -2863,7 +2935,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param trackingId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    */
@@ -2922,6 +2994,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -2948,7 +3022,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -2990,7 +3065,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code StockItem}
    * @throws ApiException if fails to make API call
    */
@@ -3004,7 +3079,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code StockItem}
    * @throws ApiException if fails to make API call
    */
@@ -3034,6 +3109,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -3060,7 +3137,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -3099,8 +3177,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a bare enum (value-type response codegen fixture).
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Swatch}
    * @throws ApiException if fails to make API call
    */
@@ -3113,8 +3191,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a bare enum (value-type response codegen fixture), with its status code, headers and
    * body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Swatch}
    * @throws ApiException if fails to make API call
    */
@@ -3136,6 +3214,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -3162,7 +3242,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -3201,8 +3282,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
    */
@@ -3215,8 +3296,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers
    * and body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
    */
@@ -3239,6 +3320,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -3265,7 +3348,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -3305,8 +3389,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
    */
@@ -3320,8 +3404,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and
    * body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
    */
@@ -3344,6 +3428,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -3370,7 +3456,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -3411,8 +3498,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code TreeNode}
    * @throws ApiException if fails to make API call
    */
@@ -3425,8 +3512,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers
    * and body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code TreeNode}
    * @throws ApiException if fails to make API call
    */
@@ -3448,6 +3535,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -3474,7 +3563,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -3489,7 +3579,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param quote (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code Workspace}
    * @throws ApiException if fails to make API call
    */
@@ -3505,7 +3595,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param quote (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code Workspace}
    * @throws ApiException if fails to make API call
    */
@@ -3547,6 +3637,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -3573,7 +3665,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -3619,8 +3712,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -3634,8 +3727,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -3667,6 +3760,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -3693,7 +3788,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
@@ -3727,8 +3823,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Reads a list of exact decimals as the whole response body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
    */
@@ -3741,8 +3837,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads a list of exact decimals as the whole response body, with its status code, headers and
    * body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
    */
@@ -3765,6 +3861,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -3791,7 +3889,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -3805,7 +3904,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Looks an account up by a password-formatted query and header value
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code Account}
    * @throws ApiException if fails to make API call
    */
@@ -3819,7 +3918,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code Account}
    * @throws ApiException if fails to make API call
    */
@@ -3866,6 +3965,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     }
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -3892,7 +3993,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -3938,8 +4040,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -3953,8 +4055,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -3987,6 +4089,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4013,7 +4117,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
@@ -4063,8 +4168,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
    * @param memo The fields of the memo to change (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
    */
@@ -4086,8 +4191,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
    * @param memo The fields of the memo to change (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
    */
@@ -4126,6 +4231,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4152,7 +4259,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -4226,8 +4334,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Place an order for a pet
    *
    * @param order (optional)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -4241,8 +4349,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Place an order for a pet, with its status code, headers and body.
    *
    * @param order (optional)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -4268,6 +4376,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4294,7 +4404,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -4308,7 +4419,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Plan the shelves
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code File2}
    * @throws ApiException if fails to make API call
    */
@@ -4321,7 +4432,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Plan the shelves, with its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code File2}
    * @throws ApiException if fails to make API call
    */
@@ -4353,6 +4464,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -4379,7 +4492,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -4422,8 +4536,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies
    * have different schemas.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -4438,8 +4552,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * and body. Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a
    * newly created one; the two success bodies have different schemas.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -4483,6 +4597,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4509,7 +4625,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -4549,7 +4666,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code List<Order>}
    * @throws ApiException if fails to make API call
    */
@@ -4563,7 +4680,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Order>}
    * @throws ApiException if fails to make API call
    */
@@ -4606,6 +4723,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4632,7 +4751,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -4673,8 +4793,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Submit an allowance whose schema uses every validation keyword
    *
    * @param allowance (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -4687,8 +4807,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * and body.
    *
    * @param allowance (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -4717,6 +4837,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4743,7 +4865,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
@@ -4796,7 +4919,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param submitTicket (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code SubmitTicket}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
@@ -4820,7 +4943,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param submitTicket (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code SubmitTicket}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
@@ -4868,6 +4991,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4906,7 +5031,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -4946,8 +5072,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Submits the last ticket again
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -4958,8 +5084,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Submits the last ticket again, with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -4981,6 +5107,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -5007,7 +5135,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
@@ -5044,8 +5173,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads the settings of a ticket
    *
    * @param ticketCode (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code TicketSettings}
    * @throws ApiException if fails to make API call
    */
@@ -5059,8 +5188,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads the settings of a ticket, with its status code, headers and body.
    *
    * @param ticketCode (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code TicketSettings}
    * @throws ApiException if fails to make API call
    */
@@ -5095,6 +5224,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -5121,7 +5252,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -5168,8 +5300,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -5183,8 +5315,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -5216,6 +5348,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -5242,14 +5376,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Streams plain text notices as server-sent events
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -5273,6 +5408,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -5299,14 +5436,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Streams order changes as server-sent events whose data is JSON
    *
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -5331,6 +5469,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -5357,14 +5497,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Streams order changes as server-sent events
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -5396,6 +5537,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -5422,7 +5565,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**

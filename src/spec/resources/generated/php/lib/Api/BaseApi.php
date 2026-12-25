@@ -21,6 +21,7 @@ use PetstoreClient\ApiClient;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\ResponseHeaders;
+use PetstoreClient\RetryInfo;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\ApiResult;
 use PetstoreClient\BodySource;
@@ -283,6 +284,9 @@ class BaseApi
      * @param string|null           $requestUrl   An absolute http or https URL that takes the place of the
      *                                            base URL, the path and the query parameters, or null. The
      *                                            credential is sent only to the origin of the base URL.
+     * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry Decides for this call whether a failed attempt is
+     *                                            sent again, or null for the SDK's own rule (a transport
+     *                                            that is not an {@see AbstractApiClient} never retries)
      *
      * @return ApiResult<mixed> Result containing deserialized data, status code, raw body, and headers
      * @throws ApiException
@@ -311,7 +315,8 @@ class BaseApi
         ?string $urlTemplate = null,
         ?CancellationToken $cancellationToken = null,
         array $omitHeaders = [],
-        ?string $requestUrl = null
+        ?string $requestUrl = null,
+        ?\Closure $shouldRetry = null
     ): ApiResult {
         return $this->invokeCall(
             false,
@@ -338,7 +343,8 @@ class BaseApi
             $urlTemplate,
             cancellationToken: $cancellationToken,
             omitHeaders: $omitHeaders,
-            requestUrl: $requestUrl
+            requestUrl: $requestUrl,
+            shouldRetry: $shouldRetry
         );
     }
 
@@ -409,6 +415,9 @@ class BaseApi
      * @param string|null           $requestUrl   An absolute http or https URL that takes the place of the
      *                                            base URL, the path and the query parameters, or null. The
      *                                            credential is sent only to the origin of the base URL.
+     * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry Decides for this call whether a failed attempt is
+     *                                            sent again, or null for the SDK's own rule (a transport
+     *                                            that is not an {@see AbstractApiClient} never retries)
      *
      *
      * @return ApiResult<ByteStream> Result whose data is the open stream
@@ -436,7 +445,8 @@ class BaseApi
         ?string $urlTemplate = null,
         ?CancellationToken $cancellationToken = null,
         array $omitHeaders = [],
-        ?string $requestUrl = null
+        ?string $requestUrl = null,
+        ?\Closure $shouldRetry = null
     ): ApiResult {
         return $this->invokeCall(
             true,
@@ -463,7 +473,8 @@ class BaseApi
             $urlTemplate,
             cancellationToken: $cancellationToken,
             omitHeaders: $omitHeaders,
-            requestUrl: $requestUrl
+            requestUrl: $requestUrl,
+            shouldRetry: $shouldRetry
         );
     }
 
@@ -535,6 +546,9 @@ class BaseApi
      * @param string|null           $requestUrl   An absolute http or https URL that takes the place of the
      *                                            base URL, the path and the query parameters, or null. The
      *                                            credential is sent only to the origin of the base URL.
+     * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry Decides for this call whether a failed attempt is
+     *                                            sent again, or null for the SDK's own rule (a transport
+     *                                            that is not an {@see AbstractApiClient} never retries)
      *
      * @return \Generator<int, mixed> the items, in order
      * @throws ApiException
@@ -565,6 +579,7 @@ class BaseApi
         bool $recordSeparated = false,
         array $omitHeaders = [],
         ?string $requestUrl = null,
+        ?\Closure $shouldRetry = null,
     ): \Generator {
         $options = $streamOptions ?? new StreamOptions();
         /** @var ApiResult<ByteStream> $result */
@@ -594,7 +609,8 @@ class BaseApi
             $options->idleTimeout,
             $cancellationToken,
             $omitHeaders,
-            $requestUrl
+            $requestUrl,
+            shouldRetry: $shouldRetry
         );
         $source = $result->data;
         assert($source instanceof ByteStream);
@@ -681,6 +697,9 @@ class BaseApi
      * @param string|null           $requestUrl   An absolute http or https URL that takes the place of the
      *                                            base URL, the path and the query parameters, or null. The
      *                                            credential is sent only to the origin of the base URL.
+     * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry Decides for this call whether a failed attempt is
+     *                                            sent again, or null for the SDK's own rule (a transport
+     *                                            that is not an {@see AbstractApiClient} never retries)
      *
      * @return SseStream<mixed> the open stream of events
      * @throws ApiException if the first request fails
@@ -711,6 +730,7 @@ class BaseApi
         ?CancellationToken $cancellationToken = null,
         array $omitHeaders = [],
         ?string $requestUrl = null,
+        ?\Closure $shouldRetry = null,
     ): SseStream {
         $options = $streamOptions ?? new StreamOptions();
         $sseHeaders = $this->eventStreamHeaders($headerParams, $headers, $omitHeaders);
@@ -737,7 +757,8 @@ class BaseApi
             $options,
             $cancellationToken,
             $omitHeaders,
-            $requestUrl
+            $requestUrl,
+            $shouldRetry
         ): ByteStream {
             $connectionHeaders = $sseHeaders;
             if ($lastEventId !== '') {
@@ -770,7 +791,8 @@ class BaseApi
                 $options->idleTimeout,
                 $cancellationToken,
                 $omitHeaders,
-                $requestUrl
+                $requestUrl,
+                shouldRetry: $shouldRetry
             );
             $stream = $result->data;
             assert($stream instanceof ByteStream);
@@ -855,7 +877,8 @@ class BaseApi
      *     urlTemplate: string,
      *     cancellationToken: CancellationToken|null,
      *     omitHeaders: list<string>,
-     *     requestUrl: string|null
+     *     requestUrl: string|null,
+     *     shouldRetry: (\Closure(RetryInfo, bool): bool)|null
      * }
      */
     protected static function invokeApiArguments(array $call): array
@@ -885,7 +908,8 @@ class BaseApi
          *     urlTemplate: string,
          *     cancellationToken: CancellationToken|null,
          *     omitHeaders: list<string>,
-         *     requestUrl: string|null
+         *     requestUrl: string|null,
+         *     shouldRetry: (\Closure(RetryInfo, bool): bool)|null
          * } $call */
         return $call;
     }
@@ -941,6 +965,7 @@ class BaseApi
      * @param list<string>          $omitHeaders the default headers that the call leaves out
      * @param string|null           $requestUrl the URL in place of the base URL, the path and the query, or null
      * @param bool                  $build true to return the {@see BuiltRequest} as the data and send nothing
+     * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry decides whether a failed attempt is sent again
      *
      * @return ApiResult<mixed>
      * @throws ApiException
@@ -973,7 +998,8 @@ class BaseApi
         ?CancellationToken $cancellationToken = null,
         array $omitHeaders = [],
         ?string $requestUrl = null,
-        bool $build = false
+        bool $build = false,
+        ?\Closure $shouldRetry = null
     ): ApiResult {
         $cancellation = CancellationScope::any(
             $cancellationToken,
@@ -1009,7 +1035,8 @@ class BaseApi
                 $idleTimeoutMs,
                 $omitHeaders,
                 $requestUrl,
-                $build
+                $build,
+                $shouldRetry
             );
         } finally {
             CancellationScope::bind($previous);
@@ -1091,6 +1118,8 @@ class BaseApi
      *                                            credential is sent only to the origin of the base URL.
      * @param bool                  $build        true to return the {@see BuiltRequest} of the first attempt as the
      *                                            data, without sending it and without calling the call hook
+     * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry Decides whether a failed attempt is sent again, or
+     *                                            null for the SDK's own rule
      *
      * @return ApiResult<mixed>
      * @throws ApiException
@@ -1121,7 +1150,8 @@ class BaseApi
         ?int $idleTimeoutMs = null,
         array $omitHeaders = [],
         ?string $requestUrl = null,
-        bool $build = false
+        bool $build = false,
+        ?\Closure $shouldRetry = null
     ): ApiResult {
         $this->lifecycle?->assertOpen();
         $callHeaders = $headers;
@@ -1212,11 +1242,9 @@ class BaseApi
             /* A next-page URL taken from a Link header already carries a query. */
             $url .= (str_contains($url, '?') ? '&' : '?') . $query;
         }
-        if ($rawQuery !== null && $rawQuery !== '') {
-            /* D208: the raw query goes after the encoded query exactly as written. */
-            $mark = strpos($url, '?');
-            $url .= ($mark === false ? '?' : ($mark === strlen($url) - 1 ? '' : '&')) . $rawQuery;
-        }
+        $url = $this->withDefaultQuery($url, $rawQuery ?? '');
+        /* D208: the raw query goes after the encoded query exactly as written. */
+        $url = $this->appendRawQuery($url, $rawQuery ?? '');
 
         $isMultipart = $contentType === 'multipart/form-data';
         /* The clock the client was built with: the call hook gets it in CallInfo, and the duration of
@@ -1401,7 +1429,8 @@ class BaseApi
                     $idleTimeoutMs,
                     $observer,
                     $omitHeaders,
-                    $compress
+                    $compress,
+                    $shouldRetry
                 );
             } else {
                 /* A transport that derives from AbstractApiClient also retries a
@@ -1417,7 +1446,8 @@ class BaseApi
                         $maxRetries,
                         $observer,
                         $omitHeaders,
-                        $compress
+                        $compress,
+                        $shouldRetry
                     )
                     : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
                 $budget = $this->apiClient instanceof AbstractApiClient ? $this->apiClient->callBudget() : null;
@@ -1459,7 +1489,8 @@ class BaseApi
                                 $replayRetries,
                                 $observer,
                                 $omitHeaders,
-                                $compress
+                                $compress,
+                                $shouldRetry
                             )
                             : $this->apiClient->sendRequest($method, $url, $replayHeaders(), $serializedBody);
                         $statusCode = $response->statusCode;
@@ -1486,7 +1517,8 @@ class BaseApi
                             $replayRetries,
                             $observer,
                             $omitHeaders,
-                            $compress
+                            $compress,
+                            $shouldRetry
                         )
                         : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
                     $statusCode = $response->statusCode;
@@ -1592,6 +1624,7 @@ class BaseApi
      * @param list<string>          $omitHeaders the default headers of the transport that the call leaves out
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param bool                  $compress    whether the body goes out gzipped; set to false when the server refuses it
+     * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry decides whether a failed attempt is sent again
      * @param int                         $statusCode      set to the status that arrived
      * @param ResponseHeaders|null     $responseHeaders set to the headers that arrived
      * @param-out int                     $statusCode
@@ -1617,6 +1650,7 @@ class BaseApi
         ?CallObserver $observer = null,
         array $omitHeaders = [],
         bool &$compress = false,
+        ?\Closure $shouldRetry = null,
     ): ApiResult {
         $stream = $this->callStreaming(
             $method,
@@ -1628,7 +1662,8 @@ class BaseApi
             $idleTimeoutMs,
             $observer,
             $omitHeaders,
-            $compress
+            $compress,
+            $shouldRetry
         );
         $budget = $this->apiClient instanceof AbstractApiClient ? $this->apiClient->callBudget() : null;
         $statusCode = $stream->statusCode;
@@ -1662,7 +1697,8 @@ class BaseApi
                     $idleTimeoutMs,
                     $observer,
                     $omitHeaders,
-                    $compress
+                    $compress,
+                    $shouldRetry
                 );
                 $statusCode = $stream->statusCode;
                 $responseHeaders = $stream->headers;
@@ -1688,7 +1724,8 @@ class BaseApi
                 $idleTimeoutMs,
                 $observer,
                 $omitHeaders,
-                $compress
+                $compress,
+                $shouldRetry
             );
             $statusCode = $stream->statusCode;
             $responseHeaders = $stream->headers;
@@ -1719,6 +1756,7 @@ class BaseApi
      * @param \Closure(int=): array<string, string> $headers builds the request headers for one attempt, from its number
      * @param list<string> $omitHeaders the default headers of the transport that the call leaves out
      * @param bool         $compress    whether the body goes out gzipped; set to false when the server refuses it
+     * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry decides whether a failed attempt is sent again
      *
      * @throws \BadMethodCallException when the transport does not implement {@see StreamingApiClient}
      */
@@ -1733,6 +1771,7 @@ class BaseApi
         ?CallObserver $observer = null,
         array $omitHeaders = [],
         bool &$compress = false,
+        ?\Closure $shouldRetry = null,
     ): ByteStream {
         if ($this->apiClient instanceof AbstractApiClient) {
             return $this->apiClient->sendStreamingWithRetries(
@@ -1745,7 +1784,8 @@ class BaseApi
                 $idleTimeoutMs,
                 $observer,
                 $omitHeaders,
-                $compress
+                $compress,
+                $shouldRetry
             );
         }
         if ($this->apiClient instanceof StreamingApiClient) {
@@ -2046,6 +2086,39 @@ class BaseApi
         }
 
         return $base;
+    }
+
+    /**
+     * Append a raw query to a URL exactly as written: after `&` when the URL already has a non-empty
+     * query, after `?` otherwise; nothing for an empty one.
+     */
+    private function appendRawQuery(string $url, string $rawQuery): string
+    {
+        if ($rawQuery === '') {
+            return $url;
+        }
+        $mark = strpos($url, '?');
+
+        return $url . ($mark === false ? '?' : ($mark === strlen($url) - 1 ? '' : '&')) . $rawQuery;
+    }
+
+    /**
+     * Add the default query parameters of the client to a URL, in their own order (D1100). One whose
+     * name the URL or the raw query of the call already carries is left out, so what the call sends wins.
+     */
+    private function withDefaultQuery(string $url, string $rawQuery): string
+    {
+        $sent = [];
+        foreach (explode('&', (explode('?', $url, 2)[1] ?? '') . '&' . $rawQuery) as $pair) {
+            $sent[explode('=', $pair, 2)[0]] = true;
+        }
+        $missing = array_filter(
+            $this->config->defaultQueryParams,
+            static fn (string $name): bool => !isset($sent[$name]) && !isset($sent[rawurlencode($name)]),
+            ARRAY_FILTER_USE_KEY
+        );
+
+        return $this->appendRawQuery($url, $this->buildQuery($missing));
     }
 
     /**

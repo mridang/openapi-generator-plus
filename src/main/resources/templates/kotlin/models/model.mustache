@@ -157,6 +157,9 @@ class {{classname}}(
   fun as{{name}}(): {{{typeText}}}? = actualInstance as? {{{typeText}}}
 {{/ktTestable}}
 {{/ktVariants}}
+{{#ktMatches}}
+{{>models/union_match}}
+{{/ktMatches}}
 {{#ktCompanions}}
 
   companion object {
@@ -383,6 +386,9 @@ class {{classname}}(
   fun as{{name}}(): {{{typeText}}}? = actualInstance as? {{{typeText}}}
 {{/ktTestable}}
 {{/ktVariants}}
+{{#ktMatches}}
+{{>models/union_match}}
+{{/ktMatches}}
 {{#ktCompanions}}
 
   companion object {
@@ -583,6 +589,9 @@ class {{classname}}(
   fun as{{name}}(): {{{typeText}}}? = matchedInstances.firstOrNull { it is {{{typeText}}} } as? {{{typeText}}}
 {{/ktTestable}}
 {{/ktVariants}}
+{{#ktMatches}}
+{{>models/union_match}}
+{{/ktMatches}}
 {{#ktCompanions}}
 
   companion object {

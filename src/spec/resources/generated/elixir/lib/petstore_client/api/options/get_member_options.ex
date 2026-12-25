@@ -13,7 +13,7 @@ defmodule PetstoreClient.Api.Options.GetMemberOptions do
   Options for the `get_member` operation.
 
   This operation has no query, header, form or cookie parameter, so the options carry
-  only the per-call settings `timeout`, `headers`, `omit_headers`, `max_retries`, `raw_query`, `raw_body` and `request_url`.
+  only the per-call settings `timeout`, `headers`, `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url` and `should_retry`.
   """
 
   @type t :: %__MODULE__{
@@ -21,6 +21,7 @@ defmodule PetstoreClient.Api.Options.GetMemberOptions do
           headers: %{optional(String.t()) => String.t()} | nil,
           omit_headers: [String.t()] | nil,
           max_retries: non_neg_integer() | nil,
+          should_retry: (PetstoreClient.RetryInfo.t(), boolean() -> boolean()) | nil,
           raw_query: String.t() | nil,
           raw_body: %{optional(String.t()) => term()} | nil,
           request_url: String.t() | nil
@@ -39,6 +40,12 @@ defmodule PetstoreClient.Api.Options.GetMemberOptions do
     # the call sets itself, and the credential, are still sent.
     omit_headers: nil,
     max_retries: nil,
+    # Decides for this call whether a failed attempt is sent again. It is asked before
+    # each retry that is still possible, with the attempt that failed and whether the SDK
+    # would retry it by its own rule, and its answer decides: false stops, true retries.
+    # It is not asked when no retry is left, when the body can be sent only once, when the
+    # timeout leaves no time for the wait, or after a timeout or a 401. What it raises ends the call.
+    should_retry: nil,
     # Query text appended after the encoded query parameters exactly as written,
     # for a parameter the specification does not declare. It may hold only URL
     # query characters and complete percent-encodings.

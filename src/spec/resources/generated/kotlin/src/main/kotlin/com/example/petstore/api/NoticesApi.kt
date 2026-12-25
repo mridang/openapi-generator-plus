@@ -48,7 +48,7 @@ class NoticesApi :
      *
      * Response 200 example: Example
      * `{"ok":true,"hosts":"see \[Mozilla's code of conduct enforcement ladder\]\[Mozilla CoC\]"}`
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return NoticeAcknowledgement
      * @throws ApiException if fails to make API call
      */
@@ -101,6 +101,7 @@ class NoticesApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "NoticesApi.acknowledgeNotice",
             operationId = "acknowledgeNotice",
             urlTemplate = "/notices/acknowledgement",
@@ -199,6 +200,7 @@ class NoticesApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "NoticesApi.attachNoticeImage",
             operationId = "attachNoticeImage",
             urlTemplate = "/notices/attachment",

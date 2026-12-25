@@ -37,6 +37,21 @@ import Testing
         #expect(members.actualInstance() is DryFood)
     }
 
+    // bhv: unions971
+    @Test("match calls the function of the variant the union holds and returns its result")
+    func testMatchCallsTheFunctionOfTheVariantTheUnionHoldsAndReturnsItsResult() throws {
+        let dry = try JSONDecoder().decode(PetFood.self, from: Data("{\"foodType\":\"dry\",\"weightKg\":2.5}".utf8))
+        #expect(dry.match(onDryFood: { "dry \($0.weightKg)" }, onWetFood: { _ in "wet" }) == "dry 2.5")
+
+        let slot = try JSONDecoder().decode(SlotChoice.self, from: Data("{\"text\":\"a\"}".utf8))
+        #expect(slot.match(onTextChoice: { "text \($0.text ?? "")" }, onNumberChoice: { _ in "number" }) == "text a")
+
+        /* What a handler throws reaches the caller. */
+        #expect(throws: CancellationError.self) {
+            try slot.match(onTextChoice: { _ in throw CancellationError() }, onNumberChoice: { _ in "number" })
+        }
+    }
+
     // bhv: unions049
     @Test("an empty object sent to a union decodes as the variant built from it")
     func testAnEmptyObjectSentToAUnionDecodesAsTheVariantBuiltFromIt() throws {

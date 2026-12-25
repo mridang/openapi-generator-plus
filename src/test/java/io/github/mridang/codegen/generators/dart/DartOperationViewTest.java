@@ -416,7 +416,7 @@ class DartOperationViewTest {
     assertThat(view.optionsDocLines()).isEmpty();
     arguments("id", "options");
     assertThat(view.optionsDocLines())
-        .containsExactly("`options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.");
+        .containsExactly("`options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.");
   }
 
   @Test
@@ -508,7 +508,7 @@ class DartOperationViewTest {
 
   @Test
   void theOptionsDocSaysWhatTheOptionsCarry() {
-    assertThat(view.optionsDoc()).isEqualTo("The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.");
+    assertThat(view.optionsDoc()).isEqualTo("The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.");
   }
 
   @Test
@@ -517,6 +517,14 @@ class DartOperationViewTest {
     assertThat(view.invokeCall()).isEqualTo("invokeForResult<Pet>");
     keys.put("streamsBinary", true);
     assertThat(view.invokeCall()).isEqualTo("invokeForStream");
+  }
+
+  @Test
+  void theRetryCountIsTheOneOfTheOptionsUnlessTheDocumentTurnsRetriesOff() {
+    deco.put("optionsSafeAccess", "?");
+    assertThat(view.maxRetriesArgument()).isEqualTo("options?.maxRetries");
+    op.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+    assertThat(view.maxRetriesArgument()).isEqualTo("0");
   }
 
   @Test

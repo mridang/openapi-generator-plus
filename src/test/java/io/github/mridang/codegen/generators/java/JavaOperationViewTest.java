@@ -51,6 +51,22 @@ class JavaOperationViewTest {
     }
 
     @Test
+    void theRetryCountIsTheOneOfTheOptionsUnlessTheDocumentTurnsRetriesOff() {
+        assertEquals("null", view.maxRetriesArgument());
+        assertEquals("null", view.shouldRetryArgument());
+        decorators.put("optionsParamRequired", true);
+        assertEquals("options.maxRetries()", view.maxRetriesValue());
+        assertEquals("callMaxRetries", view.maxRetriesArgument());
+        assertEquals("callShouldRetry", view.shouldRetryArgument());
+        decorators.put("optionsArgOptional", true);
+        assertEquals("options != null ? options.maxRetries() : null", view.maxRetriesValue());
+        operation.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+        assertEquals("0", view.maxRetriesValue());
+        decorators.clear();
+        assertEquals("0", view.maxRetriesArgument());
+    }
+
+    @Test
     void responseSummariesAreAListEvenWhenNoneWereDecided() {
         assertEquals(List.of(), view.responseSummaryDocs());
         decorators.put("responseSummaries", List.of("200: ok"));
@@ -443,13 +459,13 @@ class JavaOperationViewTest {
     @Test
     @DisplayName("the declared options are described by the parameters they carry")
     void theDeclaredOptionsAreDescribedByTheirParameters() {
-        assertEquals("The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.", view.declaredOptionsDoc());
+        assertEquals("The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.", view.declaredOptionsDoc());
     }
 
     @Test
     @DisplayName("the settings options are described by the per-call settings they carry")
     void theSettingsOptionsAreDescribedBySettings() {
-        assertEquals("The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.",
+        assertEquals("The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.",
                 view.settingsOptionsDoc());
     }
 

@@ -347,6 +347,8 @@ template rust/api/api_query_styled_required_flag.mustache
 template rust/models/model_has_fields.mustache
 template rust/models/model_open_properties.mustache
 template rust/models/model_written_default.mustache
+template rust/models/union_match.mustache
+template rust/models/union_match_retained.mustache
 template rust/string_enum.mustache
 template rust/models/model_mapped_union.mustache
 template rust/models/model_plain_union.mustache
@@ -433,6 +435,8 @@ loop vendorExtensions.rust.heldSerdeLines
 loop vendorExtensions.rust.moreClosureLines
 loop vendorExtensions.rust.itemsFromBodyClosureLines
 loop vendorExtensions.rust.itemsFromPropertyClosureLines
+loop matchCases
+loop vendorExtensions.rust.matches
 loop vendorExtensions.rust.mediaRangeCheckLines
 loop vendorExtensions.rust.nextUrlClosureLines
 loop vendorExtensions.rust.objectPairsLines

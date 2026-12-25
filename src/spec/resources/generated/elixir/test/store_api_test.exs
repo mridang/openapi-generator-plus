@@ -924,6 +924,71 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
+  # A store API whose transport answers every request with a 503 and reports it here.
+  defp unavailable_api do
+    test_pid = self()
+
+    adapter = fn request ->
+      send(test_pid, :sent)
+      {request, Req.Response.new(status: 503, headers: [{"retry-after", "0"}])}
+    end
+
+    transport = PetstoreClient.TransportOptions.new(req_options: [adapter: adapter])
+    config = PetstoreClient.Configuration.new(base_url: "http://store.invalid")
+    PetstoreClient.Api.StoreApi.new(PetstoreClient.DefaultApiClient.new(transport), config)
+  end
+
+  defp sent(count \\ 0) do
+    receive do
+      :sent -> sent(count + 1)
+    after
+      0 -> count
+    end
+  end
+
+  @tag bhv: "retries976"
+  test "an operation whose document turns retries off is sent once whatever max retries and should_retry say" do
+    api = unavailable_api()
+    account = %PetstoreClient.Models.Account{username: "u", password: "p"}
+    always = fn _retry, _by_default -> true end
+
+    options = %PetstoreClient.Api.Options.CreateAccountOptions{
+      max_retries: 3,
+      should_retry: always
+    }
+
+    assert {:error, %{status_code: 503}} =
+             PetstoreClient.Api.StoreApi.create_account(api, account, options)
+
+    assert sent() == 1
+
+    assert {:error, %{status_code: 503}} =
+             PetstoreClient.Api.StoreApi.create_account(api, account, nil,
+               max_retries: 3,
+               should_retry: always
+             )
+
+    assert sent() == 1
+  end
+
+  @tag bhv: "retries977"
+  test "the should_retry of the per call options decides for that call only" do
+    api = unavailable_api()
+    swatch = PetstoreClient.Models.Swatch.blue()
+
+    options = %PetstoreClient.Api.Options.GetBySwatchOptions{
+      should_retry: fn _retry, _by_default -> false end
+    }
+
+    assert {:error, %{status_code: 503}} =
+             PetstoreClient.Api.StoreApi.get_by_swatch(api, swatch, options)
+
+    assert sent() == 1
+
+    assert {:error, %{status_code: 503}} = PetstoreClient.Api.StoreApi.get_by_swatch(api, swatch)
+    assert sent() == 3
+  end
+
   @tag bhv: "misc011"
   test "an options object for an operation with no parameters accepts timeout headers and retries",
        %{api: api} do

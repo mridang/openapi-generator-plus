@@ -2743,7 +2743,10 @@ describe("Client request", () => {
       .maxRetries(0)
       .build(),
     base: string = host,
-    clientOptions: { callHook?: CallHook } = {},
+    clientOptions: {
+      callHook?: CallHook;
+      defaultQueryParams?: Record<string, unknown>;
+    } = {},
   ): Client =>
     new Client(
       new BearerAuthenticator(base, "test-token"),
@@ -2854,6 +2857,22 @@ describe("Client request", () => {
       "The path must start with '/' or be an absolute URL",
     );
     expect(seen).toHaveLength(0);
+    await client.close();
+  });
+
+  // bhv: options972
+  test("the request method sends the default query parameters and lets its own query win", async () => {
+    const client = clientWith(undefined, host, {
+      defaultQueryParams: { tenant: "one", version: 2 },
+    });
+
+    await client.request("GET", "/x", { version: 3 });
+    await client.request("GET", `${host}/y`);
+
+    expect(seen.map((request) => request.url)).toEqual([
+      "/x?version=3&tenant=one",
+      "/y?tenant=one&version=2",
+    ]);
     await client.close();
   });
 

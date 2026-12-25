@@ -190,6 +190,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.auditShelves",
             operationId = "auditShelves",
             urlTemplate = "/store/shelf-audit",
@@ -241,6 +242,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.auditr153",
             operationId = "AUDIT_r153",
             urlTemplate = "/store/tickets/audits",
@@ -305,6 +307,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.countShelves",
             operationId = "countShelves",
             urlTemplate = "/store/shelf-count",
@@ -374,12 +377,13 @@ class StoreApi :
             "application/json",
             NoAuth,
             timeout = options?.timeout,
-            maxRetries = options?.maxRetries,
+            maxRetries = 0,
             headers = options?.headers,
             rawQuery = options?.rawQuery,
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.createAccount",
             operationId = "createAccount",
             urlTemplate = "/store/account",
@@ -458,6 +462,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.deleteOrder",
             operationId = "deleteOrder",
             urlTemplate = "/store/order/{orderId}",
@@ -507,6 +512,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "exportOrderLines",
             urlTemplate = "/store/orders/lines",
         )
@@ -555,6 +561,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "exportOrderParts",
             urlTemplate = "/store/orders/parts",
         )
@@ -603,6 +610,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "exportOrders",
             urlTemplate = "/store/orders/export",
         )
@@ -652,6 +660,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "exportOrdersSequence",
             urlTemplate = "/store/orders/sequence",
         )
@@ -715,6 +724,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.exportShelves",
             operationId = "exportShelves",
             urlTemplate = "/store/shelf-export",
@@ -773,6 +783,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.followOrders",
             operationId = "followOrders",
             urlTemplate = "/store/orders/feed",
@@ -826,6 +837,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "followOrders",
             urlTemplate = "/store/orders/feed",
         )
@@ -881,6 +893,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getAuditTrail",
             operationId = "getAuditTrail",
             urlTemplate = "/store/audit",
@@ -893,7 +906,7 @@ class StoreApi :
     /**
      * Echoes a swatch supplied via path, query and header parameters.
      * @param pathSwatch  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Category
      * @throws ApiException if fails to make API call
      */
@@ -968,6 +981,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getBySwatch",
             operationId = "getBySwatch",
             urlTemplate = "/store/by-swatch/{pathSwatch}",
@@ -1029,6 +1043,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getDefaults",
             operationId = "getDefaults",
             urlTemplate = "/store/defaults",
@@ -1087,6 +1102,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getDepartment",
             operationId = "getDepartment",
             urlTemplate = "/store/department",
@@ -1145,6 +1161,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getGroupedCategories",
             operationId = "getGroupedCategories",
             urlTemplate = "/store/grouped-categories",
@@ -1203,6 +1220,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getInventory",
             operationId = "getInventory",
             urlTemplate = "/store/inventory",
@@ -1217,7 +1235,7 @@ class StoreApi :
      * The query parameter has the wire name of a path parameter, and the path parameter is named path.
      * @param accountId  (required)
      * @param pathParam  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -1306,6 +1324,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getLedgerEntry",
             operationId = "getLedgerEntry",
             urlTemplate = "/store/ledgers/{accountId}/{path}",
@@ -1368,6 +1387,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getMatrix",
             operationId = "getMatrix",
             urlTemplate = "/store/matrix",
@@ -1471,6 +1491,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getMemo",
             operationId = "getMemo",
             urlTemplate = "/store/memos/{memoId}",
@@ -1533,6 +1554,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getNativeAmount",
             operationId = "getNativeAmount",
             urlTemplate = "/store/native-values/amount",
@@ -1544,7 +1566,7 @@ class StoreApi :
 
     /**
      * Reads values of the formats the SDKs type natively.
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return NativeValues
      * @throws ApiException if fails to make API call
      */
@@ -1610,6 +1632,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getNativeValues",
             operationId = "getNativeValues",
             urlTemplate = "/store/native-values",
@@ -1692,6 +1715,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getOrderById",
             operationId = "getOrderById",
             urlTemplate = "/store/order/{orderId}",
@@ -1707,7 +1731,7 @@ class StoreApi :
     /**
      * Find purchase order by tracking id
      * @param trackingId  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Order
      * @throws ApiException if fails to make API call
      */
@@ -1784,6 +1808,7 @@ class StoreApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "StoreApi.getOrderByTrackingId",
             operationId = "getOrderByTrackingId",
             urlTemplate = "/store/order/by-tracking/{trackingId}",
@@ -1798,7 +1823,7 @@ class StoreApi :
 
     /**
      * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return StockItem
      * @throws ApiException if fails to make API call
      */
@@ -1849,6 +1874,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getStockItem",
             operationId = "getStockItem",
             urlTemplate = "/store/stock-item",
@@ -1907,6 +1933,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getSwatch",
             operationId = "getSwatch",
             urlTemplate = "/store/swatch",
@@ -1965,6 +1992,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getSwatchGroups",
             operationId = "getSwatchGroups",
             urlTemplate = "/store/swatch-groups",
@@ -2023,6 +2051,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getTimestampGroups",
             operationId = "getTimestampGroups",
             urlTemplate = "/store/timestamp-groups",
@@ -2081,6 +2110,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getTree",
             operationId = "getTree",
             urlTemplate = "/store/tree",
@@ -2096,7 +2126,7 @@ class StoreApi :
      * Response 200 example: Example
      * `{"accept":"* / *"}`
      * @param quote  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Workspace
      * @throws ApiException if fails to make API call
      */
@@ -2175,6 +2205,7 @@ class StoreApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "StoreApi.getWorkspace",
             operationId = "getWorkspace",
             urlTemplate = "/store/workspaces/{quote}",
@@ -2256,6 +2287,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.headMemo",
             operationId = "headMemo",
             urlTemplate = "/store/memos/{memoId}/revisions",
@@ -2311,6 +2343,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.listNativeAmounts",
             operationId = "listNativeAmounts",
             urlTemplate = "/store/native-values/amounts",
@@ -2322,7 +2355,7 @@ class StoreApi :
 
     /**
      * Looks an account up by a password-formatted query and header value
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Account
      * @throws ApiException if fails to make API call
      */
@@ -2377,6 +2410,7 @@ class StoreApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "StoreApi.lookupAccount",
             operationId = "lookupAccount",
             urlTemplate = "/store/account/lookup",
@@ -2455,6 +2489,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.optionsMemo",
             operationId = "optionsMemo",
             urlTemplate = "/store/memos/{memoId}/revisions",
@@ -2555,6 +2590,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.patchMemo",
             operationId = "patchMemo",
             urlTemplate = "/store/memos/{memoId}/revisions",
@@ -2632,6 +2668,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.placeOrder",
             operationId = "placeOrder",
             urlTemplate = "/store/order",
@@ -2646,7 +2683,7 @@ class StoreApi :
 
     /**
      * Plan the shelves
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return ModelFile2
      * @throws ApiException if fails to make API call
      */
@@ -2703,6 +2740,7 @@ class StoreApi :
             rawBody = options.rawBody,
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
+            shouldRetry = options.shouldRetry,
             operation = "StoreApi.planShelves",
             operationId = "planShelves",
             urlTemplate = "/store/shelf-plan",
@@ -2772,6 +2810,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.reserveStock",
             operationId = "reserveStock",
             urlTemplate = "/store/reservation",
@@ -2783,7 +2822,7 @@ class StoreApi :
 
     /**
      * Searches the store; exercises content-encoded, Set and time-of-day parameters.
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return List<Order>
      * @throws ApiException if fails to make API call
      */
@@ -2843,6 +2882,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.searchStore",
             operationId = "searchStore",
             urlTemplate = "/store/search",
@@ -2911,6 +2951,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.submitAllowance",
             operationId = "submitAllowance",
             urlTemplate = "/store/allowance",
@@ -2924,7 +2965,7 @@ class StoreApi :
      * The first line of the description and its second line.
      * `{}`
      * @param submitTicket  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return SubmitTicket
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a `AccessRefusal` body
@@ -2994,6 +3035,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "403" to
@@ -3066,6 +3108,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.submitTicket_0",
             operationId = "SubmitTicket",
             urlTemplate = "/store/tickets/resubmissions",
@@ -3146,6 +3189,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.ticketsSettings",
             operationId = "tickets/settings",
             urlTemplate = "/store/tickets/settings/{ticketCode}",
@@ -3227,6 +3271,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "StoreApi.traceMemo",
             operationId = "traceMemo",
             urlTemplate = "/store/memos/{memoId}/revisions",
@@ -3277,6 +3322,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "watchNotices",
             urlTemplate = "/store/notices",
         )
@@ -3326,6 +3372,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "watchOrderEnvelopes",
             urlTemplate = "/store/orders/envelopes",
         )
@@ -3333,7 +3380,7 @@ class StoreApi :
 
     /**
      * Streams order changes as server-sent events
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -3379,6 +3426,7 @@ class StoreApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operationId = "watchOrders",
             urlTemplate = "/store/orders/events",
         )

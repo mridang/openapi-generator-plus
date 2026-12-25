@@ -264,7 +264,7 @@ describe 'Client' do
     keywords = Petstore::Client::Petstore.instance_method(:initialize).parameters
                                                   .filter_map { |kind, name| name if kind == :key }
 
-    _(keywords).must_equal %i[pet_store_basic admin_basic archive_digest pet_store_bearer service_token api_key_header internal_api_key api_key_query session_cookie api_key machine_auth legacy_auth user_auth browser_auth device_auth adoption_auth pkce_auth adoption_client_auth sso_auth partner_auth call_hook clock]
+    _(keywords).must_equal %i[pet_store_basic admin_basic archive_digest pet_store_bearer service_token api_key_header internal_api_key api_key_query session_cookie api_key machine_auth legacy_auth user_auth browser_auth device_auth adoption_auth pkce_auth adoption_client_auth sso_auth partner_auth call_hook default_query_params clock]
   end
 
   # bhv: lifecycle030
@@ -1139,9 +1139,9 @@ describe 'Client' do
     [server, seen]
   end
 
-  def request_client(server, transport = nil, call_hook: nil)
+  def request_client(server, transport = nil, call_hook: nil, default_query_params: {})
     authenticator = Petstore::Client::Auth::BearerAuthenticator.new(server.url(''), 'test-token')
-    Petstore::Client::Petstore.new(authenticator, transport, call_hook: call_hook)
+    Petstore::Client::Petstore.new(authenticator, transport, call_hook: call_hook, default_query_params: default_query_params)
   end
 
   def json_reply(status, body, *extra)
@@ -1234,6 +1234,19 @@ describe 'Client' do
       _(refused.message).must_equal "The path must start with '/' or be an absolute URL"
     end
     _(seen).must_be_empty
+  ensure
+    server&.close
+  end
+
+  # bhv: options972
+  it 'the request method sends the default query parameters and lets its own query win' do
+    server, seen = request_server(json_reply(200, '{}'))
+    client = request_client(server, nil, default_query_params: { 'tenant' => 'one', 'version' => 2 })
+
+    client.request('GET', '/x', { 'version' => 3 })
+    client.request('GET', server.url('/y'))
+
+    _(seen.map { |head, _body| head.lines.first.to_s.split[1] }).must_equal ['/x?version=3&tenant=one', '/y?tenant=one&version=2']
   ensure
     server&.close
   end

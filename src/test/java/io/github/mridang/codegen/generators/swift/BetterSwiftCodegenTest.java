@@ -83,6 +83,7 @@ class BetterSwiftCodegenTest {
                         "timeout",
                         "headers",
                         "maxRetries",
+                        "shouldRetry",
                         "rawQuery",
                         "rawBody",
                         "omitHeaders",

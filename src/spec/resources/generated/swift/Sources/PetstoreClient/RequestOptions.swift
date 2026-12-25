@@ -29,15 +29,24 @@ public struct RequestOptions: Sendable {
   /// them. A header the call sets itself, and the credential of the client,
   /// are still sent. A name that no default header has does nothing.
   public let omitHeaders: [String]?
+  /// Decides for this call only whether a failed attempt is sent again. It is
+  /// asked before each retry that is still possible, with the attempt that
+  /// failed and whether the SDK would retry it by its own rule, and its answer
+  /// decides: `false` stops, `true` retries. It is not asked when no retry is
+  /// left, when the body can be sent only once, when the timeout leaves no
+  /// time for the wait, or after a timeout or a 401. Nil keeps the SDK's own rule.
+  public let shouldRetry: (@Sendable (_ retry: RetryInfo, _ byDefault: Bool) -> Bool)?
 
   /// Creates options that keep every setting that is not named.
   public init(
     timeout: Int? = nil, maxRetries: Int? = nil, credentialOrigins: [String] = [],
-    omitHeaders: [String]? = nil
+    omitHeaders: [String]? = nil,
+    shouldRetry: (@Sendable (_ retry: RetryInfo, _ byDefault: Bool) -> Bool)? = nil
   ) {
     self.timeout = timeout
     self.maxRetries = maxRetries
     self.credentialOrigins = credentialOrigins
     self.omitHeaders = omitHeaders
+    self.shouldRetry = shouldRetry
   }
 }

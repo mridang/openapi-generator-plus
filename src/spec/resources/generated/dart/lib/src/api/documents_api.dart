@@ -49,7 +49,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   });
 
   /// `contentTypes` The content types to match. (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<DocumentShapes> searchDocuments(
     SearchDocumentsOptions? options,
@@ -137,6 +137,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,

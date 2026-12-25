@@ -73,7 +73,7 @@ class {{clientInterfaceName}}(Protocol):
         """Send a request the specification does not describe.
 
         It goes through the same pipeline as a documented call: the authenticator of
-        the client, the default headers, the call hook (operation id ``{{{undocumented.hookOperationId}}}``, the
+        the client, the default headers and query parameters, the call hook (operation id ``{{{undocumented.hookOperationId}}}``, the
         path as the URL template), retries, redirects, the timeout and cancellation.
 
         Args:
@@ -86,8 +86,8 @@ class {{clientInterfaceName}}(Protocol):
                 key repeats); a ``None`` value is left out.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON; ``None`` sends no body.
-            options: The ``timeout``, ``max_retries``, ``credential_origins`` and
-                ``omit_headers`` of this call.
+            options: The ``timeout``, ``max_retries``, ``credential_origins``,
+                ``omit_headers`` and ``should_retry`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON
@@ -148,6 +148,7 @@ class {{clientClassName}}:
         pool_manager: Optional[Any] = None,
         call_hook: Optional[CallHook] = None,
         clock: Optional[Clock] = None,
+        default_query_params: Optional[Mapping[str, Any]] = None,
 {{#decided.clientWhen.hasClientSchemes}}
         *,
 {{#pySdk.schemes}}
@@ -184,6 +185,10 @@ class {{clientClassName}}:
             clock: The source of time the client reads and waits on (token
                 expiry, the OIDC discovery cache, deadlines, retry backoff and
                 polling). ``None`` uses :class:`SystemClock`; tests pass a fake.
+            default_query_params: Query parameters that every request of the
+                client carries, for example a tenant or an API version: a string,
+                number or boolean, or a list of them, by name. A parameter the
+                call sends itself under the same name wins.
 {{#pySdk.schemes}}
             {{paramName}}: The credential of the ``{{{schemeId}}}`` security scheme.
 {{/pySdk.schemes}}
@@ -215,6 +220,7 @@ class {{clientClassName}}:
             Configuration.builder()
             .base_url(credentials[0].get_host())
             .call_hook(call_hook)
+            .default_query_params(default_query_params or {})
             .build()
         )
 {{#pySdk.groups}}
@@ -238,7 +244,7 @@ class {{clientClassName}}:
         """Send a request the specification does not describe.
 
         It goes through the same pipeline as a documented call: the authenticator of
-        the client, the default headers, the call hook (operation id ``{{{undocumented.hookOperationId}}}``, the
+        the client, the default headers and query parameters, the call hook (operation id ``{{{undocumented.hookOperationId}}}``, the
         path as the URL template), retries, redirects, the timeout and cancellation.
 
         Args:
@@ -251,8 +257,8 @@ class {{clientClassName}}:
                 key repeats); a ``None`` value is left out.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON; ``None`` sends no body.
-            options: The ``timeout``, ``max_retries``, ``credential_origins`` and
-                ``omit_headers`` of this call.
+            options: The ``timeout``, ``max_retries``, ``credential_origins``,
+                ``omit_headers`` and ``should_retry`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON
@@ -274,6 +280,7 @@ class {{clientClassName}}:
         token_provider: Optional[Callable[[], str]] = None,
         call_hook: Optional[CallHook] = None,
         clock: Optional[Clock] = None,
+        default_query_params: Optional[Mapping[str, Any]] = None,
     ) -> '{{clientClassName}}':
         """Creates a client authenticated with a Bearer token.
 
@@ -294,6 +301,7 @@ class {{clientClassName}}:
                 It replaces ``access_token`` and the environment variable.
             call_hook: Optional :class:`CallHook` around every operation call.
             clock: Optional :class:`Clock`; ``None`` uses :class:`SystemClock`.
+            default_query_params: Optional query parameters that every request carries.
 
         Returns:
             Configured client instance.
@@ -321,7 +329,7 @@ class {{clientClassName}}:
                     'or set {{envTokenVariable}}'
                 )
             authenticator = BearerAuthenticator(resolved_host, resolved_token)
-        return cls(authenticator, transport_options, pool_manager, call_hook, clock)
+        return cls(authenticator, transport_options, pool_manager, call_hook, clock, default_query_params)
 
     @classmethod
     def with_authenticator(
@@ -331,6 +339,7 @@ class {{clientClassName}}:
         pool_manager: Optional[Any] = None,
         call_hook: Optional[CallHook] = None,
         clock: Optional[Clock] = None,
+        default_query_params: Optional[Mapping[str, Any]] = None,
     ) -> '{{clientClassName}}':
         """Creates a client from a ready-made authenticator.
 
@@ -348,11 +357,12 @@ class {{clientClassName}}:
             pool_manager: Optional caller-owned ``urllib3.PoolManager``.
             call_hook: Optional :class:`CallHook` around every operation call.
             clock: Optional :class:`Clock`; ``None`` uses :class:`SystemClock`.
+            default_query_params: Optional query parameters that every request carries.
 
         Returns:
             Configured client instance.
         """
-        return cls(authenticator, transport_options, pool_manager, call_hook, clock)
+        return cls(authenticator, transport_options, pool_manager, call_hook, clock, default_query_params)
 
     def close(self) -> None:
         """Closes the client gracefully; calling it again does nothing.

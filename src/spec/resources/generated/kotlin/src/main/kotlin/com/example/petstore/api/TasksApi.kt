@@ -90,6 +90,7 @@ class TasksApi :
             rawBody = options?.rawBody,
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             operation = "TasksApi.getCurrentTask",
             operationId = "getCurrentTask",
             urlTemplate = "/tasks/current",

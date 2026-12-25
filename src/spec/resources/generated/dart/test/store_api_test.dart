@@ -562,6 +562,71 @@ void main() {
       },
     );
 
+    Future<HttpServer> unavailable(void Function() hit) async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        hit();
+        await request.drain<void>();
+        request.response
+          ..statusCode = 503
+          ..headers.set('Retry-After', '0');
+        await request.response.close();
+      });
+      return server;
+    }
+
+    test(
+      'an operation whose document turns retries off is sent once whatever max retries and shouldRetry say',
+      tags: ['retries976'],
+      () async {
+        var hits = 0;
+        final server = await unavailable(() => hits++);
+        try {
+          await expectLater(
+            _storeApiFor(server).createAccount(
+              const Account(username: 'u', password: SecretString('p')),
+              CreateAccountOptions(
+                maxRetries: 3,
+                shouldRetry: (retry, byDefault) => true,
+              ),
+            ),
+            throwsA(isA<ApiException>()),
+          );
+          expect(hits, equals(1));
+        } finally {
+          await server.close(force: true);
+        }
+      },
+    );
+
+    test(
+      'the shouldRetry of the per call options decides for that call only',
+      tags: ['retries977'],
+      () async {
+        var hits = 0;
+        final server = await unavailable(() => hits++);
+        try {
+          final api = _storeApiFor(server);
+
+          await expectLater(
+            api.getBySwatch(
+              Swatch.blue,
+              GetBySwatchOptions(shouldRetry: (retry, byDefault) => false),
+            ),
+            throwsA(isA<ApiException>()),
+          );
+          expect(hits, equals(1));
+          await expectLater(
+            api.getBySwatch(Swatch.blue, null),
+            throwsA(isA<ApiException>()),
+          );
+          expect(hits, equals(4));
+        } finally {
+          await server.close(force: true);
+        }
+      },
+    );
+
     test(
       'test get order by tracking id puts the lowercase uuid in the path',
       tags: ['operations124'],

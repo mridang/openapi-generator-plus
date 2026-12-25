@@ -15,14 +15,14 @@ class OperationProseTest {
     @Test
     void theOptionsSentenceNamesTheParametersOnlyWhenThereAreSome() {
         assertEquals(
-                "The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.",
+                "The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.",
                 OperationProse.options(false));
         assertEquals(
                 "The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw"
-                        + " query, raw body, omitted headers and request URL.",
+                        + " query, raw body, omitted headers, request URL and retry decision.",
                 OperationProse.options(true));
         assertEquals(
-                "The per-call timeout, retry count, headers, raw query, raw body and omitted headers, sent with every"
+                "The per-call timeout, retry count, headers, raw query, raw body, omitted headers and retry decision, sent with every"
                         + " page, and the request URL of the first page.",
                 OperationProse.pageOptions(false));
     }

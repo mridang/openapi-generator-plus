@@ -127,8 +127,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Create an adoption request Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    *
    * @param adoption (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Adoption}
    * @throws ApiException if fails to make API call
    */
@@ -141,8 +141,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Create an adoption request, with its status code, headers and body.
    *
    * @param adoption (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Adoption}
    * @throws ApiException if fails to make API call
    */
@@ -171,6 +171,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -198,7 +200,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -244,7 +247,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Finds Pets by status
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -263,7 +266,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Finds Pets by status, with its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -327,6 +330,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -353,7 +358,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Deprecated
@@ -402,7 +408,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code AdoptionResult}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -417,7 +423,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers, raw query, raw body, omitted headers and request URL.
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code AdoptionResult}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -468,6 +474,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -496,7 +504,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   @Override
@@ -544,8 +553,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -560,8 +569,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
-   *     and request URL.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -602,6 +611,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -628,7 +639,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         callRawQuery,
         callRawBody,
         callOmitHeaders,
-        callRequestUrl);
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**

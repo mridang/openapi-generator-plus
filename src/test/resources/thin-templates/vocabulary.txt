@@ -366,6 +366,7 @@ collection vendorExtensions.decided.variants
 collection vendorExtensions.cs.integerEnums
 collection vendorExtensions.cs.textEnums
 collection vendorExtensions.cs.derivedVariants
+collection vendorExtensions.cs.matches
 collection vendorExtensions.cs.variantRows
 collection typeTexts
 collection vendorExtensions.cs.inheritedDefaults
@@ -1050,6 +1051,7 @@ collection ktUnionMappings
 collection ktModelMappings
 collection ktPlainMappings
 collection ktMemberDocs
+collection ktMatches
 collection ktMembers
 collection ktNamedLinkDocs
 collection ktNestedEnums
@@ -1995,6 +1997,7 @@ collection vendorExtensions.rubyOp.consumes
 collection vendorExtensions.rubyOp.produces
 collection vendorExtensions.rubyOp.prefixes
 collection vendorExtensions.rubyOp.rawBodies
+collection vendorExtensions.rubyOp.maxRetriesArgument
 collection vendorExtensions.rubyOp.recordSeparators
 collection vendorExtensions.rubyOp.typedErrorBlocks
 collection vendorExtensions.rubyOp.errorSchemas
@@ -2370,6 +2373,10 @@ collection vendorExtensions.decided.paramLines.objectPairsNote
 collection vendorExtensions.cs.dispatches
 collection vendorExtensions.cs.trials
 collection vendorExtensions.javaModel.dispatches
+collection vendorExtensions.javaModel.matches
+collection vendorExtensions.dartModel.matches
+collection vendorExtensions.rust.matches
+collection matchCases
 collection vendorExtensions.javaModel.trials
 collection queryStringValue
 collection queryStrings
@@ -2617,6 +2624,7 @@ collection vendorExtensions.py.extensionSpacing
 collection vendorExtensions.py.formBodyBlocks
 collection vendorExtensions.py.itemsFromBodyArgument
 collection vendorExtensions.py.itemsFromPropertyLambda
+collection vendorExtensions.py.maxRetriesArgument
 collection vendorExtensions.py.pageHasMoreLambda
 collection vendorExtensions.py.pageOptionsDefault
 collection vendorExtensions.py.pageOptionsRequired

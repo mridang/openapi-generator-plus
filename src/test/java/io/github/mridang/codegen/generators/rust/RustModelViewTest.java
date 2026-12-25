@@ -325,4 +325,30 @@ class RustModelViewTest {
         assertEquals(NO, new RustModelView(model, new DocText(RustModelDescriptor.DESCRIPTOR))
                 .discriminatorErrorBlock());
     }
+
+    @Test
+    void aUnionHasOneMatchCasePerVariantAndAnObjectHasNone() {
+        final List<Map<String, Object>> matches =
+                view(io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf(null, string(null), io.github.mridang.codegen.generators.helpers.ModelFixtures.array(string(null)))).matches();
+        assertEquals(1, matches.size());
+        final List<Map<String, Object>> cases = (List<Map<String, Object>>) matches.getFirst().get("matchCases");
+        assertEquals(List.of("String", "Vec<String>"), cases.stream().map(row -> row.get("typeText")).toList());
+        assertEquals(List.of("on_string", "on_vec_string"), cases.stream().map(row -> row.get("handler")).toList());
+        assertEquals(List.of(), view(struct(string(null))).matches());
+    }
+
+    @Test
+    void theClosureOfABoxedVariantIsGivenTheValueInsideTheBox() {
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Tree", io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf(null, string(null), ref("Node")));
+        components.put("Node", struct(ref("Tree")));
+        model.vendorExtensions.put("decided", SharedModelGenerator
+                .generate(components, RustModelDescriptor.DESCRIPTOR)
+                .models()
+                .get(ModelId.of("Tree")));
+        final RustModelView view = new RustModelView(model, new DocText(RustModelDescriptor.DESCRIPTOR));
+        assertEquals("Box<Node>", view.decodedVariants().get(1).get("typeText"));
+        final List<Map<String, Object>> cases = (List<Map<String, Object>>) view.matches().getFirst().get("matchCases");
+        assertEquals(List.of("String", "Node"), cases.stream().map(row -> row.get("typeText")).toList());
+    }
 }

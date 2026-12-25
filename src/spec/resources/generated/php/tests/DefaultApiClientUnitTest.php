@@ -2844,6 +2844,112 @@ test('a Retry-After-Ms header in milliseconds wins over Retry-After', function (
     expect($pausesFor(['X-Other' => '1']))->toBe([0.5]);
 })->group('retries065');
 
+/**
+ * How often a call whose every attempt has the same outcome is sent, buffered and streamed alike.
+ *
+ * @param (\Closure(\PetstoreClient\RetryInfo, bool): bool)|null $shouldRetry
+ */
+function sendsWith(string $method, int|\Throwable $outcome, ?\Closure $shouldRetry): int
+{
+    $sends = [];
+    foreach (['sendWithRetries', 'sendStreamingWithRetries'] as $send) {
+        /** @var \ArrayObject<int, string> $log */
+        $log = new \ArrayObject();
+        $client = retryTestClient([$outcome], null, $log);
+        try {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            $client->$send($method, 'http://example.com/flaky', static fn (): array => [], null, shouldRetry: $shouldRetry);
+        } catch (\PetstoreClient\Errors\NetworkException) {
+            /* The last failure of a dropped connection; only the number of requests matters. */
+        }
+        $sends[] = count($log);
+    }
+    expect($sends[1])->toBe($sends[0]);
+
+    return $sends[0];
+}
+
+test('a shouldRetry that answers false stops a retry the SDK would make', function (): void {
+    expect(sendsWith('GET', 503, static fn (): bool => false))->toBe(1);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(sendsWith('GET', 503, static fn (\PetstoreClient\RetryInfo $retry, bool $byDefault): bool => $byDefault))->toBe(3);
+})->group('retries971');
+
+test('a shouldRetry that answers true retries a status the SDK would not up to max retries', function (): void {
+    expect(sendsWith('POST', 423, static fn (): bool => true))->toBe(3);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(sendsWith('POST', 423, static fn (\PetstoreClient\RetryInfo $retry, bool $byDefault): bool => $byDefault))->toBe(1);
+})->group('retries972');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left', function (): void {
+    foreach (
+        [
+            503 => [[1, 503, true, null], [2, 503, true, null]],
+            404 => [[1, 404, false, null], [2, 404, false, null]],
+            401 => [],
+            304 => [],
+            200 => [],
+        ] as $status => $expected
+    ) {
+        /** @var \ArrayObject<int, array{int, int, bool, \Throwable|null}> $asked */
+        $asked = new \ArrayObject();
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        sendsWith('GET', $status, static function (\PetstoreClient\RetryInfo $retry, bool $byDefault) use ($asked): bool {
+            $asked[] = [$retry->attempt, $retry->statusCode, $byDefault, $retry->error];
+
+            return true;
+        });
+        /* Once for the buffered call and once for the streamed one. */
+        expect($asked->getArrayCopy())->toBe([...$expected, ...$expected]);
+    }
+})->group('retries973');
+
+test('a shouldRetry can retry a dropped connection of a POST which the SDK does not retry', function (): void {
+    $reset = new \Symfony\Component\HttpClient\Exception\TransportException('Connection reset by peer');
+    /** @var \ArrayObject<int, array{int, bool, bool}> $asked */
+    $asked = new \ArrayObject();
+
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $sends = sendsWith('POST', $reset, static function (\PetstoreClient\RetryInfo $retry, bool $byDefault) use ($asked): bool {
+        $asked[] = [
+            $retry->statusCode,
+            $retry->error instanceof \PetstoreClient\Errors\NetworkException,
+            $byDefault,
+        ];
+
+        return true;
+    });
+
+    expect($sends)->toBe(3);
+    expect($asked->getArrayCopy())->toBe(array_fill(0, 4, [0, true, false]));
+    expect(sendsWith('POST', $reset, null))->toBe(1);
+})->group('retries974');
+
+test('an error that shouldRetry throws ends the call and reaches the caller', function (): void {
+    $error = new \DomainException('no decision');
+    foreach (['sendWithRetries', 'sendStreamingWithRetries'] as $send) {
+        /** @var \ArrayObject<int, string> $log */
+        $log = new \ArrayObject();
+        $client = retryTestClient([503], null, $log);
+        $caught = null;
+        try {
+            $client->$send(
+                'GET',
+                'http://example.com/flaky',
+                static fn (): array => [],
+                null,
+                shouldRetry: static fn (): bool => throw $error
+            );
+        } catch (\DomainException $thrown) {
+            $caught = $thrown;
+        }
+        expect($caught)->toBe($error);
+        expect(count($log))->toBe(1);
+        expect($client->pauses)->toBe([]);
+    }
+})->group('retries975');
+
 test('the retries never extend the end to end timeout', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();

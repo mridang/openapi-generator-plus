@@ -69,7 +69,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
   });
 
   /// Reports that the service is up, with a body that names no model
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -142,6 +142,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -161,7 +162,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
   }
 
   /// Probes one component, whose path parameter is an inline union with no schema name
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -265,6 +266,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,

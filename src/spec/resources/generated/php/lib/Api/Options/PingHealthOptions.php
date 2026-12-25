@@ -45,6 +45,13 @@ class PingHealthOptions
      * phpcs:ignore Generic.Files.LineLength.TooLong
      *                                client is sent only when the URL has the origin (scheme, host and port) of the base
      *                                URL. On a Pages method the URL is the first page.
+     * @param (\Closure(\PetstoreClient\RetryInfo, bool): bool)|null $shouldRetry Decides for this call only whether a
+     *                                           failed attempt is sent again. It is asked before each retry that is
+     *                                           still possible, with the attempt that failed and whether the SDK would
+     *                                           retry it by its own rule, and its answer decides: false stops, true
+     *                                           retries. It is not asked when no retry is left, when the body can be
+     *                                           sent only once, when the timeout leaves no time for the wait, or after
+     *                                           a timeout or a 401. What it throws ends the call.
      */
     public function __construct(
         public readonly ?int $timeout = null,
@@ -55,6 +62,7 @@ class PingHealthOptions
         public readonly ?\PetstoreClient\CancellationToken $cancellationToken = null,
         public readonly ?array $omitHeaders = null,
         public readonly ?string $requestUrl = null,
+        public readonly ?\Closure $shouldRetry = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {
             throw new \InvalidArgumentException(

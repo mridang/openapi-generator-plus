@@ -74,6 +74,9 @@ public abstract record {{classname}}
             global::{{packageName}}.ObjectSerializer.WriteJson(writer, value, value.GetType(), options);
         }
     }
+{{#vendorExtensions.cs.matches}}
+{{>models/union_match}}
+{{/vendorExtensions.cs.matches}}
 }
 {{/vendorExtensions.cs.when.discriminated}}
 {{#vendorExtensions.cs.when.undiscriminated}}
@@ -106,6 +109,9 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
         return ActualInstance is {{{patternText}}} variant ? variant : null;
     }
 {{/vendorExtensions.cs.variantRows}}
+{{#vendorExtensions.cs.matches}}
+{{>models/union_match}}
+{{/vendorExtensions.cs.matches}}
 
     bool global::{{packageName}}.IOneOfWrapper.HoldsVariant =>
         false

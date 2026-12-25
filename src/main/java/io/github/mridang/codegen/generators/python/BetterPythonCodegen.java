@@ -1288,10 +1288,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final Map<String, Object> context = options.context();
         final ImportPlanner.Plan plan = planImportsOf(
                 optionsParams.stream().map(p -> p.dataType).toList());
-        /* The template prints the per-call settings, which are Optional, a Mapping, an Any and a Sequence (F827, D405, D961). */
+        /* The template prints the per-call settings, which are Optional, a Mapping, an Any, a Sequence and a Callable
+         * (F827, D405, D961, D1101). */
         final List<String> imports = new ArrayList<>(plan.lines());
         imports.add("from dataclasses import dataclass");
-        imports.add("from typing import Any, Mapping, Optional, Sequence");
+        imports.add("from typing import Any, Callable, Mapping, Optional, Sequence");
         context.put("imports", mergeImports(imports));
         for (int i = 0; i < optionsParams.size(); i++) {
             completeOptionsRow(options.rows().get(i));

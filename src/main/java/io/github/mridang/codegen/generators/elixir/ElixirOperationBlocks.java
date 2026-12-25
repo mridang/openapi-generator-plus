@@ -32,7 +32,7 @@ public final class ElixirOperationBlocks {
 
     /** The per-call settings that every operation takes, as the signature lists them. */
     private static final String CALL_KEYS = ":timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, "
-            + ":request_url, :cancellation_token";
+            + ":request_url, :cancellation_token, :should_retry";
 
     private final CodegenOperation op;
     private final DecidedOperationView view;
@@ -298,6 +298,11 @@ public final class ElixirOperationBlocks {
 
     public boolean binaryStreams() {
         return isSet(decorators.get("streamsAny"));
+    }
+
+    /** What the per-call settings are piped into: no retry when the document turns the retries off, else nothing. */
+    public String retrySwitch() {
+        return view.callNeverRetries() ? " |> Keyword.put(:max_retries, 0)" : "";
     }
 
     public String callOptions() {

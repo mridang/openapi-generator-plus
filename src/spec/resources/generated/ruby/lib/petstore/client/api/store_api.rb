@@ -36,7 +36,7 @@ module Petstore::Client
       end
 
       # Audit the shelves, answering with the slots or with a task that was accepted
-      # @param options [AuditShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [AuditShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [AuditShelvesResponse]
       # @raise [ApiException] if fails to make API call
       def audit_shelves(options = nil)
@@ -69,7 +69,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [AuditShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [AuditShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def audit_shelves_with_streaming_response(options = nil)
@@ -81,7 +81,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [AuditShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [AuditShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def audit_shelves_as_request(options = nil)
@@ -118,7 +118,7 @@ module Petstore::Client
       private :audit_shelves_call_description
 
       # Checks the ticket audit log
-      # @param options [Auditr153Options] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [Auditr153Options] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def auditr153(options = nil)
@@ -137,7 +137,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [Auditr153Options] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [Auditr153Options] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def auditr153_as_request(options = nil)
@@ -174,7 +174,7 @@ module Petstore::Client
       private :auditr153_call_description
 
       # Count the shelves, answering with the counts or with a task that was accepted
-      # @param options [CountShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [CountShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [CountShelvesResponse]
       # @raise [ApiException] if fails to make API call
       def count_shelves(options = nil)
@@ -207,7 +207,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [CountShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [CountShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def count_shelves_with_streaming_response(options = nil)
@@ -219,7 +219,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [CountShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [CountShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def count_shelves_as_request(options = nil)
@@ -257,7 +257,7 @@ module Petstore::Client
 
       # Create an account
       # @param account [Account] (required)
-      # @param options [CreateAccountOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [CreateAccountOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Account]
       # @raise [ApiException] if fails to make API call
       def create_account(account, options = nil)
@@ -291,7 +291,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param account [Account] (required)
-      # @param options [CreateAccountOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [CreateAccountOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def create_account_with_streaming_response(account, options = nil)
@@ -304,7 +304,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param account [Account] (required)
-      # @param options [CreateAccountOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [CreateAccountOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def create_account_as_request(account, options = nil)
@@ -344,6 +344,7 @@ module Petstore::Client
               operation_id: 'StoreApi.create_account',
               spec_operation_id: 'createAccount',
               url_template: '/store/account',
+              max_retries: 0,
               request_options: options
             }
           )
@@ -353,7 +354,7 @@ module Petstore::Client
 
       # Delete purchase order by ID
       # @param order_id [Integer] ID of the order to delete (required)
-      # @param options [DeleteOrderOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [DeleteOrderOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -377,7 +378,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param order_id [Integer] ID of the order to delete (required)
-      # @param options [DeleteOrderOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [DeleteOrderOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def delete_order_as_request(order_id, options = nil)
@@ -420,7 +421,7 @@ module Petstore::Client
       private :delete_order_call_description
 
       # Exports every order as JSON Lines, with an item schema beside the array schema
-      # @param options [ExportOrderLinesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ExportOrderLinesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [JsonLinesStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -438,7 +439,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ExportOrderLinesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ExportOrderLinesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
@@ -476,7 +477,7 @@ module Petstore::Client
       private :export_order_lines_call_description
 
       # Exports every order as a multipart/mixed body, one order per part
-      # @param options [ExportOrderPartsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ExportOrderPartsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [JsonLinesStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -494,7 +495,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ExportOrderPartsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ExportOrderPartsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
@@ -532,7 +533,7 @@ module Petstore::Client
       private :export_order_parts_call_description
 
       # Exports every order as JSON Lines
-      # @param options [ExportOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ExportOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [JsonLinesStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -550,7 +551,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ExportOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ExportOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
@@ -588,7 +589,7 @@ module Petstore::Client
       private :export_orders_call_description
 
       # Exports every order as a JSON text sequence
-      # @param options [ExportOrdersSequenceOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ExportOrdersSequenceOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [JsonLinesStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -606,7 +607,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ExportOrdersSequenceOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ExportOrdersSequenceOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
@@ -644,7 +645,7 @@ module Petstore::Client
       private :export_orders_sequence_call_description
 
       # Export the shelves, answering with the file or with the receipt of an export that was accepted
-      # @param options [ExportShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ExportShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ExportShelvesResponse]
       # @raise [ApiException] if fails to make API call
       def export_shelves(options = nil)
@@ -677,7 +678,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [ExportShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ExportShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def export_shelves_with_streaming_response(options = nil)
@@ -689,7 +690,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ExportShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ExportShelvesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def export_shelves_as_request(options = nil)
@@ -726,7 +727,7 @@ module Petstore::Client
       private :export_shelves_call_description
 
       # Returns the latest order change, or streams the changes as server-sent events
-      # @param options [FollowOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [FollowOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Order]
       # @raise [ApiException] if fails to make API call
       def follow_orders(options = nil)
@@ -759,7 +760,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [FollowOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [FollowOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def follow_orders_with_streaming_response(options = nil)
@@ -771,7 +772,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [FollowOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [FollowOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def follow_orders_as_request(options = nil)
@@ -808,7 +809,7 @@ module Petstore::Client
       private :follow_orders_call_description
 
       # Returns the latest order change, or streams the changes as server-sent events
-      # @param options [FollowOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [FollowOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [SseStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -827,7 +828,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [FollowOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [FollowOrdersOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
@@ -866,7 +867,7 @@ module Petstore::Client
 
       # Read the audit trail, which needs a bearer token and an API key together
       # One security requirement that names two schemes, so a request carries both credentials.
-      # @param options [GetAuditTrailOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetAuditTrailOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ApiResponse]
       # @raise [ApiException] if fails to make API call
       def get_audit_trail(options = nil)
@@ -899,7 +900,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetAuditTrailOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetAuditTrailOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_audit_trail_with_streaming_response(options = nil)
@@ -911,7 +912,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetAuditTrailOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetAuditTrailOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_audit_trail_as_request(options = nil)
@@ -949,7 +950,7 @@ module Petstore::Client
 
       # Echoes a swatch supplied via path, query and header parameters.
       # @param path_swatch [Swatch] (required)
-      # @param options [GetBySwatchOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetBySwatchOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Category]
       # @raise [ApiException] if fails to make API call
       def get_by_swatch(path_swatch, options = nil)
@@ -983,7 +984,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param path_swatch [Swatch] (required)
-      # @param options [GetBySwatchOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetBySwatchOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_by_swatch_with_streaming_response(path_swatch, options = nil)
@@ -996,7 +997,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param path_swatch [Swatch] (required)
-      # @param options [GetBySwatchOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetBySwatchOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_by_swatch_as_request(path_swatch, options = nil)
@@ -1048,7 +1049,7 @@ module Petstore::Client
       private :get_by_swatch_call_description
 
       # Returns a model exercising schema defaults on deserialize.
-      # @param options [GetDefaultsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetDefaultsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Defaults]
       # @raise [ApiException] if fails to make API call
       def get_defaults(options = nil)
@@ -1081,7 +1082,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetDefaultsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetDefaultsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_defaults_with_streaming_response(options = nil)
@@ -1093,7 +1094,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetDefaultsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetDefaultsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_defaults_as_request(options = nil)
@@ -1130,7 +1131,7 @@ module Petstore::Client
       private :get_defaults_call_description
 
       # Returns a department (mutual-recursion codegen fixture).
-      # @param options [GetDepartmentOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetDepartmentOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Department]
       # @raise [ApiException] if fails to make API call
       def get_department(options = nil)
@@ -1163,7 +1164,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetDepartmentOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetDepartmentOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_department_with_streaming_response(options = nil)
@@ -1175,7 +1176,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetDepartmentOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetDepartmentOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_department_as_request(options = nil)
@@ -1212,7 +1213,7 @@ module Petstore::Client
       private :get_department_call_description
 
       # Returns categories grouped into an array of string-keyed maps.
-      # @param options [GetGroupedCategoriesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetGroupedCategoriesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Array<Hash<String, Category>>]
       # @raise [ApiException] if fails to make API call
       def get_grouped_categories(options = nil)
@@ -1245,7 +1246,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetGroupedCategoriesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetGroupedCategoriesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_grouped_categories_with_streaming_response(options = nil)
@@ -1257,7 +1258,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetGroupedCategoriesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetGroupedCategoriesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_grouped_categories_as_request(options = nil)
@@ -1294,7 +1295,7 @@ module Petstore::Client
       private :get_grouped_categories_call_description
 
       # Returns pet inventories by status
-      # @param options [GetInventoryOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetInventoryOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Hash<String, Integer>]
       # @raise [ApiException] if fails to make API call
       def get_inventory(options = nil)
@@ -1327,7 +1328,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetInventoryOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetInventoryOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_inventory_with_streaming_response(options = nil)
@@ -1339,7 +1340,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetInventoryOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetInventoryOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_inventory_as_request(options = nil)
@@ -1379,7 +1380,7 @@ module Petstore::Client
       # The query parameter has the wire name of a path parameter, and the path parameter is named path.
       # @param account_id [String] (required)
       # @param path_param [String] (required)
-      # @param options [GetLedgerEntryOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetLedgerEntryOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ApiResponse]
       # @raise [ApiException] if fails to make API call
       def get_ledger_entry(account_id, path_param, options = nil)
@@ -1414,7 +1415,7 @@ module Petstore::Client
       #
       # @param account_id [String] (required)
       # @param path_param [String] (required)
-      # @param options [GetLedgerEntryOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetLedgerEntryOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_ledger_entry_with_streaming_response(account_id, path_param, options = nil)
@@ -1428,7 +1429,7 @@ module Petstore::Client
       #
       # @param account_id [String] (required)
       # @param path_param [String] (required)
-      # @param options [GetLedgerEntryOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetLedgerEntryOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_ledger_entry_as_request(account_id, path_param, options = nil)
@@ -1495,7 +1496,7 @@ module Petstore::Client
       private :get_ledger_entry_call_description
 
       # Returns a matrix as an array of integer arrays.
-      # @param options [GetMatrixOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetMatrixOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Array<Array<Integer>>]
       # @raise [ApiException] if fails to make API call
       def get_matrix(options = nil)
@@ -1528,7 +1529,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetMatrixOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetMatrixOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_matrix_with_streaming_response(options = nil)
@@ -1540,7 +1541,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetMatrixOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetMatrixOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_matrix_as_request(options = nil)
@@ -1579,7 +1580,7 @@ module Petstore::Client
       # Reads a memo from the server its path declares
       # @param memo_id [String] The memo to address (required)
       # Example for +memo_id+ — Example: m1
-      # @param options [GetMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param server [Object, nil] The server to send the request to, or nil for the default.
       #
       # Response 200 example: A short memo
@@ -1624,7 +1625,7 @@ module Petstore::Client
       #
       # @param memo_id [String] The memo to address (required)
       # Example for +memo_id+ — Example: m1
-      # @param options [GetMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param server [Object, nil] The server to send the request to, or nil for the default.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
@@ -1641,7 +1642,7 @@ module Petstore::Client
       #
       # @param memo_id [String] The memo to address (required)
       # Example for +memo_id+ — Example: m1
-      # @param options [GetMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param server [Object, nil] The server to send the request to, or nil for the default.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
@@ -1694,7 +1695,7 @@ module Petstore::Client
       private :get_memo_call_description
 
       # Reads one exact decimal as the whole response body.
-      # @param options [GetNativeAmountOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetNativeAmountOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BigDecimal]
       # @raise [ApiException] if fails to make API call
       def get_native_amount(options = nil)
@@ -1727,7 +1728,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetNativeAmountOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetNativeAmountOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_native_amount_with_streaming_response(options = nil)
@@ -1739,7 +1740,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetNativeAmountOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetNativeAmountOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_native_amount_as_request(options = nil)
@@ -1776,7 +1777,7 @@ module Petstore::Client
       private :get_native_amount_call_description
 
       # Reads values of the formats the SDKs type natively.
-      # @param options [GetNativeValuesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetNativeValuesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [NativeValues]
       # @raise [ApiException] if fails to make API call
       def get_native_values(options = nil)
@@ -1809,7 +1810,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetNativeValuesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetNativeValuesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_native_values_with_streaming_response(options = nil)
@@ -1821,7 +1822,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetNativeValuesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetNativeValuesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_native_values_as_request(options = nil)
@@ -1900,7 +1901,7 @@ module Petstore::Client
 
       # Find purchase order by ID
       # @param order_id [Integer] ID of order to return (required)
-      # @param options [GetOrderByIdOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetOrderByIdOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Order]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1938,7 +1939,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param order_id [Integer] ID of order to return (required)
-      # @param options [GetOrderByIdOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetOrderByIdOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1953,7 +1954,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param order_id [Integer] ID of order to return (required)
-      # @param options [GetOrderByIdOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetOrderByIdOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_order_by_id_as_request(order_id, options = nil)
@@ -1997,7 +1998,7 @@ module Petstore::Client
 
       # Find purchase order by tracking id
       # @param tracking_id [String] (required)
-      # @param options [GetOrderByTrackingIdOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetOrderByTrackingIdOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Order]
       # @raise [ApiException] if fails to make API call
       def get_order_by_tracking_id(tracking_id, options)
@@ -2031,7 +2032,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param tracking_id [String] (required)
-      # @param options [GetOrderByTrackingIdOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetOrderByTrackingIdOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_order_by_tracking_id_with_streaming_response(tracking_id, options)
@@ -2044,7 +2045,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param tracking_id [String] (required)
-      # @param options [GetOrderByTrackingIdOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetOrderByTrackingIdOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_order_by_tracking_id_as_request(tracking_id, options)
@@ -2123,7 +2124,7 @@ module Petstore::Client
       private :get_order_by_tracking_id_call_description
 
       # Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-      # @param options [GetStockItemOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetStockItemOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [StockItem]
       # @raise [ApiException] if fails to make API call
       def get_stock_item(options = nil)
@@ -2156,7 +2157,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetStockItemOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetStockItemOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_stock_item_with_streaming_response(options = nil)
@@ -2168,7 +2169,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetStockItemOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetStockItemOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_stock_item_as_request(options = nil)
@@ -2213,7 +2214,7 @@ module Petstore::Client
       private :get_stock_item_call_description
 
       # Returns a bare enum (value-type response codegen fixture).
-      # @param options [GetSwatchOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetSwatchOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Swatch]
       # @raise [ApiException] if fails to make API call
       def get_swatch(options = nil)
@@ -2246,7 +2247,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetSwatchOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetSwatchOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_swatch_with_streaming_response(options = nil)
@@ -2258,7 +2259,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetSwatchOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetSwatchOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_swatch_as_request(options = nil)
@@ -2295,7 +2296,7 @@ module Petstore::Client
       private :get_swatch_call_description
 
       # Returns swatches grouped as an array of string-keyed enum maps.
-      # @param options [GetSwatchGroupsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetSwatchGroupsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Array<Hash<String, Swatch>>]
       # @raise [ApiException] if fails to make API call
       def get_swatch_groups(options = nil)
@@ -2328,7 +2329,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetSwatchGroupsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetSwatchGroupsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_swatch_groups_with_streaming_response(options = nil)
@@ -2340,7 +2341,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetSwatchGroupsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetSwatchGroupsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_swatch_groups_as_request(options = nil)
@@ -2377,7 +2378,7 @@ module Petstore::Client
       private :get_swatch_groups_call_description
 
       # Returns timestamps grouped as an array of string-keyed maps.
-      # @param options [GetTimestampGroupsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetTimestampGroupsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Array<Hash<String, Time>>]
       # @raise [ApiException] if fails to make API call
       def get_timestamp_groups(options = nil)
@@ -2410,7 +2411,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetTimestampGroupsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetTimestampGroupsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_timestamp_groups_with_streaming_response(options = nil)
@@ -2422,7 +2423,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetTimestampGroupsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetTimestampGroupsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_timestamp_groups_as_request(options = nil)
@@ -2459,7 +2460,7 @@ module Petstore::Client
       private :get_timestamp_groups_call_description
 
       # Returns a self-referential tree (recursive-type codegen fixture)
-      # @param options [GetTreeOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetTreeOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [TreeNode]
       # @raise [ApiException] if fails to make API call
       def get_tree(options = nil)
@@ -2492,7 +2493,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetTreeOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetTreeOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_tree_with_streaming_response(options = nil)
@@ -2504,7 +2505,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetTreeOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetTreeOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_tree_as_request(options = nil)
@@ -2542,7 +2543,7 @@ module Petstore::Client
 
       # Reads a workspace
       # @param quote [String] (required)
-      # @param options [GetWorkspaceOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetWorkspaceOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       #
       # Response 200 example: Example
       # <tt>{"accept":"*/*"}</tt>
@@ -2579,7 +2580,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param quote [String] (required)
-      # @param options [GetWorkspaceOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetWorkspaceOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_workspace_with_streaming_response(quote, options)
@@ -2592,7 +2593,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param quote [String] (required)
-      # @param options [GetWorkspaceOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [GetWorkspaceOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_workspace_as_request(quote, options)
@@ -2650,7 +2651,7 @@ module Petstore::Client
       # Revisions of one memo, read and changed with the less common HTTP methods.
       # @param memo_id [String] The memo whose revisions are read or changed (required)
       # Example for +memo_id+ — Example: m1
-      # @param options [HeadMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [HeadMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def head_memo(memo_id, options = nil)
@@ -2671,7 +2672,7 @@ module Petstore::Client
       #
       # @param memo_id [String] The memo whose revisions are read or changed (required)
       # Example for +memo_id+ — Example: m1
-      # @param options [HeadMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [HeadMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def head_memo_as_request(memo_id, options = nil)
@@ -2719,7 +2720,7 @@ module Petstore::Client
       private :head_memo_call_description
 
       # Reads a list of exact decimals as the whole response body.
-      # @param options [ListNativeAmountsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ListNativeAmountsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Array<BigDecimal>]
       # @raise [ApiException] if fails to make API call
       def list_native_amounts(options = nil)
@@ -2752,7 +2753,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [ListNativeAmountsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ListNativeAmountsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def list_native_amounts_with_streaming_response(options = nil)
@@ -2764,7 +2765,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ListNativeAmountsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ListNativeAmountsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def list_native_amounts_as_request(options = nil)
@@ -2801,7 +2802,7 @@ module Petstore::Client
       private :list_native_amounts_call_description
 
       # Looks an account up by a password-formatted query and header value
-      # @param options [LookupAccountOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [LookupAccountOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Account]
       # @raise [ApiException] if fails to make API call
       def lookup_account(options)
@@ -2834,7 +2835,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [LookupAccountOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [LookupAccountOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def lookup_account_with_streaming_response(options)
@@ -2846,7 +2847,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [LookupAccountOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [LookupAccountOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def lookup_account_as_request(options)
@@ -2905,7 +2906,7 @@ module Petstore::Client
       # Revisions of one memo, read and changed with the less common HTTP methods.
       # @param memo_id [String] The memo whose revisions are read or changed (required)
       # Example for +memo_id+ — Example: m1
-      # @param options [OptionsMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [OptionsMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def options_memo(memo_id, options = nil)
@@ -2926,7 +2927,7 @@ module Petstore::Client
       #
       # @param memo_id [String] The memo whose revisions are read or changed (required)
       # Example for +memo_id+ — Example: m1
-      # @param options [OptionsMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [OptionsMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def options_memo_as_request(memo_id, options = nil)
@@ -2978,7 +2979,7 @@ module Petstore::Client
       # @param memo_id [String] The memo whose revisions are read or changed (required)
       # Example for +memo_id+ — Example: m1
       # @param memo [Memo] The fields of the memo to change (required)
-      # @param options [PatchMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [PatchMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       #
       # Request body example: A short memo
       # <tt>{"memoId":"m1","text":"Restock on Friday"}</tt>
@@ -3023,7 +3024,7 @@ module Petstore::Client
       # @param memo_id [String] The memo whose revisions are read or changed (required)
       # Example for +memo_id+ — Example: m1
       # @param memo [Memo] The fields of the memo to change (required)
-      # @param options [PatchMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [PatchMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def patch_memo_with_streaming_response(memo_id, memo, options = nil)
@@ -3038,7 +3039,7 @@ module Petstore::Client
       # @param memo_id [String] The memo whose revisions are read or changed (required)
       # Example for +memo_id+ — Example: m1
       # @param memo [Memo] The fields of the memo to change (required)
-      # @param options [PatchMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [PatchMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def patch_memo_as_request(memo_id, memo, options = nil)
@@ -3098,7 +3099,7 @@ module Petstore::Client
 
       # Place an order for a pet
       # @param order [Order] (optional)
-      # @param options [PlaceOrderOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [PlaceOrderOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Order]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -3134,7 +3135,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param order [Order] (optional)
-      # @param options [PlaceOrderOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [PlaceOrderOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -3148,7 +3149,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param order [Order] (optional)
-      # @param options [PlaceOrderOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [PlaceOrderOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def place_order_as_request(order = nil, options = nil)
@@ -3191,7 +3192,7 @@ module Petstore::Client
       private :place_order_call_description
 
       # Plan the shelves
-      # @param options [PlanShelvesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [PlanShelvesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [File2]
       # @raise [ApiException] if fails to make API call
       def plan_shelves(options)
@@ -3224,7 +3225,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [PlanShelvesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [PlanShelvesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def plan_shelves_with_streaming_response(options)
@@ -3236,7 +3237,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [PlanShelvesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [PlanShelvesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def plan_shelves_as_request(options)
@@ -3282,7 +3283,7 @@ module Petstore::Client
 
       # Reserve stock, answering with the existing or a new reservation
       # Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-      # @param options [ReserveStockOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ReserveStockOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ReserveStockResponse]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -3317,7 +3318,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [ReserveStockOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ReserveStockOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -3330,7 +3331,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ReserveStockOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [ReserveStockOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def reserve_stock_as_request(options = nil)
@@ -3367,7 +3368,7 @@ module Petstore::Client
       private :reserve_stock_call_description
 
       # Searches the store; exercises content-encoded, Set and time-of-day parameters.
-      # @param options [SearchStoreOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [SearchStoreOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Array<Order>]
       # @raise [ApiException] if fails to make API call
       def search_store(options = nil)
@@ -3400,7 +3401,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [SearchStoreOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [SearchStoreOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def search_store_with_streaming_response(options = nil)
@@ -3412,7 +3413,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [SearchStoreOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [SearchStoreOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def search_store_as_request(options = nil)
@@ -3468,7 +3469,7 @@ module Petstore::Client
 
       # Submit an allowance whose schema uses every validation keyword
       # @param allowance [Allowance] (required)
-      # @param options [SubmitAllowanceOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [SubmitAllowanceOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def submit_allowance(allowance, options = nil)
@@ -3488,7 +3489,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param allowance [Allowance] (required)
-      # @param options [SubmitAllowanceOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [SubmitAllowanceOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def submit_allowance_as_request(allowance, options = nil)
@@ -3537,7 +3538,7 @@ module Petstore::Client
 
       # Submits a support ticket
       # @param submit_ticket [SubmitTicket] (required)
-      # @param options [SubmitTicketOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [SubmitTicketOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       #
       # Request body example: A ticket that refers to an external schema URL.
       # The first line of the description and its second line.
@@ -3581,7 +3582,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param submit_ticket [SubmitTicket] (required)
-      # @param options [SubmitTicketOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [SubmitTicketOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::AccessRefusalException] on HTTP 403 with a AccessRefusal body
@@ -3597,7 +3598,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param submit_ticket [SubmitTicket] (required)
-      # @param options [SubmitTicketOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [SubmitTicketOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def submit_ticket_as_request(submit_ticket, options = nil)
@@ -3651,7 +3652,7 @@ module Petstore::Client
       private :submit_ticket_call_description
 
       # Submits the last ticket again
-      # @param options [SubmitTicket0Options] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [SubmitTicket0Options] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def submit_ticket_0(options = nil)
@@ -3670,7 +3671,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [SubmitTicket0Options] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [SubmitTicket0Options] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def submit_ticket_0_as_request(options = nil)
@@ -3708,7 +3709,7 @@ module Petstore::Client
 
       # Reads the settings of a ticket
       # @param ticket_code [String] (required)
-      # @param options [TicketsSettingsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [TicketsSettingsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [TicketSettings]
       # @raise [ApiException] if fails to make API call
       def tickets_settings(ticket_code, options = nil)
@@ -3742,7 +3743,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param ticket_code [String] (required)
-      # @param options [TicketsSettingsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [TicketsSettingsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def tickets_settings_with_streaming_response(ticket_code, options = nil)
@@ -3755,7 +3756,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param ticket_code [String] (required)
-      # @param options [TicketsSettingsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [TicketsSettingsOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def tickets_settings_as_request(ticket_code, options = nil)
@@ -3806,7 +3807,7 @@ module Petstore::Client
       # Revisions of one memo, read and changed with the less common HTTP methods.
       # @param memo_id [String] The memo whose revisions are read or changed (required)
       # Example for +memo_id+ — Example: m1
-      # @param options [TraceMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [TraceMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def trace_memo(memo_id, options = nil)
@@ -3827,7 +3828,7 @@ module Petstore::Client
       #
       # @param memo_id [String] The memo whose revisions are read or changed (required)
       # Example for +memo_id+ — Example: m1
-      # @param options [TraceMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [TraceMemoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def trace_memo_as_request(memo_id, options = nil)
@@ -3875,7 +3876,7 @@ module Petstore::Client
       private :trace_memo_call_description
 
       # Streams plain text notices as server-sent events
-      # @param options [WatchNoticesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [WatchNoticesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [SseStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -3894,7 +3895,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [WatchNoticesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [WatchNoticesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
@@ -3932,7 +3933,7 @@ module Petstore::Client
       private :watch_notices_call_description
 
       # Streams order changes as server-sent events whose data is JSON
-      # @param options [WatchOrderEnvelopesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [WatchOrderEnvelopesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [SseStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -3951,7 +3952,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [WatchOrderEnvelopesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [WatchOrderEnvelopesOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
@@ -3989,7 +3990,7 @@ module Petstore::Client
       private :watch_order_envelopes_call_description
 
       # Streams order changes as server-sent events
-      # @param options [WatchOrdersOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [WatchOrdersOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [SseStream] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
@@ -4008,7 +4009,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [WatchOrdersOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @param options [WatchOrdersOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid

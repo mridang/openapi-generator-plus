@@ -556,11 +556,14 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	var budgetDeadline time.Time
 	var callTimeout *time.Duration
 	var callMaxRetries *int
+	var decideRetry func(RetryInfo, bool) bool
 	var callHeaders map[string]string
 	var omitted []string
+	callRawQuery := ""
 	if params.settings != nil {
 		callTimeout, callMaxRetries, callHeaders = params.settings.timeout, params.settings.maxRetries, params.settings.headers
 		omitted = params.settings.omitHeaders
+		decideRetry, callRawQuery = params.settings.shouldRetry, params.settings.rawQuery
 	}
 	/* The path of the full request URL: a relative base URL's path prefix is part of it. */
 	requestPath := requestPathOf(requestURL)
@@ -634,10 +637,9 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			}
 			attemptURL = attemptURL + separator + queryString
 		}
+		attemptURL = withDefaultQuery(attemptURL, callRawQuery, b.config.defaultQueryParams)
 		/* The per-call raw query goes after everything the SDK encoded, as written. */
-		if params.settings != nil {
-			attemptURL = appendRawQuery(attemptURL, params.settings.rawQuery)
-		}
+		attemptURL = appendRawQuery(attemptURL, callRawQuery)
 
 		/* Select headers */
 		_, isMultipart := multipartMediaType(params.contentType)
@@ -876,10 +878,19 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	canReplay = canReplay && !streamBody && !ownAuthorization
 	replayed := false
 	retries := 0
-	notifyRetry := func(delay time.Duration, status int, failure error) {
-		if params.call != nil {
-			params.call.retry(RetryInfo{Attempt: attempt, Delay: delay, StatusCode: status, Error: failure})
+	/* The last word on a retry that is still possible: the WithShouldRetry function of
+	 * the call decides when there is one, and byDefault is the SDK's own answer. The
+	 * hook is told only of a retry that happens. */
+	confirmRetry := func(delay time.Duration, status int, failure error, byDefault bool) bool {
+		info := RetryInfo{Attempt: attempt, Delay: delay, StatusCode: status, Error: failure}
+		/* A 401 is answered by the renewal of the credential and never by the caller (D1101). */
+		if decideRetry != nil && status != http.StatusUnauthorized && !decideRetry(info, byDefault) {
+			return false
 		}
+		if params.call != nil {
+			params.call.retry(info)
+		}
+		return true
 	}
 	var lastFailure error
 	for {
@@ -942,8 +953,10 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		}
 		if err != nil {
 			attachRequestContext(err, params.method, requestPath)
-			if !streamBody && retries < maxRetries && isIdempotentMethod(params.method) && isRetryableTransportError(err) {
-				proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, ResponseHeaders{}, func(delay time.Duration) { notifyRetry(delay, 0, err) })
+			if !streamBody && retries < maxRetries && (decideRetry != nil || isIdempotentMethod(params.method)) && isRetryableTransportError(err) {
+				proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, ResponseHeaders{}, func(delay time.Duration) bool {
+					return confirmRetry(delay, 0, err, isIdempotentMethod(params.method))
+				})
 				if cancelErr != nil {
 					return nil, nil, cancelErr
 				}
@@ -993,8 +1006,11 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			lastFailure = failure
 			continue
 		}
-		if !streamBody && retries < maxRetries && shouldRetry(response.StatusCode, response.Headers) {
-			proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, response.Headers, func(delay time.Duration) { notifyRetry(delay, response.StatusCode, nil) })
+		byDefault := shouldRetry(response.StatusCode, response.Headers)
+		if !streamBody && retries < maxRetries && response.StatusCode >= 400 && (byDefault || (decideRetry != nil && response.StatusCode != http.StatusUnauthorized)) {
+			proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, response.Headers, func(delay time.Duration) bool {
+				return confirmRetry(delay, response.StatusCode, nil, byDefault)
+			})
 			if cancelErr != nil {
 				return nil, nil, cancelErr
 			}
@@ -1240,15 +1256,15 @@ func retryDelay(retries int, headers ResponseHeaders, now time.Time, jitter bool
 // waitBeforeRetry sleeps the retry delay. It reports false, without waiting,
 // when the delay would outlast the budget (budgetDeadline, read from the clock;
 // zero for none), which ends the retries, and returns a cancellation error when
-// the caller cancels the context while it waits. notify, unless it is nil, is
-// told the delay right before the wait starts.
-func waitBeforeRetry(ctx context.Context, clk clock.Clock, budgetDeadline time.Time, jitter bool, retries int, headers ResponseHeaders, notify func(delay time.Duration)) (bool, error) {
+// the caller cancels the context while it waits. confirm, unless it is nil, is
+// given the delay right before the wait starts; its false ends the retries too.
+func waitBeforeRetry(ctx context.Context, clk clock.Clock, budgetDeadline time.Time, jitter bool, retries int, headers ResponseHeaders, confirm func(delay time.Duration) bool) (bool, error) {
 	delay := retryDelay(retries, headers, clk.Now(), jitter)
 	if !budgetDeadline.IsZero() && budgetDeadline.Sub(clk.Now()) <= delay {
 		return false, nil
 	}
-	if notify != nil {
-		notify(delay)
+	if confirm != nil && !confirm(delay) {
+		return false, nil
 	}
 	if err := clk.Sleep(ctx, delay); err != nil {
 		if errors.Is(err, context.DeadlineExceeded) {
@@ -1302,6 +1318,39 @@ func requestQueryValue(value any) (any, bool) {
 		return items, true
 	}
 	return stringify(value), true
+}
+
+// presentQuery returns the query values by name as text, without the nil ones.
+func presentQuery(query map[string]any) map[string]any {
+	present := make(map[string]any, len(query))
+	for name, value := range query {
+		if text, ok := requestQueryValue(value); ok {
+			present[name] = text
+		}
+	}
+	return present
+}
+
+// withDefaultQuery adds the default query parameters of the client to a URL, in
+// name order. One whose name the URL or the raw query of the call already carries
+// is left out, so what the call sends wins.
+func withDefaultQuery(requestURL, rawQuery string, defaults map[string]any) string {
+	if len(defaults) == 0 {
+		return requestURL
+	}
+	_, sentQuery, _ := strings.Cut(requestURL, "?")
+	sent := map[string]bool{}
+	for _, pair := range strings.Split(sentQuery+"&"+rawQuery, "&") {
+		name, _, _ := strings.Cut(pair, "=")
+		sent[name] = true
+	}
+	missing := presentQuery(defaults)
+	for name := range defaults {
+		if sent[name] || sent[encodeQueryValue(name, false)] {
+			delete(missing, name)
+		}
+	}
+	return appendRawQuery(requestURL, buildQueryString(missing))
 }
 
 // atRequestURL applies WithRequestURL to a call: the URL takes the place of the
@@ -1360,7 +1409,7 @@ func credentialAllowed(path, baseURL string, origins []string) bool {
 
 // request sends a request to an endpoint the specification does not describe
 // through the pipeline of a documented call: the authenticator of the client,
-// its default headers, the call hook, retries, redirects, the timeout and the
+// its default headers and query parameters, the call hook, retries, redirects, the timeout and the
 // typed errors of the status. It returns the status, the headers, the raw body
 // and, when the response is JSON and not empty, the decoded value.
 func (b *baseApi) request(ctx context.Context, method, path string, query map[string]any, headers map[string]string, body any, options []RequestOption) (_ *ApiResult[any], callErr error) {
@@ -1377,17 +1426,7 @@ func (b *baseApi) request(ctx context.Context, method, path string, query map[st
 	if !strings.HasPrefix(path, "/") && !strings.HasPrefix(path, "http://") && !strings.HasPrefix(path, "https://") {
 		return nil, ErrInvalidRequestPath
 	}
-	keys := make([]string, 0, len(query))
-	for key := range query {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	queryParams := make(map[string]any, len(query))
-	for _, key := range keys {
-		if value, present := requestQueryValue(query[key]); present {
-			queryParams[key] = value
-		}
-	}
+	queryParams := presentQuery(query)
 	/* The headers of the call win over the default headers like the headers of
 	 * WithHeaders do, which in turn win over them. */
 	merged := make(map[string]string, len(headers))
@@ -1408,7 +1447,6 @@ func (b *baseApi) request(ctx context.Context, method, path string, query map[st
 		operationID: "request",
 		urlTemplate: path,
 		call:        call,
-		order:       keys,
 		method:      upper,
 		path:        path,
 		queryParams: queryParams,

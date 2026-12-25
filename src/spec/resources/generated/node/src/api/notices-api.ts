@@ -102,7 +102,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
    * {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
    * @param options The query, header, form and cookie parameters.
    * @param options.reference  (optional)
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return NoticeAcknowledgement
    * @throws {ApiException} if fails to make API call
    */
@@ -131,7 +131,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
 
   /**
    * Acknowledge a notice, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
   async acknowledgeNoticeWithHttpInfo(
@@ -214,7 +214,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Attach an image to the notice board
    * @param body  (required)
    * @param requestContentType optional request Content-Type; one of image/*. Defaults to the first declared type (application/octet-stream) when omitted.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
   async attachNoticeImage(
@@ -231,7 +231,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
 
   /**
    * Attach an image to the notice board, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
   async attachNoticeImageWithHttpInfo(

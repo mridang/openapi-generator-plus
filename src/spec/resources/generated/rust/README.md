@@ -85,6 +85,8 @@ single-use file part, is never retried, and dropping the future cancels the wait
 apply to the generated operations; a request sent straight through
 `DefaultApiClient` is not retried.
 
+`should_retry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `false` stops, `true` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `max_retries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout or for a 401, which the credential renewal answers. A panic in it unwinds to the caller. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
+
 `TransportOptions::builder().clock(Arc::new(clock))` injects the clock the SDK reads time from and waits on: an `Arc<dyn Clock>` (by default `SystemClock`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions::builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 ### Idempotency key
@@ -251,11 +253,11 @@ A new operation in the API adds a method to the trait, so a fake that implements
 
 Every operation takes an `options` argument (`Option<&...Options>`), including an
 operation with no parameters and no security. Besides the operation's own
-optional parameters it carries seven settings for that one call: `timeout(Duration)` replaces the client's end-to-end timeout (zero is
+optional parameters it carries eight settings for that one call: `timeout(Duration)` replaces the client's end-to-end timeout (zero is
 refused with `ConfigurationException::InvalidTimeout`), `max_retries(u32)` replaces
 its retry budget (`0` turns retries off), `header(name, value)` adds a header
 that wins over the client's default headers and the operation's header
-parameters, `raw_query(&str)` sets query text for the call, `raw_body(Vec<(String, JsonValue)>)` adds fields to the JSON body, and `omit_headers(&[&str])` and `request_url(&str)` are described under Request controls. Authentication headers are applied after the headers.
+parameters, `raw_query(&str)` sets query text for the call, `raw_body(Vec<(String, JsonValue)>)` adds fields to the JSON body, `omit_headers(&[&str])` and `request_url(&str)` are described under Request controls, and `should_retry` under Automatic retries. Authentication headers are applied after the headers.
 `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ### Undocumented fields and endpoints
@@ -585,7 +587,7 @@ When a body fails to decode inside a nested value, the error text ends with the 
 
 ### Operations with several success responses
 
-When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. It is an enum with one variant for each schema, so read it with `match`.
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. It is an enum with one variant for each schema, so read it with `match`. `match_with`, which every `oneOf` and `anyOf` union has, takes one closure per variant and returns the result of the one that holds, so a variant the document gains later is a compile error and not a missed case; an `anyOf` can be built with no variant, so its `match_with` returns a `Result`.
 
 ### Models
 
@@ -616,6 +618,10 @@ W3C `traceparent` of the span that is current when you call the operation; to ha
 ### Configuration and transport options
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
+### Default query parameters
+
+`client.with_default_query_params(params)` (or `Configuration::builder().default_query_params(params)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the OAuth2 token endpoint or the OpenID Connect discovery document.
 
 ### Versioning
 

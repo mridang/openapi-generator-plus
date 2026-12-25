@@ -528,6 +528,72 @@ import Testing
         }
     }
 
+    /// Sends one call with the given decision, buffered or streamed, and returns how often it was sent.
+    private func sends(
+        _ method: String, _ status: Int, streamed: Bool,
+        _ shouldRetry: @escaping @Sendable (RetryInfo, Bool) -> Bool
+    ) async throws -> Int {
+        let server = try scriptedStatuses([status])
+        defer { server.stop() }
+        var params = call(method)
+        params.shouldRetry = shouldRetry
+        let api = try observedApi(server)
+        do {
+            if streamed {
+                try await api.invokeAPIForStream(params).data?.close()
+            } else {
+                _ = try await api.invokeAPI(params)
+            }
+        } catch let error as ApiException {
+            #expect(error.statusCode == status)
+        }
+        return server.requests.count
+    }
+
+    // bhv: retries971
+    @Test("a shouldRetry that answers false stops a retry the SDK would make", arguments: [false, true])
+    func testAShouldRetryThatAnswersFalseStopsARetryTheSDKWouldMake(streamed: Bool) async throws {
+        #expect(try await sends("GET", 503, streamed: streamed) { _, _ in false } == 1)
+        #expect(try await sends("GET", 503, streamed: streamed) { _, byDefault in byDefault } == 3)
+    }
+
+    // bhv: retries972
+    @Test("a shouldRetry that answers true retries a status the SDK would not up to max retries", arguments: [false, true])
+    func testAShouldRetryThatAnswersTrueRetriesAStatusTheSDKWouldNotUpToMaxRetries(streamed: Bool) async throws {
+        #expect(try await sends("POST", 423, streamed: streamed) { _, _ in true } == 3)
+        #expect(try await sends("POST", 423, streamed: streamed) { _, byDefault in byDefault } == 1)
+    }
+
+    // bhv: retries973
+    @Test("a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left")
+    func testAShouldRetryIsGivenEachFailedAttemptAndTheDecisionOfTheSDK() async throws {
+        let asked = LockedValue<[String]>([])
+        for status in [503, 404, 401, 200] {
+            _ = try await sends("GET", status, streamed: false) { retry, byDefault in
+                asked.update { $0.append("\(retry.attempt) \(retry.statusCode) \(byDefault)") }
+                return true
+            }
+        }
+        #expect(asked.get() == ["1 503 true", "2 503 true", "1 404 false", "2 404 false"])
+    }
+
+    // bhv: retries974
+    @Test("a shouldRetry can retry a dropped connection of a POST which the SDK does not retry")
+    func testAShouldRetryCanRetryADroppedConnectionOfAPOSTWhichTheSDKDoesNotRetry() async throws {
+        let server = try LoopbackServer { _, _ in .dropped }
+        defer { server.stop() }
+        let asked = LockedValue<[String]>([])
+        var params = call("POST")
+        params.shouldRetry = { retry, byDefault in
+            asked.update { $0.append("\(retry.statusCode) \(retry.error is NetworkException) \(byDefault)") }
+            return true
+        }
+        let api = try observedApi(server) { $0.maxRetries(1) }
+        await #expect(throws: NetworkException.self) { try await api.invokeAPI(params) }
+        #expect(asked.get() == ["0 true false"])
+        #expect(server.requests.count == 2)
+    }
+
     // bhv: hooks026
     @Test("the observer is told of each retry before its wait with the attempt the wait the status code and the error")
     func testTheObserverIsToldOfEachRetryBeforeItsWaitWithTheAttemptTheWaitTheStatusCodeAndTheError() async throws {
@@ -3284,12 +3350,12 @@ import Testing
     }
 
     /* There is no per-call scheme override: an Options object carries the
-     * timeout, headers, retry limit, raw query, raw body and the operation's parameters only. */
+     * timeout, headers, retry limit, retry decision, raw query, raw body and the operation's parameters only. */
     // bhv: authintegration011
     @Test("has no per call authenticator on any options object")
     func testHasNoPerCallAuthenticatorOnAnyOptionsObject() {
         let labels = Mirror(reflecting: AddPetOptions()).children.compactMap { $0.label }
-        #expect(labels.sorted() == ["headers", "maxRetries", "omitHeaders", "rawBody", "rawQuery", "requestUrl", "timeout"])
+        #expect(labels.sorted() == ["headers", "maxRetries", "omitHeaders", "rawBody", "rawQuery", "requestUrl", "shouldRetry", "timeout"])
         let deleteLabels = Mirror(reflecting: DeletePetOptions()).children.compactMap { $0.label }
         #expect(!deleteLabels.contains("auth"))
     }

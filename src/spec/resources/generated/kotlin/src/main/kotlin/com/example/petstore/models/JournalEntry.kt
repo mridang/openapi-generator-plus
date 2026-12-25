@@ -112,6 +112,25 @@ class JournalEntry(
     /** The first retained [LinesEntry], or null when this union retained none. */
     fun asLinesEntry(): LinesEntry? = matchedInstances.firstOrNull { it is LinesEntry } as? LinesEntry
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onTextEntry called with the held [TextEntry]
+     * @param onLinesEntry called with the held [LinesEntry]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onTextEntry: (TextEntry) -> R,
+        onLinesEntry: (LinesEntry) -> R,
+    ): R {
+        asTextEntry()?.let { return onTextEntry(it) }
+        asLinesEntry()?.let { return onLinesEntry(it) }
+        throw IllegalStateException("The JournalEntry union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [TextEntry] as this union. */
         fun fromTextEntry(value: TextEntry): JournalEntry = JournalEntry(value)

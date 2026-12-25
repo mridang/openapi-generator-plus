@@ -2904,7 +2904,7 @@ describe 'DefaultApiClientUnit' do
   # number), the recorded pauses replace real sleeping, and +envs+ keeps each
   # attempt's request.
   def run_retry_probe(options: nil, verb: :get, headers: {}, body: nil, retry_headers: nil, random: nil,
-                      call_max_retries: nil, call_timeout: nil, &respond)
+                      call_max_retries: nil, call_timeout: nil, should_retry: nil, &respond)
     envs = []
     # The request body as sent: the stub rewrites env.body with the response.
     @sent_bodies = []
@@ -2924,7 +2924,8 @@ describe 'DefaultApiClientUnit' do
     outcome = begin
       client.send_request(verb, 'http://localhost/r', headers, body, retry_headers: retry_headers,
                                                                      max_retries: call_max_retries,
-                                                                     timeout: call_timeout)
+                                                                     timeout: call_timeout,
+                                                                     should_retry: should_retry)
     rescue Petstore::Client::Errors::NetworkException => e
       e
     end
@@ -3411,6 +3412,68 @@ describe 'DefaultApiClientUnit' do
     _(outcome.status_code).must_equal 503
     _(envs.length).must_equal 1
     _(delays).must_be_empty
+  end
+
+  # bhv: retries971
+  it 'a should_retry that answers false stops a retry the SDK would make' do
+    _, refused, = run_retry_probe(should_retry: ->(_retry, _by_default) { false }) { [503, {}, 'busy'] }
+    _, kept, = run_retry_probe(should_retry: ->(_retry, by_default) { by_default }) { [503, {}, 'busy'] }
+
+    _(refused.length).must_equal 1
+    _(kept.length).must_equal 3
+  end
+
+  # bhv: retries972
+  it 'a should_retry that answers true retries a status the SDK would not up to max retries' do
+    _, forced, = run_retry_probe(verb: :post, should_retry: ->(_retry, _by_default) { true }) { [423, {}, 'locked'] }
+    _, kept, = run_retry_probe(verb: :post, should_retry: ->(_retry, by_default) { by_default }) { [423, {}, 'locked'] }
+
+    _(forced.length).must_equal 3
+    _(kept.length).must_equal 1
+  end
+
+  # bhv: retries973
+  it 'a should_retry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left' do
+    asked = [] # : Array[Array[untyped]]
+    record = lambda do |info, by_default|
+      asked << [info.attempt, info.status_code, by_default]
+      true
+    end
+    [503, 404, 401, 200].each_case { |status| run_retry_probe(should_retry: record) { [status, {}, 'body'] } }
+
+    _(asked).must_equal [[1, 503, true], [2, 503, true], [1, 404, false], [2, 404, false]]
+  end
+
+  # bhv: retries974
+  it 'a should_retry can retry a dropped connection of a POST which the SDK does not retry' do
+    asked = [] # : Array[Array[untyped]]
+    record = lambda do |info, by_default|
+      asked << [info.status_code, !info.error.nil?, by_default]
+      true
+    end
+    options = Petstore::Client::TransportOptions.builder.max_retries(1).build
+    outcome, envs, = run_retry_probe(options: options, verb: :post, body: '{}', should_retry: record) do
+      raise Faraday::ConnectionFailed, 'connection reset'
+    end
+
+    _(outcome).must_be_kind_of Petstore::Client::Errors::NetworkException
+    _(asked).must_equal [[0, true, false]]
+    _(envs.length).must_equal 2
+  end
+
+  # bhv: retries975
+  it 'an error that should_retry raises ends the call and reaches the caller' do
+    failure = IndexError.new('no decision')
+    attempts = 0
+    raised = _(lambda do
+      run_retry_probe(should_retry: ->(_retry, _by_default) { raise failure }) do
+        attempts += 1
+        [503, {}, 'busy']
+      end
+    end).must_raise IndexError
+
+    _(raised).must_be_same_as failure
+    _(attempts).must_equal 1
   end
 
   # bhv: retries014

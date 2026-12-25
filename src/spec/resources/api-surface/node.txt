@@ -558,14 +558,16 @@ ClientInterface.readonly store: StoreApiInterface
 ClientInterface.readonly tasks: TasksApiInterface
 ClientOptions.readonly callHook?: CallHook | undefined
 ClientOptions.readonly clock?: Clock | undefined
+ClientOptions.readonly defaultQueryParams?: Readonly<Record<string, unknown>> | undefined
 Clock.monotonic(): number
 Clock.now(): number
 Clock.schedule(ms: number, callback: () => void): () => void
 Clock.sleep(ms: number, signal?: AbortSignal): Promise<void>
-Configuration.constructor(options?: Partial<{ baseUrl: string; defaultHeaders: Record<string, string>; callHook: CallHook; validateConstraints: boolean; }>)
+Configuration.constructor(options?: Partial<{ baseUrl: string; defaultHeaders: Record<string, string>; callHook: CallHook; validateConstraints: boolean; defaultQueryParams: Readonly<Record<string, unknown>>; }>)
 Configuration.readonly baseUrl: string
 Configuration.readonly callHook: CallHook | undefined
 Configuration.readonly defaultHeaders: Readonly<Record<string, string>>
+Configuration.readonly defaultQueryParams: Readonly<Record<string, unknown>>
 Configuration.readonly validateConstraints: boolean
 Configuration.static builder(): ConfigurationBuilder
 Configuration.static defaultConfiguration(): Configuration
@@ -576,6 +578,7 @@ ConfigurationBuilder.build(): Configuration
 ConfigurationBuilder.callHook(hook: CallHook | undefined): this
 ConfigurationBuilder.defaultHeader(name: string, value: string): this
 ConfigurationBuilder.defaultHeaders(headers: Record<string, string>): this
+ConfigurationBuilder.defaultQueryParams(params: Readonly<Record<string, unknown>>): this
 ConfigurationBuilder.server(serverConfig: ServerConfiguration, variables?: Record<string, string>): this
 ConfigurationBuilder.validateConstraints(validate: boolean): this
 ConflictErrorModel.__validate(): void
@@ -2969,6 +2972,7 @@ RequestOptions.readonly omitHeaders?: readonly string[] | undefined
 RequestOptions.readonly rawBody?: Record<string, unknown> | undefined
 RequestOptions.readonly rawQuery?: string | undefined
 RequestOptions.readonly requestUrl?: string | undefined
+RequestOptions.readonly shouldRetry?: ((retry: RetryInfo, byDefault: boolean) => boolean) | undefined
 RequestOptions.readonly signal?: AbortSignal | undefined
 RequestOptions.readonly timeout?: number | null | undefined
 RequestTimeoutException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
@@ -3117,6 +3121,7 @@ SendRequestOptions.readonly omitDefaultHeaders?: readonly string[] | undefined
 SendRequestOptions.readonly onRetry?: ((info: RetryInfo) => void) | undefined
 SendRequestOptions.readonly plainBody?: (() => string) | undefined
 SendRequestOptions.readonly refreshAuthHeaders?: (() => Promise<Record<string, string>>) | undefined
+SendRequestOptions.readonly shouldRetry?: ((retry: RetryInfo, byDefault: boolean) => boolean) | undefined
 SendRequestOptions.readonly signal?: AbortSignal | undefined
 SendRequestOptions.readonly timeout?: number | null | undefined
 SendStreamingOptions.readonly idleTimeout?: number | null | undefined

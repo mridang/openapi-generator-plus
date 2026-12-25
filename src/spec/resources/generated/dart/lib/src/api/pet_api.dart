@@ -854,7 +854,7 @@ abstract interface class PetApiInterface {
   /// which is the first page only.
   /// The value of the `cursor` option is where the list starts, and the
   /// page after each one is requested with the `next_cursor` it returned.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options);
 
   Future<BuiltRequest> listPetCatalogAsRequest(ListPetCatalogOptions? options);
@@ -879,7 +879,7 @@ abstract interface class PetApiInterface {
   /// which is the first page only.
   /// The value of the `since` option is where the list starts, and the
   /// page after each one is requested with the `upto` it returned.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options);
 
   Future<BuiltRequest> listPetEventsAsRequest(ListPetEventsOptions? options);
@@ -904,7 +904,7 @@ abstract interface class PetApiInterface {
   /// which is the first page only.
   /// The page after each one is the `rel="next"` link of its `Link` header, followed only within
   /// the origin of the client.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? options);
 
   Future<BuiltRequest> listPetFeedAsRequest(ListPetFeedOptions? options);
@@ -943,7 +943,7 @@ abstract interface class PetApiInterface {
   /// which is the first page only.
   /// The page after each one is the URL in its `next_url` property,
   /// followed only within the origin of the client.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options);
 
   Future<BuiltRequest> listPetNextUrlAsRequest(ListPetNextUrlOptions? options);
@@ -968,7 +968,7 @@ abstract interface class PetApiInterface {
   /// which is the first page only.
   /// The value of the `pos` option is where the list starts, and the
   /// page after each one is requested with the `following` it returned.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options);
 
   Future<BuiltRequest> listPetNotesAsRequest(ListPetNotesOptions? options);
@@ -994,7 +994,7 @@ abstract interface class PetApiInterface {
   /// The value of the `offset` option is the offset of the first
   /// item, and each page after one is requested at the offset past the items it received. The list ends on an
   /// empty page or when its `has_more` is false.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<Pet, int> listPetOffsetsPages(ListPetOffsetsOptions? options);
 
   Future<BuiltRequest> listPetOffsetsAsRequest(ListPetOffsetsOptions? options);
@@ -1022,7 +1022,7 @@ abstract interface class PetApiInterface {
   /// The value of the `page` option is the page number of the first
   /// request, and each page after one is requested with the next page number. The list ends on an empty
   /// page or when its `has_more` is false.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<Pet, int> listPetPageNumbersPages(
     ListPetPageNumbersOptions? options,
   );
@@ -1052,7 +1052,7 @@ abstract interface class PetApiInterface {
   /// The value of the `starting_after` option is where the list starts, the
   /// page after each one is requested with the `last_id` it returned,
   /// and the list ends when its `has_more` is false.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options);
 
   Future<BuiltRequest> listPetsAfterAsRequest(ListPetsAfterOptions? options);
@@ -1187,7 +1187,7 @@ abstract interface class PetApiInterface {
   /// which is the first page only.
   /// The value of the `cursor` option is where the list starts, and the
   /// page after each one is requested with the `following` it returned.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<String, String> searchPetsByOwnerPages(
     SearchPetsByOwnerOptions options,
   );
@@ -1456,7 +1456,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Add a new pet to the store
   /// `pet` Create a new pet in the store (required)
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<Pet> addPet(Pet pet, AddPetOptions? options) async {
@@ -1532,6 +1532,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -1554,7 +1555,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Add a label to a pet
   /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> addPetLabel(
@@ -1648,6 +1649,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -1659,7 +1661,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Add a label to a pet
   /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
   /// `label` The label text. (required)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> addPetLabelForm(
@@ -1772,6 +1774,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
@@ -1782,7 +1785,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Add photos to the pet's gallery
   /// Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<List<Photo>> addPetPhotos(
@@ -1911,6 +1914,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
@@ -1932,7 +1936,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Record a treatment for a pet
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetTreatment> addPetTreatment(
     int petId,
@@ -2041,6 +2045,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -2064,7 +2069,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Appends a note to a pet, where every option is optional and the body is a form
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> appendPetNote(int petId, AppendPetNoteOptions? options) async {
     await appendPetNoteWithHttpInfo(petId, options);
@@ -2167,6 +2172,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -2177,7 +2183,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Attach files in a multipart/mixed request
   /// Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<ApiResponse> attachPetFiles(
     int petId,
@@ -2305,6 +2311,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
@@ -2326,7 +2333,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Upload an image whose content type the caller chooses
   /// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<ApiResponse> attachPetImage(
     int petId,
@@ -2465,6 +2472,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
@@ -2486,7 +2494,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Create an adoption request
   /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Adoption> createAdoption(
     Adoption adoption,
@@ -2572,6 +2580,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -2595,7 +2604,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Requires the OAuth scopes `pets:write` of `machineAuth`.
   /// `petId` Pet id to delete (required)
   /// `apiKey` Session cookie used for authentication (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<void> deletePet(int petId, DeletePetOptions? options) async {
@@ -2701,6 +2710,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -2711,7 +2721,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Download a vet document
   /// Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -2851,6 +2861,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -2861,7 +2872,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// List pets born on a given date
   /// `bornOn` Date of birth to match (required)
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<List<Pet>> findPetsBornOn(
     DateTime bornOn,
@@ -2966,6 +2977,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -2990,7 +3002,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `filter` Filter criteria as key-value pairs (optional)
   /// `bornAfter` Only return pets born on or after this date (optional)
   /// `reportDate` Reference date for the report (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
   @Deprecated(
@@ -3135,6 +3147,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -3159,7 +3172,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get external pet info
   /// `server` The server to send the request to, or null for the default.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Pet> getExternalPetInfo(
     int petId,
@@ -3274,6 +3287,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -3298,7 +3312,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get multi-server pet info
   /// `server` The server to send the request to, or null for the default.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Pet> getMultiServerPetInfo(
     int petId,
@@ -3417,6 +3431,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -3441,7 +3456,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get the pet's profile photo
   /// Returns the raw image bytes of the pet's current avatar.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -3544,6 +3559,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -3554,7 +3570,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get the pet's avatar thumbnail as base64
   /// Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<Uint8List> getPetAvatarThumbnail(
@@ -3661,6 +3677,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -3687,7 +3704,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Returns a single pet
   /// `petId` ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
   /// `server` The server to send the request to, or null for the default.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// ### `petId` — Small breed ID
   /// A common small-breed pet identifier
   /// ```json
@@ -3823,6 +3840,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -3847,7 +3865,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Look up a pet by name (simple string path param + required query)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Pet> getPetByName(String name, GetPetByNameOptions options) async {
     final result = await getPetByNameWithHttpInfo(name, options);
@@ -3980,6 +3998,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
@@ -4000,7 +4019,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Look up a pet by note (required query parameters whose value may be null)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Pet> getPetByNote(GetPetByNoteOptions options) async {
     final result = await getPetByNoteWithHttpInfo(options);
@@ -4113,6 +4132,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
@@ -4133,7 +4153,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get the pet's passport
   /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<PetPassport> getPetPassport(
@@ -4238,6 +4258,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -4260,7 +4281,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get a photo or its metadata
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -4391,6 +4412,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -4401,7 +4423,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get a photo or its metadata
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -4533,6 +4555,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -4543,7 +4566,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get a photo or its metadata
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -4675,6 +4698,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -4688,7 +4712,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `asOf` Summary date, sent as a matrix-style path segment (required)
   /// `session` Session token: "a<b>" & it's required (required)
   /// `days` Extra dates to summarise (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -4863,6 +4887,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
@@ -4888,7 +4913,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `revision` Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon. (optional)
   /// `criteria` Object-valued query parameter, form style exploded (the OAS default for query) (optional)
   /// `fingerprint` Opaque bytes, base64 on the wire (OAS format byte) (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Pet> getPetTag(
     int petId,
@@ -5137,6 +5162,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -5159,7 +5185,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Get staging pet info
   /// `server` The server to send the request to, or null for the default.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Pet> getStagingPetInfo(
     int petId,
@@ -5274,6 +5300,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -5297,7 +5324,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists archived pets; it looks paged, and the generator option says it is not
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetArchivePage> listPetArchive(ListPetArchiveOptions? options) async {
     final result = await listPetArchiveWithHttpInfo(options);
@@ -5385,6 +5412,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -5407,7 +5435,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `bucket` Bucket to filter the catalog by, an integer enum with non-contiguous values (optional)
   /// `limit` The number of pets on a page (optional)
   /// `cursor` Where to continue, as returned in next_cursor of the previous page (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetCatalogPage> listPetCatalog(ListPetCatalogOptions? options) async {
     final result = await listPetCatalogWithHttpInfo(options);
@@ -5450,7 +5478,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// which is the first page only.
   /// The value of the `cursor` option is where the list starts, and the
   /// page after each one is requested with the `next_cursor` it returned.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options) {
     final pageOptions = options ?? const ListPetCatalogOptions();
@@ -5548,6 +5576,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -5567,7 +5596,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pet events; only the generator option says it is paged
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetEventPage> listPetEvents(ListPetEventsOptions? options) async {
     final result = await listPetEventsWithHttpInfo(options);
@@ -5609,7 +5638,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// which is the first page only.
   /// The value of the `since` option is where the list starts, and the
   /// page after each one is requested with the `upto` it returned.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options) {
     final pageOptions = options ?? const ListPetEventsOptions();
@@ -5679,6 +5708,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -5699,7 +5729,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Lists the pet feed one page at a time with a Link header
   /// `limit` The number of pets on a page (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<List<Pet>> listPetFeed(ListPetFeedOptions? options) async {
     final result = await listPetFeedWithHttpInfo(options);
@@ -5748,7 +5778,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// which is the first page only.
   /// The page after each one is the `rel="next"` link of its `Link` header, followed only within
   /// the origin of the client.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? options) {
     final pageOptions = options ?? const ListPetFeedOptions();
@@ -5811,6 +5841,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: pageUrl != null ? null : options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: pageUrl ?? options?.requestUrl,
@@ -5830,7 +5861,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetMatchPage> listPetMatches(ListPetMatchesOptions? options) async {
     final result = await listPetMatchesWithHttpInfo(options);
@@ -5918,6 +5949,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -5938,7 +5970,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Lists pets with the URL of the next page in the body
   /// `limit` The number of pets on a page (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetNextUrlPage> listPetNextUrl(ListPetNextUrlOptions? options) async {
     final result = await listPetNextUrlWithHttpInfo(options);
@@ -5989,7 +6021,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// which is the first page only.
   /// The page after each one is the URL in its `next_url` property,
   /// followed only within the origin of the client.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options) {
     final pageOptions = options ?? const ListPetNextUrlOptions();
@@ -6058,6 +6090,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: pageUrl != null ? null : options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: pageUrl ?? options?.requestUrl,
@@ -6077,7 +6110,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetNotePage> listPetNotes(ListPetNotesOptions? options) async {
     final result = await listPetNotesWithHttpInfo(options);
@@ -6119,7 +6152,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// which is the first page only.
   /// The value of the `pos` option is where the list starts, and the
   /// page after each one is requested with the `following` it returned.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options) {
     final pageOptions = options ?? const ListPetNotesOptions();
@@ -6189,6 +6222,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -6210,7 +6244,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Lists pets by offset and limit; the list ends on an empty page
   /// `offset` The offset of the first pet on the page (optional)
   /// `limit` The number of pets on a page (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetOffsetPage> listPetOffsets(ListPetOffsetsOptions? options) async {
     final result = await listPetOffsetsWithHttpInfo(options);
@@ -6254,7 +6288,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// The value of the `offset` option is the offset of the first
   /// item, and each page after one is requested at the offset past the items it received. The list ends on an
   /// empty page or when its `has_more` is false.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Paginator<Pet, int> listPetOffsetsPages(ListPetOffsetsOptions? options) {
     final pageOptions = options ?? const ListPetOffsetsOptions();
@@ -6338,6 +6372,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -6359,7 +6394,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Lists pets one numbered page at a time; the list ends on an empty page
   /// `page` The number of the page, from 1 (optional)
   /// `perPage` The number of pets on a page (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetPageNumberPage> listPetPageNumbers(
     ListPetPageNumbersOptions? options,
@@ -6405,7 +6440,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// The value of the `page` option is the page number of the first
   /// request, and each page after one is requested with the next page number. The list ends on an empty
   /// page or when its `has_more` is false.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Paginator<Pet, int> listPetPageNumbersPages(
     ListPetPageNumbersOptions? options,
@@ -6491,6 +6526,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -6512,7 +6548,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Lists pets after the id of the last one; the has_more flag says when the list ends
   /// `startingAfter` The id of the last pet of the previous page (optional)
   /// `limit` The number of pets on a page (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetAfterPage> listPetsAfter(ListPetsAfterOptions? options) async {
     final result = await listPetsAfterWithHttpInfo(options);
@@ -6555,7 +6591,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// The value of the `starting_after` option is where the list starts, the
   /// page after each one is requested with the `last_id` it returned,
   /// and the list ends when its `has_more` is false.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options) {
     final pageOptions = options ?? const ListPetsAfterOptions();
@@ -6640,6 +6676,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -6659,7 +6696,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Post a note in either JSON or XML
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> postNote(
     PostNoteRequest postNoteRequest,
@@ -6721,6 +6758,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -6730,7 +6768,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Post a note in either JSON or XML
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> postNoteXml(
     PostNoteRequest postNoteRequest,
@@ -6792,6 +6830,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -6803,7 +6842,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Reads a pet as a machine client
   /// Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
   /// Requires the OAuth scopes `pets:read` of `machineAuth`.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<Pet> readPetAsMachine(
@@ -6912,6 +6951,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -6933,7 +6973,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> recordPetCatalogEntry(
     int petId,
@@ -7044,6 +7084,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -7053,7 +7094,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Registers a callback for a pet, with a uri query parameter and a required uri form field
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> registerPetWebhook(
     int petId,
@@ -7199,6 +7240,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
@@ -7208,7 +7250,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Schedule a reminder for a pet
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> schedulePetReminder(
@@ -7336,6 +7378,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
@@ -7349,7 +7392,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `tags` Tags the pets must carry. (optional)
   /// `ids` Pet ids to match. (optional)
   /// `owners` Tag objects the pets must match. (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetNotePage> searchPetsByOwner(
     SearchPetsByOwnerOptions options,
@@ -7394,7 +7437,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// which is the first page only.
   /// The value of the `cursor` option is where the list starts, and the
   /// page after each one is requested with the `following` it returned.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Paginator<String, String> searchPetsByOwnerPages(
     SearchPetsByOwnerOptions options,
@@ -7529,6 +7572,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
@@ -7549,7 +7593,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> setPetAvatar(
@@ -7645,6 +7689,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -7655,7 +7700,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> setPetAvatarJpeg(
@@ -7750,6 +7795,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -7760,7 +7806,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> setPetAvatarPng(
@@ -7855,6 +7901,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -7865,7 +7912,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Set the pet's avatar thumbnail as base64
   /// Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> setPetAvatarThumbnail(
@@ -7965,6 +8012,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -7975,7 +8023,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Update a pet's notification preferences
   /// Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResponse> setPetPreferences(
@@ -8157,6 +8205,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
@@ -8180,7 +8229,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Update an existing pet
   /// `petId` ID of pet to update (required)
   /// `pet` Pet object that needs to be updated (required)
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @override
@@ -8284,6 +8333,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -8309,7 +8359,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Update a part of a pet's profile
   /// A property that is left out keeps its value, and a property that is null is cleared.
   /// `petId` ID of the pet to update (required)
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> updatePetProfile(
     int petId,
@@ -8403,6 +8453,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -8413,7 +8464,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Upload the pet's adoption certificate
   /// Attaches a single adoption certificate document. No metadata fields are required alongside the file.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResponse> uploadPetCertificate(
@@ -8539,6 +8590,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
@@ -8563,7 +8615,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Attach a vet document or health record
   /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResponse> uploadPetDocument(
@@ -8707,6 +8759,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options.headers,
         omitHeaders: options.omitHeaders,
         maxRetries: options.maxRetries,
+        shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
@@ -8729,7 +8782,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Attach a vet document or health record
   /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResponse> uploadPetDocumentOctet(
@@ -8846,6 +8899,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
@@ -8872,7 +8926,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Upload a scan of the pet's paperwork
   /// Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
   /// `body` The scanned paperwork (required)
-  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -9023,6 +9077,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         callHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
         maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,

@@ -467,8 +467,8 @@ class BetterRubyCodegenTest {
 
         assertFalse(source.contains("auth"), source);
         assertTrue(
-                source.contains("attr_reader :timeout, :headers, :max_retries, :raw_query, :raw_body, :omit_headers, :request_url"), source);
-        assertTrue(source.contains("raw_query: nil, raw_body: nil, omit_headers: nil, request_url: nil"), source);
+                source.contains("attr_reader :timeout, :headers, :max_retries, :raw_query, :raw_body, :omit_headers, :request_url, :should_retry"), source);
+        assertTrue(source.contains("raw_query: nil, raw_body: nil, omit_headers: nil, request_url: nil, should_retry: nil"), source);
     }
 
   @Test

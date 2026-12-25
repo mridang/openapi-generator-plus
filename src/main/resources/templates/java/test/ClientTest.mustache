@@ -118,7 +118,7 @@ class ClientTest {
                 .sorted()
                 .collect(java.util.stream.Collectors.toList());
 
-        assertEquals(java.util.List.of({{#javaFiles.schemes}}"{{methodName}}", {{/javaFiles.schemes}}"build", "callHook", "transportOptions").stream()
+        assertEquals(java.util.List.of({{#javaFiles.schemes}}"{{methodName}}", {{/javaFiles.schemes}}"build", "callHook", "defaultQueryParams", "transportOptions").stream()
                         .sorted()
                         .collect(java.util.stream.Collectors.toList()),
                 setters);
@@ -972,6 +972,25 @@ class ClientTest {
             assertEquals("{{{undocumented.pathMessage}}}", path.getMessage());
 
             assertEquals(0, server.count.get());
+        }
+    }
+
+    @Test
+    @Tag("options972")
+    @DisplayName("the request method sends the default query parameters and lets its own query win")
+    void theRequestMethodSendsTheDefaultQueryParametersAndLetsItsOwnQueryWin() throws Exception {
+        try (RequestServer server = new RequestServer()) {
+            java.util.Map<String, Object> defaults = new java.util.LinkedHashMap<>();
+            defaults.put("tenant", "one");
+            defaults.put("version", 2);
+            try ({{clientClassName}} client =
+                    {{clientClassName}}.builder(server.url()).defaultQueryParams(defaults).build()) {
+                client.request("GET", "/x", java.util.Map.of("version", 3), null, null, null);
+                assertEquals("/x?version=3&tenant=one", server.target);
+
+                client.request("GET", server.url() + "/y", null, null, null, null);
+                assertEquals("/y?tenant=one&version=2", server.target);
+            }
         }
     }
 

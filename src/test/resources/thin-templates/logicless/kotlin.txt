@@ -471,3 +471,6 @@ loop summaries
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+template kotlin/models/union_match.mustache
+loop ktMatches
+loop matchCases

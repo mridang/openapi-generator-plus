@@ -12,6 +12,7 @@ package com.example.petstore;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.annotation.Nullable;
 
@@ -37,6 +38,7 @@ public final class Configuration {
   private final Map<String, String> defaultHeaders;
   @Nullable private final CallHook callHook;
   private final boolean validateConstraints;
+  private final Map<String, Object> defaultQueryParams;
 
   Configuration(String baseUrl, Map<String, String> defaultHeaders) {
     this(baseUrl, defaultHeaders, null);
@@ -51,10 +53,30 @@ public final class Configuration {
       Map<String, String> defaultHeaders,
       @Nullable CallHook callHook,
       boolean validateConstraints) {
+    this(baseUrl, defaultHeaders, callHook, validateConstraints, Map.of());
+  }
+
+  /**
+   * Create a configuration with every setting.
+   *
+   * @param baseUrl API base URL
+   * @param defaultHeaders default headers sent with every request
+   * @param callHook observes each call, or {@code null} for none
+   * @param validateConstraints whether request bodies are checked against their schema
+   * @param defaultQueryParams query parameters added to every request that does not send them
+   *     itself
+   */
+  Configuration(
+      String baseUrl,
+      Map<String, String> defaultHeaders,
+      @Nullable CallHook callHook,
+      boolean validateConstraints,
+      Map<String, Object> defaultQueryParams) {
     this.baseUrl = baseUrl;
     this.defaultHeaders = Collections.unmodifiableMap(new HashMap<>(defaultHeaders));
     this.callHook = callHook;
     this.validateConstraints = validateConstraints;
+    this.defaultQueryParams = Collections.unmodifiableMap(new LinkedHashMap<>(defaultQueryParams));
   }
 
   /**
@@ -102,6 +124,15 @@ public final class Configuration {
   }
 
   /**
+   * Get the query parameters added to every request that does not send them itself.
+   *
+   * @return unmodifiable map of the values by name, in the order they are sent
+   */
+  public Map<String, Object> getDefaultQueryParams() {
+    return defaultQueryParams;
+  }
+
+  /**
    * The hook that runs around every operation call.
    *
    * <p>It runs above the transport, so it also fires when the caller supplied the transport.
@@ -136,7 +167,18 @@ public final class Configuration {
     for (Map.Entry<String, String> header : defaultHeaders.entrySet()) {
       headers.put(header.getKey(), isSensitiveHeader(header.getKey()) ? "***" : header.getValue());
     }
-    return "Configuration{baseUrl=" + baseUrl + ", defaultHeaders=" + headers + "}";
+    Map<String, Object> query = new LinkedHashMap<>();
+    for (Map.Entry<String, Object> parameter : defaultQueryParams.entrySet()) {
+      query.put(
+          parameter.getKey(), isSensitiveHeader(parameter.getKey()) ? "***" : parameter.getValue());
+    }
+    return "Configuration{baseUrl="
+        + baseUrl
+        + ", defaultHeaders="
+        + headers
+        + ", defaultQueryParams="
+        + query
+        + "}";
   }
 
   /* The rule TransportOptions applies: the shared sensitive set, plus any name with key, token or secret. */
@@ -155,6 +197,7 @@ public final class Configuration {
     private final Map<String, String> defaultHeaders = new HashMap<>();
     @Nullable private CallHook callHook;
     private boolean validateConstraints;
+    private final Map<String, Object> defaultQueryParams = new LinkedHashMap<>();
 
     Builder() {}
 
@@ -189,6 +232,22 @@ public final class Configuration {
      */
     public Builder defaultHeaders(Map<String, String> headers) {
       this.defaultHeaders.putAll(headers);
+      return this;
+    }
+
+    /**
+     * Sets query parameters that every request carries, for example a tenant or an API version.
+     *
+     * <p>A parameter the call sends itself, as a documented parameter or in its raw query, wins
+     * over the default of the same name. The defaults go to every URL the client calls, like a
+     * default header; the OAuth2 token and OpenID Connect discovery requests do not carry them.
+     *
+     * @param params the values by name, sent in the order of the map: a string, number or boolean,
+     *     or a list of them (the name repeats); a {@code null} value is left out
+     * @return this builder for chaining
+     */
+    public Builder defaultQueryParams(Map<String, ?> params) {
+      this.defaultQueryParams.putAll(params);
       return this;
     }
 
@@ -254,7 +313,11 @@ public final class Configuration {
      */
     public Configuration build() {
       return new Configuration(
-          baseUrl, new HashMap<>(defaultHeaders), callHook, validateConstraints);
+          baseUrl,
+          new HashMap<>(defaultHeaders),
+          callHook,
+          validateConstraints,
+          defaultQueryParams);
     }
   }
 }

@@ -75,7 +75,8 @@ class DartModelDescriptorTest {
     void theOptionsMembersOfACallAreInjectedArguments() {
         // A parameter named like a member of the per-call options would clash with it (D208, D405, D961, D966).
         assertTrue(DART.injectedArguments()
-                .containsAll(Set.of("timeout", "headers", "maxRetries", "rawQuery", "rawBody", "omitHeaders", "requestUrl")));
+                .containsAll(Set.of("timeout", "headers", "maxRetries", "rawQuery", "rawBody", "omitHeaders", "requestUrl",
+                        "shouldRetry")));
     }
 
     @Test

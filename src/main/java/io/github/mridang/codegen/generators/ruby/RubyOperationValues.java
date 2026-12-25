@@ -314,6 +314,8 @@ final class RubyOperationValues {
                 ? "request_body = nil"
                 : null));
         view.put("rawBodies", when(op.formParams.isEmpty() && op.bodyParam != null && op.bodyParam.isBinary));
+        // The retry count that wins over the options of the call: 0 when the document turns retries off (D1102).
+        view.put("maxRetriesArgument", OptionalBlock.of(call.callNeverRetries() ? "0" : null));
         view.put("rangeBlocks", when(call.callMediaRanges()));
         view.put("noRangeBlocks", when(!call.callMediaRanges()));
         view.put("effectiveConsumes", decorators.get("effectiveConsumes") == null ? "" : decorators.get("effectiveConsumes"));

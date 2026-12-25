@@ -125,6 +125,33 @@ class JavaModelViewTest {
     }
 
     @Test
+    @SuppressWarnings("NullAway")
+    void aUnionHasOneMatchCasePerVariantAndAListVariantLeavesItWithout() {
+        final List<Map<String, Object>> cases = unionView(
+                        io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null), io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive("integer", "int64"))
+                .matchCases();
+        assertEquals(List.of("isString()", "isLong()"), cases.stream().map(row -> row.get("test")).toList());
+        assertEquals("asString().orElseThrow()", cases.getFirst().get("held"));
+        assertEquals(List.of(",", ") {"), cases.stream().map(row -> row.get("end")).toList());
+        assertEquals(1, unionView(io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null)).matches().size());
+        assertEquals(List.of(), unionView(
+                        io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null),
+                        io.github.mridang.codegen.generators.helpers.ModelFixtures.array(io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null)))
+                .matches());
+    }
+
+    @SuppressWarnings("NullAway")
+    private static JavaModelView unionView(io.swagger.v3.oas.models.media.Schema<?>... variants) {
+        final CodegenModel codegen = new CodegenModel();
+        codegen.vendorExtensions.put("decided", java.util.Objects.requireNonNull(
+                io.github.mridang.codegen.generators.model.SharedModelGenerator.generate(
+                        Map.of("Id", io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf(null, variants)),
+                        JavaModelDescriptor.DESCRIPTOR).models()
+                        .get(io.github.mridang.codegen.generators.model.ModelId.of("Id"))));
+        return new JavaModelView(codegen, new DocText(JavaModelDescriptor.DESCRIPTOR));
+    }
+
+    @Test
     void equalsStartsWithTrueOnlyWithoutProperties() {
         assertEquals("true", view.equalityStart());
         model.vars.add(new org.openapitools.codegen.CodegenProperty());

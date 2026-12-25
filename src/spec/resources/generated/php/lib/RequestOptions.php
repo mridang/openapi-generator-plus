@@ -37,6 +37,15 @@ final class RequestOptions
      *                                                  scheme, the host and the port
      * @param list<string>|null      $omitHeaders       the names, in any case, of the default headers that are left
      *                                                  out of this call
+     * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry decides for this call only whether a failed attempt
+     *                                                  is sent again. It is asked before each retry that is still
+     *                                                  possible, with the attempt that failed and whether the SDK
+     *                                                  would retry it by its own rule, and its answer decides:
+     *                                                  false stops, true retries. It is not asked when no retry is
+     *                                                  left, when the body can be sent only once, when the timeout
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     *                                                  leaves no time for the wait, or after a timeout or a 401. What it
+     *                                                  throws ends the call.
      */
     public function __construct(
         public readonly ?int $timeout = null,
@@ -44,6 +53,7 @@ final class RequestOptions
         public readonly ?CancellationToken $cancellationToken = null,
         public readonly array $credentialOrigins = [],
         public readonly ?array $omitHeaders = null,
+        public readonly ?\Closure $shouldRetry = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {
             throw new \InvalidArgumentException(

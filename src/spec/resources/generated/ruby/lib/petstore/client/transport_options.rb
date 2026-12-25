@@ -241,6 +241,18 @@ module Petstore::Client
       val
     end
 
+    # Validate the retry decision of one call: anything that responds to
+    # +call+, such as a Proc or a Method, or +nil+.
+    # @api private
+    # @param val [#call, nil] the retry decision
+    # @return [#call, nil] +val+
+    # @raise [ArgumentError] if it does not respond to +call+
+    def self.validate_should_retry!(val)
+      raise ArgumentError, 'Invalid shouldRetry: must respond to call' unless val.nil? || val.respond_to?(:call)
+
+      val
+    end
+
     # Validate an idle timeout: a positive number of milliseconds, or +nil+ or
     # +0+, which disable it.
     # @api private
@@ -416,10 +428,10 @@ module Petstore::Client
 
     # Copy of +headers+ with every sensitive value replaced by +***+.
     # @api private
-    # @param headers [Hash{String => String}] header names to values
-    # @return [Hash{String => String}]
+    # @param headers [Hash{String => Object}] header or parameter names to values
+    # @return [Hash{String => Object}]
     def self.redact_headers(headers)
-      redacted = {} # : Hash[String, String]
+      redacted = {} # : Hash[String, untyped]
       headers.each { |name, value| redacted[name] = sensitive_header?(name) ? '***' : value }
       redacted
     end

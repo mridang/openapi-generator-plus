@@ -95,7 +95,7 @@ var _ ProblemsApiInterface = (*ProblemsApi)(nil)
 // GetFallback Read a fallback, declaring a default response
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP default: *UnexpectedFailureException, whose Body is a UnexpectedFailure
@@ -281,7 +281,7 @@ func (a *ProblemsApi) GetFallbackWithStreamingResponse(ctx context.Context, fall
 // GetMember Read a member, declaring a 404 with a different schema
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *MemberNotFoundException, whose Body is a MemberNotFound
@@ -467,7 +467,7 @@ func (a *ProblemsApi) GetMemberWithStreamingResponse(ctx context.Context, member
 // GetProject Read a project, declaring a 404 with its own schema
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 404: *ProjectNotFoundException, whose Body is a ProjectNotFound
@@ -653,7 +653,7 @@ func (a *ProblemsApi) GetProjectWithStreamingResponse(ctx context.Context, proje
 // GetRange Read a range, declaring one schema for every 4XX status
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 4XX: *RejectedRequestException, whose Body is a RejectedRequest
@@ -839,7 +839,7 @@ func (a *ProblemsApi) GetRangeWithStreamingResponse(ctx context.Context, rangeId
 // GetUpstream Read an upstream, declaring one schema for every 5XX status
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 5XX: *UpstreamFailureException, whose Body is a UpstreamFailure
@@ -1025,7 +1025,7 @@ func (a *ProblemsApi) GetUpstreamWithStreamingResponse(ctx context.Context, upst
 // TakeLock Take a lock, declaring one schema under two statuses
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
 //   - HTTP 409: *StateConflictException, whose Body is a StateConflict

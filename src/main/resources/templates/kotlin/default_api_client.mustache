@@ -351,6 +351,7 @@ class DefaultApiClient internal constructor(
          * send again: it is never retried and the first outcome is reported unchanged. */
         val retryLimit = if (!isReplayableRequestBody(body)) 0 else callSettings?.maxRetries ?: transportOptions.maxRetries
         val maxRetries = maxOf(retryLimit - (spent?.retriesUsed ?: 0), 0)
+        val shouldRetry = callSettings?.shouldRetry
         var attempt = 0
         var attemptHeaders = headers
         var attemptBody = body
@@ -366,7 +367,8 @@ class DefaultApiClient internal constructor(
                     // A dropped connection is retried only for an idempotent method, since the
                     // server may already have acted on a POST or PATCH. A TLS or certificate
                     // failure is never retried.
-                    if (!RetryPolicy.isIdempotentMethod(method) || isTlsFailure(e)) throw e
+                    // The caller's shouldRetry may decide otherwise, but not for a TLS failure (D1101).
+                    if ((shouldRetry == null && !RetryPolicy.isIdempotentMethod(method)) || isTlsFailure(e)) throw e
                     failure = e
                     null
                 }
@@ -381,8 +383,16 @@ class DefaultApiClient internal constructor(
                 attemptHeaders = withoutHeaders(attemptHeaders, CONTENT_ENCODING)
             } else {
                 val answered = response?.headers
+                val byDefault =
+                    if (response == null) {
+                        RetryPolicy.isIdempotentMethod(method)
+                    } else {
+                        RetryPolicy.shouldRetry(response.statusCode, response.headers["x-should-retry"])
+                    }
+                // A 401 is answered by the renewal of the credential and never by the caller (D1101).
+                val decision = shouldRetry.takeUnless { response?.statusCode == 401 }
                 val pause =
-                    if (response == null || RetryPolicy.shouldRetry(response.statusCode, response.headers["x-should-retry"])) {
+                    if (byDefault || (decision != null && (response == null || response.statusCode >= 400))) {
                         retryPause(attempt, maxRetries, answered?.get("retry-after"), budget, answered?.get("retry-after-ms"))
                     } else {
                         null
@@ -390,9 +400,14 @@ class DefaultApiClient internal constructor(
                 if (pause == null) {
                     return response ?: throw checkNotNull(failure)
                 }
+                val retry = retryInfo(attempt, pause, response?.statusCode ?: 0, failure)
                 var reported = false
                 try {
-                    callSettings?.recordRetry(retryInfo(attempt, pause, response?.statusCode ?: 0, failure))
+                    if (decision != null && !decision(retry, byDefault)) {
+                        reported = true
+                        return response ?: throw checkNotNull(failure)
+                    }
+                    callSettings?.recordRetry(retry)
                     clock.sleep(pause.milliseconds)
                     attempt++
                     val next = nextHeaders(callSettings, attemptHeaders, attempt + 1)
@@ -1459,6 +1474,8 @@ private fun openDecoder(
  * retry writes its number, and [plainBody], set for a gzipped body, gives the text to send in its place
  * when the server answers {{{requestControls.plainBodyStatus}}}; it is asked once at most. The sends of one
  * call share one [spent], so the replay after a 401 has the time and the retries the first send left.
+ * [shouldRetry] is asked before each retry that is still possible, before [retryListener] is told of
+ * it, and its answer replaces the rule of the SDK (D1101).
  */
 internal class CallSettings(
     val timeout: Long?,
@@ -1470,6 +1487,7 @@ internal class CallSettings(
     val attemptHeader: String? = null,
     val plainBody: (() -> Any)? = null,
     val spent: CallBudget = CallBudget(),
+    val shouldRetry: ((RetryInfo, Boolean) -> Boolean)? = null,
 ) : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
     /** Counts one retry of the call and tells the listener of it. */
     fun recordRetry(retry: RetryInfo) {

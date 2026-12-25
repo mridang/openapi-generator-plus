@@ -112,6 +112,25 @@ class Model2faSettingsValueValue(
     /** The first retained [Tagged], or null when this union retained none. */
     fun asTagged(): Tagged? = matchedInstances.firstOrNull { it is Tagged } as? Tagged
 
+    /**
+     * Calls the function of the variant this union holds and returns its result. There is one function
+     * per variant, so a variant that the document gains later is a compile error here and never a case
+     * that is silently missed. The first declared variant that holds is the one called.
+     *
+     * @param onNote called with the held [Note]
+     * @param onTagged called with the held [Tagged]
+     * @return what the called function returned
+     * @throws IllegalStateException if this union holds no declared variant
+     */
+    inline fun <R> match(
+        onNote: (Note) -> R,
+        onTagged: (Tagged) -> R,
+    ): R {
+        asNote()?.let { return onNote(it) }
+        asTagged()?.let { return onTagged(it) }
+        throw IllegalStateException("The Model2faSettingsValueValue union holds no declared variant")
+    }
+
     companion object {
         /** Wraps a [Note] as this union. */
         fun fromNote(value: Note): Model2faSettingsValueValue = Model2faSettingsValueValue(value)

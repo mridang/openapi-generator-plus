@@ -78,6 +78,8 @@ the request timeout, cancelling stops them, every retry rebuilds the headers
 (so it carries current authentication), and a single-use `BodySource`, or a
 multipart body with a single-use file part, is never retried.
 
+`ShouldRetry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `false` stops, `true` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `MaxRetries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout or for a 401, which the credential renewal answers. An error it throws ends the call. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
+
 `TransportOptionsBuilder.TimeProvider(timeProvider)` injects the clock the SDK reads time from and waits on: a `System.TimeProvider` (by default `TimeProvider.System`) that supplies the time for token expiry, `Retry-After` dates, call deadlines and the call duration a hook reads, and the waits for retries. A test passes a time provider whose clock and timers it controls. `TransportOptionsBuilder.Jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 ### Idempotency key
@@ -279,13 +281,13 @@ A new operation in the API adds a method to the interface, so a fake that implem
 ### Per-call options
 
 Every operation takes an optional options object (named after the operation, as in
-`<Operation>Options`) that accepts seven per-call settings next to its parameters: `Timeout` (milliseconds,
+`<Operation>Options`) that accepts eight per-call settings next to its parameters: `Timeout` (milliseconds,
 greater than zero) replaces the transport timeout for that call, `MaxRetries` replaces
 the retry limit (`0` turns retries off) and `Headers` adds request headers, sent after
 the default and authentication headers and replacing a header of the same name.
 Anything left null keeps the transport's setting. An operation with no parameters and
-no security requirement has an options object too, with only these seven settings.
-`RawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `RawBody` adds fields to a JSON request body, and `OmitHeaders` and `RequestUrl` are request controls, both as described below.
+no security requirement has an options object too, with only these eight settings.
+`RawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `RawBody` adds fields to a JSON request body, `OmitHeaders` and `RequestUrl` are request controls, all as described below, and `ShouldRetry` is described under Automatic retries.
 
 ### Undocumented fields and endpoints
 
@@ -622,7 +624,9 @@ Model properties are `init`-only and each model is a C# `record`, so a model is 
 changed after it is built: copy it with a `with` expression, `var next = item with { Name = "x" };`.
 The copy is shallow, so a list or dictionary property still refers to the same collection.
 A union (`oneOf`) wrapper is immutable too and is built with a typed factory, `Wrapper.FromVariant(value)`,
-and read back with `IsVariant()` and `AsVariant()`.
+and read back with `IsVariant()` and `AsVariant()`. `Match` takes one function per
+variant and returns the result of the one that holds, so a variant the document gains later
+is a compile error and not a missed case.
 
 ### Closing the client
 
@@ -645,6 +649,10 @@ The SDK writes no logs. To see requests and responses, wrap the transport: pass 
 ### Configuration and transport options
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
+### Default query parameters
+
+`new Client(host, defaultQueryParams: map)` (or `Configuration.Builder().DefaultQueryParams(map)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the OAuth2 token endpoint or the OpenID Connect discovery document.
 
 ### Versioning
 
