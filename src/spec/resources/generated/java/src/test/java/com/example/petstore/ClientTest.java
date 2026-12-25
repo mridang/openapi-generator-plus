@@ -167,6 +167,7 @@ class ClientTest {
                 "partnerAuth",
                 "build",
                 "callHook",
+                "defaultQueryParams",
                 "transportOptions")
             .stream()
             .sorted()

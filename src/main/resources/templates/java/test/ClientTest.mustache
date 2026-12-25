@@ -118,7 +118,7 @@ class ClientTest {
                 .sorted()
                 .collect(java.util.stream.Collectors.toList());
 
-        assertEquals(java.util.List.of({{#javaFiles.schemes}}"{{methodName}}", {{/javaFiles.schemes}}"build", "callHook", "transportOptions").stream()
+        assertEquals(java.util.List.of({{#javaFiles.schemes}}"{{methodName}}", {{/javaFiles.schemes}}"build", "callHook", "defaultQueryParams", "transportOptions").stream()
                         .sorted()
                         .collect(java.util.stream.Collectors.toList()),
                 setters);
