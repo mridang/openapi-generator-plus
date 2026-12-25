@@ -109,11 +109,13 @@ public class ChasmFixture : IAsyncLifetime
             // origin is answered with 400.
             .WithWaitStrategy(
                 Wait.ForUnixContainer()
-                    .UntilHttpRequestIsSucceeded(request =>
-                        request.ForPort(3128).ForStatusCode(HttpStatusCode.BadRequest)
+                    .UntilHttpRequestIsSucceeded(
+                        request => request.ForPort(3128).ForStatusCode(HttpStatusCode.BadRequest),
+                        strategy => strategy.WithTimeout(TimeSpan.FromMinutes(2))
                     )
-                    .UntilHttpRequestIsSucceeded(request =>
-                        request.ForPort(3129).ForStatusCode(HttpStatusCode.BadRequest)
+                    .UntilHttpRequestIsSucceeded(
+                        request => request.ForPort(3129).ForStatusCode(HttpStatusCode.BadRequest),
+                        strategy => strategy.WithTimeout(TimeSpan.FromMinutes(2))
                     )
             )
             .Build();

@@ -520,6 +520,51 @@ class DefaultApiClientUnitTest {
     return held;
   }
 
+  /**
+   * A port on which no handshake completes: it listens, accepts nothing and its queue is full, so a
+   * new connection waits until its deadline.
+   */
+  static final class UnansweredPort implements AutoCloseable {
+    private static final int MOST_QUEUED = 100;
+
+    private final java.net.ServerSocket full;
+    private final java.util.List<java.net.Socket> queued = new java.util.ArrayList<>();
+
+    UnansweredPort() throws IOException {
+      full = new java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress());
+      while (enqueue()) {
+        if (queued.size() == MOST_QUEUED) {
+          close();
+          throw new IOException("the queue of a listening socket never filled up");
+        }
+      }
+    }
+
+    private boolean enqueue() throws IOException {
+      java.net.Socket socket = new java.net.Socket();
+      try {
+        socket.connect(full.getLocalSocketAddress(), 250);
+        queued.add(socket);
+        return true;
+      } catch (java.net.SocketTimeoutException waiting) {
+        socket.close();
+        return false;
+      }
+    }
+
+    String url() {
+      return "http://127.0.0.1:" + full.getLocalPort();
+    }
+
+    @Override
+    public void close() throws IOException {
+      for (java.net.Socket socket : queued) {
+        socket.close();
+      }
+      full.close();
+    }
+  }
+
   /** Forwards every call to a real client and records the requests it was asked to send. */
   private static final class RecordingHttpClient extends java.net.http.HttpClient {
     private final java.net.http.HttpClient delegate = java.net.http.HttpClient.newHttpClient();
@@ -1794,18 +1839,23 @@ class DefaultApiClientUnitTest {
   @DisplayName(
       "a single configured timeout applies to every timed phase of a request and the overall"
           + " deadline")
-  void singleConfiguredTimeoutAppliesToEveryTimedPhaseOfARequestAndTheOverallDeadline() {
-    DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().timeout(300).build());
-    long started = System.nanoTime();
-    assertThrowsExactly(
-        com.example.petstore.errors.NetworkTimeoutException.class,
-        () -> client.sendRequest("GET", "http://192.0.2.1:81/never", Map.of(), null));
-    assertThrowsExactly(
-        com.example.petstore.errors.NetworkTimeoutException.class,
-        () -> client.sendRequest("GET", baseUrl + "/stalled-body", Map.of(), null));
-    long elapsedMillis = (System.nanoTime() - started) / 1_000_000L;
-    assertTrue(
-        elapsedMillis < 3000, "both phases share the 300 ms budget, took " + elapsedMillis + " ms");
+  void singleConfiguredTimeoutAppliesToEveryTimedPhaseOfARequestAndTheOverallDeadline()
+      throws Exception {
+    try (UnansweredPort unanswered = new UnansweredPort()) {
+      DefaultApiClient client =
+          new DefaultApiClient(TransportOptions.builder().timeout(300).build());
+      long started = System.nanoTime();
+      assertThrowsExactly(
+          com.example.petstore.errors.NetworkTimeoutException.class,
+          () -> client.sendRequest("GET", unanswered.url() + "/never", Map.of(), null));
+      assertThrowsExactly(
+          com.example.petstore.errors.NetworkTimeoutException.class,
+          () -> client.sendRequest("GET", baseUrl + "/stalled-body", Map.of(), null));
+      long elapsedMillis = (System.nanoTime() - started) / 1_000_000L;
+      assertTrue(
+          elapsedMillis < 3000,
+          "both phases share the 300 ms budget, took " + elapsedMillis + " ms");
+    }
   }
 
   @Test
@@ -1815,12 +1865,13 @@ class DefaultApiClientUnitTest {
           + " connection error")
   void deadlineThatExpiresDuringConnectionOrBodySendRaisesTheTimeoutErrorNotAConnectionError()
       throws Exception {
-    try (java.net.Socket refusing = refusingPort()) {
+    try (UnansweredPort unanswered = new UnansweredPort();
+        java.net.Socket refusing = refusingPort()) {
       DefaultApiClient timed =
           new DefaultApiClient(TransportOptions.builder().timeout(300).maxRetries(0).build());
       assertThrowsExactly(
           com.example.petstore.errors.NetworkTimeoutException.class,
-          () -> timed.sendRequest("POST", "http://192.0.2.1:81/never", Map.of(), "payload"));
+          () -> timed.sendRequest("POST", unanswered.url() + "/never", Map.of(), "payload"));
       DefaultApiClient refused =
           new DefaultApiClient(TransportOptions.builder().timeout(5000).maxRetries(0).build());
       com.example.petstore.errors.NetworkException ex =
@@ -1902,25 +1953,27 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("transport031")
   @DisplayName("a connect deadline raises a network timeout error")
-  void connectDeadlineRaisesNetworkTimeoutException() {
-    // The `timeout` option arms two deadlines: the connect timeout on the
-    // HttpClient and the read timeout on the HttpRequest. Both expire on the
-    // same configured budget, so both must classify as NetworkTimeoutException
-    // — a connect-phase expiry surfacing as a plain NetworkException would let
-    // one deadline report under two types. 192.0.2.1 (RFC 5737 TEST-NET-1) is
-    // reserved for documentation and never routed, so the SYN is dropped
-    // rather than refused and the connect timer is the one that fires.
-    DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().timeout(250).build());
-    com.example.petstore.errors.NetworkTimeoutException ex =
-        assertThrowsExactly(
-            com.example.petstore.errors.NetworkTimeoutException.class,
-            () -> client.sendRequest("GET", "http://192.0.2.1:81/never", Map.of(), null));
-    assertInstanceOf(com.example.petstore.errors.NetworkException.class, ex);
-    assertEquals(0, ex.getStatusCode());
-    assertEquals("Request timed out after 250 ms", ex.getMessage());
-    assertTrue(
-        ex.getCause() instanceof java.net.http.HttpTimeoutException,
-        "cause should be the JDK timeout exception, was: " + ex.getCause());
+  void connectDeadlineRaisesNetworkTimeoutException() throws Exception {
+    try (UnansweredPort unanswered = new UnansweredPort()) {
+      // The `timeout` option arms two deadlines: the connect timeout on the
+      // HttpClient and the read timeout on the HttpRequest. Both expire on the
+      // same configured budget, so both must classify as NetworkTimeoutException
+      // — a connect-phase expiry surfacing as a plain NetworkException would let
+      // one deadline report under two types. No handshake completes on the port,
+      // so the connect timer is the one that fires.
+      DefaultApiClient client =
+          new DefaultApiClient(TransportOptions.builder().timeout(250).build());
+      com.example.petstore.errors.NetworkTimeoutException ex =
+          assertThrowsExactly(
+              com.example.petstore.errors.NetworkTimeoutException.class,
+              () -> client.sendRequest("GET", unanswered.url() + "/never", Map.of(), null));
+      assertInstanceOf(com.example.petstore.errors.NetworkException.class, ex);
+      assertEquals(0, ex.getStatusCode());
+      assertEquals("Request timed out after 250 ms", ex.getMessage());
+      assertTrue(
+          ex.getCause() instanceof java.net.http.HttpTimeoutException,
+          "cause should be the JDK timeout exception, was: " + ex.getCause());
+    }
   }
 
   @Test

@@ -85,8 +85,12 @@ public class ChasmFixture : IAsyncLifetime
             // Squid opens its ports before it serves; once it does, a request that names no
             // origin is answered with 400.
             .WithWaitStrategy(Wait.ForUnixContainer()
-                .UntilHttpRequestIsSucceeded(request => request.ForPort(3128).ForStatusCode(HttpStatusCode.BadRequest))
-                .UntilHttpRequestIsSucceeded(request => request.ForPort(3129).ForStatusCode(HttpStatusCode.BadRequest)))
+                .UntilHttpRequestIsSucceeded(
+                    request => request.ForPort(3128).ForStatusCode(HttpStatusCode.BadRequest),
+                    strategy => strategy.WithTimeout(TimeSpan.FromMinutes(2)))
+                .UntilHttpRequestIsSucceeded(
+                    request => request.ForPort(3129).ForStatusCode(HttpStatusCode.BadRequest),
+                    strategy => strategy.WithTimeout(TimeSpan.FromMinutes(2))))
             .Build();
         await _squid.StartAsync();
 
