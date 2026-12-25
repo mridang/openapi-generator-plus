@@ -533,7 +533,7 @@ void main() {
         expect(
           _createAuthenticator().toString(),
           equals(
-            'OAuth2ClientCredentialsAuthenticator(https://api.example.com,my-client-id,***,https://auth.example.com/token,[read, write],clientAuthMethod: body,)',
+            'OAuth2ClientCredentialsAuthenticator(host: https://api.example.com, clientId: my-client-id, clientSecret: ***, tokenUrl: https://auth.example.com/token, scopes: [read, write], clientAuthMethod: body)',
           ),
         );
       },

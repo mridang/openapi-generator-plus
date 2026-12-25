@@ -1278,7 +1278,7 @@ void main() {
         expect(
           _createAuthenticator().toString(),
           equals(
-            'OpenIdConnectAuthenticator(https://api.example.com,https://auth.example.com/.well-known/openid-configuration,my-client-id,***,https://app.example.com/callback,[openid, profile],)',
+            'OpenIdConnectAuthenticator(host: https://api.example.com, openIdConnectUrl: https://auth.example.com/.well-known/openid-configuration, clientId: my-client-id, clientSecret: ***, redirectUri: https://app.example.com/callback, scopes: [openid, profile])',
           ),
         );
       },

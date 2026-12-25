@@ -1493,16 +1493,17 @@ public class BaseApiTest {
       var testApi = new TestableApi(client, "http://localhost");
       Map<String, Object> criteria = new java.util.TreeMap<>(Map.of("breed", "pug", "limit", 1));
       Map<String, Object> queryParams = new java.util.LinkedHashMap<>();
-      ValueSerializer.putQuery(
+      com.example.petstore.api.ValueSerializer.putQuery(
           queryParams,
           "criteria",
-          ValueSerializer.serializeStyled(
+          com.example.petstore.api.ValueSerializer.serializeStyled(
               "criteria", criteria, "query", "object", null, "form", true),
           false);
-      ValueSerializer.putQuery(
+      com.example.petstore.api.ValueSerializer.putQuery(
           queryParams,
           "limit",
-          ValueSerializer.serializeStyled("limit", 2, "query", "integer", null, "form", true),
+          com.example.petstore.api.ValueSerializer.serializeStyled(
+              "limit", 2, "query", "integer", null, "form", true),
           false);
       testApi.call(
           "GET",

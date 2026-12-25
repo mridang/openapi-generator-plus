@@ -266,7 +266,7 @@ void main() {
         expect(
           auth.toString(),
           equals(
-            'OAuth2ImplicitAuthenticator(https://api.example.com,my-client-id,https://auth.example.com/authorize,[read, write],accessToken: ***,)',
+            'OAuth2ImplicitAuthenticator(host: https://api.example.com, clientId: my-client-id, authorizationUrl: https://auth.example.com/authorize, scopes: [read, write], accessToken: ***)',
           ),
         );
       },

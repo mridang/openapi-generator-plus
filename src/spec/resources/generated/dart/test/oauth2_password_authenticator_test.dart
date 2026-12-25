@@ -590,7 +590,7 @@ void main() {
         expect(
           build().toString(),
           equals(
-            'OAuth2PasswordAuthenticator(https://api.example.com,my-client-id,***,https://auth.example.com/token,testuser,***,[read, write],refreshUrl: https://auth.example.com/token,clientAuthMethod: body,)',
+            'OAuth2PasswordAuthenticator(host: https://api.example.com, clientId: my-client-id, clientSecret: ***, tokenUrl: https://auth.example.com/token, refreshUrl: https://auth.example.com/token, username: testuser, password: ***, scopes: [read, write], clientAuthMethod: body)',
           ),
         );
       },
