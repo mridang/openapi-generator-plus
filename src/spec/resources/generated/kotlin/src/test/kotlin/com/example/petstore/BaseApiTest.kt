@@ -341,6 +341,39 @@ class BaseApiTest {
     }
 
     @Test
+    @Tag("retries062")
+    @DisplayName("a retry the authenticator of the SDK fails for reports the failure that asked for it")
+    fun aRetryTheAuthenticatorFailsForReportsTheFailureThatAskedForIt() {
+        val engine = FakeEngine { respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0")) }
+        val client = DefaultApiClient(HttpClient(engine), TransportOptions.builder().maxRetries(1).build())
+        for (own in listOf(false, true)) {
+            val auth =
+                object : com.example.petstore.auth.Authenticator {
+                    private var issued = 0
+
+                    override fun getHost(): String = ""
+
+                    override suspend fun getAuthHeaders(): Map<String, String> =
+                        when {
+                            issued++ == 0 -> mapOf("Authorization" to "Bearer t1")
+                            own -> throw IllegalStateException("the disk is full")
+                            else ->
+                                throw com.example.petstore.errors
+                                    .OAuth2TokenException("no token")
+                        }
+                }
+            val api =
+                object : com.example.petstore.api.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+                    suspend fun call() = invokeApi("GET", "/items", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json", auth)
+                }
+
+            val raised = assertThrows(RuntimeException::class.java) { runBlocking { api.call() } }
+
+            assertEquals(if (own) IllegalStateException::class else com.example.petstore.errors.ServiceUnavailableException::class, raised::class)
+        }
+    }
+
+    @Test
     @Tag("retries008")
     @DisplayName("reports a second 401 as Unauthorized after exactly one replay")
     fun aSecondUnauthorizedAnswerIsReported() {
