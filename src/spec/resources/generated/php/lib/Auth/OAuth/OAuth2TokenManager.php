@@ -77,12 +77,6 @@ final class OAuth2TokenManager
     private ?float $tokenExpiry = null;
 
     /**
-     * @var string|null The id_token of the last token response: null when it
-     *     carried none, an empty string when its value was not a JSON string.
-     */
-    private ?string $lastIdToken = null;
-
-    /**
      * The current time in seconds on the injected clock, to the microsecond.
      */
     private function nowSeconds(): float
@@ -109,6 +103,15 @@ final class OAuth2TokenManager
      *     device) or a restored token gave the session.
      */
     private bool $exchanged = false;
+
+    /** @var bool Whether revokeToken() ended the session and none has replaced it. */
+    private bool $revoked = false;
+
+    /**
+     * @var int Counts the sessions the caller replaced or ended. Another fiber can do that while a
+     *     token request is in flight, whose answer is then not kept.
+     */
+    private int $generation = 0;
 
     /** @var bool Whether the manager has been stopped. */
     private bool $stopped = false;
@@ -187,7 +190,8 @@ final class OAuth2TokenManager
 
     /**
      * Replaces the session with a token saved earlier. A token with scopes becomes the
-     * token of that scope set. The listener is not told.
+     * token of that scope set. The listener is not told. The answer of a token request in
+     * flight in another fiber serves its call and does not replace the token.
      *
      * @param OAuth2Token $token the saved token
      */
@@ -206,6 +210,8 @@ final class OAuth2TokenManager
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->tokenExpiry = $token->expiresAt instanceof \DateTimeImmutable ? (float) $token->expiresAt->format('U.u') : null;
         $this->exchanged = true;
+        $this->revoked = false;
+        $this->generation++;
     }
 
     /**
@@ -250,15 +256,20 @@ final class OAuth2TokenManager
      */
     private function revoke(string $revocationUrl, array $params, array $extraHeaders): void
     {
+        $generation = $this->generation;
         $token = $this->refreshToken ?? $this->accessToken;
         if ($token !== null) {
             $hint = $this->refreshToken !== null ? 'refresh_token' : 'access_token';
             $this->postForm($revocationUrl, $params + ['token' => $token, 'token_type_hint' => $hint], $extraHeaders);
         }
-        $this->accessToken = null;
-        $this->refreshToken = null;
-        $this->tokenExpiry = null;
-        $this->exchanged = false;
+        if ($generation === $this->generation) {
+            $this->accessToken = null;
+            $this->refreshToken = null;
+            $this->tokenExpiry = null;
+            $this->exchanged = false;
+            $this->revoked = true;
+            $this->generation++;
+        }
         foreach ($this->scoped as $manager) {
             $manager->revoke($revocationUrl, $params, $extraHeaders);
         }
@@ -287,6 +298,7 @@ final class OAuth2TokenManager
     public function stop(): void
     {
         $this->stopped = true;
+        $this->generation++;
         foreach ($this->scoped as $manager) {
             $manager->stop();
         }
@@ -337,10 +349,14 @@ final class OAuth2TokenManager
         if ($this->accessToken !== null && $stillFresh) {
             return $this->accessToken;
         }
-        $token = $this->requestToken($tokenUrl, $params, $extraHeaders, $refreshUrl);
-        $this->notifyListener();
+        $generation = $this->generation;
+        $session = $this->requestToken($tokenUrl, $params, $extraHeaders, $refreshUrl);
+        if ($generation === $this->generation) {
+            $this->keep($session, $this->refreshToken);
+            $this->notifyListener();
+        }
 
-        return $token;
+        return $session['accessToken'];
     }
 
     /**
@@ -348,10 +364,21 @@ final class OAuth2TokenManager
      *
      * @param array<string, string> $params       the token request parameters
      * @param array<string, string> $extraHeaders additional HTTP headers
+     * @return array{accessToken: string, refreshToken: ?string, expiry: ?float, idToken: ?string}
      */
-    private function requestToken(string $tokenUrl, array $params, array $extraHeaders, ?string $refreshUrl): string
+    private function requestToken(string $tokenUrl, array $params, array $extraHeaders, ?string $refreshUrl): array
     {
         $isRefreshGrant = ($params['grant_type'] ?? null) === 'refresh_token';
+        if ($isRefreshGrant) {
+            /* The caller read its refresh token earlier; a refresh, a restore or a
+             * revocation may have ended it since. */
+            if ($this->refreshToken !== null || $this->revoked) {
+                $params['refresh_token'] = $this->refreshToken ?? '';
+            }
+            if (($params['refresh_token'] ?? '') === '') {
+                throw new OAuth2TokenException('The access token has expired and no refresh token is held');
+            }
+        }
         if (!$isRefreshGrant && $this->refreshToken !== null && $this->refreshToken !== '') {
             $refreshParams = [
                 'grant_type' => 'refresh_token',
@@ -382,8 +409,8 @@ final class OAuth2TokenManager
      * stored refresh token are never consulted. On success the session holds
      * exactly what the response carried (no refresh_token in the response
      * leaves no refresh token, no expires_in leaves no expiry) and is marked
-     * exchanged. On any failure the previous session is restored and the
-     * failure is rethrown, so a mistyped code does not log the caller out.
+     * exchanged. A failure leaves the previous session as it was, so
+     * a mistyped code does not log the caller out.
      *
      * @param string                $tokenUrl     the OAuth2 token endpoint URL
      * @param array<string, string> $params       the token request parameters
@@ -391,7 +418,7 @@ final class OAuth2TokenManager
      * @param (\Closure(?string): void)|null $idTokenCheck a check of the response's
      *     id_token (null when it carried none, an empty string when it was not a
      *     JSON string), run before the session is kept; when it throws, the
-     *     previous session is restored. OpenID Connect uses it to validate the
+     *     previous session stays. OpenID Connect uses it to validate the
      *     id_token.
      * @return string the new access token
      *
@@ -405,27 +432,18 @@ final class OAuth2TokenManager
         ?\Closure $idTokenCheck = null
     ): string {
         $this->assertNotStopped();
-        $previousAccessToken = $this->accessToken;
-        $previousRefreshToken = $this->refreshToken;
-        $previousExpiry = $this->tokenExpiry;
-        $this->accessToken = null;
-        $this->refreshToken = null;
-        $this->tokenExpiry = null;
-        try {
-            $token = $this->fetchToken($tokenUrl, $params, $extraHeaders);
-            if ($idTokenCheck instanceof \Closure) {
-                $idTokenCheck($this->lastIdToken);
-            }
-        } catch (\Throwable $e) {
-            $this->accessToken = $previousAccessToken;
-            $this->refreshToken = $previousRefreshToken;
-            $this->tokenExpiry = $previousExpiry;
-            throw $e;
+        $generation = $this->generation;
+        $session = $this->fetchToken($tokenUrl, $params, $extraHeaders);
+        if ($idTokenCheck instanceof \Closure) {
+            $idTokenCheck($session['idToken']);
         }
-        $this->exchanged = true;
-        $this->notifyListener();
+        if ($generation === $this->generation) {
+            $this->keep($session, null);
+            $this->exchanged = true;
+            $this->notifyListener();
+        }
 
-        return $token;
+        return $session['accessToken'];
     }
 
     /**
@@ -490,21 +508,19 @@ final class OAuth2TokenManager
     }
 
     /**
-     * Fetch a new token from the token endpoint using the injected ApiClient.
+     * Fetch a new token from the token endpoint using the injected ApiClient. The session is not touched.
      *
-     * @param string               $tokenUrl the OAuth2 token endpoint URL
-     * @param array<string, string> $params   the token request parameters
+     * @param string                $tokenUrl     the OAuth2 token endpoint URL
+     * @param array<string, string> $params       the request body parameters
+     * @param array<string, string> $extraHeaders additional HTTP headers
+     * @return array{accessToken: string, refreshToken: ?string, expiry: ?float, idToken: ?string}
      *
      * @throws \LogicException if the API client has not been injected
      * @throws ApiException if the token request fails at the transport level
      * @throws OAuth2ServerException if the token endpoint returns an error response
      * @throws OAuth2TokenException if the token endpoint answers unusably
      */
-    /**
-     * @param array<string, string> $params       the request body parameters
-     * @param array<string, string> $extraHeaders additional HTTP headers
-     */
-    private function fetchToken(string $tokenUrl, array $params, array $extraHeaders = []): string
+    private function fetchToken(string $tokenUrl, array $params, array $extraHeaders = []): array
     {
         $responseText = $this->postForm($tokenUrl, $params + $this->tokenParams, $extraHeaders);
 
@@ -531,14 +547,9 @@ final class OAuth2TokenManager
         if ($tokenType !== null && (!is_string($tokenType) || strcasecmp($tokenType, 'bearer') !== 0)) {
             throw new OAuth2TokenException('Unsupported token_type in token response');
         }
-        $accessToken = $responseBody['access_token'];
-        $this->accessToken = $accessToken;
         $idToken = $responseBody['id_token'] ?? null;
-        $this->lastIdToken = $idToken === null ? null : (is_string($idToken) ? $idToken : '');
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        if (isset($responseBody['refresh_token']) && is_string($responseBody['refresh_token']) && $responseBody['refresh_token'] !== '') {
-            $this->refreshToken = $responseBody['refresh_token'];
-        }
+        $refreshToken = $responseBody['refresh_token'] ?? null;
+        $expiry = null;
         if (array_key_exists('expires_in', $responseBody) && $responseBody['expires_in'] !== null) {
             /* RFC 6749 §5.1 says expires_in is a JSON number, but real-world
              * providers (Salesforce, some Apigee deployments) send a quoted
@@ -552,17 +563,33 @@ final class OAuth2TokenManager
                  * is read: min(60 s, half the lifetime), so a 60 s token is
                  * reused for 30 s and not refetched on every call. */
                 $margin = min(60, intdiv($expiresIn + 1, 2));
-                $this->tokenExpiry = $this->nowSeconds() + $expiresIn - $margin;
+                $expiry = $this->nowSeconds() + $expiresIn - $margin;
             } else {
-                $this->tokenExpiry = $this->nowSeconds();
+                $expiry = $this->nowSeconds();
             }
-        } else {
-            /* No expires_in: the new token has no known lifetime, so a stale
-             * expiry left by an earlier grant must not outlive it. */
-            $this->tokenExpiry = null;
         }
 
-        return $accessToken;
+        return [
+            'accessToken' => $responseBody['access_token'],
+            'refreshToken' => is_string($refreshToken) && $refreshToken !== '' ? $refreshToken : null,
+            'expiry' => $expiry,
+            'idToken' => $idToken === null ? null : (is_string($idToken) ? $idToken : ''),
+        ];
+    }
+
+    /**
+     * Makes the answer of a token request the session. Without expires_in the new token
+     * has no known lifetime, so the expiry of an earlier grant does not outlive it.
+     *
+     * @param array{accessToken: string, refreshToken: ?string, expiry: ?float, idToken: ?string} $session
+     * @param string|null $refreshToken the refresh token to hold when the answer has none
+     */
+    private function keep(array $session, ?string $refreshToken): void
+    {
+        $this->accessToken = $session['accessToken'];
+        $this->refreshToken = $session['refreshToken'] ?? $refreshToken;
+        $this->tokenExpiry = $session['expiry'];
+        $this->revoked = false;
     }
 
     /**
@@ -700,5 +727,25 @@ final class OAuth2TokenManager
             return (int) min(floor((float) $trimmed), $ceiling);
         }
         return 0;
+    }
+
+    /**
+     * Masks the tokens and the token parameters, which may hold a secret, so they
+     * never leak through var_dump() / print_r() / stack traces / error logs.
+     *
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return [
+            'accessToken' => $this->accessToken === null ? null : '***',
+            'refreshToken' => $this->refreshToken === null ? null : '***',
+            'tokenExpiry' => $this->tokenExpiry,
+            'tokenParams' => array_map(static fn (): string => '***', $this->tokenParams),
+            'exchanged' => $this->exchanged,
+            'stopped' => $this->stopped,
+            'scopes' => $this->scopes,
+            'scoped' => array_values($this->scoped),
+        ];
     }
 }

@@ -22,6 +22,7 @@ use PetstoreClient\Auth\OAuth\ClientAuthMethod;
 use PetstoreClient\Auth\OAuth\MachineAuthClientCredentialsAuthenticator;
 use PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator;
 use PetstoreClient\Auth\OAuth\OAuth2Token;
+use PetstoreClient\Auth\OAuth\OAuth2TokenManager;
 use PetstoreClient\SecretString;
 
 test('sends client credentials grant type', function (): void {
@@ -270,6 +271,17 @@ test('the string form of a client credentials authenticator masks the client sec
 
     expect($printR)->not->toContain('my-client-secret');
     expect($printR)->toContain('***');
+
+    $manager = new OAuth2TokenManager();
+    $manager->setTokenParams(['assertion' => 'param-secret']);
+    $manager->restoreToken(new OAuth2Token(new SecretString('access-secret'), new SecretString('refresh-secret')));
+    ob_start();
+    var_dump($manager);
+    foreach ([(string) ob_get_clean(), print_r($manager, true)] as $shown) {
+        expect($shown)->toContain('OAuth2TokenManager');
+        expect($shown)->toContain('***');
+        expect($shown)->not->toContain('-secret');
+    }
 })->group('authbasic006');
 
 test('basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation', function (): void {
@@ -553,3 +565,23 @@ test('the client credentials authenticator sends its token parameters hands its 
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($revocation['headers']['Authorization'] ?? null)->toBe('Basic ' . base64_encode('my-client-id:my-client-secret'));
 })->group('authoauthtwoclientcred950');
+
+test('an error of the token listener on the renewal after a 401 reaches the caller', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        str_starts_with($head, 'POST /token')
+            ? replyJson($socket, 200, '{"access_token":"tok' . $hit . '"}')
+            : replyJson($socket, 401, '{}');
+        PHP);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $authenticator = new OAuth2ClientCredentialsAuthenticator($server->url(''), 'id', 'sec', $server->url('/token'), []);
+    $failure = new \RuntimeException('the disk is full');
+    $authenticator->setTokenListener(function (OAuth2Token $token) use ($failure): void {
+        if ($token->accessToken->expose() !== 'tok1') {
+            throw $failure;
+        }
+    });
+    $client = new \PetstoreClient\Client($authenticator);
+
+    expect(fn () => $client->request('GET', '/v1/things'))->toThrow($failure);
+    expect($server->hits())->toBe(3);
+})->group('authintegration950');

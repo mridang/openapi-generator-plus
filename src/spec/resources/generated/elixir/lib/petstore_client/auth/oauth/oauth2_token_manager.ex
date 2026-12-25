@@ -35,12 +35,28 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   # so a hostile or buggy value cannot produce an absurd expiry (D08).
   @max_expires_in_seconds 31_536_000
 
-  @type state :: %{
+  # The secrets are left out of the Inspect form, which a crash report of the Agent prints.
+  @derive {Inspect, only: [:token_exchanged, :scopes]}
+  defstruct api_client: nil,
+            access_token: nil,
+            refresh_token: nil,
+            token_expiry: nil,
+            token_exchanged: false,
+            revoked: false,
+            code_verifier: nil,
+            id_token: nil,
+            token_params: %{},
+            token_listener: nil,
+            scopes: [],
+            scoped: %{}
+
+  @type state :: %__MODULE__{
           api_client: term() | nil,
           access_token: String.t() | nil,
           refresh_token: String.t() | nil,
           token_expiry: integer() | {:wall, integer()} | nil,
           token_exchanged: boolean(),
+          revoked: boolean(),
           code_verifier: String.t() | nil,
           id_token: String.t() | nil,
           token_params: %{optional(String.t()) => String.t()},
@@ -54,24 +70,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   """
   @spec start_link(keyword()) :: Agent.on_start()
   def start_link(opts \\ []) do
-    Agent.start_link(
-      fn ->
-        %{
-          api_client: nil,
-          access_token: nil,
-          refresh_token: nil,
-          token_expiry: nil,
-          token_exchanged: false,
-          code_verifier: nil,
-          id_token: nil,
-          token_params: %{},
-          token_listener: nil,
-          scopes: [],
-          scoped: %{}
-        }
-      end,
-      opts
-    )
+    Agent.start_link(fn -> %__MODULE__{} end, opts)
   end
 
   @doc """
@@ -171,7 +170,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
 
   @doc """
   Replace the session with a token saved earlier. A token with scopes becomes the
-  token of that scope set. The listener is not told.
+  token of that scope set. The listener is not told. It waits for a token request in
+  flight, whose answer therefore cannot replace the token.
   """
   @spec restore_token(pid(), PetstoreClient.Auth.OAuth.OAuth2Token.t()) :: :ok
   def restore_token(manager, %PetstoreClient.Auth.OAuth.OAuth2Token{scopes: [_ | _]} = token) do
@@ -186,7 +186,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
           refresh_token: exposed(token.refresh_token),
           token_expiry:
             token.expires_at && {:wall, DateTime.to_unix(token.expires_at, :millisecond)},
-          token_exchanged: true
+          token_exchanged: true,
+          revoked: false
       }
     end)
   end
@@ -235,7 +236,14 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
     end
 
     {{:ok, :ok},
-     %{state | access_token: nil, refresh_token: nil, token_expiry: nil, token_exchanged: false}}
+     %{
+       state
+       | access_token: nil,
+         refresh_token: nil,
+         token_expiry: nil,
+         token_exchanged: false,
+         revoked: true
+     }}
   rescue
     e -> {{:raise, :error, e, __STACKTRACE__}, state}
   end
@@ -425,6 +433,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
 
   # Runs the refresh grant when a refresh token is held, else the grant of `params`.
   defp request_token(state, {token_url, refresh_url}, params, request) do
+    params = with_held_refresh_token(params, state)
+
     cond do
       params["grant_type"] != "refresh_token" and is_binary(state.refresh_token) and
           state.refresh_token != "" ->
@@ -462,6 +472,17 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
         try_fetch_token(state, token_url, params, request)
     end
   end
+
+  # The params of a refresh grant with the refresh token held now. The caller read its own
+  # before it waited for the Agent, and a refresh, a restore or a revocation may have ended it.
+  defp with_held_refresh_token(%{"grant_type" => "refresh_token"} = params, %{
+         refresh_token: held,
+         revoked: revoked
+       })
+       when is_binary(held) or revoked,
+       do: Map.put(params, "refresh_token", held || "")
+
+  defp with_held_refresh_token(params, _state), do: params
 
   @doc """
   Exchange a grant for a new session, bypassing the cache and the refresh path.
@@ -697,7 +718,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
         _ -> ""
       end
 
-    new_state = state |> Map.put(:access_token, access_token) |> Map.put(:id_token, id_token)
+    new_state = %{state | access_token: access_token, id_token: id_token, revoked: false}
 
     new_state =
       case parsed["refresh_token"] do
