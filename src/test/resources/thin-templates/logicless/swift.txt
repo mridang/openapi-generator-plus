@@ -412,3 +412,6 @@ loop textLines
 loop tupleVariantTypes
 loop voidCallLines
 loop writeLines
+loop matches
+loop matchCases
+template swift/models/union_match.mustache

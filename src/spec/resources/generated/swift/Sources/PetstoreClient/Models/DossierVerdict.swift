@@ -49,6 +49,29 @@ public struct DossierVerdict: Codable, @unchecked Sendable {
     return _value as? String
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onString: Called with a `String`.
+  ///   - onString2: Called with a `String`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onString: (String) throws -> R,
+    onString2: (String) throws -> R
+  ) rethrows -> R {
+    if let value = asString {
+      return try onString(value)
+    }
+    if let value = asString2 {
+      return try onString2(value)
+    }
+    preconditionFailure("The DossierVerdict union holds no declared variant")
+  }
+
   public init(from decoder: Decoder) throws {
     let container = try decoder.singleValueContainer()
     let data = try container.decode(AnyCodable.self)

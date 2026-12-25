@@ -268,6 +268,7 @@ import Testing
     #expect(builder.defaultHeader(name: "X-Key", value: "value") === builder)
     #expect(builder.defaultHeaders(["X-Other": "val"]) === builder)
     #expect(try builder.server(server) === builder)
+    #expect(builder.defaultQueryParams(["tenant": AnyCodable("one")]) === builder)
   }
 
   // bhv: config006
@@ -374,6 +375,20 @@ import Testing
       .defaultHeader(name: "X-Client", value: "visible-value")
       .build()
     #expect(config.description.contains("visible-value"))
+  }
+
+  // bhv: options1103
+  @Test("the text form of a configuration masks a default query parameter whose name is sensitive")
+  func testTheTextFormOfAConfigurationMasksADefaultQueryParameterWhoseNameIsSensitive() {
+    let config = ConfigurationBuilder()
+      .defaultQueryParams([
+        "tenant": AnyCodable("shown-value"), "api_key": AnyCodable("hidden-value"),
+      ])
+      .build()
+    for text in [config.description, config.debugDescription] {
+      #expect(text.contains("shown-value"))
+      #expect(!text.contains("hidden-value"))
+    }
   }
 
   // bhv: misc276

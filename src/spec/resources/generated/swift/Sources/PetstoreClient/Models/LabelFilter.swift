@@ -55,6 +55,29 @@ public struct LabelFilter: Codable, @unchecked Sendable {
     return _value as? LabelNot
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onLabelMatch: Called with a `LabelMatch`.
+  ///   - onLabelNot: Called with a `LabelNot`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onLabelMatch: (LabelMatch) throws -> R,
+    onLabelNot: (LabelNot) throws -> R
+  ) rethrows -> R {
+    if let value = asLabelMatch {
+      return try onLabelMatch(value)
+    }
+    if let value = asLabelNot {
+      return try onLabelNot(value)
+    }
+    preconditionFailure("The LabelFilter union holds no declared variant")
+  }
+
   public init(from decoder: Decoder) throws {
     let container = try decoder.singleValueContainer()
     let data = try container.decode(AnyCodable.self)

@@ -85,6 +85,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -163,6 +164,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -216,6 +218,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -304,7 +307,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/account",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
+      maxRetries: 0,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -365,6 +369,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -404,6 +409,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -445,6 +451,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -486,6 +493,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -527,6 +535,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -582,6 +591,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -621,6 +631,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -676,6 +687,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -750,6 +762,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -802,6 +815,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -854,6 +868,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -908,6 +923,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -960,6 +976,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1041,6 +1058,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1093,6 +1111,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1184,6 +1203,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1236,6 +1256,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1324,6 +1345,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1394,6 +1416,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1473,6 +1496,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
+      shouldRetry: options.shouldRetry,
       rawQuery: options.rawQuery,
       rawBodyFields: options.rawBody
     )
@@ -1531,6 +1555,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1583,6 +1608,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1637,6 +1663,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1691,6 +1718,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1743,6 +1771,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1820,6 +1849,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
+      shouldRetry: options.shouldRetry,
       rawQuery: options.rawQuery,
       rawBodyFields: options.rawBody
     )
@@ -1880,6 +1910,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1934,6 +1965,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -1999,6 +2031,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
+      shouldRetry: options.shouldRetry,
       rawQuery: options.rawQuery,
       rawBodyFields: options.rawBody
     )
@@ -2059,6 +2092,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -2147,6 +2181,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -2208,6 +2243,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -2274,6 +2310,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options.timeout,
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
+      shouldRetry: options.shouldRetry,
       rawQuery: options.rawQuery,
       rawBodyFields: options.rawBody
     )
@@ -2334,6 +2371,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -2442,6 +2480,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -2489,6 +2528,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -2566,6 +2606,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody,
       errorSchemas: [
@@ -2615,6 +2656,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -2679,6 +2721,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -2739,6 +2782,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -2778,6 +2822,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -2819,6 +2864,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -2866,6 +2912,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )

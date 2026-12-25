@@ -65,7 +65,7 @@ public final class SwiftModelDescriptor {
                 .docComment("/// ", io.github.mridang.codegen.generators.model.DocText.Escape.NONE)
                 .operationCasing(NamingConvention.CAMEL_CASE)
                 .injectedArguments("Param", "options", "server", "requestContentType", "timeout", "headers",
-                        "maxRetries", "rawQuery", "rawBody")
+                        "maxRetries", "shouldRetry", "rawQuery", "rawBody")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.CAMEL_CASE)

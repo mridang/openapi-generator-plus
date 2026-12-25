@@ -55,6 +55,29 @@ public struct SlotChoice: Codable, @unchecked Sendable {
     return _value as? NumberChoice
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onTextChoice: Called with a `TextChoice`.
+  ///   - onNumberChoice: Called with a `NumberChoice`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onTextChoice: (TextChoice) throws -> R,
+    onNumberChoice: (NumberChoice) throws -> R
+  ) rethrows -> R {
+    if let value = asTextChoice {
+      return try onTextChoice(value)
+    }
+    if let value = asNumberChoice {
+      return try onNumberChoice(value)
+    }
+    preconditionFailure("The SlotChoice union holds no declared variant")
+  }
+
   public init(from decoder: Decoder) throws {
     let container = try decoder.singleValueContainer()
     let data = try container.decode(AnyCodable.self)

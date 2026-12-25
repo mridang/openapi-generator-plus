@@ -72,6 +72,7 @@ public final class DocumentsApi: BaseApi, DocumentsApiProtocol, @unchecked Senda
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )

@@ -342,22 +342,24 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         return try await sendObserved(
             method: method, url: url, headers: headers, body: body, noRedirect: noRedirect,
             refreshHeaders: refreshHeaders, timeout: timeout, maxRetries: callRetries,
-            sendDefaultHeaders: sendDefaultHeaders, onRetry: nil)
+            sendDefaultHeaders: sendDefaultHeaders, onRetry: nil, shouldRetry: nil)
     }
 
     /// As ``sendRequest(method:url:headers:body:noRedirect:refreshHeaders:timeout:maxRetries:sendDefaultHeaders:)``,
-    /// and calls `onRetry` before the wait of each retry.
+    /// and calls `onRetry` before the wait of each retry. `shouldRetry`, when given, is asked
+    /// before that and decides instead of the rule of the SDK (D1101).
     func sendObserved(
         method: String, url: String, headers: [String: String], body: Any?, noRedirect: Bool,
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
         timeout: Int?, maxRetries callRetries: Int?, sendDefaultHeaders: Bool = true,
-        onRetry: (@Sendable (RetryInfo) -> Void)?
+        onRetry: (@Sendable (RetryInfo) -> Void)?,
+        shouldRetry: (@Sendable (RetryInfo, Bool) -> Bool)?
     ) async throws -> ApiHttpResponse {
         return try await cancellable {
             try await self.sendCancellable(
                 method: method, url: url, headers: headers, body: body, noRedirect: noRedirect,
                 refreshHeaders: refreshHeaders, timeout: timeout, maxRetries: callRetries,
-                sendDefaultHeaders: sendDefaultHeaders, onRetry: onRetry)
+                sendDefaultHeaders: sendDefaultHeaders, onRetry: onRetry, shouldRetry: shouldRetry)
         }
     }
 
@@ -367,7 +369,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         method: String, url: String, headers: [String: String], body: Any?, noRedirect: Bool,
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
         timeout: Int?, maxRetries callRetries: Int?, sendDefaultHeaders: Bool,
-        onRetry: (@Sendable (RetryInfo) -> Void)?
+        onRetry: (@Sendable (RetryInfo) -> Void)?,
+        shouldRetry: (@Sendable (RetryInfo, Bool) -> Bool)?
     ) async throws -> ApiHttpResponse {
         /* A line break in a header value would start a header line of its own. */
         try DefaultApiClient.refuseControlCharacters(in: headers)
@@ -393,7 +396,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         let total: TimeInterval? = callTimeout ?? transportOptions.timeout.map { TimeInterval($0) / 1000.0 }
         return try await withRetries(
             method: method, headers: headers, maxRetries: maxRetries, total: total,
-            refreshHeaders: refreshHeaders, onRetry: onRetry,
+            refreshHeaders: refreshHeaders, onRetry: onRetry, shouldRetry: shouldRetry,
             statusCode: { $0.statusCode }, header: { $0.headers.value(forName: $1) },
             discard: { _ in },
             send: { current, remaining in
@@ -454,18 +457,19 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     /// and with `acceptCompression` true leaves `Accept-Encoding` to URLSession
     /// (unless the caller set one), so a compressed body is decoded as it
     /// arrives; the JSON Lines calls use it. `onRetry` is called before the wait
-    /// of each retry.
+    /// of each retry, and `shouldRetry` decides whether it is made (D1101).
     func openStreaming(
         method: String, url: String, headers: [String: String], body: Any?,
         timeout: Int?, maxRetries callRetries: Int?, idleTimeout: Int?,
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
-        acceptCompression: Bool, onRetry: (@Sendable (RetryInfo) -> Void)? = nil
+        acceptCompression: Bool, onRetry: (@Sendable (RetryInfo) -> Void)? = nil,
+        shouldRetry: (@Sendable (RetryInfo, Bool) -> Bool)? = nil
     ) async throws -> ApiStreamResponse {
         return try await cancellable {
             try await self.openCancellable(
                 method: method, url: url, headers: headers, body: body, timeout: timeout,
                 maxRetries: callRetries, idleTimeout: idleTimeout, refreshHeaders: refreshHeaders,
-                acceptCompression: acceptCompression, onRetry: onRetry)
+                acceptCompression: acceptCompression, onRetry: onRetry, shouldRetry: shouldRetry)
         }
     }
 
@@ -475,7 +479,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         method: String, url: String, headers: [String: String], body: Any?,
         timeout: Int?, maxRetries callRetries: Int?, idleTimeout: Int?,
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
-        acceptCompression: Bool, onRetry: (@Sendable (RetryInfo) -> Void)?
+        acceptCompression: Bool, onRetry: (@Sendable (RetryInfo) -> Void)?,
+        shouldRetry: (@Sendable (RetryInfo, Bool) -> Bool)?
     ) async throws -> ApiStreamResponse {
         /* A line break in a header value would start a header line of its own. */
         try DefaultApiClient.refuseControlCharacters(in: headers)
@@ -500,7 +505,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         let total: TimeInterval? = callTimeout ?? transportOptions.timeout.map { TimeInterval($0) / 1000.0 }
         return try await withRetries(
             method: method, headers: headers, maxRetries: maxRetries, total: total,
-            refreshHeaders: refreshHeaders, onRetry: onRetry,
+            refreshHeaders: refreshHeaders, onRetry: onRetry, shouldRetry: shouldRetry,
             statusCode: { $0.statusCode }, header: { $0.headers.value(forName: $1) },
             discard: { $0.close() },
             send: { current, remaining in
@@ -681,6 +686,9 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     ///
     /// - Parameters:
     ///   - onRetry: Told of each retry once it is decided, before its wait.
+    ///   - shouldRetry: The caller's own decision, given what `onRetry` would be told and the
+    ///     decision of the SDK, or nil for the rule of the SDK. It is asked only for a retry that
+    ///     is still possible.
     ///   - statusCode: The status of a response, to tell a retryable one.
     ///   - header: The value of a response header by name, if any.
     ///   - discard: Releases a response that is retried instead of returned.
@@ -689,6 +697,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         method: String, headers: [String: String], maxRetries: Int, total: TimeInterval?,
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
         onRetry: (@Sendable (RetryInfo) -> Void)?,
+        shouldRetry: (@Sendable (RetryInfo, Bool) -> Bool)?,
         statusCode: (R) -> Int, header: (R, String) -> String?, discard: (R) -> Void,
         send: ([String: String], TimeInterval?) async throws -> R
     ) async throws -> R {
@@ -702,33 +711,39 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
             var delay: TimeInterval = 0
             var failure: Error?
             var response: R?
+            let byDefault: Bool
             do {
                 let received = try await send(current, remaining)
                 let status = statusCode(received)
                 let hint = header(received, "x-should-retry")
-                if attempt >= maxRetries || !DefaultApiClient.shouldRetry(status: status, hint: hint) {
+                byDefault = DefaultApiClient.shouldRetry(status: status, hint: hint)
+                let asked = shouldRetry != nil && status >= 400
+                if attempt >= maxRetries || !(byDefault || asked) {
                     return received
                 }
                 response = received
                 delay = DefaultApiClient.retryDelay(
                     attempt: attempt, retryAfter: header(received, "retry-after"),
                     retryAfterMs: header(received, "retry-after-ms"), now: clock.now(), jitter: jitter)
-            } catch let error where DefaultApiClient.isRetryableError(error, method: method) {
-                if attempt >= maxRetries { throw error }
+            } catch let error where DefaultApiClient.isConnectionFailure(error) {
+                byDefault = DefaultApiClient.idempotentMethods.contains(method.uppercased())
+                if attempt >= maxRetries || !(byDefault || shouldRetry != nil) { throw error }
                 failure = error
                 delay = DefaultApiClient.retryDelay(attempt: attempt, retryAfter: nil, now: clock.now(), jitter: jitter)
             }
             /* The wait must fit in what is left of the one end-to-end budget;
-               otherwise the last outcome stands. */
-            if let remaining = remaining, delay >= remaining {
+               otherwise the last outcome stands. The caller's own decision is asked
+               only for a retry that fits. */
+            let retry = RetryInfo(
+                attempt: attempt + 1, delay: .seconds(delay),
+                statusCode: response.map(statusCode) ?? 0, error: failure)
+            let fits = remaining.map { delay < $0 } ?? true
+            if !fits || !(shouldRetry?(retry, byDefault) ?? true) {
                 if let response = response { return response }
                 throw failure ?? CancellationError()
             }
             if let response = response { discard(response) }
-            onRetry?(
-                RetryInfo(
-                    attempt: attempt + 1, delay: .seconds(delay),
-                    statusCode: response.map(statusCode) ?? 0, error: failure))
+            onRetry?(retry)
             try await clock.sleep(for: .seconds(delay))
             attempt += 1
             if let refresh = refreshHeaders {
@@ -829,13 +844,19 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     /// failure is not retried. A request whose method is not idempotent is sent
     /// once, because the server may already have acted on it.
     static func isRetryableError(_ error: Error, method: String) -> Bool {
+        return isConnectionFailure(error) && idempotentMethods.contains(method.uppercased())
+    }
+
+    /// Whether the connection failed before any response, neither by a timeout nor
+    /// by a TLS or certificate failure.
+    static func isConnectionFailure(_ error: Error) -> Bool {
         guard error is NetworkException, !(error is NetworkTimeoutException) else {
             return false
         }
         if let urlError = (error as? ApiException)?.underlyingError as? URLError, isTlsFailure(urlError) {
             return false
         }
-        return idempotentMethods.contains(method.uppercased())
+        return true
     }
 
     /// The deadline, in seconds, a session the SDK builds is given for a timeout.

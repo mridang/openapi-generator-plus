@@ -55,6 +55,29 @@ public struct ParcelSeal: Codable, @unchecked Sendable {
     return _value as? AnyCodable
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onParcelSealKeyed: Called with a `ParcelSealKeyed`.
+  ///   - onAnyCodable: Called with a `AnyCodable`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onParcelSealKeyed: (ParcelSealKeyed) throws -> R,
+    onAnyCodable: (AnyCodable) throws -> R
+  ) rethrows -> R {
+    if let value = asParcelSealKeyed {
+      return try onParcelSealKeyed(value)
+    }
+    if let value = asAnyCodable {
+      return try onAnyCodable(value)
+    }
+    preconditionFailure("The ParcelSeal union holds no declared variant")
+  }
+
   public init(from decoder: Decoder) throws {
     /* Use discriminator to determine type */
     let container = try decoder.singleValueContainer()

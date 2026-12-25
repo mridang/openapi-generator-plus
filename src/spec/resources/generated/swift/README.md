@@ -92,6 +92,8 @@ not fit in what is left is skipped. Every retry is a fresh request that asks the
 authenticator for its headers again. A single-use `BodySource` and the OAuth2 token request
 are never retried, and a request that timed out is not retried.
 
+`shouldRetry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `false` stops, `true` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `maxRetries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
+
 `TransportOptionsBuilder.clock(_:)` injects the clock the SDK reads time from and waits on: a value conforming to `SDKClock` (by default `.system`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptionsBuilder.jitter(_:)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 ### Idempotency key
@@ -240,13 +242,14 @@ A new operation in the API adds a requirement to the interface, so a fake that c
 
 Every operation takes an options struct (`<Operation>Options`) as its last
 argument, and the argument can be left out. Next to the operation's own query,
-header, form and cookie parameters it carries five per-call settings: `timeout`
+header, form and cookie parameters it carries six per-call settings: `timeout`
 (milliseconds, greater than zero) replaces the transport timeout for that call,
-`maxRetries` replaces the retry limit (`0` turns retries off) and `headers` adds
+`maxRetries` replaces the retry limit (`0` turns retries off), `shouldRetry` decides about each retry
+(see Automatic retries) and `headers` adds
 request headers, sent after the default and authentication headers and replacing
 a header of the same name. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `rawBody` adds fields to a JSON body, as described in the next section. Anything left `nil` keeps the transport's setting. An
 operation with no parameters and no security requirement still has the struct,
-with only these five settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
+with only these six settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
 
 ### Undocumented fields and endpoints
 
@@ -690,7 +693,7 @@ When a body fails to decode inside a nested value, the error text ends with the 
 
 ### Operations with several success responses
 
-When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. `isVariant` tells which schema it holds and `asVariant` reads it.
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. `isVariant` tells which schema it holds and `asVariant` reads it. `match` takes one function per variant and returns the result of the one that holds, so a variant the document gains later is a compile error and not a missed case; every union has it.
 
 ### Models
 
@@ -729,6 +732,10 @@ them, or wrap the `ApiClient` you inject.
 ### Configuration and transport options
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
+### Default query parameters
+
+`Client(authenticator: authenticator, defaultQueryParams: map)` (or `Configuration.builder().defaultQueryParams(map)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, each in an `AnyCodable`, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the token endpoint.
 
 ### Versioning
 
