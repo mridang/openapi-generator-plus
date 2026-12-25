@@ -339,7 +339,7 @@ def make_client(authenticator: Authenticator) -> Client:
 
 ### Retries
 
-`TransportOptions.builder().max_retries(n)` sets the retries after a transient failure (default 2; 0 disables). Network errors before a response and 408, 409, 429 and 5xx (not 501) are retried with a 0.5 s to 8 s backoff and `Retry-After` honoured (at most 60 s). The retries stay inside the request timeout, a single-use `BodySource`, or a multipart body with a single-use file part, is never retried, and each retry rebuilds the headers, authentication included.
+`TransportOptions.builder().max_retries(n)` sets the retries after a transient failure (default 2; 0 disables). Network errors before a response and 408, 409, 429 and 5xx (not 501) are retried with a 0.5 s to 8 s backoff and `Retry-After` honoured (at most 60 s). The retries stay inside the request timeout, a single-use `BodySource`, or a multipart body with a single-use file part, is never retried, and each retry rebuilds the headers, authentication included. `should_retry` in the per-call options is given each failed attempt and the decision of the SDK, and its answer decides for that call. An operation whose document sets `x-fern-retries` with `disabled: true` is sent once.
 
 ```python file
 from petstore_client.transport_options import TransportOptions
@@ -446,7 +446,9 @@ Cancelling the asyncio task awaiting an operation aborts that request. A `Cancel
 
 ### Per-call options
 
-Every operation takes an optional trailing `options` argument, an Options object that carries five settings for that one call: `timeout` (milliseconds, at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off), `raw_query` and `raw_body`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. This holds for an operation with no parameters too, so any call can be given a timeout or its own headers.
+`Client(authenticator, default_query_params=params)` sets query parameters for every request; one the call sends itself wins.
+
+Every operation takes an optional trailing `options` argument, an Options object that carries six settings for that one call: `timeout` (milliseconds, at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off), `should_retry`, `raw_query` and `raw_body`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. This holds for an operation with no parameters too, so any call can be given a timeout or its own headers.
 
 ### Undocumented fields and endpoints
 

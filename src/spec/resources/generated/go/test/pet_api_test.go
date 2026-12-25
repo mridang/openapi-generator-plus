@@ -266,7 +266,7 @@ func TestPetApi_FindPetsByStatusSendsTheDeepObjectFilterAsBracketedPairs(t *test
 
 // newPetApiRecordingQueries answers every request with an empty list and keeps
 // the query of each one, as sent.
-func newPetApiRecordingQueries(t *testing.T) (*petstore.PetApi, *[]string) {
+func newPetApiRecordingQueries(t *testing.T, defaults ...map[string]any) (*petstore.PetApi, *[]string) {
 	t.Helper()
 	var queries []string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -275,7 +275,12 @@ func newPetApiRecordingQueries(t *testing.T) (*petstore.PetApi, *[]string) {
 		_, _ = w.Write([]byte(`[]`))
 	}))
 	t.Cleanup(server.Close)
-	return newPetApiForMock(t, server), &queries
+	builder := petstore.NewConfigurationBuilder().BaseURL(server.URL)
+	for _, params := range defaults {
+		builder.DefaultQueryParams(params)
+	}
+	client := petstore.NewDefaultApiClient(noRetryTransport(t))
+	return petstore.NewPetApi(client, builder.Build(), &petAuth{}, petstore.Credentials{}), &queries
 }
 
 // A raw query passed with the per-call raw query option is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written.
@@ -328,6 +333,41 @@ func TestPetApi_ARawQueryOnACallWithNoQueryParametersStartsTheQueryAndAnEmptyOne
 	}
 	if len(*queries) != 2 || (*queries)[0] != "a=1" || (*queries)[1] != "status=sold" {
 		t.Errorf("expected the queries a=1 and status=sold, got %q", *queries)
+	}
+}
+
+// The default query parameters of the client are added to every request after the parameters of the call and before its raw query, a list repeats the name and a nil is left out.
+// A Go map has no order, so the names are sent in sorted order.
+// bhv: options1100
+func TestPetApi_TheDefaultQueryParametersAreAddedToEveryRequestAfterTheParametersOfTheCallAndBeforeItsRawQuery(t *testing.T) {
+	t.Parallel()
+	api, queries := newPetApiRecordingQueries(t, map[string]any{"tenant": "a b", "version": 2, "beta": true, "tag": []any{"x", nil, "y"}, "none": nil})
+	status := options.FindPetsByStatusStatusSold
+
+	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status}, petstore.WithRawQuery("z=1")); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, err := api.FindPetsByStatus(context.Background(), nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	const defaults = "beta=true&tag=x&tag=y&tenant=a%20b&version=2"
+	if len(*queries) != 2 || (*queries)[0] != "status=sold&"+defaults+"&z=1" || (*queries)[1] != defaults {
+		t.Errorf("expected the defaults between the parameters and the raw query, got %q", *queries)
+	}
+}
+
+// A default query parameter is left out when the call sends the same name as a documented parameter or in its raw query.
+// bhv: options1101
+func TestPetApi_ADefaultQueryParameterIsLeftOutWhenTheCallSendsTheSameNameAsAParameterOrInItsRawQuery(t *testing.T) {
+	t.Parallel()
+	api, queries := newPetApiRecordingQueries(t, map[string]any{"status": "pending", "tenant": "one", "a b": 1})
+	status := options.FindPetsByStatusStatusSold
+
+	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status}, petstore.WithRawQuery("tenant=two&a%20b=2")); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(*queries) != 1 || (*queries)[0] != "status=sold&tenant=two&a%20b=2" {
+		t.Errorf("expected the values of the call to win, got %q", *queries)
 	}
 }
 

@@ -91,8 +91,9 @@ class CallOptions(Protocol):
 
     ``timeout`` (milliseconds, one end-to-end budget), ``headers`` (replace a
     default header of the same name) and ``max_retries`` override the client's
-    settings for one call; ``None`` keeps the client's. ``raw_query`` is query
-    text appended after the encoded query parameters exactly as written, and
+    settings for one call; ``None`` keeps the client's. ``should_retry`` decides
+    whether a failed attempt is sent again. ``raw_query`` is query text
+    appended after the encoded query parameters exactly as written, and
     ``raw_body`` is a mapping of fields merged into the top level of a JSON
     object body (or the whole body of a call that has none).
     """
@@ -112,6 +113,9 @@ class CallOptions(Protocol):
     @property
     def raw_body(self) -> Optional[Mapping[str, Any]]: ...
 
+    @property
+    def should_retry(self) -> Optional[Callable[[RetryInfo, bool], bool]]: ...
+
 
 @dataclass(frozen=True)
 class _RequestCall:
@@ -122,12 +126,34 @@ class _RequestCall:
     max_retries: Optional[int] = None
     raw_query: Optional[str] = None
     raw_body: Optional[Mapping[str, Any]] = None
+    should_retry: Optional[Callable[[RetryInfo, bool], bool]] = None
 
 
 _REQUEST_METHODS = frozenset(
     "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE".split(", ")
 )
 """The methods ``request`` sends, upper-cased."""
+
+
+def _present_query(query: Mapping[str, Any]) -> Dict[str, Any]:
+    """The query values by name without the absent ones: a ``None`` value, or a ``None`` item of a list."""
+    present: Dict[str, Any] = {}
+    for key, value in query.items():
+        if isinstance(value, (list, tuple)):
+            present[key] = [item for item in value if item is not None]
+        elif value is not None:
+            present[key] = value
+    return present
+
+
+def _append_query(url: str, query: Optional[str]) -> str:
+    """The URL with a query added exactly as written: after ``&`` when it already has a
+    non-empty query, after ``?`` otherwise; nothing for an empty one."""
+    if not query:
+        return url
+    if "?" not in url:
+        return url + "?" + query
+    return url + query if url.endswith("?") else url + "&" + query
 
 
 def _raw_json(value: Any) -> str:
@@ -479,6 +505,64 @@ class BaseApi:
             return self._scoped_fallback(scopes or {})
         return partial[0] if len(partial) == 1 else _all_of(partial)
 
+    def _encode_query(self, query_params: Mapping[str, Any]) -> str:
+        """The query string of ``query_params``, in their order; a ``None`` value is left out."""
+        # OAS allowReserved: a value wrapped in AllowReservedValue keeps
+        # RFC 3986 reserved characters literal instead of percent-encoding
+        # them. Each parameter is encoded by its own rule, in the order
+        # the parameters were declared (the dict keeps insertion order),
+        # so a reserved-preserving parameter never moves after the rest.
+        parts: list[str] = []
+        for k, v in query_params.items():
+            if v is None:
+                continue
+            allow_reserved = isinstance(v, AllowReservedValue)
+            if isinstance(v, AllowReservedValue):
+                v = v.value
+            items = (
+                [self._object_serializer.stringify(item) for item in v]
+                if isinstance(v, list)
+                else [self._object_serializer.stringify(v)]
+            )
+            if allow_reserved:
+                encoded_key = quote(k, safe="")
+                for item in items:
+                    parts.append(
+                        encoded_key
+                        + "="
+                        + ValueSerializer.encode_query_allowing_reserved(item)
+                    )
+            else:
+                # quote_via=quote emits %20 for a space (not '+'); RFC 3986
+                # requires %20 in a query component, and the other SDKs
+                # encode query spaces as %20 too. The form-urlencoded body
+                # path below keeps the default '+' via quote_plus.
+                encoded = urlencode({k: items}, doseq=True, quote_via=quote)
+                if encoded:
+                    parts.append(encoded)
+        return "&".join(parts)
+
+    def _with_default_query(self, url: str, raw_query: Optional[str]) -> str:
+        """The URL with the default query parameters of the client added, in their own order (D1100).
+
+        One whose name the URL or the raw query of the call already carries is left
+        out, so what the call sends wins.
+        """
+        defaults = self._config.default_query_params
+        if not defaults:
+            return url
+        sent = {
+            pair.partition("=")[0]
+            for text in (url.partition("?")[2], raw_query or "")
+            for pair in text.split("&")
+        }
+        missing = {
+            name: value
+            for name, value in _present_query(defaults).items()
+            if name not in sent and quote(name, safe="") not in sent
+        }
+        return _append_query(url, self._encode_query(missing))
+
     @_tracked
     async def _invoke_api_for_result(
         self,
@@ -500,6 +584,7 @@ class BaseApi:
         url_template: str = "",
         stream: bool = False,
         idle_timeout: Optional[int] = None,
+        max_retries: Optional[int] = None,
     ) -> "ApiResult[Any]":
         """Invoke an API operation and return the full result including status
         code, headers, and raw body alongside the deserialized data.
@@ -522,7 +607,8 @@ class BaseApi:
             operation_name: The operation id, named in the error text for an
                 unexpected response Content-Type.
             request_options: The operation's Options object: its ``timeout``,
-                ``headers``, ``max_retries``, ``raw_query`` and ``raw_body`` apply to this call only.
+                ``headers``, ``max_retries``, ``raw_query``, ``raw_body`` and ``should_retry``
+                apply to this call only.
             decode_success: Decodes a 2xx body by the status code it came with,
                 for an operation that answers different schemas per status.
             error_schemas: The factories of the error schemas this operation
@@ -536,6 +622,8 @@ class BaseApi:
                 reading it (a binary operation, see :meth:`_invoke_api_for_stream`).
             idle_timeout: For a stream, the longest silence in the body in milliseconds
                 (``0`` disables it); ``None`` keeps the transport's setting.
+            max_retries: The retry count that wins over the one of ``request_options``: ``0``
+                for an operation whose document turns its retries off (D1102).
 
         Returns:
             ApiResult containing deserialized data, status code, raw body,
@@ -611,54 +699,15 @@ class BaseApi:
         if effective_auth is not None:
             query_params.update(effective_auth.get_query_params())
 
-        if query_params:
-            filtered = {k: v for k, v in query_params.items() if v is not None}
-            if filtered:
-                # OAS allowReserved: a value wrapped in AllowReservedValue keeps
-                # RFC 3986 reserved characters literal instead of percent-encoding
-                # them. Each parameter is encoded by its own rule, in the order
-                # the parameters were declared (the dict keeps insertion order),
-                # so a reserved-preserving parameter never moves after the rest.
-                parts: list[str] = []
-                for k, v in filtered.items():
-                    allow_reserved = isinstance(v, AllowReservedValue)
-                    if isinstance(v, AllowReservedValue):
-                        v = v.value
-                    items = (
-                        [self._object_serializer.stringify(item) for item in v]
-                        if isinstance(v, list)
-                        else [self._object_serializer.stringify(v)]
-                    )
-                    if allow_reserved:
-                        encoded_key = quote(k, safe="")
-                        for item in items:
-                            parts.append(
-                                encoded_key
-                                + "="
-                                + ValueSerializer.encode_query_allowing_reserved(item)
-                            )
-                    else:
-                        # quote_via=quote emits %20 for a space (not '+'); RFC 3986
-                        # requires %20 in a query component, and the other SDKs
-                        # encode query spaces as %20 too. The form-urlencoded body
-                        # path below keeps the default '+' via quote_plus.
-                        encoded = urlencode({k: items}, doseq=True, quote_via=quote)
-                        if encoded:
-                            parts.append(encoded)
-                query_string = "&".join(parts)
-                if query_string:
-                    # A paged list's next URL may carry a query of its own.
-                    url += ("&" if "?" in url else "?") + query_string
+        # A paged list's next URL may carry a query of its own.
+        query_string = self._encode_query(query_params)
+        if query_string:
+            url += ("&" if "?" in url else "?") + query_string
 
-        # The per-call raw query rides after the encoded query exactly as written (D208).
         raw_query = request_options.raw_query if request_options is not None else None
-        if raw_query:
-            if "?" not in url:
-                url += "?" + raw_query
-            elif url.endswith("?"):
-                url += raw_query
-            else:
-                url += "&" + raw_query
+        url = self._with_default_query(url, raw_query)
+        # The per-call raw query rides after the encoded query exactly as written (D208).
+        url = _append_query(url, raw_query)
 
         # The per-call raw body is merged into a JSON object body, or is the whole body of a call
         # that has none (D405). Any other body is refused before anything is sent.
@@ -678,8 +727,11 @@ class BaseApi:
 
         call_headers = request_options.headers if request_options is not None else None
         call_timeout = request_options.timeout if request_options is not None else None
-        call_max_retries = (
-            request_options.max_retries if request_options is not None else None
+        call_max_retries = max_retries
+        if call_max_retries is None and request_options is not None:
+            call_max_retries = request_options.max_retries
+        should_retry = (
+            request_options.should_retry if request_options is not None else None
         )
 
         is_multipart = content_type is not None and content_type.lower().startswith(
@@ -962,6 +1014,7 @@ class BaseApi:
                         call_max_retries,
                         idle_timeout,
                         observer,
+                        should_retry,
                     )
                 except NetworkException as error:
                     error._with_request(method, request_path)
@@ -1005,6 +1058,7 @@ class BaseApi:
                     call_timeout,
                     call_max_retries,
                     observer,
+                    should_retry,
                 )
             except NetworkException as error:
                 error._with_request(method, request_path)
@@ -1108,7 +1162,7 @@ class BaseApi:
         """Send a request the specification does not describe (D405).
 
         The call takes the same road as a documented one: the authenticator of the
-        client, the default headers, the call hook (operation id ``request``, the path
+        client, the default headers and query parameters, the call hook (operation id ``request``, the path
         as the URL template), retries, redirects, the timeout and cancellation.
 
         Args:
@@ -1120,7 +1174,7 @@ class BaseApi:
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON with ``Content-Type: application/json``
                 unless ``headers`` names its own content type; ``None`` sends no body.
-            options: The ``timeout`` and ``max_retries`` of this call.
+            options: The ``timeout``, ``max_retries`` and ``should_retry`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON
@@ -1146,13 +1200,9 @@ class BaseApi:
                 settings.timeout, headers, settings.max_retries
             ),
             max_retries=settings.max_retries,
+            should_retry=settings.should_retry,
         )
-        query_params: Dict[str, Any] = {}
-        for key, value in (query or {}).items():
-            if isinstance(value, (list, tuple)):
-                query_params[key] = [item for item in value if item is not None]
-            elif value is not None:
-                query_params[key] = value
+        query_params = _present_query(query or {})
         text: Optional[str] = None
         if body is not None:
             text = (
@@ -1236,6 +1286,7 @@ class BaseApi:
         call_timeout: Optional[int] = None,
         call_max_retries: Optional[int] = None,
         observer: Optional[CallObserver] = None,
+        should_retry: Optional[Callable[[RetryInfo, bool], bool]] = None,
     ) -> ApiHttpResponse:
         """Send the request, retrying and re-authenticating as the policy says.
 
@@ -1264,6 +1315,7 @@ class BaseApi:
             call_max_retries,
             send,
             observer,
+            should_retry,
         )
 
     async def _send_stream_with_policy(
@@ -1278,6 +1330,7 @@ class BaseApi:
         call_max_retries: Optional[int] = None,
         idle_timeout: Optional[int] = None,
         observer: Optional[CallObserver] = None,
+        should_retry: Optional[Callable[[RetryInfo, bool], bool]] = None,
     ) -> ApiStreamResponse:
         """:meth:`_send_with_policy` for a stream: everything up to the response headers.
 
@@ -1303,6 +1356,7 @@ class BaseApi:
             call_max_retries,
             send,
             observer,
+            should_retry,
         )
 
     async def _send_under_policy(
@@ -1316,6 +1370,7 @@ class BaseApi:
         call_max_retries: Optional[int],
         send: Callable[[Dict[str, str], Optional[float]], Awaitable[_Resp]],
         observer: Optional[CallObserver],
+        should_retry: Optional[Callable[[RetryInfo, bool], bool]],
     ) -> _Resp:
         client = self._api_client
         replayable = _is_replayable(body)
@@ -1353,6 +1408,7 @@ class BaseApi:
             deadline,
             send_recorded,
             observer,
+            should_retry,
         )
         invalidate = getattr(auth, "invalidate_access_token", None)
         if (
@@ -1382,6 +1438,7 @@ class BaseApi:
                 deadline,
                 send,
                 observer,
+                should_retry,
             )
         if (
             response.status_code == 401
@@ -1406,6 +1463,7 @@ class BaseApi:
                     deadline,
                     send,
                     observer,
+                    should_retry,
                 )
         return response
 
@@ -1426,6 +1484,7 @@ class BaseApi:
         deadline: Optional[float],
         send: Callable[[Dict[str, str], Optional[float]], Awaitable[_Resp]],
         observer: Optional[CallObserver],
+        should_retry: Optional[Callable[[RetryInfo, bool], bool]],
     ) -> _Resp:
         """Send the request, sending it again after a retryable failure.
 
@@ -1437,6 +1496,9 @@ class BaseApi:
         end-to-end ``deadline``; otherwise the last outcome stands. A timeout
         is the budget running out, so it is not retried. ``attempts`` counts the
         retries of the whole call, the replay after a ``401`` included.
+        A ``should_retry`` of the caller is asked before each retry that is still
+        possible and its answer replaces that rule, for any status of ``400`` or
+        more and any method (D1101).
         An ``observer`` that takes retry notifications is told of each retry
         before its wait; the replay after a ``401`` numbers its attempts from 1.
         """
@@ -1462,17 +1524,23 @@ class BaseApi:
                     isinstance(error, NetworkTimeoutException)
                     or _is_tls_failure(error)
                     or attempt >= max_retries
-                    or method.upper() not in _IDEMPOTENT_METHODS
                     or not _is_replayable(body)
+                    or (
+                        should_retry is None
+                        and method.upper() not in _IDEMPOTENT_METHODS
+                    )
                 ):
                     raise
                 failure = error
+                by_default = method.upper() in _IDEMPOTENT_METHODS
             if response is not None:
+                by_default = _should_retry(
+                    response.status_code, response.headers.get("x-should-retry")
+                )
                 if (
                     attempt >= max_retries
-                    or not _should_retry(
-                        response.status_code, response.headers.get("x-should-retry")
-                    )
+                    or response.status_code < 400
+                    or (should_retry is None and not by_default)
                     or not _is_replayable(body)
                 ):
                     return response
@@ -1493,20 +1561,29 @@ class BaseApi:
                     return response
                 assert failure is not None
                 raise failure
+            info = RetryInfo(
+                attempt=number,
+                delay=timedelta(seconds=delay),
+                status_code=response.status_code if response is not None else 0,
+                error=failure,
+            )
+            if should_retry is not None:
+                try:
+                    wanted = should_retry(info, by_default)
+                except BaseException:
+                    if response is not None:
+                        self._discard(response)
+                    raise
+                if not wanted:
+                    if response is not None:
+                        return response
+                    assert failure is not None
+                    raise failure
             if response is not None:
                 self._discard(response)
             if isinstance(observer, RetryObserver):
                 try:
-                    observer.retry(
-                        RetryInfo(
-                            attempt=number,
-                            delay=timedelta(seconds=delay),
-                            status_code=response.status_code
-                            if response is not None
-                            else 0,
-                            error=failure,
-                        )
-                    )
+                    observer.retry(info)
                 except Exception:
                     pass
             await clock.asleep(delay)
@@ -1617,6 +1694,7 @@ class BaseApi:
         operation_id: str = "",
         url_template: str = "",
         idle_timeout: Optional[int] = None,
+        max_retries: Optional[int] = None,
     ) -> "ApiResult[ByteStream]":
         """Invoke an operation whose success response is binary and return its body as a
         stream, unread.
@@ -1649,6 +1727,7 @@ class BaseApi:
             url_template=url_template,
             stream=True,
             idle_timeout=idle_timeout,
+            max_retries=max_retries,
         )
         return cast("ApiResult[ByteStream]", result)
 
@@ -1671,6 +1750,7 @@ class BaseApi:
         item_type: Optional[str] = None,
         stream_options: Optional[StreamOptions] = None,
         record_separated: bool = False,
+        max_retries: Optional[int] = None,
     ) -> JsonLinesStream[Any]:
         """Invoke an operation whose success response is a JSON Lines body and return its items
         as a lazy stream.
@@ -1702,6 +1782,7 @@ class BaseApi:
             operation_id=operation_id,
             url_template=url_template,
             idle_timeout=options.idle_timeout,
+            max_retries=max_retries,
         )
         stream = result.data
         if stream is None:
@@ -1741,6 +1822,7 @@ class BaseApi:
         item_type: Optional[str] = None,
         terminator: Optional[str] = None,
         stream_options: Optional[StreamOptions] = None,
+        max_retries: Optional[int] = None,
     ) -> SseStream[Any]:
         """Invoke an operation whose success response is a server-sent events body and return its
         events as a lazy stream that reconnects.
@@ -1798,6 +1880,7 @@ class BaseApi:
                 operation_id=operation_id,
                 url_template=url_template,
                 idle_timeout=options.idle_timeout,
+                max_retries=max_retries,
             )
             if result.data is None:
                 raise ApiException(

@@ -113,6 +113,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
             operationId: 'acknowledgeNotice',
             urlTemplate: '/notices/acknowledgement',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -212,6 +213,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
             operationId: 'attachNoticeImage',
             urlTemplate: '/notices/attachment',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }

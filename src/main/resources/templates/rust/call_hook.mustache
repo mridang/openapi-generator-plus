@@ -93,6 +93,38 @@ pub struct RetryInfo<'a> {
     pub error: Option<&'a (dyn Error + 'static)>,
 }
 
+/// The decision of a caller whether a failed attempt of one call is sent again, set
+/// with `should_retry` in the options of the call. The closure is given the failed
+/// attempt and whether the SDK would send it again by its own rule.
+#[derive(Clone)]
+pub struct ShouldRetry(Arc<dyn Fn(&RetryInfo<'_>, bool) -> bool + Send + Sync>);
+
+impl ShouldRetry {
+    /// Wraps the closure that decides.
+    pub fn new(decide: impl Fn(&RetryInfo<'_>, bool) -> bool + Send + Sync + 'static) -> Self {
+        Self(Arc::new(decide))
+    }
+
+    /// Asks the closure about one failed attempt.
+    pub(crate) fn decide(
+        &self,
+        attempt: u32,
+        delay: Duration,
+        status_code: u16,
+        error: Option<&(dyn Error + 'static)>,
+        by_default: bool,
+    ) -> bool {
+        let delay = TimeDelta::from_std(delay).unwrap_or(TimeDelta::MAX);
+        (self.0)(&RetryInfo { attempt, delay, status_code, error }, by_default)
+    }
+}
+
+impl fmt::Debug for ShouldRetry {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("<closure>")
+    }
+}
+
 /// The error a [`CallObserver`] is given when the call ends without an outcome:
 /// the future was dropped before it finished (native Rust cancellation), or a
 /// later hook of a [`chain`] refused the call.

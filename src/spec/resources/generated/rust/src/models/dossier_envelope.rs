@@ -93,3 +93,30 @@ impl<'de> serde::Deserialize<'de> for DossierEnvelope {
         Ok(composite)
     }
 }
+
+impl DossierEnvelope {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed. The first declared
+    /// variant that holds is the one called.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigurationException::InvalidState`](crate::errors::ConfigurationException::InvalidState)
+    /// if this union was built with no variant; a decoded one always holds one.
+    pub fn match_with<R>(
+        &self,
+        on_dossier_letter: impl FnOnce(&DossierLetter) -> R,
+        on_dossier_parcel: impl FnOnce(&DossierParcel) -> R,
+    ) -> Result<R, crate::errors::ConfigurationException> {
+        if let Some(value) = &self.dossier_letter {
+            return Ok(on_dossier_letter(value));
+        }
+        if let Some(value) = &self.dossier_parcel {
+            return Ok(on_dossier_parcel(value));
+        }
+        Err(crate::errors::ConfigurationException::InvalidState(
+            "The DossierEnvelope union holds no declared variant".to_string(),
+        ))
+    }
+}

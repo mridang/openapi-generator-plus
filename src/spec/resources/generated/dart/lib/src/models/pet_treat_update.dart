@@ -52,6 +52,25 @@ class PetTreatUpdate {
     return v is int ? v : null;
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(String value) onString,
+    required R Function(int value) onInt,
+  }) {
+    if (asString case final value?) {
+      return onString(value);
+    }
+    if (asInt case final value?) {
+      return onInt(value);
+    }
+    throw StateError('The PetTreatUpdate union holds no declared variant');
+  }
+
   /// Converts this union type back to its JSON wire value. A union that holds
   /// nothing, or a value that is not one of its variants, fails with a
   /// [SerializationException] naming the union.

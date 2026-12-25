@@ -207,6 +207,32 @@ describe {{moduleName}}::Api::PetApi do
       _(client.url.partition('?').last).must_equal 'status=sold&a=1&a=2&b=%20x%2B&c=%7E'
     end
 
+    # bhv: options1100
+    it 'the default query parameters are added to every request after the parameters of the call and before its raw query' do
+      client = RecordingPetClient.new(body: '[]')
+      defaults = { 'tenant' => 'a b', 'version' => 2, 'beta' => true, 'tag' => ['x', nil, 'y'], 'none' => nil }
+      config = {{moduleName}}::Configuration.builder.base_url('http://localhost').default_query_params(defaults).build
+      api = {{moduleName}}::Api::PetApi.new(client, config)
+
+      api.find_pets_by_status({{moduleName}}::Api::Options::FindPetsByStatusOptions.new(status: 'sold', raw_query: 'z=1'))
+      _(client.url.partition('?').last).must_equal 'status=sold&tenant=a%20b&version=2&beta=true&tag=x&tag=y&z=1'
+
+      api.find_pets_by_status
+      _(client.url.partition('?').last).must_equal 'tenant=a%20b&version=2&beta=true&tag=x&tag=y'
+    end
+
+    # bhv: options1101
+    it 'a default query parameter is left out when the call sends the same name as a parameter or in its raw query' do
+      client = RecordingPetClient.new(body: '[]')
+      config = {{moduleName}}::Configuration.builder.base_url('http://localhost')
+        .default_query_params({ 'status' => 'pending', 'tenant' => 'one' }).build
+      api = {{moduleName}}::Api::PetApi.new(client, config)
+
+      api.find_pets_by_status({{moduleName}}::Api::Options::FindPetsByStatusOptions.new(status: 'sold', raw_query: 'tenant=two'))
+
+      _(client.url.partition('?').last).must_equal 'status=sold&tenant=two'
+    end
+
     # bhv: options800
     it 'a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message' do
       ['a b', 'a#b', '%zz', "caf\u00e9"].each_case do |raw_query|
@@ -2200,7 +2226,7 @@ describe {{moduleName}}::Api::PetApi do
       block = doc_block('find_pets_by_status')
       _(block.first).must_equal '# Finds Pets by status'
       _(block).must_include '# @param options [FindPetsByStatusOptions] ' \
-                            'per-call options: the optional timeout, headers and max_retries, ' \
+                            'per-call options: the optional timeout, headers, max_retries and should_retry, ' \
                             'plus the query, header, form and cookie parameters'
       _(block).must_include '# @raise [ApiException] if fails to make API call'
     end
@@ -2237,10 +2263,10 @@ describe {{moduleName}}::Api::PetApi do
     # bhv: operations082
     it 'no operation options object offers a per call authenticator' do
       _(doc_block('add_pet')).must_include '# @param options [AddPetOptions] ' \
-                                           'per-call options: the optional timeout, headers and max_retries'
+                                           'per-call options: the optional timeout, headers, max_retries and should_retry'
       _(doc_block('add_pet')).wont_include 'authenticator'
       _(doc_block('delete_pet')).must_include '# @param options [DeletePetOptions] ' \
-                                              'per-call options: the optional timeout, headers and max_retries, ' \
+                                              'per-call options: the optional timeout, headers, max_retries and should_retry, ' \
                                               'plus the query, header, form and cookie parameters'
       _(doc_block('delete_pet')).wont_include 'authenticator'
     end

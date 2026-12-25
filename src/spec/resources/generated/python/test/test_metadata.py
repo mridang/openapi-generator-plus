@@ -765,6 +765,8 @@ class TestOptionsPerCallSettings:
     ) -> None:
         with pytest.raises(ValueError, match="Invalid maxRetries"):
             self._options()(max_retries=max_retries)
+        with pytest.raises(ValueError, match="Invalid shouldRetry"):
+            self._options()(should_retry=max_retries)
 
     @pytest.mark.parametrize("timeout, max_retries", [(0, None), (None, -1)])
     @pytest.mark.bhv("misc055")

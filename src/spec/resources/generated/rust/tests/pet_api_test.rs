@@ -2657,13 +2657,83 @@ impl petstore::api_client::ApiClient for UrlRecordingApiClient {
 }
 
 fn new_pet_api_recording_urls() -> (PetApi, Arc<UrlRecordingApiClient>) {
+    new_pet_api_with_default_query(&[])
+}
+
+/// A recording API whose configuration holds the default query parameters `defaults`, each
+/// value given as JSON text.
+fn new_pet_api_with_default_query(
+    defaults: &[(&str, &str)],
+) -> (PetApi, Arc<UrlRecordingApiClient>) {
     let client = Arc::new(UrlRecordingApiClient {
         urls: std::sync::Mutex::new(Vec::new()),
     });
+    let defaults = defaults
+        .iter()
+        .map(|(name, value)| {
+            (
+                name.to_string(),
+                JsonValue::from_json_str(value).expect("valid JSON"),
+            )
+        })
+        .collect();
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
+        .default_query_params(defaults)
         .build();
     (PetApi::new(client.clone(), config, None), client)
+}
+
+/* the default query parameters of the client are added to every request after the parameters of the call and before its raw query, a list repeats the name and a null is left out. */
+#[tokio::test]
+/* bhv: options1100 */
+async fn the_default_query_parameters_are_added_to_every_request_after_the_parameters_of_the_call_and_before_its_raw_query(
+) {
+    let (api, client) = new_pet_api_with_default_query(&[
+        ("tenant", r#""a b""#),
+        ("version", "2"),
+        ("beta", "true"),
+        ("tag", r#"["x",null,"y"]"#),
+        ("none", "null"),
+    ]);
+
+    let opts = FindPetsByStatusOptions::new()
+        .status("sold".to_string())
+        .raw_query("z=1");
+    let _ = api.find_pets_by_status(Some(&opts)).await;
+    let _ = api.find_pets_by_status(None).await;
+
+    let urls = client.urls.lock().unwrap();
+    assert_eq!(2, urls.len(), "{:?}", urls);
+    assert_eq!(
+        "status=sold&tenant=a%20b&version=2&beta=true&tag=x&tag=y&z=1",
+        query_sent(&urls[0])
+    );
+    assert_eq!(
+        "tenant=a%20b&version=2&beta=true&tag=x&tag=y",
+        query_sent(&urls[1])
+    );
+}
+
+/* a default query parameter is left out when the call sends the same name as a documented parameter or in its raw query. */
+#[tokio::test]
+/* bhv: options1101 */
+async fn a_default_query_parameter_is_left_out_when_the_call_sends_the_same_name_as_a_parameter_or_in_its_raw_query(
+) {
+    let (api, client) = new_pet_api_with_default_query(&[
+        ("status", r#""pending""#),
+        ("tenant", r#""one""#),
+        ("a b", "1"),
+    ]);
+
+    let opts = FindPetsByStatusOptions::new()
+        .status("sold".to_string())
+        .raw_query("tenant=two&a%20b=2");
+    let _ = api.find_pets_by_status(Some(&opts)).await;
+
+    let urls = client.urls.lock().unwrap();
+    assert_eq!(1, urls.len(), "{:?}", urls);
+    assert_eq!("status=sold&tenant=two&a%20b=2", query_sent(&urls[0]));
 }
 
 #[test]

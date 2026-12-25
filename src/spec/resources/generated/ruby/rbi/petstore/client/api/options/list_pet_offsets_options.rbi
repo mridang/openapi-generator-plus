@@ -29,6 +29,9 @@ module Petstore::Client
         sig { returns(T.nilable(T::Hash[String, T.untyped])) }
         attr_reader :raw_body
 
+        sig { returns(T.nilable(T.proc.params(arg0: ::Petstore::Client::RetryInfo, arg1: T::Boolean).returns(T::Boolean))) }
+        attr_reader :should_retry
+
         sig do
           params(
             offset: T.nilable(Integer),
@@ -37,10 +40,11 @@ module Petstore::Client
             headers: T.nilable(T::Hash[String, String]),
             max_retries: T.nilable(Integer),
             raw_query: T.nilable(String),
-            raw_body: T.nilable(T::Hash[String, T.untyped])
+            raw_body: T.nilable(T::Hash[String, T.untyped]),
+            should_retry: T.nilable(T.proc.params(arg0: ::Petstore::Client::RetryInfo, arg1: T::Boolean).returns(T::Boolean))
           ).void
         end
-        def initialize(offset: T.unsafe(nil), limit: T.unsafe(nil), timeout: T.unsafe(nil), headers: T.unsafe(nil), max_retries: T.unsafe(nil), raw_query: T.unsafe(nil), raw_body: T.unsafe(nil)); end
+        def initialize(offset: T.unsafe(nil), limit: T.unsafe(nil), timeout: T.unsafe(nil), headers: T.unsafe(nil), max_retries: T.unsafe(nil), raw_query: T.unsafe(nil), raw_body: T.unsafe(nil), should_retry: T.unsafe(nil)); end
 
         sig { params(kwargs: T.untyped).returns(ListPetOffsetsOptions) }
         def copy_with(**kwargs); end

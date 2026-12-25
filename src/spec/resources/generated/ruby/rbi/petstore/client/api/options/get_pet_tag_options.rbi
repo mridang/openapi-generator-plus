@@ -53,6 +53,9 @@ module Petstore::Client
         sig { returns(T.nilable(T::Hash[String, T.untyped])) }
         attr_reader :raw_body
 
+        sig { returns(T.nilable(T.proc.params(arg0: ::Petstore::Client::RetryInfo, arg1: T::Boolean).returns(T::Boolean))) }
+        attr_reader :should_retry
+
         sig do
           params(
             colors: T.nilable(T::Array[String]),
@@ -69,10 +72,11 @@ module Petstore::Client
             headers: T.nilable(T::Hash[String, String]),
             max_retries: T.nilable(Integer),
             raw_query: T.nilable(String),
-            raw_body: T.nilable(T::Hash[String, T.untyped])
+            raw_body: T.nilable(T::Hash[String, T.untyped]),
+            should_retry: T.nilable(T.proc.params(arg0: ::Petstore::Client::RetryInfo, arg1: T::Boolean).returns(T::Boolean))
           ).void
         end
-        def initialize(colors: T.unsafe(nil), sizes: T.unsafe(nil), filter: T.unsafe(nil), revision: T.unsafe(nil), criteria: T.unsafe(nil), criteria_csv: T.unsafe(nil), criteria_deep: T.unsafe(nil), fingerprint: T.unsafe(nil), x_criteria: T.unsafe(nil), x_fingerprint: T.unsafe(nil), timeout: T.unsafe(nil), headers: T.unsafe(nil), max_retries: T.unsafe(nil), raw_query: T.unsafe(nil), raw_body: T.unsafe(nil)); end
+        def initialize(colors: T.unsafe(nil), sizes: T.unsafe(nil), filter: T.unsafe(nil), revision: T.unsafe(nil), criteria: T.unsafe(nil), criteria_csv: T.unsafe(nil), criteria_deep: T.unsafe(nil), fingerprint: T.unsafe(nil), x_criteria: T.unsafe(nil), x_fingerprint: T.unsafe(nil), timeout: T.unsafe(nil), headers: T.unsafe(nil), max_retries: T.unsafe(nil), raw_query: T.unsafe(nil), raw_body: T.unsafe(nil), should_retry: T.unsafe(nil)); end
       end
     end
   end

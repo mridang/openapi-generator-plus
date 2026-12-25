@@ -341,6 +341,7 @@ loop vendorExtensions.py.contentTypeDocLines
 loop vendorExtensions.py.returnDocTypes
 loop vendorExtensions.py.serverArgument
 loop vendorExtensions.py.rawBodyArgument
+loop vendorExtensions.py.maxRetriesArgument
 loop vendorExtensions.py.streamItemArgument
 loop vendorExtensions.py.recordSeparatedArgument
 loop vendorExtensions.py.sseTerminatorArgument

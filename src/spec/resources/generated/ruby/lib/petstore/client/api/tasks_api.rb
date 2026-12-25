@@ -20,7 +20,7 @@ module Petstore::Client
       end
 
       #
-      # @param options [GetCurrentTaskOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetCurrentTaskOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @return [Task]
       # @raise [ApiException] if fails to make API call
       def get_current_task(options = nil)

@@ -72,6 +72,15 @@ impl DocumentsApi {
         self
     }
 
+    /// Sets the default query parameters of this API.
+    pub(crate) fn with_default_query_params(
+        mut self,
+        params: Vec<(String, crate::json_value::JsonValue)>,
+    ) -> Self {
+        self.base = self.base.with_default_query_params(params);
+        self
+    }
+
     /// * `content_types`: The content types to match.
     /// * `options`: Options for query, header, form, and cookie parameters.
     pub async fn search_documents(

@@ -41,12 +41,15 @@ final class Configuration
      * @param CallHook|null        $callHook       Hook called once around every operation call, or null for none
      * @param bool                 $validateConstraints Whether every request body is checked against the
      *                                                  validation keywords of its schema before it is sent
+     * @param array<string, mixed> $defaultQueryParams Query parameters added to every request that does not
+     *                                                 send them itself, in the order they are sent
      */
     public function __construct(
         public readonly string $baseUrl = '/api/v3',
         public readonly array $defaultHeaders = [],
         public readonly ?CallHook $callHook = null,
         public readonly bool $validateConstraints = false,
+        public readonly array $defaultQueryParams = [],
     ) {
     }
 
@@ -80,22 +83,36 @@ final class Configuration
     /**
      * Masks credentials so they never leak through var_dump() / print_r() /
      * debug_zval_dump() / error logs: the proxy password and the value of
-     * every default header named Authorization, Proxy-Authorization, Cookie
-     * or containing key, token or secret.
+     * every default header or query parameter named Authorization,
+     * Proxy-Authorization, Cookie or containing key, token or secret.
      *
      * @return array<string, mixed>
      */
     public function __debugInfo(): array
     {
-        $headers = [];
-        foreach ($this->defaultHeaders as $name => $value) {
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            $sensitive = preg_match('/^(authorization|cookie|proxy-authenticate|proxy-authorization|set-cookie|www-authenticate)$|key|secret|token/i', $name) === 1;
-            $headers[$name] = $sensitive ? '***' : $value;
-        }
         return [
             'baseUrl' => $this->baseUrl,
-            'defaultHeaders' => $headers,
+            'defaultHeaders' => $this->masked($this->defaultHeaders),
+            'defaultQueryParams' => $this->masked($this->defaultQueryParams),
         ];
+    }
+
+    /**
+     * The values by name with every sensitive one masked.
+     *
+     * @param array<string, mixed> $values
+     *
+     * @return array<string, mixed>
+     */
+    private function masked(array $values): array
+    {
+        $shown = [];
+        foreach ($values as $name => $value) {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            $sensitive = preg_match('/^(authorization|cookie|proxy-authenticate|proxy-authorization|set-cookie|www-authenticate)$|key|secret|token/i', $name) === 1;
+            $shown[$name] = $sensitive ? '***' : $value;
+        }
+
+        return $shown;
     }
 }

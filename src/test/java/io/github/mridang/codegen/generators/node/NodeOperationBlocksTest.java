@@ -212,6 +212,17 @@ class NodeOperationBlocksTest {
         final Map<String, Object> plain = view(new CodegenOperation(), Map.of());
         assertEquals("path", plain.get("requestPathArgument"));
         assertEquals("requestOptions", plain.get("requestOptionsArgument"));
+        assertEquals("streamOptions", plain.get("streamOptionsArgument"));
+    }
+
+    @Test
+    void anOperationWhoseDocumentTurnsRetriesOffIsSentOnce() {
+        final CodegenOperation once = new CodegenOperation();
+        once.vendorExtensions.put("decided", new DecidedOperationView(once, key -> null));
+        once.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+        final Map<String, Object> view = view(once, Map.of());
+        assertEquals("{ ...(requestOptions), maxRetries: 0 }", view.get("requestOptionsArgument"));
+        assertEquals("{ ...streamOptions, maxRetries: 0 }", view.get("streamOptionsArgument"));
     }
 
     @Test

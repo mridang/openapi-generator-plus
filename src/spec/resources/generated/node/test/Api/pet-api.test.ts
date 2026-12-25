@@ -2492,6 +2492,50 @@ describe("PetApi against a recording client", () => {
     );
   });
 
+  // bhv: options1100
+  test("the default query parameters are added to every request after the parameters of the call and before its raw query", async () => {
+    const defaults = {
+      tenant: "a b",
+      version: 2,
+      beta: true,
+      tag: ["x", null, "y"],
+      none: null,
+    };
+    const defaultsApi = new PetApi(
+      recordingClient,
+      Configuration.builder()
+        .baseUrl("http://localhost")
+        .defaultQueryParams(defaults)
+        .build(),
+    );
+
+    await defaultsApi.findPetsByStatus({ status: "sold" }, { rawQuery: "z=1" });
+    await defaultsApi.findPetsByStatus();
+
+    expect(recorded.map((sent) => sent.url.split("?")[1])).toEqual([
+      "status=sold&tenant=a%20b&version=2&beta=true&tag=x&tag=y&z=1",
+      "tenant=a%20b&version=2&beta=true&tag=x&tag=y",
+    ]);
+  });
+
+  // bhv: options1101
+  test("a default query parameter is left out when the call sends the same name as a parameter or in its raw query", async () => {
+    const defaultsApi = new PetApi(
+      recordingClient,
+      Configuration.builder()
+        .baseUrl("http://localhost")
+        .defaultQueryParams({ status: "pending", tenant: "one" })
+        .build(),
+    );
+
+    await defaultsApi.findPetsByStatus(
+      { status: "sold" },
+      { rawQuery: "tenant=two" },
+    );
+
+    expect(recorded[0]!.url.split("?")[1]).toBe("status=sold&tenant=two");
+  });
+
   // bhv: options800
   test.each(["a b", "a#b", "%zz", "caf\u00e9"])(
     "a raw query of %j is refused before any request with the canonical message",

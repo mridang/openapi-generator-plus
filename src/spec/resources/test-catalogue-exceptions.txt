@@ -360,7 +360,6 @@ ruby | unions1102 | Ruby checks no call before it runs, so a union has no match 
 elixir | unions1101 | Elixir checks no call before it runs, so a union has no match function: a missing handler would fail only at run time (D1103)
 elixir | unions1102 | Elixir checks no call before it runs, so a union has no match function: a missing handler would fail only at run time (D1103)
 swift | unions1102 | A Swift union is built only from one of its declared variants, by its initialisers or by the decoder, so no value holds an undeclared one
-rust | unions1102 | A Rust union is an enum, so every value is one of its declared variants and the compiler checks that match_with covers them
 go | retries1105 | The shouldRetry function returns only a bool, so it has no error to report; a panic is never turned into a result by the SDK
 rust | retries1105 | The should_retry closure returns only a bool, so it has no error to report; a panic is never turned into a result by the SDK
 swift | retries1105 | The shouldRetry closure is not throwing, so the compiler refuses one that reports an error

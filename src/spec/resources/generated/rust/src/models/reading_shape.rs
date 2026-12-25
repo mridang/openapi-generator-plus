@@ -91,3 +91,32 @@ impl<'de> serde::Deserialize<'de> for ReadingShape {
         Ok(composite)
     }
 }
+
+impl ReadingShape {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed. The first declared
+    /// variant that holds is the one called.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigurationException::InvalidState`](crate::errors::ConfigurationException::InvalidState)
+    /// if this union was built with no variant; a decoded one always holds one.
+    pub fn match_with<R>(
+        &self,
+        on_vec_string: impl FnOnce(&Vec<String>) -> R,
+        on_std_collections_hash_map_string_string: impl FnOnce(
+            &std::collections::HashMap<String, String>,
+        ) -> R,
+    ) -> Result<R, crate::errors::ConfigurationException> {
+        if let Some(value) = &self.vec_string {
+            return Ok(on_vec_string(value));
+        }
+        if let Some(value) = &self.std_collections_hash_map_string_string {
+            return Ok(on_std_collections_hash_map_string_string(value));
+        }
+        Err(crate::errors::ConfigurationException::InvalidState(
+            "The ReadingShape union holds no declared variant".to_string(),
+        ))
+    }
+}

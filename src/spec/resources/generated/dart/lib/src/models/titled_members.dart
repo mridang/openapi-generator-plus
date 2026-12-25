@@ -49,6 +49,25 @@ class TitledMembers {
     return v is Tagged ? v : null;
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(Note value) onNote,
+    required R Function(Tagged value) onTagged,
+  }) {
+    if (asNote case final value?) {
+      return onNote(value);
+    }
+    if (asTagged case final value?) {
+      return onTagged(value);
+    }
+    throw StateError('The TitledMembers union holds no declared variant');
+  }
+
   /// Converts this union type to a JSON value. A held value that is not one
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {

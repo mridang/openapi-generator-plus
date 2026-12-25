@@ -439,3 +439,19 @@ fn changing_the_headers_returned_from_a_configuration_does_not_change_the_header
     assert!(!config.default_headers().contains_key("X-New"), "the configuration must not see the change");
     assert_eq!(Some(&"yes".to_string()), config.default_headers().get("X-Keep"));
 }
+
+#[test]
+/* bhv: options1103 */
+fn the_text_form_of_a_configuration_masks_a_default_query_parameter_whose_name_is_sensitive() {
+    let params = vec![
+        ("tenant".to_string(), JsonValue::from_json_str("\"shown-value\"").expect("valid JSON")),
+        ("api_key".to_string(), JsonValue::from_json_str("\"hidden-value\"").expect("valid JSON")),
+    ];
+    let config = Configuration::builder().default_query_params(params.clone()).build();
+
+    let shown = format!("{:?}", config);
+
+    assert!(shown.contains("shown-value"), "{shown}");
+    assert!(!shown.contains("hidden-value"), "{shown}");
+    assert_eq!(params, config.default_query_params());
+}

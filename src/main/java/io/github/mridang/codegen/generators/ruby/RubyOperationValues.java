@@ -229,7 +229,7 @@ final class RubyOperationValues {
         row.put("type", argument.get("dataType"));
         final boolean optional = Boolean.TRUE.equals(argument.get("nullable"));
         row.put("optionals", when(optional));
-        row.put("optionDoc", "per-call options: the optional timeout, headers and max_retries"
+        row.put("optionDoc", "per-call options: the optional timeout, headers, max_retries and should_retry"
                 + (parameters ? ", plus the query, header, form and cookie parameters" : ""));
         return row;
     }
@@ -309,6 +309,8 @@ final class RubyOperationValues {
                 ? "request_body = nil"
                 : null));
         view.put("rawBodies", when(op.formParams.isEmpty() && op.bodyParam != null && op.bodyParam.isBinary));
+        // The retry count that wins over the options of the call: 0 when the document turns retries off (D1102).
+        view.put("maxRetriesArgument", OptionalBlock.of(call.callNeverRetries() ? "0" : null));
         view.put("rangeBlocks", when(call.callMediaRanges()));
         view.put("noRangeBlocks", when(!call.callMediaRanges()));
         view.put("effectiveConsumes", decorators.get("effectiveConsumes") == null ? "" : decorators.get("effectiveConsumes"));

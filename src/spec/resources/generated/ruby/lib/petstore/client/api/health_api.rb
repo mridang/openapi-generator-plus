@@ -21,7 +21,7 @@ module Petstore::Client
       end
 
       # Reports that the service is up, with a body that names no model
-      # @param options [PingHealthOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [PingHealthOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       #
       # Response 200 example: Example
       # pong
@@ -69,7 +69,7 @@ module Petstore::Client
 
       # Probes one component, whose path parameter is an inline union with no schema name
       # @param probe [ProbeHealthProbeParameter]
-      # @param options [ProbeHealthOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [ProbeHealthOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       #
       # Response 200 example: Example
       # ok

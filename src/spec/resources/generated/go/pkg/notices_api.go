@@ -53,7 +53,7 @@ var _ NoticesApiInterface = (*NoticesApi)(nil)
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithShouldRetry, WithRawQuery.
 //
 // Response 200 example: Example
 // {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
@@ -191,7 +191,7 @@ func (a *NoticesApi) AcknowledgeNoticeWithHTTPInfo(ctx context.Context, options 
 // AttachNoticeImage Attach an image to the notice board
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery, WithRequestContentType.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithShouldRetry, WithRawQuery, WithRequestContentType.
 //
 // PUT /notices/attachment
 func (a *NoticesApi) AttachNoticeImage(ctx context.Context, body *BodySource, callOptions ...RequestOption) error {

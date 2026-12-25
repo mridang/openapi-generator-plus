@@ -2002,6 +2002,7 @@ collection vendorExtensions.rubyOp.consumes
 collection vendorExtensions.rubyOp.produces
 collection vendorExtensions.rubyOp.prefixes
 collection vendorExtensions.rubyOp.rawBodies
+collection vendorExtensions.rubyOp.maxRetriesArgument
 collection vendorExtensions.rubyOp.recordSeparators
 collection vendorExtensions.rubyOp.typedErrorBlocks
 collection vendorExtensions.rubyOp.errorSchemas
@@ -2378,6 +2379,8 @@ collection vendorExtensions.cs.dispatches
 collection vendorExtensions.cs.trials
 collection vendorExtensions.javaModel.dispatches
 collection vendorExtensions.javaModel.matches
+collection vendorExtensions.dartModel.matches
+collection vendorExtensions.rust.matches
 collection matchCases
 collection vendorExtensions.javaModel.trials
 collection queryStringValue
@@ -2627,6 +2630,7 @@ collection vendorExtensions.py.extensionSpacing
 collection vendorExtensions.py.formBodyBlocks
 collection vendorExtensions.py.itemsFromBodyArgument
 collection vendorExtensions.py.itemsFromPropertyLambda
+collection vendorExtensions.py.maxRetriesArgument
 collection vendorExtensions.py.pageHasMoreLambda
 collection vendorExtensions.py.pageOptionsDefault
 collection vendorExtensions.py.pageOptionsRequired

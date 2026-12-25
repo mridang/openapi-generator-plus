@@ -35,3 +35,19 @@ impl<'de> serde::Deserialize<'de> for Reference {
         ))
     }
 }
+
+impl Reference {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_i64: impl FnOnce(&i64) -> R,
+        on_string: impl FnOnce(&String) -> R,
+    ) -> R {
+        match self {
+            Reference::I64(value) => on_i64(value),
+            Reference::String(value) => on_string(value),
+        }
+    }
+}

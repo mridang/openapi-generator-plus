@@ -198,6 +198,8 @@ class BaseApi {
   ///     operation header of the same name in any case
   ///   - [maxRetries]: retries for this call only, replacing the transport's;
   ///     0 disables them and a negative value is refused
+  ///   - [shouldRetry]: decides for this call whether a failed attempt is sent
+  ///     again; null keeps the SDK's own rule
   ///   - [rawQuery]: query text appended after the encoded query parameters
   ///     exactly as written; a character that is not a URL query character or
   ///     an incomplete percent-encoding is refused
@@ -230,6 +232,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    bool Function(RetryInfo retry, bool byDefault)? shouldRetry,
     String? rawQuery,
     Map<String, Object?>? extraBody,
     Map<String, ErrorFactory>? errorSchemas,
@@ -254,6 +257,7 @@ class BaseApi {
         timeout: timeout,
         callHeaders: callHeaders,
         maxRetries: maxRetries,
+        retryDecision: shouldRetry,
         rawQuery: rawQuery,
         extraBody: extraBody,
         errorSchemas: errorSchemas,
@@ -278,6 +282,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    bool Function(RetryInfo retry, bool byDefault)? retryDecision,
     String? rawQuery,
     Map<String, Object?>? extraBody,
     Map<String, ErrorFactory>? errorSchemas,
@@ -397,6 +402,7 @@ class BaseApi {
         requestUrl =
             '$requestUrl${requestUrl.contains('?') ? '&' : '?'}$queryString';
       }
+      requestUrl = _withDefaultQuery(requestUrl, rawQuery);
       requestUrl = _appendRawQuery(requestUrl, rawQuery);
 
       final isMultipart =
@@ -665,16 +671,25 @@ class BaseApi {
             }
           } else if (replayable &&
               retries < maxRetriesLeft &&
-              shouldRetry(response)) {
+              (shouldRetry(response) ||
+                  (retryDecision != null && response.statusCode >= 400))) {
             final delay = retryDelay(
               retries,
               response.headers,
               timeSource.now(),
               jitter,
             );
-            if (_withinBudget(delay, budgetMs, elapsedMs)) {
+            final retry = RetryInfo(
+              attempt: attempt,
+              delay: delay,
+              statusCode: response.statusCode,
+              error: null,
+            );
+            if (_withinBudget(delay, budgetMs, elapsedMs) &&
+                (retryDecision?.call(retry, shouldRetry(response)) ?? true)) {
               retries++;
-              run.beforeRetry(attempt++, delay, response.statusCode, null);
+              attempt++;
+              run.beforeRetry(retry);
               await raceCancellation(sleepBeforeRetry(delay), tokens);
               continue;
             }
@@ -692,17 +707,19 @@ class BaseApi {
         /* No response arrived: a network error. A timeout is not retried, since
          * the budget that expired would be spent again on the same request. A
          * non-idempotent method is not sent a second time, because the first send
-         * may already have changed the server. */
+         * may already have changed the server, unless the caller's own decision
+         * for the call says so. */
+        final idempotent = const {
+          'GET',
+          'HEAD',
+          'OPTIONS',
+          'TRACE',
+          'PUT',
+          'DELETE',
+          'QUERY',
+        }.contains(method.toUpperCase());
         if (replayable &&
-            const {
-              'GET',
-              'HEAD',
-              'OPTIONS',
-              'TRACE',
-              'PUT',
-              'DELETE',
-              'QUERY',
-            }.contains(method.toUpperCase()) &&
+            (idempotent || retryDecision != null) &&
             retries < maxRetriesLeft &&
             failure is! NetworkTimeoutException &&
             !isTlsFailure(failure!)) {
@@ -712,9 +729,17 @@ class BaseApi {
             timeSource.now(),
             jitter,
           );
-          if (_withinBudget(delay, budgetMs, elapsedMs)) {
+          final retry = RetryInfo(
+            attempt: attempt,
+            delay: delay,
+            statusCode: 0,
+            error: failure,
+          );
+          if (_withinBudget(delay, budgetMs, elapsedMs) &&
+              (retryDecision?.call(retry, idempotent) ?? true)) {
             retries++;
-            run.beforeRetry(attempt++, delay, 0, failure);
+            attempt++;
+            run.beforeRetry(retry);
             await raceCancellation(sleepBeforeRetry(delay), tokens);
             continue;
           }
@@ -808,6 +833,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    bool Function(RetryInfo retry, bool byDefault)? shouldRetry,
     String? rawQuery,
     Map<String, Object?>? extraBody,
     Map<String, ErrorFactory>? errorSchemas,
@@ -832,6 +858,7 @@ class BaseApi {
         timeout: timeout,
         callHeaders: callHeaders,
         maxRetries: maxRetries,
+        retryDecision: shouldRetry,
         rawQuery: rawQuery,
         extraBody: extraBody,
         errorSchemas: errorSchemas,
@@ -874,6 +901,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    bool Function(RetryInfo retry, bool byDefault)? shouldRetry,
     String? rawQuery,
     Map<String, Object?>? extraBody,
     Map<String, ErrorFactory>? errorSchemas,
@@ -900,6 +928,7 @@ class BaseApi {
       timeout: timeout,
       callHeaders: callHeaders,
       maxRetries: maxRetries,
+      shouldRetry: shouldRetry,
       rawQuery: rawQuery,
       extraBody: extraBody,
       errorSchemas: errorSchemas,
@@ -943,6 +972,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    bool Function(RetryInfo retry, bool byDefault)? shouldRetry,
     String? rawQuery,
     Map<String, Object?>? extraBody,
     Map<String, ErrorFactory>? errorSchemas,
@@ -986,6 +1016,7 @@ class BaseApi {
         timeout: timeout,
         callHeaders: callHeaders,
         maxRetries: maxRetries,
+        shouldRetry: shouldRetry,
         rawQuery: rawQuery,
         extraBody: extraBody,
         errorSchemas: errorSchemas,
@@ -1030,6 +1061,46 @@ class BaseApi {
   static final RegExp _rawQueryPattern = RegExp(
     r"^(?:[A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*$",
   );
+
+  /// [url] with the default query parameters of the client added, in their own
+  /// order (D1100). One whose name the URL or the raw query of the call already
+  /// carries is left out, so what the call sends wins.
+  String _withDefaultQuery(String url, String? rawQuery) {
+    final defaults = config.defaultQueryParams;
+    if (defaults.isEmpty) return url;
+    final mark = url.indexOf('?');
+    final sent = {
+      for (final pair in [
+        if (mark != -1) ...url.substring(mark + 1).split('&'),
+        ...?rawQuery?.split('&'),
+      ])
+        pair.split('=').first,
+    };
+    final missing = _presentQuery(defaults)
+      ..removeWhere(
+        (name, _) =>
+            sent.contains(name) ||
+            sent.contains(encodeRfc3986QueryComponent(name)),
+      );
+    return _appendRawQuery(url, _buildQueryString(missing));
+  }
+
+  /// The values of an untyped query as text, without the absent ones: a null
+  /// value, or a null item of a list.
+  static Map<String, Object?> _presentQuery(Map<String, Object?> query) {
+    final present = <String, Object?>{};
+    query.forEach((name, value) {
+      if (value is List<Object?>) {
+        present[name] = <String>[
+          for (final item in value)
+            if (item != null) stringify(item),
+        ];
+      } else if (value != null) {
+        present[name] = stringify(value);
+      }
+    });
+    return present;
+  }
 
   /// [url] with [rawQuery] appended exactly as written: after `&` when the
   /// URL already has a non-empty query, after `?` when it has none, and not at
@@ -1174,7 +1245,7 @@ class BaseApi {
   /// Sends a request to an endpoint the document does not describe.
   ///
   /// It goes through the same pipeline as a documented call: the authenticator
-  /// of the client, the default headers, the call hook (which sees the
+  /// of the client, the default headers and query parameters, the call hook (which sees the
   /// operation id `request` and [path] as the URL template), retries,
   /// redirects, the end-to-end timeout and cancellation. A failure is the typed
   /// error of its status, as for a documented operation that declares none.
@@ -1206,24 +1277,13 @@ class BaseApi {
     if (!absolute && !path.startsWith('/')) {
       throw ArgumentError("The path must start with '/' or be an absolute URL");
     }
-    final queryParams = <String, Object?>{};
-    query?.forEach((name, value) {
-      if (value is List<Object?>) {
-        queryParams[name] = <String>[
-          for (final item in value)
-            if (item != null) stringify(item),
-        ];
-      } else if (value != null) {
-        queryParams[name] = stringify(value);
-      }
-    });
     final payload = body == null
         ? null
         : Uint8List.fromList(utf8.encode(_encodeJsonValue(body)));
     final response = await invokeApi(
       method: verb,
       path: path,
-      queryParams: queryParams,
+      queryParams: _presentQuery(query ?? const {}),
       body: payload,
       accepts: const ['application/json'],
       contentType: 'application/json',
@@ -1231,6 +1291,7 @@ class BaseApi {
       timeout: options?.timeout,
       callHeaders: headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       operationId: 'request',
       urlTemplate: path,
       cancellationToken: options?.cancellationToken,
@@ -1326,6 +1387,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    bool Function(RetryInfo retry, bool byDefault)? shouldRetry,
     String? rawQuery,
     Map<String, Object?>? extraBody,
     T Function(String body)? deserialize,
@@ -1353,6 +1415,7 @@ class BaseApi {
         timeout: timeout,
         callHeaders: callHeaders,
         maxRetries: maxRetries,
+        shouldRetry: shouldRetry,
         rawQuery: rawQuery,
         extraBody: extraBody,
         deserialize: deserialize,
@@ -1380,6 +1443,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    bool Function(RetryInfo retry, bool byDefault)? shouldRetry,
     String? rawQuery,
     Map<String, Object?>? extraBody,
     T Function(String body)? deserialize,
@@ -1402,6 +1466,7 @@ class BaseApi {
       timeout: timeout,
       callHeaders: callHeaders,
       maxRetries: maxRetries,
+      retryDecision: shouldRetry,
       rawQuery: rawQuery,
       extraBody: extraBody,
       errorSchemas: errorSchemas,
@@ -2152,23 +2217,16 @@ class _CallRun {
     }
   }
 
-  /// Tells the observer, if it takes retry notifications, that attempt number
-  /// [attempt] failed with [statusCode] or [error] and is made again after
-  /// [delay]. An error of the observer is swallowed: the call goes on.
-  void beforeRetry(int attempt, Duration delay, int statusCode, Object? error) {
+  /// Tells the observer, if it takes retry notifications, of [retry]: the
+  /// attempt that failed and the wait before the next one. An error of the
+  /// observer is swallowed: the call goes on.
+  void beforeRetry(RetryInfo retry) {
     final observer = _observer;
     if (observer is! RetryObserver) {
       return;
     }
     try {
-      observer.retry(
-        RetryInfo(
-          attempt: attempt,
-          delay: delay,
-          statusCode: statusCode,
-          error: error,
-        ),
-      );
+      observer.retry(retry);
     } catch (_) {
       /* The retry is made whatever the observer does. */
     }

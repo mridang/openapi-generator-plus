@@ -2,7 +2,7 @@
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
+	settings, err := {{{vendorExtensions.go.settingsCall}}}
 	if err != nil {
 		return nil, err
 	}

@@ -239,15 +239,15 @@ function isSecretHeader(name: string): boolean {
 }
 
 /**
- * Copy a header map with every secret header value replaced by `***`.
+ * Copy a map of headers or query parameters with every secret value replaced by `***`.
  *
- * @param headers header map
+ * @param headers header or query parameter map
  * @returns a redacted copy, safe to print
  */
-export function redactHeaders(
-  headers: Readonly<Record<string, string>>,
-): Record<string, string> {
-  const out: Record<string, string> = {};
+export function redactHeaders<V>(
+  headers: Readonly<Record<string, V>>,
+): Record<string, V | string> {
+  const out: Record<string, V | string> = {};
   for (const [name, value] of Object.entries(headers)) {
     out[name] = isSecretHeader(name) ? "***" : value;
   }

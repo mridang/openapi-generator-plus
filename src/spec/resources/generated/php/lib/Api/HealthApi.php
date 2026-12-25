@@ -111,6 +111,7 @@ class HealthApi extends BaseApi implements HealthApiInterface
             operationId: 'pingHealth',
             urlTemplate: '/health/ping',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -205,6 +206,7 @@ class HealthApi extends BaseApi implements HealthApiInterface
             operationId: 'probeHealth',
             urlTemplate: '/health/probe/{probe}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }

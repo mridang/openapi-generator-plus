@@ -20,7 +20,7 @@ module Petstore::Client
       end
 
       # Acknowledge a notice
-      # @param options [AcknowledgeNoticeOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AcknowledgeNoticeOptions] per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header, form and cookie parameters
       #
       # Response 200 example: Example
       # <tt>{"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}</tt>
@@ -70,7 +70,7 @@ module Petstore::Client
 
       # Attach an image to the notice board
       # @param body [BodySource]
-      # @param options [AttachNoticeImageOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [AttachNoticeImageOptions] per-call options: the optional timeout, headers, max_retries and should_retry
       # @param request_content_type [String, nil] selects the request Content-Type among the declared types (image/*); defaults to 'application/octet-stream' when nil
       # @return [nil]
       # @raise [ApiException] if fails to make API call

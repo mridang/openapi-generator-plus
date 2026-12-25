@@ -361,6 +361,9 @@ class {{classname}} {
 {{#variants}}
 {{>union_variant}}
 {{/variants}}
+{{#vendorExtensions.dartModel.matches}}
+{{>models/union_match}}
+{{/vendorExtensions.dartModel.matches}}
 
   /// Converts this union type back to its JSON wire value. A union that holds
   /// nothing, or a value that is not one of its variants, fails with a
@@ -456,6 +459,9 @@ class {{classname}} {
 {{#variants}}
 {{>union_variant}}
 {{/variants}}
+{{#vendorExtensions.dartModel.matches}}
+{{>models/union_match}}
+{{/vendorExtensions.dartModel.matches}}
 
   /// Converts this union type to a JSON value. A held value that is not one
   /// of the variants fails with a [SerializationException] naming the union.
@@ -611,6 +617,9 @@ class {{classname}} {
   {{{typeText}}}? get as{{{accessorName}}} => valueOf<{{{typeText}}}>();
 {{/accessors}}
 {{/variants}}
+{{#vendorExtensions.dartModel.matches}}
+{{>models/union_match}}
+{{/vendorExtensions.dartModel.matches}}
 
   /// Converts this union type back to its JSON wire value. A union that holds
   /// nothing, or a value that is not one of its variants, fails with a
@@ -718,6 +727,9 @@ class {{classname}} {
 {{#variants}}
 {{>union_variant_values}}
 {{/variants}}
+{{#vendorExtensions.dartModel.matches}}
+{{>models/union_match}}
+{{/vendorExtensions.dartModel.matches}}
 
   /// Returns every variant that successfully decoded from the wire payload.
   /// For a co-satisfied anyOf this holds more than one element.

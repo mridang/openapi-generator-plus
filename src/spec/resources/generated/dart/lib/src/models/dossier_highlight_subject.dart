@@ -52,6 +52,27 @@ class DossierHighlightSubject {
     return v is DossierParcel ? v : null;
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(DossierLetter value) onDossierLetter,
+    required R Function(DossierParcel value) onDossierParcel,
+  }) {
+    if (asDossierLetter case final value?) {
+      return onDossierLetter(value);
+    }
+    if (asDossierParcel case final value?) {
+      return onDossierParcel(value);
+    }
+    throw StateError(
+      'The DossierHighlightSubject union holds no declared variant',
+    );
+  }
+
   /// Converts this union type to a JSON value. A held value that is not one
   /// of the variants fails with a [SerializationException] naming the union.
   Object? toJson() {

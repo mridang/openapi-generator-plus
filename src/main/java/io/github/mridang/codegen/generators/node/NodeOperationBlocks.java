@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.node;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.swagger.v3.core.util.Json;
 import java.util.ArrayList;
@@ -370,9 +371,13 @@ final class NodeOperationBlocks {
                 : "path";
         view.put("pathArgument", path);
         view.put("requestPathArgument", paged ? "pageUrl ?? " + path : path);
-        view.put("requestOptionsArgument", paged
+        final String request = paged
                 ? "pageUrl !== undefined && requestOptions !== undefined ? { ...requestOptions, rawQuery: undefined } : requestOptions"
-                : "requestOptions");
+                : "requestOptions";
+        // A document that turns retries off wins over what the caller sets (D1102).
+        final boolean once = op.vendorExtensions.get("decided") instanceof DecidedOperationView call && call.callNeverRetries();
+        view.put("requestOptionsArgument", once ? "{ ...(" + request + "), maxRetries: 0 }" : request);
+        view.put("streamOptionsArgument", once ? "{ ...streamOptions, maxRetries: 0 }" : "streamOptions");
         view.put("hasMoreArgument", on(pagination.get("hasHasMore"))
                 ? "(page) => page." + text(pagination.get("hasMorePropertyName")) + ","
                 : "undefined,");

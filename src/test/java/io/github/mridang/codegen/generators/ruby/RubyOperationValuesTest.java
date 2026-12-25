@@ -88,6 +88,14 @@ class RubyOperationValuesTest {
     }
 
     @Test
+    void theRetryCountIsPassedOnlyWhenTheDocumentTurnsRetriesOff() {
+        final CodegenOperation op = operation();
+        assertEquals(List.of(), decide(op, new HashMap<>()).get("maxRetriesArgument"));
+        op.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+        assertEquals(List.of("0"), decide(op, new HashMap<>()).get("maxRetriesArgument"));
+    }
+
+    @Test
     void anOperationWithoutDecisionsGetsNoValues() {
         final CodegenOperation op = operation();
         VALUES.putOperation(op, Map.of());
@@ -342,11 +350,11 @@ class RubyOperationValuesTest {
         optionsArgument.put("isOptions", true);
         decorators.put("signatureArgs", List.of(optionsArgument));
         final Map<?, ?> plain = decide(operation(), decorators);
-        assertEquals("per-call options: the optional timeout, headers and max_retries",
+        assertEquals("per-call options: the optional timeout, headers, max_retries and should_retry",
                 ((Map<?, ?>) ((List<?>) Objects.requireNonNull(plain.get("options"))).get(0)).get("optionDoc"));
         decorators.put("hasOptionsParam", true);
         final Map<?, ?> parameters = decide(operation(), decorators);
-        assertEquals("per-call options: the optional timeout, headers and max_retries, plus the query, header,"
+        assertEquals("per-call options: the optional timeout, headers, max_retries and should_retry, plus the query, header,"
                 + " form and cookie parameters",
                 ((Map<?, ?>) ((List<?>) Objects.requireNonNull(parameters.get("options"))).get(0)).get("optionDoc"));
     }

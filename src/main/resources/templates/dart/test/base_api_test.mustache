@@ -4747,6 +4747,85 @@ void main() {
       },
     );
 
+    Future<int> sentWith(
+      String method,
+      int status,
+      bool Function(RetryInfo retry, bool byDefault) shouldRetry,
+    ) async {
+      final client = _ScriptedApiClient([for (var i = 0; i < 4; i++) _reply(status)]);
+      try {
+        await _RecordingApi(client).invokeApi(method: method, path: '/x', shouldRetry: shouldRetry);
+      } on ApiException catch (e) {
+        expect(e.statusCode, equals(status));
+      }
+      return client.sentHeaders.length;
+    }
+
+    test('a shouldRetry that answers false stops a retry the SDK would make', tags: ['retries1101'], () async {
+      expect(await sentWith('GET', 503, (retry, byDefault) => false), equals(1));
+      expect(await sentWith('GET', 503, (retry, byDefault) => byDefault), equals(3));
+    });
+
+    test('a shouldRetry that answers true retries a status the SDK would not up to max retries', tags: ['retries1102'], () async {
+      expect(await sentWith('POST', 423, (retry, byDefault) => true), equals(3));
+      expect(await sentWith('POST', 423, (retry, byDefault) => byDefault), equals(1));
+    });
+
+    test('a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left', tags: ['retries1103'], () async {
+      final asked = <String>[];
+      bool record(RetryInfo retry, bool byDefault) {
+        asked.add('${retry.attempt} ${retry.statusCode} $byDefault');
+        return true;
+      }
+
+      await sentWith('GET', 503, record);
+      await sentWith('GET', 404, record);
+      await sentWith('GET', 200, record);
+
+      expect(asked, equals(['1 503 true', '2 503 true', '1 404 false', '2 404 false']));
+    });
+
+    test('a shouldRetry can retry a dropped connection of a POST which the SDK does not retry', tags: ['retries1104'], () async {
+      final dropping = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      dropping.listen((request) async {
+        final socket = await request.response.detachSocket(writeHeaders: false);
+        socket.destroy();
+      });
+      try {
+        final api = _RecordingApi(
+          DefaultApiClient(transportOptions: TransportOptionsBuilder().maxRetries(1).build()),
+          baseUrl: 'http://localhost:${dropping.port}',
+        );
+        final asked = <String>[];
+
+        await expectLater(
+          api.invokeApi(
+            method: 'POST',
+            path: '/x',
+            shouldRetry: (retry, byDefault) {
+              asked.add('${retry.statusCode} ${retry.error is NetworkException} $byDefault');
+              return true;
+            },
+          ),
+          throwsA(isA<NetworkException>()),
+        );
+
+        expect(asked, equals(['0 true false']));
+        expect(api.waits, hasLength(1));
+      } finally {
+        await dropping.close(force: true);
+      }
+    });
+
+    test('an error that shouldRetry throws ends the call and reaches the caller', tags: ['retries1105'], () async {
+      final failure = StateError('no decision');
+
+      await expectLater(
+        sentWith('GET', 503, (retry, byDefault) => throw failure),
+        throwsA(same(failure)),
+      );
+    });
+
     test(
       'a Retry-After-Ms header in milliseconds wins over Retry-After',
       tags: ['retries065'],

@@ -307,7 +307,7 @@ end
 
 ### Retries
 
-`max_retries` (default `2`; `0` disables) sets how many times a failed request is sent again: after a network error before any response, and after a `408`, `409`, `429` or `5xx` (not `501`) status. The wait is 0.5 seconds doubling to 8 with up to 25% jitter, or the `Retry-After` header (at most 60 seconds). Retries never extend the `timeout` budget, a TLS failure is not retried, and a single-use `BodySource`, or a multipart body with a single-use file part, is never sent twice.
+`max_retries` (default `2`; `0` disables) sets how many times a failed request is sent again: after a network error before any response, and after a `408`, `409`, `429` or `5xx` (not `501`) status. The wait is 0.5 seconds doubling to 8 with up to 25% jitter, or the `Retry-After` header (at most 60 seconds). Retries never extend the `timeout` budget, a TLS failure is not retried, and a single-use `BodySource`, or a multipart body with a single-use file part, is never sent twice. `should_retry` in the per-call options is given each failed attempt and the decision of the SDK, and its answer decides for that call. An operation whose document sets `x-fern-retries` with `disabled: true` is sent once.
 
 ```ruby statements
 require '{{gemName}}'
@@ -430,7 +430,9 @@ Ruby's native mechanisms (`Timeout`, raising into or killing the thread) cancel 
 
 ### Per-call options
 
-Every operation takes an optional Options object whose `timeout` (milliseconds), `headers`, `max_retries`, `raw_query` and `raw_body` apply to that call alone; a member left `nil` keeps the client's value. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An operation with no query, header, form or cookie parameter and no security still has one, carrying only these five members.
+`{{clientClassName}}.new(authenticator, default_query_params: params)` sets query parameters for every request; one the call sends itself wins.
+
+Every operation takes an optional Options object whose `timeout` (milliseconds), `headers`, `max_retries`, `should_retry`, `raw_query` and `raw_body` apply to that call alone; a member left `nil` keeps the client's value. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An operation with no query, header, form or cookie parameter and no security still has one, carrying only these six members.
 
 {{#rubyCallExamples}}
 {{#operations}}
