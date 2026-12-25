@@ -58,7 +58,8 @@
 {{#vendorExtensions.dartOp.when.optionsArgument}}
       timeout: options{{{vendorExtensions.op.optionsSafeAccess}}}.timeout,
       callHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.headers,
-      maxRetries: options{{{vendorExtensions.op.optionsSafeAccess}}}.maxRetries,
+      maxRetries: {{{vendorExtensions.dartOp.maxRetriesArgument}}},
+      shouldRetry: options{{{vendorExtensions.op.optionsSafeAccess}}}.shouldRetry,
       rawQuery: options{{{vendorExtensions.op.optionsSafeAccess}}}.rawQuery,
       extraBody: options{{{vendorExtensions.op.optionsSafeAccess}}}.rawBody,
       cancellationToken: options{{{vendorExtensions.op.optionsSafeAccess}}}.cancellationToken,

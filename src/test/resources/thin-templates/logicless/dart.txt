@@ -467,3 +467,6 @@ loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved
 loop decided.clientSecuritySchemeEnvVars
+loop vendorExtensions.dartModel.matches
+loop matchCases
+template dart/models/union_match.mustache

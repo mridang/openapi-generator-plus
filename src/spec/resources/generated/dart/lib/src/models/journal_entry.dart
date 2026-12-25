@@ -52,6 +52,25 @@ class JournalEntry {
   /// The retained [LinesEntry], or null when no variant is one.
   LinesEntry? get asLinesEntry => valueOf<LinesEntry>();
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(TextEntry value) onTextEntry,
+    required R Function(LinesEntry value) onLinesEntry,
+  }) {
+    if (asTextEntry case final value?) {
+      return onTextEntry(value);
+    }
+    if (asLinesEntry case final value?) {
+      return onLinesEntry(value);
+    }
+    throw StateError('The JournalEntry union holds no declared variant');
+  }
+
   /// Returns every variant that successfully decoded from the wire payload.
   /// For a co-satisfied anyOf this holds more than one element.
   List<Object?> get matchedInstances => List.unmodifiable(_values);

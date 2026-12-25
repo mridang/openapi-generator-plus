@@ -95,7 +95,7 @@ public final class DartModelDescriptor {
             .docComment("/// ", io.github.mridang.codegen.generators.model.DocText.Escape.DARTDOC)
             .operationCasing(NamingConvention.CAMEL_CASE)
             .injectedArguments("Param", "options", "server", "requestContentType", "path", "auth",
-                    "serverUrl", "timeout", "headers", "maxRetries", "rawQuery", "rawBody", "queryParams",
+                    "serverUrl", "timeout", "headers", "maxRetries", "shouldRetry", "rawQuery", "rawBody", "queryParams",
                     "headerParams", "cookieParts", "operationCookieValueRe", "formBody", "requestBody",
                     "declaredConsumes")
             .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)

@@ -199,6 +199,55 @@ void main() {
     );
 
     test(
+      'match calls the function of the variant the union holds and returns its result',
+      tags: ['unions1101'],
+      () {
+        final dry = PetFood.fromJson(<String, dynamic>{
+          'foodType': 'dry',
+          'weightKg': 2.5,
+        });
+        expect(
+          dry.match<String>(
+            onDryFood: (food) => 'dry ${food.weightKg}',
+            onWetFood: (food) => 'wet',
+          ),
+          equals('dry 2.5'),
+        );
+
+        final slot = SlotChoice.fromJson(<String, dynamic>{'text': 'a'});
+        expect(
+          slot.match<String>(
+            onTextChoice: (choice) => 'text ${choice.text}',
+            onNumberChoice: (choice) => 'number',
+          ),
+          equals('text a'),
+        );
+      },
+    );
+
+    test(
+      'match on a union that holds no declared variant fails and names the union',
+      tags: ['unions1102'],
+      () {
+        const foreign = SlotChoice(Duration.zero);
+
+        expect(
+          () => foreign.match<String>(
+            onTextChoice: (choice) => 'text',
+            onNumberChoice: (choice) => 'number',
+          ),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              'The SlotChoice union holds no declared variant',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
       'an empty object sent to a union decodes as the variant built from it',
       tags: ['unions049'],
       () {

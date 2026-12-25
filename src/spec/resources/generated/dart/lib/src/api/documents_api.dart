@@ -104,6 +104,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,
