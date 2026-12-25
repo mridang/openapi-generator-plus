@@ -111,6 +111,38 @@ public class OpenIdConnectAuthenticatorTest
         }
     }
 
+    /* Answers the first discovery request with 503 and every later one with the document. */
+    private sealed class BusyDiscoveryHandler : HttpMessageHandler
+    {
+        public int Sent { get; private set; }
+
+        protected override global::System.Threading.Tasks.Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            Sent++;
+            if (Sent == 1)
+            {
+                var busy = new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+                {
+                    Content = new StringContent("busy"),
+                };
+                busy.Headers.TryAddWithoutValidation("Retry-After", "0");
+                return global::System.Threading.Tasks.Task.FromResult(busy);
+            }
+            return global::System.Threading.Tasks.Task.FromResult(
+                new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                            + "\"token_endpoint\":\"https://auth.example.com/token\"}"
+                    ),
+                }
+            );
+        }
+    }
+
     private static OpenIdConnectAuthenticator CreateAuthenticator(
         string discoveryUrl = "https://auth.example.com/.well-known/openid-configuration"
     )
@@ -206,6 +238,31 @@ public class OpenIdConnectAuthenticatorTest
         );
         Assert.Equal(2, handler.Requests.Count);
         Assert.All(handler.Requests, request => Assert.Null(request.Authorization));
+    }
+
+    [Fact(
+        DisplayName = "a discovery request answered with 503 is sent again under the retry settings of the transport"
+    )]
+    [Trait("bhv", "authoidc055")]
+    public async global::System.Threading.Tasks.Task ADiscoveryRequestAnsweredWith503IsSentAgainUnderTheRetrySettingsOfTheTransport()
+    {
+        var handler = new BusyDiscoveryHandler();
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(
+            new DefaultApiClient(
+                new HttpClient(handler),
+                TransportOptions.Builder().MaxRetries(1).Build()
+            )
+        );
+
+        Uri url = await auth.BuildAuthorizationUrlAsync("my-state");
+
+        Assert.StartsWith(
+            "https://auth.example.com/authorize?",
+            url.ToString(),
+            StringComparison.Ordinal
+        );
+        Assert.Equal(2, handler.Sent);
     }
 
     [Fact(DisplayName = "the OpenID Connect authenticator fetches the discovery document")]

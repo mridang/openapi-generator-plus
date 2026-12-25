@@ -21,6 +21,7 @@ use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator;
 use PetstoreClient\Auth\OAuth\UserAuthAuthorizationCodeAuthenticator;
 use PetstoreClient\Errors\OAuth2ServerException;
+use PetstoreClient\Errors\OAuth2TokenException;
 
 function makeOAuth2AuthCodeMockClient(
     string $accessToken = 'test-token',
@@ -605,10 +606,6 @@ test('second exchange without refresh token drops the old refresh token', functi
         'access_token' => 'token2',
         'expires_in' => 0,
     ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
-    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
-        'access_token' => 'token3',
-        'expires_in' => 3600,
-    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
@@ -622,11 +619,10 @@ test('second exchange without refresh token drops the old refresh token', functi
     $authenticator->setApiClient($client);
     $authenticator->exchangeCode('a');
     $authenticator->exchangeCode('b');
-    $authenticator->getAuthHeaders();
 
-    expect($client->capturedRequests)->toHaveCount(3);
-    expect($client->capturedRequests[2]['body'] ?? '')->toContain('grant_type=refresh_token');
-    expect($client->capturedRequests[2]['body'] ?? '')->not->toContain('refresh1');
+    expect(fn () => $authenticator->getAuthHeaders())
+        ->toThrow(new OAuth2TokenException('The access token has expired and no refresh token is held'));
+    expect($client->capturedRequests)->toHaveCount(2);
 })->group('authoauthtwoauthcode022');
 
 test('failed exchange keeps the previous session', function (): void {

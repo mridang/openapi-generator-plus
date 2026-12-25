@@ -410,7 +410,7 @@ test('a supplied HTTP client conflicts with sdk proxy and tls settings', functio
     $stub = new StubPsr18Client();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
-        ->toThrow(\InvalidArgumentException::class, 'conflict');
+        ->toThrow(\InvalidArgumentException::class, 'do not combine it with');
 })->group('lifecycle024')->with([
     'proxy' => [fn () => TransportOptions::builder()->proxy('http://proxy:3128')->build()],
     'ca bundle' => [fn () => TransportOptions::builder()->caCertPath('/tmp/ca.pem')->build()],
@@ -424,7 +424,7 @@ test('a caller HTTP client or connection is refused at construction when a proxy
     $options = TransportOptions::builder()->proxy('http://proxy:3128')->build();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
-        ->toThrow(\InvalidArgumentException::class, 'conflict');
+        ->toThrow(\InvalidArgumentException::class, 'do not combine it with');
 })->group('transport078');
 
 test('turning off certificate verification fails at construction on a client that cannot honour it', function (): void {
@@ -433,7 +433,7 @@ test('turning off certificate verification fails at construction on a client tha
     $options = TransportOptions::builder()->verifySsl(false)->build();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
-        ->toThrow(\InvalidArgumentException::class, 'conflict');
+        ->toThrow(\InvalidArgumentException::class, 'do not combine it with');
 })->group('transport079');
 
 test('a proxy setting the client cannot apply fails construction rather than being dropped', function (): void {
@@ -955,12 +955,19 @@ test('closing the SDK client does not close an HTTP client or session the caller
 })->group('lifecycle045');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict', function (TransportOptions $options): void {
+test('supplying your own HTTP client with SDK proxy or TLS settings is a conflict', function (TransportOptions $options): void {
     $factory = new Psr17Factory();
     $stub = new StubPsr18Client();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
-        ->toThrow(\InvalidArgumentException::class, 'conflict');
+        ->toThrow(
+            \InvalidArgumentException::class,
+            'A supplied ClientInterface owns its proxy and TLS settings; '
+            . 'do not combine it with proxy, caCertPath or verifySsl(false)'
+        );
+    $redirects = TransportOptions::builder()->followRedirects(false)->maxRedirects(3)->build();
+    expect(Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $redirects))
+        ->toBeInstanceOf(Client::class);
 })->group('lifecycle041')->with([
     'proxy' => [TransportOptions::builder()->proxy('http://proxy:3128')->build()],
     'ca bundle' => [TransportOptions::builder()->caCertPath('/tmp/ca.pem')->build()],
@@ -986,7 +993,7 @@ test('a value that is not an HTTP connection, or a ready-made connection combine
     $options = TransportOptions::builder()->caCertPath('/tmp/ca.pem')->build();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
-        ->toThrow(\InvalidArgumentException::class, 'conflict');
+        ->toThrow(\InvalidArgumentException::class, 'do not combine it with');
 })->group('misc186');
 
 test('a client reports itself as closed only after close has been called on it', function (): void {

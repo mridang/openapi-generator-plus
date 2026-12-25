@@ -123,13 +123,16 @@ module Petstore::Client
         # @return [String] a valid access token
         # @raise [RuntimeError] if no API client has been injected
         # @raise [::Petstore::Client::Errors::OAuth2ServerException] if the token endpoint answers with a non-2xx status
-        # @raise [::Petstore::Client::Errors::OAuth2TokenException] if the token endpoint answers 2xx with an unusable body
+        # @raise [::Petstore::Client::Errors::OAuth2TokenException] if the token endpoint answers 2xx with an unusable body,
+        #   or if the token has expired, +params+ are a refresh grant and no refresh token is held (nothing is sent)
         def get_access_token(token_url, params, extra_headers = {}, refresh_url: nil)
           @mutex.synchronize do
             raise_if_stopped
             return @access_token if token_still_valid?
 
             return @access_token if params['grant_type'] != 'refresh_token' && try_refresh_token(refresh_url || token_url, params, extra_headers)
+
+            raise ::Petstore::Client::Errors::OAuth2TokenException, 'The access token has expired and no refresh token is held' if params['grant_type'] == 'refresh_token' && params['refresh_token'].to_s.empty?
 
             fetch_token(token_url, params, extra_headers)
             @access_token

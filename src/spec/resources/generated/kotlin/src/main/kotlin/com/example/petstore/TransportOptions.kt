@@ -452,8 +452,8 @@ class TransportOptions private constructor(
         fun build(): TransportOptions {
             val canonical = canonicalProxy(proxy)
             require(httpClient == null || (canonical == null && caCertPath == null && verifySsl)) {
-                "A custom httpClient cannot be combined with proxy, caCertPath or verifySsl=false: " +
-                    "configure the supplied client instead"
+                "A supplied HttpClient owns its proxy and TLS settings; " +
+                    "do not combine it with proxy, caCertPath or verifySsl(false)"
             }
             require(httpClient?.pluginOrNull(HttpRedirect) == null) {
                 "A custom httpClient must not follow redirects: build it with followRedirects = false, " +

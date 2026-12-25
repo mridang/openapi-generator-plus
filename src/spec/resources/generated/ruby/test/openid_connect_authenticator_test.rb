@@ -473,7 +473,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err.cause).must_be_nil
   end
 
-  # bhv: langruby120
+  # bhv: authoidc055
   it 'a discovery request answered with 503 is sent again under the retry settings of the transport' do
     answers = [[503, { 'retry-after' => '0' }, 'busy'],
                [200, { 'content-type' => 'application/json' }, discovery_response[:body].to_json]]

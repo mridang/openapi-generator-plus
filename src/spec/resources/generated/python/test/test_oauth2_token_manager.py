@@ -2007,6 +2007,25 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert auth.get_auth_headers() == {"Authorization": "Bearer device-token"}
         assert "device-token" not in repr(auth)
 
+    @pytest.mark.bhv("authoauthtwodevice707")
+    def test_an_expired_device_token_with_no_refresh_token_fails_locally_and_sends_nothing(
+        self, fake_clock: Any
+    ) -> None:
+        client = _replies(
+            (200, '{"access_token":"device-token","expires_in":0}'), clock=fake_clock
+        )
+        auth = _device_authenticator(client)
+        auth.poll_for_token(_authorization(5))
+
+        with pytest.raises(OAuth2TokenException) as excinfo:
+            auth.get_auth_headers()
+
+        assert (
+            str(excinfo.value)
+            == "The access token has expired and no refresh token is held"
+        )
+        assert len(client.requests) == 1
+
     @pytest.mark.bhv("authoauthtwodevice706")
     def test_DeviceAuthDeviceAuthorizationAuthenticator_the_generated_device_scheme_wrapper_passes_the_spec_urls_and_scopes_in_declared_order(
         self, fake_clock: Any

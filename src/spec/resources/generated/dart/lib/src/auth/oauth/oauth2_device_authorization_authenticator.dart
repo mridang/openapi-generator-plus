@@ -12,7 +12,6 @@ import 'dart:convert';
 import '../../api_client.dart';
 import '../../clock.dart';
 import '../../cancellation_token.dart';
-import '../../environment.dart';
 import '../../errors/oauth2_server_exception.dart';
 import '../../errors/oauth2_token_exception.dart';
 import '../base_authenticator.dart';
@@ -118,25 +117,17 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
   ///
   /// If [refreshUrl] is empty, the [tokenUrl] is used for refresh requests.
   ///
-  /// A client id not passed is read from its environment variable (default
-  /// `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`, or the name given). An empty variable
-  /// counts as unset.
-  OAuth2DeviceAuthorizationAuthenticator({
-    required String host,
-    String? clientId,
-    String? clientIdVariable,
-    required String deviceAuthorizationUrl,
-    required String tokenUrl,
-    List<String> scopes = const [],
+  /// Nothing is read from the environment: the authenticator of a security
+  /// scheme of the API reads its own variables.
+  OAuth2DeviceAuthorizationAuthenticator(
+    String host,
+    String clientId,
+    String deviceAuthorizationUrl,
+    String tokenUrl,
+    List<String> scopes, {
     String? refreshUrl,
-    Map<String, String>? environment,
   }) : _host = host,
-       _clientId = requireCredential(
-         clientId,
-         clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
-         'clientId',
-         environment,
-       ),
+       _clientId = clientId,
        _deviceAuthorizationUrl = deviceAuthorizationUrl,
        _tokenUrl = tokenUrl,
        _refreshUrl = refreshUrl == null || refreshUrl.isEmpty

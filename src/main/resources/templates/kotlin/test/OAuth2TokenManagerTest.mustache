@@ -1866,6 +1866,23 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
+    @Tag("authoauthtwodevice707")
+    @DisplayName("an expired device token with no refresh token fails locally and sends nothing")
+    fun anExpiredDeviceTokenWithNoRefreshTokenFailsLocallyAndSendsNothing() {
+        val client = FakeApiClient()
+        client.enqueue("""{"access_token":"device-token","expires_in":0}""")
+        val auth = deviceAuthenticator(client)
+        runBlocking { auth.pollForToken(deviceCode(600, 5)) }
+
+        val expired = assertThrowsExactly(OAuth2TokenException::class.java) {
+            runBlocking { auth.getAuthHeaders() }
+        }
+
+        assertEquals("The access token has expired and no refresh token is held", expired.message)
+        assertEquals(1, client.urls.size)
+    }
+
+    @Test
     @Tag("authoauthtwodevice706")
     @DisplayName("the generated device scheme wrapper passes the spec UR ls and scopes in declared order")
     fun theGeneratedDeviceSchemeWrapperPassesTheSpecURLsAndScopesInDeclaredOrder() = runBlocking<Unit> {

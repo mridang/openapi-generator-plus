@@ -1053,28 +1053,38 @@ func TestTransportOptions_AProxySettingTheClientCannotApplyFailsConstructionRath
 	}
 }
 
-// A caller-supplied transport refuses every SDK proxy and TLS setting, and a second transport, at construction.
+// A caller-supplied transport refuses every SDK proxy and TLS setting with one text, and a second transport, at construction.
 // bhv: lifecycle041
-func TestTransportOptions_SupplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict(t *testing.T) {
+func TestTransportOptions_SupplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict(t *testing.T) {
 	t.Parallel()
-	builds := map[string]func() error{
-		"proxy": func() error {
-			_, err := petstore.NewTransportOptionsBuilder().RoundTripper(http.DefaultTransport).Proxy("http://proxy.example.com:8080").Build()
-			return err
+	settings := map[string]func() *petstore.TransportOptionsBuilder{
+		"proxy": func() *petstore.TransportOptionsBuilder {
+			return petstore.NewTransportOptionsBuilder().Proxy("http://proxy.example.com:8080")
 		},
-		"verify off": func() error {
-			_, err := petstore.NewTransportOptionsBuilder().RoundTripper(http.DefaultTransport).VerifySsl(false).Build()
-			return err
+		"ca bundle": func() *petstore.TransportOptionsBuilder {
+			return petstore.NewTransportOptionsBuilder().CACertPath("/tmp/ca.pem")
 		},
-		"client and transport": func() error {
-			_, err := petstore.NewTransportOptionsBuilder().HttpClient(&http.Client{}).RoundTripper(http.DefaultTransport).Build()
-			return err
+		"verify off": func() *petstore.TransportOptionsBuilder {
+			return petstore.NewTransportOptionsBuilder().VerifySsl(false)
 		},
 	}
-	for name, build := range builds {
-		if err := build(); !errors.Is(err, petstore.ErrTransportConflict) {
-			t.Errorf("%s: expected ErrTransportConflict, got %v", name, err)
+	for name, setting := range settings {
+		_, clientErr := setting().HttpClient(&http.Client{}).Build()
+		_, tripperErr := setting().RoundTripper(http.DefaultTransport).Build()
+		for supplied, err := range map[string]error{"HttpClient": clientErr, "RoundTripper": tripperErr} {
+			want := "conflicting transport options: A supplied " + supplied +
+				" owns its proxy and TLS settings; do not combine it with Proxy, CACertPath or VerifySsl(false)"
+			if !errors.Is(err, petstore.ErrTransportConflict) || err.Error() != want {
+				t.Errorf("%s: expected %q, got %v", name, want, err)
+			}
 		}
+	}
+	_, err := petstore.NewTransportOptionsBuilder().HttpClient(&http.Client{}).RoundTripper(http.DefaultTransport).Build()
+	if !errors.Is(err, petstore.ErrTransportConflict) {
+		t.Errorf("client and transport: expected ErrTransportConflict, got %v", err)
+	}
+	if _, err := petstore.NewTransportOptionsBuilder().HttpClient(&http.Client{}).FollowRedirects(false).MaxRedirects(3).Build(); err != nil {
+		t.Errorf("redirect settings: expected no conflict, got %v", err)
 	}
 }
 

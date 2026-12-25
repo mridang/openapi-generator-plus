@@ -2819,6 +2819,30 @@ class BaseApiTest {
         }
 
         @Test
+        @Tag("serializationwire514")
+        @DisplayName("an exploded object field named like another query parameter leaves both pairs in declaration order")
+        fun anExplodedObjectFieldNamedLikeAnotherQueryParameterLeavesBothPairsInDeclarationOrder() {
+            val client = CapturingApiClient()
+            val testApi = TestableApiWithClient(client, "http://localhost")
+            val queryParams = mutableMapOf<String, Any?>()
+            val criteria = mapOf("breed" to "pug", "limit" to 1)
+            ValueSerializer.putQuery(
+                queryParams,
+                "criteria",
+                ValueSerializer.serializeStyled("criteria", criteria, "query", "object", null, "form", true),
+                false,
+            )
+            ValueSerializer.putQuery(
+                queryParams,
+                "limit",
+                ValueSerializer.serializeStyled("limit", 2, "query", "integer", null, "form", true),
+                false,
+            )
+            runBlocking { testApi.call("GET", "/test/echo", queryParams = queryParams) }
+            assertEquals("http://localhost/test/echo?breed=pug&limit=1&limit=2", client.capturedUrl)
+        }
+
+        @Test
         @Tag("serializationwire015")
         @DisplayName("a call with no query parameters sends no query string")
         fun handlesEmptyQueryParams() {
@@ -3200,6 +3224,34 @@ class BaseApiTest {
             val testApi = TestableApiWithClient(client, "http://localhost")
             val result = runBlocking { testApi.callForResult<ByteArray>("GET", "/test/echo") }
             assertArrayEquals(json.toByteArray(Charsets.UTF_8), result.data!!)
+        }
+
+        @Test
+        @Tag("serializationwire515")
+        @DisplayName("a success body of only white space is decoded and fails and only an empty body is no data")
+        fun aSuccessBodyOfOnlyWhiteSpaceIsDecodedAndFailsAndOnlyAnEmptyBodyIsNoData() {
+            fun answer(text: String) =
+                object : CapturingApiClient() {
+                    override suspend fun sendRequest(
+                        method: String,
+                        url: String,
+                        headers: Map<String, String>,
+                        body: Any?,
+                        noRedirect: Boolean,
+                    ): ApiHttpResponse = ApiHttpResponse(200, text, ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))))
+                }
+            for (blank in listOf("\n", " \t\r\n")) {
+                assertThrows(SerializationException::class.java) {
+                    runBlocking {
+                        TestableApiWithClient(answer(blank), "http://localhost").callForResult<Map<String, String>>("GET", "/test/echo")
+                    }
+                }
+            }
+            val empty =
+                runBlocking {
+                    TestableApiWithClient(answer(""), "http://localhost").callForResult<Map<String, String>>("GET", "/test/echo")
+                }
+            assertNull(empty.data)
         }
 
         @Test

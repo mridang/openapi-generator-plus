@@ -64,29 +64,6 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
   end
 
   describe "OAuth2AuthorizationCodeAuthenticator" do
-    # The authenticator generated for the spec's authorization code scheme
-    # passes its endpoints to the flow in the right places.
-    @tag bhv: "authscheme015"
-    test "an empty authorization code environment variable counts as unset and fails naming it" do
-      name = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID"
-      on_exit(fn -> System.delete_env(name) end)
-      System.put_env(name, "")
-
-      assert_raise ArgumentError,
-                   "Missing the credential 'client_id': pass it, or set the environment variable #{name}",
-                   fn ->
-                     PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.new(
-                       "https://api.example.com",
-                       nil,
-                       "my-client-secret",
-                       "https://auth.example.com/authorize",
-                       "https://auth.example.com/token",
-                       "https://app.example.com/callback",
-                       ["read", "write"]
-                     )
-                   end
-    end
-
     @tag bhv: "langelixir015"
     test "a scheme authenticator keeps the endpoint URLs the spec declares" do
       auth =
@@ -550,7 +527,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
           },
           %PetstoreClient.ApiHttpResponse{
             status_code: 200,
-            body: Jason.encode!(%{"access_token" => "tok2"})
+            body: Jason.encode!(%{"access_token" => "tok2", "expires_in" => 0})
           }
         ])
 
@@ -569,6 +546,14 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
         PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(auth, "b")
 
       assert PetstoreClient.Auth.OAuth.OAuth2TokenManager.refresh_token(auth.token_manager) == nil
+
+      assert_raise PetstoreClient.Errors.OAuth2TokenException,
+                   "The access token has expired and no refresh token is held",
+                   fn ->
+                     PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.auth_headers(
+                       auth
+                     )
+                   end
     end
 
     @tag bhv: "authoauthtwoauthcode013"

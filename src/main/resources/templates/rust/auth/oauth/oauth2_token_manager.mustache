@@ -318,6 +318,11 @@ impl OAuth2TokenManager {
                 return Ok(token);
             }
         }
+        if is_refresh_grant && params.get("refresh_token").is_none_or(String::is_empty) {
+            return Err(Box::new(OAuth2TokenException::new(
+                "The access token has expired and no refresh token is held".to_string(),
+            )));
+        }
 
         Self::fetch_token_locked(&mut inner, client, token_url, params, extra_headers).await
     }
@@ -470,7 +475,10 @@ impl OAuth2TokenManager {
          * those credentials verbatim to an attacker-chosen URL. 301/302/303
          * still drop the body so they remain permitted by the redirect
          * loop. */
-        let request_options = RequestOptions::new().no_redirect(true).no_default_headers(true);
+        let request_options = RequestOptions::new()
+            .no_redirect(true)
+            .no_default_headers(true)
+            .max_retries(Some(0));
         let response = client
             .send_request_with_options(
                 "POST",

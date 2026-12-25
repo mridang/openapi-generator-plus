@@ -2484,7 +2484,7 @@ func TestOAuth2TokenManager_ANegativeOrMalformedIntervalIsTheDefaultAndSuchALife
 	}
 }
 
-// bhv: langgo161
+// bhv: authoauthtwodevice707
 func TestOAuth2TokenManager_AnExpiredTokenWithNoRefreshTokenFailsWithoutARequestInBothFlows(t *testing.T) {
 	t.Parallel()
 	const text = "The access token has expired and no refresh token is held"

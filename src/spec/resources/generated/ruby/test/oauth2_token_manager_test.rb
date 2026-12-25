@@ -1279,6 +1279,17 @@ describe Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator d
     _(auth.inspect).must_include 'client_id="device_client"'
   end
 
+  # bhv: authoauthtwodevice707
+  it 'an expired device token with no refresh token fails locally and sends nothing' do
+    client = FakeTokenClient.new([{ status: 200, body: { 'access_token' => 'device_tok', 'expires_in' => 0 } }])
+    auth, = device_authenticator(client)
+    auth.poll_for_token(device_authorization)
+
+    err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) { auth.auth_headers }
+    _(err.message).must_equal 'The access token has expired and no refresh token is held'
+    _(client.call_count).must_equal 1
+  end
+
   # bhv: authoauthtwodevice706
   it 'the generated device scheme wrapper passes the spec URLs and scopes in declared order' do
     require 'petstore/client/auth/oauth/device_auth_device_authorization_authenticator'

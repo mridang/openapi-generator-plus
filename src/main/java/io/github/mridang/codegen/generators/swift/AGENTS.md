@@ -65,7 +65,7 @@ Where: `BetterSwiftCodegen.serverPlacement` (`operation/ServerPlacement`).
 Test: `BetterSwiftCodegenTest` (`serverComesBeforeOptions`, `listsWithoutBothAreUnchanged`, `alreadyOrderedListIsUnchanged`).
 
 ### Injected URLSession (S9, 2026-11-16)
-Rule: `TransportOptions.session(_:)` takes a caller-owned `URLSession`; the SDK keeps applying its defaults, never invalidates it, and fails fast on conflicts with its own proxy, TLS and pool settings.
+Rule: `TransportOptions.session(_:)` takes a caller-owned `URLSession`; the SDK keeps applying its defaults, applies `followRedirects` and `maxRedirects` through its own task delegate, never invalidates it, and fails fast on a proxy, a CA path or `verifySsl(false)` (D421).
 Why: every major generated SDK accepts the platform's standard client.
 Where: `transport_options.mustache`, `default_api_client.mustache` (`init(transportOptions:session:)`).
 Test: `TransportOptionsTests`, `DefaultApiClientUnitTests` templates.

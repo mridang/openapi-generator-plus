@@ -142,7 +142,9 @@ class OAuth2TokenManager:
         Raises:
             RuntimeError: If no API client has been injected.
             OAuth2TokenException: If the token endpoint answers 2xx but the
-                response carries no usable access token.
+                response carries no usable access token, or if the token has
+                expired, ``params`` are a refresh grant and no refresh token
+                is held; nothing is sent then.
         """
         self._require_running()
         with self._lock:
@@ -168,6 +170,8 @@ class OAuth2TokenManager:
                     # Refresh failed (e.g. refresh token revoked or expired).
                     # Fall back to re-running the original grant below.
                     pass
+            if params.get('grant_type') == 'refresh_token' and not params.get('refresh_token'):
+                raise OAuth2TokenException('The access token has expired and no refresh token is held')
             self._fetch_token(token_url, params, extra_headers)
             if self._access_token is None:
                 raise OAuth2TokenException('Token fetch did not return an access token')

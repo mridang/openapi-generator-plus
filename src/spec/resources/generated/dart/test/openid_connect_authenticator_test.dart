@@ -148,12 +148,12 @@ OpenIdConnectAuthenticator _createAuthenticator([
       'https://auth.example.com/.well-known/openid-configuration',
 ]) {
   return OpenIdConnectAuthenticator(
-    host: 'https://api.example.com',
-    openIdConnectUrl: discoveryUrl,
-    clientId: 'my-client-id',
-    clientSecret: 'my-client-secret',
-    redirectUri: 'https://app.example.com/callback',
-    scopes: ['openid', 'profile'],
+    'https://api.example.com',
+    discoveryUrl,
+    'my-client-id',
+    'my-client-secret',
+    'https://app.example.com/callback',
+    ['openid', 'profile'],
   );
 }
 
@@ -276,12 +276,12 @@ void main() {
                 .build(),
           );
           final auth = OpenIdConnectAuthenticator(
-            host: 'https://api.example.com',
-            openIdConnectUrl: '$origin/.well-known/openid-configuration',
-            clientId: 'my-client-id',
-            clientSecret: 'my-client-secret',
-            redirectUri: 'https://app.example.com/callback',
-            scopes: ['openid', 'profile'],
+            'https://api.example.com',
+            '$origin/.well-known/openid-configuration',
+            'my-client-id',
+            'my-client-secret',
+            'https://app.example.com/callback',
+            ['openid', 'profile'],
           );
           auth.setApiClient(client);
 
@@ -811,7 +811,7 @@ void main() {
 
     test(
       'discovery is retried under the retry settings of the transport',
-      tags: ['langdart102'],
+      tags: ['authoidc055'],
       () async {
         final client = _RetryingClient()
           ..enqueue('', statusCode: 503)
@@ -871,13 +871,12 @@ void main() {
         final client = _FakeApiClient();
         client.enqueue('', statusCode: 500);
         final auth = OpenIdConnectAuthenticator(
-          host: 'https://api.example.com',
-          openIdConnectUrl:
-              'https://auth.example.com/.well-known/openid-configuration?tenant=a',
-          clientId: 'my-client-id',
-          clientSecret: 'my-client-secret',
-          redirectUri: 'https://app.example.com/callback',
-          scopes: ['openid'],
+          'https://api.example.com',
+          'https://auth.example.com/.well-known/openid-configuration?tenant=a',
+          'my-client-id',
+          'my-client-secret',
+          'https://app.example.com/callback',
+          ['openid'],
         );
         auth.setApiClient(client);
 
@@ -1279,7 +1278,7 @@ void main() {
         expect(
           _createAuthenticator().toString(),
           equals(
-            'OpenIdConnectAuthenticator(host: https://api.example.com, openIdConnectUrl: https://auth.example.com/.well-known/openid-configuration, clientId: my-client-id, clientSecret: ***, redirectUri: https://app.example.com/callback, scopes: [openid, profile])',
+            'OpenIdConnectAuthenticator(https://api.example.com,https://auth.example.com/.well-known/openid-configuration,my-client-id,***,https://app.example.com/callback,[openid, profile],)',
           ),
         );
       },

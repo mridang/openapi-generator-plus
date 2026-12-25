@@ -102,13 +102,13 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
   @doc """
   Create a new device authorization authenticator.
 
-  `client_id` may be `nil`; it is then read from the environment variable
-  `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`. The only option is `:refresh_url` (default
-  `token_url`).
+  `client_id` is required; nothing is read from the environment (the
+  authenticator of a security scheme reads its variables). The only option is
+  `:refresh_url` (default `token_url`).
   """
-  @spec new(String.t(), String.t() | nil, String.t(), String.t(), [String.t()], keyword()) :: t()
+  @spec new(String.t(), String.t(), String.t(), String.t(), [String.t()], keyword()) :: t()
   def new(host, client_id, device_authorization_url, token_url, scopes, opts \\ []) do
-    client_id = PetstoreClient.Auth.BaseAuthenticator.credential(client_id, "CLIENT_ID")
+    client_id = PetstoreClient.Auth.BaseAuthenticator.required_argument(client_id, "client_id")
 
     {:ok, manager} = OAuth2TokenManager.start_link()
 

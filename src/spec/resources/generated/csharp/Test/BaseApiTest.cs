@@ -4365,6 +4365,84 @@ public class BaseApiTest
         );
     }
 
+    [Fact(
+        DisplayName = "an exploded object field named like another query parameter leaves both pairs in declaration order"
+    )]
+    [Trait("bhv", "serializationwire514")]
+    public async global::System.Threading.Tasks.Task AnExplodedObjectFieldNamedLikeAnotherQueryParameterLeavesBothPairsInDeclarationOrder()
+    {
+        var client = new CapturingApiClient();
+        var testApi = new TestableApi(client, "http://localhost");
+        var criteria = new Dictionary<string, object?> { ["breed"] = "pug", ["limit"] = 1 };
+        await testApi.CallAsync<object>(
+            "GET",
+            "/test/echo",
+            new Dictionary<string, object?>
+            {
+                ["criteria"] = ValueSerializer.SerializeStyled(
+                    "criteria",
+                    criteria,
+                    "query",
+                    "object",
+                    null,
+                    "form",
+                    true
+                ),
+                ["limit"] = ValueSerializer.SerializeStyled(
+                    "limit",
+                    2,
+                    "query",
+                    "integer",
+                    null,
+                    "form",
+                    true
+                ),
+            },
+            new Dictionary<string, string>(),
+            null,
+            ["application/json"],
+            "application/json"
+        );
+        Assert.EndsWith(
+            "/test/echo?breed=pug&limit=1&limit=2",
+            client.CapturedUrl!.ToString(),
+            StringComparison.Ordinal
+        );
+    }
+
+    [Theory(
+        DisplayName = "a success body of only white space is decoded and fails and only an empty body is no data"
+    )]
+    [Trait("bhv", "serializationwire515")]
+    [InlineData("\n")]
+    [InlineData(" \t\r\n")]
+    [InlineData("")]
+    public async global::System.Threading.Tasks.Task ASuccessBodyOfOnlyWhiteSpaceIsDecodedAndFailsAndOnlyAnEmptyBodyIsNoData(
+        string body
+    )
+    {
+        var client = new BinaryResponseApiClient { ContentType = "application/json", Body = body };
+        var testApi = new TestableApi(client, "http://localhost");
+        global::System.Threading.Tasks.Task<Dictionary<string, string>?> Call() =>
+            testApi.CallAsync<Dictionary<string, string>>(
+                "GET",
+                "/test/echo",
+                new Dictionary<string, object?>(),
+                new Dictionary<string, string>(),
+                null,
+                ["application/json"],
+                "application/json"
+            );
+        if (body.Length == 0)
+        {
+            Assert.Null(await Call());
+        }
+        else
+        {
+            await Assert.ThrowsAsync<SerializationException>(Call);
+        }
+    }
+
     [Fact(DisplayName = "a text plain body is serialized as text")]
     [Trait("bhv", "serializationwire024")]
     public async global::System.Threading.Tasks.Task ATextPlainBodyIsSerializedAsText()

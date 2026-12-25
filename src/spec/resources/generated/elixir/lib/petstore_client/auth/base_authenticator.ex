@@ -59,4 +59,16 @@ defmodule PetstoreClient.Auth.BaseAuthenticator do
   @spec credential(term(), String.t()) :: term()
   def credential(value, field),
     do: credential(value, field, "SWAGGER_PETSTORE_OPEN_API_3_0_" <> field)
+
+  @doc false
+  # A credential the caller has to pass: the generic OAuth 2 authenticators read
+  # nothing from the environment (D422), so a `nil` raises here.
+  @spec required_argument(term(), String.t()) :: term()
+  def required_argument(nil, field),
+    do: raise(ArgumentError, "Missing the credential '#{field}': pass it as an argument")
+
+  def required_argument(%{__struct__: PetstoreClient.SecretString} = secret, _field),
+    do: PetstoreClient.SecretString.expose(secret)
+
+  def required_argument(value, _field), do: value
 end

@@ -1451,7 +1451,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert length(attempts()) == 2
   end
 
-  @tag bhv: "langelixir111"
+  @tag bhv: "serializationwire514"
   test "a field of an exploded object query parameter named like another query parameter is sent as well" do
     {:ok, name} = CapturingApiClient.start()
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")

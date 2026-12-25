@@ -576,8 +576,8 @@ class Client implements \PetstoreClient\ClientInterface
             || !$transportOptions->verifySsl;
         if ($conflicts) {
             throw new \InvalidArgumentException(
-                'TransportOptions proxy, caCertPath and verifySsl conflict with a supplied PSR-18 client: '
-                . 'configure proxy and TLS on the client you pass in, not on TransportOptions.'
+                'A supplied ClientInterface owns its proxy and TLS settings; '
+                . 'do not combine it with proxy, caCertPath or verifySsl(false)'
             );
         }
 

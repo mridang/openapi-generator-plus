@@ -58,6 +58,7 @@ from petstore_client.call_hook import (
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
 from petstore_client.transport_options import TransportOptions
+from petstore_client.value_serializer import ValueSerializer
 from petstore_client.api_client import ApiClient
 from petstore_client.auth.authenticator import Authenticator
 from petstore_client.auth.oauth.oauth2_client_credentials_authenticator import (
@@ -1585,6 +1586,42 @@ class TestQuerySerialization:
         )
         assert "limit=10" in client.captured_url
         assert "limit=10.0" not in client.captured_url
+
+    @pytest.mark.bhv("serializationwire514")
+    async def test_an_exploded_object_field_named_like_another_query_parameter_leaves_both_pairs(
+        self,
+    ) -> None:
+        client = CapturingApiClient()
+        stub = StubApi(
+            api_client=client, config=Configuration(base_url="http://localhost")
+        )
+        styled = ValueSerializer.serialize_styled(
+            "criteria",
+            {"breed": "pug", "limit": 1},
+            "query",
+            "object",
+            None,
+            "form",
+            True,
+        )
+        query = {
+            **ValueSerializer.query_entries("criteria", styled),
+            **ValueSerializer.query_entries("limit", "2"),
+        }
+        await stub.call(
+            "GET",
+            "/test/echo",
+            query,
+            {},
+            None,
+            ["application/json"],
+            "application/json",
+            None,
+        )
+        assert (
+            client.captured_url
+            == "http://localhost/test/echo?breed=pug&limit=1&limit=2"
+        )
 
     @pytest.mark.bhv("serializationwire015")
     async def test_a_call_with_no_query_parameters_sends_no_query_string(self) -> None:
@@ -3263,7 +3300,7 @@ class TestContentTypeDeserialization:
         assert excinfo.value.request_method == "GET"
         assert excinfo.value.request_path == "/test/echo"
 
-    @pytest.mark.bhv("langpython240")
+    @pytest.mark.bhv("serializationwire515")
     async def test_a_success_body_of_only_white_space_goes_to_the_decoder_and_fails(
         self,
     ) -> None:

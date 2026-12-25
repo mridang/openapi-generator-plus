@@ -3505,6 +3505,41 @@ async fn injected_http_client_receives_the_request_with_sdk_defaults_applied() {
     assert!(head_header(&head, "X-Request-ID").is_some(), "{}", head);
 }
 
+/// The HTTP client the transport options carry sends the request: a default
+/// header only that client has reaches the server.
+#[tokio::test]
+/* bhv: langrust114 */
+async fn the_http_client_of_the_transport_options_sends_the_requests() {
+    let (base_url, head) = start_head_capture_server();
+    let mut own_headers = reqwest::header::HeaderMap::new();
+    own_headers.insert(
+        "x-supplied",
+        reqwest::header::HeaderValue::from_static("yes"),
+    );
+    let http_client = reqwest::Client::builder()
+        .default_headers(own_headers)
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .expect("a plain reqwest client");
+    let transport = TransportOptionsBuilder::new()
+        .http_client(http_client)
+        .build()
+        .expect("no conflict");
+
+    DefaultApiClient::new(Some(transport))
+        .send_request("GET", &format!("{}/test", base_url), &HashMap::new(), None)
+        .await
+        .expect("unexpected error");
+
+    let head = head.recv().expect("no request captured");
+    assert_eq!(
+        Some("yes".to_string()),
+        head_header(&head, "X-Supplied"),
+        "{}",
+        head
+    );
+}
+
 #[tokio::test]
 /* bhv: transport092 */
 async fn a_caller_supplied_http_client_or_connection_pool_receives_the_sdks_request() {

@@ -1686,6 +1686,25 @@ impl {{packageName}}::api_client::ApiClient for HeaderCapturingApiClient {
 }
 
 #[tokio::test]
+/* bhv: serializationwire515 */
+async fn a_success_body_of_only_white_space_is_decoded_and_fails_and_only_an_empty_body_is_no_data() {
+    for body in ["\n", " \t\r\n", ""] {
+        let client = Arc::new(BinaryResponseApiClient {
+            body: body.to_string(),
+            content_type: "application/json".to_string(),
+        });
+        let config = ConfigurationBuilder::new().base_url("http://localhost").build();
+        let result = PetApi::new(client, config, None).get_pet_by_id_with_http_info(1, None, None).await;
+        if body.is_empty() {
+            assert!(result.expect("an empty body is no error").data().is_none());
+        } else {
+            let err = result.expect_err("a body of white space is not JSON");
+            assert!(err.downcast_ref::<SerializationException>().is_some(), "{body:?}: {err}");
+        }
+    }
+}
+
+#[tokio::test]
 /* bhv: serializationwire006 */
 async fn an_empty_binary_response_body_yields_no_value() {
     let client = Arc::new(BinaryResponseApiClient {

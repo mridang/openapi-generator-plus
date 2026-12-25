@@ -309,6 +309,9 @@ public final class OAuth2TokenManager: @unchecked Sendable {
          * Fall back to re-running the original grant below. */
       }
     }
+    if params["grant_type"] == "refresh_token" && (params["refresh_token"] ?? "").isEmpty {
+      throw OAuth2TokenException.noRefreshToken
+    }
 
     let result = try await requestToken(
       tokenURL: tokenURL, params: params, extraHeaders: extraHeaders)

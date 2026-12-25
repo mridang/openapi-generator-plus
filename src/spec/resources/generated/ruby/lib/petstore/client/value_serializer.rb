@@ -123,6 +123,30 @@ module Petstore::Client
       end
     end
 
+    # The fields of an object-valued parameter that explodes into one pair per
+    # field. {.query_entries} stores it under the parameter's own name, so a field
+    # that is named like another parameter never replaces it, and {.wire_entries}
+    # spreads it where the parameter stands (D403).
+    class ExplodedFields
+      attr_reader :fields
+
+      def initialize(fields)
+        @fields = fields
+      end
+    end
+
+    # The name and value pairs of a query or form Hash in wire order, without the
+    # nil ones: the fields of an {ExplodedFields} under their own names, every other
+    # value under its key.
+    #
+    # @param params [Hash] the parameters by name
+    # @return [Array<Array(Object, Object)>] the pairs; a name may appear more than once
+    def self.wire_entries(params)
+      params.compact.flat_map do |name, value|
+        value.is_a?(ExplodedFields) ? value.fields.to_a : [[name, value]]
+      end
+    end
+
     # Wrap +value+ in an {AllowReservedValue} when the parameter declares
     # +allowReserved: true+; otherwise return it unchanged. A nil value is
     # never wrapped so the query builder still omits it.
@@ -441,10 +465,9 @@ module Petstore::Client
       location == :path ? encode_path_segment(str) : str
     end
 
-    # The query entries one parameter contributes. A model or Hash value in an
-    # exploded form-style parameter is expanded to one entry per property
-    # (name=value); every other value is a single entry under +param_name+, as
-    # {.serialize_styled} renders it.
+    # The query entry one parameter contributes, under +param_name+. A model or Hash
+    # value in an exploded form-style parameter is an {ExplodedFields} with one field
+    # per property (name=value); every other value is what {.serialize_styled} renders.
     #
     # @param param_name [String] the parameter name
     # @param value [Object] the non-nil value
@@ -455,21 +478,21 @@ module Petstore::Client
     # @param allow_reserved [Boolean] whether the parameter declares +allowReserved+
     # @return [Hash{String => Object}] query parameter names to values
     def self.query_entries(param_name, value, schema_type, collection_format, style, explode, allow_reserved)
-      # @type var entries: Hash[String, untyped]
-      entries = {}
       fields = object_fields(value)
       if fields && explode && ['form', '', nil].include?(style)
+        # @type var entries: Hash[String, untyped]
+        entries = {}
         fields.each do |key, field|
           next if field.nil?
 
           text = field.is_a?(Array) ? field.map { |item| ObjectSerializer.stringify(item) } : ObjectSerializer.stringify(field)
           entries[key.to_s] = maybe_allow_reserved(text, allow_reserved)
         end
+        { param_name => ExplodedFields.new(entries) }
       else
         styled = serialize_styled(param_name, value, :query, schema_type, collection_format, style, explode)
-        entries[param_name] = maybe_allow_reserved(styled, allow_reserved)
+        { param_name => maybe_allow_reserved(styled, allow_reserved) }
       end
-      entries
     end
 
     # The wire-named fields of an object value: a Hash as given, a generated

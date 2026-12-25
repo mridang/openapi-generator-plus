@@ -783,7 +783,9 @@ class TestObjectValuedParameters:
 
     @pytest.mark.bhv("langpython202")
     def test_query_entries_expand_an_exploded_object(self) -> None:
-        assert ValueSerializer.query_entries('c', {'a': '1'}) == {'a': '1'}
+        entries = ValueSerializer.query_entries('c', {'a': '1'})
+        assert entries == {'c': {'a': '1'}}
+        assert ValueSerializer.wire_entries(entries) == [('a', '1')]
         assert ValueSerializer.query_entries('c', 'v') == {'c': 'v'}
         assert ValueSerializer.query_entries('c', None) == {}
         assert ValueSerializer.serialize_styled('c', {}, 'query', 'Obj', None, 'form', True) is None

@@ -334,7 +334,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
           if (calls.count == 1) {
             return new ApiHttpResponse(
                 200,
-                "{\"access_token\":\"at\",\"expires_in\":0}",
+                "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":0}",
                 ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
@@ -350,7 +350,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     assertEquals(400, ex.getStatusCode());
     assertEquals("invalid_grant", ex.getCode());
     String sent = java.util.Objects.requireNonNull(capturedBody.get());
-    assertTrue(sent.matches("(.*&)?refresh_token=(&.*)?"), "unexpected refresh body: " + sent);
+    assertTrue(sent.contains("refresh_token=rt&"), "unexpected refresh body: " + sent);
+    assertEquals(2, calls.count);
   }
 
   @Test
@@ -612,9 +613,12 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
     auth.exchangeCode("a");
     auth.exchangeCode("b");
-    assertThrowsExactly(OAuth2ServerException.class, auth::getAuthHeaders);
+    com.example.petstore.errors.OAuth2TokenException expired =
+        assertThrowsExactly(
+            com.example.petstore.errors.OAuth2TokenException.class, auth::getAuthHeaders);
 
-    assertTrue(bodies.get(2).matches("(.*&)?refresh_token=(&.*)?"), bodies.get(2));
+    assertEquals("The access token has expired and no refresh token is held", expired.getMessage());
+    assertEquals(2, bodies.size());
   }
 
   @Test

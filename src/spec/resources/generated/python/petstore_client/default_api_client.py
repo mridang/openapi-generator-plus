@@ -49,7 +49,11 @@ from petstore_client.errors import (
     ResponseTooLargeException,
     StreamException,
 )
-from petstore_client.transport_options import TransportOptions, _is_sensitive_header
+from petstore_client.transport_options import (
+    TransportOptions,
+    _assert_pool_manager_compatible,
+    _is_sensitive_header,
+)
 
 from types import ModuleType
 
@@ -969,7 +973,8 @@ class DefaultApiClient:
         Args:
             transport_options: Transport configuration to apply. If ``None``,
                 default transport options are used.
-            pool_manager: A urllib3 pool manager the caller owns. The SDK
+            pool_manager: A urllib3 pool manager the caller owns, used in
+                place of the one in ``transport_options``. The SDK
                 defaults (timeout, redirect policy, user agent, request id,
                 default headers) still apply on top of it. The client never
                 closes it, so the caller manages its lifecycle.
@@ -984,6 +989,8 @@ class DefaultApiClient:
         if transport_options is None:
             transport_options = TransportOptions.builder().build()
         self._transport_options = transport_options
+        if pool_manager is None:
+            pool_manager = transport_options.pool_manager
         self._clock: Clock = SystemClock() if clock is None else clock
         self._closed = False
         self._released = False
@@ -1000,21 +1007,12 @@ class DefaultApiClient:
                     "manages redirects itself; set follow_redirects and max_redirects on "
                     "TransportOptions and remove the redirect retries from the pool manager"
                 )
-            conflicts = [
-                name
-                for name, in_use in (
-                    ("proxy", transport_options.proxy is not None),
-                    ("ca_cert_path", transport_options.ca_cert_path is not None),
-                    ("verify_ssl=False", not transport_options.verify_ssl),
-                )
-                if in_use
-            ]
-            if conflicts:
-                raise ValueError(
-                    "A caller-supplied pool_manager owns the proxy and TLS settings; "
-                    f"remove {', '.join(conflicts)} from the transport options "
-                    "or configure it on the pool manager instead"
-                )
+            _assert_pool_manager_compatible(
+                pool_manager,
+                transport_options.proxy,
+                transport_options.ca_cert_path,
+                transport_options.verify_ssl,
+            )
             self._pool_manager = pool_manager
         else:
             # urllib3's default `maxsize=1` keeps a single connection per host,

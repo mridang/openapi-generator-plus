@@ -418,20 +418,14 @@ defmodule PetstoreClient.TransportOptions do
               "the SDK follows redirects itself (see follow_redirects and max_redirects)"
     end
 
-    own_pool_settings =
-      [
-        proxy: result.proxy != nil,
-        ca_cert_path: result.ca_cert_path != nil,
-        verify_ssl: result.verify_ssl == false
-      ]
-      |> Enum.filter(fn {_setting, set?} -> set? end)
-      |> Keyword.keys()
+    supplied_connection? =
+      Keyword.has_key?(req_options, :connect_options) or Keyword.has_key?(req_options, :finch)
 
-    if own_pool_settings != [] and
-         (Keyword.has_key?(req_options, :connect_options) or Keyword.has_key?(req_options, :finch)) do
+    if supplied_connection? and
+         (result.proxy != nil or result.ca_cert_path != nil or result.verify_ssl == false) do
       raise ArgumentError,
-            "req_options :connect_options/:finch conflicts with the SDK's own proxy/TLS settings " <>
-              "(#{Enum.join(own_pool_settings, ", ")}); configure the connection pool in one place"
+            "A supplied Req connection owns its proxy and TLS settings; " <>
+              "do not combine it with proxy, ca_cert_path or verify_ssl: false"
     end
 
     :ok

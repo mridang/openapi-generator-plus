@@ -73,20 +73,14 @@ function assertFetchCompatible(options: {
   if (typeof options.fetch !== "function") {
     throw new TypeError("The HTTP connection must be a fetch function.");
   }
-  const conflicts: string[] = [];
-  if (options.proxy != null) {
-    conflicts.push("proxy");
-  }
-  if (options.caCertPath != null) {
-    conflicts.push("caCertPath");
-  }
-  if (!options.verifySsl) {
-    conflicts.push("verifySsl(false)");
-  }
-  if (conflicts.length > 0) {
+  if (
+    options.proxy != null ||
+    options.caCertPath != null ||
+    !options.verifySsl
+  ) {
     throw new TypeError(
-      `A custom fetch conflicts with the SDK's own ${conflicts.join(", ")} setting: ` +
-        "configure it on the fetch implementation you supply instead.",
+      "A supplied fetch owns its proxy and TLS settings; " +
+        "do not combine it with proxy, caCertPath or verifySsl(false)",
     );
   }
 }

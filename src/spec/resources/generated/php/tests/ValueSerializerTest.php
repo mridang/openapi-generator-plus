@@ -8,6 +8,7 @@ namespace {
 
     use PetstoreClient\Test\SerializerProbe;
     use PetstoreClient\Test\WireValueProbeEnum;
+    use PetstoreClient\ExplodedFields;
     use PetstoreClient\ValueSerializer;
 
 // -- path location --
@@ -582,16 +583,9 @@ namespace {
         expect(ValueSerializer::encodeQueryAllowingReserved(":/?@!$&'()*+,;="))->toBe(":/?@!$&'()*+,;=");
         expect(ValueSerializer::encodeQueryAllowingReserved('a#b[c]d e'))->toBe('a%23b%5Bc%5Dd%20e');
 
-        /* The fields of an exploded object keep the flag of their parameter. */
-        $keys = ['criteria' => true];
-        $query = ValueSerializer::putQueryParam([], 'criteria', ['breed' => 'a/b', 'min_age' => '3'], $keys);
-
-        expect($query)->toBe(['breed' => 'a/b', 'min_age' => '3']);
-        expect($keys)->toBe(['criteria' => true, 'breed' => true, 'min_age' => true]);
-
-        $plain = [];
-        ValueSerializer::putQueryParam([], 'criteria', ['breed' => 'a/b'], $plain);
-        expect($plain)->toBe([]);
+        /* The fields of an exploded object stay under the name of their parameter, which holds the flag. */
+        expect(ValueSerializer::putQueryParam([], 'criteria', ['breed' => 'a/b', 'min_age' => '3']))
+        ->toEqual(['criteria' => new ExplodedFields(['breed' => 'a/b', 'min_age' => '3'])]);
     })->group('serializationparam080');
 
     test('a path value keeps unreserved and sub delimiter characters literal and encodes the rest', function (): void {

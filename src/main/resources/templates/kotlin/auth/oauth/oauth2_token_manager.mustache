@@ -158,6 +158,8 @@ class OAuth2TokenManager {
      * @param refreshUrl the refresh endpoint; defaults to [tokenUrl]
      * @return a valid access token
      * @throws IllegalStateException if no API client has been injected
+     * @throws OAuth2TokenException if the token has expired, [params] is a refresh grant and no
+     *   refresh token is held; nothing is sent
      */
     suspend fun getAccessToken(
         tokenUrl: String,
@@ -172,6 +174,9 @@ class OAuth2TokenManager {
             // Re-check inside the lock; another coroutine may have refreshed while we waited.
             freshToken()?.let { return@withLock it }
             if (params["grant_type"] == "refresh_token") {
+                if (params["refresh_token"].isNullOrEmpty()) {
+                    throw OAuth2TokenException("The access token has expired and no refresh token is held")
+                }
                 return@withLock fetchToken(refreshUrl ?: tokenUrl, params, extraHeaders)
             }
             val currentRefreshToken = refreshToken

@@ -575,7 +575,7 @@ describe("OpenIdConnectAuthenticator", () => {
     expect((error as Error).cause).toBeUndefined();
   });
 
-  // bhv: langnode206
+  // bhv: authoidc055
   test("the discovery request is retried under the retry settings of the transport", async () => {
     const answers = [
       { status: 503, body: "busy" },

@@ -3491,6 +3491,7 @@ PetstoreClient.OAuth2ServerException: let uri: String?
 PetstoreClient.OAuth2ServerException: var errorDescription: String? { get }
 PetstoreClient.OAuth2TokenException: case invalidResponse(String)
 PetstoreClient.OAuth2TokenException: case missingAccessToken(String)
+PetstoreClient.OAuth2TokenException: case noRefreshToken
 PetstoreClient.OAuth2TokenException: case stopped
 PetstoreClient.OAuth2TokenException: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.OAuth2TokenException: conforms to PetstoreClient.OpenAPIException

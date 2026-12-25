@@ -5333,7 +5333,7 @@ describe("BaseApi body and response encoding behaviours", () => {
     ).rejects.toThrow(SerializationException);
   });
 
-  // bhv: langnode208
+  // bhv: serializationwire515
   it("a body of only white space is decoded and refused and is never no data", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
@@ -5356,7 +5356,7 @@ describe("BaseApi body and response encoding behaviours", () => {
     ).rejects.toThrow(SerializationException);
   });
 
-  // bhv: langnode209
+  // bhv: serializationwire514
   it("a field of an exploded object and a query parameter of the same name are both sent in order", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(

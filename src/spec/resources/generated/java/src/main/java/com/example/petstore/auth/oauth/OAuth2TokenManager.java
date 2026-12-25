@@ -202,13 +202,15 @@ public class OAuth2TokenManager {
    * grant is POSTed to {@code refreshUrl} first, authenticated like the original grant (RFC 6749
    * section 6): the {@code client_id}/{@code client_secret} of {@code params} and the same {@code
    * extraHeaders}. If that fails, the original grant is re-run against {@code tokenUrl}. A refresh
-   * grant in {@code params} is POSTed exactly once.
+   * grant in {@code params} is POSTed exactly once, and one with an empty refresh token is not sent
+   * at all.
    *
    * @param tokenUrl the OAuth2 token endpoint URL
    * @param params the token request parameters (grant_type, etc.)
    * @param extraHeaders additional headers to include on the token request
    * @param refreshUrl the refresh endpoint URL, or null to use tokenUrl
    * @return a valid access token
+   * @throws OAuth2TokenException if the access token has expired and no refresh token is held
    */
   public String getAccessToken(
       String tokenUrl,
@@ -245,6 +247,9 @@ public class OAuth2TokenManager {
           /* Refresh failed (e.g. refresh token revoked or expired). Fall
            * back to re-running the original grant below. */
         }
+      }
+      if (refreshGrant && params.getOrDefault("refresh_token", "").isEmpty()) {
+        throw new OAuth2TokenException("The access token has expired and no refresh token is held");
       }
       fetchToken(tokenUrl, params, extraHeaders);
       if (accessToken == null) {

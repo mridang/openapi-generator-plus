@@ -1185,7 +1185,7 @@ public abstract class BaseApi {
                  *     unreserved set (A-Za-z0-9-._~) stays literal, so '*' is
                  *     %2A and '~' is '~' (see formEncode). */
                 StringJoiner joiner = new StringJoiner("&");
-                for (Map.Entry<?, ?> entry : formParams.entrySet()) {
+                for (Map.Entry<String, Object> entry : ValueSerializer.wireEntries(formParams)) {
                     Object value = ObjectSerializer.withoutPartEncoding(entry.getValue());
                     if (value == null) {
                         continue;
@@ -1204,7 +1204,7 @@ public abstract class BaseApi {
                         value = reserved.value();
                         allowReserved = true;
                     }
-                    String key = formEncode(String.valueOf(entry.getKey()));
+                    String key = formEncode(entry.getKey());
                     if (value instanceof Iterable<?> values) {
                         for (Object element : values) {
                             if (element == null) {
@@ -1994,7 +1994,7 @@ public abstract class BaseApi {
             return "";
         }
         StringJoiner joiner = new StringJoiner("&");
-        for (Map.Entry<String, Object> entry : queryParams.entrySet()) {
+        for (Map.Entry<String, Object> entry : ValueSerializer.wireEntries(queryParams)) {
             Object value = entry.getValue();
             /* OAS allowReserved: a wrapped value keeps RFC 3986 reserved
              * characters literal instead of percent-encoding them. */

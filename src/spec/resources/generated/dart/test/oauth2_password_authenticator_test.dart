@@ -55,13 +55,13 @@ class _FakeApiClient implements ApiClient {
 
 OAuth2PasswordAuthenticator _createAuthenticator() {
   return OAuth2PasswordAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'my-client-id',
-    clientSecret: 'my-client-secret',
-    tokenUrl: 'https://auth.example.com/token',
-    username: 'testuser',
-    password: 'testpass',
-    scopes: ['read', 'write'],
+    'https://api.example.com',
+    'my-client-id',
+    'my-client-secret',
+    'https://auth.example.com/token',
+    'testuser',
+    'testpass',
+    ['read', 'write'],
   );
 }
 
@@ -214,13 +214,13 @@ void main() {
         client.enqueue('{"access_token":"at","expires_in":3600}');
 
         final auth = OAuth2PasswordAuthenticator(
-          host: 'https://api.example.com',
-          clientId: 'id+with/special',
-          clientSecret: 'secret&with=stuff',
-          tokenUrl: 'https://auth.example.com/token',
-          username: 'testuser',
-          password: 'testpass',
-          scopes: ['read'],
+          'https://api.example.com',
+          'id+with/special',
+          'secret&with=stuff',
+          'https://auth.example.com/token',
+          'testuser',
+          'testpass',
+          ['read'],
           clientAuthMethod: ClientAuthMethod.basic,
         );
         auth.setApiClient(client);
@@ -264,13 +264,13 @@ void main() {
       tags: ['authbasic006'],
       () {
         final auth = OAuth2PasswordAuthenticator(
-          host: 'https://api.example.com',
-          clientId: 'my-client-id',
-          clientSecret: 'my-client-secret',
-          tokenUrl: 'https://auth.example.com/token',
-          username: 'testuser',
-          password: 'testpass',
-          scopes: ['read', 'write'],
+          'https://api.example.com',
+          'my-client-id',
+          'my-client-secret',
+          'https://auth.example.com/token',
+          'testuser',
+          'testpass',
+          ['read', 'write'],
         );
         expect(auth.toString(), isNot(contains('my-client-secret')));
         expect(auth.toString(), isNot(contains('testpass')));
@@ -282,14 +282,14 @@ void main() {
   group('OAuth2PasswordAuthenticator wire format', () {
     OAuth2PasswordAuthenticator build({String? refreshUrl}) =>
         OAuth2PasswordAuthenticator(
-          host: 'https://api.example.com',
-          clientId: 'my-client-id',
-          clientSecret: 'my-client-secret',
-          tokenUrl: 'https://auth.example.com/token',
+          'https://api.example.com',
+          'my-client-id',
+          'my-client-secret',
+          'https://auth.example.com/token',
+          'testuser',
+          'testpass',
+          ['read', 'write'],
           refreshUrl: refreshUrl,
-          username: 'testuser',
-          password: 'testpass',
-          scopes: ['read', 'write'],
         );
 
     test(
@@ -438,12 +438,13 @@ void main() {
         );
         client.enqueue('{"access_token":"tok2","expires_in":3600}');
         final auth = OAuth2PasswordAuthenticator(
-          host: 'https://api.example.com',
-          clientId: 'my-client-id',
-          clientSecret: 'my-client-secret',
-          tokenUrl: 'https://auth.example.com/token',
-          username: 'testuser',
-          password: 'testpass',
+          'https://api.example.com',
+          'my-client-id',
+          'my-client-secret',
+          'https://auth.example.com/token',
+          'testuser',
+          'testpass',
+          const [],
           clientAuthMethod: ClientAuthMethod.basic,
         );
         auth.setApiClient(client);
@@ -533,12 +534,13 @@ void main() {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
         final auth = OAuth2PasswordAuthenticator(
-          host: 'https://api.example.com',
-          clientId: 'cid',
-          clientSecret: 'sec',
-          tokenUrl: 'https://auth.example.com/token',
-          username: 'a~b*c',
-          password: "!'()",
+          'https://api.example.com',
+          'cid',
+          'sec',
+          'https://auth.example.com/token',
+          'a~b*c',
+          "!'()",
+          const [],
         );
         auth.setApiClient(client);
 
@@ -560,12 +562,13 @@ void main() {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
         final auth = OAuth2PasswordAuthenticator(
-          host: 'https://api.example.com',
-          clientId: 'a~b*c',
-          clientSecret: "!'()",
-          tokenUrl: 'https://auth.example.com/token',
-          username: 'testuser',
-          password: 'testpass',
+          'https://api.example.com',
+          'a~b*c',
+          "!'()",
+          'https://auth.example.com/token',
+          'testuser',
+          'testpass',
+          const [],
           clientAuthMethod: ClientAuthMethod.basic,
         );
         auth.setApiClient(client);
@@ -587,7 +590,7 @@ void main() {
         expect(
           build().toString(),
           equals(
-            'OAuth2PasswordAuthenticator(host: https://api.example.com, clientId: my-client-id, clientSecret: ***, tokenUrl: https://auth.example.com/token, refreshUrl: https://auth.example.com/token, username: testuser, password: ***, scopes: [read, write], clientAuthMethod: body)',
+            'OAuth2PasswordAuthenticator(https://api.example.com,my-client-id,***,https://auth.example.com/token,testuser,***,[read, write],refreshUrl: https://auth.example.com/token,clientAuthMethod: body,)',
           ),
         );
       },

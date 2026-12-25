@@ -130,7 +130,7 @@ Where: `api/api.mustache`, `api/options.mustache`.
 Test: server-override rows in `test/api/pet_api_test.mustache`.
 
 ### Injected transport (S9)
-Rule: the client accepts a `reqwest::Client` (`Client::with_http_client`, `DefaultApiClient::with_client`), keeps the SDK defaults, never closes a caller-supplied client, and fails fast with `ConfigurationException::InvalidArgument` on a conflicting proxy, CA or `verify_ssl(false)`. Landed. Open: a supplied client that follows redirects itself bypasses the SDK redirect guard (F1047; reqwest offers no way to read the policy back, so the README tells callers to use `Policy::none()`).
+Rule: the client accepts a `reqwest::Client` (`TransportOptionsBuilder::http_client`, `Client::with_http_client`, `DefaultApiClient::with_client`; D1000), keeps the SDK defaults, never closes a caller-supplied client, and fails fast with `ConfigurationException::InvalidArgument` on a conflicting proxy, CA or `verify_ssl(false)`. Landed. Open: a supplied client that follows redirects itself bypasses the SDK redirect guard (F1047; reqwest offers no way to read the policy back, so the README tells callers to use `Policy::none()`).
 Why: OpenAI, Stainless, Speakeasy, Fern, Azure and Stripe SDKs all accept the standard client. F405 is open.
 Where: `default_api_client.mustache`, `transport_options.mustache`, `client.mustache`.
 Test: none yet.

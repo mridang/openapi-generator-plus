@@ -6160,6 +6160,26 @@ func answering(t *testing.T, contentType, body string) (*httptest.Server, *[]htt
 	return server, seen
 }
 
+// bhv: serializationwire515
+func TestBaseApi_ASuccessBodyOfOnlyWhiteSpaceIsDecodedAndFailsAndOnlyAnEmptyBodyIsNoData(t *testing.T) {
+	t.Parallel()
+	for _, body := range []string{"\n", " \t\r\n", ""} {
+		client := &binaryResponseApiClient{responseBody: body, responseContentType: "application/json"}
+		config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
+		result, err := petstore.NewPetApi(client, config, nil, petstore.Credentials{}).GetPetByIdWithHTTPInfo(context.Background(), int64(1), nil)
+		if body == "" {
+			if err != nil || result.Data != nil {
+				t.Errorf("expected no data and no error for an empty body, got %v (%v)", result, err)
+			}
+			continue
+		}
+		var refused *apierrors.SerializationException
+		if !errors.As(err, &refused) {
+			t.Errorf("%q: expected a serialization error, got %v", body, err)
+		}
+	}
+}
+
 // bhv: langgo158
 func TestBaseApi_AStringResultIsDecodedFromJSONAndABodyOfWhiteSpaceIsNotAnEmptyBody(t *testing.T) {
 	t.Parallel()

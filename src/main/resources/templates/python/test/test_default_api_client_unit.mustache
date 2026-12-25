@@ -1301,6 +1301,16 @@ class TestNoRedirectOnTokenPost:
                 return self._responses.pop(0)
         return _Pool()
 
+    @pytest.mark.bhv("langpython243")
+    def test_the_pool_manager_of_the_transport_options_sends_the_requests(self) -> None:
+        pool = self._make_pool([_FakeResp(200, {})])
+        client = DefaultApiClient(TransportOptions.builder().pool_manager(pool).build())
+
+        result = client.send_request("GET", "https://api.example.com/x", {}, None)
+
+        assert result.status_code == 200
+        assert [call[1] for call in pool.calls] == ["https://api.example.com/x"]
+
     @pytest.mark.bhv("redirects021")
     def test_a_307_is_returned_verbatim_when_redirects_are_turned_off_for_the_call(self) -> None:
         transport = TransportOptions.builder().follow_redirects(True).build()
@@ -2552,11 +2562,26 @@ class TestCaCertPathFailsFast:
 
 
     @pytest.mark.bhv("lifecycle041")
-    def test_supplying_your_own_http_client_with_sdk_proxy_tls_or_redirect_settings_is_a_conflict(self) -> None:
-        transport = TransportOptions.builder().proxy('http://proxy.example.com:3128').build()
+    def test_supplying_your_own_http_client_with_sdk_proxy_or_tls_settings_is_a_conflict(self) -> None:
+        message = (
+            'A supplied PoolManager owns its proxy and TLS settings; '
+            'do not combine it with proxy, ca_cert_path or verify_ssl(False)'
+        )
+        pool = urllib3.PoolManager()
+        for setting in (
+            lambda: TransportOptions.builder().proxy('http://proxy.example.com:3128'),
+            lambda: TransportOptions.builder().ca_cert_path('/tmp/ca.pem'),
+            lambda: TransportOptions.builder().verify_ssl(False),
+        ):
+            with pytest.raises(ValueError) as at_build:
+                setting().pool_manager(pool).build()
+            assert str(at_build.value) == message
+            with pytest.raises(ValueError) as at_client:
+                DefaultApiClient(setting().build(), pool_manager=pool)
+            assert str(at_client.value) == message
 
-        with pytest.raises(ValueError, match='owns the proxy and TLS settings'):
-            DefaultApiClient(transport, pool_manager=urllib3.PoolManager())
+        options = TransportOptions.builder().pool_manager(pool).follow_redirects(False).max_redirects(3).build()
+        assert options.max_redirects == 3
 
     @pytest.mark.bhv("transport048")
     def test_nonexistent_ca_cert_path_fails_even_when_verify_ssl_is_false(self) -> None:
@@ -3320,7 +3345,7 @@ class TestInjectedPoolManager:
     def test_a_supplied_http_client_conflicts_with_sdk_proxy_and_tls_settings(
         self, transport: TransportOptions
     ) -> None:
-        with pytest.raises(ValueError, match="pool_manager"):
+        with pytest.raises(ValueError, match="A supplied PoolManager"):
             DefaultApiClient(transport, pool_manager=_RecordingPool())
 
 

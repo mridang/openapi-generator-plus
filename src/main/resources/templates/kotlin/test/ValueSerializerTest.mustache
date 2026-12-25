@@ -821,7 +821,7 @@ class ValueSerializerTest {
             assertEquals(fields, styled)
             val params = mutableMapOf<String, Any?>()
             ValueSerializer.putQuery(params, "criteria", styled, false)
-            assertEquals(mapOf("breed" to "lab", "min_age" to "3"), params)
+            assertEquals(listOf("breed" to "lab", "min_age" to "3"), ValueSerializer.wireEntries(params))
         }
 
         @Test

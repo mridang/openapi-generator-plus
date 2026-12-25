@@ -266,9 +266,9 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
     }
     Map<String, String> params = new LinkedHashMap<>();
     params.put("grant_type", "refresh_token");
-    /* An OP that issued no refresh_token leaves none to send. Put an empty
-     * value rather than null (which would fail to form-encode) so the OP
-     * answers with its typed OAuth2ServerException. */
+    /* An OP that issued no refresh_token leaves none to send: the empty value
+     * makes the manager fail once the access token has expired, with no
+     * request sent. */
     String refreshToken = tokenManager.getRefreshToken();
     params.put("refresh_token", refreshToken != null ? refreshToken : "");
     params.put("client_id", clientId);

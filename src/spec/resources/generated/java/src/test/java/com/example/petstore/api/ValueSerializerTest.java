@@ -1242,8 +1242,9 @@ class ValueSerializerTest {
           "c",
           ValueSerializer.serializeStyled("c", fields(), "query", "object", null, "form", true),
           false);
-      assertEquals(List.of("breed", "min_age"), List.copyOf(query.keySet()));
-      assertEquals("3", query.get("min_age"));
+      assertEquals(
+          List.of(Map.entry("breed", "lab"), Map.entry("min_age", "3")),
+          ValueSerializer.wireEntries(query));
     }
 
     @Test
