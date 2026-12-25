@@ -1,6 +1,7 @@
 defmodule {{moduleName}}.PaginatorTest do
   use ExUnit.Case, async: true
   alias __MODULE__.CountingAuthenticator
+  alias {{moduleName}}.RawServer
 
   defmodule CountingAuthenticator do
     use {{moduleName}}.Auth.BaseAuthenticator

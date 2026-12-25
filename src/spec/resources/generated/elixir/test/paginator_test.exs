@@ -1,6 +1,7 @@
 defmodule PetstoreClient.PaginatorTest do
   use ExUnit.Case, async: true
   alias __MODULE__.CountingAuthenticator
+  alias PetstoreClient.RawServer
 
   defmodule CountingAuthenticator do
     use PetstoreClient.Auth.BaseAuthenticator

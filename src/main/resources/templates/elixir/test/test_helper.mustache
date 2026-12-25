@@ -27,6 +27,190 @@ if missing_dependencies != [] do
           "required by the generated tests but not declared in mix.exs; every entry " <>
           "in .openapi-generator/DEV-DEPENDENCIES must be declared there"
 end
+
+# An in-process HTTP/1.1 server on a raw socket, so a test can stall a body,
+# cut it short or reset the connection, which neither the shared mock server
+# nor a plain HTTP server can do. `script` runs once per connection with the
+# server, the socket, the number of the connection (1 for the first) and the
+# request head.
+defmodule {{moduleName}}.RawServer do
+  @moduledoc false
+
+  defstruct [:port, :state, :owner]
+
+  def start(script) do
+    owner = self()
+    {:ok, state} = Agent.start_link(fn -> %{hits: 0, heads: [], handlers: []} end)
+
+    pid =
+      spawn_link(fn ->
+        {:ok, listen} =
+          :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true, backlog: 50])
+
+        {:ok, port} = :inet.port(listen)
+        send(owner, {:listening, self(), port})
+        accept_loop(listen, script, %__MODULE__{port: port, state: state, owner: owner})
+      end)
+
+    receive do
+      {:listening, ^pid, port} -> %__MODULE__{port: port, state: state, owner: owner}
+    end
+  end
+
+  defp accept_loop(listen, script, server) do
+    case :gen_tcp.accept(listen) do
+      {:ok, socket} ->
+        handler =
+          spawn(fn ->
+            receive do
+              {:socket, socket} -> handle(socket, script, server)
+            end
+          end)
+
+        :ok = :gen_tcp.controlling_process(socket, handler)
+        send(handler, {:socket, socket})
+        Agent.update(server.state, fn state -> %{state | handlers: [handler | state.handlers]} end)
+        accept_loop(listen, script, server)
+
+      {:error, _closed} ->
+        :ok
+    end
+  end
+
+  defp handle(socket, script, server) do
+    head = read_head(socket, "")
+
+    hit =
+      Agent.get_and_update(server.state, fn state ->
+        {state.hits + 1, %{state | hits: state.hits + 1, heads: state.heads ++ [head]}}
+      end)
+
+    script.(server, socket, hit, head)
+    :gen_tcp.close(socket)
+  end
+
+  # The head ends at the first blank line; what was read past it belongs to the body and is kept
+  # in the process of the script for `read_body/2`.
+  defp read_head(socket, acc) do
+    case String.split(acc, "\r\n\r\n", parts: 2) do
+      [head, rest] ->
+        Process.put(:raw_rest, rest)
+        head <> "\r\n\r\n"
+
+      [_incomplete] ->
+        case :gen_tcp.recv(socket, 0, 5_000) do
+          {:ok, data} -> read_head(socket, acc <> data)
+          {:error, _reason} -> acc
+        end
+    end
+  end
+
+  # Reads the request body that follows the head, whether it has a Content-Length or is chunked.
+  def read_body(socket, head) do
+    rest = Process.get(:raw_rest, "")
+    lowered = String.downcase(head)
+
+    case Regex.run(~r/content-length: (\d+)/, lowered) do
+      [_, length] -> read_exact(socket, rest, String.to_integer(length))
+      nil -> if lowered =~ "transfer-encoding: chunked", do: read_chunked(socket, rest, ""), else: ""
+    end
+  end
+
+  defp read_exact(_socket, buffer, length) when byte_size(buffer) >= length, do: binary_part(buffer, 0, length)
+
+  defp read_exact(socket, buffer, length) do
+    case :gen_tcp.recv(socket, 0, 5_000) do
+      {:ok, data} -> read_exact(socket, buffer <> data, length)
+      {:error, _reason} -> buffer
+    end
+  end
+
+  defp read_chunked(socket, buffer, decoded) do
+    case String.split(buffer, "\r\n", parts: 2) do
+      [size_line, after_size] ->
+        size = size_line |> String.split(";") |> hd() |> String.to_integer(16)
+
+        if size == 0 do
+          decoded
+        else
+          need = size + 2
+
+          if byte_size(after_size) >= need do
+            read_chunked(socket, binary_part(after_size, need, byte_size(after_size) - need), decoded <> binary_part(after_size, 0, size))
+          else
+            more(socket, buffer, decoded)
+          end
+        end
+
+      [_incomplete] ->
+        more(socket, buffer, decoded)
+    end
+  end
+
+  defp more(socket, buffer, decoded) do
+    case :gen_tcp.recv(socket, 0, 5_000) do
+      {:ok, data} -> read_chunked(socket, buffer <> data, decoded)
+      {:error, _reason} -> decoded
+    end
+  end
+
+  def url(%__MODULE__{port: port}, path), do: "http://127.0.0.1:#{port}#{path}"
+
+  def hits(%__MODULE__{state: state}), do: Agent.get(state, & &1.hits)
+
+  def heads(%__MODULE__{state: state}), do: Agent.get(state, & &1.heads)
+
+  # Lets every script that is waiting in `hold/1` carry on.
+  def release(%__MODULE__{state: state}) do
+    for handler <- Agent.get(state, & &1.handlers), do: send(handler, :go)
+    :ok
+  end
+
+  # Waits in a script until the test releases the server.
+  def hold(_server) do
+    receive do
+      :go -> :ok
+    after
+      20_000 -> :ok
+    end
+  end
+
+  # Waits in a script until the client drops the connection, and tells the test.
+  def watch(%__MODULE__{owner: owner}, socket) do
+    case :gen_tcp.recv(socket, 0, 20_000) do
+      {:error, :closed} -> send(owner, :client_gone)
+      _other -> :ok
+    end
+  end
+
+  def head(socket, status, headers) do
+    lines = Enum.map_join(headers, "", fn header -> header <> "\r\n" end)
+    :ok = :gen_tcp.send(socket, "HTTP/1.1 #{status} Test\r\n" <> lines <> "Connection: close\r\n\r\n")
+  end
+
+  def chunk(socket, data) do
+    :ok = :gen_tcp.send(socket, [Integer.to_string(byte_size(data), 16), "\r\n", data, "\r\n"])
+  end
+
+  def finish(socket), do: :gen_tcp.send(socket, "0\r\n\r\n")
+
+  def body(socket, data), do: :gen_tcp.send(socket, data)
+
+  # The next close of the socket resets the connection instead of ending it cleanly.
+  def reset(socket), do: :inet.setopts(socket, linger: {true, 0})
+
+  # Sends chunks until the client drops the connection, and tells the test.
+  def endless(%__MODULE__{owner: owner} = server, socket) do
+    case :gen_tcp.send(socket, ["1000\r\n", String.duplicate("x", 4096), "\r\n"]) do
+      :ok ->
+        Process.sleep(5)
+        endless(server, socket)
+
+      {:error, _closed} ->
+        send(owner, :client_gone)
+    end
+  end
+end
 {{#elixirView.when.generateTests}}
 
 System.put_env("TESTCONTAINERS_RYUK_DISABLED", "true")
