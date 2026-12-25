@@ -40,3 +40,19 @@ impl<'de> serde::Deserialize<'de> for ReserveStockResponse {
         ))
     }
 }
+
+impl ReserveStockResponse {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_reservation: impl FnOnce(&Reservation) -> R,
+        on_reservation_receipt: impl FnOnce(&ReservationReceipt) -> R,
+    ) -> R {
+        match self {
+            ReserveStockResponse::Reservation(value) => on_reservation(value),
+            ReserveStockResponse::ReservationReceipt(value) => on_reservation_receipt(value),
+        }
+    }
+}

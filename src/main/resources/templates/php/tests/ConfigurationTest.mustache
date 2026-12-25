@@ -303,6 +303,17 @@ test('inspect masks sensitive default headers', function (): void {
     expect($config->defaultHeaders['Authorization'])->toBe('Bearer s3cr3t');
 })->group('config015');
 
+test('the text form of a configuration masks a default query parameter whose name is sensitive', function (): void {
+    $config = Configuration::builder()
+        ->defaultQueryParams(['tenant' => 'shown-value', 'api_key' => 'hidden-value'])
+        ->build();
+    $dump = print_r($config, true);
+
+    expect($dump)->toContain('shown-value');
+    expect($dump)->not->toContain('hidden-value');
+    expect($config->defaultQueryParams)->toBe(['tenant' => 'shown-value', 'api_key' => 'hidden-value']);
+})->group('options1103');
+
 test('every builder setter returns the same builder so calls chain', function (): void {
     $builder = Configuration::builder();
 

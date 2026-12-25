@@ -133,6 +133,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             operationId: 'getFallback',
             urlTemplate: '/fallbacks/{fallbackId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -234,6 +235,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             operationId: 'getMember',
             urlTemplate: '/members/{memberId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -335,6 +337,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             operationId: 'getProject',
             urlTemplate: '/projects/{projectId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -436,6 +439,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             operationId: 'getRange',
             urlTemplate: '/ranges/{rangeId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -537,6 +541,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             operationId: 'getUpstream',
             urlTemplate: '/upstreams/{upstreamId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -643,6 +648,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             operationId: 'takeLock',
             urlTemplate: '/locks/{lockId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }

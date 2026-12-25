@@ -243,6 +243,50 @@ fn a_union_whose_discriminator_maps_no_value_matches_its_variants_by_shape() {
 }
 
 #[test]
+/* bhv: unions1101 */
+fn match_with_calls_the_closure_of_the_variant_the_union_holds_and_returns_its_result() {
+    let dry: PetFood = serde_json::from_str(r#"{"foodType":"dry","weightKg":2.5}"#)
+        .expect("failed to deserialize the union");
+    let text = dry.match_with(
+        |food| format!("dry {}", food.weight_kg),
+        |_| "wet".to_string(),
+    );
+    assert_eq!("dry 2.5", text);
+
+    let slot: SlotChoice =
+        serde_json::from_str(r#"{"text":"a"}"#).expect("failed to deserialize the union");
+    assert_eq!(
+        Some("a".to_string()),
+        slot.match_with(|held| held.text.clone(), |_| None)
+    );
+
+    /* An anyOf keeps every variant that holds, and the first declared one is called. */
+    let record: TreatmentRecord =
+        serde_json::from_str(r#"{"procedureName":"Spay","drugName":"Amoxicillin"}"#)
+            .expect("failed to deserialize the union");
+    assert_eq!(
+        Ok("surgery"),
+        record.match_with(|_| "surgery", |_| "medication")
+    );
+}
+
+/* An anyOf is a struct with one field per variant, so one can be built with none of them. */
+#[test]
+fn match_with_on_an_any_of_built_with_no_variant_fails_and_names_the_union() {
+    let empty = TreatmentRecord {
+        surgery: None,
+        medication: None,
+    };
+
+    assert_eq!(
+        Err(petstore::ConfigurationException::InvalidState(
+            "The TreatmentRecord union holds no declared variant".to_string()
+        )),
+        empty.match_with(|_| "surgery", |_| "medication")
+    );
+}
+
+#[test]
 /* bhv: unions049 */
 fn an_empty_object_sent_to_a_union_decodes_as_the_variant_built_from_it() {
     let tracing: TracingConfiguration =

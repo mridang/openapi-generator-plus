@@ -142,6 +142,9 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         Ok(composite)
     }
 }
+{{#vendorExtensions.rust.matches}}
+{{>models/union_match_retained}}
+{{/vendorExtensions.rust.matches}}
 {{/vendorExtensions.rust.when.inclusiveUnionShape}}
 {{/vendorExtensions.rust.decided}}
 {{/model}}

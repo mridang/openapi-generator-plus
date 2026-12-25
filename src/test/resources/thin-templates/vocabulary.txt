@@ -2379,6 +2379,7 @@ collection vendorExtensions.cs.trials
 collection vendorExtensions.javaModel.dispatches
 collection vendorExtensions.javaModel.matches
 collection vendorExtensions.dartModel.matches
+collection vendorExtensions.rust.matches
 collection matchCases
 collection vendorExtensions.javaModel.trials
 collection queryStringValue

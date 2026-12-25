@@ -110,6 +110,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
             operationId: 'createAdoption',
             urlTemplate: '/adoptions',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -242,6 +243,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
             operationId: 'findPetsByStatus',
             urlTemplate: '/pet/findByStatus',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -358,6 +360,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
             operationId: 'getAdoption',
             urlTemplate: '/adoptions/{adoptionId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -436,6 +439,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
             operationId: 'uploadAdoptionContract',
             urlTemplate: '/adoptions/{adoptionId}/contract',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }

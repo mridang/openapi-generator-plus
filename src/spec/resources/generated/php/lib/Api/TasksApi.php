@@ -105,6 +105,7 @@ class TasksApi extends BaseApi implements TasksApiInterface
             operationId: 'getCurrentTask',
             urlTemplate: '/tasks/current',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }

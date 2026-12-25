@@ -117,6 +117,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
             operationId: 'searchDocuments',
             urlTemplate: '/search/documents',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }

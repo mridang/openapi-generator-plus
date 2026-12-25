@@ -85,7 +85,7 @@ public final class RustModelDescriptor {
                 .docComment("/// ", io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC)
                 .operationCasing(NamingConvention.SNAKE_CASE)
                 .injectedArguments("_param", "options", "server", "request_content_type", "timeout",
-                        "max_retries", "header", "raw_query", "call_options", "path", "query_params",
+                        "max_retries", "should_retry", "header", "raw_query", "call_options", "path", "query_params",
                         "header_params", "cookie_parts", "form_pairs", "headers", "auth", "params", "result",
                         "status_code", "raw_body", "server_url", "opts", "items", "multipart",
                         "request_body", "object_pairs")

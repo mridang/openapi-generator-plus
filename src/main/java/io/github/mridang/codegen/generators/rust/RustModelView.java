@@ -243,6 +243,27 @@ public final class RustModelView {
         return rows;
     }
 
+    /**
+     * The {@code match_with} method of a union (D1103), as a list of the one map of its cases, empty
+     * for a model that is no union. Rust tests every variant exactly, so every union has it. The
+     * closure of a boxed variant is given the value inside the box.
+     */
+    public List<Map<String, Object>> matches() {
+        if (!(exclusiveUnionShape() || inclusiveUnionShape()) || model().variants().isEmpty()) {
+            return List.of();
+        }
+        final List<Map<String, Object>> cases = new ArrayList<>();
+        for (final DecidedModel.Variant variant : model().variants()) {
+            final String type = variant.typeText();
+            cases.add(Map.of(
+                    "name", variant.name(),
+                    "snakeName", variant.snakeName(),
+                    "handler", "on_" + variant.snakeName(),
+                    "typeText", type.startsWith("Box<") ? type.substring(4, type.length() - 1) : type));
+        }
+        return List.of(Map.of("matchCases", cases));
+    }
+
     /** The deprecation attribute of a schema, printed when the schema is deprecated. */
     public List<String> schemaDeprecationLines() {
         return OptionalBlock.of(deprecations() ? "#[deprecated(note = \"This schema is deprecated.\")]" : null);

@@ -49,3 +49,19 @@ impl<'de> serde::Deserialize<'de> for SetPetAvatarThumbnailRequest {
         ))
     }
 }
+
+impl SetPetAvatarThumbnailRequest {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_vec_u8: impl FnOnce(&Vec<u8>) -> R,
+        on_vec_vec_u8: impl FnOnce(&Vec<Vec<u8>>) -> R,
+    ) -> R {
+        match self {
+            SetPetAvatarThumbnailRequest::VecU8(value) => on_vec_u8(value),
+            SetPetAvatarThumbnailRequest::VecVecU8(value) => on_vec_vec_u8(value),
+        }
+    }
+}

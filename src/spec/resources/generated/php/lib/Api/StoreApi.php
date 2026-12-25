@@ -158,6 +158,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'auditShelves',
             urlTemplate: '/store/shelf-audit',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -221,6 +222,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'AUDIT_r153',
             urlTemplate: '/store/tickets/audits',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -304,6 +306,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'countShelves',
             urlTemplate: '/store/shelf-count',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -378,13 +381,14 @@ class StoreApi extends BaseApi implements StoreApiInterface
             $allowReservedKeys,
             timeout: $options?->timeout,
             headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
+            maxRetries: 0,
             rawQuery: $options?->rawQuery,
             extraBody: $options?->rawBody,
             securityRequirements: [],
             operationId: 'createAccount',
             urlTemplate: '/store/account',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -464,6 +468,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'deleteOrder',
             urlTemplate: '/store/order/{orderId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -516,6 +521,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             itemType: \PetstoreClient\Models\Order::class,
             streamOptions: $streamOptions,
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
 
         return $stream;
@@ -569,6 +575,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             itemType: \PetstoreClient\Models\Order::class,
             streamOptions: $streamOptions,
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
 
         return $stream;
@@ -622,6 +629,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             itemType: \PetstoreClient\Models\Order::class,
             streamOptions: $streamOptions,
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
 
         return $stream;
@@ -676,6 +684,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             streamOptions: $streamOptions,
             cancellationToken: $options?->cancellationToken,
             recordSeparated: true,
+            shouldRetry: $options?->shouldRetry,
         );
 
         return $stream;
@@ -756,6 +765,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'followOrders',
             urlTemplate: '/store/orders/feed',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -808,6 +818,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             itemType: \PetstoreClient\Models\Order::class,
             streamOptions: $streamOptions,
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
 
         return $stream;
@@ -888,6 +899,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getAuditTrail',
             urlTemplate: '/store/audit',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1005,6 +1017,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getBySwatch',
             urlTemplate: '/store/by-swatch/{pathSwatch}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1084,6 +1097,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getDefaults',
             urlTemplate: '/store/defaults',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1163,6 +1177,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getDepartment',
             urlTemplate: '/store/department',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1243,6 +1258,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getGroupedCategories',
             urlTemplate: '/store/grouped-categories',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1323,6 +1339,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getInventory',
             urlTemplate: '/store/inventory',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1445,6 +1462,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getLedgerEntry',
             urlTemplate: '/store/ledgers/{accountId}/{path}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1525,6 +1543,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getMatrix',
             urlTemplate: '/store/matrix',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1639,6 +1658,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getMemo',
             urlTemplate: '/store/memos/{memoId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1718,6 +1738,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getNativeAmount',
             urlTemplate: '/store/native-values/amount',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1867,6 +1888,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getNativeValues',
             urlTemplate: '/store/native-values',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1962,6 +1984,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getOrderById',
             urlTemplate: '/store/order/{orderId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2065,6 +2088,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getOrderByTrackingId',
             urlTemplate: '/store/order/by-tracking/{trackingId}',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -2156,6 +2180,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getStockItem',
             urlTemplate: '/store/stock-item',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2235,6 +2260,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getSwatch',
             urlTemplate: '/store/swatch',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2315,6 +2341,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getSwatchGroups',
             urlTemplate: '/store/swatch-groups',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2395,6 +2422,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getTimestampGroups',
             urlTemplate: '/store/timestamp-groups',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2474,6 +2502,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getTree',
             urlTemplate: '/store/tree',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2576,6 +2605,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getWorkspace',
             urlTemplate: '/store/workspaces/{quote}',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -2658,6 +2688,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'headMemo',
             urlTemplate: '/store/memos/{memoId}/revisions',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2738,6 +2769,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'listNativeAmounts',
             urlTemplate: '/store/native-values/amounts',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2836,6 +2868,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'lookupAccount',
             urlTemplate: '/store/account/lookup',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -2918,6 +2951,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'optionsMemo',
             urlTemplate: '/store/memos/{memoId}/revisions',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3029,6 +3063,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'patchMemo',
             urlTemplate: '/store/memos/{memoId}/revisions',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3111,6 +3146,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'placeOrder',
             urlTemplate: '/store/order',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3195,6 +3231,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'planShelves',
             urlTemplate: '/store/shelf-plan',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -3282,6 +3319,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'reserveStock',
             urlTemplate: '/store/reservation',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3393,6 +3431,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'searchStore',
             urlTemplate: '/store/search',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3457,6 +3496,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'submitAllowance',
             urlTemplate: '/store/allowance',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3572,6 +3612,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'submitTicket',
             urlTemplate: '/store/tickets',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3635,6 +3676,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'SubmitTicket',
             urlTemplate: '/store/tickets/resubmissions',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3730,6 +3772,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'tickets/settings',
             urlTemplate: '/store/tickets/settings/{ticketCode}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3812,6 +3855,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'traceMemo',
             urlTemplate: '/store/memos/{memoId}/revisions',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3863,6 +3907,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             urlTemplate: '/store/notices',
             streamOptions: $streamOptions,
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
 
         return $stream;
@@ -3916,6 +3961,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             itemType: \PetstoreClient\Models\Order::class,
             streamOptions: $streamOptions,
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
 
         return $stream;
@@ -3980,6 +4026,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             itemType: \PetstoreClient\Models\Order::class,
             streamOptions: $streamOptions,
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
 
         return $stream;

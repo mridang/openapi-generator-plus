@@ -91,3 +91,30 @@ impl<'de> serde::Deserialize<'de> for TreatmentRecord {
         Ok(composite)
     }
 }
+
+impl TreatmentRecord {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed. The first declared
+    /// variant that holds is the one called.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigurationException::InvalidState`](crate::errors::ConfigurationException::InvalidState)
+    /// if this union was built with no variant; a decoded one always holds one.
+    pub fn match_with<R>(
+        &self,
+        on_surgery: impl FnOnce(&Surgery) -> R,
+        on_medication: impl FnOnce(&Medication) -> R,
+    ) -> Result<R, crate::errors::ConfigurationException> {
+        if let Some(value) = &self.surgery {
+            return Ok(on_surgery(value));
+        }
+        if let Some(value) = &self.medication {
+            return Ok(on_medication(value));
+        }
+        Err(crate::errors::ConfigurationException::InvalidState(
+            "The TreatmentRecord union holds no declared variant".to_string(),
+        ))
+    }
+}

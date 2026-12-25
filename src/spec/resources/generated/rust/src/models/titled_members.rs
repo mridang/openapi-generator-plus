@@ -38,3 +38,19 @@ impl<'de> serde::Deserialize<'de> for TitledMembers {
         ))
     }
 }
+
+impl TitledMembers {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_note: impl FnOnce(&Note) -> R,
+        on_tagged: impl FnOnce(&Tagged) -> R,
+    ) -> R {
+        match self {
+            TitledMembers::Note(value) => on_note(value),
+            TitledMembers::Tagged(value) => on_tagged(value),
+        }
+    }
+}
