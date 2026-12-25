@@ -1207,6 +1207,31 @@ func requestQueryValue(value any) (any, bool) {
 	return stringify(value), true
 }
 
+// credentialAllowed reports whether Request may send the credential of the client
+// to path: always for a path under the base URL, and for an absolute URL only
+// when its origin is that of the base URL or one of origins. A URL that holds
+// user information or a backslash before its path is refused, because two URL
+// parsers can read a different host from it.
+func credentialAllowed(path, baseURL string, origins []string) bool {
+	_, rest, absolute := strings.Cut(path, "://")
+	if strings.HasPrefix(path, "/") || !absolute {
+		return true
+	}
+	if end := strings.IndexAny(rest, "/?#"); end >= 0 {
+		rest = rest[:end]
+	}
+	target, err := url.Parse(path)
+	if err != nil || strings.ContainsAny(rest, "@\\") {
+		return false
+	}
+	for _, origin := range append([]string{baseURL}, origins...) {
+		if parsed, parseErr := url.Parse(origin); parseErr == nil && sameOrigin(parsed, target) {
+			return true
+		}
+	}
+	return false
+}
+
 // request sends a request to an endpoint the specification does not describe
 // through the pipeline of a documented call: the authenticator of the client,
 // its default headers, the call hook, retries, redirects, the timeout and the
@@ -1245,8 +1270,14 @@ func (b *baseApi) request(ctx context.Context, method, path string, query map[st
 		mergeHeaders(merged, settings.headers)
 	}
 	settings.headers = merged
+	/* A nil authenticator is the credential of the client, noAuth is none. */
+	var credential Authenticator
+	if !credentialAllowed(path, b.config.BaseURL(), settings.credentialOrigins) {
+		credential = noAuth
+	}
 	response, err := b.invokeApiForResult(invokeApiParams{
 		ctx:         ctx,
+		auth:        credential,
 		settings:    settings,
 		operationID: "{{{undocumented.hookOperationId}}}",
 		urlTemplate: path,

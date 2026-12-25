@@ -83,8 +83,10 @@ type OpenIdConnectAuthenticator struct {
 	scopes           []string
 	apiClient        auth.ApiClient
 	delegate         *OAuth2AuthorizationCodeAuthenticator
-	discoveryExpiry  time.Time
-	clock            clock.Clock
+	// tokenManager holds the session of the user, which outlives every delegate.
+	tokenManager    OAuth2TokenManager
+	discoveryExpiry time.Time
+	clock           clock.Clock
 	// discoveredIssuer is the issuer named by the last discovery document,
 	// empty when it named none.
 	discoveredIssuer string
@@ -153,6 +155,7 @@ func (a *OpenIdConnectAuthenticator) SetApiClient(client auth.ApiClient) {
 	defer a.mu.Unlock()
 	a.apiClient = client
 	a.clock = clockOf(client)
+	a.tokenManager.SetApiClient(client)
 }
 
 // now reads the wall clock of the client, the system clock until one is given.
@@ -161,6 +164,42 @@ func (a *OpenIdConnectAuthenticator) now() time.Time {
 		return clock.System{}.Now()
 	}
 	return a.clock.Now()
+}
+
+// SetTokenParams sets fields to add to every token request, refreshes included,
+// such as the audience some servers require. A field the grant itself sends
+// keeps its value. The map is copied.
+func (a *OpenIdConnectAuthenticator) SetTokenParams(params map[string]string) {
+	a.tokenManager.SetTokenParams(params)
+}
+
+// SetTokenListener sets the function told of every token this authenticator
+// obtains, by a grant or a refresh, so that it can be saved for a later process.
+// Nil removes it.
+func (a *OpenIdConnectAuthenticator) SetTokenListener(listener TokenListener) {
+	a.tokenManager.SetTokenListener(listener)
+}
+
+// RestoreToken makes the authenticator use a token saved earlier, as if it had
+// obtained it itself. No code exchange is needed then.
+func (a *OpenIdConnectAuthenticator) RestoreToken(token OAuth2Token) {
+	a.tokenManager.RestoreToken(token)
+}
+
+// RevokeToken revokes the held tokens at revocationURL (RFC 7009) and forgets
+// them, for a sign-out: a new code
+// must be exchanged before the next request. It sends the refresh token,
+// which ends its access tokens too, or the access token when there is no
+// refresh token. A refusal is an *OAuth2ServerException, and the token is then kept.
+func (a *OpenIdConnectAuthenticator) RevokeToken(revocationURL string) error {
+	return a.RevokeTokenContext(context.Background(), revocationURL)
+}
+
+// RevokeTokenContext is RevokeToken for a caller that may stop waiting:
+// cancelling ctx aborts the request.
+func (a *OpenIdConnectAuthenticator) RevokeTokenContext(ctx context.Context, revocationURL string) error {
+	params := map[string]string{"client_id": a.clientID, "client_secret": a.clientSecret}
+	return a.tokenManager.RevokeToken(ctx, revocationURL, params, nil)
 }
 
 // InvalidateAccessToken drops the cached access token of the current session
@@ -533,19 +572,17 @@ func (a *OpenIdConnectAuthenticator) discover(ctx context.Context) (*OAuth2Autho
 	)
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	/* Rediscovery refreshes the endpoints only. The tokens already obtained, and
+	 * the fact that the code was exchanged, belong to the user's session and
+	 * must survive it, as must a token restored before the first discovery. */
+	fresh.tokenManager = &a.tokenManager
 	if a.delegate != nil {
-		/* Rediscovery refreshes the endpoints only. The tokens already
-		 * obtained, and the fact that the code was exchanged, belong to the
-		 * user's session and must survive it. */
-		fresh.tokenManager = a.delegate.tokenManager
-		fresh.tokenExchanged.Store(a.delegate.tokenExchanged.Load())
 		/* The PKCE verifier of a login that is still pending must survive
 		 * too, or its code could no longer be exchanged. */
 		fresh.setPKCEVerifier(a.delegate.currentPKCEVerifier())
 	}
 	a.delegate = fresh
 	a.discoveredIssuer = issuer
-	fresh.tokenManager.SetApiClient(client)
 	a.discoveryExpiry = a.now().Add(maxAge)
 
 	return fresh, nil

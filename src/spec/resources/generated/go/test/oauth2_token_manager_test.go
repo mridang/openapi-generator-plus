@@ -29,6 +29,7 @@ import (
 	"petstore/pkg/auth"
 	"petstore/pkg/auth/oauth"
 	apierrors "petstore/pkg/errors"
+	"petstore/pkg/secret"
 )
 
 // fakeTokenClient implements auth.ApiClient for token manager tests.
@@ -2176,6 +2177,196 @@ func TestOAuth2TokenManager_AWaitingCallLeavesWhenItsContextEndsAndStopDoesNotWa
 	}
 }
 
+// The token parameters a caller sets are sent with every token request, refreshes included, after the fields of the grant, and never replace one of them.
+// bhv: authoauthtwotokenmgr950
+func TestOAuth2TokenManager_TheTokenParametersAreSentWithEveryTokenRequestAndNeverReplaceAFieldOfTheGrant(t *testing.T) {
+	t.Parallel()
+	client := &recordingTokenClient{responses: []fakeResponse{
+		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
+		{body: `{"access_token":"tok2","expires_in":3600}`, statusCode: 200},
+	}}
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	manager.SetTokenParams(map[string]string{"audience": "https://api.example.com", "grant_type": "ignored"})
+
+	for range 2 {
+		if _, err := manager.GetAccessToken("https://auth.example.com/token", map[string]string{"grant_type": "client_credentials", "client_id": "id"}); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	}
+
+	for i, want := range []string{
+		"grant_type=client_credentials&client_id=id&audience=https%3A%2F%2Fapi.example.com",
+		"grant_type=refresh_token&refresh_token=ref1&client_id=id&audience=https%3A%2F%2Fapi.example.com",
+	} {
+		if got := client.requests[i].body; got != want {
+			t.Errorf("request %d: expected %q, got %q", i+1, want, got)
+		}
+	}
+}
+
+// The token listener is given every token that a grant or a refresh obtains, with its refresh token and expiry, and is not told of a cached token.
+// bhv: authoauthtwotokenmgr951
+func TestOAuth2TokenManager_TheTokenListenerIsGivenEveryTokenAGrantOrARefreshObtains(t *testing.T) {
+	t.Parallel()
+	source := &injectedClock{now: time.Unix(1_700_000_000, 0)}
+	client := newFakeTokenClient(
+		fakeResponse{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}`, statusCode: 200},
+		fakeResponse{body: `{"access_token":"tok2"}`, statusCode: 200},
+	)
+	client.clock = source
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	var seen []string
+	manager.SetTokenListener(func(_ context.Context, token oauth.OAuth2Token) error {
+		expiry := "never"
+		if !token.ExpiresAt.IsZero() {
+			expiry = token.ExpiresAt.Sub(time.Unix(1_700_000_000, 0)).String()
+		}
+		seen = append(seen, token.AccessToken.Expose()+" "+token.RefreshToken.Expose()+" "+expiry)
+		return nil
+	})
+	grant := map[string]string{"grant_type": "client_credentials"}
+
+	for _, wait := range []time.Duration{0, time.Minute, time.Hour} {
+		source.now = source.now.Add(wait)
+		if _, err := manager.GetAccessToken("https://auth.example.com/token", grant); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	}
+
+	if got := strings.Join(seen, ", "); got != "tok1 ref1 59m0s, tok2 ref1 never" {
+		t.Errorf("unexpected tokens %q", got)
+	}
+}
+
+// A restored token is used without a token request until it expires, and its refresh token then obtains the next one.
+// bhv: authoauthtwotokenmgr952
+func TestOAuth2TokenManager_ARestoredTokenIsUsedUntilItExpiresAndItsRefreshTokenThenObtainsTheNextOne(t *testing.T) {
+	t.Parallel()
+	source := &injectedClock{now: time.Unix(1_700_000_000, 0)}
+	client := newFakeTokenClient(fakeResponse{body: `{"access_token":"tok2","expires_in":3600}`, statusCode: 200})
+	client.clock = source
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	manager.RestoreToken(oauth.OAuth2Token{
+		AccessToken:  secret.NewSecretString("saved"),
+		RefreshToken: secret.NewSecretString("saved-refresh"),
+		ExpiresAt:    source.now.Add(time.Minute),
+	})
+	grant := map[string]string{"grant_type": "client_credentials"}
+
+	first, err := manager.GetAccessToken("https://auth.example.com/token", grant)
+	if err != nil || first != "saved" || client.index != 0 {
+		t.Fatalf("expected the saved token without a request, got %q after %d requests (%v)", first, client.index, err)
+	}
+	source.now = source.now.Add(time.Minute)
+	second, err := manager.GetAccessToken("https://auth.example.com/token", grant)
+	if err != nil || second != "tok2" || client.LastBody != "grant_type=refresh_token&refresh_token=saved-refresh" {
+		t.Errorf("expected the refresh grant to give tok2, got %q from %q (%v)", second, client.LastBody, err)
+	}
+}
+
+// An error of the token listener fails the call and keeps the token, and the original grant is not run again.
+// bhv: authoauthtwotokenmgr953
+func TestOAuth2TokenManager_AnErrorOfTheTokenListenerFailsTheCallAndKeepsTheToken(t *testing.T) {
+	t.Parallel()
+	client := newFakeTokenClient(fakeResponse{body: `{"access_token":"tok2","expires_in":3600}`, statusCode: 200})
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	manager.RestoreToken(oauth.OAuth2Token{RefreshToken: secret.NewSecretString("saved-refresh")})
+	failure := errors.New("the disk is full")
+	manager.SetTokenListener(func(context.Context, oauth.OAuth2Token) error { return failure })
+	grant := map[string]string{"grant_type": "client_credentials"}
+
+	if _, err := manager.GetAccessToken("https://auth.example.com/token", grant); !errors.Is(err, failure) {
+		t.Errorf("expected the error of the listener, got %v", err)
+	}
+	token, err := manager.GetAccessToken("https://auth.example.com/token", grant)
+	if err != nil || token != "tok2" || client.index != 1 {
+		t.Errorf("expected the kept token after one request, got %q after %d (%v)", token, client.index, err)
+	}
+}
+
+// Revoking posts the refresh token, or the access token when no refresh token is held, with the client authentication and forgets the session, and a refused revocation keeps it.
+// bhv: authoauthtwotokenmgr954
+func TestOAuth2TokenManager_RevokingPostsTheRefreshTokenOrTheAccessTokenAndForgetsTheSession(t *testing.T) {
+	t.Parallel()
+	client := &recordingTokenClient{responses: []fakeResponse{
+		{body: `{"error":"temporarily_unavailable"}`, statusCode: 503},
+		{body: "", statusCode: 200},
+		{body: "", statusCode: 200},
+	}}
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	manager.SetTokenParams(map[string]string{"audience": "a"})
+	manager.RestoreToken(oauth.OAuth2Token{AccessToken: secret.NewSecretString("acc"), RefreshToken: secret.NewSecretString("ref")})
+	revoke := func() error {
+		return manager.RevokeToken(context.Background(), "https://auth.example.com/revoke", map[string]string{"client_id": "id"}, nil)
+	}
+
+	var refused *apierrors.OAuth2ServerException
+	if err := revoke(); !errors.As(err, &refused) || manager.RefreshToken() != "ref" {
+		t.Errorf("expected an *OAuth2ServerException that keeps the session, got %T: %v", err, err)
+	}
+	if err := revoke(); err != nil || manager.RefreshToken() != "" {
+		t.Errorf("expected the session to be forgotten, got %v", err)
+	}
+	if err := revoke(); err != nil || client.requestCount() != 2 {
+		t.Errorf("expected no request without a session, got %d (%v)", client.requestCount(), err)
+	}
+	manager.RestoreToken(oauth.OAuth2Token{AccessToken: secret.NewSecretString("acc")})
+	if err := revoke(); err != nil {
+		t.Errorf("unexpected error: %v", err)
+	}
+
+	if got := client.requests[1]; got.url != "https://auth.example.com/revoke" || got.body != "client_id=id&token=ref&token_type_hint=refresh_token" {
+		t.Errorf("unexpected revocation of the refresh token %q at %q", got.body, got.url)
+	}
+	if got := client.requests[2].body; got != "client_id=id&token=acc&token_type_hint=access_token" {
+		t.Errorf("unexpected revocation of the access token %q", got)
+	}
+}
+
+// A scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes.
+// bhv: authoauthtwotokenmgr955
+func TestOAuth2TokenManager_AScopeSetSharesTheTokenParametersAndTheListenerAndIsRestoredAndRevoked(t *testing.T) {
+	t.Parallel()
+	client := &recordingTokenClient{responses: []fakeResponse{
+		{body: `{"access_token":"tok1"}`, statusCode: 200},
+		{body: "", statusCode: 200},
+	}}
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	manager.SetTokenParams(map[string]string{"audience": "a"})
+	var saved []oauth.OAuth2Token
+	manager.SetTokenListener(func(_ context.Context, token oauth.OAuth2Token) error {
+		saved = append(saved, token)
+		return nil
+	})
+	grant := map[string]string{"grant_type": "client_credentials"}
+	if _, err := manager.ForScopes([]string{"write", "read"}).GetAccessToken("https://auth.example.com/token", grant); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(saved) != 1 || strings.Join(saved[0].Scopes, " ") != "read write" || client.requests[0].body != "grant_type=client_credentials&audience=a" {
+		t.Fatalf("expected one token of the scope set, got %v from %q", saved, client.requests[0].body)
+	}
+
+	later := oauth.NewOAuth2TokenManager()
+	later.SetApiClient(client)
+	later.RestoreToken(saved[0])
+	token, err := later.ForScopes([]string{"read", "write"}).GetAccessToken("https://auth.example.com/token", grant)
+	if err != nil || token != "tok1" {
+		t.Errorf("expected the restored token of the scope set, got %q (%v)", token, err)
+	}
+	if err := later.RevokeToken(context.Background(), "https://auth.example.com/revoke", nil, nil); err != nil {
+		t.Errorf("unexpected error: %v", err)
+	}
+	if got := client.requests[1].body; got != "token=tok1&token_type_hint=access_token" {
+		t.Errorf("unexpected revocation %q", got)
+	}
+}
+
 // newDeviceAuthenticator builds a device authorization authenticator against
 // the scripted client.
 func newDeviceAuthenticator(client auth.ApiClient, scopes []string) *oauth.OAuth2DeviceAuthorizationAuthenticator {
@@ -2404,6 +2595,29 @@ func TestOAuth2TokenManager_BeforePollingCompletesTheAuthenticatorRefusesAndAfte
 			t.Errorf("expected the polled token, got %q", headers["Authorization"])
 		}
 	})
+}
+
+// A restored token lets the device authorization authenticator authenticate without a poll, and a revoked one needs a new approval.
+// bhv: authoauthtwodevice950
+func TestOAuth2TokenManager_ARestoredTokenNeedsNoPollAndARevokedOneNeedsANewApproval(t *testing.T) {
+	t.Parallel()
+	client := newFakeTokenClient(fakeResponse{body: "", statusCode: 200})
+	authObj := newDeviceAuthenticator(client, nil)
+	authObj.RestoreToken(oauth.OAuth2Token{AccessToken: secret.NewSecretString("saved")})
+
+	headers, err := authObj.AuthHeadersOrError()
+	if err != nil || headers["Authorization"] != "Bearer saved" {
+		t.Errorf("expected the saved token, got %v (%v)", headers, err)
+	}
+	if err := authObj.RevokeToken("https://auth.example.com/revoke"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.HasSuffix(client.LastBody, "&token=saved&token_type_hint=access_token") || !strings.HasPrefix(client.LastBody, "client_id=") {
+		t.Errorf("unexpected revocation %q", client.LastBody)
+	}
+	if _, err := authObj.AuthHeadersOrError(); !errors.Is(err, oauth.ErrDeviceTokenNotPolled) {
+		t.Errorf("expected ErrDeviceTokenNotPolled, got %v", err)
+	}
 }
 
 // The per-scheme wrapper passes the spec's device authorization URL, token URL

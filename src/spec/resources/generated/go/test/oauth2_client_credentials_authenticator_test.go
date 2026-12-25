@@ -12,6 +12,7 @@
 package petstore_test
 
 import (
+	"context"
 	"encoding/base64"
 	"errors"
 	"fmt"
@@ -733,5 +734,41 @@ func TestOAuth2ClientCredentialsAuthenticator_ACredentialThatSendsHTTPRequestsUs
 	}
 	if got := hits.Load(); got != 1 {
 		t.Errorf("expected one token request to the server, got %d", got)
+	}
+}
+
+// The client credentials authenticator sends its token parameters, hands its token to the listener and revokes it with its own client authentication.
+// bhv: authoauthtwoclientcred950
+func TestOAuth2ClientCredentialsAuthenticator_SendsItsTokenParametersHandsItsTokenToTheListenerAndRevokesIt(t *testing.T) {
+	t.Parallel()
+	client := &recordingTokenClient{responses: []fakeResponse{
+		{body: `{"access_token":"tok1","expires_in":3600}`, statusCode: 200},
+		{body: "", statusCode: 200},
+	}}
+	authObj := createClientCredentialsAuthenticator().WithClientAuthMethod(oauth.ClientAuthMethodBasic)
+	authObj.SetApiClient(client)
+	authObj.SetTokenParams(map[string]string{"audience": "a"})
+	var saved []string
+	authObj.SetTokenListener(func(_ context.Context, token oauth.OAuth2Token) error {
+		saved = append(saved, token.AccessToken.Expose())
+		return nil
+	})
+
+	if _, err := authObj.AuthHeadersOrError(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if err := authObj.RevokeToken("https://auth.example.com/revoke"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if strings.Join(saved, " ") != "tok1" || !strings.HasSuffix(client.requests[0].body, "&audience=a") {
+		t.Errorf("expected the listener to get tok1 and the audience to be sent, got %v and %q", saved, client.requests[0].body)
+	}
+	revocation := client.requests[1]
+	if revocation.url != "https://auth.example.com/revoke" || revocation.body != "token=tok1&token_type_hint=access_token" {
+		t.Errorf("unexpected revocation %q at %q", revocation.body, revocation.url)
+	}
+	if got := revocation.headers["Authorization"]; got != "Basic "+base64.StdEncoding.EncodeToString([]byte("my-client-id:my-client-secret")) {
+		t.Errorf("unexpected client authentication %q", got)
 	}
 }
