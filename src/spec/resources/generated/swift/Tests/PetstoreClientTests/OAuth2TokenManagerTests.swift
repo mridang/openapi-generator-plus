@@ -1930,6 +1930,25 @@ import Testing
       try await manager.getAccessToken(tokenURL: "https://auth.example.com/token", params: grant)
         == "tok2")
     #expect(client.requests.count == 1)
+
+    /* A call that waited for the same request uses the token instead of the error. */
+    let held = HeldApiClient()
+    let shared = OAuth2TokenManager()
+    shared.setApiClient(held)
+    shared.setTokenListener { _ in throw URLError(.cannotWriteToFile) }
+    async let first = shared.getAccessToken(
+      tokenURL: "https://auth.example.com/token", params: grant)
+    try await held.waitForCalls(1)
+    async let second = shared.getAccessToken(
+      tokenURL: "https://auth.example.com/token", params: grant)
+    try await _Concurrency.Task.sleep(nanoseconds: 100_000_000)
+    try await held.answer("{\"access_token\":\"shared\"}")
+    do {
+      _ = try await first
+      Issue.record("the call that started the request must fail")
+    } catch is URLError {
+    }
+    #expect(try await second == "shared")
   }
 
   /* Revoking posts the refresh token, or the access token when no refresh token is held, with the client authentication and forgets the session, and a refused revocation keeps it. */
@@ -2000,6 +2019,65 @@ import Testing
     last.setApiClient(client)
     try await last.revokeToken(revocationURL: "https://auth.example.com/revoke")
     #expect(client.requests[1].body == "token=tok1&token_type_hint=access_token")
+  }
+
+  /* A token restored while a token request is in flight is the session that is kept, and the answer of that request does not replace it. */
+  // bhv: authoauthtwotokenmgr956
+  @Test("a token restored while a token request is in flight is the session that is kept")
+  func testATokenRestoredWhileATokenRequestIsInFlightIsTheSessionThatIsKept() async throws {
+    let client = HeldApiClient()
+    let manager = OAuth2TokenManager()
+    manager.setApiClient(client)
+    let saved = SavedTokens()
+    manager.setTokenListener { saved.append($0) }
+    let grant = ["grant_type": "client_credentials"]
+
+    async let running = manager.getAccessToken(
+      tokenURL: "https://auth.example.com/token", params: grant)
+    try await client.waitForCalls(1)
+    manager.restoreToken(OAuth2Token(accessToken: "restored"))
+    try await client.answer("{\"access_token\":\"late\",\"refresh_token\":\"late-refresh\"}")
+
+    #expect(try await running == "late")
+    #expect(
+      try await manager.getAccessToken(tokenURL: "https://auth.example.com/token", params: grant)
+        == "restored")
+    #expect(manager.refreshToken.isEmpty)
+    #expect(saved.tokens.isEmpty)
+  }
+
+  /* A call that waited for a revocation does not refresh with the revoked refresh token. */
+  // bhv: authoauthtwotokenmgr957
+  @Test("a call that waited for a revocation does not refresh with the revoked refresh token")
+  func testACallThatWaitedForARevocationDoesNotRefreshWithTheRevokedRefreshToken() async throws {
+    let client = HeldApiClient()
+    let manager = OAuth2TokenManager()
+    manager.setApiClient(client)
+    manager.restoreToken(OAuth2Token(accessToken: "", refreshToken: "revoked"))
+
+    async let revocation: Void = manager.revokeToken(
+      revocationURL: "https://auth.example.com/revoke")
+    try await client.waitForCalls(1)
+    /* The params hold the refresh token as it was before the revocation. */
+    async let waited = manager.getAccessToken(
+      tokenURL: "https://auth.example.com/token",
+      params: ["grant_type": "refresh_token", "refresh_token": "revoked"])
+    try await _Concurrency.Task.sleep(nanoseconds: 100_000_000)
+    try await client.answer("")
+    try await revocation
+    try await _Concurrency.Task.sleep(nanoseconds: 100_000_000)
+    #expect(client.callCount == 1)
+    if client.callCount > 1 {
+      try await client.answer("{\"access_token\":\"wrong\"}")
+    }
+
+    do {
+      _ = try await waited
+      Issue.record("the call must fail after the revocation")
+    } catch let error as OAuth2TokenException {
+      #expect(
+        error == .invalidResponse("The access token has expired and no refresh token is held"))
+    }
   }
 
   // MARK: - Device authorization (RFC 8628)

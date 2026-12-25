@@ -551,4 +551,32 @@ import Testing
       client.lastHeaders["Authorization"] == "Basic "
         + Data("my-client-id:my-client-secret".utf8).base64EncodedString())
   }
+
+  /* An error of the token listener on the renewal after a 401 reaches the caller and is not reported as the 401. */
+  // bhv: authintegration950
+  @Test("an error of the token listener on the renewal after a 401 reaches the caller")
+  func testAnErrorOfTheTokenListenerOnTheRenewalAfterA401ReachesTheCaller() async throws {
+    let issued = SavedTokens()
+    let server = try LoopbackServer { request, _ in
+      guard request.target == "/token" else { return LoopbackResponse(status: 401) }
+      issued.append(OAuth2Token(accessToken: ""))
+      return .ok("{\"access_token\":\"tok\(issued.tokens.count)\"}")
+    }
+    defer { server.stop() }
+    let auth = OAuth2ClientCredentialsAuthenticator(
+      host: server.origin, clientID: "id", clientSecret: "sec", tokenURL: server.origin + "/token")
+    auth.setTokenListener { token in
+      if token.accessToken == "tok2" {
+        throw URLError(.cannotWriteToFile)
+      }
+    }
+    let client = try Client(authenticator: auth)
+    defer { client.close() }
+
+    let error = await #expect(throws: URLError.self) {
+      _ = try await client.request(method: "GET", path: "/v1/things")
+    }
+    #expect(error?.code == .cannotWriteToFile)
+    #expect(server.requests.count == 3)
+  }
 }
