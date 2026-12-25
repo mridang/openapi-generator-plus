@@ -675,9 +675,12 @@ async fn a_non_success_token_response_surfaces_as_an_oauth2_server_error_with_st
     let server = err
         .downcast_ref::<petstore::errors::oauth2_server_exception::OAuth2ServerException>()
         .expect("the failure must be an OAuth2ServerException");
-    let text = server.to_string();
-    assert!(text.contains("401"), "{}", text);
-    assert!(text.contains("invalid_client"), "{}", text);
+    assert_eq!(server.status_code(), 401);
+    assert!(
+        server.raw_body().contains("invalid_client"),
+        "{}",
+        server.raw_body()
+    );
 }
 
 /// A transport failure during the token request reaches the caller with its own message, not a rewrapped one.

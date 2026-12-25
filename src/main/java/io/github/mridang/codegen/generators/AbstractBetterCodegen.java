@@ -6564,10 +6564,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (ops != null) {
             for (final CodegenOperation op : ops) {
                 final Object rows =
-                        decoratorMap(op.vendorExtensions, OP_DECORATOR_NS).get("errorBuilders");
+                        decoratorMap(op.vendorExtensions, OP_DECORATOR_NS).get("errorSchemaResponses");
                 if (rows instanceof List) {
                     for (final Object row : (List<?>) rows) {
-                        final Object className = ((Map<?, ?>) row).get("builderClassName");
+                        final Object className = ((Map<?, ?>) row).get("schemaClassName");
                         if (className != null) {
                             usedErrorSchemas.add((String) className);
                         }

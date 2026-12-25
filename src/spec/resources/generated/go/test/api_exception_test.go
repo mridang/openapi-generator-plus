@@ -700,12 +700,8 @@ func TestApiException_Oauth2ServerExceptionMessageHasThreeForms(t *testing.T) {
 func TestApiException_AnOAuth2ServerErrorWithNoDescriptionTakesTheErrorCodeAsItsMessage(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewOAuth2ServerException(401, "invalid_client", "", "", "{}")
-	msg := err.Error()
-	if !strings.Contains(msg, "401") {
-		t.Errorf("expected the message to name status 401, got %q", msg)
-	}
-	if !strings.Contains(msg, "invalid_client") {
-		t.Errorf("expected the message to name the error code invalid_client, got %q", msg)
+	if got, want := err.Error(), "invalid_client"; got != want {
+		t.Errorf("expected %q, got %q", want, got)
 	}
 }
 

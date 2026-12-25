@@ -22,7 +22,6 @@ import { ValueSerializer } from "../value-serializer.js";
 import type { DeepInput } from "../deep-input.js";
 import type { UUID } from "../brand.js";
 import { Adoption, AdoptionResult, Pet } from "../models/index.js";
-import { ApiException } from "../errors/index.js";
 import type { FindPetsByStatusOptions } from "./options/find-pets-by-status-options.js";
 import type { GetAdoptionOptions } from "./options/get-adoption-options.js";
 

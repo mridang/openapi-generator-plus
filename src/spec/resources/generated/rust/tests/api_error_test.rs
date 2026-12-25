@@ -1320,7 +1320,7 @@ fn status_error_wrappers_display_the_wrapped_api_error() {
         );
         let expected = ApiException::new(
             status,
-            format!("API returned status code {}", status),
+            "detail-body".to_string(),
             Some(petstore::ResponseHeaders::from(headers.clone())),
             Some("detail-body".to_string()),
         );

@@ -51,7 +51,6 @@ import {
   Reservation,
 } from "../models/index.js";
 import {
-  ApiException,
   AccessRefusalException,
   NotImplementedModelException,
   ResponseTooLargeModelException,

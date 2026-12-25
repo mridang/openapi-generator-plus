@@ -18,7 +18,6 @@ import 'base_api.dart';
 import '../object_serializer.dart';
 import '../value_serializer.dart';
 import '../errors/api_exception.dart';
-import '../errors/api_exception.dart';
 import '../errors/access_refusal_exception.dart';
 import '../errors/not_implemented_model_exception.dart';
 import '../errors/response_too_large_model_exception.dart';

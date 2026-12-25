@@ -73,6 +73,19 @@ class DecidedErrorsTest {
     }
 
     @Test
+    void aDescriptionIsTheTextItIsWithoutAWriterOfLiterals() {
+        CodegenOperation op = new CodegenOperation();
+        op.httpMethod = "GET";
+        op.path = "/a";
+        CodegenResponse described = response("409", null);
+        described.vendorExtensions.put(ErrorMessages.DESCRIPTION, "It is taken");
+        op.responses.add(described);
+        DecidedErrors plain =
+                new DecidedErrors(stem -> stem + "Exception", name -> "file_of_" + name, "OpenAPIException");
+        assertEquals(List.of("It is taken"), column(plain.add(op).get("errorBuilders"), "descriptionLiteral"));
+    }
+
+    @Test
     void theMarkedPropertyOfASchemaIsOnItsRow() {
         CodegenResponse marked = response("404", "Missing");
         marked.vendorExtensions.put(ErrorMessages.MARKED_FIELD, "reason");

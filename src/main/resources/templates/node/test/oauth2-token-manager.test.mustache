@@ -471,8 +471,8 @@ describe('OAuth2TokenManager', () => {
       .catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(OAuth2ServerException);
-    expect((error as Error).message).toContain('500');
-    expect((error as Error).message).toContain('upstream exploded');
+    expect((error as OAuth2ServerException).statusCode).toBe(500);
+    expect((error as OAuth2ServerException).rawBody).toBe('upstream exploded');
   });
 
   // bhv: auth055

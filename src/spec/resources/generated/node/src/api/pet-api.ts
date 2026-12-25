@@ -45,7 +45,6 @@ import {
   SetPetAvatarRequest,
   SetPetAvatarThumbnailRequest,
 } from "../models/index.js";
-import { ApiException } from "../errors/index.js";
 import type { AddPetLabelFormOptions } from "./options/add-pet-label-form-options.js";
 import type { AddPetPhotosOptions } from "./options/add-pet-photos-options.js";
 import type { AppendPetNoteOptions } from "./options/append-pet-note-options.js";

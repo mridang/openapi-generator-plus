@@ -16,7 +16,6 @@ import 'base_api.dart';
 import '../object_serializer.dart';
 import '../value_serializer.dart';
 import '../errors/api_exception.dart';
-import '../errors/api_exception.dart';
 import '../models/adoption.dart';
 import '../models/adoption_result.dart';
 import '../models/pet.dart';

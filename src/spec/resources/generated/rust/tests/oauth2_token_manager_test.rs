@@ -2070,11 +2070,7 @@ async fn when_refresh_and_the_fallback_grant_both_fail_the_caller_gets_the_fallb
     let server_err = err
         .downcast_ref::<OAuth2ServerException>()
         .unwrap_or_else(|| panic!("expected OAuth2ServerException, got: {}", err));
-    assert!(
-        server_err.to_string().contains("status 401"),
-        "{}",
-        server_err
-    );
+    assert_eq!(server_err.status_code(), 401);
     assert_eq!(3, client.requests().len());
 }
 

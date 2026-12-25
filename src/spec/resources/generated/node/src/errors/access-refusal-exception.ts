@@ -44,7 +44,6 @@ export class AccessRefusalException extends ForbiddenException<AccessRefusal> {
    * @param responseHeaders the response headers
    * @param responseBody the raw response body, if any
    * @param request the method and path (without query string) of the request, if known
-   * @param description the description of the response, the message when the server sent no words
    * @returns the error to throw
    */
   static fromErrorResponse(
@@ -56,7 +55,28 @@ export class AccessRefusalException extends ForbiddenException<AccessRefusal> {
       readonly path: string;
       readonly clock?: Clock;
     },
-    description: string | null = null,
+  ): ApiException {
+    return AccessRefusalException.build(
+      statusCode,
+      responseHeaders,
+      responseBody,
+      request,
+      null,
+    );
+  }
+
+  private static build(
+    statusCode: number,
+    responseHeaders: ResponseHeaders | null,
+    responseBody: string | null,
+    request:
+      | {
+          readonly method: string;
+          readonly path: string;
+          readonly clock?: Clock;
+        }
+      | undefined,
+    description: string | null,
   ): ApiException {
     if (responseBody == null || responseBody === "") {
       return ApiException.describedFactory(description)(
@@ -112,7 +132,7 @@ export class AccessRefusalException extends ForbiddenException<AccessRefusal> {
     description: string | null,
   ): ErrorSchemaFactory {
     return (statusCode, responseHeaders, responseBody, request) =>
-      AccessRefusalException.fromErrorResponse(
+      AccessRefusalException.build(
         statusCode,
         responseHeaders,
         responseBody,

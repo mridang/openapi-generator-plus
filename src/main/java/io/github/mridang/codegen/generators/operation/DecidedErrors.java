@@ -42,6 +42,18 @@ public final class DecidedErrors {
     private List<Map<String, Object>> schemas = List.of();
 
     /**
+     * Starts with no operations, and hands a description over as the text it is.
+     *
+     * @param statusNamer the class name of a status class, from its stem
+     * @param modelFileName the file name of a model, from its class name
+     * @param rootErrorName the class name of the SDK's root error
+     */
+    public DecidedErrors(
+            UnaryOperator<String> statusNamer, UnaryOperator<String> modelFileName, String rootErrorName) {
+        this(statusNamer, modelFileName, rootErrorName, text -> text);
+    }
+
+    /**
      * Starts with no operations.
      *
      * @param statusNamer the class name of a status class, from its stem

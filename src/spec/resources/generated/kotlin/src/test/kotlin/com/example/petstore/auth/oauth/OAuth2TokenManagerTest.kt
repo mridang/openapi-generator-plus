@@ -1166,10 +1166,10 @@ class OAuth2TokenManagerTest {
     @DisplayName("non string refresh token is ignored")
     fun nonStringRefreshTokenIsIgnored() {
         // RFC 6749 §5.2: error is a string. A numeric error must not be coerced
-        // into the code "400"; the code stays null and the raw body is reported.
+        // into the code "400"; the code stays null and the raw body is kept.
         val ex = oauth2ErrorFor("""{"error":400}""")
         assertNull(ex.code)
-        assertTrue(ex.message!!.contains("""{"error":400}"""), "message was: ${ex.message}")
+        assertEquals("""{"error":400}""", ex.rawBody)
     }
 
     @Test

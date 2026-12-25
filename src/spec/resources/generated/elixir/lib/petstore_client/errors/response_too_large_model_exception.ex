@@ -105,15 +105,22 @@ defmodule PetstoreClient.Errors.ResponseTooLargeModelException do
     * `status_code` - The HTTP status code of the response.
     * `headers` - The HTTP response headers, if available.
     * `body` - The raw HTTP response body, if available.
-    * `description` - The description of the response, the message when the server sent no words.
   """
+  @spec from_error_response(integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) ::
+          Exception.t()
+  def from_error_response(status_code, headers, body),
+    do: from_error_response(status_code, headers, body, nil)
+
+  @doc false
+  # The error of `from_error_response/3`, whose message is the description of the response when the
+  # server sent no words.
   @spec from_error_response(
           integer(),
           PetstoreClient.ResponseHeaders.t() | nil,
           String.t() | nil,
           String.t() | nil
         ) :: Exception.t()
-  def from_error_response(status_code, headers, body, description \\ nil) do
+  def from_error_response(status_code, headers, body, description) do
     status = ApiException.status_error(status_code, headers, body, @message_field, description)
 
     if body in [nil, ""] do

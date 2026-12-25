@@ -1075,6 +1075,16 @@ func petstore/pkg/auth/oauth.NewPkceAuthAuthorizationCodeAuthenticator(string, s
 func petstore/pkg/auth/oauth.NewPkceAuthImplicitAuthenticator(string, string) (*petstore/pkg/auth/oauth.PkceAuthImplicitAuthenticator, error)
 func petstore/pkg/auth/oauth.NewSsoAuthAuthenticator(string, string, string, string) (*petstore/pkg/auth/oauth.SsoAuthAuthenticator, error)
 func petstore/pkg/auth/oauth.NewUserAuthAuthorizationCodeAuthenticator(string, string, string, string) (*petstore/pkg/auth/oauth.UserAuthAuthorizationCodeAuthenticator, error)
+func petstore/pkg/errors.DescribedAccessRefusalException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedApiException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedMemberNotFoundException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedNotImplementedModelException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedProjectNotFoundException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedRejectedRequestException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedResponseTooLargeModelException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedStateConflictException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedUnexpectedFailureException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedUpstreamFailureException(string) petstore/pkg/errors.ErrorFactory
 func petstore/pkg/errors.FromResponse(int, petstore/pkg/errors.ResponseHeaders, string) error
 func petstore/pkg/errors.FromResponseWith(string, string, int, petstore/pkg/errors.ResponseHeaders, string, map[string]petstore/pkg/errors.ErrorFactory) error
 func petstore/pkg/errors.IsRetryableStatus(int) bool

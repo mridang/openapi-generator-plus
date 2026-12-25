@@ -1051,7 +1051,7 @@ fn status_error_wrappers_display_the_wrapped_api_error() {
         let boxed = ApiException::from_response(status, &{{packageName}}::ResponseHeaders::from(headers.clone()), "detail-body", None, None);
         let expected = ApiException::new(
             status,
-            format!("API returned status code {}", status),
+            "detail-body".to_string(),
             Some({{packageName}}::ResponseHeaders::from(headers.clone())),
             Some("detail-body".to_string()),
         );

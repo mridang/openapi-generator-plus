@@ -52,7 +52,6 @@ export class StateConflictException extends ClientException<StateConflict> {
    * @param responseHeaders the response headers
    * @param responseBody the raw response body, if any
    * @param request the method and path (without query string) of the request, if known
-   * @param description the description of the response, the message when the server sent no words
    * @returns the error to throw
    */
   static fromErrorResponse(
@@ -64,7 +63,28 @@ export class StateConflictException extends ClientException<StateConflict> {
       readonly path: string;
       readonly clock?: Clock;
     },
-    description: string | null = null,
+  ): ApiException {
+    return StateConflictException.build(
+      statusCode,
+      responseHeaders,
+      responseBody,
+      request,
+      null,
+    );
+  }
+
+  private static build(
+    statusCode: number,
+    responseHeaders: ResponseHeaders | null,
+    responseBody: string | null,
+    request:
+      | {
+          readonly method: string;
+          readonly path: string;
+          readonly clock?: Clock;
+        }
+      | undefined,
+    description: string | null,
   ): ApiException {
     if (responseBody == null || responseBody === "") {
       return ApiException.describedFactory(description)(
@@ -121,7 +141,7 @@ export class StateConflictException extends ClientException<StateConflict> {
     description: string | null,
   ): ErrorSchemaFactory {
     return (statusCode, responseHeaders, responseBody, request) =>
-      StateConflictException.fromErrorResponse(
+      StateConflictException.build(
         statusCode,
         responseHeaders,
         responseBody,

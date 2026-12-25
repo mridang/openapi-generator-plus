@@ -37,16 +37,30 @@ class AccessRefusalException extends ForbiddenException {
 
   /// Builds the exception for a response, decoding the body as
   /// [AccessRefusal]. A body that does not match the schema yields the status
-  /// exception with the raw body and the decoding failure as its cause. The
-  /// [description] of the response is the message when the server sent no words.
+  /// exception with the raw body and the decoding failure as its cause.
   static ApiException fromErrorResponse({
     required int statusCode,
     ResponseHeaders? responseHeaders,
     String? responseBody,
     String? requestMethod,
     String? requestPath,
+  }) => _build(
+    statusCode,
+    responseHeaders,
+    responseBody,
+    requestMethod,
+    requestPath,
+    null,
+  );
+
+  static ApiException _build(
+    int statusCode,
+    ResponseHeaders? responseHeaders,
+    String? responseBody,
+    String? requestMethod,
+    String? requestPath,
     String? description,
-  }) {
+  ) {
     final status = ApiException.fromResponse(
       statusCode,
       responseHeaders,
@@ -95,12 +109,12 @@ class AccessRefusalException extends ForbiddenException {
         String? responseBody,
         String? requestMethod,
         String? requestPath,
-      }) => fromErrorResponse(
-        statusCode: statusCode,
-        responseHeaders: responseHeaders,
-        responseBody: responseBody,
-        requestMethod: requestMethod,
-        requestPath: requestPath,
-        description: description,
+      }) => _build(
+        statusCode,
+        responseHeaders,
+        responseBody,
+        requestMethod,
+        requestPath,
+        description,
       );
 }
