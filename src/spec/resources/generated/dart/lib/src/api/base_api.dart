@@ -43,6 +43,7 @@ import '../sse_stream.dart';
 import '../stream_options.dart';
 import '../value_serializer.dart';
 import '../trace_context_util.dart';
+import '../errors/open_api_exception.dart';
 import '../errors/api_exception.dart';
 import '../errors/cancelled_exception.dart';
 import '../errors/network_exception.dart';
@@ -378,6 +379,8 @@ class BaseApi {
         : const <String, String>{};
     /* The headers of the last attempt, which name the token a 401 refused. */
     var sentHeaders = const <String, String>{};
+    /* The failure that led to a retry or a replay, null for the first attempt. */
+    ApiException? earlier;
     /* One attempt: everything that depends on the credentials (query
      * parameters, headers, cookies) is built afresh, so a replay or a retry
      * is a new request that carries current authentication, never a copy of
@@ -428,10 +431,23 @@ class BaseApi {
            credentials, password, authorization-code) perform their token fetch
            and contribute a real Authorization header; non-token schemes fall
            through to the synchronous authHeaders via the default implementation. */
-        final authHeaders = await raceCancellation(
-          effectiveAuth.authHeadersAsync(cancellationToken: cancellationToken),
-          tokens,
-        );
+        final Map<String, String> authHeaders;
+        try {
+          authHeaders = await raceCancellation(
+            effectiveAuth.authHeadersAsync(
+              cancellationToken: cancellationToken,
+            ),
+            tokens,
+          );
+        } on OpenAPIException {
+          /* A failed re-authentication before a retry leaves the failure that
+           * led to it as the answer. An error that is not one of the SDK is
+           * the caller's own and is thrown unchanged. */
+          if (earlier == null) {
+            rethrow;
+          }
+          throw const _RenewalFailure();
+        }
         headers.addAll(authHeaders);
         authNames.addAll(authHeaders.keys.map((name) => name.toLowerCase()));
         /* HTTP Digest (D192): the answer to the remembered challenge, for
@@ -605,6 +621,8 @@ class BaseApi {
         } on _HookStartFailure catch (e) {
           /* An error of the hook's start reaches the caller unchanged. */
           Error.throwWithStackTrace(e.error, e.stackTrace);
+        } on _RenewalFailure {
+          throw earlier!;
         } on RequestAbortedException catch (e) {
           /* A transport that aborted the request reports the cancellation;
            * it is the SDK's cancellation, never a network error or a retry. */
@@ -620,6 +638,14 @@ class BaseApi {
           if (response.statusCode >= 200 && response.statusCode < 300) {
             return response;
           }
+          final refused = ApiException.fromResponse(
+            response.statusCode,
+            response.headers,
+            response.body,
+            requestMethod: method,
+            requestPath: requestPath,
+            errorSchemas: errorSchemas,
+          );
           /* A revoked or rotated token keeps failing while it is cached. On a
            * 401 from a request that carried a token this SDK fetched, drop the
            * token, obtain a new one (a refresh grant first) and replay the
@@ -631,6 +657,7 @@ class BaseApi {
               invalidating != null) {
             reauthenticated = true;
             attempt = 1;
+            earlier = refused;
             _dropRefusedToken(invalidating, sentHeaders);
             try {
               await raceCancellation(
@@ -640,11 +667,10 @@ class BaseApi {
                 tokens,
               );
               continue;
-            } on CancelledException {
-              /* A cancelled re-authentication is the caller's cancellation. */
-              rethrow;
-            } catch (_) {
-              /* Fall through to the 401. */
+            } on OpenAPIException {
+              /* Fall through to the 401. A cancellation and an error of the
+               * caller's own, of a token listener for example, are not errors of
+               * this kind, so they reach the caller unchanged. */
             }
           } else if (response.statusCode == 401 &&
               !reauthenticated &&
@@ -674,19 +700,13 @@ class BaseApi {
             );
             if (_withinBudget(delay, budgetMs, elapsedMs)) {
               retries++;
+              earlier = refused;
               run.beforeRetry(attempt++, delay, response.statusCode, null);
               await raceCancellation(sleepBeforeRetry(delay), tokens);
               continue;
             }
           }
-          throw ApiException.fromResponse(
-            response.statusCode,
-            response.headers,
-            response.body,
-            requestMethod: method,
-            requestPath: requestPath,
-            errorSchemas: errorSchemas,
-          );
+          throw refused;
         }
 
         /* No response arrived: a network error. A timeout is not retried, since
@@ -714,6 +734,7 @@ class BaseApi {
           );
           if (_withinBudget(delay, budgetMs, elapsedMs)) {
             retries++;
+            earlier = failure;
             run.beforeRetry(attempt++, delay, 0, failure);
             await raceCancellation(sleepBeforeRetry(delay), tokens);
             continue;
@@ -1167,6 +1188,29 @@ class BaseApi {
     return at;
   }
 
+  /// Whether [invokeRequest] may send the credential of the client to [path]:
+  /// always for a path under the base URL, and for an absolute URL only when its
+  /// origin is that of the base URL or one of [origins]. A URL that holds user
+  /// information or a backslash before its path is refused, because two URL
+  /// parsers can read a different host from it.
+  bool _credentialAllowed(String path, List<String> origins) {
+    if (path.startsWith('/')) {
+      return true;
+    }
+    final authority = path
+        .substring(path.indexOf('://') + 3)
+        .split(RegExp('[/?#]'))
+        .first;
+    final target = Uri.tryParse(path);
+    if (target == null || authority.contains(RegExp(r'[@\\]'))) {
+      return false;
+    }
+    return [
+      config.baseUrl,
+      ...origins,
+    ].map(Uri.tryParse).nonNulls.any((origin) => sameOrigin(origin, target));
+  }
+
   /// The methods [invokeRequest] accepts.
   static final List<String> _requestMethods =
       'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE'.split(', ');
@@ -1181,7 +1225,8 @@ class BaseApi {
   ///
   /// [method] is one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in
   /// any case. [path] starts with `/` (it is joined to the base URL) or is an absolute http or https URL,
-  /// and is sent as written. A value of [query] is a string, a number, a
+  /// and is sent as written; to an origin that is not allowed it goes out
+  /// without the credential. A value of [query] is a string, a number, a
   /// boolean or a list of those (the key repeats); a null value is left out. [headers]
   /// win over the default headers. [body] is any JSON value, sent as JSON with
   /// `Content-Type: application/json` unless [headers] names its own; a null
@@ -1227,6 +1272,9 @@ class BaseApi {
       body: payload,
       accepts: const ['application/json'],
       contentType: 'application/json',
+      auth: _credentialAllowed(path, options?.credentialOrigins ?? const [])
+          ? null
+          : noAuth,
       rawBody: true,
       timeout: options?.timeout,
       callHeaders: headers,
@@ -2067,6 +2115,12 @@ class _StreamReply extends ApiHttpResponse {
     : super(statusCode: stream.statusCode, body: '', headers: stream.headers);
 
   final ApiStreamResponse stream;
+}
+
+/// A re-authentication that failed with an error of the SDK, carried out of one
+/// attempt so that the send loop reports the failure that led to it.
+class _RenewalFailure implements Exception {
+  const _RenewalFailure();
 }
 
 /// An error thrown by [CallHook.start], carried out of the send loop so that it

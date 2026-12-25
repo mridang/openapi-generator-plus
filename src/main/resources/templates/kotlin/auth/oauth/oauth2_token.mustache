@@ -1,0 +1,25 @@
+{{>api_info}}
+
+package {{invokerPackage}}.auth.oauth
+
+import {{invokerPackage}}.{{secretTypeName}}
+import kotlin.time.Instant
+
+/**
+ * One token an OAuth2 or OpenID Connect authenticator holds, in a form that can be saved and
+ * handed to `restoreToken` in a later process. Read the two secrets with
+ * [{{secretTypeName}}.{{secretAccessor}}]; every other form of them is redacted.
+ *
+ * @property accessToken the access token; an empty one makes the next call refresh
+ * @property refreshToken the refresh token, or null when the server sent none
+ * @property expiresAt when the SDK asks for a new token, a little before the server ends this one,
+ *   or null when the server gave no lifetime
+ * @property scopes the scope set of an operation the token was requested for, empty for a token of
+ *   the scopes the authenticator was configured with
+ */
+data class OAuth2Token(
+    val accessToken: {{secretTypeName}},
+    val refreshToken: {{secretTypeName}}? = null,
+    val expiresAt: Instant? = null,
+    val scopes: List<String> = emptyList(),
+)

@@ -13,6 +13,7 @@ import {{invokerPackage}}.auth.HttpAwareAuthenticator;
 import {{{importName}}};
 {{/javaFiles.schemes}}
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -244,7 +245,9 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
      *
      * @param method  one of {{{undocumented.methodList}}}, in any case
      * @param path    a path that starts with {@code /}, which is joined to the base URL, or an
-     *     absolute {@code http} or {@code https} URL, which is used as it is
+     *     absolute {@code http} or {@code https} URL, which is used as it is and gets the credential
+     *     of the client only when its scheme, host and port are those of the base URL or of one of
+     *     the {@code credentialOrigins} of the options
      * @param query   query values by name: a string, number or boolean, or a list of them (the key
      *     repeats); a {@code null} value is left out; {@code null} for none
      * @param headers request headers, which win over the default headers, or {@code null}
@@ -270,7 +273,8 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
                 headers,
                 body,
                 options == null ? null : options.timeout(),
-                options == null ? null : options.maxRetries());
+                options == null ? null : options.maxRetries(),
+                options == null ? List.of() : options.credentialOrigins());
     }
 
     /** The API class behind {@link #request}: it holds no operation, only the shared pipeline. */
@@ -291,8 +295,10 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
                 @Nullable Map<String, String> headers,
                 @Nullable Object body,
                 @Nullable Integer timeoutMillis,
-                @Nullable Integer maxRetries) {
-            return invokeRequest(method, path, query, headers, body, timeoutMillis, maxRetries);
+                @Nullable Integer maxRetries,
+                List<String> credentialOrigins) {
+            return invokeRequest(
+                    method, path, query, headers, body, timeoutMillis, maxRetries, credentialOrigins);
         }
     }
 

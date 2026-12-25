@@ -12,13 +12,17 @@ from typing import (
     Callable,
     Dict,
     FrozenSet,
+    Generator,
     Iterator,
     List,
     Mapping,
+    NamedTuple,
     Optional,
+    Protocol,
     Tuple,
     Union,
 )
+import asyncio
 import base64
 import contextlib
 import contextvars
@@ -84,6 +88,38 @@ _WATCHDOG_TICK_SECONDS = 0.05
 
 _DECODE_INPUT_CHUNK = 256
 """Compressed bytes fed to a decoder at a time when it has no output limit of its own."""
+
+
+class _Exchange(NamedTuple):
+    """One request for a transport to send; the answer is its response with the body unread."""
+
+    method: str
+    url: str
+    headers: Dict[str, str]
+    body: Any
+    timeout: Optional[float]
+    opened: List[OpenedBody]
+
+
+class _Drain(NamedTuple):
+    """A redirect response for a transport to read to its end, before the deadline, and let go of."""
+
+    response: Any
+    deadline: Optional[float]
+
+
+_Steps = Generator[Union[_Exchange, _Drain], Any, Any]
+"""The header phase of a call as the steps it needs a transport for.
+
+The rules of a call (its headers, its redirects, its errors) are written once, and a transport
+only performs the steps: urllib3 on the calling thread, or httpx on the event loop.
+"""
+
+
+class _OpenStream(Protocol):
+    """An open streamed body that the client can cancel."""
+
+    def cancel(self) -> None: ...
 
 
 class _BodyTooLarge(Exception):
@@ -990,7 +1026,7 @@ class DefaultApiClient:
         self._active = 0
         self._lock = threading.Lock()
         self._inflight: set[RequestHandle] = set()
-        self._streams: set[_StreamBody] = set()
+        self._streams: set[_OpenStream] = set()
         self._owns_pool = pool_manager is None
 
         if pool_manager is not None:
@@ -1138,7 +1174,7 @@ class DefaultApiClient:
         if release:
             self._release()
 
-    def _forget(self, stream: "_StreamBody") -> None:
+    def _forget(self, stream: _OpenStream) -> None:
         """Stop tracking a stream that ended or was aborted."""
         with self._lock:
             self._streams.discard(stream)
@@ -1425,6 +1461,63 @@ class DefaultApiClient:
                 if opened is None:
                     handle.detach()
 
+    async def _send_async(
+        self,
+        method: str,
+        url: str,
+        headers: Dict[str, str],
+        body: Any,
+        deadline: Optional[float],
+    ) -> ApiHttpResponse:
+        """One attempt of a call for the async API: :meth:`send_request` on a worker thread.
+
+        Cancelling the awaiting task aborts the request itself: the socket the
+        worker thread is using is shut down, so the thread ends and its
+        connection is dropped instead of the call running on in the background.
+        ``deadline`` is the ``time.monotonic()`` instant the call must end by.
+        """
+        handle = RequestHandle()
+        handle._single_attempt = True
+        pending = asyncio.ensure_future(
+            asyncio.to_thread(
+                self.send_request, method, url, headers, body, False, handle, deadline
+            )
+        )
+        try:
+            return await pending
+        except asyncio.CancelledError:
+            handle.cancel()
+            raise
+
+    async def _send_streaming_async(
+        self,
+        method: str,
+        url: str,
+        headers: Dict[str, str],
+        body: Any,
+        idle_timeout: Optional[int],
+        deadline: Optional[float],
+    ) -> ApiStreamResponse:
+        """:meth:`_send_async` for a stream: returns at the response headers, with the body unread."""
+        handle = RequestHandle()
+        pending = asyncio.ensure_future(
+            asyncio.to_thread(
+                self.send_streaming,
+                method,
+                url,
+                headers,
+                body,
+                idle_timeout,
+                handle,
+                deadline,
+            )
+        )
+        try:
+            return await pending
+        except asyncio.CancelledError:
+            handle.cancel()
+            raise
+
     def _bind_client_token(self, handle: RequestHandle) -> Callable[[], None]:
         """Let the client-level cancellation token cancel ``handle``; returns the unbinding.
 
@@ -1482,7 +1575,71 @@ class DefaultApiClient:
         streamed: bool = False,
         no_default_headers: bool = False,
     ) -> Any:
-        """Run the header phase of one request and return the response with its body unread.
+        """Run the header phase of one request with urllib3; see :meth:`_opening`."""
+        steps = self._opening(
+            method,
+            url,
+            headers,
+            body,
+            no_redirect,
+            deadline_at,
+            streamed,
+            no_default_headers,
+        )
+        try:
+            step = next(steps)
+            while True:
+                try:
+                    result = self._perform(step)
+                except BaseException as error:
+                    step = steps.throw(error)
+                else:
+                    step = steps.send(result)
+        except StopIteration as done:
+            return done.value
+
+    def _perform(self, step: Union[_Exchange, _Drain]) -> Any:
+        """Do one step of a call with urllib3."""
+        if isinstance(step, _Drain):
+            self._release_response(
+                step.response, self._transport_options.max_response_bytes
+            )
+            return None
+        request_kwargs: Dict[str, Any] = {}
+        if step.timeout is not None:
+            request_kwargs["timeout"] = urllib3.Timeout(total=step.timeout)
+        # urllib3's own redirect handling is off; see _redirecting.
+        request_kwargs["redirect"] = False
+        request_kwargs["retries"] = urllib3.Retry(
+            total=0,
+            redirect=0,
+            status=0,
+            read=0,
+            other=0,
+            connect=0,
+        )
+        return self._pool_manager.request(
+            step.method,
+            step.url,
+            headers=step.headers,
+            body=self._wire_body(step.body, step.opened),
+            preload_content=False,
+            decode_content=False,
+            **request_kwargs,
+        )
+
+    def _opening(
+        self,
+        method: str,
+        url: str,
+        headers: Dict[str, str],
+        body: Any = None,
+        no_redirect: bool = False,
+        deadline_at: Optional[float] = None,
+        streamed: bool = False,
+        no_default_headers: bool = False,
+    ) -> _Steps:
+        """The steps of the header phase of one request; returns the response with its body unread.
 
         Applies transport-level header injection (default headers, User-Agent,
         X-Request-ID) before sending. The merge order ensures transport
@@ -1509,7 +1666,7 @@ class DefaultApiClient:
                 auth endpoint.
 
         Returns:
-            The urllib3 response: the headers have arrived and the body is not read.
+            The transport's response: the headers have arrived and the body is not read.
         """
         # --- Merge headers: transport defaults < caller headers < injected ---
         # A no_default_headers request is a credential-bearing auth call (the
@@ -1606,19 +1763,17 @@ class DefaultApiClient:
         # --- Timeout ---
         # The timeout is one end-to-end budget: every redirect hop draws from
         # the same deadline, measured from the start of the call.
-        request_kwargs: Dict[str, Any] = {}
+        timeout_seconds: Optional[float] = None
         deadline: Optional[float] = None
         if deadline_at is not None:
-            remaining_seconds = deadline_at - self._clock.monotonic()
-            if remaining_seconds <= 0:
+            timeout_seconds = deadline_at - self._clock.monotonic()
+            if timeout_seconds <= 0:
                 raise NetworkTimeoutException(
                     message="The call timed out before it was sent"
                 )
-            request_kwargs["timeout"] = urllib3.Timeout(total=remaining_seconds)
             deadline = deadline_at
         elif self._transport_options.timeout is not None:
             timeout_seconds = self._transport_options.timeout / 1000.0
-            request_kwargs["timeout"] = urllib3.Timeout(total=timeout_seconds)
             deadline = self._clock.monotonic() + timeout_seconds
 
         # --- Redirects ---
@@ -1639,26 +1794,10 @@ class DefaultApiClient:
         # We disable urllib3's redirect handling entirely and run the
         # loop manually, mirroring the canonical Rust / Java / Kotlin
         # implementations.
-        request_kwargs["redirect"] = False
-        request_kwargs["retries"] = urllib3.Retry(
-            total=0,
-            redirect=0,
-            status=0,
-            read=0,
-            other=0,
-            connect=0,
-        )
-
         opened: List[OpenedBody] = []
         try:
-            response = self._pool_manager.request(
-                method,
-                url,
-                headers=merged_headers,
-                body=self._wire_body(encoded_body, opened),
-                preload_content=False,
-                decode_content=False,
-                **request_kwargs,
+            response = yield _Exchange(
+                method, url, merged_headers, encoded_body, timeout_seconds, opened
             )
 
             # no_redirect means "do not follow redirects; return the 3xx
@@ -1667,13 +1806,13 @@ class DefaultApiClient:
             # is skipped and the first 3xx surfaces to the caller verbatim,
             # matching java/csharp/go/php/node/dart/elixir.
             if self._transport_options.follow_redirects and not no_redirect:
-                response = self._follow_redirects(
+                response = yield from self._redirecting(
                     response=response,
                     initial_url=url,
                     initial_method=method,
                     initial_body=encoded_body,
                     initial_headers=merged_headers,
-                    request_kwargs=request_kwargs,
+                    timeout=timeout_seconds,
                     deadline=deadline,
                     opened=opened,
                 )
@@ -1808,53 +1947,58 @@ class DefaultApiClient:
             # preserved as the cause) rather than leaking a raw urllib3
             # exception. This gives callers one error type for the whole
             # transport phase, matching Java/Swift/Ruby/PHP/Elixir.
-            limit = self._transport_options.max_response_bytes
-            raw_data = self._read_within(response, deadline, limit)
-
-            # A malformed Content-Encoding body (e.g. a server that
-            # advertises `gzip` but sends truncated / non-gzip bytes) arrived
-            # with a real response, so it surfaces as an ApiException
-            # carrying that response's status -- never a NetworkException and
-            # never a raw gzip.BadGzipFile / zlib.error / OSError.
-            content_encoding = (response.headers.get("content-encoding") or "").lower()
-            decoders = self._transport_options.content_decoders
-            # Refused before any decode, so an empty body with an unknown
-            # encoding is not passed through as if it were identity.
-            if content_encoding.strip() not in decoders and content_encoding not in (
-                "",
-                "identity",
-                "gzip",
-                "x-gzip",
-                "deflate",
-                "br",
-                "zstd",
-            ):
-                raise ApiException(
-                    status_code=response.status,
-                    message=f"Unsupported Content-Encoding '{content_encoding}'",
-                    response_headers=_response_headers(response.headers),
-                )
-            try:
-                decompressed = self._decompress_body(
-                    raw_data, content_encoding, limit, decoders
-                )
-            except _BodyTooLarge:
-                assert limit is not None
-                raise _too_large(response, limit) from None
-            except ApiException:
-                raise
-            except Exception as e:
-                # gzip.BadGzipFile (OSError), zlib.error, brotli.error, and
-                # zstandard.ZstdError are all direct/indirect subclasses of
-                # Exception with no shared codec base, so they are caught here
-                # as a group and re-raised as the SDK's uniform ApiException.
-                raise ApiException(
-                    status_code=response.status,
-                    message=f"Failed to decompress {content_encoding} response body: {e}",
-                    response_headers=_response_headers(response.headers),
-                ) from e
+            raw_data = self._read_within(
+                response, deadline, self._transport_options.max_response_bytes
+            )
         except urllib3.exceptions.HTTPError as e:
             raise _network_exception(e) from e
+        return self._buffered(response, raw_data)
+
+    def _buffered(self, response: Any, raw_data: bytes) -> ApiHttpResponse:
+        """The buffered response of a call, from the transport's response and its whole body."""
+        limit = self._transport_options.max_response_bytes
+        # A malformed Content-Encoding body (e.g. a server that
+        # advertises `gzip` but sends truncated / non-gzip bytes) arrived
+        # with a real response, so it surfaces as an ApiException
+        # carrying that response's status -- never a NetworkException and
+        # never a raw gzip.BadGzipFile / zlib.error / OSError.
+        content_encoding = (response.headers.get("content-encoding") or "").lower()
+        decoders = self._transport_options.content_decoders
+        # Refused before any decode, so an empty body with an unknown
+        # encoding is not passed through as if it were identity.
+        if content_encoding.strip() not in decoders and content_encoding not in (
+            "",
+            "identity",
+            "gzip",
+            "x-gzip",
+            "deflate",
+            "br",
+            "zstd",
+        ):
+            raise ApiException(
+                status_code=response.status,
+                message=f"Unsupported Content-Encoding '{content_encoding}'",
+                response_headers=_response_headers(response.headers),
+            )
+        try:
+            decompressed = self._decompress_body(
+                raw_data, content_encoding, limit, decoders
+            )
+        except _BodyTooLarge:
+            assert limit is not None
+            raise _too_large(response, limit) from None
+        except ApiException:
+            raise
+        except Exception as e:
+            # gzip.BadGzipFile (OSError), zlib.error, brotli.error, and
+            # zstandard.ZstdError are all direct/indirect subclasses of
+            # Exception with no shared codec base, so they are caught here
+            # as a group and re-raised as the SDK's uniform ApiException.
+            raise ApiException(
+                status_code=response.status,
+                message=f"Failed to decompress {content_encoding} response body: {e}",
+                response_headers=_response_headers(response.headers),
+            ) from e
 
         content_type = response.headers.get("content-type") or ""
         # Empty bodies flow through the same content-type decode path as the
@@ -1914,20 +2058,20 @@ class DefaultApiClient:
 
     _REDIRECT_STATUSES: FrozenSet[int] = frozenset([301, 302, 303, 307, 308])
 
-    def _follow_redirects(
+    def _redirecting(
         self,
         response: Any,
         initial_url: str,
         initial_method: str,
         initial_body: Any,
         initial_headers: Dict[str, str],
-        request_kwargs: Dict[str, Any],
-        deadline: Optional[float] = None,
-        opened: Optional[List[OpenedBody]] = None,
-    ) -> Any:
-        """Drive the redirect loop manually with security guards.
+        timeout: Optional[float],
+        deadline: Optional[float],
+        opened: List[OpenedBody],
+    ) -> _Steps:
+        """The steps of the redirect loop, driven manually with security guards.
 
-        urllib3's built-in redirect handling is disabled by the caller;
+        The transport's built-in redirect handling is disabled;
         this method walks ``Location`` headers up to the configured
         ``max_redirects`` budget, applying:
 
@@ -1951,7 +2095,6 @@ class DefaultApiClient:
         A body source is opened again for every hop that keeps its body; a single-use one has
         been read to its end by the first request, so such a hop is refused.
         """
-        opened = opened if opened is not None else []
         max_redirects = (
             self._transport_options.max_redirects
             if self._transport_options.max_redirects is not None
@@ -1979,9 +2122,7 @@ class DefaultApiClient:
             parsed_next = urlsplit(next_url)
             scheme = (parsed_next.scheme or "").lower()
             if scheme not in ("http", "https"):
-                self._release_response(
-                    response, self._transport_options.max_response_bytes
-                )
+                yield _Drain(response, deadline)
                 raise ApiException(
                     status_code=response.status,
                     message=f"Refusing to follow redirect to non-HTTP(S) URL: {_redact_url(next_url)}",
@@ -2004,9 +2145,7 @@ class DefaultApiClient:
                 and self._is_https_to_http_downgrade(current_url, next_url)
                 and response.status in (301, 302, 307, 308)
             ):
-                self._release_response(
-                    response, self._transport_options.max_response_bytes
-                )
+                yield _Drain(response, deadline)
                 raise ApiException(
                     status_code=response.status,
                     message=(
@@ -2037,9 +2176,7 @@ class DefaultApiClient:
                     # The one stream was read to its end by the request that was just sent, so
                     # there is nothing to send again, and it is never buffered to make that
                     # possible.
-                    self._release_response(
-                        response, self._transport_options.max_response_bytes
-                    )
+                    yield _Drain(response, deadline)
                     raise ApiException(
                         status_code=response.status,
                         message="Refusing to replay a streamed request body",
@@ -2078,26 +2215,18 @@ class DefaultApiClient:
                         del next_headers[key]
 
             # Read and release the prior response before issuing the
-            # follow-up so urllib3 returns the connection to the pool.
-            self._release_response(response, self._transport_options.max_response_bytes)
+            # follow-up so its connection goes back to the pool.
+            yield _Drain(response, deadline)
 
-            hop_kwargs = dict(request_kwargs)
             if deadline is not None:
-                remaining = deadline - self._clock.monotonic()
-                if remaining <= 0:
+                timeout = deadline - self._clock.monotonic()
+                if timeout <= 0:
                     raise NetworkTimeoutException(
                         message="Request timed out: the timeout budget was used up before the redirect was followed"
                     )
-                hop_kwargs["timeout"] = urllib3.Timeout(total=remaining)
 
-            response = self._pool_manager.request(
-                next_method,
-                next_url,
-                headers=next_headers,
-                body=self._wire_body(next_body, opened),
-                preload_content=False,
-                decode_content=False,
-                **hop_kwargs,
+            response = yield _Exchange(
+                next_method, next_url, next_headers, next_body, timeout, opened
             )
 
             current_url = next_url
@@ -2117,7 +2246,7 @@ class DefaultApiClient:
             and response.headers
             and response.headers.get("location")
         ):
-            self._release_response(response, self._transport_options.max_response_bytes)
+            yield _Drain(response, deadline)
             raise ApiException(
                 status_code=response.status,
                 message=f"Too many redirects (exceeded {max_redirects})",

@@ -351,7 +351,8 @@
     attr_reader timeout: Numeric?
     attr_reader max_retries: Integer?
     attr_reader cancellation_token: CancellationToken?
-    def initialize: (?timeout: Numeric?, ?max_retries: Integer?, ?cancellation_token: CancellationToken?) -> void
+    attr_reader credential_origins: Array[String]?
+    def initialize: (?timeout: Numeric?, ?max_retries: Integer?, ?cancellation_token: CancellationToken?, ?credential_origins: Array[String]?) -> void
   end
 
   module EventStream
@@ -779,6 +780,9 @@
     def remaining_call_options: (Hash[Symbol, untyped], Float, Integer) -> Hash[Symbol, untyped]
     def close: () -> void
     def self.supported_encodings: () -> String
+    def self.safe_parse_uri: (String) -> URI::Generic?
+    def self.same_origin?: (String, String) -> bool
+    def self.effective_port: (URI::Generic) -> Integer
     def self.retry_after_seconds: (String?, Time) -> Float?
     def self.should_retry?: (Integer, String?) -> bool
     def self.retry_after_ms_seconds: (String?) -> Float?
@@ -799,7 +803,7 @@
     def notify_retry: (^(RetryInfo) -> untyped, Integer, Float, untyped, Errors::NetworkException?) -> void
     def give_up: (Errors::NetworkException?, untyped) -> untyped
     def retryable_network_error?: (Errors::NetworkException) -> bool
-    def renewed_headers: (^() -> Hash[String, String]) -> Hash[String, String]?
+    def renewed_headers: (^() -> Hash[String, String], untyped) -> Hash[String, String]?
     def replayable_body?: (untyped) -> bool
     def retry_delay: (Integer, untyped) -> Float
     def retry_response?: (untyped) -> bool
@@ -847,9 +851,6 @@
     def sniff_part_mime: (String?) -> String
     def redirect_status?: (Integer | String) -> bool
     def resolve_url: (String, String) -> String?
-    def safe_parse_uri: (String) -> URI::Generic?
-    def same_origin?: (String, String) -> bool
-    def effective_port: (URI::Generic) -> Integer
   end
 
   class ValueSerializer
@@ -1151,21 +1152,21 @@
       module ClientAuthMethod
         BODY: :body
         BASIC: :basic
+        def self.credentials: (String, String, Symbol) -> [Hash[String, String], Hash[String, String]]
       end
 {{#rubyClientCredentialBlocks}}
       class OAuth2ClientCredentialsAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
         def initialize: (String, String, String, String, Array[String], ?client_auth_method: Symbol) -> void
         def api_client=: (ApiClient) -> void
+        def token_params=: (Hash[String, String]) -> void
+        def token_listener=: ((^(OAuth2Token) -> untyped)?) -> void
+        def restore_token: (OAuth2Token) -> void
+        def revoke_token: (String) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
         def with_scopes: (Array[String]) -> self
         private def use_scopes: (Array[String], OAuth2TokenManager) -> void
-
-        private
-
-        def body_or_basic_params: () -> [Hash[String, String], Hash[String, String]]
-        def basic_credentials: () -> String
       end
 {{/rubyClientCredentialBlocks}}
 {{#rubyPasswordBlocks}}
@@ -1173,15 +1174,14 @@
         include HttpAwareAuthenticator
         def initialize: (String, String, String, String, String, String, Array[String], ?refresh_url: String?, ?client_auth_method: Symbol) -> void
         def api_client=: (ApiClient) -> void
+        def token_params=: (Hash[String, String]) -> void
+        def token_listener=: ((^(OAuth2Token) -> untyped)?) -> void
+        def restore_token: (OAuth2Token) -> void
+        def revoke_token: (String) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
         def with_scopes: (Array[String]) -> self
         private def use_scopes: (Array[String], OAuth2TokenManager) -> void
-
-        private
-
-        def basic_auth_headers: () -> Hash[String, String]
-        def password_grant_params: () -> Hash[String, String]
       end
 {{/rubyPasswordBlocks}}
 {{#rubyAuthorizationCodeBlocks}}
@@ -1191,6 +1191,10 @@
         attr_reader token_manager: OAuth2TokenManager
         attr_reader pkce_verifier: String?
         def api_client=: (ApiClient) -> void
+        def token_params=: (Hash[String, String]) -> void
+        def token_listener=: ((^(OAuth2Token) -> untyped)?) -> void
+        def restore_token: (OAuth2Token) -> void
+        def revoke_token: (String) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
         def build_authorization_url: (?String?) -> String
@@ -1226,6 +1230,10 @@
         SLOW_DOWN_S: Integer
         def initialize: (String, String, String, String, Array[String], ?refresh_url: String?) -> void
         def api_client=: (ApiClient) -> void
+        def token_params=: (Hash[String, String]) -> void
+        def token_listener=: ((^(OAuth2Token) -> untyped)?) -> void
+        def restore_token: (OAuth2Token) -> void
+        def revoke_token: (String) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
         def request_device_authorization: () -> DeviceAuthorization
@@ -1245,6 +1253,10 @@
         attr_writer api_client: ApiClient?
         def build_authorization_url: (?String?) -> String
         def exchange_code: (String) -> void
+        def token_params=: (Hash[String, String]) -> void
+        def token_listener=: ((^(OAuth2Token) -> untyped)?) -> void
+        def restore_token: (OAuth2Token) -> void
+        def revoke_token: (String) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
         private
@@ -1261,6 +1273,16 @@
       end
 {{/rubyOpenIdBlocks}}
 
+      class OAuth2Token
+        attr_reader access_token: {{secretTypeName}}
+        attr_reader refresh_token: {{secretTypeName}}?
+        attr_reader expires_at: Time?
+        attr_reader scopes: Array[String]
+        def initialize: (access_token: {{secretTypeName}}, ?refresh_token: {{secretTypeName}}?, ?expires_at: Time?, ?scopes: Array[String]) -> void
+        def inspect: () -> String
+        def to_s: () -> String
+      end
+
       class OAuth2TokenManager
         EXPIRY_SAFETY_MARGIN_S: Integer
         MAX_EXPIRES_IN_S: Integer
@@ -1273,14 +1295,30 @@
         def post_form: (String, Hash[String, String]) -> String
         def lifetime_seconds: (untyped) -> Integer
         def access_token=: (String) -> void
+        def token_params=: (Hash[String, String]) -> void
+        def token_listener=: ((^(OAuth2Token) -> untyped)?) -> void
+        def restore_token: (OAuth2Token) -> void
+        def revoke_token: (String, Hash[String, String], ?Hash[String, String]) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
+        @scopes: Array[String]
+        @token_params: Hash[String, String]
+        @token_listener: (^(OAuth2Token) -> untyped)?
         @scoped: Hash[String, OAuth2TokenManager]
         def for_scopes: (Array[String]) -> OAuth2TokenManager
         def mark_exchanged: () -> void
         def exchanged?: () -> bool
         def stop: () -> void
+        def inspect: () -> String
+        def to_s: () -> String
         private
+        def held_grant: (Hash[String, String]) -> Hash[String, String]
+        def scoped_manager: (Array[String]) -> OAuth2TokenManager
+        def use_scopes: (Array[String]) -> void
+        def replace_session: (OAuth2Token) -> void
+        def present: ({{secretTypeName}}?) -> String?
+        def revocation_form: () -> Hash[String, String]
+        def notify_token_listener: () -> void
         def raise_if_stopped: () -> void
         def token_still_valid?: () -> bool
         def try_refresh_token: (String, Hash[String, String], Hash[String, String]) -> bool
@@ -1371,6 +1409,7 @@
       def option_of: (untyped, Symbol) -> untyped
       def merged_raw_body: (untyped, untyped, String?, bool) -> String?
       def request_query: (Hash[String, untyped]?) -> Hash[String, untyped]
+      def credential_allowed?: (String, Array[String]) -> bool
       def decode_untyped: (ApiResult[untyped], String, String) -> ApiResult[untyped]
       def remaining_deadline: (Hash[Symbol, untyped], Float) -> Hash[Symbol, untyped]
       def replay_options: (Hash[Symbol, untyped], Float, Integer) -> Hash[Symbol, untyped]

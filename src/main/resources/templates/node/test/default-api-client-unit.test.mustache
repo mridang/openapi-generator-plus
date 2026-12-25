@@ -4123,6 +4123,15 @@ describe('automatic retries (TransportOptions.maxRetries)', () => {
     expect(calls[1]!.headers['authorization']).toBe('Bearer token-1');
     expect(calls[1]!.headers['X-Request-ID']).toBeDefined();
     expect(calls[1]!.headers['X-Request-ID']).not.toBe(calls[0]!.headers['X-Request-ID']);
+
+    /* Authentication that fails before a retry leaves the answer that led to it, unless the error is the caller's own. */
+    const failing = (error: Error): Promise<{ statusCode: number }> => {
+      calls = [];
+      return send(clientPlaying([reply(503), reply(200)]), { refreshAuthHeaders: () => Promise.reject(error) });
+    };
+    expect((await failing(new NetworkException('the token server is down'))).statusCode).toBe(503);
+    const own = new Error('the disk is full');
+    await expect(failing(own)).rejects.toBe(own);
   });
 
   // bhv: langnode080

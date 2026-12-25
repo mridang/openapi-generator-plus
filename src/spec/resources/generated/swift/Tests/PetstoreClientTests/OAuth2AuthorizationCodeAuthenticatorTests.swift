@@ -49,6 +49,20 @@ import Testing
     }
   }
 
+  /// The tokens a listener was given, in order.
+  private final class SavedTokens: @unchecked Sendable {
+    private let lock = NSLock()
+    private var _tokens: [OAuth2Token] = []
+
+    var tokens: [OAuth2Token] {
+      lock.withLock { _tokens }
+    }
+
+    func append(_ token: OAuth2Token) {
+      lock.withLock { _tokens.append(token) }
+    }
+  }
+
   private func makeResponse(body: String, statusCode: Int = 200) -> ApiHttpResponse {
     return ApiHttpResponse(statusCode: statusCode, body: body, headers: [:])
   }
@@ -886,6 +900,35 @@ import Testing
       #expect(error.code == .networkConnectionLost)
     } catch {
       Issue.record("expected the transport failure unchanged, got \(error)")
+    }
+  }
+
+  /* A restored token lets the authorization code authenticator authenticate without a code exchange, and a revoked one needs a new exchange. */
+  // bhv: authoauthtwoauthcode950
+  @Test("a restored token needs no code exchange and a revoked one needs a new exchange")
+  func testARestoredTokenNeedsNoCodeExchangeAndARevokedOneNeedsANewExchange() async throws {
+    let client = MockApiClient()
+    client.responses.append(
+      makeResponse(
+        body: "{\"access_token\":\"tok2\",\"refresh_token\":\"ref2\",\"expires_in\":3600}"))
+    client.responses.append(makeResponse(body: ""))
+    let auth = createAuthenticator()
+    auth.setApiClient(client)
+    auth.restoreToken(OAuth2Token(accessToken: "", refreshToken: "ref1"))
+    let saved = SavedTokens()
+    auth.setTokenListener { saved.append($0) }
+
+    #expect(try await auth.authHeaders() == ["Authorization": "Bearer tok2"])
+    #expect(saved.tokens.map(\.refreshToken) == ["ref2"])
+
+    try await auth.revokeToken(revocationURL: "https://auth.example.com/revoke")
+    let revocation = client.lastBody.flatMap { String(data: $0, encoding: .utf8) }
+    #expect(
+      revocation
+        == "client_id=my-client-id&client_secret=my-client-secret&token=ref2&token_type_hint=refresh_token"
+    )
+    await #expect(throws: OAuth2AuthorizationCodeException.codeNotExchanged) {
+      _ = try await auth.authHeaders()
     }
   }
 }

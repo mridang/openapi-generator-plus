@@ -13,9 +13,7 @@ package oauth
 
 import (
 	"context"
-	"encoding/base64"
 	"fmt"
-	"net/url"
 	"strings"
 
 	"petstore/pkg/auth"
@@ -104,6 +102,41 @@ func (a *OAuth2ClientCredentialsAuthenticator) WithScopes(scopes []string) auth.
 	return &scoped
 }
 
+// SetTokenParams sets fields to add to every token request, refreshes included,
+// such as the audience some servers require. A field the grant itself sends
+// keeps its value. The map is copied.
+func (a *OAuth2ClientCredentialsAuthenticator) SetTokenParams(params map[string]string) {
+	a.tokenManager.SetTokenParams(params)
+}
+
+// SetTokenListener sets the function told of every token this authenticator
+// obtains, by a grant or a refresh, so that it can be saved for a later process.
+// Nil removes it.
+func (a *OAuth2ClientCredentialsAuthenticator) SetTokenListener(listener TokenListener) {
+	a.tokenManager.SetTokenListener(listener)
+}
+
+// RestoreToken makes the authenticator use a token saved earlier, as if it had
+// obtained it itself.
+func (a *OAuth2ClientCredentialsAuthenticator) RestoreToken(token OAuth2Token) {
+	a.tokenManager.RestoreToken(token)
+}
+
+// RevokeToken revokes the held tokens at revocationURL (RFC 7009) and forgets
+// them, for a sign-out. It sends the refresh token,
+// which ends its access tokens too, or the access token when there is no
+// refresh token. A refusal is an *OAuth2ServerException, and the token is then kept.
+func (a *OAuth2ClientCredentialsAuthenticator) RevokeToken(revocationURL string) error {
+	return a.RevokeTokenContext(context.Background(), revocationURL)
+}
+
+// RevokeTokenContext is RevokeToken for a caller that may stop waiting:
+// cancelling ctx aborts the request.
+func (a *OAuth2ClientCredentialsAuthenticator) RevokeTokenContext(ctx context.Context, revocationURL string) error {
+	params, extraHeaders := clientCredentials(a.clientID, a.clientSecret, a.clientAuthMethod)
+	return a.tokenManager.RevokeToken(ctx, revocationURL, params, extraHeaders)
+}
+
 // InvalidateAccessToken drops the cached access token and keeps the refresh
 // token, so the next request fetches a new token. The client calls it when an
 // API call is answered with 401, then replays the request once.
@@ -133,21 +166,8 @@ func (a *OAuth2ClientCredentialsAuthenticator) AuthHeadersOrError() (map[string]
 // AuthHeadersOrErrorContext is AuthHeadersOrError for a request that belongs to
 // an API call: cancelling ctx aborts the token request made for it.
 func (a *OAuth2ClientCredentialsAuthenticator) AuthHeadersOrErrorContext(ctx context.Context) (map[string]string, error) {
-	params := map[string]string{
-		"grant_type": "client_credentials",
-	}
-	var extraHeaders map[string]string
-	if a.clientAuthMethod == ClientAuthMethodBasic {
-		// RFC 6749 §2.3.1: form-urlencode the client_id and client_secret
-		// separately before joining with ':' and base64-encoding.
-		encodedID := url.QueryEscape(a.clientID)
-		encodedSecret := url.QueryEscape(a.clientSecret)
-		credentials := base64.StdEncoding.EncodeToString([]byte(encodedID + ":" + encodedSecret))
-		extraHeaders = map[string]string{"Authorization": "Basic " + credentials}
-	} else {
-		params["client_id"] = a.clientID
-		params["client_secret"] = a.clientSecret
-	}
+	params, extraHeaders := clientCredentials(a.clientID, a.clientSecret, a.clientAuthMethod)
+	params["grant_type"] = "client_credentials"
 	if len(a.scopes) > 0 {
 		params["scope"] = strings.Join(a.scopes, " ")
 	}

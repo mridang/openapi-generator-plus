@@ -11,6 +11,7 @@ loop schemaBodies
 loop pyHeader.appNames
 loop pyHeader.descriptions
 template python/_duration.mustache
+template python/_httpx_api_client.mustache
 template python/_types.mustache
 template python/api_client.mustache
 template python/api_info.mustache
@@ -31,6 +32,7 @@ template python/auth/oauth/oauth2_client_credentials_authenticator.mustache
 template python/auth/oauth/oauth2_device_authorization_authenticator.mustache
 template python/auth/oauth/oauth2_implicit_authenticator.mustache
 template python/auth/oauth/oauth2_password_authenticator.mustache
+template python/auth/oauth/oauth2_token.mustache
 template python/auth/oauth/oauth2_token_manager.mustache
 template python/auth/oauth/openid_connect_authenticator.mustache
 template python/authenticator.mustache
@@ -98,6 +100,7 @@ template python/test/test_credentials.mustache
 template python/test/test_default_api_client.mustache
 template python/test/test_event_stream.mustache
 template python/test/test_header_selector.mustache
+template python/test/test_httpx_api_client.mustache
 template python/test/test_oauth2_auth_code_authenticator.mustache
 template python/test/test_oauth2_client_credentials_authenticator.mustache
 template python/test/test_oauth2_implicit_authenticator.mustache

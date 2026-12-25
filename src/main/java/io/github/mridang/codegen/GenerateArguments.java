@@ -22,8 +22,8 @@ import org.openapitools.codegen.config.CodegenConfiguratorUtils;
 /**
  * The arguments of a {@code generate} command that names more than one language, read into what a run needs. The
  * flags are those of the stock {@code generate} command, with two changes: {@code -g} is a comma list of languages,
- * and then {@code -o} is the parent folder, each language writing to {@code <o>/<language>}. A configuration file
- * given as {@code -c <language>=<file>} belongs to that language alone; {@code -c <file>} belongs to all.
+ * and then {@code -o} is the parent folder, each language writing to {@code <o>/<language>}. One flag is not in the
+ * stock command: {@code --allowed-ref-origins} (D980). A configuration file given as {@code -c <language>=<file>} belongs to that language alone; {@code -c <file>} belongs to all.
  *
  * <p>Whether the stock command should run instead is decided here too: for any other command, for a generator that
  * is not ours, and, for one language, for a flag this table does not know.
@@ -86,6 +86,7 @@ public final class GenerateArguments {
         kvp("inline-schema-options", null, CodegenConfiguratorUtils::applyInlineSchemaOptionsKvpList);
         kvp("language-specific-primitives", null, CodegenConfiguratorUtils::applyLanguageSpecificPrimitivesCsvList);
         kvp("openapi-generator-ignore-list", null, CodegenConfiguratorUtils::applyOpenapiGeneratorIgnoreListCsvList);
+        value("allowed-ref-origins", null, (p, v) -> p.options.allowedRefOrigins(v));
         flag("skip-overwrite", "s", configure(c -> c.setSkipOverwrite(true), (c, v) -> { }));
         flag("skip-validate-spec", null, (p, v) -> p.options.validateSpec(false));
         flag("dry-run", null, (p, v) -> p.options.dryRun(true));
@@ -223,7 +224,11 @@ public final class GenerateArguments {
                 if (value == null) {
                     return error("the flag " + name + " needs a value");
                 }
-                flag.apply.accept(parsed, value);
+                try {
+                    flag.apply.accept(parsed, value);
+                } catch (IllegalArgumentException e) {
+                    return error(String.valueOf(e.getMessage()));
+                }
             } else {
                 flag.apply.accept(parsed, "");
             }

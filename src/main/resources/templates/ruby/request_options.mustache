@@ -10,6 +10,10 @@ module {{moduleName}}
   # - +max_retries+: the retry count of this call.
   # - +cancellation_token+: a {CancellationToken}; cancelling it ends this call
   #   with {Errors::CancelledException}.
+  # - +credential_origins+: the origins, such as +https://files.example.com+, that an
+  #   absolute URL may send the credential of the client to, besides the origin of
+  #   the base URL. An origin is the scheme, the host and the port. A request to any
+  #   other origin goes out without the credential.
   class RequestOptions
     # @return [Numeric, nil]
     attr_reader :timeout
@@ -20,18 +24,23 @@ module {{moduleName}}
     # @return [CancellationToken, nil]
     attr_reader :cancellation_token
 
+    # @return [Array<String>, nil]
+    attr_reader :credential_origins
+
     # @param timeout [Numeric, nil] the end-to-end timeout in milliseconds
     # @param max_retries [Integer, nil] the retry count
     # @param cancellation_token [CancellationToken, nil] cancels the call
+    # @param credential_origins [Array<String>, nil] the origins that may get the credential
     # @raise [ArgumentError] if +timeout+ is not a positive number, +max_retries+ is not a
     #   non-negative integer or +cancellation_token+ is not a {CancellationToken}
-    def initialize(timeout: nil, max_retries: nil, cancellation_token: nil)
+    def initialize(timeout: nil, max_retries: nil, cancellation_token: nil, credential_origins: nil)
       @timeout = TransportOptions.validate_timeout!(timeout)
       @max_retries = max_retries.nil? ? nil : TransportOptions.validate_max_retries!(max_retries)
       valid = cancellation_token.nil? || cancellation_token.is_a?(CancellationToken)
       raise ArgumentError, "Invalid cancellation_token: must be a CancellationToken (got #{cancellation_token.inspect})" unless valid
 
       @cancellation_token = cancellation_token
+      @credential_origins = credential_origins&.dup&.freeze
       freeze
     end
   end

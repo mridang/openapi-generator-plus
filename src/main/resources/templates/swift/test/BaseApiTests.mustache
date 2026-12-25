@@ -1244,13 +1244,12 @@ import Testing
         #expect(client.seenAuthorization == ["Bearer t1"])
     }
 
-    /* A renewal that fails with an error of its own leaves the 401 as the answer. */
+    /* A renewal that fails with an error of the SDK leaves the 401 as the answer. */
     // bhv: langswift099
     @Test("a renewal that fails with its own error after a 401 leaves the 401")
     func testARenewalThatFailsWithItsOwnErrorAfterA401LeavesThe401() async throws {
-        struct RenewalError: Error {}
         let client = ScriptedApiClient(statuses: [401, 200])
-        let auth = ThrowingReauthAuth(failure: RenewalError())
+        let auth = ThrowingReauthAuth(failure: OAuth2TokenException.stopped)
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = PetApi(apiClient: client, config: config, authenticator: auth)
 

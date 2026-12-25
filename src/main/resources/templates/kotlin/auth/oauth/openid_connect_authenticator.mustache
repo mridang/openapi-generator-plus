@@ -87,6 +87,9 @@ open class OpenIdConnectAuthenticator(
     @Volatile
     private var delegate: OAuth2AuthorizationCodeAuthenticator? = null
 
+    /** Holds the session of the user, which outlives every delegate. */
+    private val tokenManager = OAuth2TokenManager()
+
     /** The clock discovery expiry and the id_token expiry are measured with: the client's clock. */
     private val clock: Clock
         get() = apiClient?.clock ?: SystemClock
@@ -112,14 +115,60 @@ open class OpenIdConnectAuthenticator(
      */
     override fun setApiClient(apiClient: ApiClient) {
         this.apiClient = apiClient
+        tokenManager.apiClient = apiClient
+    }
+
+    /**
+     * Sets fields to add to every token request, refreshes included, such as the `audience` some
+     * servers require. A field the grant itself sends keeps its value. The map is copied.
+     *
+     * @param params the names and values of the fields
+     */
+    fun setTokenParams(params: Map<String, String>) {
+        tokenManager.setTokenParams(params)
+    }
+
+    /**
+     * Sets the function told of every token this authenticator obtains, by a grant or a refresh,
+     * so that it can be saved for a later process. An exception it throws fails the call that
+     * obtained the token; the token itself is kept and the next call uses it. It must not call
+     * the authenticator.
+     *
+     * @param listener the function, or null to remove it
+     */
+    fun setTokenListener(listener: (suspend (OAuth2Token) -> Unit)?) {
+        tokenManager.setTokenListener(listener)
+    }
+
+    /**
+     * Makes the authenticator use a token saved earlier, as if it had obtained it itself. No code
+     * exchange is needed then.
+     *
+     * @param token the saved token
+     */
+    fun restoreToken(token: OAuth2Token) {
+        tokenManager.restoreToken(token)
+    }
+
+    /**
+     * Revokes the held tokens at [revocationUrl] (RFC 7009) and forgets them, for a
+     * sign-out: a new code must be exchanged before the next request. It sends the refresh token,
+     * which ends its access tokens too, or the access token when there is no refresh token.
+     *
+     * @param revocationUrl the revocation endpoint URL of the authorization server
+     * @throws {{invokerPackage}}.errors.OAuth2ServerException when the server refuses; the token
+     *   is then kept
+     */
+    suspend fun revokeToken(revocationUrl: String) {
+        tokenManager.revokeToken(revocationUrl, mapOf("client_id" to clientId, "client_secret" to clientSecret))
     }
 
     override fun invalidateAccessToken() {
-        delegate?.invalidateAccessToken()
+        tokenManager.invalidateAccessToken()
     }
 
     override fun invalidateRefusedToken(refusedToken: String) {
-        delegate?.invalidateRefusedToken(refusedToken)
+        tokenManager.invalidateRefusedToken(refusedToken)
     }
 
     /**
@@ -212,9 +261,10 @@ open class OpenIdConnectAuthenticator(
             }
         }
 
-        /* Rediscovery refreshes the endpoints only: the replacement delegate is
-         * built around the previous delegate's token manager, so the exchanged
-         * session (tokens and the exchanged flag) survives it. */
+        /* Rediscovery refreshes the endpoints only: every delegate is built
+         * around the token manager of this authenticator, so the exchanged
+         * session (tokens and the exchanged flag) survives it, as does a token
+         * restored before the first discovery. */
         val resolved = OAuth2AuthorizationCodeAuthenticator(
             host = host,
             clientId = clientId,
@@ -224,9 +274,8 @@ open class OpenIdConnectAuthenticator(
             redirectUri = redirectUri,
             scopes = scopes,
             refreshUrl = null,
-            tokenManager = cached?.tokenManager ?: OAuth2TokenManager(),
+            tokenManager = tokenManager,
         )
-        resolved.setApiClient(client)
         /* The PKCE verifier of an authorization URL already handed out must survive rediscovery,
          * or the code that comes back could not be exchanged. */
         resolved.pkceVerifier = cached?.pkceVerifier

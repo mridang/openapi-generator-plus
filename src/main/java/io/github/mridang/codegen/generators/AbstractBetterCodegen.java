@@ -1682,6 +1682,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         m.put("oauth2_device_authorization_authenticator", "OAuth2DeviceAuthorizationAuthenticator");
         m.put("openid_connect_authenticator", "OpenIdConnectAuthenticator");
         m.put("client_auth_method", "ClientAuthMethod");
+        m.put("oauth2_token", "OAuth2Token");
         return Collections.unmodifiableMap(m);
     }
 
@@ -1795,6 +1796,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     "auth/oauth/oauth2_token_manager.mustache",
                     getOAuthDir(),
                     toAuthFilename("oauth2_token_manager"));
+            filePlan.add(
+                    "auth/oauth/oauth2_token.mustache",
+                    getOAuthDir(),
+                    toAuthFilename("oauth2_token"));
         });
         filePlan.when(FileCondition.CLIENT_AUTHENTICATED_FLOW, () -> {
             filePlan.add(

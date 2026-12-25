@@ -1683,7 +1683,11 @@ OAuth2AuthorizationCodeAuthenticator.getHost(): string
 OAuth2AuthorizationCodeAuthenticator.getQueryParams(): Record<string, string>
 OAuth2AuthorizationCodeAuthenticator.invalidateAccessToken(): void
 OAuth2AuthorizationCodeAuthenticator.invalidateRefusedToken(refusedToken: string): void
+OAuth2AuthorizationCodeAuthenticator.restoreToken(token: OAuth2Token): void
+OAuth2AuthorizationCodeAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2AuthorizationCodeAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2AuthorizationCodeAuthenticator.setTokenListener(listener: TokenListener | null): void
+OAuth2AuthorizationCodeAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2AuthorizationCodeAuthenticator.toJSON(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.constructor(host: string, clientId: string, clientSecret: string, tokenUrl: string, scopes: string[], clientAuthMethod?: ClientAuthMethod)
 OAuth2ClientCredentialsAuthenticator.getAuthHeaders(): Record<string, string>
@@ -1693,7 +1697,11 @@ OAuth2ClientCredentialsAuthenticator.getHost(): string
 OAuth2ClientCredentialsAuthenticator.getQueryParams(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.invalidateAccessToken(): void
 OAuth2ClientCredentialsAuthenticator.invalidateRefusedToken(refusedToken: string): void
+OAuth2ClientCredentialsAuthenticator.restoreToken(token: OAuth2Token): void
+OAuth2ClientCredentialsAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2ClientCredentialsAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2ClientCredentialsAuthenticator.setTokenListener(listener: TokenListener | null): void
+OAuth2ClientCredentialsAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2ClientCredentialsAuthenticator.toJSON(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.withScopes(scopes: readonly string[]): OAuth2ClientCredentialsAuthenticator
 OAuth2DeviceAuthorizationAuthenticator.constructor(host: string, clientId: string, deviceAuthorizationUrl: string, tokenUrl: string, scopes: string[], refreshUrl?: string | null)
@@ -1706,7 +1714,11 @@ OAuth2DeviceAuthorizationAuthenticator.invalidateAccessToken(): void
 OAuth2DeviceAuthorizationAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OAuth2DeviceAuthorizationAuthenticator.pollForToken(authorization: DeviceAuthorization, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2DeviceAuthorizationAuthenticator.requestDeviceAuthorization(): Promise<DeviceAuthorization>
+OAuth2DeviceAuthorizationAuthenticator.restoreToken(token: OAuth2Token): void
+OAuth2DeviceAuthorizationAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2DeviceAuthorizationAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2DeviceAuthorizationAuthenticator.setTokenListener(listener: TokenListener | null): void
+OAuth2DeviceAuthorizationAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2DeviceAuthorizationAuthenticator.toJSON(): Record<string, string>
 OAuth2ImplicitAuthenticator.buildAuthorizationUrl(state?: string): string
 OAuth2ImplicitAuthenticator.constructor(host: string, clientId: string, authorizationUrl: string, scopes: string[])
@@ -1726,7 +1738,11 @@ OAuth2PasswordAuthenticator.getHost(): string
 OAuth2PasswordAuthenticator.getQueryParams(): Record<string, string>
 OAuth2PasswordAuthenticator.invalidateAccessToken(): void
 OAuth2PasswordAuthenticator.invalidateRefusedToken(refusedToken: string): void
+OAuth2PasswordAuthenticator.restoreToken(token: OAuth2Token): void
+OAuth2PasswordAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2PasswordAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2PasswordAuthenticator.setTokenListener(listener: TokenListener | null): void
+OAuth2PasswordAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2PasswordAuthenticator.toJSON(): Record<string, string>
 OAuth2PasswordAuthenticator.withScopes(scopes: readonly string[]): OAuth2PasswordAuthenticator
 OAuth2ServerException.constructor(statusCode: number, code: string | null, description: string | null, uri: string | null, rawBody: string)
@@ -1735,6 +1751,10 @@ OAuth2ServerException.readonly description: string | null
 OAuth2ServerException.readonly rawBody: string
 OAuth2ServerException.readonly statusCode: number
 OAuth2ServerException.readonly uri: string | null
+OAuth2Token.readonly accessToken: SecretString
+OAuth2Token.readonly expiresAt?: Date | undefined
+OAuth2Token.readonly refreshToken?: SecretString | undefined
+OAuth2Token.readonly scopes?: readonly string[] | undefined
 OAuth2TokenException.constructor(message: string)
 OpenAPIException.constructor(message: string, options?: { cause?: unknown; })
 OpenIdConnectAuthenticator.buildAuthorizationUrl(state?: string): Promise<string>
@@ -1748,7 +1768,11 @@ OpenIdConnectAuthenticator.getQueryParams(): Record<string, string>
 OpenIdConnectAuthenticator.invalidateAccessToken(): void
 OpenIdConnectAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OpenIdConnectAuthenticator.protected now(): number
+OpenIdConnectAuthenticator.restoreToken(token: OAuth2Token): void
+OpenIdConnectAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OpenIdConnectAuthenticator.setApiClient(apiClient: ApiClient): void
+OpenIdConnectAuthenticator.setTokenListener(listener: TokenListener | null): void
+OpenIdConnectAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OpenIdConnectAuthenticator.toJSON(): Record<string, string>
 OpenedBody.close(): Promise<void>
 OpenedBody.readonly content: Uint8Array<ArrayBufferLike> | ReadableStream<Uint8Array<ArrayBufferLike>>
@@ -2691,6 +2715,7 @@ RejectedRequest.static readonly __uuidFields: ReadonlySet<string>
 RejectedRequest.with(patch: Partial<RejectedRequest>): RejectedRequest
 RejectedRequestException.constructor(statusCode: number, message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: RejectedRequest | null, options?: ApiErrorOptions)
 RejectedRequestException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
+RequestOptions.readonly credentialOrigins?: readonly string[] | undefined
 RequestOptions.readonly headers?: Readonly<Record<string, string>> | undefined
 RequestOptions.readonly maxRetries?: number | undefined
 RequestOptions.readonly rawBody?: Record<string, unknown> | undefined
@@ -4356,6 +4381,7 @@ interface ListPetPageNumbersOptions
 interface ListPetsAfterOptions
 interface LookupAccountOptions
 interface NoticesApiInterface
+interface OAuth2Token
 interface OpenedBody
 interface Page<T, C>
 interface PetApiInterface
@@ -4488,6 +4514,7 @@ type TicketTempo = (typeof TicketTempo)[keyof typeof TicketTempo]
 type Tier = (typeof Tier)[keyof typeof Tier]
 type TitledDiscriminatedMembersType = DryFood | WetFood
 type TitledMembersType = Note | Tagged
+type TokenListener = (token: OAuth2Token) => void | Promise<void>
 type TracingConfiguration = string | TracingConfiguration2
 type TrackEntryMediumEnum = (typeof TrackEntryMediumEnum)[keyof typeof TrackEntryMediumEnum]
 type TrackEntryTypeEnum = (typeof TrackEntryTypeEnum)[keyof typeof TrackEntryTypeEnum]

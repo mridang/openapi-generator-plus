@@ -152,6 +152,7 @@ authintegration018 | A configured client authenticator is applied to a secured o
 authintegration019 | An invalid auth cookie fails the call with an invalid argument error before any request is sent
 authintegration020 | A per-call Authorization header replaces the one of the client's authenticator, and a 401 to it is returned without renewing the credential or sending the request again
 authintegration021 | A 401 sends the request again with the token another call has renewed, and drops only the token the refused request carried
+authintegration950 | An error of the token listener on the renewal after a 401 reaches the caller and is not reported as the 401
 authoauthtwoauthcode001 | A code exchange without a built authorization url sends no code verifier
 authoauthtwoauthcode002 | A rejected refresh surfaces the OAuth2 server error after one POST
 authoauthtwoauthcode003 | Auth headers before exchange returns recoverable error
@@ -180,6 +181,7 @@ authoauthtwoauthcode026 | The refresh grant carries the client credentials
 authoauthtwoauthcode027 | Asking for headers before the code is exchanged raises an error
 authoauthtwoauthcode030 | Auth headers before the code exchange fail naming the exchange call to make first
 authoauthtwoauthcode032 | The authorization code exchange body uses a fixed parameter order
+authoauthtwoauthcode950 | A restored token lets the authorization code authenticator authenticate without a code exchange, and a revoked one needs a new exchange
 authoauthtwoclientcred001 | Basic auth keeps the unreserved tilde literal and percent-encodes * ! ' ( ) | multi
 authoauthtwoclientcred002 | Basic auth url encodes client id and secret | multi
 authoauthtwoclientcred003 | A fetched token is reused across calls
@@ -193,6 +195,7 @@ authoauthtwoclientcred012 | Sends request to token url
 authoauthtwoclientcred013 | The token request sends the configured scopes
 authoauthtwoclientcred015 | Token fetch error is surfaced not swallowed
 authoauthtwoclientcred016 | The client credentials token request body uses a fixed parameter order
+authoauthtwoclientcred950 | The client credentials authenticator sends its token parameters, hands its token to the listener and revokes it with its own client authentication
 authoauthtwodevice700 | requestDeviceAuthorization posts client_id and the scopes, space separated in declared order, form encoded to the device authorization URL and returns the device code, user code, verification URI, complete verification URI, expires_in and interval, with interval 5 when the server omits it
 authoauthtwodevice701 | A device authorization response that is not JSON, not a JSON object, or lacks device_code, user_code or verification_uri fails with the OAuth2 token error and the exact message, and a non-2xx answer with the OAuth2 server error | multi
 authoauthtwodevice702 | pollForToken posts grant_type urn:ietf:params:oauth:grant-type:device_code, client_id and device_code in that order to the token URL and keeps polling while the server answers authorization_pending
@@ -200,6 +203,7 @@ authoauthtwodevice703 | A slow_down answer adds five seconds to the polling inte
 authoauthtwodevice704 | access_denied, expired_token or any other token error ends polling with the OAuth2 server error, and polling past expires_in ends with the OAuth2 token error Device authorization expired before the user approved it | multi
 authoauthtwodevice705 | Before a token is obtained the authenticator refuses to authenticate with Must call pollForToken() before making API requests; after it, the bearer header carries the polled access token
 authoauthtwodevice706 | The generated per-scheme wrapper of a deviceAuthorization flow passes the spec device authorization URL, token URL and scopes in declared order
+authoauthtwodevice950 | A restored token lets the device authorization authenticator authenticate without a poll, and a revoked one needs a new approval
 authoauthtwoimplicit002 | Builds authorization url with client id
 authoauthtwoimplicit003 | Builds authorization url with response type token
 authoauthtwoimplicit004 | Builds authorization url with scopes
@@ -222,6 +226,7 @@ authoauthtwopassword019 | Uses refresh token on subsequent calls
 authoauthtwopassword020 | Without a refreshUrl the refresh grant also goes to tokenUrl
 authoauthtwopassword021 | The password grant token request body uses a fixed parameter order
 authoauthtwopassword022 | The generated password scheme wrapper sends the first grant to the declared token URL and the refresh grant to the declared refresh URL
+authoauthtwopassword950 | The password authenticator sends its token parameters, hands its token to the listener and revokes it with its own client authentication
 authoauthtwotokenmgr001 | A 2xx token response that is not JSON raises the OAuth2 token error
 authoauthtwotokenmgr002 | A bearer or absent token_type is accepted
 authoauthtwotokenmgr003 | A refresh response without expires_in clears the stale expiry
@@ -273,6 +278,14 @@ authoauthtwotokenmgr049 | Only the refused access token is dropped, and a newer 
 authoauthtwotokenmgr800 | An injected clock decides when a cached token expires: a token with expires_in 60 is fetched once, reused after the clock moves 29 s, and fetched again after 2 s more
 authoauthtwotokenmgr801 | Many virtual threads that ask one token manager for a token at the same time share one token request
 authoauthtwotokenmgr802 | A caller that waits for a token request in flight parks its thread instead of blocking on a monitor
+authoauthtwotokenmgr950 | The token parameters a caller sets are sent with every token request, refreshes included, after the fields of the grant, and never replace one of them
+authoauthtwotokenmgr951 | The token listener is given every token that a grant or a refresh obtains, with its refresh token and expiry, and is not told of a cached token
+authoauthtwotokenmgr952 | A restored token is used without a token request until it expires, and its refresh token then obtains the next one
+authoauthtwotokenmgr953 | An error of the token listener fails the call and keeps the token, and the original grant is not run again | multi
+authoauthtwotokenmgr954 | Revoking posts the refresh token, or the access token when no refresh token is held, with the client authentication and forgets the session, and a refused revocation keeps it
+authoauthtwotokenmgr955 | A scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes
+authoauthtwotokenmgr956 | A token restored while a token request is in flight is the session that is kept, and the answer of that request does not replace it
+authoauthtwotokenmgr957 | A call that waited for a revocation does not refresh with the revoked refresh token
 authoidc001 | A max-age beyond one year is clamped to one year
 authoidc002 | Builds authorization url from discovery
 authoidc003 | Caches the discovery document for the Cache-Control max-age
@@ -315,6 +328,7 @@ authoidc051 | A clear text discovery URL on a host that is not loopback is refus
 authoidc052 | A clear text endpoint is accepted for localhost, an address of 127.0.0.0/8 and ::1, and refused for any other host
 authoidc053 | A max-age with more digits than an integer holds is read as the one-year ceiling
 authoidc054 | Discovery follows a redirect and carries none of the transport default headers
+authoidc950 | A token restored before the first discovery lets the OpenID Connect authenticator authenticate without a code exchange, and a revoked one needs a new exchange
 authscheme001 | ${name} reads its own credential variables from the environment
 authscheme002 | Explicit arguments need no environment
 authscheme003 | A scheme authenticator fails at construction naming the variable when its environment variable is empty
@@ -1181,6 +1195,7 @@ langkotlin058 | An integer bound above 2 to the power 53 is compared with the in
 langkotlin059 | An anyOf value that matched several variants equals the value a factory builds from the same data
 langkotlin060 | An additional property named like an unset declared property is dropped, so a declared name is never written with an undeclared value
 langkotlin061 | A cleared user agent leaves the User-Agent header of the SDK out of the request it hands to the Ktor engine.
+langkotlin062 | The artifact ships shrinker rules for every member the serializer reads by name
 langnode001 | An HTTP date in Retry-After is read as the seconds left until that moment
 langnode002 | An error constructor accepts an optional cause
 langnode003 | Reading an error's message property returns the rendered text
@@ -1706,6 +1721,24 @@ langpython239 | The contact of the document is the author in the package manifes
 langpython240 | A success body of only white space goes to the decoder and is a serialization error.
 langpython241 | The replay after a 401 is part of the same call: it is retried under the retries of the call, like the first send.
 langpython242 | A null property of a model is left out of a query parameter.
+langpython243 | Calls on the async transport wait side by side without a worker thread each.
+langpython244 | A client with the async transport works on one event loop after another.
+langpython245 | Both transports send the same request line headers and body.
+langpython246 | The async transport follows a redirect and drops the credentials at another origin.
+langpython247 | The async transport verifies certificates and uses the configured proxy.
+langpython248 | The async transport decodes a compressed body whether it is buffered or streamed.
+langpython249 | A corrupt compressed body on the async transport is an api error with the real status.
+langpython250 | A body that ends too early on the async transport is a network or a stream error.
+langpython251 | The async transport stops reading a body that passes the size limit.
+langpython252 | The timeout of the async transport covers the headers and the body.
+langpython253 | A streamed body on the async transport that falls silent raises the idle timeout.
+langpython254 | Cancelling the task or the client token drops the connection of the async transport.
+langpython255 | The client token ends an open stream of the async transport.
+langpython256 | Closing a client with the async transport ends its streams and lets a running call finish.
+langpython257 | The async transport is off by default and chosen with the transport options.
+langpython258 | Choosing the async transport without httpx names the extra to install.
+langpython259 | Two readers of one stream of the async transport take turns.
+langpython260 | A blocking read of an async transport body works on a thread and is refused on the loop.
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values
@@ -2010,7 +2043,7 @@ langswift095 | A single use request body refuses a second send with an invalid s
 langswift096 | A negative offset keeps the instant and is written in UTC
 langswift097 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 langswift098 | The properties of a nested multipart part follow the declaration order of the object.
-langswift099 | A renewal that fails with its own error after a 401 leaves the 401 as the answer.
+langswift099 | A renewal that fails with an error of the SDK after a 401 leaves the 401 as the answer.
 langswift100 | A cancelled renewal after a 401 is a cancellation and not the 401.
 langswift101 | An empty cookie header is treated as absent when a credential cookie is added.
 langswift102 | A default header and a per-call header that hold a line break or a NUL byte are refused before the request is sent.
@@ -2659,6 +2692,8 @@ options811 | The request method reports the call to the call hook with the opera
 options812 | The request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per-call timeout shorter than the answer raises the network timeout error.
 options813 | The request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand.
 options940 | The SDK has one public version constant, and it is the version that the default User-Agent names
+options950 | The request method sends an absolute URL on another origin than the base URL without the credential of the client, and never treats a URL that hides its host behind user information as the base URL.
+options951 | The request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows, and to no other.
 pagination001 | A paged operation reads no page until the first item or page is requested
 pagination002 | A token-cursor operation yields every item of every page in order and sends the next page's cursor
 pagination003 | The next request is sent only when the consumer asks for more items
@@ -2804,7 +2839,7 @@ retries051 | A request with a body is refused, and fails with status 307, when a
 retries052 | Retry-After is digits with an optional fraction or one of the three HTTP date forms, and any other value is ignored and the backoff applies
 retries060 | A request id that the caller sends stays the same on every retry, also when the client injects request ids
 retries061 | A retryable answer after a redirect starts the call again from its first URL with one retry count
-retries062 | A retry after a wait sends the authentication headers the authenticator gives then
+retries062 | A retry after a wait sends the authentication headers the authenticator gives then | multi
 retries064 | An X-Should-Retry header decides whether an error response is retried
 retries065 | A Retry-After-Ms header in milliseconds wins over Retry-After
 retries066 | With an idempotency header named in the transport options, a call whose method is not GET, HEAD, OPTIONS or TRACE and that carries no such header is sent with one generated key, and every retry of the call sends the same key

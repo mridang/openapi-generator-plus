@@ -30,4 +30,26 @@ enum ClientAuthMethod: string
 
     /** Send credentials via HTTP Basic Authorization header. */
     case Basic = 'basic';
+
+    /**
+     * The client authentication of a request to the authorization server: form
+     * fields, or the header of the Basic method.
+     *
+     * @internal
+     * @return array{array<string, string>, array<string, string>} the form fields and the headers
+     */
+    public function credentials(string $clientId, #[\SensitiveParameter] string $clientSecret): array
+    {
+        if ($this !== self::Basic) {
+            return [['client_id' => $clientId, 'client_secret' => $clientSecret], []];
+        }
+        /* RFC 6749 §2.3.1: form-urlencode the client_id and client_secret
+         * separately before joining with ':' and base64-encoding.
+         * urlencode escapes '~' to %7E, but RFC 3986 keeps '~' unreserved;
+         * map it back so every SDK emits byte-identical credentials (space
+         * stays '+' for the form). */
+        $joined = str_replace('%7E', '~', urlencode($clientId) . ':' . urlencode($clientSecret));
+
+        return [[], ['Authorization' => 'Basic ' . base64_encode($joined)]];
+    }
 }

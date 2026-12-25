@@ -11,8 +11,15 @@ package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiHttpResponse
+import com.example.petstore.Client
+import com.example.petstore.FakeEngine
 import com.example.petstore.ResponseHeaders
+import com.example.petstore.TransportOptions
 import com.example.petstore.auth.CredentialEnvironment
+import com.example.petstore.respond
+import io.ktor.client.HttpClient
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
@@ -590,5 +597,69 @@ class OAuth2ClientCredentialsAuthenticatorTest {
             "grant_type=client_credentials&client_id=my-client-id&client_secret=my-client-secret&scope=read+write",
             client.lastBody,
         )
+    }
+
+    @Test
+    @Tag("authoauthtwoclientcred950")
+    @DisplayName("the client credentials authenticator sends its token parameters, hands its token to the listener and revokes it with its own client authentication")
+    fun sendsItsTokenParametersHandsItsTokenToTheListenerAndRevokesIt() =
+        runBlocking<Unit> {
+            val client = FakeApiClient()
+            client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
+            client.enqueue("")
+            val auth =
+                OAuth2ClientCredentialsAuthenticator(
+                    host = "https://api.example.com",
+                    clientId = "my-client-id",
+                    clientSecret = "my-client-secret",
+                    tokenUrl = "https://auth.example.com/token",
+                    scopes = listOf("read", "write"),
+                    clientAuthMethod = ClientAuthMethod.BASIC,
+                )
+            auth.setApiClient(client)
+            auth.setTokenParams(mapOf("audience" to "a"))
+            val saved = mutableListOf<String>()
+            auth.setTokenListener { saved.add(it.accessToken.expose()) }
+
+            auth.getAuthHeaders()
+            val grant = client.lastBody!!
+            auth.revokeToken("https://auth.example.com/revoke")
+
+            assertEquals(listOf("tok1"), saved)
+            assertTrue(grant.endsWith("&audience=a"), grant)
+            assertEquals("https://auth.example.com/revoke", client.lastUrl)
+            assertEquals("token=tok1&token_type_hint=access_token", client.lastBody)
+            assertEquals(
+                "Basic " +
+                    java.util.Base64
+                        .getEncoder()
+                        .encodeToString("my-client-id:my-client-secret".toByteArray()),
+                client.lastHeaders["Authorization"],
+            )
+        }
+
+    @Test
+    @Tag("authintegration950")
+    @DisplayName("an error of the token listener on the renewal after a 401 reaches the caller and is not reported as the 401")
+    fun anErrorOfTheTokenListenerOnTheRenewalAfterA401ReachesTheCaller() {
+        var tokens = 0
+        val engine =
+            FakeEngine { request ->
+                if (request.url.encodedPath == "/token") {
+                    respond("""{"access_token":"tok${++tokens}"}""", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
+                } else {
+                    respond("", HttpStatusCode.Unauthorized)
+                }
+            }
+        val auth = OAuth2ClientCredentialsAuthenticator("http://localhost", "id", "sec", "http://localhost/token", emptyList())
+        auth.setTokenListener { if (it.accessToken.expose() == "tok2") throw IllegalStateException("the disk is full") }
+        val client = Client(auth, TransportOptions.builder().httpClient(HttpClient(engine) { followRedirects = false }).build())
+
+        val raised =
+            assertThrowsExactly(IllegalStateException::class.java) {
+                runBlocking { client.request("GET", "/v1/things") }
+            }
+
+        assertEquals("the disk is full", raised.message)
     }
 }

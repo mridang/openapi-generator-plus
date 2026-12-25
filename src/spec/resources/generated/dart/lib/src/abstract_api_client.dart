@@ -30,6 +30,7 @@ import 'errors/stream_exception.dart';
 import 'object_serializer.dart';
 import 'secret_string.dart';
 import 'transport_options.dart';
+import 'value_serializer.dart';
 
 /// Transport-agnostic base for [ApiClient] implementations.
 ///
@@ -1035,7 +1036,7 @@ abstract class AbstractApiClient
         final downgrade =
             currentUri.scheme.toLowerCase() == 'https' &&
             nextUri.scheme.toLowerCase() == 'http';
-        final crossOrigin = !_sameOrigin(uri, nextUri);
+        final crossOrigin = !sameOrigin(uri, nextUri);
 
         /* Pick follow-up method+body per RFC 9110 section 15.4.
          *   307 + 308: preserve original method and body.
@@ -1655,15 +1656,6 @@ abstract class AbstractApiClient
         code == 303 ||
         code == 307 ||
         code == 308;
-  }
-
-  /// Compares two URLs by scheme + host + effective port.
-  static bool _sameOrigin(Uri a, Uri b) {
-    if (a.scheme.toLowerCase() != b.scheme.toLowerCase()) return false;
-    if (a.host.toLowerCase() != b.host.toLowerCase()) return false;
-    final int portA = a.hasPort ? a.port : (a.scheme == 'https' ? 443 : 80);
-    final int portB = b.hasPort ? b.port : (b.scheme == 'https' ? 443 : 80);
-    return portA == portB;
   }
 
   /// Returns the `Accept-Encoding` value of a buffered call: the built-in

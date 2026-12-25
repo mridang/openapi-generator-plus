@@ -14,7 +14,7 @@ import json
 import re
 import secrets
 import threading
-from typing import Dict, Mapping, Optional, Sequence, Tuple
+from typing import Callable, Dict, Mapping, Optional, Sequence, Tuple
 from urllib.parse import urlparse
 
 from ...api_client import ApiClient
@@ -24,6 +24,8 @@ from ..http_aware_authenticator import HttpAwareAuthenticator
 from .oauth2_authorization_code_authenticator import (
     OAuth2AuthorizationCodeAuthenticator,
 )
+from .oauth2_token import OAuth2Token
+from .oauth2_token_manager import OAuth2TokenManager
 from ...errors import ApiException
 from ...errors.oauth2_token_exception import OAuth2TokenException
 from ...errors.serialization_exception import SerializationException
@@ -145,6 +147,8 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
         self._scopes = tuple(["openid", *(s for s in scopes if s != "openid")])
         self._api_client: Optional[ApiClient] = None
         self._clock: Clock = SystemClock()
+        # The session of the user, which outlives every delegate.
+        self._token_manager = OAuth2TokenManager()
         self._delegate: Optional[OAuth2AuthorizationCodeAuthenticator] = None
         self._discovery_expiry: float = 0.0
         self._discovered_endpoints: Optional[Tuple[str, str]] = None
@@ -162,6 +166,7 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
         """
         self._api_client = api_client
         self._clock = clock_of(api_client)
+        self._token_manager.set_api_client(api_client)
 
     def _get_delegate(self) -> OAuth2AuthorizationCodeAuthenticator:
         """Lazily discover the OIDC endpoints and create the delegate.
@@ -258,10 +263,10 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
         # The session (tokens and the exchanged flag) lives in the token manager,
         # which outlives discovery: a document that names the same endpoints keeps
         # the delegate, and one that names new endpoints gets a delegate built
-        # around the previous token manager, so refreshing the discovery cache
-        # never discards the code exchange.
+        # around the same token manager, so refreshing the discovery cache never
+        # discards the code exchange or a token restored before the first one.
         endpoints = (authorization_endpoint, token_endpoint)
-        if self._delegate is None:
+        if self._delegate is None or endpoints != self._discovered_endpoints:
             self._delegate = OAuth2AuthorizationCodeAuthenticator(
                 self._host,
                 self._client_id,
@@ -270,18 +275,10 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
                 token_endpoint,
                 self._redirect_uri,
                 self._scopes,
-            )
-        elif endpoints != self._discovered_endpoints:
-            self._delegate = OAuth2AuthorizationCodeAuthenticator(
-                self._host,
-                self._client_id,
-                self._client_secret,
-                authorization_endpoint,
-                token_endpoint,
-                self._redirect_uri,
-                self._scopes,
-                token_manager=self._delegate.token_manager,
-                pkce_verifier=self._delegate.pkce_verifier,
+                token_manager=self._token_manager,
+                pkce_verifier=self._delegate.pkce_verifier
+                if self._delegate is not None
+                else None,
             )
         self._discovered_endpoints = endpoints
         self._discovered_issuer = issuer
@@ -403,6 +400,59 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
         if self._clock.now().timestamp() >= exp + _ID_TOKEN_CLOCK_SKEW_SECONDS:
             raise OAuth2TokenException("The id_token has expired")
 
+    def set_token_params(self, params: Mapping[str, str]) -> None:
+        """Set fields to add to every token request, refreshes included.
+
+        Some servers require one, such as ``audience``. A field the grant
+        itself sends keeps its value.
+
+        Args:
+            params: The names and values to add. The mapping is copied.
+        """
+        self._token_manager.set_token_params(params)
+
+    def set_token_listener(
+        self, listener: Optional[Callable[[OAuth2Token], None]]
+    ) -> None:
+        """Set the function told of every token this authenticator obtains.
+
+        It is called after a grant or a refresh, so that the token can be
+        saved for a later process. An error it raises fails the call that
+        obtained the token; the token itself is kept and the next call uses
+        it. It runs on the thread that asked for the token and must not call
+        the authenticator.
+
+        Args:
+            listener: The function, or ``None`` to remove it.
+        """
+        self._token_manager.set_token_listener(listener)
+
+    def restore_token(self, token: OAuth2Token) -> None:
+        """Use a token saved earlier, as if this authenticator had obtained it.
+
+        No code exchange is needed then.
+
+        Args:
+            token: The saved token.
+        """
+        self._token_manager.restore_token(token)
+
+    def revoke_token(self, revocation_url: str) -> None:
+        """Revoke the held tokens at ``revocation_url`` (RFC 7009) and forget them.
+
+        For a sign-out: a new code must be exchanged before the next request.
+        It sends the refresh token, which ends its access tokens too, or the
+        access token when there is no refresh token.
+
+        Args:
+            revocation_url: The revocation endpoint URL.
+
+        Raises:
+            OAuth2ServerException: If the server refuses; the token is then kept.
+        """
+        params = {"client_id": self._client_id, "client_secret": self._client_secret}
+        self._token_manager.revoke_token(revocation_url, params)
+
     def invalidate_access_token(self) -> None:
         """Drop the cached access token, keeping the refresh token.
 
@@ -410,8 +460,7 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
         calls this itself when the API answers ``401``; callers may use it to
         force a refresh.
         """
-        if self._delegate is not None:
-            self._delegate.invalidate_access_token()
+        self._token_manager.invalidate_access_token()
 
     def invalidate_refused_token(self, refused_token: str) -> None:
         """Drop the cached access token only if it is still ``refused_token``.
@@ -419,8 +468,7 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
         The SDK calls this with the token a request was refused with when the API
         answers ``401``. A newer token that another call obtained is kept.
         """
-        if self._delegate is not None:
-            self._delegate.invalidate_refused_token(refused_token)
+        self._token_manager.invalidate_refused_token(refused_token)
 
     def get_host(self) -> str:
         """Returns the base URL of the API."""

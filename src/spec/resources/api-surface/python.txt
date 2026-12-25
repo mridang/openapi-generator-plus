@@ -147,6 +147,7 @@ class petstore_client.auth.oauth.oauth2_device_authorization_authenticator.Devic
 class petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator(petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
 class petstore_client.auth.oauth.oauth2_implicit_authenticator.OAuth2ImplicitAuthenticator(petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
 class petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator(petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
+class petstore_client.auth.oauth.oauth2_token.OAuth2Token
 class petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager
 class petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator(petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
 class petstore_client.body_source.BodySource
@@ -918,6 +919,7 @@ export petstore_client.auth.oauth.OAuth2ClientCredentialsAuthenticator = petstor
 export petstore_client.auth.oauth.OAuth2DeviceAuthorizationAuthenticator = petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator
 export petstore_client.auth.oauth.OAuth2ImplicitAuthenticator = petstore_client.auth.oauth.oauth2_implicit_authenticator.OAuth2ImplicitAuthenticator
 export petstore_client.auth.oauth.OAuth2PasswordAuthenticator = petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator
+export petstore_client.auth.oauth.OAuth2Token = petstore_client.auth.oauth.oauth2_token.OAuth2Token
 export petstore_client.auth.oauth.OAuth2TokenManager = petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager
 export petstore_client.auth.oauth.OpenIdConnectAuthenticator = petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator
 export petstore_client.chain = petstore_client.call_hook.chain
@@ -1308,8 +1310,8 @@ petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.__setattr
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.files: list[petstore_client.body_source.BodySource]
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.max_retries: int | None
-petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.metadata: petstore_client.models.photo_metadata.PhotoMetadata
+petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.raw_query: str | None
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.timeout: int | None
 petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions.__delattr__(self, name)
@@ -1331,9 +1333,9 @@ petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.__repr_
 petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.__setattr__(self, name, value)
 petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.max_retries: int | None
-petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.note: str | None
 petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.pinned: bool | None
+petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.raw_query: str | None
 petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.timeout: int | None
 petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions.__delattr__(self, name)
@@ -1370,9 +1372,9 @@ petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.heade
 petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.image: petstore_client.body_source.BodySource
 petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.image_content_type: str | None
 petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.max_retries: int | None
-petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.note: str | None
 petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.note_x_note_id: str | None
+petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.raw_query: str | None
 petstore_client.api.options.attach_pet_image_options.AttachPetImageOptions.timeout: int | None
 petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.__delattr__(self, name)
@@ -1529,8 +1531,8 @@ petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.filter: dict[str, str] | None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.max_retries: int | None
-petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.n2nd_page: int | None
+petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.raw_query: str | None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.report_date: datetime.date | None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.status: str | None
@@ -1555,8 +1557,8 @@ petstore_client.api.options.get_adoption_options.GetAdoptionOptions.__setattr__(
 petstore_client.api.options.get_adoption_options.GetAdoptionOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_adoption_options.GetAdoptionOptions.max_fee: decimal.Decimal | None
 petstore_client.api.options.get_adoption_options.GetAdoptionOptions.max_retries: int | None
-petstore_client.api.options.get_adoption_options.GetAdoptionOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.get_adoption_options.GetAdoptionOptions.min_fee: decimal.Decimal | None
+petstore_client.api.options.get_adoption_options.GetAdoptionOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.get_adoption_options.GetAdoptionOptions.raw_query: str | None
 petstore_client.api.options.get_adoption_options.GetAdoptionOptions.timeout: int | None
 petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions.__delattr__(self, name)
@@ -1578,9 +1580,9 @@ petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.__repr__(se
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.max_retries: int | None
-petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.preferred_swatch: petstore_client.models.swatch.Swatch | None
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.query_swatch: petstore_client.models.swatch.Swatch | None
+petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.raw_query: str | None
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.timeout: int | None
 petstore_client.api.options.get_current_task_options.GetCurrentTaskOptions.__delattr__(self, name)
@@ -1847,9 +1849,9 @@ petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.__repr__
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.max_retries: int | None
-petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.note: str | None
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.rank: int | None
+petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.raw_query: str | None
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.timeout: int | None
 petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.__delattr__(self, name)
@@ -2161,8 +2163,8 @@ petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.__repr__(
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.__setattr__(self, name, value)
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.max_retries: int | None
-petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.pos: str | None
+petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.raw_query: str | None
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.timeout: int | None
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.__delattr__(self, name)
@@ -2174,8 +2176,8 @@ petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.__set
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.limit: int | None
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.max_retries: int | None
-petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.offset: int | None
+petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.raw_query: str | None
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.timeout: int | None
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.__delattr__(self, name)
@@ -2186,9 +2188,9 @@ petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOpti
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.__setattr__(self, name, value)
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.max_retries: int | None
-petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.page: int | None
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.per_page: int | None
+petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.raw_query: str | None
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.timeout: int | None
 petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.__delattr__(self, name)
@@ -2212,8 +2214,8 @@ petstore_client.api.options.lookup_account_options.LookupAccountOptions.__repr__
 petstore_client.api.options.lookup_account_options.LookupAccountOptions.__setattr__(self, name, value)
 petstore_client.api.options.lookup_account_options.LookupAccountOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.lookup_account_options.LookupAccountOptions.max_retries: int | None
-petstore_client.api.options.lookup_account_options.LookupAccountOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.lookup_account_options.LookupAccountOptions.passphrase: petstore_client.secret_string.SecretString
+petstore_client.api.options.lookup_account_options.LookupAccountOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.lookup_account_options.LookupAccountOptions.raw_query: str | None
 petstore_client.api.options.lookup_account_options.LookupAccountOptions.timeout: int | None
 petstore_client.api.options.lookup_account_options.LookupAccountOptions.x_account_pin: petstore_client.secret_string.SecretString | None
@@ -2406,9 +2408,9 @@ petstore_client.api.options.search_pets_by_owner_options.SearchPetsByOwnerOption
 petstore_client.api.options.search_pets_by_owner_options.SearchPetsByOwnerOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.search_pets_by_owner_options.SearchPetsByOwnerOptions.ids: list[int] | None
 petstore_client.api.options.search_pets_by_owner_options.SearchPetsByOwnerOptions.max_retries: int | None
-petstore_client.api.options.search_pets_by_owner_options.SearchPetsByOwnerOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.search_pets_by_owner_options.SearchPetsByOwnerOptions.owner: str
 petstore_client.api.options.search_pets_by_owner_options.SearchPetsByOwnerOptions.owners: list[petstore_client.models.tag.Tag] | None
+petstore_client.api.options.search_pets_by_owner_options.SearchPetsByOwnerOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.search_pets_by_owner_options.SearchPetsByOwnerOptions.raw_query: str | None
 petstore_client.api.options.search_pets_by_owner_options.SearchPetsByOwnerOptions.tags: list[str] | None
 petstore_client.api.options.search_pets_by_owner_options.SearchPetsByOwnerOptions.timeout: int | None
@@ -2422,8 +2424,8 @@ petstore_client.api.options.search_store_options.SearchStoreOptions.at: datetime
 petstore_client.api.options.search_store_options.SearchStoreOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.search_store_options.SearchStoreOptions.labels: set[str] | None
 petstore_client.api.options.search_store_options.SearchStoreOptions.max_retries: int | None
-petstore_client.api.options.search_store_options.SearchStoreOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.search_store_options.SearchStoreOptions.q: petstore_client.models.photo_metadata.PhotoMetadata | None
+petstore_client.api.options.search_store_options.SearchStoreOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.search_store_options.SearchStoreOptions.raw_query: str | None
 petstore_client.api.options.search_store_options.SearchStoreOptions.timeout: int | None
 petstore_client.api.options.search_store_options.SearchStoreOptions.x_filter: dict[str, str] | None
@@ -2483,10 +2485,10 @@ petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.labels: list[str] | None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.limits: dict[str, int] | None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.max_retries: int | None
-petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.nickname: str
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.note: str | None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.ratio: float | None
+petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.raw_query: str | None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.reminder: pydantic.types.AwareDatetime | None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.renewal_date: datetime.date | None
@@ -2636,9 +2638,9 @@ petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.is_primary: bool | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.max_retries: int | None
-petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.notes: str | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.page_count: int | None
+petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.raw_query: str | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.swatch: petstore_client.models.swatch.Swatch | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.taken_at: pydantic.types.AwareDatetime | None
@@ -3205,7 +3207,11 @@ petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2Authori
 petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.invalidate_refused_token(self, refused_token: str) -> None
 petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.property pkce_verifier: str | None
 petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.property token_manager: petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager
+petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.restore_token(self, token: petstore_client.auth.oauth.oauth2_token.OAuth2Token) -> None
+petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.revoke_token(self, revocation_url: str) -> None
 petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
+petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.set_token_listener(self, listener: Callable[[petstore_client.auth.oauth.oauth2_token.OAuth2Token], None] | None) -> None
+petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.set_token_params(self, params: collections.abc.Mapping[str, str]) -> None
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.__delattr__(self, name)
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.__init__(self, host: str, client_id: str, client_secret: str, token_url: str, scopes: collections.abc.Sequence[str] = (), client_auth_method: petstore_client.auth.oauth.client_auth_method.ClientAuthMethod = petstore_client.auth.oauth.client_auth_method.ClientAuthMethod.BODY) -> None
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.__post_init__(self) -> None
@@ -3219,8 +3225,12 @@ petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientC
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.host: str
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.invalidate_access_token(self) -> None
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.invalidate_refused_token(self, refused_token: str) -> None
+petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.restore_token(self, token: petstore_client.auth.oauth.oauth2_token.OAuth2Token) -> None
+petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.revoke_token(self, revocation_url: str) -> None
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.scopes: collections.abc.Sequence[str]
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
+petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.set_token_listener(self, listener: Callable[[petstore_client.auth.oauth.oauth2_token.OAuth2Token], None] | None) -> None
+petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.set_token_params(self, params: collections.abc.Mapping[str, str]) -> None
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.token_url: str
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.with_scopes(self, scopes: collections.abc.Sequence[str]) -> petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.DeviceAuthorization.__delattr__(self, name)
@@ -3242,7 +3252,11 @@ petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2Devic
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.invalidate_refused_token(self, refused_token: str) -> None
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.poll_for_token(self, authorization: petstore_client.auth.oauth.oauth2_device_authorization_authenticator.DeviceAuthorization, cancellation_token: petstore_client.cancellation_token.CancellationToken | None = None) -> None
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.request_device_authorization(self) -> petstore_client.auth.oauth.oauth2_device_authorization_authenticator.DeviceAuthorization
+petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.restore_token(self, token: petstore_client.auth.oauth.oauth2_token.OAuth2Token) -> None
+petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.revoke_token(self, revocation_url: str) -> None
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
+petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.set_token_listener(self, listener: Callable[[petstore_client.auth.oauth.oauth2_token.OAuth2Token], None] | None) -> None
+petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.set_token_params(self, params: collections.abc.Mapping[str, str]) -> None
 petstore_client.auth.oauth.oauth2_implicit_authenticator.OAuth2ImplicitAuthenticator.__init__(self, host: str, client_id: str, authorization_url: str, scopes: collections.abc.Sequence[str]) -> None
 petstore_client.auth.oauth.oauth2_implicit_authenticator.OAuth2ImplicitAuthenticator.__repr__(self) -> str
 petstore_client.auth.oauth.oauth2_implicit_authenticator.OAuth2ImplicitAuthenticator.build_authorization_url(self, state: str | None = None) -> str
@@ -3265,11 +3279,24 @@ petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthentic
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.invalidate_refused_token(self, refused_token: str) -> None
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.password: str
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.refresh_url: str | None
+petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.restore_token(self, token: petstore_client.auth.oauth.oauth2_token.OAuth2Token) -> None
+petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.revoke_token(self, revocation_url: str) -> None
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.scopes: collections.abc.Sequence[str]
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
+petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.set_token_listener(self, listener: Callable[[petstore_client.auth.oauth.oauth2_token.OAuth2Token], None] | None) -> None
+petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.set_token_params(self, params: collections.abc.Mapping[str, str]) -> None
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.token_url: str
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.username: str
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.with_scopes(self, scopes: collections.abc.Sequence[str]) -> petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator
+petstore_client.auth.oauth.oauth2_token.OAuth2Token.__delattr__(self, name)
+petstore_client.auth.oauth.oauth2_token.OAuth2Token.__eq__(self, other)
+petstore_client.auth.oauth.oauth2_token.OAuth2Token.__init__(self, access_token: petstore_client.secret_string.SecretString, refresh_token: petstore_client.secret_string.SecretString | None = None, expires_at: datetime.datetime | None = None, scopes: collections.abc.Sequence[str] = ()) -> None
+petstore_client.auth.oauth.oauth2_token.OAuth2Token.__repr__(self)
+petstore_client.auth.oauth.oauth2_token.OAuth2Token.__setattr__(self, name, value)
+petstore_client.auth.oauth.oauth2_token.OAuth2Token.access_token: petstore_client.secret_string.SecretString
+petstore_client.auth.oauth.oauth2_token.OAuth2Token.expires_at: datetime.datetime | None
+petstore_client.auth.oauth.oauth2_token.OAuth2Token.refresh_token: petstore_client.secret_string.SecretString | None
+petstore_client.auth.oauth.oauth2_token.OAuth2Token.scopes: collections.abc.Sequence[str]
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.__init__(self) -> None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.exchange(self, token_url: str, params: dict[str, str], extra_headers: dict[str, str] | None = None, id_token_check: Callable[[str | None], None] | None = None) -> str
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.for_scopes(self, scopes: collections.abc.Iterable[str]) -> petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager
@@ -3278,8 +3305,12 @@ petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.invalidate_ac
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.invalidate_refused_token(self, refused_token: str) -> None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.property exchanged: bool
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.property refresh_token: str | None
+petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.restore_token(self, token: petstore_client.auth.oauth.oauth2_token.OAuth2Token) -> None
+petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.revoke_token(self, revocation_url: str, params: dict[str, str], extra_headers: dict[str, str] | None = None) -> None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.set_access_token(self, token: str) -> None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
+petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.set_token_listener(self, listener: Callable[[petstore_client.auth.oauth.oauth2_token.OAuth2Token], None] | None) -> None
+petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.set_token_params(self, params: collections.abc.Mapping[str, str]) -> None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.stop(self) -> None
 petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.__init__(self, host: str, openid_connect_url: str, client_id: str, client_secret: str, redirect_uri: str, scopes: collections.abc.Sequence[str]) -> None
 petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.__repr__(self) -> str
@@ -3289,7 +3320,11 @@ petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticat
 petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.get_host(self) -> str
 petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.invalidate_access_token(self) -> None
 petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.invalidate_refused_token(self, refused_token: str) -> None
+petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.restore_token(self, token: petstore_client.auth.oauth.oauth2_token.OAuth2Token) -> None
+petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.revoke_token(self, revocation_url: str) -> None
 petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
+petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.set_token_listener(self, listener: Callable[[petstore_client.auth.oauth.oauth2_token.OAuth2Token], None] | None) -> None
+petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.set_token_params(self, params: collections.abc.Mapping[str, str]) -> None
 petstore_client.body_source.BodySource.__init__(self, kind: str, *, data: bytes | None = None, path: str | None = None, factory: Callable[[], bytes | bytearray | memoryview | typing.BinaryIO | collections.abc.Iterable[bytes] | collections.abc.AsyncIterable[bytes]] | None = None, stream: bytes | bytearray | memoryview | typing.BinaryIO | collections.abc.Iterable[bytes] | collections.abc.AsyncIterable[bytes] | None = None, length: int | None = None, parts: list[bytes | petstore_client.body_source.BodySource] | None = None) -> None
 petstore_client.body_source.BodySource.__repr__(self) -> str
 petstore_client.body_source.BodySource.__str__(self) -> str
@@ -5097,10 +5132,11 @@ petstore_client.paginator.Paginator.items(self) -> collections.abc.AsyncIterator
 petstore_client.paginator.Paginator.pages(self) -> collections.abc.AsyncIterator[petstore_client.page.Page[~T, ~C]]
 petstore_client.request_options.RequestOptions.__delattr__(self, name)
 petstore_client.request_options.RequestOptions.__eq__(self, other)
-petstore_client.request_options.RequestOptions.__init__(self, timeout: int | None = None, max_retries: int | None = None) -> None
+petstore_client.request_options.RequestOptions.__init__(self, timeout: int | None = None, max_retries: int | None = None, credential_origins: collections.abc.Sequence[str] | None = None) -> None
 petstore_client.request_options.RequestOptions.__post_init__(self) -> None
 petstore_client.request_options.RequestOptions.__repr__(self)
 petstore_client.request_options.RequestOptions.__setattr__(self, name, value)
+petstore_client.request_options.RequestOptions.credential_origins: collections.abc.Sequence[str] | None
 petstore_client.request_options.RequestOptions.max_retries: int | None
 petstore_client.request_options.RequestOptions.timeout: int | None
 petstore_client.server_configuration.ServerConfiguration.__delattr__(self, name)
@@ -5157,10 +5193,11 @@ petstore_client.stream_options.StreamOptions.max_reconnects: int | None
 petstore_client.stream_options.StreamOptions.reconnect_delay: int | None
 petstore_client.transport_options.TransportOptions.__delattr__(self, name)
 petstore_client.transport_options.TransportOptions.__eq__(self, other)
-petstore_client.transport_options.TransportOptions.__init__(self, verify_ssl: bool = True, ca_cert_path: str | None = None, proxy: str | None = None, timeout: int | None = 60000, follow_redirects: bool = True, max_redirects: int | None = None, user_agent: str | None = 'petstore-client/2.4.1 (python)', default_headers: collections.abc.Mapping[str, str] = <factory>, inject_request_id: bool = False, max_retries: int = 2, jitter: bool = True, idle_timeout: int | None = 60000, max_response_bytes: int | None = None, content_decoders: collections.abc.Mapping[str, Callable[[bytes], bytes]] = <factory>, cancellation_token: petstore_client.cancellation_token.CancellationToken | None = None, idempotency_header: str | None = None) -> None
+petstore_client.transport_options.TransportOptions.__init__(self, verify_ssl: bool = True, ca_cert_path: str | None = None, proxy: str | None = None, timeout: int | None = 60000, follow_redirects: bool = True, max_redirects: int | None = None, user_agent: str | None = 'petstore-client/2.4.1 (python)', default_headers: collections.abc.Mapping[str, str] = <factory>, inject_request_id: bool = False, max_retries: int = 2, jitter: bool = True, idle_timeout: int | None = 60000, max_response_bytes: int | None = None, content_decoders: collections.abc.Mapping[str, Callable[[bytes], bytes]] = <factory>, cancellation_token: petstore_client.cancellation_token.CancellationToken | None = None, idempotency_header: str | None = None, async_transport: bool = False) -> None
 petstore_client.transport_options.TransportOptions.__post_init__(self) -> None
 petstore_client.transport_options.TransportOptions.__repr__(self) -> str
 petstore_client.transport_options.TransportOptions.__setattr__(self, name, value)
+petstore_client.transport_options.TransportOptions.async_transport: bool
 petstore_client.transport_options.TransportOptions.ca_cert_path: str | None
 petstore_client.transport_options.TransportOptions.cancellation_token: petstore_client.cancellation_token.CancellationToken | None
 petstore_client.transport_options.TransportOptions.classmethod builder(cls) -> petstore_client.transport_options.TransportOptionsBuilder

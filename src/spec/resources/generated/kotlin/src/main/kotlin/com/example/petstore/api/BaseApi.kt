@@ -36,6 +36,7 @@ import com.example.petstore.auth.NoAuth
 import com.example.petstore.errors.ApiException
 import com.example.petstore.generateRequestId
 import com.example.petstore.isReplayableRequestBody
+import com.example.petstore.sameOrigin
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -951,7 +952,7 @@ abstract class BaseApi {
      * @param query query values: a string, number or boolean, or a list of those; null is left out
      * @param headers headers of this call; they win over the default headers
      * @param body any JSON value, sent as JSON; null sends no body
-     * @param options the timeout and retries of this call
+     * @param options the timeout, retries and credential origins of this call
      * @return the status code, headers and raw body, and the decoded JSON as `data`
      * @throws IllegalArgumentException if the method or the path is not accepted
      * @throws ApiException if the call fails
@@ -989,7 +990,7 @@ abstract class BaseApi {
                 body,
                 arrayOf("application/json"),
                 "application/json",
-                null,
+                if (credentialAllowed(path, options?.credentialOrigins.orEmpty())) null else NoAuth,
                 options?.timeout,
                 headers,
                 options?.maxRetries,
@@ -1013,6 +1014,36 @@ abstract class BaseApi {
         tracker.finishOk(response.statusCode, response.headers)
         return ApiResult(response.statusCode, data, response.body, response.headers)
     }
+
+    /**
+     * Whether [sendUndocumented] may send the credential of the client to [path]: always for a path
+     * under the base URL, and for an absolute URL only when its origin is that of the base URL or
+     * one of [origins]. A URL that holds user information or a backslash before its path is refused,
+     * because two URL parsers can read a different host from it.
+     */
+    private fun credentialAllowed(
+        path: String,
+        origins: List<String>,
+    ): Boolean {
+        if (path.startsWith("/")) {
+            return true
+        }
+        val authority = path.substringAfter("://").takeWhile { it !in "/?#" }
+        val target = uriOrNull(path)
+        if (target == null || authority.any { it in "@\\" }) {
+            return false
+        }
+        return (listOf(config.baseUrl) + origins).any { origin ->
+            uriOrNull(origin)?.let { sameOrigin(it, target) } ?: false
+        }
+    }
+
+    private fun uriOrNull(url: String): java.net.URI? =
+        try {
+            java.net.URI(url)
+        } catch (_: java.net.URISyntaxException) {
+            null
+        }
 
     /**
      * The path of [url] without its query string or fragment, the path the failed request
@@ -1682,6 +1713,7 @@ abstract class BaseApi {
      * form, and a model, map or nested array as compact JSON, the default
      * contentType of the specification for such a value.
      */
+    @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
     private fun formText(value: Any): String {
         val scalar =
             value is String ||
@@ -1691,7 +1723,7 @@ abstract class BaseApi {
                 value is Enum<*> ||
                 value is java.time.temporal.TemporalAccessor ||
                 value is java.time.Duration ||
-                value::class.qualifiedName == "kotlin.uuid.Uuid" ||
+                value is kotlin.uuid.Uuid ||
                 value is java.net.URI ||
                 value is ByteArray
         return if (scalar) objectSerializer.stringify(value) else objectSerializer.serialize(value)

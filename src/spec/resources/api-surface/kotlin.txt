@@ -219,10 +219,11 @@ com/example/petstore/PatchValue: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/PatchValue: public fun hashCode ()I
 com/example/petstore/PatchValue: public fun toString ()Ljava/lang/String;
 com/example/petstore/PatchValue: public static final field Companion Lcom/example/petstore/PatchValue$Companion;
+com/example/petstore/RequestOptions: public final fun getCredentialOrigins ()Ljava/util/List;
 com/example/petstore/RequestOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/RequestOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/RequestOptions: public fun <init> ()V
-com/example/petstore/RequestOptions: public fun <init> (Ljava/lang/Long;Ljava/lang/Integer;)V
+com/example/petstore/RequestOptions: public fun <init> (Ljava/lang/Long;Ljava/lang/Integer;Ljava/util/List;)V
 com/example/petstore/RequestOptions: public fun toString ()Ljava/lang/String;
 com/example/petstore/ResponseHeaders$Companion: public final fun of (Ljava/util/Map;)Lcom/example/petstore/ResponseHeaders;
 com/example/petstore/ResponseHeaders: public final fun get (Ljava/lang/String;)Ljava/lang/String;
@@ -1998,6 +1999,10 @@ com/example/petstore/auth/oauth/MachineAuthClientCredentialsAuthenticator: publi
 com/example/petstore/auth/oauth/MachineAuthClientCredentialsAuthenticator: public static final field METADATA_URL Ljava/lang/String;
 com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator: public final fun buildAuthorizationUrl (Ljava/lang/String;)Ljava/lang/String;
 com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator: public final fun exchangeCode (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator: public final fun restoreToken (Lcom/example/petstore/auth/oauth/OAuth2Token;)V
+com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator: public final fun revokeToken (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator: public final fun setTokenListener (Lkotlin/jvm/functions/Function2;)V
+com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator: public final fun setTokenParams (Ljava/util/Map;)V
 com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)V
 com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator: public fun getAuthHeaders (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator: public fun getCookieParams ()Ljava/util/Map;
@@ -2008,6 +2013,10 @@ com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator: public fun
 com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator: public fun setApiClient (Lcom/example/petstore/ApiClient;)V
 com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator: public fun toString ()Ljava/lang/String;
 com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator: public fun withScopes (Ljava/util/List;)Lcom/example/petstore/auth/HttpAwareAuthenticator;
+com/example/petstore/auth/oauth/OAuth2ClientCredentialsAuthenticator: public final fun restoreToken (Lcom/example/petstore/auth/oauth/OAuth2Token;)V
+com/example/petstore/auth/oauth/OAuth2ClientCredentialsAuthenticator: public final fun revokeToken (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/auth/oauth/OAuth2ClientCredentialsAuthenticator: public final fun setTokenListener (Lkotlin/jvm/functions/Function2;)V
+com/example/petstore/auth/oauth/OAuth2ClientCredentialsAuthenticator: public final fun setTokenParams (Ljava/util/Map;)V
 com/example/petstore/auth/oauth/OAuth2ClientCredentialsAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/example/petstore/auth/oauth/ClientAuthMethod;)V
 com/example/petstore/auth/oauth/OAuth2ClientCredentialsAuthenticator: public fun getAuthHeaders (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/auth/oauth/OAuth2ClientCredentialsAuthenticator: public fun getCookieParams ()Ljava/util/Map;
@@ -2037,6 +2046,10 @@ com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator$DeviceAut
 com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator$DeviceAuthorization: public fun toString ()Ljava/lang/String;
 com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public final fun pollForToken (Lcom/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator$DeviceAuthorization;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public final fun requestDeviceAuthorization (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public final fun restoreToken (Lcom/example/petstore/auth/oauth/OAuth2Token;)V
+com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public final fun revokeToken (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public final fun setTokenListener (Lkotlin/jvm/functions/Function2;)V
+com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public final fun setTokenParams (Ljava/util/Map;)V
 com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)V
 com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public fun getAuthHeaders (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator: public fun getCookieParams ()Ljava/util/Map;
@@ -2062,6 +2075,10 @@ com/example/petstore/auth/oauth/OAuth2ImplicitAuthenticator: public fun invalida
 com/example/petstore/auth/oauth/OAuth2ImplicitAuthenticator: public fun setApiClient (Lcom/example/petstore/ApiClient;)V
 com/example/petstore/auth/oauth/OAuth2ImplicitAuthenticator: public fun toString ()Ljava/lang/String;
 com/example/petstore/auth/oauth/OAuth2ImplicitAuthenticator: public fun withScopes (Ljava/util/List;)Lcom/example/petstore/auth/HttpAwareAuthenticator;
+com/example/petstore/auth/oauth/OAuth2PasswordAuthenticator: public final fun restoreToken (Lcom/example/petstore/auth/oauth/OAuth2Token;)V
+com/example/petstore/auth/oauth/OAuth2PasswordAuthenticator: public final fun revokeToken (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/auth/oauth/OAuth2PasswordAuthenticator: public final fun setTokenListener (Lkotlin/jvm/functions/Function2;)V
+com/example/petstore/auth/oauth/OAuth2PasswordAuthenticator: public final fun setTokenParams (Ljava/util/Map;)V
 com/example/petstore/auth/oauth/OAuth2PasswordAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lcom/example/petstore/auth/oauth/ClientAuthMethod;)V
 com/example/petstore/auth/oauth/OAuth2PasswordAuthenticator: public fun getAuthHeaders (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/auth/oauth/OAuth2PasswordAuthenticator: public fun getCookieParams ()Ljava/util/Map;
@@ -2072,17 +2089,38 @@ com/example/petstore/auth/oauth/OAuth2PasswordAuthenticator: public fun invalida
 com/example/petstore/auth/oauth/OAuth2PasswordAuthenticator: public fun setApiClient (Lcom/example/petstore/ApiClient;)V
 com/example/petstore/auth/oauth/OAuth2PasswordAuthenticator: public fun toString ()Ljava/lang/String;
 com/example/petstore/auth/oauth/OAuth2PasswordAuthenticator: public fun withScopes (Ljava/util/List;)Lcom/example/petstore/auth/HttpAwareAuthenticator;
+com/example/petstore/auth/oauth/OAuth2Token: public final fun component1 ()Lcom/example/petstore/SecretString;
+com/example/petstore/auth/oauth/OAuth2Token: public final fun component2 ()Lcom/example/petstore/SecretString;
+com/example/petstore/auth/oauth/OAuth2Token: public final fun component3 ()Lkotlin/time/Instant;
+com/example/petstore/auth/oauth/OAuth2Token: public final fun component4 ()Ljava/util/List;
+com/example/petstore/auth/oauth/OAuth2Token: public final fun copy (Lcom/example/petstore/SecretString;Lcom/example/petstore/SecretString;Lkotlin/time/Instant;Ljava/util/List;)Lcom/example/petstore/auth/oauth/OAuth2Token;
+com/example/petstore/auth/oauth/OAuth2Token: public final fun getAccessToken ()Lcom/example/petstore/SecretString;
+com/example/petstore/auth/oauth/OAuth2Token: public final fun getExpiresAt ()Lkotlin/time/Instant;
+com/example/petstore/auth/oauth/OAuth2Token: public final fun getRefreshToken ()Lcom/example/petstore/SecretString;
+com/example/petstore/auth/oauth/OAuth2Token: public final fun getScopes ()Ljava/util/List;
+com/example/petstore/auth/oauth/OAuth2Token: public fun <init> (Lcom/example/petstore/SecretString;Lcom/example/petstore/SecretString;Lkotlin/time/Instant;Ljava/util/List;)V
+com/example/petstore/auth/oauth/OAuth2Token: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/auth/oauth/OAuth2Token: public fun hashCode ()I
+com/example/petstore/auth/oauth/OAuth2Token: public fun toString ()Ljava/lang/String;
 com/example/petstore/auth/oauth/OAuth2TokenManager: public final fun exchange (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/auth/oauth/OAuth2TokenManager: public final fun forScopes (Ljava/util/Collection;)Lcom/example/petstore/auth/oauth/OAuth2TokenManager;
 com/example/petstore/auth/oauth/OAuth2TokenManager: public final fun getAccessToken (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/auth/oauth/OAuth2TokenManager: public final fun getRefreshToken ()Ljava/lang/String;
 com/example/petstore/auth/oauth/OAuth2TokenManager: public final fun invalidateAccessToken ()V
 com/example/petstore/auth/oauth/OAuth2TokenManager: public final fun invalidateRefusedToken (Ljava/lang/String;)V
+com/example/petstore/auth/oauth/OAuth2TokenManager: public final fun restoreToken (Lcom/example/petstore/auth/oauth/OAuth2Token;)V
+com/example/petstore/auth/oauth/OAuth2TokenManager: public final fun revokeToken (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/auth/oauth/OAuth2TokenManager: public final fun setAccessToken (Ljava/lang/String;)V
+com/example/petstore/auth/oauth/OAuth2TokenManager: public final fun setTokenListener (Lkotlin/jvm/functions/Function2;)V
+com/example/petstore/auth/oauth/OAuth2TokenManager: public final fun setTokenParams (Ljava/util/Map;)V
 com/example/petstore/auth/oauth/OAuth2TokenManager: public final fun stop ()V
 com/example/petstore/auth/oauth/OAuth2TokenManager: public fun <init> ()V
 com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public final fun buildAuthorizationUrl (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public final fun exchangeCode (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public final fun restoreToken (Lcom/example/petstore/auth/oauth/OAuth2Token;)V
+com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public final fun revokeToken (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public final fun setTokenListener (Lkotlin/jvm/functions/Function2;)V
+com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public final fun setTokenParams (Ljava/util/Map;)V
 com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
 com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public fun getAuthHeaders (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public fun getCookieParams ()Ljava/util/Map;
@@ -6204,6 +6242,7 @@ public final class com/example/petstore/auth/oauth/LegacyAuthPasswordAuthenticat
 public final class com/example/petstore/auth/oauth/MachineAuthClientCredentialsAuthenticator : com/example/petstore/auth/oauth/OAuth2ClientCredentialsAuthenticator
 public final class com/example/petstore/auth/oauth/MachineAuthClientCredentialsAuthenticator$Companion
 public final class com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator$DeviceAuthorization
+public final class com/example/petstore/auth/oauth/OAuth2Token
 public final class com/example/petstore/auth/oauth/OAuth2TokenManager
 public final class com/example/petstore/auth/oauth/PartnerAuthClientCredentialsAuthenticator : com/example/petstore/auth/oauth/OAuth2ClientCredentialsAuthenticator
 public final class com/example/petstore/auth/oauth/PkceAuthAuthorizationCodeAuthenticator : com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator

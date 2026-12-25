@@ -144,13 +144,15 @@ public final class {{clientClassName}}: {{swiftClient.protocolNames}}, Sendable 
     ///   - method: One of `{{{undocumented.methodList}}}`, in any case; it is sent in upper case.
     ///   - path: A path that starts with `/`, which is joined to the base URL, or an
     ///     absolute `http://` or `https://` URL, which is used as it is. It is sent as
-    ///     written; a `?` in it starts the query and `query` is appended with `&`.
+    ///     written; a `?` in it starts the query and `query` is appended with `&`. An
+    ///     absolute URL gets the credential of the client only when its scheme, host and
+    ///     port are those of the base URL or of an origin in `credentialOrigins`.
     ///   - query: Query parameters, sent in key order: a string, number or boolean
     ///     value, or a list of them whose key repeats; a null value is left out.
     ///   - headers: Request headers, which replace a default header of the same name.
     ///   - body: Any JSON value, sent as `application/json` unless `headers` sets
     ///     its own content type; nil or null sends no body.
-    ///   - options: Per-call `timeout` and `maxRetries`.
+    ///   - options: Per-call `timeout`, `maxRetries` and `credentialOrigins`.
     /// - Returns: The status code, headers and raw body of the response, and as `data`
     ///   its decoded JSON when the response is JSON with a body; otherwise `data` is nil.
     /// - Throws: ``ConfigurationException`` for a method or path that is refused before

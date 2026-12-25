@@ -601,6 +601,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             filePlan.add("build_gradle.mustache", "", "build.gradle.kts");
             filePlan.add("settings_gradle.mustache", "", "settings.gradle.kts");
             filePlan.add("gradle_properties.mustache", "", "gradle.properties");
+            // The jvmMain resources end up in the jar, where the Android build tools look for the rules.
+            filePlan.add("proguard_rules.mustache",
+                    Path.of("src", "jvmMain", "resources", "META-INF", "proguard").toString(), pkg + ".pro");
             filePlan.add("authenticator.mustache", Path.of(invokerFolder, "auth").toString(), "Authenticator.kt");
             filePlan.add("makefile.mustache", "", "Makefile");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");

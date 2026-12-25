@@ -1,0 +1,39 @@
+{{>api_info}}
+
+package {{invokerPackage}}.auth.oauth;
+
+import {{invokerPackage}}.{{secretTypeName}};
+import java.time.Instant;
+import java.util.List;
+import javax.annotation.Nullable;
+
+/**
+ * One token an OAuth2 or OpenID Connect authenticator holds, in a form that can be saved and handed
+ * to {@code restoreToken} in a later process. Read the two secrets with {@code expose()}; every
+ * other form of them is redacted.
+ *
+ * @param accessToken  the access token; an empty one makes the next call refresh
+ * @param refreshToken the refresh token, or {@code null} when the server sent none
+ * @param expiresAt    when the SDK asks for a new token, a little before the server ends this one,
+ *     or {@code null} when the server gave no lifetime
+ * @param scopes       the scope set of an operation the token was requested for, empty for a token of
+ *     the scopes the authenticator was configured with
+ */
+public record OAuth2Token(
+        {{secretTypeName}} accessToken,
+        @Nullable {{secretTypeName}} refreshToken,
+        @Nullable Instant expiresAt,
+        List<String> scopes) {
+
+    /**
+     * Creates a token.
+     *
+     * @param accessToken  the access token
+     * @param refreshToken the refresh token, or {@code null}
+     * @param expiresAt    when to ask for a new token, or {@code null}
+     * @param scopes       the scope set, or an empty list
+     */
+    public OAuth2Token {
+        scopes = List.copyOf(scopes);
+    }
+}

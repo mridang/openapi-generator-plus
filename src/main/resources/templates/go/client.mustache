@@ -139,7 +139,9 @@ func (c *{{clientClassName}}) {{classname}}() {{apiInterfaceName}} {
 // The method is one of {{{undocumented.methodList}}}, in any case. The path
 // either starts with "/" and is joined to the base URL, or is an absolute http
 // or https URL; it is sent as written, a "?" in it starts the query and query
-// is appended after it with "&". A query value is a string, a number, a boolean
+// is appended after it with "&". An absolute URL gets the credential of the
+// client only when its scheme, host and port are those of the base URL or of an
+// origin given with WithCredentialOrigins. A query value is a string, a number, a boolean
 // or a list of those (the key repeats); a nil value is left out; the keys are
 // sent in sorted order. headers win over the default headers. The body is any
 // JSON value, sent as application/json unless headers set a content type; a nil
