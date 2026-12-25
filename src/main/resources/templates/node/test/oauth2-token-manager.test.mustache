@@ -1522,11 +1522,18 @@ describe('OAuth2TokenManager saved tokens and revocation', () => {
     expect(await manager.getAccessToken(tokenUrl, grant)).toBe('tok2');
     expect(client.callCount).toBe(1);
 
+    /* A call that joined the request uses the token: the error belongs to the call that sent it. */
+    manager.invalidateAccessToken();
+    client.responseBody = '{"access_token":"tok2","expires_in":0}';
+    const both = await Promise.allSettled([manager.getAccessToken(tokenUrl, grant), manager.getAccessToken(tokenUrl, grant)]);
+    expect(both).toEqual([{ status: 'rejected', reason: failure }, { status: 'fulfilled', value: 'tok2' }]);
+    expect(client.callCount).toBe(2);
+
     /* A code exchange keeps its new session too. */
     client.responseBody = '{"access_token":"tok3","expires_in":3600}';
     await expect(manager.exchange(tokenUrl, { grant_type: 'authorization_code' })).rejects.toBe(failure);
     expect(await manager.getAccessToken(tokenUrl, grant)).toBe('tok3');
-    expect(client.callCount).toBe(2);
+    expect(client.callCount).toBe(3);
   });
 
   // bhv: authoauthtwotokenmgr954
@@ -1577,6 +1584,71 @@ describe('OAuth2TokenManager saved tokens and revocation', () => {
     await last.revokeToken(revocationUrl);
     expect(client.lastBody).toBe('token=tok1&token_type_hint=access_token');
     expect(client.callCount).toBe(2);
+  });
+
+  /* Holds each request until the test answers it, so that a test can act while one is in flight. */
+  const pausedClient = (): { bodies: string[]; answer: Array<(status: number, body: string) => void> } => {
+    const bodies: string[] = [];
+    const answer: Array<(status: number, body: string) => void> = [];
+    manager.setApiClient({
+      clock,
+      sendRequest: (_method: string, _url: string, _headers: Record<string, string>, body: string) => {
+        bodies.push(body);
+        return new Promise<ApiHttpResponse>((resolve) => {
+          answer.push((statusCode, text) => resolve({ statusCode, body: text, headers: new ResponseHeaders({}) }));
+        });
+      }
+    } as unknown as ApiClient);
+    return { bodies, answer };
+  };
+
+  // bhv: authoauthtwotokenmgr956
+  test('a token restored while a token request is in flight is the session that is kept and the answer of that request does not replace it', async () => {
+    const paused = pausedClient();
+    const told: string[] = [];
+    manager.setTokenListener((token) => {
+      told.push(token.accessToken.{{secretAccessor}}());
+    });
+    const running: Array<[() => Promise<unknown>, number, string]> = [
+      [() => manager.getAccessToken(tokenUrl, grant), 200, '{"access_token":"late","refresh_token":"late-refresh"}'],
+      [() => manager.exchange(tokenUrl, { grant_type: 'authorization_code' }), 200, '{"access_token":"late","refresh_token":"late-refresh"}'],
+      [() => manager.exchange(tokenUrl, { grant_type: 'authorization_code' }), 400, '{"error":"invalid_grant"}'],
+      [() => manager.revokeToken(revocationUrl), 200, '']
+    ];
+    for (const [index, [start, status, body]] of running.entries()) {
+      manager.invalidateAccessToken();
+      if (index === 3) {
+        manager.setAccessToken('old');
+      }
+      const request = start().catch((e: unknown) => e);
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(paused.answer).toHaveLength(index + 1);
+      manager.restoreToken({ accessToken: secret(`restored-${index}`) });
+      paused.answer[index]!(status, body);
+      await request;
+
+      expect(await manager.getAccessToken(tokenUrl, grant)).toBe(`restored-${index}`);
+      expect(manager.getRefreshToken()).toBeNull();
+      expect(manager.isExchanged()).toBe(true);
+    }
+    expect(told).toEqual([]);
+  });
+
+  // bhv: authoauthtwotokenmgr957
+  test('a call that waited for a revocation does not refresh with the revoked refresh token', async () => {
+    const paused = pausedClient();
+    manager.restoreToken({ accessToken: secret(''), refreshToken: secret('revoked') });
+    const revocation = manager.revokeToken(revocationUrl);
+    /* The params hold the refresh token as it was before the revocation. */
+    const call = manager.getAccessToken(tokenUrl, { grant_type: 'refresh_token', refresh_token: 'revoked' }).catch((e: unknown) => e);
+    await new Promise((resolve) => setImmediate(resolve));
+    paused.answer[0]!(200, '');
+    await revocation;
+    const error = await call;
+
+    expect((error as Error).constructor).toBe(OAuth2TokenException);
+    expect((error as Error).message).toBe('The access token has expired and no refresh token is held');
+    expect(paused.bodies).toEqual(['token=revoked&token_type_hint=refresh_token']);
   });
 });
 
