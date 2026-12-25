@@ -10,7 +10,6 @@ import {{invokerPackage}}.SystemClock
 import {{invokerPackage}}.ApiHttpResponse
 import {{invokerPackage}}.errors.{{rootErrorClassName}}
 import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.math.floor
@@ -332,7 +331,7 @@ class OAuth2TokenManager {
          * unreserved set (A-Za-z0-9-._~) — so normalise both ('*' -> %2A,
          * %7E -> '~') to emit byte-identical output across every SDK. */
         fun formEncode(s: String): String =
-            URLEncoder.encode(s, StandardCharsets.UTF_8)
+            URLEncoder.encode(s, "UTF-8")
                 .replace("*", "%2A")
                 .replace("%7E", "~")
 

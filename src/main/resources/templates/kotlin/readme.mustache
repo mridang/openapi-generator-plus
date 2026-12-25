@@ -559,6 +559,13 @@ default `ProxySelector`, so `http.proxyHost` and the system proxy settings apply
 offers no way to ask for a direct connection, so the SDKs' rule that ambient proxy settings
 are ignored cannot hold here; set a `ProxySelector` of your own if you need to override it.
 
+**Android.**
+
+The SDK runs on Android 8.0 (API level 26) and newer; add the dependency as in any Gradle
+project, and the `INTERNET` permission to the manifest. Older versions lack `java.time`.
+The jar ships its own rules for R8 and ProGuard in `META-INF/proguard`, which the Android
+Gradle plugin applies to a minified build, so an app needs no keep rule for the SDK.
+
 ## Caveats
 
 ### Decimal precision

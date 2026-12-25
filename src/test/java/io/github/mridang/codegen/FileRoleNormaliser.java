@@ -378,6 +378,10 @@ final class FileRoleNormaliser {
     manifest("kotlin", "settings.gradle.kts", "gradle settings");
     manifest("kotlin", "gradle.properties", "gradle properties");
     manifest("kotlin", "detekt.yml", "detekt lint configuration");
+    manifest(
+        "kotlin",
+        "src/jvmMain/resources/META-INF/proguard/com.example.petstore.pro",
+        "rules R8 and ProGuard read from the jar");
     manifest("node", ".prettierignore", "prettier ignore rules");
     manifest("node", ".prettierrc.json", "prettier configuration");
     manifest("node", "eslint.config.js", "eslint configuration");

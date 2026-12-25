@@ -45,6 +45,11 @@ compression = [
 opentelemetry = [
     "opentelemetry-api>=1.20.0",
 ]
+# The transport that sends on the event loop (TransportOptions.async_transport) is
+# OPTIONAL and built on httpx; the default transport needs urllib3 only.
+httpx = [
+    "httpx>=0.28.0,<1",
+]
 
 [dependency-groups]
 dev = [
@@ -56,6 +61,8 @@ dev = [
     # exercises the br/zstd decompression paths (they are optional at runtime).
     "brotli>=1.0.0",
     "zstandard>=0.23.0",
+    # The optional httpx extra, for the type check and the tests of the async transport.
+    "httpx>=0.28.0,<1",
     "mypy>=1,<3",
     "ruff>=0.15,<0.16",
 {{#decided.clientWhen.generateTests}}

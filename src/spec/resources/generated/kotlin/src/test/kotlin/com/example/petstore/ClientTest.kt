@@ -585,6 +585,26 @@ class ClientTest {
     }
 
     @Test
+    @Tag("langkotlin062")
+    @DisplayName("the artifact ships shrinker rules for every member the serializer reads by name")
+    fun theArtifactShipsShrinkerRulesForEveryMemberTheSerializerReadsByName() {
+        val rules =
+            Client::class.java
+                .getResource("/META-INF/proguard/com.example.petstore.pro")!!
+                .readText()
+        assertTrue(rules.contains("-keepclassmembers class com.example.petstore.models.** {"), rules)
+        assertTrue(rules.contains("-keepattributes Signature"), rules)
+        listOf(
+            "getActualInstance",
+            "getMatchedInstances",
+            "getAdditionalProperties",
+            "ADDITIONAL_PROPERTIES_NULLABLE",
+            "getValue",
+            "component*",
+        ).forEach { member -> assertTrue(rules.contains(" *** $member"), "no rule for $member") }
+    }
+
+    @Test
     @Tag("config025")
     @DisplayName("an empty base URL or token environment value counts as unset and fails naming it")
     fun anEmptyBaseURLOrTokenEnvironmentValueCountsAsUnsetAndFailsNamingIt() {

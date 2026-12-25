@@ -43,9 +43,11 @@ A `prefixItems` tuple (for example `GeoPoint`, a number, a number and a string) 
 
 Runtime dependencies are `urllib3` (2.8 or newer, below 3) and `pydantic` (2.11 or newer, below 3). The HTTP transport is a synchronous urllib3 `PoolManager`, called from the async API through `asyncio.to_thread`.
 
+The async transport is an optional extra: `pip install <project-name>[httpx]` installs `httpx` (0.28 or newer, below 1). Only `<package>/_httpx_api_client.py` imports it, and only when `TransportOptions.async_transport` is on; see [Async transport](#async-transport).
+
 Response decompression for `br` and `zstd` is an optional extra: `pip install <project-name>[compression]` installs `brotli` (1.0.0 or newer) and `zstandard` (0.23.0 or newer). The client imports them inside `try`/`except ImportError` and offers a codec in `Accept-Encoding` only when its package is installed. Without them the client still handles gzip and deflate.
 
-The OpenTelemetry call hook is a second optional extra: `pip install <project-name>[opentelemetry]` installs `opentelemetry-api` (1.20.0 or newer), the API package only and never the SDK. The core package never imports it; only `<package>/opentelemetry_call_hook.py` does, so importing the client works without it.
+The OpenTelemetry call hook is another optional extra: `pip install <project-name>[opentelemetry]` installs `opentelemetry-api` (1.20.0 or newer), the API package only and never the SDK. The core package never imports it; only `<package>/opentelemetry_call_hook.py` does, so importing the client works without it.
 
 The development group in the manifest adds pytest, `pytest-asyncio`, mypy, ruff, sphinx, `pip-audit` (run by `make audit`, D181), the test containers library and `docker`, which the test bootstrap imports itself. These are not needed at runtime.
 
@@ -125,6 +127,22 @@ HTTP Digest (D192): a `type: http, scheme: digest` scheme gets a `DigestAuthenti
 Ordered multipart bodies (OpenAPI 3.2, D287). A multipart request body whose schema is an array, or that declares `itemSchema`, takes one ordered `list` argument typed by the item schema, with no wrapper type. Part `i` is sent with the Content-Type and headers of `prefixEncoding[i]`, and every later part with `itemEncoding`. A part has no `name` in its Content-Disposition. An encoding one level inside a part is supported: the part is sent as a multipart body of its own, a named body as its JSON form with each property under its declared encoding and a positional body as an ordered list, and a binary property of a named nested body is sent as base64 text in that JSON form.
 
 A multipart part whose Encoding Object lists several content types or a range takes an optional `<part>_content_type` argument on its Options object, checked against that list before anything is sent (D297). A multipart part header whose value the document does not fix takes an optional `<part>_<header>` argument, such as `note_x_note_id`, sent after the fixed headers when set and refused with `SerializationException` when it holds a line break or other control character (D298).
+
+## Async transport
+
+The operations are `async`, and by default each one is sent with urllib3 on a worker thread. `TransportOptions.builder().async_transport(True)` sends them on the event loop with httpx instead ([D982](../decisions.md#d982-python-can-send-on-the-event-loop-with-httpx)). It is off by default, so the SDK needs nothing but urllib3 and pydantic.
+
+```python
+options = TransportOptions.builder().async_transport(True).build()
+client = Client.with_token("https://api.example.com", "token", options)
+```
+
+- **What it changes.** A call that waits holds no thread. On a machine with 4 cores, 300 calls of half a second each took 19 seconds with the default transport and 1.1 seconds with this one.
+- **What stays.** The operations, their options, the errors, the retries, the redirect rules, the timeouts, cancellation, the streams and the bytes on the wire. `DefaultApiClient` holds the rules of a call as steps, and each transport only performs them. HTTP/2 is off in both.
+- **Event loops.** A connection belongs to the loop that opened it. One client can be used from several loops, each with its own connections. Close the client while its loop still runs, so put `with` inside the coroutine you pass to `asyncio.run` and not around it. After the loop has ended, the sockets are closed when Python frees them, and it can report them as unclosed.
+- **Limits.** The number of connections in use has none, so bound your own concurrency when the server needs it. Up to 100 idle connections are kept for each loop.
+- **Worker threads that remain.** `get_auth_headers` of an authenticator, which may fetch a token with urllib3, the reads of a file or stream request body, and the decoding of a response body over 64 KiB.
+- **Refused.** `pool_manager` together with `async_transport` is a `ValueError`, and `async_transport` without httpx is an `ImportError` that names the extra. Both are raised when the client is built.
 
 ## Recipes
 
@@ -210,7 +228,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - Model names: a schema key is named by the shared rule in all twelve SDKs: the whole key in PascalCase, accents removed, `Model` and a hash when no letter or digit is left, and at most 128 characters (D296, [comparison](../comparisons/model-names.md)).
 - The OpenTelemetry hook takes no clock argument: it records the outcome's `duration`, which follows the clock passed to the client.
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
-- The transport is urllib3, not httpx. A session decision named httpx, but the generated code, its dependencies and its tests use urllib3. The generated `Client` does not yet forward a transport; only `DefaultApiClient` accepts one.
+- With the default transport a call occupies a worker thread of the event loop until its response is read, so at most `min(32, cores + 4)` calls run at once and the others wait. Turn on `async_transport` for more ([Async transport](#async-transport), D982).
 - A JSON, text or form request body and a JSON, text or form response body are held in memory. A binary, JSON Lines, JSON text sequence or server-sent events response is a stream, and a raw binary request body is sent from a `BodySource` as it is read; a multipart body streams its file parts (see Uploads).
 - Constructors accept the attribute name, but mypy reports `Metadata(created_at=...)` because pydantic types `__init__` by alias.
 - Retry is not built in. SOCKS proxies are rejected at construction, and proxy environment variables are ignored on purpose; only `TransportOptions.proxy` is used.

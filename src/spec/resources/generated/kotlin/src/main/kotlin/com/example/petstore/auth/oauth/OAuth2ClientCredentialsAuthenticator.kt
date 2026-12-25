@@ -92,12 +92,12 @@ open class OAuth2ClientCredentialsAuthenticator(
             // emits byte-identical credentials (space stays '+' for the form).
             val encodedId =
                 java.net.URLEncoder
-                    .encode(clientId, Charsets.UTF_8)
+                    .encode(clientId, "UTF-8")
                     .replace("*", "%2A")
                     .replace("%7E", "~")
             val encodedSecret =
                 java.net.URLEncoder
-                    .encode(clientSecret, Charsets.UTF_8)
+                    .encode(clientSecret, "UTF-8")
                     .replace("*", "%2A")
                     .replace("%7E", "~")
             val credentials =

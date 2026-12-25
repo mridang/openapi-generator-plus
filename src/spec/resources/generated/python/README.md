@@ -527,7 +527,7 @@ The SDK writes no log lines. To log requests, pass your own `urllib3.PoolManager
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
 
-`TransportOptions.builder()` sets `timeout` (milliseconds, one end-to-end budget across redirects and retries; `None` or at least 1), `proxy`, `verify_ssl`, `ca_cert_path`, `follow_redirects`, `max_redirects`, `user_agent`, `default_headers`, `inject_request_id`, `max_retries`, `idle_timeout` and `max_response_bytes`. The proxy is exactly what you configure: `HTTP_PROXY` and `NO_PROXY` are ignored.
+`TransportOptions.builder()` sets `timeout` (milliseconds, one end-to-end budget across redirects and retries; `None` or at least 1), `proxy`, `verify_ssl`, `ca_cert_path`, `follow_redirects`, `max_redirects`, `user_agent`, `default_headers`, `inject_request_id`, `max_retries`, `idle_timeout`, `max_response_bytes` and `async_transport`. The proxy is exactly what you configure: `HTTP_PROXY` and `NO_PROXY` are ignored.
 
 ### Versioning
 
@@ -608,6 +608,24 @@ Fails when a dependency has a known vulnerability (`pip-audit --skip-editable`, 
 matching the strict-type-coercion contract of the other SDKs.
 `AwareDatetime` rejects naive datetimes — RFC 3339 mandates a timezone
 offset.
+
+**Async transport.** By default a call is sent with urllib3 on a worker thread, so the thread
+pool of the event loop bounds how many calls run at once. For many calls at the same time,
+install the `httpx` extra (`pip install "petstore-client[httpx]"`) and turn on `async_transport`,
+which sends on the event loop itself. Everything else of the SDK stays the same.
+
+```python statements
+from petstore_client.client import Client
+from petstore_client.transport_options import TransportOptions
+
+options = TransportOptions.builder().async_transport(True).build()
+client = Client.with_token("https://api.example.com", "my-token", options)
+```
+
+A connection belongs to the event loop that opened it, so open and close the client inside that
+loop: `with` goes inside the coroutine you pass to `asyncio.run`, not around the call.
+`async_transport` cannot be combined with your own `pool_manager`. Token requests of an OAuth
+authenticator still use urllib3 on a worker thread.
 
 ## Caveats
 

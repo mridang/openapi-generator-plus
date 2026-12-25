@@ -286,6 +286,11 @@ class GeneratedFileLayoutTest {
           "the optional OpenTelemetry adapter, shipped only where the language has a stable API package");
     }
     allow(ALLOWED_EXTRA, "go", "otelhook", "the optional OpenTelemetry adapter, its own Go package");
+    allow(
+        ALLOWED_EXTRA,
+        "python",
+        "httpxapiclient",
+        "the optional transport that sends on the event loop; the other SDKs already send without a thread per call, or block by design (D982)");
     for (String language :
         Arrays.asList("dart", "elixir", "go", "java", "kotlin", "node", "python", "rust")) {
       allow(
