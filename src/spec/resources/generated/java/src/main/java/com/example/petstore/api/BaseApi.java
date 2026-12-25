@@ -891,12 +891,13 @@ public abstract class BaseApi {
      * stays at home when the URL has another origin than the base URL.
      */
     DescribedCall located(String baseUrl) {
+      /* A fragment is never sent, and a query appended after it would be lost. */
       return requestUrl == null
           ? this
           : new DescribedCall(
               operationId,
               method,
-              requestUrl,
+              requestUrl.split("#", 2)[0],
               Map.of(),
               headerParams,
               body,
@@ -1015,16 +1016,20 @@ public abstract class BaseApi {
 
   /**
    * The request that a call would send first, without sending it and without starting the call hook
-   * (D964).
+   * (D964). An event stream has the headers of its first connection, the last event id of {@code
+   * streamOptions} included.
    */
-  BuiltRequest buildRequest(DescribedCall call) {
+  BuiltRequest buildRequest(DescribedCall call, @Nullable StreamOptions streamOptions) {
     DescribedCall located = call.located(config.getBaseUrl());
-    OutgoingRequest request =
-        prepareCall(
-            located,
-            located.accepts().contains("text/event-stream")
-                ? eventStreamHeaders(located)
-                : located.headerParams());
+    Map<String, String> headerParams = located.headerParams();
+    if (located.accepts().contains("text/event-stream")) {
+      headerParams = eventStreamHeaders(located);
+      String lastEventId = streamOptions == null ? null : streamOptions.getLastEventId();
+      if (lastEventId != null && !lastEventId.isEmpty()) {
+        headerParams.put("Last-Event-ID", lastEventId);
+      }
+    }
+    OutgoingRequest request = prepareCall(located, headerParams);
     encodeBody(request);
     return new BuiltRequest(request.method, request.url, request.headers, request.body);
   }

@@ -470,5 +470,6 @@ template java/models/exclusive_typed_return.mustache
 template java/built_request.mustache
 template java/api/api_request.mustache
 template java/api/api_request_interface.mustache
+template java/api/api_stream_request_interface.mustache
 template java/api/api_streaming_response.mustache
 template java/api/api_streaming_response_interface.mustache

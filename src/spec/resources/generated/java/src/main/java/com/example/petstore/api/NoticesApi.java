@@ -143,7 +143,7 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
 
   @Override
   public BuiltRequest acknowledgeNoticeAsRequest(@Nullable AcknowledgeNoticeOptions options) {
-    return buildRequest(acknowledgeNoticeDescribed(options));
+    return buildRequest(acknowledgeNoticeDescribed(options), null);
   }
 
   /* Checks the arguments of acknowledgeNotice and describes its call, for every method that sends or builds it. */
@@ -306,7 +306,7 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
       BodySource body,
       @Nullable AttachNoticeImageOptions options,
       @Nullable String requestContentType) {
-    return buildRequest(attachNoticeImageDescribed(body, options, requestContentType));
+    return buildRequest(attachNoticeImageDescribed(body, options, requestContentType), null);
   }
 
   /* Checks the arguments of attachNoticeImage and describes its call, for every method that sends or builds it. */

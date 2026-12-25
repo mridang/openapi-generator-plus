@@ -5,6 +5,7 @@ package {{invokerPackage}};
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import javax.annotation.Nullable;
 
 /**
@@ -21,17 +22,26 @@ import javax.annotation.Nullable;
  * @param url the full URL, the query included
  * @param headers the headers of the call, the credential included (read-only)
  * @param body the body as the transport takes it: the serialised text, its gzipped {@code byte[]}
- *     when request bodies are compressed, a {@link BodySource} for a binary body, the parts for a
- *     multipart body, whose file parts are {@link BodySource} values, or {@code null} for none
+ *     when request bodies are compressed, a {@link BodySource} for a binary or a multipart body, or
+ *     {@code null} for none
  */
 public record BuiltRequest(
         String method, String url, Map<String, String> headers, @Nullable Object body) {
 
     /**
-     * Creates a built request; the headers are copied.
+     * Creates a built request; the headers are copied. The parts of a multipart body are encoded into
+     * one {@link BodySource}, whose boundary is in the {@code Content-Type} header.
      */
     public BuiltRequest {
-        headers = Collections.unmodifiableMap(new LinkedHashMap<>(headers));
+        Map<String, String> finished = new LinkedHashMap<>(headers);
+        if (body instanceof Map<?, ?> || body instanceof ObjectSerializer.OrderedParts) {
+            String boundary = UUID.randomUUID().toString();
+            String subtype = DefaultApiClient.multipartSubtype(headers);
+            finished.keySet().removeIf("Content-Type"::equalsIgnoreCase);
+            finished.put("Content-Type", "multipart/" + subtype + "; boundary=" + boundary);
+            body = DefaultApiClient.multipartSource(body, boundary);
+        }
+        headers = Collections.unmodifiableMap(finished);
     }
 
     /**

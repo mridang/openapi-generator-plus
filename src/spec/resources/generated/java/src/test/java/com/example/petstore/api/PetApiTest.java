@@ -3344,6 +3344,10 @@ class PetApiTest {
         Map.of("petStoreBearer", new PetStoreBearerAuthenticator(server.url, "t0")));
   }
 
+  private static String boundaryOf(PetExchange request) {
+    return request.header("Content-Type").split("boundary=", 2)[1];
+  }
+
   private static Pet tom() {
     return Pet.builder().name("tom").photoUrls(Set.of()).build();
   }
@@ -3403,7 +3407,7 @@ class PetApiTest {
           petApi.getPetById(
               1L,
               new GetPetByIdOptions()
-                  .requestUrl(server.url + "/saved/link?token=a%2Fb")
+                  .requestUrl(server.url + "/saved/link?token=a%2Fb#part")
                   .rawQuery("extra=1"));
       assertThat(pet.name).isEqualTo("rex");
       assertThat(server.seen.get(0).line()).isEqualTo("GET /saved/link?token=a%2Fb&extra=1");
@@ -3608,6 +3612,45 @@ class PetApiTest {
           .isInstanceOf(IllegalArgumentException.class);
     }
 
+    /* A multipart body is one finished source: the four values make the same bytes on the wire,
+     * under the boundary that the headers name, as often as every file part can be read. */
+    BodySource file =
+        BodySource.of("data".getBytes(StandardCharsets.UTF_8)).withFilename("invoice.pdf");
+    try (PetRecorder server = new PetRecorder();
+        DefaultApiClient client = new DefaultApiClient()) {
+      PetApi petApi = controlledApi(server, Map.of());
+      AttachPetFilesOptions form = new AttachPetFilesOptions(file).caption("hello");
+      com.example.petstore.BuiltRequest built = petApi.attachPetFilesAsRequest(1L, form);
+      assertThat(server.seen).isEmpty();
+      String contentType = built.headers().get("Content-Type");
+      assertThat(contentType).startsWith("multipart/mixed; boundary=");
+      BodySource body = (BodySource) built.body();
+      String encoded = new String(body.open().readAllBytes(), StandardCharsets.UTF_8);
+      assertThat(body.length()).hasValue(encoded.length());
+      assertThat(encoded)
+          .contains("filename=\"invoice.pdf\"\r\nContent-Type: application/pdf\r\n\r\ndata\r\n");
+
+      client.sendRequest(built.method(), built.url(), built.headers(), built.body());
+      petApi.attachPetFiles(1L, form);
+      PetExchange first = server.seen.get(0);
+      PetExchange second = server.seen.get(1);
+      assertThat(first.body()).isEqualTo(encoded);
+      assertThat(first.header("Content-Type")).isEqualTo(contentType);
+      assertThat(first.header("Content-Length")).isEqualTo(second.header("Content-Length"));
+      assertThat(second.body().replace(boundaryOf(second), boundaryOf(first))).isEqualTo(encoded);
+
+      com.example.petstore.BuiltRequest once =
+          petApi.attachPetFilesAsRequest(
+              1L,
+              new AttachPetFilesOptions(
+                  BodySource.once(new ByteArrayInputStream(new byte[] {'x'}))));
+      BodySource single = (BodySource) once.body();
+      assertThat(single.isReplayable()).isFalse();
+      client.sendRequest(once.method(), once.url(), once.headers(), once.body());
+      assertThat(server.seen.get(2).body()).contains("\r\n\r\nx\r\n").endsWith("--\r\n");
+      assertThatThrownBy(single::open).isInstanceOf(IllegalStateException.class);
+    }
+
     /* The attempt number and the compression are in place, and so are the headers of an event stream. */
     TransportOptions transport =
         TransportOptions.builder().attemptHeader("X-Attempt-Number").compressRequests(true).build();
@@ -3622,6 +3665,20 @@ class PetApiTest {
                   .readAllBytes())
           .asString(StandardCharsets.UTF_8)
           .contains("\"name\":\"tom\"");
+
+      StoreApi store = new StoreApi(client, config);
+      assertThat(
+              store
+                  .watchNoticesStreamAsRequest(
+                      null, new com.example.petstore.StreamOptions().lastEventId("e7"))
+                  .headers())
+          .containsEntry("Accept", "text/event-stream")
+          .containsEntry("Cache-Control", "no-cache")
+          .containsEntry("Accept-Encoding", "identity")
+          .containsEntry("Last-Event-ID", "e7");
+      assertThat(store.watchNoticesStreamAsRequest(null).headers())
+          .containsEntry("Cache-Control", "no-cache")
+          .doesNotContainKey("Last-Event-ID");
     }
   }
 

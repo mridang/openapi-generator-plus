@@ -354,7 +354,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest auditShelvesAsRequest(@Nullable AuditShelvesOptions options) {
-    return buildRequest(auditShelvesDescribed(options));
+    return buildRequest(auditShelvesDescribed(options), null);
   }
 
   /* Checks the arguments of auditShelves and describes its call, for every method that sends or builds it. */
@@ -453,7 +453,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest auditr153AsRequest(@Nullable AUDITR153Options options) {
-    return buildRequest(auditr153Described(options));
+    return buildRequest(auditr153Described(options), null);
   }
 
   /* Checks the arguments of auditr153 and describes its call, for every method that sends or builds it. */
@@ -565,7 +565,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest countShelvesAsRequest(@Nullable CountShelvesOptions options) {
-    return buildRequest(countShelvesDescribed(options));
+    return buildRequest(countShelvesDescribed(options), null);
   }
 
   /* Checks the arguments of countShelves and describes its call, for every method that sends or builds it. */
@@ -672,7 +672,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public BuiltRequest createAccountAsRequest(
       Account account, @Nullable CreateAccountOptions options) {
-    return buildRequest(createAccountDescribed(account, options));
+    return buildRequest(createAccountDescribed(account, options), null);
   }
 
   /* Checks the arguments of createAccount and describes its call, for every method that sends or builds it. */
@@ -791,7 +791,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest deleteOrderAsRequest(Long orderId, @Nullable DeleteOrderOptions options) {
-    return buildRequest(deleteOrderDescribed(orderId, options));
+    return buildRequest(deleteOrderDescribed(orderId, options), null);
   }
 
   /* Checks the arguments of deleteOrder and describes its call, for every method that sends or builds it. */
@@ -856,8 +856,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   @Override
-  public BuiltRequest exportOrderLinesStreamAsRequest(@Nullable ExportOrderLinesOptions options) {
-    return buildRequest(exportOrderLinesDescribed(options));
+  public BuiltRequest exportOrderLinesStreamAsRequest(
+      @Nullable ExportOrderLinesOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(exportOrderLinesDescribed(options), streamOptions);
   }
 
   /* Checks the arguments of exportOrderLines and describes its call, for every method that sends or builds it. */
@@ -912,8 +913,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   @Override
-  public BuiltRequest exportOrderPartsStreamAsRequest(@Nullable ExportOrderPartsOptions options) {
-    return buildRequest(exportOrderPartsDescribed(options));
+  public BuiltRequest exportOrderPartsStreamAsRequest(
+      @Nullable ExportOrderPartsOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(exportOrderPartsDescribed(options), streamOptions);
   }
 
   /* Checks the arguments of exportOrderParts and describes its call, for every method that sends or builds it. */
@@ -968,8 +970,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   @Override
-  public BuiltRequest exportOrdersStreamAsRequest(@Nullable ExportOrdersOptions options) {
-    return buildRequest(exportOrdersDescribed(options));
+  public BuiltRequest exportOrdersStreamAsRequest(
+      @Nullable ExportOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(exportOrdersDescribed(options), streamOptions);
   }
 
   /* Checks the arguments of exportOrders and describes its call, for every method that sends or builds it. */
@@ -1025,8 +1028,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest exportOrdersSequenceStreamAsRequest(
-      @Nullable ExportOrdersSequenceOptions options) {
-    return buildRequest(exportOrdersSequenceDescribed(options));
+      @Nullable ExportOrdersSequenceOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(exportOrdersSequenceDescribed(options), streamOptions);
   }
 
   /* Checks the arguments of exportOrdersSequence and describes its call, for every method that sends or builds it. */
@@ -1123,7 +1126,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest followOrdersAsRequest(@Nullable FollowOrdersOptions options) {
-    return buildRequest(followOrdersDescribed(options));
+    return buildRequest(followOrdersDescribed(options), null);
   }
 
   /* Checks the arguments of followOrders and describes its call, for every method that sends or builds it. */
@@ -1183,8 +1186,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   @Override
-  public BuiltRequest followOrdersStreamAsRequest(@Nullable FollowOrdersOptions options) {
-    return buildRequest(followOrdersStreamDescribed(options));
+  public BuiltRequest followOrdersStreamAsRequest(
+      @Nullable FollowOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(followOrdersStreamDescribed(options), streamOptions);
   }
 
   /* Checks the arguments of followOrders and describes its call, for every method that sends or builds it. */
@@ -1282,7 +1286,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getAuditTrailAsRequest(@Nullable GetAuditTrailOptions options) {
-    return buildRequest(getAuditTrailDescribed(options));
+    return buildRequest(getAuditTrailDescribed(options), null);
   }
 
   /* Checks the arguments of getAuditTrail and describes its call, for every method that sends or builds it. */
@@ -1390,7 +1394,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public BuiltRequest getBySwatchAsRequest(
       Swatch pathSwatch, @Nullable GetBySwatchOptions options) {
-    return buildRequest(getBySwatchDescribed(pathSwatch, options));
+    return buildRequest(getBySwatchDescribed(pathSwatch, options), null);
   }
 
   /* Checks the arguments of getBySwatch and describes its call, for every method that sends or builds it. */
@@ -1525,7 +1529,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getDefaultsAsRequest(@Nullable GetDefaultsOptions options) {
-    return buildRequest(getDefaultsDescribed(options));
+    return buildRequest(getDefaultsDescribed(options), null);
   }
 
   /* Checks the arguments of getDefaults and describes its call, for every method that sends or builds it. */
@@ -1626,7 +1630,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getDepartmentAsRequest(@Nullable GetDepartmentOptions options) {
-    return buildRequest(getDepartmentDescribed(options));
+    return buildRequest(getDepartmentDescribed(options), null);
   }
 
   /* Checks the arguments of getDepartment and describes its call, for every method that sends or builds it. */
@@ -1730,7 +1734,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getGroupedCategoriesAsRequest(@Nullable GetGroupedCategoriesOptions options) {
-    return buildRequest(getGroupedCategoriesDescribed(options));
+    return buildRequest(getGroupedCategoriesDescribed(options), null);
   }
 
   /* Checks the arguments of getGroupedCategories and describes its call, for every method that sends or builds it. */
@@ -1835,7 +1839,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getInventoryAsRequest(@Nullable GetInventoryOptions options) {
-    return buildRequest(getInventoryDescribed(options));
+    return buildRequest(getInventoryDescribed(options), null);
   }
 
   /* Checks the arguments of getInventory and describes its call, for every method that sends or builds it. */
@@ -1949,7 +1953,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public BuiltRequest getLedgerEntryAsRequest(
       String accountId, String pathParam, @Nullable GetLedgerEntryOptions options) {
-    return buildRequest(getLedgerEntryDescribed(accountId, pathParam, options));
+    return buildRequest(getLedgerEntryDescribed(accountId, pathParam, options), null);
   }
 
   /* Checks the arguments of getLedgerEntry and describes its call, for every method that sends or builds it. */
@@ -2080,7 +2084,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getMatrixAsRequest(@Nullable GetMatrixOptions options) {
-    return buildRequest(getMatrixDescribed(options));
+    return buildRequest(getMatrixDescribed(options), null);
   }
 
   /* Checks the arguments of getMatrix and describes its call, for every method that sends or builds it. */
@@ -2244,7 +2248,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public BuiltRequest getMemoAsRequest(
       String memoId, @Nullable GetMemoServer server, @Nullable GetMemoOptions options) {
-    return buildRequest(getMemoDescribed(memoId, server, options));
+    return buildRequest(getMemoDescribed(memoId, server, options), null);
   }
 
   /* Checks the arguments of getMemo and describes its call, for every method that sends or builds it. */
@@ -2365,7 +2369,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getNativeAmountAsRequest(@Nullable GetNativeAmountOptions options) {
-    return buildRequest(getNativeAmountDescribed(options));
+    return buildRequest(getNativeAmountDescribed(options), null);
   }
 
   /* Checks the arguments of getNativeAmount and describes its call, for every method that sends or builds it. */
@@ -2468,7 +2472,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getNativeValuesAsRequest(@Nullable GetNativeValuesOptions options) {
-    return buildRequest(getNativeValuesDescribed(options));
+    return buildRequest(getNativeValuesDescribed(options), null);
   }
 
   /* Checks the arguments of getNativeValues and describes its call, for every method that sends or builds it. */
@@ -2630,7 +2634,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getOrderByIdAsRequest(Long orderId, @Nullable GetOrderByIdOptions options) {
-    return buildRequest(getOrderByIdDescribed(orderId, options));
+    return buildRequest(getOrderByIdDescribed(orderId, options), null);
   }
 
   /* Checks the arguments of getOrderById and describes its call, for every method that sends or builds it. */
@@ -2718,7 +2722,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public BuiltRequest getOrderByTrackingIdAsRequest(
       UUID trackingId, GetOrderByTrackingIdOptions options) {
-    return buildRequest(getOrderByTrackingIdDescribed(trackingId, options));
+    return buildRequest(getOrderByTrackingIdDescribed(trackingId, options), null);
   }
 
   /* Checks the arguments of getOrderByTrackingId and describes its call, for every method that sends or builds it. */
@@ -2856,7 +2860,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getStockItemAsRequest(@Nullable GetStockItemOptions options) {
-    return buildRequest(getStockItemDescribed(options));
+    return buildRequest(getStockItemDescribed(options), null);
   }
 
   /* Checks the arguments of getStockItem and describes its call, for every method that sends or builds it. */
@@ -2965,7 +2969,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getSwatchAsRequest(@Nullable GetSwatchOptions options) {
-    return buildRequest(getSwatchDescribed(options));
+    return buildRequest(getSwatchDescribed(options), null);
   }
 
   /* Checks the arguments of getSwatch and describes its call, for every method that sends or builds it. */
@@ -3067,7 +3071,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getSwatchGroupsAsRequest(@Nullable GetSwatchGroupsOptions options) {
-    return buildRequest(getSwatchGroupsDescribed(options));
+    return buildRequest(getSwatchGroupsDescribed(options), null);
   }
 
   /* Checks the arguments of getSwatchGroups and describes its call, for every method that sends or builds it. */
@@ -3171,7 +3175,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getTimestampGroupsAsRequest(@Nullable GetTimestampGroupsOptions options) {
-    return buildRequest(getTimestampGroupsDescribed(options));
+    return buildRequest(getTimestampGroupsDescribed(options), null);
   }
 
   /* Checks the arguments of getTimestampGroups and describes its call, for every method that sends or builds it. */
@@ -3274,7 +3278,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getTreeAsRequest(@Nullable GetTreeOptions options) {
-    return buildRequest(getTreeDescribed(options));
+    return buildRequest(getTreeDescribed(options), null);
   }
 
   /* Checks the arguments of getTree and describes its call, for every method that sends or builds it. */
@@ -3351,7 +3355,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest getWorkspaceAsRequest(String quote, GetWorkspaceOptions options) {
-    return buildRequest(getWorkspaceDescribed(quote, options));
+    return buildRequest(getWorkspaceDescribed(quote, options), null);
   }
 
   /* Checks the arguments of getWorkspace and describes its call, for every method that sends or builds it. */
@@ -3481,7 +3485,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest headMemoAsRequest(String memoId, @Nullable HeadMemoOptions options) {
-    return buildRequest(headMemoDescribed(memoId, options));
+    return buildRequest(headMemoDescribed(memoId, options), null);
   }
 
   /* Checks the arguments of headMemo and describes its call, for every method that sends or builds it. */
@@ -3588,7 +3592,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest listNativeAmountsAsRequest(@Nullable ListNativeAmountsOptions options) {
-    return buildRequest(listNativeAmountsDescribed(options));
+    return buildRequest(listNativeAmountsDescribed(options), null);
   }
 
   /* Checks the arguments of listNativeAmounts and describes its call, for every method that sends or builds it. */
@@ -3661,7 +3665,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest lookupAccountAsRequest(LookupAccountOptions options) {
-    return buildRequest(lookupAccountDescribed(options));
+    return buildRequest(lookupAccountDescribed(options), null);
   }
 
   /* Checks the arguments of lookupAccount and describes its call, for every method that sends or builds it. */
@@ -3797,7 +3801,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest optionsMemoAsRequest(String memoId, @Nullable OptionsMemoOptions options) {
-    return buildRequest(optionsMemoDescribed(memoId, options));
+    return buildRequest(optionsMemoDescribed(memoId, options), null);
   }
 
   /* Checks the arguments of optionsMemo and describes its call, for every method that sends or builds it. */
@@ -3931,7 +3935,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public BuiltRequest patchMemoAsRequest(
       String memoId, Memo memo, @Nullable PatchMemoOptions options) {
-    return buildRequest(patchMemoDescribed(memoId, memo, options));
+    return buildRequest(patchMemoDescribed(memoId, memo, options), null);
   }
 
   /* Checks the arguments of patchMemo and describes its call, for every method that sends or builds it. */
@@ -4087,7 +4091,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public BuiltRequest placeOrderAsRequest(
       @Nullable Order order, @Nullable PlaceOrderOptions options) {
-    return buildRequest(placeOrderDescribed(order, options));
+    return buildRequest(placeOrderDescribed(order, options), null);
   }
 
   /* Checks the arguments of placeOrder and describes its call, for every method that sends or builds it. */
@@ -4161,7 +4165,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest planShelvesAsRequest(PlanShelvesOptions options) {
-    return buildRequest(planShelvesDescribed(options));
+    return buildRequest(planShelvesDescribed(options), null);
   }
 
   /* Checks the arguments of planShelves and describes its call, for every method that sends or builds it. */
@@ -4296,7 +4300,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest reserveStockAsRequest(@Nullable ReserveStockOptions options) {
-    return buildRequest(reserveStockDescribed(options));
+    return buildRequest(reserveStockDescribed(options), null);
   }
 
   /* Checks the arguments of reserveStock and describes its call, for every method that sends or builds it. */
@@ -4397,7 +4401,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest searchStoreAsRequest(@Nullable SearchStoreOptions options) {
-    return buildRequest(searchStoreDescribed(options));
+    return buildRequest(searchStoreDescribed(options), null);
   }
 
   /* Checks the arguments of searchStore and describes its call, for every method that sends or builds it. */
@@ -4523,7 +4527,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public BuiltRequest submitAllowanceAsRequest(
       Allowance allowance, @Nullable SubmitAllowanceOptions options) {
-    return buildRequest(submitAllowanceDescribed(allowance, options));
+    return buildRequest(submitAllowanceDescribed(allowance, options), null);
   }
 
   /* Checks the arguments of submitAllowance and describes its call, for every method that sends or builds it. */
@@ -4661,7 +4665,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public BuiltRequest submitTicketAsRequest(
       SubmitTicket submitTicket, @Nullable SubmitTicketOptions options) {
-    return buildRequest(submitTicketDescribed(submitTicket, options));
+    return buildRequest(submitTicketDescribed(submitTicket, options), null);
   }
 
   /* Checks the arguments of submitTicket and describes its call, for every method that sends or builds it. */
@@ -4792,7 +4796,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest submitTicket_0AsRequest(@Nullable SubmitTicket0Options options) {
-    return buildRequest(submitTicket_0Described(options));
+    return buildRequest(submitTicket_0Described(options), null);
   }
 
   /* Checks the arguments of submitTicket_0 and describes its call, for every method that sends or builds it. */
@@ -4895,7 +4899,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public BuiltRequest ticketsSettingsAsRequest(
       String ticketCode, @Nullable TicketsSettingsOptions options) {
-    return buildRequest(ticketsSettingsDescribed(ticketCode, options));
+    return buildRequest(ticketsSettingsDescribed(ticketCode, options), null);
   }
 
   /* Checks the arguments of ticketsSettings and describes its call, for every method that sends or builds it. */
@@ -5017,7 +5021,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest traceMemoAsRequest(String memoId, @Nullable TraceMemoOptions options) {
-    return buildRequest(traceMemoDescribed(memoId, options));
+    return buildRequest(traceMemoDescribed(memoId, options), null);
   }
 
   /* Checks the arguments of traceMemo and describes its call, for every method that sends or builds it. */
@@ -5081,8 +5085,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   @Override
-  public BuiltRequest watchNoticesStreamAsRequest(@Nullable WatchNoticesOptions options) {
-    return buildRequest(watchNoticesDescribed(options));
+  public BuiltRequest watchNoticesStreamAsRequest(
+      @Nullable WatchNoticesOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(watchNoticesDescribed(options), streamOptions);
   }
 
   /* Checks the arguments of watchNotices and describes its call, for every method that sends or builds it. */
@@ -5138,8 +5143,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   @Override
   public BuiltRequest watchOrderEnvelopesStreamAsRequest(
-      @Nullable WatchOrderEnvelopesOptions options) {
-    return buildRequest(watchOrderEnvelopesDescribed(options));
+      @Nullable WatchOrderEnvelopesOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(watchOrderEnvelopesDescribed(options), streamOptions);
   }
 
   /* Checks the arguments of watchOrderEnvelopes and describes its call, for every method that sends or builds it. */
@@ -5193,8 +5198,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   @Override
-  public BuiltRequest watchOrdersStreamAsRequest(@Nullable WatchOrdersOptions options) {
-    return buildRequest(watchOrdersDescribed(options));
+  public BuiltRequest watchOrdersStreamAsRequest(
+      @Nullable WatchOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(watchOrdersDescribed(options), streamOptions);
   }
 
   /* Checks the arguments of watchOrders and describes its call, for every method that sends or builds it. */

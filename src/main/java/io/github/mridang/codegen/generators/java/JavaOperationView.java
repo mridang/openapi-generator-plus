@@ -216,6 +216,19 @@ public final class JavaOperationView {
         return described(", null");
     }
 
+    /**
+     * The last parameter of the method that builds the request: the stream settings of a stream
+     * operation, or the chosen content type of an operation that offers a choice.
+     */
+    public String requestParameter() {
+        return call().callStreamOnly() ? ", @Nullable StreamOptions streamOptions" : contentTypeParameter();
+    }
+
+    /** The arguments that build the request: the described call and the stream settings, null when there are none. */
+    public String buildArguments() {
+        return call().callStreamOnly() ? describedStreamCall() + ", streamOptions" : describedCall() + ", null";
+    }
+
     private String described(String chosenContentType) {
         return describedName() + "(" + signature().stream()
                 .map(argument -> Objects.toString(argument.get("paramName"), ""))

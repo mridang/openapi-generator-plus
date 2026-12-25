@@ -576,21 +576,25 @@ public interface StoreApiInterface {
    * the call hook is not called.
    *
    * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
+   *     is sent
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  BuiltRequest exportOrderLinesStreamAsRequest(@Nullable ExportOrderLinesOptions options);
+  BuiltRequest exportOrderLinesStreamAsRequest(
+      @Nullable ExportOrderLinesOptions options, @Nullable StreamOptions streamOptions);
 
   /**
    * Exports every order as JSON Lines, with an item schema beside the array schema
    *
-   * <p>Convenience overload that omits the optional {@code options} argument.
+   * <p>Convenience overload that keeps every stream setting at its default.
    *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  default BuiltRequest exportOrderLinesStreamAsRequest() {
-    return exportOrderLinesStreamAsRequest(null);
+  default BuiltRequest exportOrderLinesStreamAsRequest(@Nullable ExportOrderLinesOptions options) {
+    return exportOrderLinesStreamAsRequest(options, null);
   }
 
   /**
@@ -625,21 +629,25 @@ public interface StoreApiInterface {
    * the call hook is not called.
    *
    * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
+   *     is sent
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  BuiltRequest exportOrderPartsStreamAsRequest(@Nullable ExportOrderPartsOptions options);
+  BuiltRequest exportOrderPartsStreamAsRequest(
+      @Nullable ExportOrderPartsOptions options, @Nullable StreamOptions streamOptions);
 
   /**
    * Exports every order as a multipart/mixed body, one order per part
    *
-   * <p>Convenience overload that omits the optional {@code options} argument.
+   * <p>Convenience overload that keeps every stream setting at its default.
    *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  default BuiltRequest exportOrderPartsStreamAsRequest() {
-    return exportOrderPartsStreamAsRequest(null);
+  default BuiltRequest exportOrderPartsStreamAsRequest(@Nullable ExportOrderPartsOptions options) {
+    return exportOrderPartsStreamAsRequest(options, null);
   }
 
   /**
@@ -674,21 +682,25 @@ public interface StoreApiInterface {
    * the call hook is not called.
    *
    * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
+   *     is sent
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  BuiltRequest exportOrdersStreamAsRequest(@Nullable ExportOrdersOptions options);
+  BuiltRequest exportOrdersStreamAsRequest(
+      @Nullable ExportOrdersOptions options, @Nullable StreamOptions streamOptions);
 
   /**
    * Exports every order as JSON Lines
    *
-   * <p>Convenience overload that omits the optional {@code options} argument.
+   * <p>Convenience overload that keeps every stream setting at its default.
    *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  default BuiltRequest exportOrdersStreamAsRequest() {
-    return exportOrdersStreamAsRequest(null);
+  default BuiltRequest exportOrdersStreamAsRequest(@Nullable ExportOrdersOptions options) {
+    return exportOrdersStreamAsRequest(options, null);
   }
 
   /**
@@ -724,21 +736,26 @@ public interface StoreApiInterface {
    * the call hook is not called.
    *
    * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
+   *     is sent
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  BuiltRequest exportOrdersSequenceStreamAsRequest(@Nullable ExportOrdersSequenceOptions options);
+  BuiltRequest exportOrdersSequenceStreamAsRequest(
+      @Nullable ExportOrdersSequenceOptions options, @Nullable StreamOptions streamOptions);
 
   /**
    * Exports every order as a JSON text sequence
    *
-   * <p>Convenience overload that omits the optional {@code options} argument.
+   * <p>Convenience overload that keeps every stream setting at its default.
    *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  default BuiltRequest exportOrdersSequenceStreamAsRequest() {
-    return exportOrdersSequenceStreamAsRequest(null);
+  default BuiltRequest exportOrdersSequenceStreamAsRequest(
+      @Nullable ExportOrdersSequenceOptions options) {
+    return exportOrdersSequenceStreamAsRequest(options, null);
   }
 
   /**
@@ -868,21 +885,25 @@ public interface StoreApiInterface {
    * the call hook is not called.
    *
    * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
+   *     is sent
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  BuiltRequest followOrdersStreamAsRequest(@Nullable FollowOrdersOptions options);
+  BuiltRequest followOrdersStreamAsRequest(
+      @Nullable FollowOrdersOptions options, @Nullable StreamOptions streamOptions);
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
-   * <p>Convenience overload that omits the optional {@code options} argument.
+   * <p>Convenience overload that keeps every stream setting at its default.
    *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  default BuiltRequest followOrdersStreamAsRequest() {
-    return followOrdersStreamAsRequest(null);
+  default BuiltRequest followOrdersStreamAsRequest(@Nullable FollowOrdersOptions options) {
+    return followOrdersStreamAsRequest(options, null);
   }
 
   /**
@@ -4093,21 +4114,25 @@ public interface StoreApiInterface {
    * the call hook is not called.
    *
    * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
+   *     is sent
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  BuiltRequest watchNoticesStreamAsRequest(@Nullable WatchNoticesOptions options);
+  BuiltRequest watchNoticesStreamAsRequest(
+      @Nullable WatchNoticesOptions options, @Nullable StreamOptions streamOptions);
 
   /**
    * Streams plain text notices as server-sent events
    *
-   * <p>Convenience overload that omits the optional {@code options} argument.
+   * <p>Convenience overload that keeps every stream setting at its default.
    *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  default BuiltRequest watchNoticesStreamAsRequest() {
-    return watchNoticesStreamAsRequest(null);
+  default BuiltRequest watchNoticesStreamAsRequest(@Nullable WatchNoticesOptions options) {
+    return watchNoticesStreamAsRequest(options, null);
   }
 
   /**
@@ -4142,21 +4167,26 @@ public interface StoreApiInterface {
    * the call hook is not called.
    *
    * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
+   *     is sent
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  BuiltRequest watchOrderEnvelopesStreamAsRequest(@Nullable WatchOrderEnvelopesOptions options);
+  BuiltRequest watchOrderEnvelopesStreamAsRequest(
+      @Nullable WatchOrderEnvelopesOptions options, @Nullable StreamOptions streamOptions);
 
   /**
    * Streams order changes as server-sent events whose data is JSON
    *
-   * <p>Convenience overload that omits the optional {@code options} argument.
+   * <p>Convenience overload that keeps every stream setting at its default.
    *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  default BuiltRequest watchOrderEnvelopesStreamAsRequest() {
-    return watchOrderEnvelopesStreamAsRequest(null);
+  default BuiltRequest watchOrderEnvelopesStreamAsRequest(
+      @Nullable WatchOrderEnvelopesOptions options) {
+    return watchOrderEnvelopesStreamAsRequest(options, null);
   }
 
   /**
@@ -4191,20 +4221,24 @@ public interface StoreApiInterface {
    * the call hook is not called.
    *
    * @param options options for query, header, form, and cookie parameters
+   * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id
+   *     is sent
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  BuiltRequest watchOrdersStreamAsRequest(@Nullable WatchOrdersOptions options);
+  BuiltRequest watchOrdersStreamAsRequest(
+      @Nullable WatchOrdersOptions options, @Nullable StreamOptions streamOptions);
 
   /**
    * Streams order changes as server-sent events
    *
-   * <p>Convenience overload that omits the optional {@code options} argument.
+   * <p>Convenience overload that keeps every stream setting at its default.
    *
+   * @param options options for query, header, form, and cookie parameters
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
-  default BuiltRequest watchOrdersStreamAsRequest() {
-    return watchOrdersStreamAsRequest(null);
+  default BuiltRequest watchOrdersStreamAsRequest(@Nullable WatchOrdersOptions options) {
+    return watchOrdersStreamAsRequest(options, null);
   }
 }

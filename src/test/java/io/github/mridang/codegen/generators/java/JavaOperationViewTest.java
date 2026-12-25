@@ -618,5 +618,10 @@ class JavaOperationViewTest {
         assertEquals("getPetDescribed(petId, options, requestContentType)", view.describedCall());
         assertEquals("getPetDescribed(petId, options, null)", view.describedStreamCall());
         assertEquals(", @Nullable String requestContentType", view.contentTypeParameter());
+        assertEquals(", @Nullable String requestContentType", view.requestParameter());
+        assertEquals("getPetDescribed(petId, options, requestContentType), null", view.buildArguments());
+        decorators.put("streamOnly", true);
+        assertEquals(", @Nullable StreamOptions streamOptions", view.requestParameter());
+        assertEquals("getPetDescribed(petId, options, null), streamOptions", view.buildArguments());
     }
 }

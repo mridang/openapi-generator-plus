@@ -1926,7 +1926,7 @@ public final class DefaultApiClient implements ApiClient {
                 Map<String, String> redirectHeaders = new HashMap<>(currentHeaders);
                 if (!sameOrigin) {
                     redirectHeaders.keySet().removeIf(
-                            k -> isSensitiveHeader(SENSITIVE_HEADER_NAMES, k) && !isIdempotencyHeader(k));
+                            k -> isSensitiveHeader(SENSITIVE_HEADER_NAMES, k) && !belongsOnEveryHop(k));
                 }
                 /* The SDK's own Proxy-Authorization authenticates to the
                  * proxy, which is the same on every hop, so it survives the
@@ -2587,12 +2587,13 @@ public final class DefaultApiClient implements ApiClient {
     }
 
     /**
-     * Whether a header is the idempotency key of the call, which every hop repeats. The word
-     * {@code key} in its usual name makes it look like a credential, so it is told apart here; a
-     * name the SDK knows as a credential stays one.
+     * Whether a header is the idempotency key or the attempt number of the call, which every hop
+     * repeats. A word such as {@code key} in its name makes it look like a credential, so it is told
+     * apart here; a name the SDK knows as a credential stays one.
      */
-    private boolean isIdempotencyHeader(String name) {
-        return name.equalsIgnoreCase(transportOptions.getIdempotencyHeader())
+    private boolean belongsOnEveryHop(String name) {
+        return (name.equalsIgnoreCase(transportOptions.getIdempotencyHeader())
+                        || name.equalsIgnoreCase(transportOptions.getAttemptHeader()))
                 && !SENSITIVE_HEADER_NAMES.contains(name.toLowerCase(Locale.ROOT));
     }
 
@@ -2923,8 +2924,13 @@ public final class DefaultApiClient implements ApiClient {
      * @param opened     the streams opened for the body's sources, closed when the call ends
      * @return a body publisher for the multipart content
      */
-    private HttpRequest.BodyPublisher buildMultipartBody(
+    private static HttpRequest.BodyPublisher buildMultipartBody(
             Map<?, ?> formFields, String boundary, OpenedStreams opened) {
+        return finishMultipart(formSegments(formFields, boundary), boundary, opened);
+    }
+
+    /** The parts of a form as bytes and sources, in order, without the closing boundary. */
+    private static List<Object> formSegments(Map<?, ?> formFields, String boundary) {
         var segments = new java.util.ArrayList<Object>();
 
         for (Map.Entry<?, ?> entry : formFields.entrySet()) {
@@ -2956,17 +2962,45 @@ public final class DefaultApiClient implements ApiClient {
                 addMultipartField(segments, boundary, fieldName, value);
             }
         }
-        return finishMultipart(segments, boundary, opened);
+        return segments;
+    }
+
+    /**
+     * The finished multipart body of a form or of an ordered list of parts, as one source: what a
+     * {@link BuiltRequest} holds (D964). It can be sent again when every file part can.
+     */
+    static BodySource multipartSource(Object parts, String boundary) {
+        List<Object> segments =
+                parts instanceof ObjectSerializer.OrderedParts ordered
+                        ? orderedSegments(ordered.parts(), boundary)
+                        : formSegments((Map<?, ?>) parts, boundary);
+        segments.add(closingBoundary(boundary));
+        if (segments.stream().noneMatch(BodySource.class::isInstance)) {
+            return BodySource.of(joined(segments));
+        }
+        return BodySource.ofParts(
+                () -> new PartStreams(segments, new OpenedStreams()),
+                totalLengthOf(segments),
+                isReplayableBody(parts));
+    }
+
+    private static byte[] closingBoundary(String boundary) {
+        return ("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8);
     }
 
     /** Closes a multipart body and publishes it: streamed when a part holds a source, else whole in memory. */
-    private HttpRequest.BodyPublisher finishMultipart(
+    private static HttpRequest.BodyPublisher finishMultipart(
             List<Object> segments, String boundary, OpenedStreams opened) {
-        segments.add(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+        segments.add(closingBoundary(boundary));
 
         if (segments.stream().anyMatch(BodySource.class::isInstance)) {
             return streamedMultipart(segments, opened);
         }
+        return HttpRequest.BodyPublishers.ofByteArray(joined(segments));
+    }
+
+    /** The segments of a body without a source, as one array. */
+    private static byte[] joined(List<Object> segments) {
         int totalLength = 0;
         for (Object segment : segments) {
             totalLength += ((byte[]) segment).length;
@@ -2978,7 +3012,24 @@ public final class DefaultApiClient implements ApiClient {
             System.arraycopy(arr, 0, result, offset, arr.length);
             offset += arr.length;
         }
-        return HttpRequest.BodyPublishers.ofByteArray(result);
+        return result;
+    }
+
+    /** The length of a multipart body: the sum of its segments, or -1 when a source does not know its own. */
+    private static long totalLengthOf(List<Object> segments) {
+        long total = 0L;
+        for (Object segment : segments) {
+            if (segment instanceof byte[] bytes) {
+                total += bytes.length;
+            } else {
+                java.util.OptionalLong length = lengthOf((BodySource) segment);
+                if (length.isEmpty()) {
+                    return -1L;
+                }
+                total += length.getAsLong();
+            }
+        }
+        return total;
     }
 
     /**
@@ -2991,20 +3042,7 @@ public final class DefaultApiClient implements ApiClient {
      */
     private static HttpRequest.BodyPublisher streamedMultipart(
             List<Object> segments, OpenedStreams opened) {
-        long total = 0L;
-        boolean known = true;
-        for (Object segment : segments) {
-            if (segment instanceof byte[] bytes) {
-                total += bytes.length;
-            } else {
-                java.util.OptionalLong length = lengthOf((BodySource) segment);
-                if (length.isPresent()) {
-                    total += length.getAsLong();
-                } else {
-                    known = false;
-                }
-            }
-        }
+        final long total = totalLengthOf(segments);
         HttpRequest.BodyPublisher publisher =
                 HttpRequest.BodyPublishers.ofInputStream(
                         () -> {
@@ -3019,7 +3057,7 @@ public final class DefaultApiClient implements ApiClient {
                                 opened.lock.unlock();
                             }
                         });
-        return known ? HttpRequest.BodyPublishers.fromPublisher(publisher, total) : publisher;
+        return total >= 0L ? HttpRequest.BodyPublishers.fromPublisher(publisher, total) : publisher;
     }
 
     /**
@@ -3092,9 +3130,19 @@ public final class DefaultApiClient implements ApiClient {
                 if (count >= 0) {
                     return count;
                 }
+                closeStream(stream);
                 current = null;
             }
             return -1;
+        }
+
+        /** Closes the source being read; the stream of a single-use source ignores it. */
+        @Override
+        public void close() {
+            if (current != null) {
+                closeStream(current);
+                current = null;
+            }
         }
     }
 
@@ -3119,20 +3167,24 @@ public final class DefaultApiClient implements ApiClient {
      * @param opened the streams opened for the body's sources, closed when the call ends
      * @return a body publisher for the multipart content
      */
-    private HttpRequest.BodyPublisher buildOrderedMultipartBody(
+    private static HttpRequest.BodyPublisher buildOrderedMultipartBody(
             List<?> parts, String boundary, OpenedStreams opened) {
+        return finishMultipart(orderedSegments(parts, boundary), boundary, opened);
+    }
+
+    private static List<Object> orderedSegments(List<?> parts, String boundary) {
         var segments = new java.util.ArrayList<Object>();
         for (Object part : parts) {
             addUnnamedPart(segments, boundary, part);
         }
-        return finishMultipart(segments, boundary, opened);
+        return segments;
     }
 
     /**
      * Writes one unnamed part: its Content-Disposition carries no name, its Content-Type comes from its position's
      * encoding when declared, and its fixed headers follow in declaration order.
      */
-    private void addUnnamedPart(List<Object> segments, String boundary, Object part) {
+    private static void addUnnamedPart(List<Object> segments, String boundary, Object part) {
         if (part instanceof ObjectSerializer.EncodedPart nestedPart && isNestedMultipart(nestedPart)) {
             addNestedPart(segments, boundary, "form-data", nestedPart);
             return;
@@ -3212,7 +3264,7 @@ public final class DefaultApiClient implements ApiClient {
      * unnamed part per item with its position's encoding; a named one writes each property with its encoding, by
      * the property's name in the JSON form of the value.
      */
-    private void addNestedPart(
+    private static void addNestedPart(
             List<Object> segments,
             String boundary,
             String disposition,
@@ -3274,7 +3326,7 @@ public final class DefaultApiClient implements ApiClient {
      * order, then the content. A {@link BodySource} content is one segment of its own,
      * streamed when the body is sent.
      */
-    private void addMultipartField(
+    private static void addMultipartField(
             List<Object> segments,
             String boundary,
             String fieldName,

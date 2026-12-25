@@ -4733,6 +4733,12 @@ public class BaseApiTest {
         assertEquals(List.of("1", "2", "1", "2"), server.received(ATTEMPT));
         assertEquals(List.of("2"), target.received(ATTEMPT));
       }
+      /* The number belongs on every hop, whatever the header is called. */
+      try (var target = new ScriptedServer(Map.of(), 200);
+          var server = new ScriptedServer(Map.of("Location", target.url + "/moved"), 307)) {
+        put(instantRetries().attemptHeader("X-Attempt-Key").build(), server.url, null);
+        assertEquals(List.of("1"), target.received("X-Attempt-Key"));
+      }
     }
 
     @Test

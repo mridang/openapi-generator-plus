@@ -42,7 +42,8 @@ public final class BodySource {
         BYTES("bytes"),
         FILE("file"),
         FACTORY("factory"),
-        ONCE("single use");
+        ONCE("single use"),
+        PARTS_ONCE("single use");
 
         private final String label;
 
@@ -145,6 +146,12 @@ public final class BodySource {
                 requireLength(length));
     }
 
+    /** A finished multipart body; it is single use when one of its file parts is. */
+    static BodySource ofParts(Supplier<? extends InputStream> factory, long length, boolean replayable) {
+        return new BodySource(
+                replayable ? Kind.FACTORY : Kind.PARTS_ONCE, null, null, factory, null, length);
+    }
+
     /**
      * A single-use body of unknown length, sent chunked. The stream is read once, never buffered
      * and never closed by the SDK.
@@ -186,10 +193,10 @@ public final class BodySource {
     /**
      * Whether the body can be sent again, which is what a retry or a redirect needs.
      *
-     * @return {@code false} only for {@link #once(InputStream)}
+     * @return {@code false} for {@link #once(InputStream)}, and for a multipart body that holds one
      */
     public boolean isReplayable() {
-        return kind != Kind.ONCE;
+        return kind != Kind.ONCE && kind != Kind.PARTS_ONCE;
     }
 
     /**
@@ -289,11 +296,12 @@ public final class BodySource {
                 }
                 yield made;
             }
+            case PARTS_ONCE -> {
+                takeOnce();
+                yield Objects.requireNonNull(factory).get();
+            }
             case ONCE -> {
-                if (!taken.compareAndSet(false, true)) {
-                    throw new IllegalStateException(
-                            "A single use request body can be sent only once");
-                }
+                takeOnce();
                 yield new FilterInputStream(Objects.requireNonNull(stream)) {
                     @Override
                     public void close() {
@@ -302,6 +310,12 @@ public final class BodySource {
                 };
             }
         };
+    }
+
+    private void takeOnce() {
+        if (!taken.compareAndSet(false, true)) {
+            throw new IllegalStateException("A single use request body can be sent only once");
+        }
     }
 
     /**

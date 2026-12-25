@@ -171,7 +171,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   @Override
   public BuiltRequest getFallbackAsRequest(
       String fallbackId, @Nullable GetFallbackOptions options) {
-    return buildRequest(getFallbackDescribed(fallbackId, options));
+    return buildRequest(getFallbackDescribed(fallbackId, options), null);
   }
 
   /* Checks the arguments of getFallback and describes its call, for every method that sends or builds it. */
@@ -302,7 +302,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   @Override
   public BuiltRequest getMemberAsRequest(String memberId, @Nullable GetMemberOptions options) {
-    return buildRequest(getMemberDescribed(memberId, options));
+    return buildRequest(getMemberDescribed(memberId, options), null);
   }
 
   /* Checks the arguments of getMember and describes its call, for every method that sends or builds it. */
@@ -432,7 +432,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   @Override
   public BuiltRequest getProjectAsRequest(String projectId, @Nullable GetProjectOptions options) {
-    return buildRequest(getProjectDescribed(projectId, options));
+    return buildRequest(getProjectDescribed(projectId, options), null);
   }
 
   /* Checks the arguments of getProject and describes its call, for every method that sends or builds it. */
@@ -561,7 +561,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   @Override
   public BuiltRequest getRangeAsRequest(String rangeId, @Nullable GetRangeOptions options) {
-    return buildRequest(getRangeDescribed(rangeId, options));
+    return buildRequest(getRangeDescribed(rangeId, options), null);
   }
 
   /* Checks the arguments of getRange and describes its call, for every method that sends or builds it. */
@@ -692,7 +692,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   @Override
   public BuiltRequest getUpstreamAsRequest(
       String upstreamId, @Nullable GetUpstreamOptions options) {
-    return buildRequest(getUpstreamDescribed(upstreamId, options));
+    return buildRequest(getUpstreamDescribed(upstreamId, options), null);
   }
 
   /* Checks the arguments of getUpstream and describes its call, for every method that sends or builds it. */
@@ -830,7 +830,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   @Override
   public BuiltRequest takeLockAsRequest(String lockId, @Nullable TakeLockOptions options) {
-    return buildRequest(takeLockDescribed(lockId, options));
+    return buildRequest(takeLockDescribed(lockId, options), null);
   }
 
   /* Checks the arguments of takeLock and describes its call, for every method that sends or builds it. */

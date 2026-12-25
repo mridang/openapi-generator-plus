@@ -564,7 +564,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest addPetAsRequest(Pet pet, @Nullable AddPetOptions options) {
-    return buildRequest(addPetDescribed(pet, options));
+    return buildRequest(addPetDescribed(pet, options), null);
   }
 
   /* Checks the arguments of addPet and describes its call, for every method that sends or builds it. */
@@ -683,7 +683,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest addPetLabelAsRequest(
       Long petId, PetLabel petLabel, @Nullable AddPetLabelOptions options) {
-    return buildRequest(addPetLabelDescribed(petId, petLabel, options));
+    return buildRequest(addPetLabelDescribed(petId, petLabel, options), null);
   }
 
   /* Checks the arguments of addPetLabel and describes its call, for every method that sends or builds it. */
@@ -769,7 +769,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest addPetLabelFormAsRequest(Long petId, AddPetLabelFormOptions options) {
-    return buildRequest(addPetLabelFormDescribed(petId, options));
+    return buildRequest(addPetLabelFormDescribed(petId, options), null);
   }
 
   /* Checks the arguments of addPetLabelForm and describes its call, for every method that sends or builds it. */
@@ -858,7 +858,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest addPetPhotosAsRequest(Long petId, AddPetPhotosOptions options) {
-    return buildRequest(addPetPhotosDescribed(petId, options));
+    return buildRequest(addPetPhotosDescribed(petId, options), null);
   }
 
   /* Checks the arguments of addPetPhotos and describes its call, for every method that sends or builds it. */
@@ -998,7 +998,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest addPetTreatmentAsRequest(
       Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options) {
-    return buildRequest(addPetTreatmentDescribed(petId, petTreatment, options));
+    return buildRequest(addPetTreatmentDescribed(petId, petTreatment, options), null);
   }
 
   /* Checks the arguments of addPetTreatment and describes its call, for every method that sends or builds it. */
@@ -1119,7 +1119,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest appendPetNoteAsRequest(Long petId, @Nullable AppendPetNoteOptions options) {
-    return buildRequest(appendPetNoteDescribed(petId, options));
+    return buildRequest(appendPetNoteDescribed(petId, options), null);
   }
 
   /* Checks the arguments of appendPetNote and describes its call, for every method that sends or builds it. */
@@ -1208,7 +1208,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest attachPetFilesAsRequest(Long petId, AttachPetFilesOptions options) {
-    return buildRequest(attachPetFilesDescribed(petId, options));
+    return buildRequest(attachPetFilesDescribed(petId, options), null);
   }
 
   /* Checks the arguments of attachPetFiles and describes its call, for every method that sends or builds it. */
@@ -1313,7 +1313,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest attachPetImageAsRequest(Long petId, AttachPetImageOptions options) {
-    return buildRequest(attachPetImageDescribed(petId, options));
+    return buildRequest(attachPetImageDescribed(petId, options), null);
   }
 
   /* Checks the arguments of attachPetImage and describes its call, for every method that sends or builds it. */
@@ -1457,7 +1457,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest createAdoptionAsRequest(
       Adoption adoption, @Nullable CreateAdoptionOptions options) {
-    return buildRequest(createAdoptionDescribed(adoption, options));
+    return buildRequest(createAdoptionDescribed(adoption, options), null);
   }
 
   /* Checks the arguments of createAdoption and describes its call, for every method that sends or builds it. */
@@ -1572,7 +1572,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest deletePetAsRequest(Long petId, @Nullable DeletePetOptions options) {
-    return buildRequest(deletePetDescribed(petId, options));
+    return buildRequest(deletePetDescribed(petId, options), null);
   }
 
   /* Checks the arguments of deletePet and describes its call, for every method that sends or builds it. */
@@ -1725,7 +1725,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest downloadPetDocumentAsRequest(
       Long petId, Long documentId, @Nullable DownloadPetDocumentOptions options) {
-    return buildRequest(downloadPetDocumentDescribed(petId, documentId, options));
+    return buildRequest(downloadPetDocumentDescribed(petId, documentId, options), null);
   }
 
   /* Checks the arguments of downloadPetDocument and describes its call, for every method that sends or builds it. */
@@ -1847,7 +1847,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest findPetsBornOnAsRequest(
       LocalDate bornOn, @Nullable FindPetsBornOnOptions options) {
-    return buildRequest(findPetsBornOnDescribed(bornOn, options));
+    return buildRequest(findPetsBornOnDescribed(bornOn, options), null);
   }
 
   /* Checks the arguments of findPetsBornOn and describes its call, for every method that sends or builds it. */
@@ -1975,7 +1975,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Deprecated
   @Override
   public BuiltRequest findPetsByStatusAsRequest(@Nullable FindPetsByStatusOptions options) {
-    return buildRequest(findPetsByStatusDescribed(options));
+    return buildRequest(findPetsByStatusDescribed(options), null);
   }
 
   /* Checks the arguments of findPetsByStatus and describes its call, for every method that sends or builds it. */
@@ -2156,7 +2156,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
       Long petId,
       @Nullable GetExternalPetInfoServer server,
       @Nullable GetExternalPetInfoOptions options) {
-    return buildRequest(getExternalPetInfoDescribed(petId, server, options));
+    return buildRequest(getExternalPetInfoDescribed(petId, server, options), null);
   }
 
   /* Checks the arguments of getExternalPetInfo and describes its call, for every method that sends or builds it. */
@@ -2323,7 +2323,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
       Long petId,
       @Nullable GetMultiServerPetInfoServer server,
       @Nullable GetMultiServerPetInfoOptions options) {
-    return buildRequest(getMultiServerPetInfoDescribed(petId, server, options));
+    return buildRequest(getMultiServerPetInfoDescribed(petId, server, options), null);
   }
 
   /* Checks the arguments of getMultiServerPetInfo and describes its call, for every method that sends or builds it. */
@@ -2456,7 +2456,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest getPetAvatarAsRequest(Long petId, @Nullable GetPetAvatarOptions options) {
-    return buildRequest(getPetAvatarDescribed(petId, options));
+    return buildRequest(getPetAvatarDescribed(petId, options), null);
   }
 
   /* Checks the arguments of getPetAvatar and describes its call, for every method that sends or builds it. */
@@ -2574,7 +2574,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest getPetAvatarThumbnailAsRequest(
       Long petId, @Nullable GetPetAvatarThumbnailOptions options) {
-    return buildRequest(getPetAvatarThumbnailDescribed(petId, options));
+    return buildRequest(getPetAvatarThumbnailDescribed(petId, options), null);
   }
 
   /* Checks the arguments of getPetAvatarThumbnail and describes its call, for every method that sends or builds it. */
@@ -2764,7 +2764,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest getPetByIdAsRequest(
       Long petId, @Nullable GetPetByIdServer server, @Nullable GetPetByIdOptions options) {
-    return buildRequest(getPetByIdDescribed(petId, server, options));
+    return buildRequest(getPetByIdDescribed(petId, server, options), null);
   }
 
   /* Checks the arguments of getPetById and describes its call, for every method that sends or builds it. */
@@ -2857,7 +2857,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest getPetByNameAsRequest(String name, GetPetByNameOptions options) {
-    return buildRequest(getPetByNameDescribed(name, options));
+    return buildRequest(getPetByNameDescribed(name, options), null);
   }
 
   /* Checks the arguments of getPetByName and describes its call, for every method that sends or builds it. */
@@ -2972,7 +2972,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest getPetByNoteAsRequest(GetPetByNoteOptions options) {
-    return buildRequest(getPetByNoteDescribed(options));
+    return buildRequest(getPetByNoteDescribed(options), null);
   }
 
   /* Checks the arguments of getPetByNote and describes its call, for every method that sends or builds it. */
@@ -3114,7 +3114,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest getPetPassportAsRequest(Long petId, @Nullable GetPetPassportOptions options) {
-    return buildRequest(getPetPassportDescribed(petId, options));
+    return buildRequest(getPetPassportDescribed(petId, options), null);
   }
 
   /* Checks the arguments of getPetPassport and describes its call, for every method that sends or builds it. */
@@ -3244,7 +3244,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest getPetPhotoAsRequest(
       Long petId, Long photoId, @Nullable GetPetPhotoOptions options) {
-    return buildRequest(getPetPhotoDescribed(petId, photoId, options));
+    return buildRequest(getPetPhotoDescribed(petId, photoId, options), null);
   }
 
   /* Checks the arguments of getPetPhoto and describes its call, for every method that sends or builds it. */
@@ -3377,7 +3377,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest getPetPhotoJpegAsRequest(
       Long petId, Long photoId, @Nullable GetPetPhotoJpegOptions options) {
-    return buildRequest(getPetPhotoJpegDescribed(petId, photoId, options));
+    return buildRequest(getPetPhotoJpegDescribed(petId, photoId, options), null);
   }
 
   /* Checks the arguments of getPetPhotoJpeg and describes its call, for every method that sends or builds it. */
@@ -3510,7 +3510,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest getPetPhotoPngAsRequest(
       Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options) {
-    return buildRequest(getPetPhotoPngDescribed(petId, photoId, options));
+    return buildRequest(getPetPhotoPngDescribed(petId, photoId, options), null);
   }
 
   /* Checks the arguments of getPetPhotoPng and describes its call, for every method that sends or builds it. */
@@ -3610,7 +3610,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest getPetSummaryAsRequest(
       Long petId, LocalDate asOf, GetPetSummaryOptions options) {
-    return buildRequest(getPetSummaryDescribed(petId, asOf, options));
+    return buildRequest(getPetSummaryDescribed(petId, asOf, options), null);
   }
 
   /* Checks the arguments of getPetSummary and describes its call, for every method that sends or builds it. */
@@ -3783,7 +3783,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest getPetTagAsRequest(
       Long petId, String tagName, @Nullable GetPetTagOptions options) {
-    return buildRequest(getPetTagDescribed(petId, tagName, options));
+    return buildRequest(getPetTagDescribed(petId, tagName, options), null);
   }
 
   /* Checks the arguments of getPetTag and describes its call, for every method that sends or builds it. */
@@ -4028,7 +4028,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
       Long petId,
       @Nullable GetStagingPetInfoServer server,
       @Nullable GetStagingPetInfoOptions options) {
-    return buildRequest(getStagingPetInfoDescribed(petId, server, options));
+    return buildRequest(getStagingPetInfoDescribed(petId, server, options), null);
   }
 
   /* Checks the arguments of getStagingPetInfo and describes its call, for every method that sends or builds it. */
@@ -4153,7 +4153,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest listPetArchiveAsRequest(@Nullable ListPetArchiveOptions options) {
-    return buildRequest(listPetArchiveDescribed(options));
+    return buildRequest(listPetArchiveDescribed(options), null);
   }
 
   /* Checks the arguments of listPetArchive and describes its call, for every method that sends or builds it. */
@@ -4264,7 +4264,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest listPetCatalogAsRequest(@Nullable ListPetCatalogOptions options) {
-    return buildRequest(listPetCatalogDescribed(options));
+    return buildRequest(listPetCatalogDescribed(options), null);
   }
 
   /* Checks the arguments of listPetCatalog and describes its call, for every method that sends or builds it. */
@@ -4435,7 +4435,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest listPetEventsAsRequest(@Nullable ListPetEventsOptions options) {
-    return buildRequest(listPetEventsDescribed(options));
+    return buildRequest(listPetEventsDescribed(options), null);
   }
 
   /* Checks the arguments of listPetEvents and describes its call, for every method that sends or builds it. */
@@ -4597,7 +4597,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest listPetFeedAsRequest(@Nullable ListPetFeedOptions options) {
-    return buildRequest(listPetFeedDescribed(options));
+    return buildRequest(listPetFeedDescribed(options), null);
   }
 
   /* Checks the arguments of listPetFeed and describes its call, for every method that sends or builds it. */
@@ -4743,7 +4743,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest listPetMatchesAsRequest(@Nullable ListPetMatchesOptions options) {
-    return buildRequest(listPetMatchesDescribed(options));
+    return buildRequest(listPetMatchesDescribed(options), null);
   }
 
   /* Checks the arguments of listPetMatches and describes its call, for every method that sends or builds it. */
@@ -4861,7 +4861,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest listPetNextUrlAsRequest(@Nullable ListPetNextUrlOptions options) {
-    return buildRequest(listPetNextUrlDescribed(options));
+    return buildRequest(listPetNextUrlDescribed(options), null);
   }
 
   /* Checks the arguments of listPetNextUrl and describes its call, for every method that sends or builds it. */
@@ -5008,7 +5008,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest listPetNotesAsRequest(@Nullable ListPetNotesOptions options) {
-    return buildRequest(listPetNotesDescribed(options));
+    return buildRequest(listPetNotesDescribed(options), null);
   }
 
   /* Checks the arguments of listPetNotes and describes its call, for every method that sends or builds it. */
@@ -5163,7 +5163,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest listPetOffsetsAsRequest(@Nullable ListPetOffsetsOptions options) {
-    return buildRequest(listPetOffsetsDescribed(options));
+    return buildRequest(listPetOffsetsDescribed(options), null);
   }
 
   /* Checks the arguments of listPetOffsets and describes its call, for every method that sends or builds it. */
@@ -5328,7 +5328,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest listPetPageNumbersAsRequest(@Nullable ListPetPageNumbersOptions options) {
-    return buildRequest(listPetPageNumbersDescribed(options));
+    return buildRequest(listPetPageNumbersDescribed(options), null);
   }
 
   /* Checks the arguments of listPetPageNumbers and describes its call, for every method that sends or builds it. */
@@ -5494,7 +5494,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest listPetsAfterAsRequest(@Nullable ListPetsAfterOptions options) {
-    return buildRequest(listPetsAfterDescribed(options));
+    return buildRequest(listPetsAfterDescribed(options), null);
   }
 
   /* Checks the arguments of listPetsAfter and describes its call, for every method that sends or builds it. */
@@ -5663,7 +5663,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest postNoteAsRequest(
       PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options) {
-    return buildRequest(postNoteDescribed(postNoteRequest, options));
+    return buildRequest(postNoteDescribed(postNoteRequest, options), null);
   }
 
   /* Checks the arguments of postNote and describes its call, for every method that sends or builds it. */
@@ -5768,7 +5768,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest postNoteXmlAsRequest(
       PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options) {
-    return buildRequest(postNoteXmlDescribed(postNoteRequest, options));
+    return buildRequest(postNoteXmlDescribed(postNoteRequest, options), null);
   }
 
   /* Checks the arguments of postNoteXml and describes its call, for every method that sends or builds it. */
@@ -5881,7 +5881,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest readPetAsMachineAsRequest(
       Long petId, @Nullable ReadPetAsMachineOptions options) {
-    return buildRequest(readPetAsMachineDescribed(petId, options));
+    return buildRequest(readPetAsMachineDescribed(petId, options), null);
   }
 
   /* Checks the arguments of readPetAsMachine and describes its call, for every method that sends or builds it. */
@@ -6049,7 +6049,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         recordPetCatalogEntryDescribed(
             petId,
             petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-            options));
+            options),
+        null);
   }
 
   /* Checks the arguments of recordPetCatalogEntry and describes its call, for every method that sends or builds it. */
@@ -6138,7 +6139,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest registerPetWebhookAsRequest(Long petId, RegisterPetWebhookOptions options) {
-    return buildRequest(registerPetWebhookDescribed(petId, options));
+    return buildRequest(registerPetWebhookDescribed(petId, options), null);
   }
 
   /* Checks the arguments of registerPetWebhook and describes its call, for every method that sends or builds it. */
@@ -6249,7 +6250,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest schedulePetReminderAsRequest(
       Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel) {
-    return buildRequest(schedulePetReminderDescribed(petId, options, petLabel));
+    return buildRequest(schedulePetReminderDescribed(petId, options, petLabel), null);
   }
 
   /* Checks the arguments of schedulePetReminder and describes its call, for every method that sends or builds it. */
@@ -6350,7 +6351,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest searchPetsByOwnerAsRequest(SearchPetsByOwnerOptions options) {
-    return buildRequest(searchPetsByOwnerDescribed(options));
+    return buildRequest(searchPetsByOwnerDescribed(options), null);
   }
 
   /* Checks the arguments of searchPetsByOwner and describes its call, for every method that sends or builds it. */
@@ -6548,7 +6549,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest setPetAvatarAsRequest(
       Long petId, SetPetAvatarRequest setPetAvatarRequest, @Nullable SetPetAvatarOptions options) {
-    return buildRequest(setPetAvatarDescribed(petId, setPetAvatarRequest, options));
+    return buildRequest(setPetAvatarDescribed(petId, setPetAvatarRequest, options), null);
   }
 
   /* Checks the arguments of setPetAvatar and describes its call, for every method that sends or builds it. */
@@ -6678,7 +6679,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest setPetAvatarJpegAsRequest(
       Long petId, BodySource body, @Nullable SetPetAvatarJpegOptions options) {
-    return buildRequest(setPetAvatarJpegDescribed(petId, body, options));
+    return buildRequest(setPetAvatarJpegDescribed(petId, body, options), null);
   }
 
   /* Checks the arguments of setPetAvatarJpeg and describes its call, for every method that sends or builds it. */
@@ -6808,7 +6809,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest setPetAvatarPngAsRequest(
       Long petId, BodySource body, @Nullable SetPetAvatarPngOptions options) {
-    return buildRequest(setPetAvatarPngDescribed(petId, body, options));
+    return buildRequest(setPetAvatarPngDescribed(petId, body, options), null);
   }
 
   /* Checks the arguments of setPetAvatarPng and describes its call, for every method that sends or builds it. */
@@ -6944,7 +6945,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
       SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
       @Nullable SetPetAvatarThumbnailOptions options) {
     return buildRequest(
-        setPetAvatarThumbnailDescribed(petId, setPetAvatarThumbnailRequest, options));
+        setPetAvatarThumbnailDescribed(petId, setPetAvatarThumbnailRequest, options), null);
   }
 
   /* Checks the arguments of setPetAvatarThumbnail and describes its call, for every method that sends or builds it. */
@@ -7037,7 +7038,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest setPetPreferencesAsRequest(Long petId, SetPetPreferencesOptions options) {
-    return buildRequest(setPetPreferencesDescribed(petId, options));
+    return buildRequest(setPetPreferencesDescribed(petId, options), null);
   }
 
   /* Checks the arguments of setPetPreferences and describes its call, for every method that sends or builds it. */
@@ -7220,7 +7221,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest updatePetAsRequest(Long petId, Pet pet, @Nullable UpdatePetOptions options) {
-    return buildRequest(updatePetDescribed(petId, pet, options));
+    return buildRequest(updatePetDescribed(petId, pet, options), null);
   }
 
   /* Checks the arguments of updatePet and describes its call, for every method that sends or builds it. */
@@ -7350,7 +7351,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest updatePetProfileAsRequest(
       Long petId, PetProfileUpdate petProfileUpdate, @Nullable UpdatePetProfileOptions options) {
-    return buildRequest(updatePetProfileDescribed(petId, petProfileUpdate, options));
+    return buildRequest(updatePetProfileDescribed(petId, petProfileUpdate, options), null);
   }
 
   /* Checks the arguments of updatePetProfile and describes its call, for every method that sends or builds it. */
@@ -7439,7 +7440,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest uploadPetCertificateAsRequest(
       Long petId, UploadPetCertificateOptions options) {
-    return buildRequest(uploadPetCertificateDescribed(petId, options));
+    return buildRequest(uploadPetCertificateDescribed(petId, options), null);
   }
 
   /* Checks the arguments of uploadPetCertificate and describes its call, for every method that sends or builds it. */
@@ -7539,7 +7540,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   @Override
   public BuiltRequest uploadPetDocumentAsRequest(Long petId, UploadPetDocumentOptions options) {
-    return buildRequest(uploadPetDocumentDescribed(petId, options));
+    return buildRequest(uploadPetDocumentDescribed(petId, options), null);
   }
 
   /* Checks the arguments of uploadPetDocument and describes its call, for every method that sends or builds it. */
@@ -7697,7 +7698,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public BuiltRequest uploadPetDocumentOctetAsRequest(
       Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options) {
-    return buildRequest(uploadPetDocumentOctetDescribed(petId, body, options));
+    return buildRequest(uploadPetDocumentOctetDescribed(petId, body, options), null);
   }
 
   /* Checks the arguments of uploadPetDocumentOctet and describes its call, for every method that sends or builds it. */
@@ -7893,7 +7894,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
       BodySource body,
       @Nullable UploadPetScanOptions options,
       @Nullable String requestContentType) {
-    return buildRequest(uploadPetScanDescribed(petId, body, options, requestContentType));
+    return buildRequest(uploadPetScanDescribed(petId, body, options, requestContentType), null);
   }
 
   /* Checks the arguments of uploadPetScan and describes its call, for every method that sends or builds it. */

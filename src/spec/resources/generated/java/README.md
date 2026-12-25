@@ -312,11 +312,12 @@ A new operation in the API adds a method to the interface, so a fake that implem
 Every operation takes an optional trailing options object named after it
 (`FindItemsOptions` and the like), even an operation that has no query, header,
 form or cookie parameter and no security. Besides the operation's own optional
-parameters, it accepts five per-call settings that apply to that one call only:
+parameters, it accepts seven per-call settings that apply to that one call only:
 `timeout(millis)` replaces the transport's end-to-end timeout, `maxRetries(n)`
 replaces its retry count (`0` turns retries off), `headers(map)` adds
 request headers after the default headers (authentication headers are applied
-last and still win), `rawQuery(text)` adds query text, and `rawBody(map)` adds body fields.
+last and still win), `rawQuery(text)` adds query text, `rawBody(map)` adds body fields,
+and `omitHeaders(names)` and `requestUrl(url)` are described under Request controls.
 `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 Leave the options object out, or pass `null`, to use the client's settings. An options object carries no authenticator: the credential comes
 from the client, as described next.

@@ -134,7 +134,7 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
 
   @Override
   public BuiltRequest getCurrentTaskAsRequest(@Nullable GetCurrentTaskOptions options) {
-    return buildRequest(getCurrentTaskDescribed(options));
+    return buildRequest(getCurrentTaskDescribed(options), null);
   }
 
   /* Checks the arguments of getCurrentTask and describes its call, for every method that sends or builds it. */

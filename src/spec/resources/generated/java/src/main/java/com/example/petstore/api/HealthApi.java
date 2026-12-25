@@ -145,7 +145,7 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
 
   @Override
   public BuiltRequest pingHealthAsRequest(@Nullable PingHealthOptions options) {
-    return buildRequest(pingHealthDescribed(options));
+    return buildRequest(pingHealthDescribed(options), null);
   }
 
   /* Checks the arguments of pingHealth and describes its call, for every method that sends or builds it. */
@@ -256,7 +256,7 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
   @Override
   public BuiltRequest probeHealthAsRequest(
       ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
-    return buildRequest(probeHealthDescribed(probe, options));
+    return buildRequest(probeHealthDescribed(probe, options), null);
   }
 
   /* Checks the arguments of probeHealth and describes its call, for every method that sends or builds it. */

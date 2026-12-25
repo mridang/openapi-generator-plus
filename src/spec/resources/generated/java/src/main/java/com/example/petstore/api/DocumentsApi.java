@@ -135,7 +135,7 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
 
   @Override
   public BuiltRequest searchDocumentsAsRequest(@Nullable SearchDocumentsOptions options) {
-    return buildRequest(searchDocumentsDescribed(options));
+    return buildRequest(searchDocumentsDescribed(options), null);
   }
 
   /* Checks the arguments of searchDocuments and describes its call, for every method that sends or builds it. */

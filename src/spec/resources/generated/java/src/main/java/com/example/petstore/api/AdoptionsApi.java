@@ -156,7 +156,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   @Override
   public BuiltRequest createAdoptionAsRequest(
       Adoption adoption, @Nullable CreateAdoptionOptions options) {
-    return buildRequest(createAdoptionDescribed(adoption, options));
+    return buildRequest(createAdoptionDescribed(adoption, options), null);
   }
 
   /* Checks the arguments of createAdoption and describes its call, for every method that sends or builds it. */
@@ -279,7 +279,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   @Deprecated
   @Override
   public BuiltRequest findPetsByStatusAsRequest(@Nullable FindPetsByStatusOptions options) {
-    return buildRequest(findPetsByStatusDescribed(options));
+    return buildRequest(findPetsByStatusDescribed(options), null);
   }
 
   /* Checks the arguments of findPetsByStatus and describes its call, for every method that sends or builds it. */
@@ -427,7 +427,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   @Override
   public BuiltRequest getAdoptionAsRequest(UUID adoptionId, @Nullable GetAdoptionOptions options) {
-    return buildRequest(getAdoptionDescribed(adoptionId, options));
+    return buildRequest(getAdoptionDescribed(adoptionId, options), null);
   }
 
   /* Checks the arguments of getAdoption and describes its call, for every method that sends or builds it. */
@@ -572,7 +572,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   @Override
   public BuiltRequest uploadAdoptionContractAsRequest(
       UUID adoptionId, BodySource body, @Nullable UploadAdoptionContractOptions options) {
-    return buildRequest(uploadAdoptionContractDescribed(adoptionId, body, options));
+    return buildRequest(uploadAdoptionContractDescribed(adoptionId, body, options), null);
   }
 
   /* Checks the arguments of uploadAdoptionContract and describes its call, for every method that sends or builds it. */
