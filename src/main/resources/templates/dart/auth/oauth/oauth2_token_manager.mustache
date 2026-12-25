@@ -11,7 +11,9 @@ import '../../clock.dart';
 import '../../errors/cancelled_exception.dart';
 import '../../errors/oauth2_server_exception.dart';
 import '../../errors/oauth2_token_exception.dart';
+import '../../secret_string.dart';
 import '../../value_serializer.dart';
+import 'oauth2_token.dart';
 
 /// OAuth2TokenManager manages OAuth2 token lifecycle: fetching, caching, and
 /// refreshing.
@@ -54,21 +56,40 @@ class OAuth2TokenManager {
   /// issuing their own token request (single-flight pattern).
   Future<String>? _inflightRefresh;
 
+  /// The revocation in flight, if any. A token request waits for it.
+  Future<void>? _inflightRevocation;
+
   /// Whether the request in flight is an exchange, whose failure belongs to
   /// its caller alone.
   bool _inflightIsExchange = false;
 
   bool _stopped = false;
+  bool _exchanged = false;
 
-  /* One manager per scope set an operation asks for, sharing this one's client. */
+  /* The fields added to every token request. */
+  Map<String, String> _tokenParams = const {};
+
+  /* Told of every token this manager obtains; null when nobody listens. */
+  TokenListener? _tokenListener;
+
+  /* The scope set this manager caches the token of, empty for the configured scopes. */
+  List<String> _scopes = const [];
+
+  /* One manager per scope set an operation asks for, sharing this one's client,
+   * token parameters and listener. */
   final Map<String, OAuth2TokenManager> _scoped = {};
 
   /// The manager that caches the token of one scope set. The order and repetition
   /// of the scopes do not matter: the same set always yields the same manager, so
   /// each set is fetched once and cached on its own.
   OAuth2TokenManager forScopes(Iterable<String> scopes) {
-    final key = (scopes.toSet().toList()..sort()).join(' ');
-    final manager = _scoped.putIfAbsent(key, OAuth2TokenManager.new);
+    final unique = scopes.toSet().toList()..sort();
+    final manager = _scoped.putIfAbsent(
+        unique.join(' '),
+        () => OAuth2TokenManager()
+          .._scopes = List.unmodifiable(unique)
+          .._tokenParams = _tokenParams
+          .._tokenListener = _tokenListener);
     final client = _apiClient;
     if (client != null) {
       manager.setApiClient(client);
@@ -100,6 +121,126 @@ class OAuth2TokenManager {
     _clock = client is ClockedApiClient
         ? (client as ClockedApiClient).clock
         : const SystemClock();
+  }
+
+  /// Sets fields to add to every token request, refreshes included, such as the
+  /// audience some servers require. A field the grant itself sends keeps its
+  /// value. The map is copied.
+  void setTokenParams(Map<String, String> params) {
+    _tokenParams = Map.unmodifiable(params);
+    for (final manager in _scoped.values) {
+      manager.setTokenParams(params);
+    }
+  }
+
+  /// Sets the function told of every token this manager obtains. Null removes
+  /// it.
+  void setTokenListener(TokenListener? listener) {
+    _tokenListener = listener;
+    for (final manager in _scoped.values) {
+      manager.setTokenListener(listener);
+    }
+  }
+
+  /// Replaces the session with a token saved earlier. A token with scopes
+  /// becomes the token of that scope set. The listener is not told.
+  void restoreToken(OAuth2Token token) {
+    final manager = token.scopes.isEmpty ? this : forScopes(token.scopes);
+    manager
+      .._accessToken = token.accessToken.{{secretAccessor}}()
+      .._refreshToken = token.refreshToken?.{{secretAccessor}}() ?? ''
+      .._tokenExpiry = token.expiresAt
+      .._exchanged = true;
+  }
+
+  /// Whether the session came from a grant the user took part in (a code
+  /// exchange, an approved device) or from [restoreToken].
+  bool get isExchanged => _exchanged;
+
+  /// Revokes the tokens of this manager and of its scope sets at
+  /// [revocationUrl] (RFC 7009) and forgets them.
+  ///
+  /// For each it sends the refresh token, which ends the access tokens of the
+  /// same grant with it, or the access token when no refresh token is held; a
+  /// manager that holds neither sends nothing. [params] and [extraHeaders]
+  /// carry the client authentication. When a request fails its error is thrown
+  /// and that token is kept, so the call can be repeated. A revocation waits
+  /// for the token request in flight, and a token request for the revocation.
+  Future<void> revokeToken(
+    String revocationUrl, [
+    Map<String, String> params = const {},
+    Map<String, String> extraHeaders = const {},
+    CancellationToken? cancellationToken,
+  ]) async {
+    _throwIfStopped();
+    throwIfCancelled([cancellationToken]);
+    await _whenIdle(cancellationToken, () async {
+      final revocation =
+          _doRevoke(revocationUrl, params, extraHeaders, cancellationToken);
+      _inflightRevocation = revocation;
+      try {
+        await revocation;
+      } finally {
+        _clearRevocation(revocation);
+      }
+    });
+  }
+
+  Future<void> _doRevoke(
+    String revocationUrl,
+    Map<String, String> params,
+    Map<String, String> extraHeaders,
+    CancellationToken? cancellationToken,
+  ) async {
+    final refresh = _refreshToken.isNotEmpty;
+    final token = refresh ? _refreshToken : _accessToken;
+    if (token.isNotEmpty) {
+      final form = {
+        'token': token,
+        'token_type_hint': refresh ? 'refresh_token' : 'access_token',
+        ...params,
+      };
+      await _postForm(revocationUrl, form, extraHeaders, cancellationToken);
+    }
+    _accessToken = '';
+    _refreshToken = '';
+    _tokenExpiry = null;
+    _exchanged = false;
+    for (final manager in _scoped.values.toList()) {
+      await manager.revokeToken(
+          revocationUrl, params, extraHeaders, cancellationToken);
+    }
+  }
+
+  void _clearRevocation(Future<void> revocation) {
+    if (identical(_inflightRevocation, revocation)) {
+      _inflightRevocation = null;
+    }
+  }
+
+  /* Starts [work] once no token request and no revocation is in flight. The
+   * failure of the one waited for belongs to its own caller. */
+  Future<void> _whenIdle(
+      CancellationToken? cancellationToken, Future<void> Function() work) async {
+    while (true) {
+      final refresh = _inflightRefresh;
+      final revocation = _inflightRevocation;
+      final running = refresh ?? revocation;
+      if (running == null) {
+        break;
+      }
+      try {
+        await raceCancellation<void>(running, [cancellationToken]);
+      } catch (_) {
+        throwIfCancelled([cancellationToken]);
+      }
+      if (refresh != null) {
+        _clearInflight(refresh);
+      } else if (revocation != null) {
+        _clearRevocation(revocation);
+      }
+    }
+    await work();
   }
 
   /// Returns the current refresh token, if any.
@@ -140,6 +281,17 @@ class OAuth2TokenManager {
       if (_accessToken.isNotEmpty &&
           (_tokenExpiry == null || _clock.now().isBefore(_tokenExpiry!))) {
         return _accessToken;
+      }
+
+      final revocation = _inflightRevocation;
+      if (revocation != null) {
+        try {
+          await raceCancellation(revocation, [cancellationToken]);
+        } catch (_) {
+          throwIfCancelled([cancellationToken]);
+        }
+        _clearRevocation(revocation);
+        continue;
       }
 
       final existing = _inflightRefresh;
@@ -184,6 +336,33 @@ class OAuth2TokenManager {
   }
 
   Future<String> _doRefresh(
+    String tokenUrl,
+    Map<String, String> params,
+    Map<String, String> extraHeaders,
+    String refreshUrl,
+    CancellationToken? cancellationToken,
+  ) async {
+    final token = await _requestToken(
+        tokenUrl, params, extraHeaders, refreshUrl, cancellationToken);
+    await _notifyListener(token);
+    return token;
+  }
+
+  /* Hands the session to the listener. It runs before the token request in
+   * flight ends, so the listener sees one token at a time, in the order they
+   * were obtained. */
+  Future<void> _notifyListener(String accessToken) async {
+    await _tokenListener?.call(OAuth2Token(
+      accessToken: {{secretTypeName}}(accessToken),
+      refreshToken: _refreshToken.isEmpty ? null : {{secretTypeName}}(_refreshToken),
+      expiresAt: _tokenExpiry?.toUtc(),
+      scopes: _scopes,
+    ));
+  }
+
+  /* Runs the refresh grant when a refresh token is held, else the grant of
+   * [params], and keeps the answer. */
+  Future<String> _requestToken(
     String tokenUrl,
     Map<String, String> params,
     Map<String, String> extraHeaders,
@@ -247,6 +426,8 @@ class OAuth2TokenManager {
   /// restored and the error propagates. OpenID Connect uses it to validate
   /// the id_token.
   ///
+  /// An error of the token listener propagates too, but the new session is kept.
+  ///
   /// Cancelling [cancellationToken] aborts the token request, raises
   /// [CancelledException] and keeps the previous session.
   Future<void> exchange(
@@ -258,31 +439,35 @@ class OAuth2TokenManager {
   ]) async {
     _throwIfStopped();
     throwIfCancelled([cancellationToken]);
-    while (true) {
-      final inflight = _inflightRefresh;
-      if (inflight == null) {
-        break;
-      }
+    await _whenIdle(cancellationToken, () async {
+      final exchange = _doExchange(
+          tokenUrl, params, extraHeaders, idTokenCheck, cancellationToken);
+      _inflightRefresh = exchange;
+      _inflightIsExchange = true;
       try {
-        await raceCancellation(inflight, [cancellationToken]);
-      } catch (_) {
-        throwIfCancelled([cancellationToken]);
-        /* The exchange replaces the session whatever the refresh did. */
+        await exchange;
+      } finally {
+        _clearInflight(exchange);
       }
-      _clearInflight(inflight);
-    }
-    final exchange = _doExchange(
-        tokenUrl, params, extraHeaders, idTokenCheck, cancellationToken);
-    _inflightRefresh = exchange;
-    _inflightIsExchange = true;
-    try {
-      await exchange;
-    } finally {
-      _clearInflight(exchange);
-    }
+    });
   }
 
   Future<String> _doExchange(
+    String tokenUrl,
+    Map<String, String> params,
+    Map<String, String> extraHeaders,
+    void Function(String? idToken)? idTokenCheck,
+    CancellationToken? cancellationToken,
+  ) async {
+    final token = await _replaceSession(
+        tokenUrl, params, extraHeaders, idTokenCheck, cancellationToken);
+    await _notifyListener(token);
+    return token;
+  }
+
+  /* Runs the grant on an empty session; on any failure the previous session is
+   * restored. */
+  Future<String> _replaceSession(
     String tokenUrl,
     Map<String, String> params,
     Map<String, String> extraHeaders,
@@ -298,6 +483,7 @@ class OAuth2TokenManager {
     try {
       await _fetchToken(tokenUrl, params, extraHeaders, cancellationToken);
       idTokenCheck?.call(_lastIdToken);
+      _exchanged = true;
       return _accessToken;
     } catch (_) {
       _accessToken = previousAccessToken;
@@ -364,7 +550,7 @@ class OAuth2TokenManager {
     CancellationToken? cancellationToken,
   ]) async {
     final response =
-        await _postForm(tokenUrl, params, extraHeaders, cancellationToken);
+        await _postForm(tokenUrl, {..._tokenParams, ...params}, extraHeaders, cancellationToken);
     _applyTokenResponse(response.body);
   }
 

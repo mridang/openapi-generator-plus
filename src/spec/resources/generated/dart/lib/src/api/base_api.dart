@@ -1167,6 +1167,29 @@ class BaseApi {
     return at;
   }
 
+  /// Whether [invokeRequest] may send the credential of the client to [path]:
+  /// always for a path under the base URL, and for an absolute URL only when its
+  /// origin is that of the base URL or one of [origins]. A URL that holds user
+  /// information or a backslash before its path is refused, because two URL
+  /// parsers can read a different host from it.
+  bool _credentialAllowed(String path, List<String> origins) {
+    if (path.startsWith('/')) {
+      return true;
+    }
+    final authority = path
+        .substring(path.indexOf('://') + 3)
+        .split(RegExp('[/?#]'))
+        .first;
+    final target = Uri.tryParse(path);
+    if (target == null || authority.contains(RegExp(r'[@\\]'))) {
+      return false;
+    }
+    return [
+      config.baseUrl,
+      ...origins,
+    ].map(Uri.tryParse).nonNulls.any((origin) => sameOrigin(origin, target));
+  }
+
   /// The methods [invokeRequest] accepts.
   static final List<String> _requestMethods =
       'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE'.split(', ');
@@ -1181,7 +1204,8 @@ class BaseApi {
   ///
   /// [method] is one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in
   /// any case. [path] starts with `/` (it is joined to the base URL) or is an absolute http or https URL,
-  /// and is sent as written. A value of [query] is a string, a number, a
+  /// and is sent as written; to an origin that is not allowed it goes out
+  /// without the credential. A value of [query] is a string, a number, a
   /// boolean or a list of those (the key repeats); a null value is left out. [headers]
   /// win over the default headers. [body] is any JSON value, sent as JSON with
   /// `Content-Type: application/json` unless [headers] names its own; a null
@@ -1227,6 +1251,9 @@ class BaseApi {
       body: payload,
       accepts: const ['application/json'],
       contentType: 'application/json',
+      auth: _credentialAllowed(path, options?.credentialOrigins ?? const [])
+          ? null
+          : noAuth,
       rawBody: true,
       timeout: options?.timeout,
       callHeaders: headers,

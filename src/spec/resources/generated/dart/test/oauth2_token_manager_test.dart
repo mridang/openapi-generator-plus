@@ -1810,6 +1810,225 @@ void main() {
     );
   });
 
+  group('OAuth2TokenManager saved tokens and revocation', () {
+    const tokenUrl = 'https://auth.example.com/token';
+    const revocationUrl = 'https://auth.example.com/revoke';
+    const grant = {'grant_type': 'client_credentials'};
+    const client = {'client_id': 'id'};
+
+    test(
+      'the token parameters a caller sets are sent with every token request, refreshes included, after the fields of the grant, and never replace one of them',
+      tags: ['authoauthtwotokenmgr950'],
+      () async {
+        final api = _FakeApiClient()
+          ..enqueue(
+            '{"access_token":"tok1","refresh_token":"ref1","expires_in":0}',
+          )
+          ..enqueue('{"access_token":"tok2","expires_in":3600}');
+        final manager = OAuth2TokenManager()
+          ..setApiClient(api)
+          ..setTokenParams({
+            'audience': 'https://api.example.com',
+            'grant_type': 'ignored',
+          });
+
+        await manager.getAccessToken(tokenUrl, {...grant, ...client});
+        await manager.getAccessToken(tokenUrl, {...grant, ...client});
+
+        expect(
+          api.bodies,
+          equals([
+            'grant_type=client_credentials&client_id=id&audience=https%3A%2F%2Fapi.example.com',
+            'grant_type=refresh_token&refresh_token=ref1&client_id=id&audience=https%3A%2F%2Fapi.example.com',
+          ]),
+        );
+      },
+    );
+
+    test(
+      'the token listener is given every token that a grant or a refresh obtains, with its refresh token and expiry, and is not told of a cached token',
+      tags: ['authoauthtwotokenmgr951'],
+      () async {
+        final api = _FakeApiClient()
+          ..enqueue(
+            '{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}',
+          )
+          ..enqueue('{"access_token":"tok2"}');
+        final start = api.clock.now();
+        final seen = <(String, String?, Duration?)>[];
+        final manager = OAuth2TokenManager()
+          ..setApiClient(api)
+          ..setTokenListener((token) async {
+            await Future<void>.value();
+            seen.add((
+              token.accessToken.expose(),
+              token.refreshToken?.expose(),
+              token.expiresAt?.difference(start),
+            ));
+          });
+
+        for (final wait in const [
+          Duration.zero,
+          Duration(minutes: 1),
+          Duration(hours: 1),
+        ]) {
+          api.clock.advance(wait);
+          await manager.getAccessToken(tokenUrl, grant);
+        }
+
+        expect(
+          seen,
+          equals([
+            ('tok1', 'ref1', const Duration(minutes: 59)),
+            ('tok2', 'ref1', null),
+          ]),
+        );
+      },
+    );
+
+    test(
+      'a restored token is used without a token request until it expires, and its refresh token then obtains the next one',
+      tags: ['authoauthtwotokenmgr952'],
+      () async {
+        final api = _FakeApiClient()
+          ..enqueue('{"access_token":"tok2","expires_in":3600}');
+        final token = OAuth2Token(
+          accessToken: const SecretString('saved'),
+          refreshToken: const SecretString('saved-refresh'),
+          expiresAt: api.clock.now().add(const Duration(minutes: 1)),
+        );
+        final manager = OAuth2TokenManager()
+          ..setApiClient(api)
+          ..restoreToken(token);
+
+        expect(await manager.getAccessToken(tokenUrl, grant), equals('saved'));
+        expect(api.requestCount, equals(0));
+        api.clock.advance(const Duration(minutes: 1));
+
+        expect(await manager.getAccessToken(tokenUrl, grant), equals('tok2'));
+        expect(
+          api.lastBody,
+          equals('grant_type=refresh_token&refresh_token=saved-refresh'),
+        );
+        expect(token.toString(), isNot(contains('saved')));
+      },
+    );
+
+    test(
+      'an error of the token listener fails the call and keeps the token, and the original grant is not run again',
+      tags: ['authoauthtwotokenmgr953'],
+      () async {
+        final api = _FakeApiClient()
+          ..enqueue('{"access_token":"tok2","expires_in":3600}')
+          ..enqueue('{"access_token":"tok3","expires_in":3600}');
+        final failure = StateError('the disk is full');
+        final manager = OAuth2TokenManager()
+          ..setApiClient(api)
+          ..restoreToken(
+            const OAuth2Token(
+              accessToken: SecretString(''),
+              refreshToken: SecretString('saved-refresh'),
+            ),
+          )
+          ..setTokenListener((_) => throw failure);
+
+        await expectLater(
+          manager.getAccessToken(tokenUrl, grant),
+          throwsA(same(failure)),
+        );
+        expect(await manager.getAccessToken(tokenUrl, grant), equals('tok2'));
+        expect(api.requestCount, equals(1));
+
+        /* A code exchange keeps its new session too. */
+        await expectLater(
+          manager.exchange(tokenUrl, {'grant_type': 'authorization_code'}),
+          throwsA(same(failure)),
+        );
+        expect(await manager.getAccessToken(tokenUrl, grant), equals('tok3'));
+        expect(api.requestCount, equals(2));
+      },
+    );
+
+    test(
+      'revoking posts the refresh token, or the access token when no refresh token is held, with the client authentication and forgets the session, and a refused revocation keeps it',
+      tags: ['authoauthtwotokenmgr954'],
+      () async {
+        final api = _FakeApiClient()
+          ..enqueue('{"error":"temporarily_unavailable"}', statusCode: 503)
+          ..enqueue('')
+          ..enqueue('');
+        final manager = OAuth2TokenManager()
+          ..setApiClient(api)
+          ..setTokenParams({'audience': 'a'})
+          ..restoreToken(
+            const OAuth2Token(
+              accessToken: SecretString('acc'),
+              refreshToken: SecretString('ref'),
+            ),
+          );
+
+        await expectLater(
+          manager.revokeToken(revocationUrl, client),
+          throwsA(isA<OAuth2ServerException>()),
+        );
+        expect(manager.refreshToken, equals('ref'));
+        await manager.revokeToken(revocationUrl, client);
+        expect(manager.refreshToken, isEmpty);
+        expect(api.lastUrl, equals(revocationUrl));
+        expect(
+          api.lastBody,
+          equals('client_id=id&token=ref&token_type_hint=refresh_token'),
+        );
+        await manager.revokeToken(revocationUrl, client);
+        expect(api.requestCount, equals(2));
+
+        manager.restoreToken(
+          const OAuth2Token(accessToken: SecretString('acc')),
+        );
+        await manager.revokeToken(revocationUrl, client);
+        expect(
+          api.lastBody,
+          equals('client_id=id&token=acc&token_type_hint=access_token'),
+        );
+      },
+    );
+
+    test(
+      'a scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes',
+      tags: ['authoauthtwotokenmgr955'],
+      () async {
+        final api = _FakeApiClient()
+          ..enqueue('{"access_token":"tok1"}')
+          ..enqueue('');
+        final saved = <OAuth2Token>[];
+        final manager = OAuth2TokenManager()..setApiClient(api);
+        final scoped = manager.forScopes(['write', 'read']);
+        manager
+          ..setTokenParams({'audience': 'a'})
+          ..setTokenListener(saved.add);
+        await scoped.getAccessToken(tokenUrl, grant);
+        expect(saved.single.scopes, equals(['read', 'write']));
+        expect(
+          api.lastBody,
+          equals('grant_type=client_credentials&audience=a'),
+        );
+
+        final later = OAuth2TokenManager()
+          ..setApiClient(api)
+          ..restoreToken(saved.single);
+        expect(
+          await later
+              .forScopes(['read', 'write'])
+              .getAccessToken(tokenUrl, grant),
+          equals('tok1'),
+        );
+        await later.revokeToken(revocationUrl);
+        expect(api.lastBody, equals('token=tok1&token_type_hint=access_token'));
+        expect(api.requestCount, equals(2));
+      },
+    );
+  });
+
   group('OAuth2DeviceAuthorizationAuthenticator', () {
     test(
       'the device authorization request posts the client id and space separated scopes',
@@ -2088,6 +2307,40 @@ void main() {
           equals({'Authorization': 'Bearer device_tok'}),
         );
         expect(auth.toString(), contains('clientId: device_client'));
+      },
+    );
+
+    test(
+      'a restored token lets the device authorization authenticator authenticate without a poll, and a revoked one needs a new approval',
+      tags: ['authoauthtwodevice950'],
+      () async {
+        final client = _FakeApiClient()..enqueue('');
+        final auth = _InstantDeviceAuthenticator()
+          ..setApiClient(client)
+          ..restoreToken(const OAuth2Token(accessToken: SecretString('saved')));
+
+        expect(
+          await auth.authHeadersAsync(),
+          equals({'Authorization': 'Bearer saved'}),
+        );
+        await auth.revokeToken('https://auth.example.com/revoke');
+
+        expect(
+          client.bodies,
+          equals([
+            'client_id=device_client&token=saved&token_type_hint=access_token',
+          ]),
+        );
+        await expectLater(
+          auth.authHeadersAsync(),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              equals('Must call pollForToken() before making API requests'),
+            ),
+          ),
+        );
       },
     );
 
