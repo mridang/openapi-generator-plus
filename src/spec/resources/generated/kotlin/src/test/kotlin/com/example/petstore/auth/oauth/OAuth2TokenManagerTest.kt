@@ -1926,7 +1926,11 @@ class OAuth2TokenManagerTest {
             later.restoreToken(saved.single())
 
             assertEquals("tok1", later.forScopes(listOf("read", "write")).getAccessToken(tokenUrl, clientCredentialsGrant))
-            later.revokeToken(revocationUrl)
+            // The scope set exists before the client is injected, and gets it all the same.
+            val last = OAuth2TokenManager()
+            last.restoreToken(saved.single())
+            last.apiClient = client
+            last.revokeToken(revocationUrl)
             assertEquals("token=tok1&token_type_hint=access_token", client.lastBody)
         }
 

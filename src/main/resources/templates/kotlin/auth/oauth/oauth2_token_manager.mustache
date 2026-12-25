@@ -61,6 +61,10 @@ class OAuth2TokenManager {
      * client constructor makes; it must be set before any token requests are made.
      */
     internal var apiClient: ApiClient? = null
+        set(value) {
+            field = value
+            scoped.values.forEach { it.apiClient = value }
+        }
 
     /** The clock the expiry is measured with: the client's clock once one is injected. */
     private val clock: Clock

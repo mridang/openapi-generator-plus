@@ -2702,7 +2702,11 @@ public class OAuth2TokenManagerTest
                 ClientCredentialsGrant(),
                 cancellationToken: TestContext.Current.CancellationToken
             );
-        await later.RevokeTokenAsync(
+        /* The scope set exists before the client is injected, and gets it all the same. */
+        var last = new OAuth2TokenManager();
+        last.RestoreToken(saved[0]);
+        last.SetApiClient(client);
+        await last.RevokeTokenAsync(
             RevocationUrl,
             cancellationToken: TestContext.Current.CancellationToken
         );

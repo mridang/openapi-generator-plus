@@ -102,6 +102,13 @@ public sealed class OAuth2TokenManager
     {
         _apiClient = apiClient;
         _timeProvider = apiClient.TimeProvider;
+        lock (_stateLock)
+        {
+            foreach (OAuth2TokenManager manager in _scoped.Values)
+            {
+                manager.SetApiClient(apiClient);
+            }
+        }
     }
 
     /// <summary>
