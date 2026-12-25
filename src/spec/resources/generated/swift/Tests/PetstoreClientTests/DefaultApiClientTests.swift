@@ -39,7 +39,11 @@ import Testing
   /* Every server a test started, kept listening until the test ends. */
   private var servers: [LoopbackServer] = []
 
-  /// A client built from the transport options, and the origin of a loopback
+  deinit {
+    for server in servers { server.stop() }
+  }
+
+  /// A client built from the transport options, and the origin of a script on the shared loopback
   /// server that answers every request with what the handler returns.
   private func makeClient(
     transport: TransportOptions? = nil,
@@ -330,7 +334,9 @@ import Testing
   // bhv: lifecycle045
   @Test("closing the SDK client does not close an HTTP client or session the caller supplied")
   func testClosingTheSDKClientDoesNotCloseAnHTTPClientOrSessionTheCallerSupplied() async throws {
-    let server = try LoopbackServer { _, _ in LoopbackResponse(status: 200, body: Data("ok".utf8)) }
+    let server = try LoopbackServer.mount { _, _ in
+      LoopbackResponse(status: 200, body: Data("ok".utf8))
+    }
     defer { server.stop() }
     let session = URLSession(configuration: .ephemeral)
     defer { session.invalidateAndCancel() }
@@ -770,7 +776,7 @@ import Testing
   // bhv: transport092
   @Test("a caller supplied HTTP client or connection pool receives the SD ks request")
   func testACallerSuppliedHTTPClientOrConnectionPoolReceivesTheSDKsRequest() async throws {
-    let server = try LoopbackServer { _, _ in .ok() }
+    let server = try LoopbackServer.mount { _, _ in .ok() }
     defer { server.stop() }
     let session = URLSession(configuration: .ephemeral)
     defer { session.invalidateAndCancel() }
@@ -890,7 +896,7 @@ import Testing
         )
         .hasPrefix("Refusing to replay request body across HTTPS->HTTP redirect"))
     #else
-      let plain = try scriptedServer { _ in (Data(), 200, [:]) }
+      let plain = try scriptedServer(ownOrigin: true) { _ in (Data(), 200, [:]) }
       servers.append(plain)
       let location = plain.origin + "/plain"
       let origin = try await TLSLoopbackServer.start { _, _ in (307, ["Location": location]) }
@@ -1158,7 +1164,7 @@ private final class HopCounter: @unchecked Sendable {
   // bhv: transport040
   @Test("injected http client receives the request with sdk defaults applied")
   func testInjectedHttpClientReceivesTheRequestWithSdkDefaultsApplied() async throws {
-    let server = try LoopbackServer { request, _ in
+    let server = try LoopbackServer.mount { request, _ in
       request.target == "/slow"
         ? LoopbackResponse(status: 200, body: Data("{}".utf8), delay: 6) : .ok()
     }
@@ -1182,7 +1188,7 @@ private final class HopCounter: @unchecked Sendable {
   @Test("a caller supplied HTTP clients own default headers are sent on the wire with each request")
   func testACallerSuppliedHTTPClientsOwnDefaultHeadersAreSentOnTheWireWithEachRequest() async throws
   {
-    let server = try LoopbackServer { _, _ in .ok() }
+    let server = try LoopbackServer.mount { _, _ in .ok() }
     defer { server.stop() }
     let config = URLSessionConfiguration.ephemeral
     config.httpAdditionalHeaders = ["X-Client-Default": "from-session"]
@@ -1218,7 +1224,7 @@ private final class HopCounter: @unchecked Sendable {
   func testATextPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64()
     async throws
   {
-    let server = try LoopbackServer { _, _ in
+    let server = try LoopbackServer.mount { _, _ in
       LoopbackResponse(
         status: 200, headers: ["Content-Type": "text/plain"], body: Data("aGVsbG8=".utf8))
     }
@@ -1449,7 +1455,7 @@ private final class HopCounter: @unchecked Sendable {
     #expect(error?.statusCode == 0)
   }
 
-  /* Nothing listens on port 1, so the connection is refused before any response. */
+  /* Nothing listens on the port, so the connection is refused before any response. */
   // bhv: transport032
   @Test("connection refused raises network error")
   func testConnectionRefusedRaisesNetworkError() async throws {
@@ -1457,7 +1463,7 @@ private final class HopCounter: @unchecked Sendable {
     let client = try DefaultApiClient(transportOptions: transport)
     let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
-        method: "GET", url: "http://127.0.0.1:1/refused", headers: [:], body: nil)
+        method: "GET", url: refusedOrigin() + "/refused", headers: [:], body: nil)
     }
     #expect(error?.statusCode == 0)
     #expect(!(error is NetworkTimeoutException))
@@ -1481,7 +1487,7 @@ private final class HopCounter: @unchecked Sendable {
     let client = DefaultApiClient()
     let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
-        method: "GET", url: "http://127.0.0.1:9/items/7?token=secret", headers: [:], body: nil)
+        method: "GET", url: refusedOrigin() + "/items/7?token=secret", headers: [:], body: nil)
     }
     #expect(error?.message.contains("secret") == false)
     #expect(error?.message.contains("127.0.0.1") == false)
@@ -1494,7 +1500,7 @@ private final class HopCounter: @unchecked Sendable {
     let client = DefaultApiClient()
     let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
-        method: "GET", url: "http://127.0.0.1:9/items/7", headers: [:], body: nil)
+        method: "GET", url: refusedOrigin() + "/items/7", headers: [:], body: nil)
     }
     #expect(error?.underlyingError != nil)
   }
@@ -1506,7 +1512,7 @@ private final class HopCounter: @unchecked Sendable {
     let client = DefaultApiClient()
     let task = _Concurrency.Task { () -> ApiHttpResponse in
       try await client.sendRequest(
-        method: "GET", url: "http://127.0.0.1:9/already-cancelled", headers: [:], body: nil)
+        method: "GET", url: refusedOrigin() + "/already-cancelled", headers: [:], body: nil)
     }
     task.cancel()
     do {
@@ -1526,7 +1532,7 @@ private final class HopCounter: @unchecked Sendable {
     let client = DefaultApiClient()
     let task = _Concurrency.Task { () -> ApiHttpResponse in
       try await client.sendRequest(
-        method: "GET", url: "http://127.0.0.1:9/cancelled", headers: [:], body: nil)
+        method: "GET", url: refusedOrigin() + "/cancelled", headers: [:], body: nil)
     }
     task.cancel()
     do {
@@ -1561,7 +1567,8 @@ private final class HopCounter: @unchecked Sendable {
   @Test("a caller supplied HTTP client is the one every request is sent through unchanged")
   func testACallerSuppliedHTTPClientIsTheOneEveryRequestIsSentThroughUnchanged() async throws {
     do {
-      let server = try LoopbackServer { _, _ in LoopbackResponse(status: 200, body: Data("ok".utf8))
+      let server = try LoopbackServer.mount { _, _ in
+        LoopbackResponse(status: 200, body: Data("ok".utf8))
       }
       defer { server.stop() }
       let session = URLSession(configuration: .ephemeral)
@@ -1595,7 +1602,7 @@ private final class HopCounter: @unchecked Sendable {
   private func served(
     _ coding: String, _ bytes: [UInt8], acceptEncoding: String? = nil
   ) async throws -> ApiHttpResponse {
-    let server = try LoopbackServer { _, _ in
+    let server = try LoopbackServer.mount { _, _ in
       LoopbackResponse(
         status: 200, headers: ["Content-Type": "application/json", "Content-Encoding": coding],
         body: Data(bytes))
@@ -1946,7 +1953,7 @@ private final class HopCounter: @unchecked Sendable {
   @Test("a request without a body carries no content length unless its method is POST PUT or PATCH")
   func testARequestWithoutABodyCarriesNoContentLengthUnlessItsMethodIsPostPutOrPatch() async throws
   {
-    let server = try LoopbackServer { _, _ in .ok() }
+    let server = try LoopbackServer.mount { _, _ in .ok() }
     defer { server.stop() }
     for method in ["GET", "POST"] {
       _ = try await client().sendRequest(
@@ -2410,7 +2417,7 @@ private final class HopCounter: @unchecked Sendable {
   // bhv: misc227
   @Test("a network error before any response is retried so a dropped connection sends again")
   func testANetworkErrorBeforeAnyResponseIsRetriedSoADroppedConnectionSendsAgain() async throws {
-    let server = try LoopbackServer { _, position in position == 1 ? .dropped : .ok() }
+    let server = try LoopbackServer.mount { _, position in position == 1 ? .dropped : .ok() }
     defer { server.stop() }
     let response = try await client().sendRequest(
       method: "GET", url: server.origin + "/dropped", headers: [:], body: nil)
@@ -2422,7 +2429,7 @@ private final class HopCounter: @unchecked Sendable {
   // bhv: misc282
   @Test("a network failure after the connection drops keeps the transport error as its cause")
   func testANetworkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsItsCause() async throws {
-    let server = try LoopbackServer { _, _ in .dropped }
+    let server = try LoopbackServer.mount { _, _ in .dropped }
     defer { server.stop() }
     let error = await #expect(throws: NetworkException.self) {
       _ = try await client(TransportOptionsBuilder().maxRetries(0)).sendRequest(
