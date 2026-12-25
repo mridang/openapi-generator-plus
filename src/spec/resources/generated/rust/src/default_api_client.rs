@@ -766,7 +766,9 @@ impl ApiClient for DefaultApiClient {
     /// Sends an HTTP request with transport-level settings applied.
     ///
     /// Merges headers according to the priority order documented on the struct,
-    /// then dispatches via reqwest.
+    /// then dispatches via reqwest. The request is sent once: whoever calls this
+    /// method, such as [`BaseApi`](crate::api::base_api::BaseApi) through a client
+    /// that wraps this one, makes its own retries.
     fn send_request(
         &self,
         method: &str,
@@ -780,7 +782,13 @@ impl ApiClient for DefaultApiClient {
                 + '_,
         >,
     > {
-        self.send_request_with_options(method, url, headers, body, &RequestOptions::default())
+        self.send_request_with_options(
+            method,
+            url,
+            headers,
+            body,
+            &RequestOptions::new().max_retries(Some(0)),
+        )
     }
 
     /// Extended `send_request` that honours per-request options.
@@ -812,7 +820,7 @@ impl ApiClient for DefaultApiClient {
         let method = method.to_string();
         let url = url.to_string();
         let headers = headers.clone();
-        let body = body.cloned();
+        let mut body = body.cloned();
         let mut options = options.clone();
 
         let tokens = [
@@ -839,12 +847,18 @@ impl ApiClient for DefaultApiClient {
                 }
                 let mut attempt: u32 = 0;
                 loop {
+                    /* Only an attempt that another may follow needs a copy of the body. */
+                    let payload = if attempt < max_retries {
+                        body.clone()
+                    } else {
+                        body.take()
+                    };
                     let sent = self
                         .send_once(
                             method.clone(),
                             url.clone(),
                             headers.clone(),
-                            body.clone(),
+                            payload,
                             options.clone(),
                         )
                         .await;

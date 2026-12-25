@@ -13,7 +13,9 @@ from petstore_client.errors import OpenAPIException
 class OAuth2TokenException(OpenAPIException):
     """Raised when the OAuth2 token endpoint returns a 2xx response that
     cannot be used: a body that is not a JSON object, or one whose
-    ``access_token`` field is missing or empty. Distinct from
+    ``access_token`` field is missing or empty.
+    Also raised, with no request sent, when the access token has expired and
+    no refresh token is held. Distinct from
     :class:`OAuth2ServerException` (which represents non-2xx responses) so
     callers can recover differently.
 

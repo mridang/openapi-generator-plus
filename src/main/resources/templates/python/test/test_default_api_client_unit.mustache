@@ -1301,16 +1301,6 @@ class TestNoRedirectOnTokenPost:
                 return self._responses.pop(0)
         return _Pool()
 
-    @pytest.mark.bhv("langpython243")
-    def test_the_pool_manager_of_the_transport_options_sends_the_requests(self) -> None:
-        pool = self._make_pool([_FakeResp(200, {})])
-        client = DefaultApiClient(TransportOptions.builder().pool_manager(pool).build())
-
-        result = client.send_request("GET", "https://api.example.com/x", {}, None)
-
-        assert result.status_code == 200
-        assert [call[1] for call in pool.calls] == ["https://api.example.com/x"]
-
     @pytest.mark.bhv("redirects021")
     def test_a_307_is_returned_verbatim_when_redirects_are_turned_off_for_the_call(self) -> None:
         transport = TransportOptions.builder().follow_redirects(True).build()
@@ -3291,6 +3281,16 @@ class TestInjectedPoolManager:
     @classmethod
     def teardown_class(cls) -> None:
         cls.server.shutdown()
+
+    @pytest.mark.bhv("langpython243")
+    def test_the_pool_manager_of_the_transport_options_sends_the_requests(self) -> None:
+        pool = _RecordingPool()
+        client = DefaultApiClient(TransportOptions.builder().pool_manager(pool).build())
+
+        response = client.send_request("GET", f"{self.base_url}/echo", {}, None)
+
+        assert response.status_code == 200
+        assert pool.requests == [f"{self.base_url}/echo"]
 
     @pytest.mark.bhv("transport092")
     def test_a_caller_supplied_http_client_or_connection_pool_receives_the_sdks_request(self) -> None:

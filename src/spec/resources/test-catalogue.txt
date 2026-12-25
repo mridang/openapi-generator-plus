@@ -1916,6 +1916,7 @@ langrust110 | A token supplied through a provider function is obtained again for
 langrust111 | Several credential cookies are written in the order the authenticator names, never sorted by name.
 langrust113 | ApiStreamResponse.readBounded is public and returns an ApiHttpResponse with the status, the headers and the text it read, like every other SDK.
 langrust114 | The HTTP client the transport options carry sends the requests.
+langrust115 | A request sent through the transport without options is sent once whatever the retry setting, so a wrapping client never multiplies the retries.
 langswift001 | An API error conforms to the platform error protocol and reports a non-empty description
 langswift002 | An OAuth2 token error's localized description is exactly its message
 langswift003 | A refused loopback connection with no response raises a network error with status zero that keeps the transport error

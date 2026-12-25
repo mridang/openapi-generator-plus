@@ -55,7 +55,7 @@ import io.ktor.client.plugins.pluginOrNull
  * @property httpClient Optional caller-supplied Ktor [HttpClient]. When set, the SDK sends every
  *   request through it, keeps its own timeout, redirect, user-agent and header defaults applied on
  *   top, and never closes it: the caller owns its lifecycle. It cannot be combined with
- *   [proxy], [caCertPath] or `verifySsl=false`; configure those on the supplied client instead.
+ *   [proxy], [caCertPath] or `verifySsl(false)`; configure those on the supplied client instead.
  *   `null` makes the SDK build its own client.
  * @property maxRetries How many times a failed request is sent again after the first attempt:
  *   `{{transportDefaults.maxRetries}}` by default, `0` turns retries off. A request is retried after a network error that

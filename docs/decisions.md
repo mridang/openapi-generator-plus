@@ -1921,7 +1921,7 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 
 - The error for an expired token with no refresh token is `OAuth2TokenException` in every SDK. In Swift it is the case `noRefreshToken`. Rust drops `OAuth2AuthorizationCodeException::NoRefreshToken`, which had its own text, and no longer reports the device flow as not polled.
 - Java, Kotlin, Python, Ruby and PHP keep the fields of an exploded object under the name of their parameter until the query or form text is written, as the other seven do. A field therefore stands where its parameter is declared, and one that shares a name with another parameter is a second pair.
-- The Rust transport retries a request of an idempotent method itself, under `TransportOptions::max_retries` and within the one timeout. `RequestOptions::max_retries` replaces the count for one request; an operation call sets it to zero, because `BaseApi` makes its retries, and so does a token request, which is sent once.
+- The Rust transport retries a request of an idempotent method itself, under `TransportOptions::max_retries` and within the one timeout. `RequestOptions::max_retries` replaces the count for one request; an operation call sets it to zero, because `BaseApi` makes its retries, and so does a token request, which is sent once. A plain `send_request` is sent once too, because `BaseApi` calls it through a client that wraps the transport, and two retry loops would multiply (`langrust115`).
 
 **Consequences.** Shared tests: `authoidc055`, `authoauthtwodevice707`, `authoauthtwoauthcode022`, `serializationwire514` and `serializationwire515`.
 
