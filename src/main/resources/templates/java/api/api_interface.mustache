@@ -4,6 +4,7 @@ package {{package}};
 
 import {{invokerPackage}}.ApiResult;
 import {{invokerPackage}}.BodySource;
+import {{invokerPackage}}.BuiltRequest;
 import {{invokerPackage}}.ByteStream;
 import {{invokerPackage}}.JsonLinesStream;
 import {{invokerPackage}}.Paginator;
@@ -62,10 +63,16 @@ public interface {{apiInterfaceName}} {
     default {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
         return {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, null);
     }
+
+{{>api/api_stream_request_interface}}
 {{/vendorExtensions.javaOp.when.callStreamOnly}}
 {{#vendorExtensions.javaOp.when.bufferedCall}}
 {{>api/api_interface_buffered_call}}
+{{>api/api_request_interface}}
 {{/vendorExtensions.javaOp.when.bufferedCall}}
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/api_streaming_response_interface}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
 {{#vendorExtensions.javaOp.when.callPaged}}
 {{>api/operation_pages_interface}}
 {{/vendorExtensions.javaOp.when.callPaged}}

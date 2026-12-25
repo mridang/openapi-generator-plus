@@ -42,7 +42,8 @@ public final class BodySource {
         BYTES("bytes"),
         FILE("file"),
         FACTORY("factory"),
-        ONCE("single use");
+        ONCE("single use"),
+        PARTS_ONCE("single use");
 
         private final String label;
 
@@ -57,7 +58,10 @@ public final class BodySource {
     @Nullable private final Supplier<? extends InputStream> factory;
     @Nullable private final InputStream stream;
     private final long length;
-    private final AtomicBoolean taken = new AtomicBoolean();
+    @Nullable private final String filename;
+    @Nullable private final String contentType;
+    /** Whether a single-use stream was handed out; shared by the copies, which hold the same stream. */
+    private final AtomicBoolean taken;
 
     private BodySource(
             Kind kind,
@@ -72,6 +76,21 @@ public final class BodySource {
         this.factory = factory;
         this.stream = stream;
         this.length = length;
+        this.filename = null;
+        this.contentType = null;
+        this.taken = new AtomicBoolean();
+    }
+
+    private BodySource(BodySource original, @Nullable String filename, @Nullable String contentType) {
+        this.kind = original.kind;
+        this.bytes = original.bytes;
+        this.path = original.path;
+        this.factory = original.factory;
+        this.stream = original.stream;
+        this.length = original.length;
+        this.filename = filename;
+        this.contentType = contentType;
+        this.taken = original.taken;
     }
 
     /**
@@ -127,6 +146,12 @@ public final class BodySource {
                 requireLength(length));
     }
 
+    /** A finished multipart body; it is single use when one of its file parts is. */
+    static BodySource ofParts(Supplier<? extends InputStream> factory, long length, boolean replayable) {
+        return new BodySource(
+                replayable ? Kind.FACTORY : Kind.PARTS_ONCE, null, null, factory, null, length);
+    }
+
     /**
      * A single-use body of unknown length, sent chunked. The stream is read once, never buffered
      * and never closed by the SDK.
@@ -168,10 +193,10 @@ public final class BodySource {
     /**
      * Whether the body can be sent again, which is what a retry or a redirect needs.
      *
-     * @return {@code false} only for {@link #once(InputStream)}
+     * @return {@code false} for {@link #once(InputStream)}, and for a multipart body that holds one
      */
     public boolean isReplayable() {
-        return kind != Kind.ONCE;
+        return kind != Kind.ONCE && kind != Kind.PARTS_ONCE;
     }
 
     /**
@@ -189,6 +214,57 @@ public final class BodySource {
             }
         }
         return length < 0 ? OptionalLong.empty() : OptionalLong.of(length);
+    }
+
+    /**
+     * A copy of this body that is sent under {@code filename} when it is a file part of a multipart
+     * body, instead of under the name of the field. The extension also picks the media type of the
+     * part, unless the specification declares one or {@link #withContentType(String)} sets it. A raw
+     * binary body ignores it. A name with a CR, LF or NUL makes the call fail before anything is sent.
+     *
+     * @param filename the name of the file; {@code null} or an empty text is no name
+     * @return the copy; this body is unchanged
+     */
+    public BodySource withFilename(@Nullable String filename) {
+        return new BodySource(this, emptyToNull(filename), contentType);
+    }
+
+    /**
+     * A copy of this body that is sent with this media type when it is a file part of a multipart
+     * body. It replaces the type that the specification declares and the type of the filename. A raw
+     * binary body ignores it. A type with a CR, LF or NUL makes the call fail before anything is sent.
+     *
+     * @param contentType the media type; {@code null} or an empty text is no type
+     * @return the copy; this body is unchanged
+     */
+    public BodySource withContentType(@Nullable String contentType) {
+        return new BodySource(this, filename, emptyToNull(contentType));
+    }
+
+    @Nullable
+    private static String emptyToNull(@Nullable String text) {
+        return text == null || text.isEmpty() ? null : text;
+    }
+
+    /**
+     * The name set with {@link #withFilename(String)}. A body made from a path does not take the name
+     * of its file.
+     *
+     * @return the name, or {@code null} when none is set
+     */
+    @Nullable
+    public String filename() {
+        return filename;
+    }
+
+    /**
+     * The media type set with {@link #withContentType(String)}.
+     *
+     * @return the media type, or {@code null} when none is set
+     */
+    @Nullable
+    public String contentType() {
+        return contentType;
     }
 
     /** The bytes of an in-memory body, or {@code null}; shared with the transport, not copied. */
@@ -220,11 +296,12 @@ public final class BodySource {
                 }
                 yield made;
             }
+            case PARTS_ONCE -> {
+                takeOnce();
+                yield Objects.requireNonNull(factory).get();
+            }
             case ONCE -> {
-                if (!taken.compareAndSet(false, true)) {
-                    throw new IllegalStateException(
-                            "A single use request body can be sent only once");
-                }
+                takeOnce();
                 yield new FilterInputStream(Objects.requireNonNull(stream)) {
                     @Override
                     public void close() {
@@ -233,6 +310,12 @@ public final class BodySource {
                 };
             }
         };
+    }
+
+    private void takeOnce() {
+        if (!taken.compareAndSet(false, true)) {
+            throw new IllegalStateException("A single use request body can be sent only once");
+        }
     }
 
     /**

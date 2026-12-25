@@ -11,6 +11,7 @@
 package com.example.petstore;
 
 import com.example.petstore.errors.ApiException;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
@@ -181,6 +182,48 @@ public interface ApiClient extends AutoCloseable {
   }
 
   /**
+   * Send an HTTP request like the 8-argument overload, leaving some of the transport's own default
+   * headers off it, and with the plain form of a compressed body.
+   *
+   * <p>A transport that has default headers should override this method and leave out those that
+   * {@code omitDefaultHeaders} names. One that answers {@code true} from {@link
+   * #compressRequests(List)} is handed a gzipped {@code body} with its {@code Content-Encoding}
+   * header; when the server answers 415 it sends the request once more, at once, with the body that
+   * {@code plainBody} gives and without that header. That is not a retry: it holds for every
+   * method, is not counted and is not told to the listener. The default implementation ignores both
+   * arguments and delegates to the 8-argument overload.
+   *
+   * @param method HTTP method
+   * @param url Fully qualified URL
+   * @param headers HTTP headers
+   * @param body Request body (may be null)
+   * @param timeoutMillis end-to-end timeout in milliseconds for this call, or {@code null}
+   * @param maxRetries retry count for this call (0 disables retries), or {@code null}
+   * @param retryHeaders supplier of the renewed headers for a retry, or {@code null}
+   * @param retryListener told of each retry before its wait, or {@code null}
+   * @param omitDefaultHeaders names, in any case, of the transport's default headers to leave off
+   *     this one request; the headers passed with it are sent whatever their name
+   * @param plainBody asked once for the body to send in the place of a compressed one when the
+   *     server answers 415, or {@code null} when the body is not compressed
+   * @return ApiHttpResponse containing status code, body, and headers
+   * @throws ApiException if the request fails
+   */
+  default ApiHttpResponse sendRequest(
+      String method,
+      String url,
+      Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener,
+      List<String> omitDefaultHeaders,
+      @Nullable java.util.function.Supplier<Object> plainBody) {
+    return sendRequest(
+        method, url, headers, body, timeoutMillis, maxRetries, retryHeaders, retryListener);
+  }
+
+  /**
    * Send an OAuth2 token-endpoint request. It never follows a redirect, so the credentials in the
    * body are not replayed to another origin, and it is sent once and never retried. The default
    * implementation delegates to {@link #sendRequest(String, String, Map, Object, boolean, boolean)}
@@ -306,6 +349,55 @@ public interface ApiClient extends AutoCloseable {
   }
 
   /**
+   * Send a streaming request like the 9-argument overload, leaving some of the transport's own
+   * default headers off it, and with the plain form of a compressed body, as {@link
+   * #sendRequest(String, String, Map, Object, Integer, Integer, java.util.function.Supplier,
+   * java.util.function.Consumer, List, java.util.function.Supplier)} does.
+   *
+   * <p>The default implementation ignores both arguments and delegates to the 9-argument overload.
+   *
+   * @param method HTTP method
+   * @param url Fully qualified URL
+   * @param headers HTTP headers
+   * @param body Request body (may be null)
+   * @param timeoutMillis timeout in milliseconds up to the response headers, or {@code null}
+   * @param maxRetries retry count for this call (0 disables retries), or {@code null}
+   * @param idleTimeoutMillis the longest silence in the body in milliseconds, or {@code null}
+   * @param retryHeaders supplier of the renewed headers for a retry, or {@code null}
+   * @param retryListener told of each retry before its wait, or {@code null}
+   * @param omitDefaultHeaders names, in any case, of the transport's default headers to leave off
+   *     this one request; the headers passed with it are sent whatever their name
+   * @param plainBody asked once for the body to send in the place of a compressed one when the
+   *     server answers 415, or {@code null} when the body is not compressed
+   * @return the status, the lower-cased headers and the open body
+   * @throws UnsupportedOperationException if this transport cannot stream
+   * @throws ApiException if the request fails
+   */
+  default ApiStreamResponse sendStreaming(
+      String method,
+      String url,
+      Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable Integer idleTimeoutMillis,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener,
+      List<String> omitDefaultHeaders,
+      @Nullable java.util.function.Supplier<Object> plainBody) {
+    return sendStreaming(
+        method,
+        url,
+        headers,
+        body,
+        timeoutMillis,
+        maxRetries,
+        idleTimeoutMillis,
+        retryHeaders,
+        retryListener);
+  }
+
+  /**
    * Releases any resources held by this client (connection pool, executor threads, sockets).
    * Default implementation is a no-op; implementations that own a pooled HTTP client should
    * override and dispose of it. A transport that hands out streams should cancel the ones still
@@ -356,5 +448,44 @@ public interface ApiClient extends AutoCloseable {
   @Nullable
   default String idempotencyHeader() {
     return null;
+  }
+
+  /**
+   * {@link #idempotencyHeader()} for a call that leaves out some default headers: a default header
+   * that the call omits no longer holds the key back. The default implementation ignores the names.
+   *
+   * @param omitDefaultHeaders names, in any case, of the default headers the call leaves out
+   * @return the header name, or {@code null} when no key is to be generated
+   */
+  @Nullable
+  default String idempotencyHeader(List<String> omitDefaultHeaders) {
+    return idempotencyHeader();
+  }
+
+  /**
+   * The name of the header an API call puts the number of its attempt in. The default is {@code
+   * null}, no number; {@link DefaultApiClient} returns {@link TransportOptions#getAttemptHeader()},
+   * or {@code null} when a default header of its own that the call does not leave out has that
+   * name. The number of a retry comes from the {@code retryHeaders} supplier of the request.
+   *
+   * @param omitDefaultHeaders names, in any case, of the default headers the call leaves out
+   * @return the header name, or {@code null} when the attempts are not numbered
+   */
+  @Nullable
+  default String attemptHeader(List<String> omitDefaultHeaders) {
+    return null;
+  }
+
+  /**
+   * Whether an API call gzips the body it serialised before it hands it to this transport. The
+   * default is {@code false}; {@link DefaultApiClient} returns {@link
+   * TransportOptions#isCompressRequests()}, or {@code false} when a default header of its own that
+   * the call does not leave out is a {@code Content-Encoding}.
+   *
+   * @param omitDefaultHeaders names, in any case, of the default headers the call leaves out
+   * @return {@code true} when the bodies are gzipped
+   */
+  default boolean compressRequests(List<String> omitDefaultHeaders) {
+    return false;
   }
 }

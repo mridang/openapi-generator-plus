@@ -43,6 +43,7 @@ import com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator;
 import com.example.petstore.auth.oauth.SsoAuthAuthenticator;
 import com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -594,7 +595,8 @@ public final class Client implements ClientInterface {
         headers,
         body,
         options == null ? null : options.timeout(),
-        options == null ? null : options.maxRetries());
+        options == null ? null : options.maxRetries(),
+        options == null ? null : options.omitHeaders());
   }
 
   /** The API class behind {@link #request}: it holds no operation, only the shared pipeline. */
@@ -615,8 +617,10 @@ public final class Client implements ClientInterface {
         @Nullable Map<String, String> headers,
         @Nullable Object body,
         @Nullable Integer timeoutMillis,
-        @Nullable Integer maxRetries) {
-      return invokeRequest(method, path, query, headers, body, timeoutMillis, maxRetries);
+        @Nullable Integer maxRetries,
+        @Nullable List<String> omitHeaders) {
+      return invokeRequest(
+          method, path, query, headers, body, timeoutMillis, maxRetries, omitHeaders);
     }
   }
 

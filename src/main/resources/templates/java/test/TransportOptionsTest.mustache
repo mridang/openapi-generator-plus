@@ -811,4 +811,29 @@ class TransportOptionsTest {
                     refused.getMessage());
         }
     }
+
+    @Test
+    @Tag("retries962")
+    @DisplayName("An attemptHeader that is not a valid header name is refused when the transport options are built")
+    void anAttemptHeaderNameThatIsNotAValidHeaderNameIsRefused() {
+        TransportOptions off = TransportOptions.builder().build();
+        assertNull(off.getAttemptHeader());
+        assertFalse(off.isCompressRequests());
+        assertNull(TransportOptions.builder().attemptHeader(null).build().getAttemptHeader());
+        TransportOptions on = TransportOptions.builder()
+                .attemptHeader("{{{requestControls.exampleAttemptHeader}}}").compressRequests(true).build();
+        assertEquals("{{{requestControls.exampleAttemptHeader}}}", on.getAttemptHeader());
+        assertTrue(on.isCompressRequests());
+        assertTrue(
+                on.toString().contains("attemptHeader={{{requestControls.exampleAttemptHeader}}}, compressRequests=true"),
+                on.toString());
+        for (String invalid : java.util.List.of("", "Attempt Number", "Attempt:", "Attempt\r\nX-Other")) {
+            IllegalArgumentException refused = assertThrowsExactly(
+                    IllegalArgumentException.class,
+                    () -> TransportOptions.builder().attemptHeader(invalid));
+            assertEquals(
+                    "Invalid attemptHeader: must be a valid HTTP header name (got '" + invalid + "')",
+                    refused.getMessage());
+        }
+    }
 }

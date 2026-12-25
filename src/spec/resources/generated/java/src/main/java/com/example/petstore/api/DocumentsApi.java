@@ -12,6 +12,8 @@ package com.example.petstore.api;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiResult;
+import com.example.petstore.BuiltRequest;
+import com.example.petstore.ByteStream;
 import com.example.petstore.Configuration;
 import com.example.petstore.api.options.SearchDocumentsOptions;
 import com.example.petstore.auth.Authenticator;
@@ -20,6 +22,7 @@ import com.example.petstore.models.DocumentShapes;
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
@@ -126,6 +129,17 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   @Override
   public ApiResult<DocumentShapes> searchDocumentsWithHttpInfo(
       @Nullable SearchDocumentsOptions options) {
+    DescribedCall call = searchDocumentsDescribed(options);
+    return invokeForResult(call, searchDocumentsTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest searchDocumentsAsRequest(@Nullable SearchDocumentsOptions options) {
+    return buildRequest(searchDocumentsDescribed(options), null);
+  }
+
+  /* Checks the arguments of searchDocuments and describes its call, for every method that sends or builds it. */
+  private DescribedCall searchDocumentsDescribed(@Nullable SearchDocumentsOptions options) {
     String path = "/search/documents";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.contentTypes() != null) {
@@ -142,28 +156,36 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "searchDocuments",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        searchDocumentsTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "searchDocuments",
         "/search/documents",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream searchDocumentsWithStreamingResponse(@Nullable SearchDocumentsOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(searchDocumentsDescribed(options)).data());
   }
 
   /**
