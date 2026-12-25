@@ -1543,7 +1543,12 @@ defmodule PetstoreClient.ClientTest do
   # A client whose transport answers each request from `script`, a list of `{status, headers, body}`
   # triples or `{:transport_error, reason}` entries (the last one repeats), and sends every request
   # it receives to the test process as `{:attempt, request}`.
-  defp request_client(script, transport_options \\ [], call_hook \\ nil) do
+  defp request_client(
+         script,
+         transport_options \\ [],
+         call_hook \\ nil,
+         default_query_params \\ nil
+       ) do
     test_pid = self()
     {:ok, steps} = Agent.start_link(fn -> script end)
 
@@ -1563,7 +1568,11 @@ defmodule PetstoreClient.ClientTest do
       PetstoreClient.TransportOptions.new([req_options: [adapter: adapter]] ++ transport_options)
 
     authenticator = PetstoreClient.Auth.BearerAuthenticator.new("http://request.invalid", "token")
-    PetstoreClient.Client.new(authenticator, transport, [], call_hook: call_hook)
+
+    PetstoreClient.Client.new(authenticator, transport, [],
+      call_hook: call_hook,
+      default_query_params: default_query_params
+    )
   end
 
   defp request_answer({:transport_error, reason}), do: %Req.TransportError{reason: reason}
@@ -1682,6 +1691,18 @@ defmodule PetstoreClient.ClientTest do
     end
 
     assert attempts() == []
+  end
+
+  @tag bhv: "options1102"
+  test "the request method sends the default query parameters and lets its own query win" do
+    client = request_client([{200, [], ""}], [], nil, %{"tenant" => "one", "version" => 2})
+    sent = fn -> Enum.map(attempts(), &URI.to_string(&1.url)) end
+
+    assert {:ok, _result} = PetstoreClient.Client.request(client, :get, "/x", %{"version" => 3})
+    assert sent.() == ["http://request.invalid/x?version=3&tenant=one"]
+
+    assert {:ok, _result} = PetstoreClient.Client.request(client, :get, "http://other.invalid/y")
+    assert sent.() == ["http://other.invalid/y?tenant=one&version=2"]
   end
 
   @tag bhv: "options811"

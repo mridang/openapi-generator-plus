@@ -132,6 +132,7 @@ defmodule PetstoreClient.Api.BaseApi do
     :timeout,
     :headers,
     :max_retries,
+    :should_retry,
     :idle_timeout,
     :raw_query,
     :raw_body,
@@ -143,7 +144,8 @@ defmodule PetstoreClient.Api.BaseApi do
 
   @doc false
   # The per-call settings of one operation call: `:timeout` (milliseconds),
-  # `:headers`, `:max_retries`, `:raw_query`, `:raw_body` and `:cancellation_token` (a `CancellationToken`),
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+  # `:headers`, `:max_retries`, `:should_retry`, `:raw_query`, `:raw_body` and `:cancellation_token` (a `CancellationToken`),
   # read from the operation's options struct and then from its `opts` keyword
   # list, which wins. A setting that is nil is left out. An invalid one raises
   # `ArgumentError` before any request is built.
@@ -182,6 +184,14 @@ defmodule PetstoreClient.Api.BaseApi do
   defp validate_call_setting({:max_retries, retries}) do
     raise ArgumentError,
           "Invalid maxRetries: must be a non-negative integer (got #{inspect(retries)})"
+  end
+
+  defp validate_call_setting({:should_retry, decide}) when is_function(decide, 2),
+    do: {:should_retry, decide}
+
+  defp validate_call_setting({:should_retry, decide}) do
+    raise ArgumentError,
+          "Invalid shouldRetry: must be a function of two arguments (got #{inspect(decide)})"
   end
 
   # A raw query holds only URL query characters (RFC 3986) and complete
@@ -269,7 +279,7 @@ defmodule PetstoreClient.Api.BaseApi do
   @doc false
   # The `request` call of the client: a call to an endpoint the document does not describe. It
   # goes through the pipeline of a documented operation (the authenticator of the client, the
-  # default headers, the call hook with the operation id `request`, retries, redirects, the
+  # default headers and query parameters, the call hook with the operation id `request`, retries, redirects, the
   # timeout and cancellation) and returns what a `_with_http_info` call returns, with the decoded
   # JSON of the answer as `data` when the answer is JSON. A method, path, query, headers or
   # options that are not valid raise `ArgumentError` before anything is sent.
@@ -374,11 +384,13 @@ defmodule PetstoreClient.Api.BaseApi do
   defp request_settings(nil), do: []
 
   defp request_settings(%PetstoreClient.RequestOptions{} = options) do
-    options |> Map.take([:timeout, :max_retries, :cancellation_token]) |> Map.to_list()
+    options
+    |> Map.take([:timeout, :max_retries, :should_retry, :cancellation_token])
+    |> Map.to_list()
   end
 
   defp request_settings(options) when is_list(options) do
-    Keyword.validate!(options, [:timeout, :max_retries, :cancellation_token])
+    Keyword.validate!(options, [:timeout, :max_retries, :should_retry, :cancellation_token])
   end
 
   defp request_settings(_options) do
@@ -410,7 +422,7 @@ defmodule PetstoreClient.Api.BaseApi do
     * `auth` - The authenticator found by `scheme_auth/2` for the operation's
       security schemes, the no-auth sentinel for `security: []`, or `nil` to use
       the client-level authenticator.
-    * `call` - Per-call settings (`:timeout`, `:headers`, `:max_retries`, `:raw_query`,
+    * `call` - Per-call settings (`:timeout`, `:headers`, `:max_retries`, `:should_retry`, `:raw_query`,
       `:raw_body`, `:cancellation_token`), as built by `call_settings/2`. Defaults to none.
     * `errors` - The error module of each error schema the operation declares, by
       declared status (`"404"`, `"4XX"`, `"5XX"` or `"default"`); see
@@ -834,6 +846,7 @@ defmodule PetstoreClient.Api.BaseApi do
         do: "#{url}#{if String.contains?(url, "?"), do: "&", else: "?"}#{query_string}",
         else: url
 
+    url = with_default_query(url, Keyword.get(call, :raw_query), state.config)
     url = append_raw_query(url, Keyword.get(call, :raw_query))
 
     is_multipart = content_type == "multipart/form-data"
@@ -1072,26 +1085,13 @@ defmodule PetstoreClient.Api.BaseApi do
   end
 
   # Tells the observer of the hook, when it takes `retry`, that an attempt failed
-  # and that the next one is sent after `delay` milliseconds. An error it raises
+  # and that the next one is sent after the wait `info` names. An error it raises
   # is swallowed, so the call goes on.
-  defp notify_retry(nil, _result, _attempt, _delay), do: :ok
+  defp notify_retry(nil, _info), do: :ok
 
-  defp notify_retry(hook, result, attempt, delay) do
+  defp notify_retry(hook, info) do
     case Process.get(call_hook_key(hook)) do
       %{observer: {observed_hook, state}} ->
-        {status_code, error} =
-          case result do
-            {:ok, response} -> {response.status_code, nil}
-            {:error, error} -> {0, error}
-          end
-
-        info = %PetstoreClient.RetryInfo{
-          attempt: attempt,
-          delay: to_duration(delay),
-          status_code: status_code,
-          error: error
-        }
-
         try do
           PetstoreClient.CallHook.retry_one(observed_hook, state, info)
         rescue
@@ -1105,6 +1105,23 @@ defmodule PetstoreClient.Api.BaseApi do
     end
 
     :ok
+  end
+
+  # What an attempt that failed is told as: its number, the wait in milliseconds before the
+  # next one, and the status or the error.
+  defp retry_info(result, attempt, delay) do
+    {status_code, error} =
+      case result do
+        {:ok, response} -> {response.status_code, nil}
+        {:error, error} -> {0, error}
+      end
+
+    %PetstoreClient.RetryInfo{
+      attempt: attempt,
+      delay: to_duration(delay),
+      status_code: status_code,
+      error: error
+    }
   end
 
   # Calls the observer of the hook once and forgets it. An error of `finish` is
@@ -1189,6 +1206,7 @@ defmodule PetstoreClient.Api.BaseApi do
   # whether the one 401 replay was spent, and the hook context told of each retry.
   @typep attempt_state :: %{
            max_retries: non_neg_integer(),
+           should_retry: (PetstoreClient.RetryInfo.t(), boolean() -> boolean()) | nil,
            retries: non_neg_integer(),
            attempt: pos_integer(),
            hook: hook_context() | nil,
@@ -1249,6 +1267,7 @@ defmodule PetstoreClient.Api.BaseApi do
         Keyword.get_lazy(call, :max_retries, fn ->
           if(transport, do: transport.max_retries || 0, else: 0)
         end),
+      should_retry: Keyword.get(call, :should_retry),
       clock: PetstoreClient.Clock.for_client(state.api_client),
       jitter: if(transport, do: transport.jitter, else: true),
       retries: 0,
@@ -1336,21 +1355,45 @@ defmodule PetstoreClient.Api.BaseApi do
       true ->
         case next_delay(result, method, ctx) do
           {:ok, delay} ->
-            discard(result)
-            notify_retry(ctx.hook, result, ctx.attempt, delay)
-            pause(ctx.clock, delay, ctx.tokens)
+            retry = retry_info(result, ctx.attempt, delay)
 
-            attempt(state, method, effective_auth, build_request, %{
-              ctx
-              | retries: ctx.retries + 1,
-                attempt: ctx.attempt + 1
-            })
+            if retry_wanted?(ctx.should_retry, retry, result, method) do
+              discard(result)
+              notify_retry(ctx.hook, retry)
+              pause(ctx.clock, delay, ctx.tokens)
+
+              attempt(state, method, effective_auth, build_request, %{
+                ctx
+                | retries: ctx.retries + 1,
+                  attempt: ctx.attempt + 1
+              })
+            else
+              result
+            end
 
           :none ->
             result
         end
     end
   end
+
+  # Whether a retry that is still possible is made: the caller's own `should_retry`
+  # decides when the call has one (D1101), else the rule of the SDK already did. A
+  # response is let go when the function raises, exits or throws.
+  defp retry_wanted?(nil, _retry, _result, _method), do: true
+
+  defp retry_wanted?(should_retry, retry, result, method) do
+    should_retry.(retry, retried_by_default?(result, method))
+  catch
+    kind, reason ->
+      discard(result)
+      :erlang.raise(kind, reason, __STACKTRACE__)
+  end
+
+  defp retried_by_default?({:ok, response}, _method),
+    do: should_retry?(response.status_code, Map.get(response, :headers))
+
+  defp retried_by_default?({:error, _error}, method), do: method in @idempotent_methods
 
   # Builds the request again for a replay. A credential that cannot be obtained again, whatever
   # error of the SDK says so, counts as a failure here and the 401 stays; a cancellation and an
@@ -1630,7 +1673,7 @@ defmodule PetstoreClient.Api.BaseApi do
   defp delay_for({:ok, %{status_code: status} = response}, _method, retry_number, ctx) do
     headers = Map.get(response, :headers)
 
-    if should_retry?(status, headers) do
+    if should_retry?(status, headers) or (ctx.should_retry != nil and status >= 400) do
       server_delay_ms(headers, ctx.clock.now()) ||
         backoff_delay(retry_number, jitter_sample(ctx))
     end
@@ -1638,16 +1681,17 @@ defmodule PetstoreClient.Api.BaseApi do
 
   # A connection that dropped before any response is retried only for a method
   # that is safe to send twice (RFC 9110 section 9.2.2, plus QUERY). A POST or
-  # PATCH could apply its change twice, so it is sent once. A TLS or certificate
+  # PATCH could apply its change twice, so it is sent once, unless the caller's own
+  # `should_retry` says otherwise. A TLS or certificate
   # failure repeats on every attempt, so it is never retried.
   defp delay_for(
          {:error, %PetstoreClient.Errors.NetworkException{} = error},
          method,
          retry_number,
          ctx
-       )
-       when method in @idempotent_methods do
-    if tls_failure?(error), do: nil, else: backoff_delay(retry_number, jitter_sample(ctx))
+       ) do
+    if not tls_failure?(error) and (method in @idempotent_methods or ctx.should_retry != nil),
+      do: backoff_delay(retry_number, jitter_sample(ctx))
   end
 
   defp delay_for(_result, _method, _retry_number, _ctx), do: nil
@@ -2070,6 +2114,30 @@ defmodule PetstoreClient.Api.BaseApi do
 
     Enum.reject(Enum.to_list(query_params), fn {name, _value} -> name in auth_names end) ++
       auth_pairs
+  end
+
+  # Adds the default query parameters of the client to a URL, in their own order
+  # (D1100). One whose name the URL or the raw query of the call already carries is
+  # left out, so what the call sends wins.
+  defp with_default_query(url, raw_query, config) do
+    case request_query(Map.get(config, :default_query_params)) do
+      [] ->
+        url
+
+      defaults ->
+        query = url |> String.split("?", parts: 2) |> Enum.at(1, "")
+
+        sent =
+          for pair <- String.split("#{query}&#{raw_query}", "&"),
+              do: pair |> String.split("=", parts: 2) |> hd()
+
+        missing =
+          Enum.reject(defaults, fn {name, _value} ->
+            name in sent or encode_query_component(name) in sent
+          end)
+
+        append_raw_query(url, build_query_string(missing))
+    end
   end
 
   # The per-call raw query goes after everything the SDK encoded, as written: after

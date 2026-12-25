@@ -16,6 +16,12 @@ defmodule PetstoreClient.RequestOptions do
   * `timeout` - Milliseconds for this call, replacing the timeout of the transport.
   * `max_retries` - How many times this call is retried (0 for none), replacing the
     `max_retries` of the transport.
+  * `should_retry` - Decides for this call whether a failed attempt is sent again: a function of
+    the failed attempt, a `#{inspect(PetstoreClient.RetryInfo)}`, and of whether the SDK would retry it
+    by its own rule. It is asked before each retry that is still possible, and its answer decides:
+    `false` stops, `true` retries. It is not asked when no retry is left, when the body can be sent
+    only once, when the timeout leaves no time for the wait, or after a timeout. What it raises ends
+    the call.
   * `cancellation_token` - A `#{inspect(PetstoreClient.CancellationToken)}`: cancelling it ends this
     call, which returns `{:error, %#{inspect(PetstoreClient.Errors.CancelledException)}{}}`.
 
@@ -30,8 +36,9 @@ defmodule PetstoreClient.RequestOptions do
   @type t :: %__MODULE__{
           timeout: pos_integer() | nil,
           max_retries: non_neg_integer() | nil,
+          should_retry: (PetstoreClient.RetryInfo.t(), boolean() -> boolean()) | nil,
           cancellation_token: PetstoreClient.CancellationToken.t() | nil
         }
 
-  defstruct timeout: nil, max_retries: nil, cancellation_token: nil
+  defstruct timeout: nil, max_retries: nil, should_retry: nil, cancellation_token: nil
 end

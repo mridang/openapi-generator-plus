@@ -134,15 +134,15 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{{.}}}
 {{/vendorExtensions.ex.streamOpenHeads}}
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries`, `:should_retry`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
     _ = Keyword.validate!(opts, [{{{vendorExtensions.ex.validateKeys}}}])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `max_retries`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
-    call = {{moduleName}}.Api.BaseApi.call_settings({{{vendorExtensions.ex.callOptions}}}, opts)
+    # `max_retries`, `should_retry`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
+    call = {{moduleName}}.Api.BaseApi.call_settings({{{vendorExtensions.ex.callOptions}}}, opts){{{vendorExtensions.ex.retrySwitch}}}
 {{#vendorExtensions.ex.when.binaryStreams}}
 
     # A binary response is returned as a `ByteStream`, read as it arrives: the

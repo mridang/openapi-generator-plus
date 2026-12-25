@@ -248,6 +248,11 @@ public final class ElixirOperationBlocks {
         return isSet(decorators.get("streamsAny"));
     }
 
+    /** What the per-call settings are piped into: no retry when the document turns the retries off, else nothing. */
+    public String retrySwitch() {
+        return view.callNeverRetries() ? " |> Keyword.put(:max_retries, 0)" : "";
+    }
+
     public String callOptions() {
         return isSet(view.opOptionsArgOptional()) || isSet(view.opOptionsParamRequired()) ? "options" : "nil";
     }
@@ -561,7 +566,7 @@ public final class ElixirOperationBlocks {
     /** The keyword keys a stream operation validates, in the order its signature lists them. */
     public String streamValidateKeys() {
         final StringBuilder keys = new StringBuilder(
-                ":timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token, :idle_timeout, "
+                ":timeout, :headers, :max_retries, :should_retry, :raw_query, :raw_body, :cancellation_token, :idle_timeout, "
                         + ":max_event_bytes");
         if (isSet(view.opStreamsSse())) {
             keys.append(SSE_KEYS);
@@ -594,7 +599,7 @@ public final class ElixirOperationBlocks {
     /** The keyword keys a request that is not a stream validates: the per-call settings and the ones it takes. */
     public String validateKeys() {
         final StringBuilder keys =
-                new StringBuilder(":timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token");
+                new StringBuilder(":timeout, :headers, :max_retries, :should_retry, :raw_query, :raw_body, :cancellation_token");
         if (binaryStreams()) {
             keys.append(", :idle_timeout");
         }

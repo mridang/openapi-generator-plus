@@ -197,6 +197,11 @@ Rule (D452): `ObjectSerializer.decode_at/2` wraps every step into a value and re
 Where: `transport_options.mustache`, `default_api_client.mustache`, `base_api.mustache`, `call_hook.mustache`, `retry_info.mustache`, `object_serializer.mustache`, `models/model.mustache` (a tuple element).
 Test: `base_api_test` (retries066 to 068, hooks026 to 028), `transport_options_test` (retries069), `object_serializer_test` (errors206 to 208).
 
+### Default query, retry decision and retry switch (D1100 to D1102)
+
+Rule (D1100): `BaseApi.with_default_query/3` runs in `build_request` after the query of the call and before `append_raw_query/2`, so the Digest answer covers the defaults. It reads them with `request_query/1`, so a map or a list of pairs is taken as in `Client.request/7`. Rule (D1101): the function is a call setting (`@call_keys`), kept in the state of the retry loop and asked in `attempt/5` by `retry_wanted?/4`, after `next_delay/3` checked the budget and before `notify_retry/2`; what it raises, exits with or throws leaves the call after the held response is let go. Rule (D1102): `ElixirOperationBlocks.retrySwitch` puts `max_retries: 0` over the settings of the call. A union has no `match` (D1103).
+Test: `pet_api_test`, `client_test`, `configuration_test` (options1100 to 1103), `base_api_test`, `store_api_test` (retries1101 to 1107).
+
 ### Charset and compression (AGENTS.md rounds 7 and 8)
 
 Rule: `deflate` decodes zlib-wrapped data only, with no raw fallback; an unsupported `Content-Encoding` raises; an empty body passes through for any encoding; `windows-1252` decodes through a C1 table. Replacing an unknown charset with a lossy-valid string and dropping `Content-Encoding` and `Content-Length` from decoded responses are intended. A decoder registered in `TransportOptions.new(content_decoders: [{name, decoder}])` (D205) is looked up first, by lower-case name, on a buffered call only (a binary in, a binary out), and its name is appended to the `Accept-Encoding` of a buffered call; a streamed call advertises only the built-in codecs. Why: one codec contract. Where: `default_api_client.mustache` (`decode_text_body`, decompress helpers). Test: `test/default_api_client_test.mustache`.

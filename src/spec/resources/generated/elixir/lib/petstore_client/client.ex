@@ -160,13 +160,16 @@ defmodule PetstoreClient.Client do
       base URL comes from the first credential given, `authenticator` first.
     * `opts` - Client options. `:call_hook` is a `#{inspect(PetstoreClient.CallHook)}`
       module, or `{module, opts}`, that runs around every operation call of this
-      client. Any other key raises `ArgumentError`.
+      client. `:default_query_params` is a map (or a list of `{name, value}` pairs) of
+      query parameters that every request of the client carries, for example a tenant or
+      an API version; one the call sends itself under the same name wins. Any other key
+      raises `ArgumentError`.
 
   """
   @spec new(term() | nil, PetstoreClient.TransportOptions.t() | nil, keyword(), keyword()) :: t()
   def new(authenticator, transport_options \\ nil, schemes \\ [], opts \\ []) do
     schemes = Keyword.validate!(schemes, Keyword.keys(@schemes))
-    opts = Keyword.validate!(opts, [:call_hook])
+    opts = Keyword.validate!(opts, [:call_hook, :default_query_params])
 
     credentials =
       Enum.flat_map(@schemes, fn {key, scheme_id} ->
@@ -201,11 +204,7 @@ defmodule PetstoreClient.Client do
             "A base URL is required: the authenticator or the first scheme credential must carry a host"
     end
 
-    config =
-      PetstoreClient.Configuration.new(
-        base_url: base_url,
-        call_hook: Keyword.get(opts, :call_hook)
-      )
+    config = PetstoreClient.Configuration.new([base_url: base_url] ++ opts)
 
     %__MODULE__{
       api_client: api_client,
@@ -244,7 +243,7 @@ defmodule PetstoreClient.Client do
     * `access_token` - Bearer token.
     * `transport_options` - Optional HTTP transport configuration (proxy, TLS,
       timeouts, etc.).
-    * `opts` - Client options, as for `new/4` (`:call_hook`).
+    * `opts` - Client options, as for `new/4` (`:call_hook`, `:default_query_params`).
 
   ## Returns
 
@@ -277,7 +276,7 @@ defmodule PetstoreClient.Client do
     * `authenticator` - Provides host URL and auth headers.
     * `transport_options` - Optional HTTP transport configuration (proxy, TLS,
       timeouts, etc.).
-    * `opts` - Client options, as for `new/4` (`:call_hook`).
+    * `opts` - Client options, as for `new/4` (`:call_hook`, `:default_query_params`).
 
   ## Returns
 
@@ -332,7 +331,7 @@ defmodule PetstoreClient.Client do
   Sends a request to an endpoint the document does not describe.
 
   The call goes through the same pipeline as a documented operation: the
-  authenticator of the client, the default headers, the call hook (with the
+  authenticator of the client, the default headers and query parameters, the call hook (with the
   operation id `request` and the path as the URL template), retries,
   redirects, the timeout and cancellation. A failure is the typed error of its
   status, as for a documented operation that declares no error schema.
@@ -354,7 +353,7 @@ defmodule PetstoreClient.Client do
     * `body` - Any JSON value, sent as JSON with the content type
       `application/json` unless `headers` names its own; `nil` sends no body.
     * `options` - A `#{inspect(PetstoreClient.RequestOptions)}`, or a keyword list with
-      its keys (`:timeout`, `:max_retries`, `:cancellation_token`). May be `nil`.
+      its keys (`:timeout`, `:max_retries`, `:should_retry`, `:cancellation_token`). May be `nil`.
 
   ## Returns
 
