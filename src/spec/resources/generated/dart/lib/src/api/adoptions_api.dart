@@ -10,6 +10,8 @@
 import '../api_result.dart';
 import '../auth/authenticator.dart';
 import '../body_source.dart';
+import '../built_request.dart';
+import '../byte_stream.dart';
 import 'base_api.dart';
 import '../object_serializer.dart';
 import '../value_serializer.dart';
@@ -23,8 +25,8 @@ import 'options/get_adoption_options.dart';
 import 'options/upload_adoption_contract_options.dart';
 
 /// The contract of [AdoptionsApi]: every operation of the Adoptions API group and its
-/// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests.
+/// `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the
+/// class to substitute a hand-written fake in your own tests.
 abstract interface class AdoptionsApiInterface {
   Future<Adoption> createAdoption(
     Adoption adoption,
@@ -35,11 +37,31 @@ abstract interface class AdoptionsApiInterface {
     Adoption adoption,
     CreateAdoptionOptions? options,
   );
+
+  Future<BuiltRequest> createAdoptionAsRequest(
+    Adoption adoption,
+    CreateAdoptionOptions? options,
+  );
+
+  Future<ByteStream> createAdoptionWithStreamingResponse(
+    Adoption adoption,
+    CreateAdoptionOptions? options,
+  );
   @Deprecated('This operation is deprecated.')
   Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options);
 
   @Deprecated('This operation is deprecated.')
   Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
+    FindPetsByStatusOptions? options,
+  );
+
+  @Deprecated('This operation is deprecated.')
+  Future<BuiltRequest> findPetsByStatusAsRequest(
+    FindPetsByStatusOptions? options,
+  );
+
+  @Deprecated('This operation is deprecated.')
+  Future<ByteStream> findPetsByStatusWithStreamingResponse(
     FindPetsByStatusOptions? options,
   );
   Future<AdoptionResult> getAdoption(
@@ -51,6 +73,16 @@ abstract interface class AdoptionsApiInterface {
     UuidValue adoptionId,
     GetAdoptionOptions? options,
   );
+
+  Future<BuiltRequest> getAdoptionAsRequest(
+    UuidValue adoptionId,
+    GetAdoptionOptions? options,
+  );
+
+  Future<ByteStream> getAdoptionWithStreamingResponse(
+    UuidValue adoptionId,
+    GetAdoptionOptions? options,
+  );
   Future<void> uploadAdoptionContract(
     UuidValue adoptionId,
     BodySource body,
@@ -58,6 +90,12 @@ abstract interface class AdoptionsApiInterface {
   );
 
   Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(
+    UuidValue adoptionId,
+    BodySource body,
+    UploadAdoptionContractOptions? options,
+  );
+
+  Future<BuiltRequest> uploadAdoptionContractAsRequest(
     UuidValue adoptionId,
     BodySource body,
     UploadAdoptionContractOptions? options,
@@ -76,7 +114,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /// Create an adoption request
   /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
   @override
   Future<Adoption> createAdoption(
     Adoption adoption,
@@ -107,6 +145,29 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     Adoption adoption,
     CreateAdoptionOptions? options,
   ) async {
+    return invokeForResult<Adoption>(
+      _createAdoptionCall(adoption, options),
+      returnType: 'Adoption',
+      deserialize: (body) => deserialize(body, Adoption.fromJson) as Adoption,
+    );
+  }
+
+  /// Builds the request of [createAdoption] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> createAdoptionAsRequest(
+    Adoption adoption,
+    CreateAdoptionOptions? options,
+  ) async {
+    return invokeForRequest(_createAdoptionCall(adoption, options));
+  }
+
+  /* Checks the arguments of createAdoption and describes its call. */
+  OperationCall _createAdoptionCall(
+    Adoption adoption,
+    CreateAdoptionOptions? options,
+  ) {
     final Authenticator? auth = schemeAuthenticator(
       const ['adoptionAuth'],
       scopes: const {
@@ -122,27 +183,40 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
     final Object requestBody = adoption;
 
-    return invokeApiForResult<Adoption>(
-      method: 'POST',
-      operation: 'AdoptionsApi.createAdoption',
-      operationId: 'createAdoption',
-      urlTemplate: '/adoptions',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Adoption',
-      auth: auth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserialize(body, Adoption.fromJson) as Adoption,
+    return atRequestUrl(
+      OperationCall(
+        method: 'POST',
+        operation: 'AdoptionsApi.createAdoption',
+        operationId: 'createAdoption',
+        urlTemplate: '/adoptions',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: auth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
+  }
+
+  /// Performs [createAdoption] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> createAdoptionWithStreamingResponse(
+    Adoption adoption,
+    CreateAdoptionOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_createAdoptionCall(adoption, options));
   }
 
   /// Finds Pets by status
@@ -150,7 +224,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   /// `filter` Filter criteria as key-value pairs
   /// `bornAfter` Only return pets born on or after this date
   /// `reportDate` Reference date for the report
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
   /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
   @Deprecated('This operation is deprecated.')
@@ -182,6 +256,26 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
     FindPetsByStatusOptions? options,
   ) async {
+    return invokeForResult<List<Pet>>(
+      _findPetsByStatusCall(options),
+      returnType: 'List<Pet>',
+      deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
+    );
+  }
+
+  /// Builds the request of [findPetsByStatus] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @Deprecated('This operation is deprecated.')
+  @override
+  Future<BuiltRequest> findPetsByStatusAsRequest(
+    FindPetsByStatusOptions? options,
+  ) async {
+    return invokeForRequest(_findPetsByStatusCall(options));
+  }
+
+  /* Checks the arguments of findPetsByStatus and describes its call. */
+  OperationCall _findPetsByStatusCall(FindPetsByStatusOptions? options) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -251,33 +345,47 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<List<Pet>>(
-      method: 'GET',
-      operation: 'AdoptionsApi.findPetsByStatus',
-      operationId: 'findPetsByStatus',
-      urlTemplate: '/pet/findByStatus',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'List<Pet>',
-      auth: auth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'AdoptionsApi.findPetsByStatus',
+        operationId: 'findPetsByStatus',
+        urlTemplate: '/pet/findByStatus',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: auth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
+  }
+
+  /// Performs [findPetsByStatus] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  /// Throws `BadRequestException` on HTTP 400.
+  @Deprecated('This operation is deprecated.')
+  @override
+  Future<ByteStream> findPetsByStatusWithStreamingResponse(
+    FindPetsByStatusOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_findPetsByStatusCall(options));
   }
 
   /// Fetch the decision on an adoption
   /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
   /// `maxFee` Highest fee in USD the caller will pay
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<AdoptionResult> getAdoption(
@@ -309,6 +417,30 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     UuidValue adoptionId,
     GetAdoptionOptions? options,
   ) async {
+    return invokeForResult<AdoptionResult>(
+      _getAdoptionCall(adoptionId, options),
+      returnType: 'AdoptionResult',
+      deserialize: (body) =>
+          deserialize(body, AdoptionResult.fromJson) as AdoptionResult,
+    );
+  }
+
+  /// Builds the request of [getAdoption] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getAdoptionAsRequest(
+    UuidValue adoptionId,
+    GetAdoptionOptions? options,
+  ) async {
+    return invokeForRequest(_getAdoptionCall(adoptionId, options));
+  }
+
+  /* Checks the arguments of getAdoption and describes its call. */
+  OperationCall _getAdoptionCall(
+    UuidValue adoptionId,
+    GetAdoptionOptions? options,
+  ) {
     final Authenticator? auth = schemeAuthenticator(
       const ['adoptionClientAuth'],
       scopes: const {
@@ -373,32 +505,45 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<AdoptionResult>(
-      method: 'GET',
-      operation: 'AdoptionsApi.getAdoption',
-      operationId: 'getAdoption',
-      urlTemplate: '/adoptions/{adoptionId}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'AdoptionResult',
-      auth: auth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) =>
-          deserialize(body, AdoptionResult.fromJson) as AdoptionResult,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'AdoptionsApi.getAdoption',
+        operationId: 'getAdoption',
+        urlTemplate: '/adoptions/{adoptionId}',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: auth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [getAdoption] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ByteStream> getAdoptionWithStreamingResponse(
+    UuidValue adoptionId,
+    GetAdoptionOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getAdoptionCall(adoptionId, options));
+  }
+
   /// Upload the signed adoption contract
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> uploadAdoptionContract(
@@ -417,6 +562,32 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     BodySource body,
     UploadAdoptionContractOptions? options,
   ) async {
+    return invokeForResult<void>(
+      _uploadAdoptionContractCall(adoptionId, body, options),
+      returnType: '',
+    );
+  }
+
+  /// Builds the request of [uploadAdoptionContract] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> uploadAdoptionContractAsRequest(
+    UuidValue adoptionId,
+    BodySource body,
+    UploadAdoptionContractOptions? options,
+  ) async {
+    return invokeForRequest(
+      _uploadAdoptionContractCall(adoptionId, body, options),
+    );
+  }
+
+  /* Checks the arguments of uploadAdoptionContract and describes its call. */
+  OperationCall _uploadAdoptionContractCall(
+    UuidValue adoptionId,
+    BodySource body,
+    UploadAdoptionContractOptions? options,
+  ) {
     final Authenticator? auth = schemeAuthenticator(const [
       'petStoreBasic',
       'petStoreBearer',
@@ -451,26 +622,29 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
     final Object requestBody = body;
 
-    return invokeApiForResult<void>(
-      method: 'PUT',
-      operation: 'AdoptionsApi.uploadAdoptionContract',
-      operationId: 'uploadAdoptionContract',
-      urlTemplate: '/adoptions/{adoptionId}/contract',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: 'application/octet-stream',
-      returnType: '',
-      rawBody: true,
-      auth: auth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
+    return atRequestUrl(
+      OperationCall(
+        method: 'PUT',
+        operation: 'AdoptionsApi.uploadAdoptionContract',
+        operationId: 'uploadAdoptionContract',
+        urlTemplate: '/adoptions/{adoptionId}/contract',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: 'application/octet-stream',
+        rawBody: true,
+        auth: auth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 }

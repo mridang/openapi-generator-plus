@@ -44,12 +44,16 @@ final class BodySource {
     Stream<List<int>>? stream,
     int? length,
     List<Object>? parts,
+    this.filename,
+    this.contentType,
+    _Taken? taken,
   }) : _bytes = bytes,
        _path = path,
        _factory = factory,
        _stream = stream,
        _length = length,
-       _parts = parts;
+       _parts = parts,
+       _taken = taken ?? _Taken();
 
   /// A replayable body of bytes held in memory; its length is known. The
   /// bytes are copied.
@@ -93,7 +97,47 @@ final class BodySource {
   final Stream<List<int>>? _stream;
   final int? _length;
   final List<Object>? _parts;
-  bool _taken = false;
+  final _Taken _taken;
+
+  /// The name set with [withFilename], or null. A body made from a path does
+  /// not take the name of its file.
+  final String? filename;
+
+  /// The media type set with [withContentType], or null.
+  final String? contentType;
+
+  /// A copy of the body that is sent under this name when it is a file part of
+  /// a multipart body, instead of under the name of the field.
+  ///
+  /// The extension also picks the media type of the part, unless the
+  /// specification declares one or [withContentType] sets it. An empty name is
+  /// no name. A raw binary body ignores it. A name with a CR, LF or NUL makes
+  /// the call fail before anything is sent.
+  BodySource withFilename(String filename) =>
+      _named(filename.isEmpty ? null : filename, contentType);
+
+  /// A copy of the body that is sent with this media type when it is a file
+  /// part of a multipart body.
+  ///
+  /// It replaces the type that the specification declares and the type of the
+  /// filename. An empty type is no type. A raw binary body ignores it. A type
+  /// with a CR, LF or NUL makes the call fail before anything is sent.
+  BodySource withContentType(String contentType) =>
+      _named(filename, contentType.isEmpty ? null : contentType);
+
+  /* The copy sends the same content, so a single-use stream is spent for both. */
+  BodySource _named(String? filename, String? contentType) => BodySource._(
+    _kind,
+    bytes: _bytes,
+    path: _path,
+    factory: _factory,
+    stream: _stream,
+    length: _length,
+    parts: _parts,
+    filename: filename,
+    contentType: contentType,
+    taken: _taken,
+  );
 
   /// Whether the body can be sent again, which is what a retry or a redirect
   /// needs; false for [BodySource.once], and for a multipart body with a single
@@ -146,10 +190,10 @@ final class BodySource {
       case _Kind.factory:
         return _factory!();
       case _Kind.once:
-        if (_taken) {
+        if (_taken.value) {
           throw StateError('A single use request body can be sent only once');
         }
-        _taken = true;
+        _taken.value = true;
         return _stream!;
       case _Kind.multipart:
         return _chained(_parts!);
@@ -197,6 +241,11 @@ Stream<List<int>> _chained(List<Object> parts) async* {
       yield part as List<int>;
     }
   }
+}
+
+/* Whether a single-use stream was opened, shared by the copies of its source. */
+class _Taken {
+  bool value = false;
 }
 
 enum _Kind {

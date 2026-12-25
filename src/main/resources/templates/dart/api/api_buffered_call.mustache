@@ -73,65 +73,17 @@
   @override
   Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.parameters}}}{{{vendorExtensions.dartOp.contentTypeParameter}}}) async {
 {{#vendorExtensions.dartOp.when.pagingUrlPaged}}
-    return {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.dartOp.leadingArgumentNames}}{{{.}}}, {{/vendorExtensions.dartOp.leadingArgumentNames}}null);
+    return {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.dartOp.leadingArgumentNames}}{{{.}}}, {{/vendorExtensions.dartOp.leadingArgumentNames}});
   }
 
   /* One page of the list: the first when pageUrl is null, else the URL the Link header or the body named. */
-  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.dartOp.leadingParameters}}{{{.}}}, {{/vendorExtensions.dartOp.leadingParameters}}String? pageUrl) async {
+  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.dartOp.leadingParameters}}{{{.}}}, {{/vendorExtensions.dartOp.leadingParameters}}) async {
 {{/vendorExtensions.dartOp.when.pagingUrlPaged}}
-{{>api/operation_prelude}}
-{{#vendorExtensions.dartOp.when.pagingUrlPaged}}
-    if (pageUrl != null) {
-      path = pageUrl;
-      queryParams.clear();
-    }
-{{/vendorExtensions.dartOp.when.pagingUrlPaged}}
-
     return {{{vendorExtensions.dartOp.invokeCall}}}(
-      method: '{{httpMethod}}',
-      operation: '{{vendorExtensions.op.callName}}',
-      operationId: '{{{vendorExtensions.decided.opIdLiteral}}}',
-      urlTemplate: '{{{vendorExtensions.decided.opUrlTemplate}}}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [{{#vendorExtensions.dartOp.acceptedTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.acceptedTypes}}],
-{{! Optional request-content-type selector (decision H3). For an operation }}
-{{! that declares more than one request Content-Type, the caller may pass an }}
-{{! optional `requestContentType` to choose among the DECLARED types; when }}
-{{! null it defaults to the first declared type (effectiveConsumes), so }}
-{{! existing call sites keep sending the first type unchanged. Single-consume }}
-{{! operations keep the plain literal. }}
-      contentType: {{{vendorExtensions.dartOp.contentTypeExpression}}},
+      {{vendorExtensions.dartOp.callName}}({{{vendorExtensions.dartOp.resultArguments}}}),
 {{#vendorExtensions.dartOp.returnTypeLines}}
       returnType: '{{{.}}}',
 {{/vendorExtensions.dartOp.returnTypeLines}}
-{{#vendorExtensions.dartOp.rawBodyLines}}
-      {{{.}}}
-{{/vendorExtensions.dartOp.rawBodyLines}}
-      {{! security-none suppression: an operation without auth methods is }}
-      {{! declared `security: []` and must NOT inherit the client-level }}
-      {{! authenticator. Pass the `noAuth` sentinel (not `null`, which means }}
-      {{! "fall back to the client authenticator") so base_api suppresses auth }}
-      {{! entirely. A secured op passes its per-call override (`auth`, possibly }}
-      {{! null for "use the client credential") unchanged. }}
-      auth: {{vendorExtensions.dartOp.authArgument}},
-{{#vendorExtensions.dartOp.when.optionsArgument}}
-      timeout: options{{{vendorExtensions.op.optionsSafeAccess}}}.timeout,
-      callHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.headers,
-      maxRetries: options{{{vendorExtensions.op.optionsSafeAccess}}}.maxRetries,
-      rawQuery: {{{vendorExtensions.dartOp.rawQueryArgument}}},
-      extraBody: options{{{vendorExtensions.op.optionsSafeAccess}}}.rawBody,
-      cancellationToken: options{{{vendorExtensions.op.optionsSafeAccess}}}.cancellationToken,
-{{/vendorExtensions.dartOp.when.optionsArgument}}
-{{#vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
-      errorSchemas: const {
-{{#vendorExtensions.decided.opErrorSchemaResponses}}
-        '{{{status}}}': {{{schemaClassName}}}.fromErrorResponse,
-{{/vendorExtensions.decided.opErrorSchemaResponses}}
-      },
-{{/vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
 {{#vendorExtensions.dartOp.when.decodedByStatus}}
 {{! Several distinct 2xx schemas: a status a row declares is decoded by that row. }}
 {{! A success status no row names decodes as the first declared success type the }}

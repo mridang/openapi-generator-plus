@@ -27,6 +27,7 @@ import 'errors/network_exception.dart';
 import 'errors/network_timeout_exception.dart';
 import 'errors/response_too_large_exception.dart';
 import 'errors/stream_exception.dart';
+import 'header_selector.dart';
 import 'object_serializer.dart';
 import 'secret_string.dart';
 import 'transport_options.dart';
@@ -53,7 +54,9 @@ import 'transport_options.dart';
 ///  4. [TransportOptions.injectRequestId] -- injected if not already set
 ///
 /// The idempotency key ([TransportOptions.idempotencyHeader]) belongs to the
-/// call and not to an attempt, so the API classes add it once per call.
+/// call and not to an attempt, so the API classes add it once per call. They
+/// also number the attempts ([TransportOptions.attemptHeader]) and compress the
+/// bodies they serialize ([TransportOptions.compressRequests]).
 abstract class AbstractApiClient
     implements
         RetryingApiClient,
@@ -122,11 +125,36 @@ abstract class AbstractApiClient
     final name = _transportOptions.idempotencyHeader;
     if (name == null ||
         _safeMethods.contains(method.toUpperCase()) ||
-        _hasHeader(_transportOptions.defaultHeaders, name)) {
+        hasHeader(_defaultHeadersOfCall(), name)) {
       return const {};
     }
     return {name: _generateUuid()};
   }
+
+  /// The name of the header that carries the attempt number of a call, or null
+  /// when the option is off or a transport default header has that name.
+  String? get attemptHeader {
+    final name = _transportOptions.attemptHeader;
+    return name == null || hasHeader(_defaultHeadersOfCall(), name)
+        ? null
+        : name;
+  }
+
+  /// Whether the serialized body of a call is sent compressed. A default
+  /// `Content-Encoding` header says that the caller encodes its bodies already.
+  bool get compressesRequests =>
+      _transportOptions.compressRequests &&
+      !hasHeader(_defaultHeadersOfCall(), 'Content-Encoding');
+
+  /* The default headers without those that the running call leaves out (D961). */
+  Map<String, String> _defaultHeadersOfCall() =>
+      withoutHeaders(_transportOptions.defaultHeaders, omittedHeaders);
+
+  /// Platform seam: compress a request body with gzip. The native transport
+  /// uses the dart:io codec, the web transport the `CompressionStream` of the
+  /// browser. The default returns null: a transport without a codec sends the
+  /// body as it is.
+  Future<Uint8List>? compressBytes(Uint8List bytes) => null;
 
   /* The methods that never get an idempotency key, because they are safe to
    * repeat (D450). */
@@ -847,10 +875,10 @@ abstract class AbstractApiClient
     /* A call header replaces a default header of the same name whatever the
      * case, so `authorization` and `Authorization` are never both sent. */
     final callNames = headers.keys.map((k) => k.toLowerCase()).toSet();
-    _transportOptions.defaultHeaders.forEach((name, value) {
-      if (noDefaultHeaders) {
-        return;
-      }
+    final defaultHeaders = noDefaultHeaders
+        ? const <String, String>{}
+        : _defaultHeadersOfCall();
+    defaultHeaders.forEach((name, value) {
       if (!callNames.contains(name.toLowerCase())) {
         merged[name] = value;
       }
@@ -861,16 +889,16 @@ abstract class AbstractApiClient
      * `user-agent` or `x-request-id` in any case, even with an empty value,
      * suppresses the injected default and is sent exactly as written. */
     final userAgent = _transportOptions.userAgent;
-    if (!_hasHeader(merged, 'User-Agent') && userAgent != null) {
+    if (!hasHeader(merged, 'User-Agent') && userAgent != null) {
       merged['User-Agent'] = userAgent;
     }
 
-    if (!_hasHeader(merged, 'X-Request-ID') &&
+    if (!hasHeader(merged, 'X-Request-ID') &&
         _transportOptions.injectRequestId) {
       merged['X-Request-ID'] = _generateUuid();
     }
 
-    if (!_hasHeader(merged, 'Accept-Encoding')) {
+    if (!hasHeader(merged, 'Accept-Encoding')) {
       /* D205: a registered decoder decodes a whole buffered body, so a
        * streamed call advertises only the built-in codecs. */
       merged['Accept-Encoding'] = streamed
@@ -1087,8 +1115,11 @@ abstract class AbstractApiClient
         currentHeaders.forEach((k, v) {
           if (crossOrigin && _isCredentialHeader(k, sensitive)) return;
           if (nextBody == null &&
-              (k.toLowerCase() == 'content-type' ||
-                  k.toLowerCase() == 'content-length')) {
+              const {
+                'content-type',
+                'content-length',
+                'content-encoding',
+              }.contains(k.toLowerCase())) {
             return;
           }
           redirectHeaders[k] = v;
@@ -1687,13 +1718,6 @@ abstract class AbstractApiClient
     return encodings.join(', ');
   }
 
-  /// Reports whether [headers] holds [name] under ASCII case-insensitive
-  /// comparison (RFC 9110 section 5.1).
-  static bool _hasHeader(Map<String, String> headers, String name) {
-    final wanted = name.toLowerCase();
-    return headers.keys.any((key) => key.toLowerCase() == wanted);
-  }
-
   /* A header is credential-bearing when it is on the fixed or spec-declared
    * list, or its name says so: it contains key, token or secret (the S15
    * redaction rule), which catches bespoke headers a custom authenticator or
@@ -1703,12 +1727,14 @@ abstract class AbstractApiClient
     caseSensitive: false,
   );
 
-  /* The idempotency key belongs to the call and every hop sends it, so its
-   * header is not judged by the words in its name. */
+  /* The idempotency key and the attempt number belong to the call and every hop
+   * sends them, so their headers are not judged by the words in the name. */
   bool _isCredentialHeader(String name, Set<String> sensitive) =>
       sensitive.contains(name.toLowerCase()) ||
       (name.toLowerCase() !=
               _transportOptions.idempotencyHeader?.toLowerCase() &&
+          name.toLowerCase() !=
+              _transportOptions.attemptHeader?.toLowerCase() &&
           _credentialName.hasMatch(name));
 
   static String _generateUuid() {
@@ -1734,6 +1760,16 @@ void validateMultipartFilename(String? filename) {
         'multipart filename must not contain CR, LF, or NUL characters',
       );
     }
+  }
+}
+
+/// Rejects a media type of a multipart file part that would allow header
+/// injection. Throws [ArgumentError] when it contains CR, LF, or NUL.
+void validateMultipartContentType(String contentType) {
+  if (contentType.contains(RegExp(r'[\r\n\x00]'))) {
+    throw ArgumentError(
+      'multipart part Content-Type must not contain CR, LF, or NUL characters',
+    );
   }
 }
 

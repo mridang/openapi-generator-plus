@@ -5,6 +5,7 @@ import '../api_client.dart';
 import '../api_result.dart';
 import '../auth/authenticator.dart';
 import '../body_source.dart';
+import '../built_request.dart';
 import '../byte_stream.dart';
 import '../json_lines_stream.dart';
 import '../paginator.dart';
@@ -71,8 +72,8 @@ class {{serverVariantTypeName}} extends {{serverTypeName}} {
 {{/serverTypeDefs}}
 
 /// The contract of [{{classname}}]: every operation of the {{baseName}} API group and its
-/// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests.
+/// `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the
+/// class to substitute a hand-written fake in your own tests.
 abstract interface class {{apiInterfaceName}} {
 {{#operation}}
 {{#vendorExtensions.decided.when.opStreamOnly}}
@@ -84,6 +85,18 @@ abstract interface class {{apiInterfaceName}} {
 {{#vendorExtensions.dartOp.when.bufferedCall}}
 {{>api/api_interface_buffered_call}}
 {{/vendorExtensions.dartOp.when.bufferedCall}}
+
+{{#vendorExtensions.dartOp.deprecationLines}}
+  {{{.}}}
+{{/vendorExtensions.dartOp.deprecationLines}}
+  Future<BuiltRequest> {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.dartOp.requestParameters}}});
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+
+{{#vendorExtensions.dartOp.deprecationLines}}
+  {{{.}}}
+{{/vendorExtensions.dartOp.deprecationLines}}
+  Future<ByteStream> {{vendorExtensions.op.streamingResponseName}}({{{vendorExtensions.dartOp.requestParameters}}});
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
 {{/operation}}
 }
 
@@ -119,6 +132,10 @@ class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 {{#vendorExtensions.dartOp.when.bufferedCall}}
 {{>api/api_buffered_call}}
 {{/vendorExtensions.dartOp.when.bufferedCall}}
+{{>api/operation_request}}
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/operation_streaming_response}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
 {{/operation}}
 }
 
