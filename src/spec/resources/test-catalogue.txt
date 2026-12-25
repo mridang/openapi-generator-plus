@@ -2586,7 +2586,7 @@ operations850 | An operation whose request body is declared under a media range 
 operations900 | A multipart file part is streamed from a single-use source: a 3 MiB file part and a caption sent to attachPetFiles arrive with the exact file bytes and the caption
 operations960 | A multipart file part is sent under the filename and the media type that its BodySource carries, a filename alone picks the media type of its extension, and a source with neither keeps the field name | multi
 operations961 | A filename or a media type of a BodySource that holds a CR, LF or NUL is refused before any request is sent
-operations962 | The AsRequest method of an operation returns the method, the URL, the headers with the credential and the body of the call, sends no request and does not call the hook
+operations962 | The AsRequest method of an operation returns the method, the URL, the headers with the credential and the body of the call, sends no request and does not call the hook | multi
 operations963 | The printed form of a built request shows the method and the URL without its query, and never a header or the body
 options001 | Config default header overrides operation-negotiated Accept
 options002 | Null options omit an allowEmptyValue query parameter
@@ -2668,7 +2668,7 @@ options810 | The request method refuses an unknown HTTP method and a path that n
 options811 | The request method reports the call to the call hook with the operation id request and the path as the URL template.
 options812 | The request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per-call timeout shorter than the answer raises the network timeout error.
 options813 | The request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand.
-options960 | A default header named in omitHeaders, in any case and from the configuration or the transport options, is left out of that call and all its retries, and the next call sends it again
+options960 | A default header named in omitHeaders, in any case and from the configuration or the transport options, is left out of that call and all its retries, and the next call sends it again | multi
 options961 | A header named in omitHeaders is still sent when the call sets it itself or when it is the credential of the client
 options962 | A call with requestUrl is sent to that URL in place of the base URL, the path and the documented query, and returns the typed model of the operation
 options963 | A call with requestUrl on another origin than the base URL goes out without the credential of the client, and so does one whose URL holds user information
