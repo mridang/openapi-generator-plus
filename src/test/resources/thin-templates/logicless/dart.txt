@@ -99,6 +99,7 @@ template dart/errors/unprocessable_entity_exception.mustache
 template dart/errors/unsupported_media_type_exception.mustache
 template dart/event_stream.mustache
 template dart/examples/quickstart.mustache
+template dart/gitattributes.mustache
 template dart/gitignore.mustache
 template dart/header_selector.mustache
 template dart/iso8601_duration.mustache
@@ -373,6 +374,7 @@ loop textList
 loop textValue
 loop threeStateModels
 loop threeStateReads
+loop generatedFilePatterns
 loop threeStateSections
 loop threeStateWrites
 loop triedDecoders
