@@ -742,10 +742,11 @@ To decode an encoding the SDK has no codec for, register a decoder on the transp
 
 ### Logging
 
-The SDK writes no log output and has no logging hook. To log requests, wrap the
-`ApiClient` interface (it has one `sendRequest` method) around the default
-transport, or give `TransportOptions.builder().httpClient(...)` a `HttpClient` of
-your own.
+The SDK logs nothing unless you add the logging hook: `Client.builder(host).callHook(LoggingCallHook.create()).build()`. It writes to SLF4J: add `org.slf4j:slf4j-api` 2 to your build, or hand it a logger of your own with `LoggingCallHook.create(logger)`.
+
+A call then writes one debug record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts`, `http.request.body.size` (bytes before compression), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one warn record before its wait, with `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). At trace level it also writes the names of the headers, never their values. No record holds a header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `CallHook.chain`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect SLF4J to OpenTelemetry in your application.
 
 ### Configuration and transport options
 

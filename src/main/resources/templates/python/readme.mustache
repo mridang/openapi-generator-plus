@@ -464,7 +464,13 @@ To decode an encoding the SDK has no codec for, register a decoder on the transp
 
 ### Logging
 
-The SDK writes no log lines. To log requests, pass your own `urllib3.PoolManager` or wrap `DefaultApiClient`; every `repr` of a configuration, authenticator or error masks credentials. When `opentelemetry` is installed, the current trace context is sent as `traceparent` and `tracestate` request headers.
+The SDK logs nothing unless you add the logging hook: `{{clientClassName}}(authenticator, call_hook=LoggingCallHook())`. It writes to the logger `{{packageName}}` of the standard `logging` module, or to one of your own with `LoggingCallHook(logger)`.
+
+A call then writes one `DEBUG` record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts`, `http.request.body.size` (bytes before compression), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one `WARNING` record before its wait, with `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). At level 5, below `DEBUG`, it also writes the names of the headers, never their values. No record holds a header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `chain`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect `logging` to OpenTelemetry in your application.
+
+When `opentelemetry` is installed, the current trace context is sent as `traceparent` and `tracestate` request headers.
 
 ### Configuration and transport options
 

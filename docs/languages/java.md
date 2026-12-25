@@ -55,6 +55,7 @@ A positional `prefixItems` tuple is a Java `record` named after its schema, such
 | `jackson-datatype-jsr310` 2.19.4 | `java.time` support in Jackson |
 | `jsr305` 3.0.2 | `@Nullable` annotations, checked by NullAway at build time |
 | `opentelemetry-api` 1.62.0 (optional) | W3C trace context on outgoing requests, and the `OpenTelemetryCallHook` adapter, when OpenTelemetry is on the class path |
+| `slf4j-api` 2.0.17 (optional) | the logger of `LoggingCallHook`; no other class names it |
 | `org.brotli:dec` 0.1.2 and `zstd-jni` 1.5.6-4 (optional) | decoding `br` and `zstd` responses; without them only `gzip` and `deflate` are advertised |
 | `spotbugs-annotations` (provided scope) | compile-time annotations only |
 
@@ -172,6 +173,14 @@ Client client = Client.builder("https://api.example.com")
 
 To see every send of a call rather than the call as a whole (for example each retry), wrap the transport you hand to the SDK instead: see "Custom HTTP client" in the generated README. A transport you supply is never closed by the SDK, and the hook above still fires with it.
 
+### Logging every call
+
+The SDK logs nothing unless you add the logging hook: `Client.builder(host).callHook(LoggingCallHook.create()).build()`. It writes to SLF4J: add `org.slf4j:slf4j-api` 2 to your build, or hand it a logger of your own with `LoggingCallHook.create(logger)`.
+
+A call then writes one debug record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts`, `http.request.body.size` (bytes before compression), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one warn record before its wait, with `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). At trace level it also writes the names of the headers, never their values. No record holds a header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `CallHook.chain`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect SLF4J to OpenTelemetry in your application. The decision is D1123 in [decisions](../decisions.md).
+
 ### Serving another region or tenant
 
 A client is cheap, and its host, credentials, retry settings and connections belong to it. To call another region or another tenant, build another client; there is no per-call server URL or per-call HTTP client, and the per-call options are `timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery`, `requestUrl` and `shouldRetry` (D208, D405, D961, D966, D1101). `requestUrl` runs one call against a URL that a server returned; it is not a way to reach another region, because the credential stays at the origin of the base URL.
@@ -250,7 +259,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - Only `http://` and `https://` proxies are accepted; SOCKS is rejected.
 - A property that is optional and one that is nullable both read as `null`.
 - A header sent on several lines keeps every line as its own value: `firstValue(name)` returns the first and `allValues(name)` returns every one; nothing is joined.
-- The SDK writes no logs and has no logging hook.
+- The SDK writes no logs unless you add `LoggingCallHook` (D1123).
 - No `LICENSE` file is generated next to the pom.
 - Operations are blocking only, as a plain method call that blocks the calling thread, by decisions D111 and D303. There is no asynchronous variant of an operation, because each SDK follows the style of its own language. Run the call on your own thread or task when you need concurrency.
 - An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. The `threeStateOptional` option adds one for PATCH bodies (D460).

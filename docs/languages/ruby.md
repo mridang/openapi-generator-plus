@@ -171,6 +171,14 @@ client = Petstore::Client::Petstore.with_token('/api/v3', 'token', call_hook: Te
 
 To see every send of a call rather than the call as a whole (for example each retry), wrap the transport you hand to the SDK instead: see "Custom HTTP client" in the generated README. A transport you supply is never closed by the SDK, and the hook above still fires with it.
 
+### Logging every call
+
+The SDK logs nothing unless you add the logging hook: `Client.new(authenticator, call_hook: LoggingCallHook.new(logger))`. It writes to the standard `Logger` you hand it; the record is a Hash, which a formatter of your own can write as JSON.
+
+A call then writes one debug record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts`, `http.request.body.size` (bytes before compression), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one warn record before its wait, with `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). No record holds a header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `CallHook.chain`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect `Logger` to OpenTelemetry in your application. The decision is D1123 in [decisions](../decisions.md).
+
 ### Serving another region or tenant
 
 A client is cheap, and its host, credentials, retry settings and connections belong to it. To call another region or another tenant, build another client; there is no per-call server URL or per-call HTTP client, and the per-call options are `timeout`, `headers`, `omit_headers`, `max_retries`, `raw_body`, `raw_query`, `request_url` and `should_retry` (D208, D405, D961, D966, D1101). `request_url` runs one call against a URL that a server returned; it is not a way to reach another region, because the credential stays at the origin of the base URL.

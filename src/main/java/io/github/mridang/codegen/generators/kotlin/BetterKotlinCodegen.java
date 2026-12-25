@@ -568,6 +568,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             filePlan.add("trace_context_util.mustache", invokerFolder, "TraceContextUtil.kt");
             filePlan.add("call_hook.mustache", invokerFolder, "CallHook.kt");
             filePlan.add("open_telemetry_call_hook.mustache", jvmInvokerFolder, "OpenTelemetryCallHook.kt");
+            filePlan.add("logging_call_hook.mustache", jvmInvokerFolder, "LoggingCallHook.kt");
             filePlan.add("http_client_factory_jvm.mustache", jvmInvokerFolder, "HttpClientFactory.kt");
             filePlan.add("trace_context_util_jvm.mustache", jvmInvokerFolder, "TraceContextUtil.kt");
             filePlan.add("build_gradle.mustache", "", "build.gradle.kts");

@@ -464,6 +464,7 @@ loop sensitiveHeaderWords
 template ruby/secret_string.mustache
 template ruby/test/secret_string_test.mustache
 template ruby/code_samples.mustache
+template ruby/logging_call_hook.mustache
 template ruby/reference.mustache
 template ruby/reference_call.mustache
 loop vendorExtensions.rubyOp.orderedTable

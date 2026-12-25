@@ -13,12 +13,31 @@ import javax.annotation.Nullable;
  * @param headers the response headers, or {@code null} when no response arrived
  * @param error the very error the caller receives, or {@code null} on success
  * @param duration the time from the start of the call to its end, on the client's clock
+ * @param requestBodySize the size of the encoded request body in bytes before any compression, or
+ *     {@code null} when the call has no body or streams it
  */
 public record CallOutcome(
         int statusCode,
         @Nullable ApiHttpResponse.ResponseHeaders headers,
         @Nullable Throwable error,
-        Duration duration) {
+        Duration duration,
+        @Nullable Long requestBodySize) {
+
+    /**
+     * Creates an outcome without a request body size.
+     *
+     * @param statusCode the HTTP status code, or 0 when no response arrived
+     * @param headers the response headers, or {@code null} when no response arrived
+     * @param error the very error the caller receives, or {@code null} on success
+     * @param duration the time from the start of the call to its end, on the client's clock
+     */
+    public CallOutcome(
+            int statusCode,
+            @Nullable ApiHttpResponse.ResponseHeaders headers,
+            @Nullable Throwable error,
+            Duration duration) {
+        this(statusCode, headers, error, duration, null);
+    }
 
     /**
      * Creates an outcome.

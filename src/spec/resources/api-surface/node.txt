@@ -450,10 +450,15 @@ CallInfo.readonly operationId: string
 CallInfo.readonly serverAddress: string
 CallInfo.readonly url: string
 CallInfo.readonly urlTemplate: string
+CallLogger.debug(message: string, fields: CallLogFields): void
+CallLogger.error(message: string, fields: CallLogFields): void
+CallLogger.info(message: string, fields: CallLogFields): void
+CallLogger.warn(message: string, fields: CallLogFields): void
 CallObserver.finish(outcome: CallOutcome): void
 CallOutcome.readonly duration: Temporal.Duration [uses temporal-spec:Temporal.Duration]
 CallOutcome.readonly error: unknown
 CallOutcome.readonly headers: ResponseHeaders | null
+CallOutcome.readonly requestBodySize?: number | null | undefined
 CallOutcome.readonly statusCode: number
 Car.__validate(): void
 Car.constructor(data?: Partial<Car>)
@@ -4763,6 +4768,7 @@ enum ApiKeyLocation
 enum ClientAuthMethod
 export Decimal from decimal.js
 function chain(...hooks: CallHook[]): CallHook
+function createLoggingCallHook(logger?: CallLogger): CallHook
 function isHttpAwareAuthenticator(auth: Authenticator): auth is HttpAwareAuthenticator
 function isUuid(value: unknown): value is UUID
 function opentelemetry/createOpenTelemetryCallHook(options?: OpenTelemetryCallHookOptions): CallHook
@@ -4780,6 +4786,7 @@ interface AttachPetImageOptions
 interface Authenticator
 interface CallHook
 interface CallInfo
+interface CallLogger
 interface CallObserver
 interface CallOutcome
 interface ChallengeAuthenticator extends Authenticator
@@ -4857,6 +4864,7 @@ type Availability = (typeof Availability)[keyof typeof Availability]
 type BodyStream = ReadableStream<Uint8Array> | AsyncIterable<Uint8Array | string>
 type BodyStreamFactory = () => BodyStream | Promise<BodyStream>
 type Bucket = (typeof Bucket)[keyof typeof Bucket]
+type CallLogFields = Readonly<Record<string, string | number>>
 type CatalogEntryType = TrackEntry | EpisodeEntry
 type Color = (typeof Color)[keyof typeof Color]
 type ConstChildAObjectEnum = (typeof ConstChildAObjectEnum)[keyof typeof ConstChildAObjectEnum]

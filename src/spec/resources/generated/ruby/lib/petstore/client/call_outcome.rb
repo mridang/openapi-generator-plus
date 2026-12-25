@@ -20,7 +20,8 @@ module Petstore::Client
   # +start+ returns to the moment the outcome is known, which is before +finish+
   # runs, as an +ISO8601::Duration+. The hook's own time is not in it; the
   # request building, authentication, retries, backoff and reading of the body
-  # are.
+  # are. +request_body_size+ is the size of the encoded request body in bytes
+  # before any compression, or +nil+ when the call has no body or streams it.
   #
   # @!attribute [r] status_code
   #   @return [Integer]
@@ -30,5 +31,11 @@ module Petstore::Client
   #   @return [Exception, nil]
   # @!attribute [r] duration
   #   @return [ISO8601::Duration]
-  CallOutcome = Data.define(:status_code, :headers, :error, :duration)
+  # @!attribute [r] request_body_size
+  #   @return [Integer, nil]
+  CallOutcome = Data.define(:status_code, :headers, :error, :duration, :request_body_size) do
+    def initialize(status_code:, headers:, error:, duration:, request_body_size: nil)
+      super
+    end
+  end
 end

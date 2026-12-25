@@ -113,6 +113,10 @@ Why: one seam for editing, observing and tracing, above the transport so a suppl
 Where: `call_hook`, `call_observer`, `call_info`, `call_outcome`, `call_hook_chain`, `open_telemetry_call_hook`, `base_api`, `per_call_arguments`, `configuration`, `configuration_builder`, `client`, `composer` (suggest), `readme`, `skills`.
 Test: `tests/BaseApiTest` (hooks001-019, 021, clock001, telemetry006 and 007 end to end), `tests/CallHookChainTest` (hooks020), `tests/OpenTelemetryCallHookTest` (telemetry001-014), `tests/ConfigurationTest`, `tests/ClientTest`; helpers `RecordingCallHook`, `ScriptedApiClient`, `HookTelemetry`.
 
+### The logging call hook (D1123)
+
+`logging_call_hook.mustache` emits `LoggingCallHook(LoggerInterface)`; `psr/log` is suggested, not required. The pairs are the context.
+
 ### Retry notification (D451)
 Rule: `RetryObserver extends CallObserver` adds `retry(RetryInfo $info): void`, with `RetryInfo` a `final readonly` class of `attempt`, `delay` (`\DateInterval`, built by `PreciseDuration::ofMicroseconds()`), `statusCode` and `error`. `BaseApi` passes the observer `start` returned as the last argument of `AbstractApiClient::sendWithRetries()` and `sendStreamingWithRetries()`, and `attemptLoop` calls `retry` after the budget check and before `pause()` when the observer is a `RetryObserver`, swallowing what it throws. The attempts of the replay after a 401 count from 1 again, because the replay is its own send with its own retries. `CallHookChain` returns a `RetryObserver` that tells the observers of a retry in hook order and skips a plain `CallObserver`. The token requests and OpenID Connect discovery of an authenticator are not reported.
 Why: a PHP interface has no default methods, so a new method on `CallObserver` would break every observer already written.

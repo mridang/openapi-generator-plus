@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'logger'
+require 'stringio'
 require 'test_helper'
 
 describe Petstore::Client::CallHook do
@@ -92,5 +94,52 @@ describe Petstore::Client::CallHook do
     _(outcome.error).must_be_nil
     _(outcome.duration.to_seconds.to_f).must_be_close_to 0.25, 1e-9
     _(outcome).must_be :frozen?
+  end
+
+  # The lines a standard Logger writes with the default formatter for a failed
+  # call with a query string, a credential and a cookie.
+  def logged_call(&formatter)
+    out = StringIO.new
+    logger = Logger.new(out)
+    logger.formatter = formatter if formatter
+    call = info.with(url: 'https://api.example.com/items/7?key=hidden-value')
+    headers = { 'Authorization' => 'Bearer hidden-value',
+                'traceparent' => '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' }
+    response = Petstore::Client::ResponseHeaders.new(
+      'Content-Type' => 'application/json; charset=utf-8', 'Content-Length' => '12',
+      'X-Request-Id' => 'req-1', 'Set-Cookie' => 'session=hidden-value'
+    )
+    Petstore::Client::LoggingCallHook.new(logger).start(call, headers).finish(
+      Petstore::Client::CallOutcome.new(status_code: 404, headers: response, error: RuntimeError.new('hidden-value'),
+                                        duration: ISO8601::Duration.new('PT0.25S'), request_body_size: 9)
+    )
+    out.string
+  end
+
+  # bhv: logging001
+  it 'the logging hook writes one debug record with the agreed fields' do
+    written = logged_call { |severity, _time, _program, record| "#{severity} #{record.keys.join(',')}\n" }
+
+    _(written).must_equal "DEBUG message,operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id\n"
+  end
+
+  # bhv: logging002
+  it 'no record of the logging hook holds a query string a header value or a credential' do
+    _(logged_call).wont_include 'hidden-value'
+  end
+
+  # bhv: logging003
+  it 'the logging hook writes one warning record for a retry' do
+    out = StringIO.new
+    logger = Logger.new(out)
+    logger.formatter = lambda do |severity, _time, _program, record|
+      "#{severity} #{record.values_at('retry.reason', 'retry.attempt', 'retry.delay').join(' ')}\n"
+    end
+
+    Petstore::Client::LoggingCallHook.new(logger).start(info, {}).retry(
+      Petstore::Client::RetryInfo.new(attempt: 1, delay: ISO8601::Duration.new('PT0.5S'), status_code: 429, error: nil)
+    )
+
+    _(out.string).must_equal "WARN rate_limit 1 0.5\n"
   end
 end

@@ -75,6 +75,9 @@ pub struct CallOutcome<'a> {
     /// the moment the outcome is known, on the client's clock; the hook's own
     /// time is excluded. Zero when a hook refused the call before it started.
     pub duration: TimeDelta,
+    /// The size of the encoded request body in bytes before any compression, or
+    /// `None` when the call has no body or streams it.
+    pub request_body_size: Option<u64>,
 }
 
 /// One retry of a call, handed to [`CallObserver::retry`].
@@ -214,6 +217,7 @@ impl CallHook for ChainHook {
                             headers: None,
                             error: Some(&CallCancelled),
                             duration: TimeDelta::zero(),
+                            request_body_size: None,
                         },
                     );
                     resume_unwind(refusal);
@@ -268,11 +272,12 @@ pub(crate) struct CallScope {
     response: Option<(u16, ResponseHeaders)>,
     /// The clock the call is timed on, and the instant the call started.
     timing: Option<(Arc<dyn Clock>, Instant)>,
+    request_body_size: Option<u64>,
 }
 
 impl CallScope {
     pub(crate) fn new() -> Self {
-        Self { hooked: false, observer: None, response: None, timing: None }
+        Self { hooked: false, observer: None, response: None, timing: None, request_body_size: None }
     }
 
     /// Whether a hook is set for this call.
@@ -309,6 +314,11 @@ impl CallScope {
         }
     }
 
+    /// Remembers the size of the encoded request body.
+    pub(crate) fn record_request_body(&mut self, size: Option<u64>) {
+        self.request_body_size = size;
+    }
+
     /// Remembers the response that arrived, with every line of its headers.
     pub(crate) fn record_response(&mut self, status_code: u16, headers: &ResponseHeaders) {
         if self.observer.is_some() {
@@ -342,7 +352,11 @@ impl CallScope {
                 Err(err) => Some(&**err),
             };
             let duration = self.duration();
-            finish_quietly(observer, &CallOutcome { status_code, headers, error, duration });
+            let request_body_size = self.request_body_size;
+            finish_quietly(
+                observer,
+                &CallOutcome { status_code, headers, error, duration, request_body_size },
+            );
         }
     }
 }
@@ -357,7 +371,13 @@ impl Drop for CallScope {
             let duration = self.duration();
             finish_quietly(
                 observer,
-                &CallOutcome { status_code, headers, error: Some(&CallCancelled), duration },
+                &CallOutcome {
+                    status_code,
+                    headers,
+                    error: Some(&CallCancelled),
+                    duration,
+                    request_body_size: self.request_body_size,
+                },
             );
         }
     }
@@ -423,7 +443,13 @@ mod tests {
     }
 
     fn outcome() -> CallOutcome<'static> {
-        CallOutcome { status_code: 200, headers: None, error: None, duration: TimeDelta::zero() }
+        CallOutcome {
+            status_code: 200,
+            headers: None,
+            error: None,
+            duration: TimeDelta::zero(),
+            request_body_size: None,
+        }
     }
 
     /* A clock that stands still until a test moves it, so the time a call takes is

@@ -161,4 +161,93 @@ defmodule PetstoreClient.CallHookTest do
 
     assert {%{}, nil} = PetstoreClient.CallHook.start_one(chained, info(), %{})
   end
+
+  # A :logger handler that sends each report to the test that names itself in its config.
+  def log(%{level: level, msg: {:report, report}}, %{config: %{pid: pid}}) do
+    send(pid, {:logged, level, report})
+  end
+
+  def log(_event, _config), do: :ok
+
+  # The reports this process writes while `fun` runs; the handler takes those of no other process.
+  defp reports(fun) do
+    id = :"recording_#{System.unique_integer([:positive])}"
+    test = self()
+    only_mine = {fn event, _extra -> if event.meta.pid == test, do: event, else: :stop end, nil}
+
+    :ok =
+      :logger.add_handler(id, __MODULE__, %{config: %{pid: test}, filters: [only_mine: only_mine]})
+
+    fun.()
+    :ok = :logger.remove_handler(id)
+    collected([])
+  end
+
+  defp collected(reports) do
+    receive do
+      {:logged, level, report} -> collected(reports ++ [{level, report}])
+    after
+      0 -> reports
+    end
+  end
+
+  # The reports of the logging hook around a failed call with a query string, a credential and a cookie.
+  defp logged_call do
+    reports(fn ->
+      headers = %{
+        "Authorization" => "Bearer hidden-value",
+        "traceparent" => "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+      }
+
+      call = %{info() | url: "https://api.example.com/things?key=hidden-value"}
+      {^headers, state} = PetstoreClient.LoggingCallHook.start(call, headers)
+
+      PetstoreClient.LoggingCallHook.finish(state, %PetstoreClient.CallOutcome{
+        status_code: 404,
+        headers:
+          PetstoreClient.ResponseHeaders.new(%{
+            "Content-Type" => "application/json; charset=utf-8",
+            "Content-Length" => "12",
+            "X-Request-Id" => "req-1",
+            "Set-Cookie" => "session=hidden-value"
+          }),
+        error: RuntimeError.exception("hidden-value"),
+        duration: %Duration{microsecond: {250_000, 6}},
+        request_body_size: 9
+      })
+    end)
+  end
+
+  @tag bhv: "logging001"
+  test "the logging hook writes one debug record with the agreed fields" do
+    assert [{:debug, report}] = logged_call()
+
+    assert Enum.map_join(report, ",", fn {name, _value} -> name end) ==
+             "message,operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id"
+  end
+
+  @tag bhv: "logging002"
+  test "no record of the logging hook holds a query string a header value or a credential" do
+    refute inspect(logged_call()) =~ "hidden-value"
+  end
+
+  @tag bhv: "logging003"
+  test "the logging hook writes one warning record for a retry" do
+    [{level, report}] =
+      reports(fn ->
+        {_headers, state} = PetstoreClient.LoggingCallHook.start(info(), %{})
+
+        PetstoreClient.LoggingCallHook.retry(state, %PetstoreClient.RetryInfo{
+          attempt: 1,
+          delay: %Duration{microsecond: {500_000, 6}},
+          status_code: 429,
+          error: nil
+        })
+      end)
+
+    assert level == :warning
+
+    assert [report[:"retry.reason"], report[:"retry.attempt"], report[:"retry.delay"]] ==
+             ["rate_limit", 1, 0.5]
+  end
 end

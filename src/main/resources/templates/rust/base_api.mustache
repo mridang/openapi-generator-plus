@@ -971,6 +971,11 @@ impl BaseApi {
             remove_header(&mut headers, "Content-Type");
         }
 
+        scope.record_request_body(match &serialized_body {
+            Some(RequestBody::Bytes(bytes)) => Some(bytes.len() as u64),
+            _ => None,
+        });
+
         /* The gzipped form of a serialized body, made once and sent in its place on
          * every attempt until a server answers {{{requestControls.plainBodyStatus}}} (D963); `None` when the
          * body goes out as it is. */

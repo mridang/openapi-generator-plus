@@ -280,6 +280,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add("constraint_validator.mustache", srcDir, "constraint_validator.dart");
             filePlan.add("trace_context_util.mustache", srcDir, "trace_context_util.dart");
             filePlan.add("call_hook.mustache", srcDir, "call_hook.dart");
+            filePlan.add("logging_call_hook.mustache", srcDir, "logging_call_hook.dart");
             filePlan.add("call_info.mustache", srcDir, "call_info.dart");
             filePlan.add("call_outcome.mustache", srcDir, "call_outcome.dart");
             filePlan.add("retry_info.mustache", srcDir, "retry_info.dart");

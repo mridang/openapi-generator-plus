@@ -48,11 +48,12 @@ A tuple (`prefixItems`) has no class of its own: its public type is the language
 
 ## Dependencies
 
-The packed library has no runtime package references. Everything it uses ships in the .NET base class library: `HttpClient`, `System.Text.Json`, `System.Net`.
+The packed library has one runtime package reference, `Microsoft.Extensions.Logging.Abstractions`. Everything else it uses ships in the .NET base class library: `HttpClient`, `System.Text.Json`, `System.Net`.
 
 | Reference | Why |
 |---|---|
 | `Microsoft.CodeAnalysis.NetAnalyzers` 10.0.100 (private, analyzer only) | static analysis at build time with warnings as errors; it does not flow to consumers |
+| `Microsoft.Extensions.Logging.Abstractions` 10.0.0 | the `ILogger` interface that `LoggingCallHook` takes (D1123); NuGet has no optional reference |
 | `ModelJsonContext.cs` | the `JsonSerializerContext` that names every type the SDK reads or writes, so JSON needs no reflection (D470) |
 | `ModelShapes.cs` | the constructor and the `init` accessors the decoder builds each model with (D471) |
 
@@ -173,6 +174,14 @@ internal sealed class TimingHook : ICallHook
 ```
 
 To see every send of a call rather than the call as a whole (for example each retry), wrap the transport you hand to the SDK instead: see "Custom HTTP client" in the generated README. A transport you supply is never closed by the SDK, and the hook above still fires with it.
+
+### Logging every call
+
+The SDK logs nothing unless you add the logging hook: `Client.WithToken(host, token, callHook: new LoggingCallHook(logger))`. It writes to the `ILogger` you hand it, so the package depends on `Microsoft.Extensions.Logging.Abstractions`.
+
+A call then writes one debug record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts`, `http.request.body.size` (bytes before compression), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one warning record before its wait, with `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). At trace level it also writes the names of the headers, never their values. No record holds a header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `ICallHook.Chain`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect `Microsoft.Extensions.Logging` to OpenTelemetry in your application. The decision is D1123 in [decisions](../decisions.md).
 
 ### Serving another region or tenant
 

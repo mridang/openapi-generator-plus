@@ -17,14 +17,17 @@ defmodule {{moduleName}}.CallOutcome do
   * `duration` - The time on the client's clock from the start of the call to its
     end. The start is read once the hook's `start` has returned, so the hook's
     own time is not counted; the end is read before `finish` runs.
+  * `request_body_size` - The size of the encoded request body in bytes before any
+    compression, or `nil` when the call has no body or streams it.
   """
   @type t :: %__MODULE__{
           status_code: non_neg_integer(),
           headers: {{moduleName}}.ResponseHeaders.t() | nil,
           error: Exception.t() | {:exit, term()} | {:throw, term()} | nil,
-          duration: Duration.t()
+          duration: Duration.t(),
+          request_body_size: non_neg_integer() | nil
         }
 
   @enforce_keys [:duration]
-  defstruct [:duration, status_code: 0, headers: nil, error: nil]
+  defstruct [:duration, status_code: 0, headers: nil, error: nil, request_body_size: nil]
 end

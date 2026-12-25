@@ -303,6 +303,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             filePlan.add("call_outcome.mustache", libPath, "call_outcome.rb");
             filePlan.add("retry_info.mustache", libPath, "retry_info.rb");
             filePlan.add("call_hook.mustache", libPath, "call_hook.rb");
+            filePlan.add("logging_call_hook.mustache", libPath, "logging_call_hook.rb");
             filePlan.add("api_response.mustache", libPath, "api_http_response.rb");
             filePlan.add("api_result.mustache", libPath, "api_result.rb");
         filePlan.add("built_request.mustache", libPath, "built_request.rb");

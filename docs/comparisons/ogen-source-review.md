@@ -208,7 +208,7 @@ The only extension this project acts on is `x-internal`, which removes an operat
 | `WithTracerProvider`, `WithMeterProvider`, `WithAttributes` (default feature `ogen/otel`) | `cfg.tmpl:254-281`, `features.go:167-175` | yes | An optional OpenTelemetry adapter on the call hook (D141, #108) | client |
 | Trace context propagation to the server | by the OTel transport the caller supplies | partly | `traceparent` and `tracestate` from a registered propagator (`G/pkg/trace_context_util.go:30-73`), but the propagator receives `context.Background()`, see D3 | client |
 | `Labeler` for custom server metric attributes | `gen/_template/labeler.tmpl:1-37` | n/a | | server |
-| Logging | generator uses zap; generated code does not log | none in the SDK either | `README.md` "Logging and tracing" | client |
+| Logging | generator uses zap; generated code does not log | opt-in logging call hook on the standard logger of each language (D1123) | `README.md` "Logging" | client |
 
 ### A12. Server features (not applicable to a client SDK)
 

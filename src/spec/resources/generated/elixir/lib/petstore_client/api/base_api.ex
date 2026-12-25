@@ -1213,6 +1213,7 @@ defmodule PetstoreClient.Api.BaseApi do
 
     raw_body = Keyword.get(call, :raw_body, [])
     serialized_body = serialize_body(body, content_type, raw_body)
+    remember_body_size(hook, serialized_body)
 
     headers =
       cond do
@@ -1390,6 +1391,19 @@ defmodule PetstoreClient.Api.BaseApi do
     }
   end
 
+  # Keeps the size of the encoded body for the outcome; a streamed or multipart body has none.
+  defp remember_body_size(%{hook: _} = hook, body) when is_binary(body) do
+    key = call_hook_key(hook)
+
+    with %{} = run <- Process.get(key) do
+      Process.put(key, Map.put(run, :request_body_size, byte_size(body)))
+    end
+
+    :ok
+  end
+
+  defp remember_body_size(_hook, _body), do: :ok
+
   # Calls the observer of the hook once and forgets it. An error of `finish` is
   # swallowed, so the call still returns its own result or error. When `start`
   # raised there is no observer and nothing is called.
@@ -1397,8 +1411,9 @@ defmodule PetstoreClient.Api.BaseApi do
 
   defp finish_call_hook(hook, outcome) do
     case Process.delete(call_hook_key(hook)) do
-      %{observer: {observed_hook, state}} ->
+      %{observer: {observed_hook, state}} = run ->
         try do
+          outcome = %{outcome | request_body_size: run[:request_body_size]}
           PetstoreClient.CallHook.finish_one(observed_hook, state, outcome)
         rescue
           _ -> :ok

@@ -103,15 +103,30 @@ module Petstore::Client
     sig { returns(ISO8601::Duration) }
     attr_reader :duration
 
+    sig { returns(T.nilable(Integer)) }
+    attr_reader :request_body_size
+
     sig do
       params(
         status_code: Integer,
         headers: T.nilable(ResponseHeaders),
         error: T.nilable(Exception),
-        duration: ISO8601::Duration
+        duration: ISO8601::Duration,
+        request_body_size: T.nilable(Integer)
       ).returns(CallOutcome)
     end
-    def self.new(status_code:, headers:, error:, duration:); end
+    def self.new(status_code:, headers:, error:, duration:, request_body_size: T.unsafe(nil)); end
+
+    sig do
+      params(
+        status_code: Integer,
+        headers: T.nilable(ResponseHeaders),
+        error: T.nilable(Exception),
+        duration: ISO8601::Duration,
+        request_body_size: T.nilable(Integer)
+      ).void
+    end
+    def initialize(status_code:, headers:, error:, duration:, request_body_size: T.unsafe(nil)); end
   end
 
   class RetryInfo < Data
@@ -160,6 +175,25 @@ module Petstore::Client
 
     sig { params(args: T.untyped).returns(Chain) }
     def self.chain(*args); end
+  end
+
+  class LoggingCallHook
+    class Observer
+      sig { params(arg0: T.untyped, arg1: CallInfo, arg2: T.nilable(String)).void }
+      def initialize(arg0, arg1, arg2); end
+
+      sig { params(arg0: RetryInfo).void }
+      def retry(arg0); end
+
+      sig { params(arg0: CallOutcome).void }
+      def finish(arg0); end
+    end
+
+    sig { params(arg0: T.untyped).void }
+    def initialize(arg0); end
+
+    sig { params(arg0: CallInfo, arg1: T::Hash[String, String]).returns(Observer) }
+    def start(arg0, arg1); end
   end
 
   class Configuration

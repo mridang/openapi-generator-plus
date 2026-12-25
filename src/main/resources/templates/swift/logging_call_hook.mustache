@@ -1,0 +1,151 @@
+{{>api_info}}
+import Foundation
+import Logging
+
+/// A ``CallHook`` that logs every call through swift-log.
+///
+/// A client without it logs nothing. A call writes one record at debug level when it ends and one
+/// at warning level before the wait of each retry, with its data in the metadata. At trace level it
+/// also writes the names of the headers. No record holds a header value, a query string, a body,
+/// the URL that was sent or a credential. A failure is not logged as an error, because the caller
+/// receives it.
+///
+/// In a chain, put it after the OpenTelemetry hook, so that its records carry the trace id of the
+/// span of the call.
+public struct LoggingCallHook: CallHook {
+    private let logger: Logging.Logger
+
+    /// Creates a hook that logs to the given logger.
+    ///
+    /// - Parameter logger: The logger that takes the records; one labelled with the name of this
+    ///   package by default. Its `logLevel` decides which records are written.
+    public init(logger: Logging.Logger = Logging.Logger(label: "{{packageName}}")) {
+        self.logger = logger
+    }
+
+    /// Returns the observer that writes the records of the call; the headers stay as they are.
+    public func start(info: CallInfo, headers: inout [String: String]) throws -> (any CallObserver)? {
+        return LogObserver(
+            logger: logger, info: info, traceId: Self.traceId(of: headers),
+            requestHeaderNames: logger.logLevel <= .trace ? LogObserver.joined(Array(headers.keys)) : "")
+    }
+
+    /// The trace id of the `traceparent` header, or nil when the call sends none.
+    private static func traceId(of headers: [String: String]) -> String? {
+        guard let traceparent = headers.first(where: { $0.key.lowercased() == "traceparent" })?.value else {
+            return nil
+        }
+        let parts = traceparent.split(separator: "-", omittingEmptySubsequences: false)
+        return parts.count > 1 && parts[1].count == 32 ? String(parts[1]) : nil
+    }
+}
+
+/// Writes the records of one call. The calls of an observer never overlap.
+private final class LogObserver: CallObserver, @unchecked Sendable {
+    private let logger: Logging.Logger
+    private let info: CallInfo
+    private let traceId: String?
+    private let requestHeaderNames: String
+    private var attempts = 1
+
+    init(logger: Logging.Logger, info: CallInfo, traceId: String?, requestHeaderNames: String) {
+        self.logger = logger
+        self.info = info
+        self.traceId = traceId
+        self.requestHeaderNames = requestHeaderNames
+    }
+
+    func retry(_ info: RetryInfo) throws {
+        attempts += 1
+        var fields = described()
+        fields["{{callLog.retryReason}}"] = .string(Self.reason(of: info))
+        fields["{{callLog.retryAttempt}}"] = .stringConvertible(info.attempt)
+        fields["{{callLog.retryDelay}}"] = .stringConvertible(info.delay / .seconds(1))
+        if info.statusCode > 0 {
+            fields["{{callLog.status}}"] = .stringConvertible(info.statusCode)
+        }
+        fields["{{callLog.traceId}}"] = traceId.map { .string($0) }
+        logger.warning("{{callLog.retryMessage}}", metadata: fields)
+    }
+
+    func finish(_ outcome: CallOutcome) throws {
+        if logger.logLevel <= .debug {
+            logger.debug("{{callLog.finishedMessage}}", metadata: finished(outcome))
+        }
+        if logger.logLevel <= .trace {
+            logger.trace(
+                "{{callLog.headersMessage}}",
+                metadata: [
+                    "{{callLog.operation}}": .string(info.operationId),
+                    "{{callLog.requestHeaderNames}}": .string(requestHeaderNames),
+                    "{{callLog.responseHeaderNames}}": .string(Self.joined(outcome.headers?.names ?? []))
+                ])
+        }
+    }
+
+    private func finished(_ outcome: CallOutcome) -> Logging.Logger.Metadata {
+        let headers = outcome.headers
+        var fields = described()
+        if outcome.statusCode > 0 {
+            fields["{{callLog.status}}"] = .stringConvertible(outcome.statusCode)
+        }
+        fields["{{callLog.duration}}"] = .stringConvertible(outcome.duration / .seconds(1))
+        fields["{{callLog.attempts}}"] = .stringConvertible(attempts)
+        fields["{{callLog.requestSize}}"] = outcome.requestBodySize.map { .stringConvertible($0) }
+        fields["{{callLog.responseSize}}"] =
+            headers?.value(forName: "content-length").flatMap { Int($0) }.map { .stringConvertible($0) }
+        fields["{{callLog.contentType}}"] =
+            headers?.value(forName: "content-type").map { .string(Self.mediaType(of: $0)) }
+        fields["{{callLog.errorType}}"] = Self.errorType(of: outcome).map { .string($0) }
+        fields["{{callLog.requestId}}"] = headers?.value(forName: "x-request-id").map { .string($0) }
+        fields["{{callLog.traceId}}"] = traceId.map { .string($0) }
+        return fields
+    }
+
+    private func described() -> Logging.Logger.Metadata {
+        return [
+            "{{callLog.operation}}": .string(info.operationId),
+            "{{callLog.method}}": .string(info.method),
+            "{{callLog.host}}": .string(info.serverAddress),
+            "{{callLog.template}}": .string(info.urlTemplate)
+        ]
+    }
+
+    static func joined(_ names: [String]) -> String {
+        return Set(names.map { $0.lowercased() }).sorted().joined(separator: ",")
+    }
+
+    private static func mediaType(of contentType: String) -> String {
+        return contentType.prefix { $0 != ";" }.trimmingCharacters(in: .whitespaces).lowercased()
+    }
+
+    private static func reason(of retry: RetryInfo) -> String {
+        if retry.statusCode == 429 {
+            return "{{callLog.reasonRateLimit}}"
+        }
+        if retry.statusCode > 0 {
+            return "{{callLog.reasonStatus}}"
+        }
+        return retry.error is NetworkTimeoutException ? "{{callLog.reasonTimeout}}" : "{{callLog.reasonNetwork}}"
+    }
+
+    /// What went wrong in the words of the span of the OpenTelemetry hook, or nil on success.
+    private static func errorType(of outcome: CallOutcome) -> String? {
+        if outcome.statusCode >= 400 {
+            return String(outcome.statusCode)
+        }
+        guard let error = outcome.error else {
+            return nil
+        }
+        if error is CancellationError {
+            return "cancelled"
+        }
+        if error is NetworkTimeoutException {
+            return "timeout"
+        }
+        if error is NetworkException {
+            return "network_error"
+        }
+        return error is SerializationException ? "serialization_error" : "_OTHER"
+    }
+}

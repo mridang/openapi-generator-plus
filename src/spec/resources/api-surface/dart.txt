@@ -636,11 +636,12 @@ CallInfo::final String url
 CallInfo::final String urlTemplate
 CallObserver::CallObserver()
 CallObserver::void finish(CallOutcome outcome)
-CallOutcome::CallOutcome({required int statusCode, required ResponseHeaders? headers, required Object? error, Duration duration = Duration.zero})
+CallOutcome::CallOutcome({required int statusCode, required ResponseHeaders? headers, required Object? error, Duration duration = Duration.zero, int? requestBodySize})
 CallOutcome::final Duration duration
 CallOutcome::final Object? error
 CallOutcome::final ResponseHeaders? headers
 CallOutcome::final int statusCode
+CallOutcome::final int? requestBodySize
 CancellationToken::CancellationToken()
 CancellationToken::String toString()
 CancellationToken::bool get isCancelled
@@ -2386,6 +2387,8 @@ ListPetsAfterOptions::final int? limit
 ListPetsAfterOptions::final int? maxRetries
 ListPetsAfterOptions::final int? timeout
 LockedException::LockedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+LoggingCallHook::CallObserver start(CallInfo info, Map<String, String> headers)
+LoggingCallHook::LoggingCallHook([Logger? logger]) [uses logging:Logger]
 LookupAccountOptions::LookupAccountOptions({required SecretString passphrase, SecretString? xAccountPin, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, bool Function(RetryInfo, bool)? shouldRetry, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 LookupAccountOptions::final CancellationToken? cancellationToken
 LookupAccountOptions::final List<String>? omitHeaders
@@ -5911,6 +5914,7 @@ class ListPetOffsetsOptions
 class ListPetPageNumbersOptions
 class ListPetsAfterOptions
 class LockedException extends ClientException
+class LoggingCallHook implements CallHook
 class LookupAccountOptions
 class LooseListing
 class MachineAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator

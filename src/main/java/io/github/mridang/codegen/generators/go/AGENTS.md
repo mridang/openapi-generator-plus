@@ -160,6 +160,10 @@ Why: a new method on the `CallObserver` interface would stop every observer alre
 Where: `call_hook.mustache`, `base_api.mustache`.
 Test: `test/base_api_unit_test.mustache` (hooks026 to 028).
 
+### The logging call hook (D1123)
+
+`logging_call_hook.mustache` emits `NewLoggingCallHook(*slog.Logger)` in the core package, since `log/slog` is in the standard library. The context of the call is handed to the handler.
+
 ### Default query, retry decision and retry switch (D1100 to D1102)
 Rule (D1100): `withDefaultQuery` in `base_api.mustache` adds the defaults in name order after the query of the call and before `appendRawQuery`; it runs before the Digest answer is computed, because that covers the whole request target. Rule (D1101): the function of `WithShouldRetry` is asked in `confirmRetry`, which `waitBeforeRetry` calls after the budget check, and before the hook is told; the retry loop is in `base_api`, so the transport interfaces do not change. Rule (D1102): `GoOperationView.settingsCall` passes `WithMaxRetries(0)` as a fixed option, which `newCallSettings` applies last.
 Test: `pet_api_test`, `client_test`, `configuration_test` (`options970` to `options973`), `base_api_unit_test` (`retries971` to `retries974`), `store_api_test` (`retries976`, `retries977`).

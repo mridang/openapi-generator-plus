@@ -561,6 +561,7 @@ template php/serializer/secret_string_normalizer.mustache
 template php/tests/SecretStringTest.mustache
 template php/ordered_parts.mustache
 template php/code_samples.mustache
+template php/logging_call_hook.mustache
 template php/reference.mustache
 template php/reference_call.mustache
 loop vendorExtensions.phpView.orderedTable

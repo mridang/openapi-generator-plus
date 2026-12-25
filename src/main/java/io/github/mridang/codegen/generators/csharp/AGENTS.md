@@ -144,6 +144,10 @@ Why: one hook for editing, observing and tracing in all twelve; the `ActivitySou
 Where: `call_hook`, `call_observer`, `call_info`, `call_outcome`, `chained_call_hook`, `open_telemetry_call_hook`, `base_api`, `configuration`, `client`, `api/api.mustache`.
 Test: `BaseApiTest.mustache` (`BhvHooks001` to `BhvHooks019`, `BhvHooks021`), `CallHookTest.mustache` (`BhvHooks020`), `ClientTest.mustache` (`BhvHooks010`), `OpenTelemetryCallHookTest.mustache` (`BhvTelemetry001` to `BhvTelemetry014`).
 
+### The logging call hook (D1123)
+
+`logging_call_hook.mustache` emits `LoggingCallHook(ILogger)`. The state of a record is the list of pairs, passed to `ILogger.Log<TState>` with an event id, because the message template of the source generator does not take the dotted names; its text form holds the pairs for a provider that prints no state.
+
 ### Idempotency key (D450)
 Rule: `TransportOptionsBuilder.IdempotencyHeader(string?)` names the header; an invalid name is an `ArgumentException` from the setter. `BaseApi.InvokeCallAsync` makes the key once, before the hook starts, and `BuildHeadersAsync` puts the same value on every rebuild (retries and the 401 replay) unless a header of that name is there. The transport's own default headers are not visible to `BaseApi`, so the interface method `IApiClient.IdempotencyHeaderFor(omitDefaultHeaders)` (by default the property `IdempotencyHeader`, which is `null`) returns the name only when a key is wanted: `DefaultApiClient` returns `null` when its default headers carry the header. A cross-origin redirect drops every header whose name says key, token or secret; the idempotency header is the exception (`IsCallHeader`), because D450 repeats the key on every hop. A name of the fixed credential set is still dropped.
 Where: `transport_options`, `api_client`, `default_api_client`, `base_api`.

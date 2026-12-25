@@ -241,6 +241,10 @@ Rule: every API group has an interface and the client has one where the language
 - `ElixirExamplesSpec` writes every `elixir` fence to `.out/fences/<file>_<nn>.ex`: a `file` fence as written, a `statements` fence indented into `def run` of `defmodule Fence`. It runs `MIX_ENV=test mix compile` and then one `elixirc --warnings-as-errors` per file with the test environment's code path, because the OpenTelemetry recipe needs the test-only OpenTelemetry packages. Warnings are errors since a call to a function that does not exist is only a warning in Elixir; for the same reason a fence declares no unused variable (a fake takes `_`-prefixed arguments).
 - The fake in README Testing your code builds a stub for every callback with a `for` over `behaviour_info(:callbacks)`, so a behaviour that grows a callback never leaves the fake with a missing-callback warning. A fence that calls an operation is a function taking the client and the operation's own arguments; the model fence copies a struct with the update syntax on its first field. The OpenTelemetry recipe and the module that passes it as the `call_hook` are one `elixir file` fence. A `mix.exs` snippet is tagged `text`. Behaviours `examples001` to `examples006` are in `test/readme_test.mustache`, under `{{generateExamples}}`.
 
+### The logging call hook (D1123)
+
+`logging_call_hook.mustache` emits the module `LoggingCallHook` on `Logger`. A record is a report. The state of an observer cannot change, so the retries are counted in a `:counters` reference.
+
 ## Known limitations and out of scope
 
 - Charsets: `shift_jis` and the other `iso-8859-x` labels return the raw bytes, because Erlang's `:unicode` has no multi-charset support (partial).

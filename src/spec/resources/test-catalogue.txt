@@ -2117,6 +2117,9 @@ lifecycle042 | A client constructed with a caller-supplied HTTP transport, adapt
 lifecycle043 | After the client is closed, a new request fails with a closed-client error and does not reach the network.
 lifecycle044 | A request that is already in flight when the client is closed, including its retries, still completes successfully.
 lifecycle045 | Closing the SDK client does not close an HTTP client or session the caller supplied, which keeps sending requests afterwards.
+logging001 | The logging hook writes one debug record for a finished call, with the agreed field names
+logging002 | No record of the logging hook holds a query string, a header value or a credential
+logging003 | The logging hook writes one warning record for a retry, with its reason, attempt and wait
 metadata001 | The README carries an API information section with the spec metadata.
 metadata040 | The Makefile has the target names that every SDK shares
 misc001 | Replacing the access token while other callers read authentication headers is race-free, and each read gets one complete token that was set, which is then the token used.

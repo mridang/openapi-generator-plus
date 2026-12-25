@@ -751,11 +751,13 @@ To decode an encoding the SDK has no codec for, register a decoder on the transp
 
 ### Logging
 
-The SDK writes no logs. To see requests, give it your own `package:http`
-`Client` (see above) that logs, or wrap calls in your own code; a failed call
-carries its method, path, status and headers on the `ApiException`, with
-credential headers redacted in `toString()`. Set
-`TransportOptions.builder().injectRequestId(true)` to correlate with server logs.
+The SDK logs nothing unless you add the logging hook: `Client(authenticator: authenticator, callHook: LoggingCallHook())`. It writes to the logger `petstore_client` of `package:logging`, or to one of your own with `LoggingCallHook(logger)`; the fields are a map in the `object` of the record.
+
+A call then writes one `FINE` record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts`, `http.request.body.size` (bytes before compression), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one `WARNING` record before its wait, with `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). At level `FINEST` it also writes the names of the headers, never their values. No record holds a header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `chainCallHooks`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect `package:logging` to OpenTelemetry in your application.
+
+Set `TransportOptions.builder().injectRequestId(true)` to correlate with server logs.
 
 ### Configuration and transport options
 

@@ -61,6 +61,7 @@ Runtime dependencies, from the generated `Cargo.toml`:
 | `brotli`, `zstd` | 7, 0.13 | Decoding `br` and `zstd` responses |
 | `sha2`, `regex`, `urlencoding`, `encoding_rs` | 0.10, 1, 2, 0.8 | Hashing, matching, parameter encoding and charsets |
 | `opentelemetry` | 0.32, optional | Trace-context propagation and the `OpenTelemetryCallHook` adapter (API only, traces and metrics), behind the `opentelemetry` feature |
+| `log` | 0.4.21, optional | The logger of `LoggingCallHook`, behind the feature `log`, with `kv` |
 
 Test-only dependencies are `opentelemetry_sdk` and `testcontainers`. The default feature set is empty.
 
@@ -225,6 +226,14 @@ let client = Client::with_token(Some("https://api.example.com"), Some("token"), 
 ```
 
 To see every send of a call rather than the call as a whole (for example each retry), wrap the transport you hand to the SDK instead: see "Custom HTTP client" in the generated README. A transport you supply is never closed by the SDK, and the hook above still fires with it.
+
+### Logging every call
+
+The SDK logs nothing unless you add the logging hook: `client.with_call_hook(Arc::new(LoggingCallHook::new()))`. It needs the `log` feature and writes to the global logger of the `log` crate, or to one of your own with `LoggingCallHook::with_logger(logger)`; the fields are key and value pairs.
+
+A call then writes one debug record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts`, `http.request.body.size` (bytes before compression), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one warn record before its wait, with `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). At trace level it also writes the names of the headers, never their values. No record holds a header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `call_hook::chain`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect the `log` crate to OpenTelemetry in your application. The decision is D1123 in [decisions](../decisions.md).
 
 ### Serving another region or tenant
 
