@@ -67,6 +67,8 @@ class OAuth2TokenManager:
         self._refresh_token: Optional[str] = None
         self._token_expiry: Optional[float] = None
         self._exchanged = False
+        # Whether revoke_token ended the session and none has replaced it.
+        self._revoked = False
         # The id_token of the last token response: None when it carried none,
         # an empty string when its value was not a JSON string.
         self._last_id_token: Optional[str] = None
@@ -167,7 +169,8 @@ class OAuth2TokenManager:
         """Replace the session with a token saved earlier.
 
         A token with scopes becomes the token of that scope set. The listener
-        is not told.
+        is not told. It waits for a token request in flight, so that its
+        answer cannot replace the token.
 
         Args:
             token: The saved token.
@@ -186,6 +189,7 @@ class OAuth2TokenManager:
                 token.expires_at.timestamp() if token.expires_at is not None else None
             )
             self._exchanged = True
+            self._revoked = False
 
     def revoke_token(
         self,
@@ -224,6 +228,7 @@ class OAuth2TokenManager:
             self._refresh_token = None
             self._token_expiry = None
             self._exchanged = False
+            self._revoked = True
         with self._scoped_lock:
             scoped = list(self._scoped.values())
         for manager in scoped:
@@ -264,7 +269,8 @@ class OAuth2TokenManager:
         Raises:
             RuntimeError: If no API client has been injected.
             OAuth2TokenException: If the token endpoint answers 2xx but the
-                response carries no usable access token.
+                response carries no usable access token, or a refresh grant
+                has no refresh token to send.
         """
         self._require_running()
         with self._lock:
@@ -307,10 +313,29 @@ class OAuth2TokenManager:
                 # Refresh failed (e.g. refresh token revoked or expired).
                 # Fall back to re-running the original grant below.
                 pass
+        if params.get("grant_type") == "refresh_token":
+            params = self._with_held_refresh_token(params)
         self._fetch_token(token_url, params, extra_headers)
         if self._access_token is None:
             raise OAuth2TokenException("Token fetch did not return an access token")
         return self._access_token
+
+    def _with_held_refresh_token(self, params: Dict[str, str]) -> Dict[str, str]:
+        """The params of a refresh grant with the refresh token held now.
+
+        The caller read its own before it waited for ``_lock``, and a refresh,
+        a restore or a revocation may have ended it. Called with ``_lock`` held.
+
+        Raises:
+            OAuth2TokenException: If there is no refresh token to send.
+        """
+        given = "" if self._revoked else params.get("refresh_token")
+        held = self._refresh_token or given
+        if not held:
+            raise OAuth2TokenException(
+                "The access token has expired and no refresh token is held"
+            )
+        return {**params, "refresh_token": held}
 
     def _notify(self, access_token: str) -> None:
         """Hand the session to the listener.
@@ -378,6 +403,7 @@ class OAuth2TokenManager:
                 self._refresh_token,
                 self._token_expiry,
                 self._exchanged,
+                self._revoked,
             )
             self._access_token = None
             self._refresh_token = None
@@ -392,6 +418,7 @@ class OAuth2TokenManager:
                     self._refresh_token,
                     self._token_expiry,
                     self._exchanged,
+                    self._revoked,
                 ) = previous
                 raise
             self._exchanged = True
@@ -493,6 +520,7 @@ class OAuth2TokenManager:
         ):
             raise OAuth2TokenException("Unsupported token_type in token response")
         self._access_token = access_token
+        self._revoked = False
         id_token = token_data.get("id_token")
         self._last_id_token = (
             None if id_token is None else id_token if isinstance(id_token, str) else ""

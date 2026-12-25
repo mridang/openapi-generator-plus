@@ -21,7 +21,7 @@ from petstore_client.auth.oauth.oauth2_authorization_code_authenticator import (
 from petstore_client.auth.oauth.oauth2_token import OAuth2Token
 from petstore_client.secret_string import SecretString
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
-from petstore_client.errors import OpenAPIException
+from petstore_client.errors import OpenAPIException, OAuth2TokenException
 
 
 class _SentRequest(NamedTuple):
@@ -603,16 +603,19 @@ class TestAuthorizationCodeSession:
         api_client = _ScriptedApiClient(
             _code_reply(access_token="t1", refresh_token="r1", expires_in=3600),
             _code_reply(access_token="t2", expires_in=0),
-            _code_reply(access_token="t3", expires_in=3600),
         )
         auth.set_api_client(api_client)
         auth.exchange_code("a")
         auth.exchange_code("b")
 
-        auth.get_auth_headers()
+        with pytest.raises(OAuth2TokenException) as refused:
+            auth.get_auth_headers()
 
-        third = _form_of(api_client.requests[2])
-        assert third["refresh_token"] == [""]
+        assert (
+            str(refused.value)
+            == "The access token has expired and no refresh token is held"
+        )
+        assert len(api_client.requests) == 2
 
     @pytest.mark.bhv("authoauthtwoauthcode013")
     def test_failed_exchange_keeps_the_previous_session(self) -> None:
