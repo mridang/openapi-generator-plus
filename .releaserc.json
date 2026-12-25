@@ -6,7 +6,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "./gradlew assemble nativeDist"
+        "prepareCmd": "./gradlew assemble nativeDist wasmDist"
       }
     ],
     [
@@ -44,6 +44,9 @@
           },
           {
             "path": "build/native-dist/*"
+          },
+          {
+            "path": "build/wasm-dist/*.tgz"
           }
         ]
       }

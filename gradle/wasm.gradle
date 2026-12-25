@@ -4,6 +4,7 @@
 //   ./gradlew wasmSite      writes the web page to build/wasm/site
 //   ./gradlew wasmPackage   writes the npm package to build/wasm/package
 //   ./gradlew wasmTest      builds both and compares what they generate with the normal output, in Chromium
+//   ./gradlew wasmDist      tests the npm package and packs it to build/wasm-dist, as a release has it
 //
 // They need Node, and Oracle GraalVM 25: the one GRAALVM_HOME names, or else, on Linux x64, one that Gradle downloads.
 // wasm-as of Binaryen 119 or later comes from npm ci in web. The output of GraalVM is published as it is: its licence allows only the unmodified output to be passed on.
@@ -231,16 +232,21 @@ def installChromium = tasks.register('wasmChromium', Exec) {
 	commandLine(['npx', 'playwright', 'install', *(System.getenv('CI') ? ['--with-deps'] : []), 'chromium'])
 }
 
-def checkPackage = tasks.register('wasmPackageCheck', Exec) {
-	description = 'Checks that npm accepts the package.'
-	dependsOn 'wasmPackage'
-	commandLine 'npm', 'pack', '--dry-run', './build/wasm/package'
-}
-
 tasks.register('wasmTest', Exec) {
 	group = 'verification'
 	description = 'Builds the web page and the npm package and tests them in Chromium.'
-	dependsOn installChromium, checkPackage, 'wasmSite', 'wasmReference'
+	dependsOn installChromium, 'wasmSite', 'wasmReference'
 	workingDir 'web'
 	commandLine 'npm', 'test'
+}
+
+// Nothing here publishes to npm: npm publish takes the packed file or the folder build/wasm/package.
+tasks.register('wasmDist', Exec) {
+	group = 'wasm'
+	description = 'Tests the npm package and packs it to build/wasm-dist.'
+	dependsOn 'wasmPackage', 'wasmTest'
+	def output = layout.buildDirectory.dir('wasm-dist')
+	inputs.files(tasks.named('wasmPackage'))
+	outputs.dir(output)
+	commandLine 'npm', 'pack', './build/wasm/package', '--pack-destination', output.get().asFile.path
 }

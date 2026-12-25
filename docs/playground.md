@@ -1,6 +1,6 @@
 # The generator in the browser
 
-The generator is also built as WebAssembly, so it runs in a web page with no server, no Docker and no Java. The playground is a page that does this, published with GitHub Pages at <https://mridang.github.io/kaminoid/>, and the same build is on npm as `@mridang/kaminoid-wasm` for use in other pages.
+The generator is also built as WebAssembly, so it runs in a web page with no server, no Docker and no Java. The playground is a page that does this, published with GitHub Pages at <https://mridang.github.io/kaminoid/>, and the same build is the npm package `@mridang/kaminoid` for use in other pages. Each release that has it carries the package as `mridang-kaminoid-<version>.tgz`, which `npm install` takes by its address.
 
 ## Using the playground
 
@@ -16,7 +16,7 @@ Two option names are not passed to the language. `openapiNormalizer` takes the r
 ## Using the npm package
 
 ```js
-import { loadGenerator } from '@mridang/kaminoid-wasm';
+import { loadGenerator } from '@mridang/kaminoid';
 
 const generator = await loadGenerator();
 const files = await generator.generate(openApiText, 'python', { packageName: 'petstore' });
@@ -62,11 +62,11 @@ The page needs WebAssembly garbage collection and `light-dark()` colours, which 
 ./gradlew wasmTest
 ```
 
-`wasmTest` builds everything and compares what it generates with the normal output, in Chromium. `wasmSite` writes only the page, to `build/wasm/site`, and `wasmPackage` only the npm package, to `build/wasm/package`. They use the Oracle GraalVM that `GRAALVM_HOME` names, and on Linux x64 Gradle downloads one when none is named. `CHROMIUM_PATH` names a Chromium to use instead of the one Playwright installs. The compiler is Web Image, an experimental part of Oracle GraalVM; the Community Edition was not tried. It needs `wasm-as` of Binaryen, which Gradle installs with npm, takes about five minutes and up to 6 GB of memory. The entry point is `InMemoryGenerator`, which takes the text of a document and returns the files without the disk, a process or a second thread, and which any Java program can call too. The bridge to JavaScript and the few classes the compiler needs replaced are in `src/wasm`.
+`wasmTest` builds everything and compares what it generates with the normal output, in Chromium. `wasmSite` writes only the page, to `build/wasm/site`, and `wasmPackage` only the npm package, to `build/wasm/package`. `wasmDist` runs the test and packs the package to `build/wasm-dist`. They use the Oracle GraalVM that `GRAALVM_HOME` names, and on Linux x64 Gradle downloads one when none is named. `CHROMIUM_PATH` names a Chromium to use instead of the one Playwright installs. The compiler is Web Image, an experimental part of Oracle GraalVM; the Community Edition was not tried. It needs `wasm-as` of Binaryen, which Gradle installs with npm, takes about five minutes and up to 6 GB of memory. The entry point is `InMemoryGenerator`, which takes the text of a document and returns the files without the disk, a process or a second thread, and which any Java program can call too. The bridge to JavaScript and the few classes the compiler needs replaced are in `src/wasm`.
 
 The other routes were tried and do not work. TeaVM 0.17.1 stops because its class library lacks more than a hundred classes and members the generator uses, among them `ReentrantLock`, `StringJoiner`, `File.toPath` and `MethodHandles.lookup`. CheerpJ 5.0 runs Java 25 only as a preview, and that fails inside a string concatenation of the generator; its free licence also forbids serving the runtime from anywhere but its own CDN, which rules out an npm package and offline use.
 
-The release job builds neither, because it has no permission to publish to GitHub Pages or npm. The workflow `publish-wasm.yml` publishes both when it is started by hand with its `dry-run` input turned off.
+semantic-release runs `wasmDist` for every release and attaches the packed file to the GitHub release. Nothing in the release publishes to npm; that is done by hand with `npm publish <file>`. The page is not a part of the release either, because the job has no permission to deploy to GitHub Pages: the workflow `publish-wasm.yml` deploys it when it is started by hand with its `dry-run` input turned off.
 
 ## Licences
 
