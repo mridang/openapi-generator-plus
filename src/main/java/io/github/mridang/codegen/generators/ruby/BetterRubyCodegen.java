@@ -230,6 +230,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             "( bundle exec rubocop -A --cache false --only Layout"
                     + ",Minitest/AssertMatch"
                     + ",Minitest/AssertPredicate"
+                    + ",Minitest/ImplicitExpectationHash"
                     + ",Minitest/RefuteRespondTo"
                     + ",Style/DefWithParentheses"
                     + ",Style/IfUnlessModifier"
