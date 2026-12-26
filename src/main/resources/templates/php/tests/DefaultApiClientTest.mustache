@@ -225,7 +225,7 @@ test('ignores ambient proxy environment variables when no proxy is configured', 
     $saved = [];
     foreach ($names as $name) {
         $saved[$name] = $_SERVER[$name] ?? null;
-        $_SERVER[$name] = 'http://127.0.0.1:1';
+        $_SERVER[$name] = 'http://proxy.invalid';
     }
 
     try {
@@ -1027,7 +1027,7 @@ test('with no proxy configured the client connects directly even when a proxy va
     $saved = [];
     foreach ($names as $name) {
         $saved[$name] = $_SERVER[$name] ?? null;
-        $_SERVER[$name] = 'http://127.0.0.1:1';
+        $_SERVER[$name] = 'http://proxy.invalid';
     }
 
     try {

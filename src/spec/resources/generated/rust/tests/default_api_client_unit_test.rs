@@ -18,7 +18,7 @@ use std::thread;
 mod raw_server;
 
 use futures_util::StreamExt as _;
-use raw_server::{RawServer, TlsServer};
+use raw_server::{in_process_with_dead_proxy, RawServer, RefusedPort, TlsServer};
 
 use petstore::api_client::{RequestBody, RequestOptions};
 use petstore::*;
@@ -48,8 +48,6 @@ fn start_echo_server() -> String {
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -88,8 +86,6 @@ fn start_request_id_capture_server(n_requests: usize) -> (String, Arc<Mutex<Vec<
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     (base_url, captured)
 }
 
@@ -111,8 +107,6 @@ fn start_head_capture_server() -> (String, std::sync::mpsc::Receiver<String>) {
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     (base_url, rx)
 }
 
@@ -153,8 +147,6 @@ fn start_redirect_server(status: u16) -> (String, std::sync::mpsc::Receiver<Stri
             }
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     (base_url, rx)
 }
 
@@ -326,7 +318,6 @@ fn start_fixed_response_server(response: &'static str) -> String {
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -595,21 +586,17 @@ fn start_gzip_body_server(gzip: Vec<u8>) -> String {
             let _ = std::io::Write::write_all(&mut stream, &gzip);
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
 #[tokio::test]
 /* bhv: misc027 */
 async fn a_transport_failure_with_no_response_becomes_a_timeout_or_network_error_with_its_cause() {
-    let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
-    let base_url = format!("http://{}", listener.local_addr().unwrap());
-    drop(listener);
+    let refused = RefusedPort::bind();
     let client = DefaultApiClient::new(None);
 
     let err = client
-        .send_request("GET", &format!("{}/test", base_url), &HashMap::new(), None)
+        .send_request("GET", &refused.url("/test"), &HashMap::new(), None)
         .await
         .expect_err("a refused connection must fail");
     assert!(
@@ -745,8 +732,6 @@ fn start_content_encoding_reverse_server() -> String {
             let _ = std::io::Write::write_all(&mut stream, &response);
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -1019,16 +1004,10 @@ async fn a_caller_header_in_any_letter_case_suppresses_the_injected_user_agent_a
 #[tokio::test]
 /* bhv: transport046 */
 async fn leaves_proxy_auth_header_null_when_no_proxy_configured() {
+    if !in_process_with_dead_proxy("leaves_proxy_auth_header_null_when_no_proxy_configured") {
+        return;
+    }
     let (base_url, rx) = start_head_capture_server();
-    // reqwest reads the proxy variables when the client is built. The other
-    // tests in this binary only talk to 127.0.0.1, which a correct client
-    // reaches directly whatever these variables say.
-    for name in ["HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"] {
-        std::env::set_var(name, "http://127.0.0.1:1");
-    }
-    for name in ["NO_PROXY", "no_proxy"] {
-        std::env::remove_var(name);
-    }
     let client = DefaultApiClient::new(None);
 
     let resp = client
@@ -1150,8 +1129,6 @@ fn start_method_echo_server() -> String {
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -1175,8 +1152,6 @@ fn start_404_server() -> String {
             let _ = std::io::Write::write_all(&mut stream, body);
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -1200,8 +1175,6 @@ fn start_vendor_json_server() -> String {
             let _ = std::io::Write::write_all(&mut stream, body);
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -1238,8 +1211,6 @@ fn start_307_redirect_server(target_url: String) -> (String, Arc<Mutex<Vec<Strin
             }
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     (base_url, captured)
 }
 
@@ -1296,8 +1267,6 @@ fn start_cross_origin_redirect_servers() -> (String, Arc<Mutex<Vec<String>>>) {
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     (origin_url, dest_captured)
 }
 
@@ -1522,7 +1491,7 @@ async fn keeps_authorization_and_cookie_on_a_same_origin_redirect() {
 #[tokio::test]
 /* bhv: redirects021 */
 async fn a_307_is_returned_verbatim_when_redirects_are_turned_off_for_the_call() {
-    let (base_url, captured) = start_307_redirect_server("http://127.0.0.1:1/never".to_string());
+    let (base_url, captured) = start_307_redirect_server("http://api.invalid/never".to_string());
 
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
@@ -1571,10 +1540,10 @@ async fn a_307_is_returned_verbatim_when_redirects_are_turned_off_for_the_call()
 /* bhv: redirects014 */
 async fn a_call_that_does_not_turn_redirects_off_follows_redirects_as_before() {
     // start_307_redirect_server: 1st conn -> 307 + Location; 2nd conn -> 200.
-    // We point Location at the same server's /follow path so the SAME server
-    // serves both connections.
-    let dummy_target = "http://127.0.0.1:1/never".to_string();
-    let (base_url, captured) = start_307_redirect_server(dummy_target);
+    // Location names a port that refuses, so the follow-up fails and only the
+    // first request is looked at.
+    let refused = RefusedPort::bind();
+    let (base_url, captured) = start_307_redirect_server(refused.url("/never"));
 
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
@@ -1585,10 +1554,6 @@ async fn a_call_that_does_not_turn_redirects_off_follows_redirects_as_before() {
     let headers = HashMap::new();
     let body = RequestBody::Bytes(b"payload".to_vec());
 
-    // Override Location to point at the same base URL so the 2nd response
-    // (200) is served by the same server. We have to re-spin a server that
-    // points at itself; simpler: use the dummy unreachable target and just
-    // assert the FIRST request was issued without the guard firing.
     let _ = client
         .send_request_with_options(
             "POST",
@@ -1633,8 +1598,6 @@ fn start_multi_header_server() -> String {
             let _ = std::io::Write::write_all(&mut stream, body);
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -1819,8 +1782,6 @@ fn start_infinite_redirect_server(max_conns: usize) -> String {
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -1841,8 +1802,6 @@ fn start_bad_scheme_redirect_server() -> String {
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -1867,8 +1826,6 @@ fn start_truncated_body_server() -> String {
             // stream dropped here -> client sees a truncated body.
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -1942,8 +1899,6 @@ fn start_content_encoding_lie_server() -> String {
             let _ = std::io::Write::write_all(&mut stream, body);
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -2037,8 +1992,6 @@ fn start_unknown_content_encoding_server() -> String {
             let _ = std::io::Write::write_all(&mut stream, body);
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -2090,8 +2043,6 @@ fn start_empty_gzip_server() -> String {
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -2121,8 +2072,6 @@ fn start_encoded_body_server(
             let _ = std::io::Write::write_all(&mut stream, &body);
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     (base_url, rx)
 }
 
@@ -2407,9 +2356,9 @@ async fn a_redirect_to_a_non_http_or_https_scheme_raises_an_api_exception() {
 async fn a_network_failure_after_the_connection_drops_keeps_the_transport_error_as_its_cause() {
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
-    // Port 1 on loopback refuses connections.
+    let refused = RefusedPort::bind();
     let result = client
-        .send_request("GET", "http://127.0.0.1:1/unreachable", &headers, None)
+        .send_request("GET", &refused.url("/unreachable"), &headers, None)
         .await;
 
     let err = result.expect_err("connect to a refused port must fail");
@@ -2892,8 +2841,6 @@ fn start_delayed_server(delay_ms: u64) -> String {
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -2946,8 +2893,6 @@ fn start_silent_server() -> String {
             let _ = stream.read(&mut buf);
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -3047,8 +2992,6 @@ fn start_unfinished_redirect_server() -> (String, std::sync::mpsc::Receiver<bool
             let _ = released_tx.send(released);
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     (format!("http://{}", addr), released_rx)
 }
 
@@ -3114,7 +3057,6 @@ fn start_canned_response_server(response: Vec<u8>) -> String {
             let _ = std::io::Write::write_all(&mut stream, &response);
         }
     });
-    thread::sleep(std::time::Duration::from_millis(50));
     format!("http://{}", addr)
 }
 
@@ -3231,10 +3173,12 @@ async fn injects_x_request_id_header_with_uuid_format() {
 #[tokio::test]
 /* bhv: transport009 */
 async fn ignores_ambient_proxy_environment_variables_when_no_proxy_is_configured() {
-    let (base_url, head) = start_head_capture_server();
-    for name in ["HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"] {
-        std::env::set_var(name, "http://127.0.0.1:1");
+    if !in_process_with_dead_proxy(
+        "ignores_ambient_proxy_environment_variables_when_no_proxy_is_configured",
+    ) {
+        return;
     }
+    let (base_url, head) = start_head_capture_server();
     let client = DefaultApiClient::new(None);
 
     let resp = client
@@ -3669,7 +3613,6 @@ fn start_redirect_chain_server(hops: usize, last: &'static str) -> String {
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -3943,7 +3886,6 @@ fn start_never_answering_server() -> String {
             });
         }
     });
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -3990,10 +3932,11 @@ async fn a_deadline_that_expires_during_connection_or_body_send_raises_the_timeo
         .expect("valid transport options");
     let client = DefaultApiClient::new(Some(transport));
 
+    let refused = RefusedPort::bind();
     let result = ApiClient::send_request(
         &client,
         "GET",
-        "http://127.0.0.1:1/refused",
+        &refused.url("/refused"),
         &HashMap::new(),
         None,
     )
@@ -4109,8 +4052,6 @@ fn start_recording_redirect_server(
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     (base_url, rx)
 }
 
@@ -4878,7 +4819,6 @@ fn serve_scripted(listener: TcpListener, responses: Vec<String>, log: Arc<Mutex<
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-    thread::sleep(std::time::Duration::from_millis(50));
 }
 
 fn redirect_response(location: &str) -> String {
@@ -5217,8 +5157,6 @@ fn start_slow_redirect_server(hop_delay: std::time::Duration) -> String {
             });
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
     base_url
 }
 
@@ -5583,7 +5521,6 @@ async fn an_iso_8859_1_error_response_body_decodes_to_utf_8_text_in_the_error() 
             let _ = std::io::Write::write_all(&mut stream, &response);
         }
     });
-    thread::sleep(std::time::Duration::from_millis(50));
 
     let client = DefaultApiClient::new(None);
     let response = client

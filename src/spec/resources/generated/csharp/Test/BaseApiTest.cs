@@ -1536,7 +1536,9 @@ public class BaseApiTest
     {
         var listener = new ActivityListener
         {
-            ShouldListenTo = _ => true,
+            // Only the sources of these tests: a listener is process-wide.
+            ShouldListenTo = source =>
+                source.Name.StartsWith("test.base.api.", StringComparison.Ordinal),
             Sample = (ref ActivityCreationOptions<ActivityContext> _) =>
                 ActivitySamplingResult.AllDataAndRecorded,
         };

@@ -3,7 +3,7 @@ import inspect
 import json
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from typing import Any, Dict, List, Optional, Tuple, cast
 
 import pytest
@@ -754,7 +754,7 @@ class _Answering:
     every answer back for that many seconds.
     """
 
-    def __init__(self, *answers: Tuple[int, Dict[str, str], bytes], delay: float = 0.0) -> None:
+    def __init__(self, serve: Any, *answers: Tuple[int, Dict[str, str], bytes], delay: float = 0.0) -> None:
         self.requests: List[Dict[str, Any]] = []
         scripted = list(answers) or [(200, {'Content-Type': 'application/json'}, b'{}')]
         owner = self
@@ -787,23 +787,7 @@ class _Answering:
             def log_message(self, format: str, *args: object) -> None:
                 pass
 
-        class _Server(ThreadingHTTPServer):
-            daemon_threads = True
-            block_on_close = False
-
-        self._server = _Server(('127.0.0.1', 0), Handler)
-        self.url = f'http://127.0.0.1:{self._server.server_address[1]}'
-        threading.Thread(target=self._server.serve_forever, daemon=True).start()
-
-    def close(self) -> None:
-        self._server.shutdown()
-        self._server.server_close()
-
-    def __enter__(self) -> '_Answering':
-        return self
-
-    def __exit__(self, *exc: object) -> None:
-        self.close()
+        self.url = serve(Handler)
 
 
 _JSON = {'Content-Type': 'application/json'}
@@ -818,13 +802,13 @@ class TestRequest:
 
     @pytest.mark.bhv("options806")
     async def test_the_request_method_sends_the_method_the_path_under_the_base_url_and_the_headers_it_was_given_and_returns_the_status_the_headers_the_raw_body_and_the_decoded_json_of_the_response(
-        self,
+        self, mount: Any
     ) -> None:
-        with _Answering((200, {**_JSON, 'X-Reply': 'yes'}, b'{"ok":true,"n":[1,2.5,null]}')) as server:
-            client = self._client(server)
+        server = _Answering(mount, (200, {**_JSON, 'X-Reply': 'yes'}, b'{"ok":true,"n":[1,2.5,null]}'))
+        client = self._client(server)
 
-            result = await client.request('get', '/items/7', headers={'X-Test': '1'})
-            empty = await client.request('GET', '/items/8')
+        result = await client.request('get', '/items/7', headers={'X-Test': '1'})
+        empty = await client.request('GET', '/items/8')
 
         sent = server.requests[0]
         assert (sent['method'], sent['path'], sent['headers']['x-test']) == ('GET', '/items/7', '1')
@@ -836,19 +820,19 @@ class TestRequest:
 
     @pytest.mark.bhv("options807")
     async def test_the_request_method_sends_a_body_as_json_with_the_content_type_application_json_repeats_the_key_of_a_list_query_value_leaves_out_a_null_query_value_and_sends_no_body_for_a_null_body(
-        self,
+        self, mount: Any
     ) -> None:
-        with _Answering((204, {}, b'')) as server:
-            client = self._client(server)
+        server = _Answering(mount, (204, {}, b''))
+        client = self._client(server)
 
-            result = await client.request(
-                'POST',
-                '/items',
-                query={'tag': ['a', 'b c'], 'gone': None, 'n': 5, 'flag': True},
-                body={'b': 1, 'a': [1, None]},
-            )
-            await client.request('POST', '/items', body=None)
-            await client.request('PUT', '/items', headers={'content-type': 'text/x-custom'}, body={'a': 1})
+        result = await client.request(
+            'POST',
+            '/items',
+            query={'tag': ['a', 'b c'], 'gone': None, 'n': 5, 'flag': True},
+            body={'b': 1, 'a': [1, None]},
+        )
+        await client.request('POST', '/items', body=None)
+        await client.request('PUT', '/items', headers={'content-type': 'text/x-custom'}, body={'a': 1})
 
         first, second, third = server.requests
         assert first['path'] == '/items?tag=a&tag=b%20c&n=5&flag=true'
@@ -861,20 +845,20 @@ class TestRequest:
 
     @pytest.mark.bhv("options808")
     async def test_the_request_method_applies_the_authenticator_the_default_headers_and_the_retries_of_the_client_as_a_documented_call_does_and_a_header_it_is_given_wins_over_a_default_header(
-        self,
+        self, mount: Any
     ) -> None:
         unavailable = (503, {'Retry-After': '0'}, b'')
-        with _Answering(unavailable, (200, _JSON, b'{}')) as server:
-            client = self._client(
-                server,
-                transport_options=TransportOptions.builder()
-                .default_header('X-Default', 'd')
-                .default_header('X-Over', 'client')
-                .max_retries(2)
-                .build(),
-            )
+        server = _Answering(mount, unavailable, (200, _JSON, b'{}'))
+        client = self._client(
+            server,
+            transport_options=TransportOptions.builder()
+            .default_header('X-Default', 'd')
+            .default_header('X-Over', 'client')
+            .max_retries(2)
+            .build(),
+        )
 
-            result = await client.request('GET', '/items', headers={'X-Over': 'call'})
+        result = await client.request('GET', '/items', headers={'X-Over': 'call'})
 
         assert result.status_code == 200
         assert len(server.requests) == 2
@@ -884,46 +868,46 @@ class TestRequest:
             assert sent['headers']['x-over'] == 'call'
 
     @pytest.mark.bhv("options960")
-    async def test_the_request_method_leaves_out_a_default_header_named_in_omit_headers(self) -> None:
-        with _Answering((200, _JSON, b'{}')) as server:
-            client = self._client(
-                server, transport_options=TransportOptions.builder().default_header('X-Default', 'd').build()
-            )
-            await client.request('GET', '/items', options=RequestOptions(omit_headers=['x-default']))
-            await client.request('GET', '/items')
-            with pytest.raises(ValueError, match='Invalid omit headers: must be a list of header names'):
-                RequestOptions(omit_headers='X-Default')
+    async def test_the_request_method_leaves_out_a_default_header_named_in_omit_headers(self, mount: Any) -> None:
+        server = _Answering(mount, (200, _JSON, b'{}'))
+        client = self._client(
+            server, transport_options=TransportOptions.builder().default_header('X-Default', 'd').build()
+        )
+        await client.request('GET', '/items', options=RequestOptions(omit_headers=['x-default']))
+        await client.request('GET', '/items')
+        with pytest.raises(ValueError, match='Invalid omit headers: must be a list of header names'):
+            RequestOptions(omit_headers='X-Default')
 
         assert ['x-default' in sent['headers'] for sent in server.requests] == [False, True]
 
     @pytest.mark.bhv("options809")
     async def test_the_request_method_raises_the_typed_error_of_the_status_for_a_non_2xx_answer_the_same_type_a_documented_call_raises(
-        self,
+        self, mount: Any
     ) -> None:
-        with _Answering((404, _JSON, b'{"message":"missing"}')) as server:
-            client = self._client(server)
+        server = _Answering(mount, (404, _JSON, b'{"message":"missing"}'))
+        client = self._client(server)
 
-            with pytest.raises(NotFoundException) as generic:
-                await client.request('GET', '/pets/1')
-            with pytest.raises(NotFoundException) as documented:
-                await client.pet.get_pet_by_id(1)
+        with pytest.raises(NotFoundException) as generic:
+            await client.request('GET', '/pets/1')
+        with pytest.raises(NotFoundException) as documented:
+            await client.pet.get_pet_by_id(1)
 
         assert generic.value.status_code == 404
         assert type(generic.value) is type(documented.value)
 
     @pytest.mark.bhv("options810")
     async def test_the_request_method_refuses_an_unknown_http_method_and_a_path_that_neither_starts_with_a_slash_nor_is_an_absolute_url_before_any_request_with_the_canonical_message(
-        self,
+        self, mount: Any
     ) -> None:
-        with _Answering() as server:
-            client = self._client(server)
+        server = _Answering(mount)
+        client = self._client(server)
 
-            with pytest.raises(ValueError) as method:
-                await client.request('FETCH', '/items')
-            with pytest.raises(ValueError) as path:
-                await client.request('GET', 'items')
-            with pytest.raises(ValueError) as scheme:
-                await client.request('GET', 'ftp://example.com/items')
+        with pytest.raises(ValueError) as method:
+            await client.request('FETCH', '/items')
+        with pytest.raises(ValueError) as path:
+            await client.request('GET', 'items')
+        with pytest.raises(ValueError) as scheme:
+            await client.request('GET', 'ftp://example.com/items')
 
         assert str(method.value) == "Unsupported HTTP method 'FETCH'"
         assert str(path.value) == "The path must start with '/' or be an absolute URL"
@@ -931,18 +915,18 @@ class TestRequest:
         assert server.requests == []
 
     @pytest.mark.bhv("options972")
-    async def test_the_request_method_sends_the_default_query_parameters_and_lets_its_own_query_win(self) -> None:
-        with _Answering() as server:
-            client = self._client(server, default_query_params={'tenant': 'one', 'version': 2})
+    async def test_the_request_method_sends_the_default_query_parameters_and_lets_its_own_query_win(self, mount: Any) -> None:
+        server = _Answering(mount)
+        client = self._client(server, default_query_params={'tenant': 'one', 'version': 2})
 
-            await client.request('GET', '/x', {'version': 3})
-            await client.request('GET', server.url + '/y')
+        await client.request('GET', '/x', {'version': 3})
+        await client.request('GET', server.url + '/y')
 
         assert [sent['path'] for sent in server.requests] == ['/x?version=3&tenant=one', '/y?tenant=one&version=2']
 
     @pytest.mark.bhv("options811")
     async def test_the_request_method_reports_the_call_to_the_call_hook_with_the_operation_id_request_and_the_path_as_the_url_template(
-        self,
+        self, mount: Any
     ) -> None:
         seen: List[CallInfo] = []
 
@@ -951,8 +935,8 @@ class TestRequest:
                 seen.append(info)
                 return None
 
-        with _Answering() as server:
-            await self._client(server, call_hook=_Hook()).request('DELETE', '/items/7')
+        server = _Answering(mount)
+        await self._client(server, call_hook=_Hook()).request('DELETE', '/items/7')
 
         assert [(info.operation_id, info.url_template, info.method) for info in seen] == [
             ('request', '/items/7', 'DELETE')
@@ -960,50 +944,50 @@ class TestRequest:
 
     @pytest.mark.bhv("options812")
     async def test_the_request_method_ends_a_call_that_was_cancelled_before_or_during_the_request_with_the_cancellation_error_of_the_language_and_a_per_call_timeout_shorter_than_the_answer_raises_the_network_timeout_error(
-        self,
+        self, mount: Any
     ) -> None:
-        with _Answering(delay=1.5) as server:
-            client = self._client(server, transport_options=TransportOptions.builder().max_retries(0).build())
+        server = _Answering(mount, delay=1.5)
+        client = self._client(server, transport_options=TransportOptions.builder().max_retries(0).build())
 
-            before = asyncio.ensure_future(client.request('GET', '/slow'))
-            before.cancel()
-            with pytest.raises(asyncio.CancelledError):
-                await before
-            assert server.requests == []
+        before = asyncio.ensure_future(client.request('GET', '/slow'))
+        before.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await before
+        assert server.requests == []
 
-            during = asyncio.ensure_future(client.request('GET', '/slow'))
-            while not server.requests:
-                await asyncio.sleep(0.01)
-            during.cancel()
-            with pytest.raises(asyncio.CancelledError):
-                await during
+        during = asyncio.ensure_future(client.request('GET', '/slow'))
+        while not server.requests:
+            await asyncio.sleep(0.01)
+        during.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await during
 
-            with pytest.raises(NetworkTimeoutException):
-                await client.request('GET', '/slow', options=RequestOptions(timeout=200))
+        with pytest.raises(NetworkTimeoutException):
+            await client.request('GET', '/slow', options=RequestOptions(timeout=200))
 
     @pytest.mark.bhv("options813")
     async def test_the_request_method_sends_an_absolute_url_as_it_is_and_a_path_with_a_query_keeps_it_and_appends_the_query_it_was_given_with_an_ampersand(
-        self,
+        self, own_server: Any
     ) -> None:
-        with _Answering() as base, _Answering() as other:
-            client = self._client(base)
+        base, other = _Answering(own_server), _Answering(own_server)
+        client = self._client(base)
 
-            await client.request('GET', f'{other.url}/abs?x=1', query={'y': 2})
-            await client.request('GET', '/rel?a=1', query={'b': 'two'})
-            await client.request('GET', '/plain', query={'c': 3})
+        await client.request('GET', f'{other.url}/abs?x=1', query={'y': 2})
+        await client.request('GET', '/rel?a=1', query={'b': 'two'})
+        await client.request('GET', '/plain', query={'c': 3})
 
         assert [sent['path'] for sent in other.requests] == ['/abs?x=1&y=2']
         assert [sent['path'] for sent in base.requests] == ['/rel?a=1&b=two', '/plain?c=3']
 
     @pytest.mark.bhv("options950")
     async def test_the_request_method_sends_an_absolute_url_on_another_origin_than_the_base_url_without_the_credential_of_the_client_and_never_treats_a_url_that_hides_its_host_behind_user_information_as_the_base_url(
-        self,
+        self, own_server: Any
     ) -> None:
-        with _Answering() as base, _Answering() as other:
-            client = self._client(base)
+        base, other = _Answering(own_server), _Answering(own_server)
+        client = self._client(base)
 
-            await client.request('GET', f'{other.url}/elsewhere', headers={'X-Probe': '1'})
-            await client.request('GET', base.url.replace('://', '://user@') + '/hidden')
+        await client.request('GET', f'{other.url}/elsewhere', headers={'X-Probe': '1'})
+        await client.request('GET', base.url.replace('://', '://user@') + '/hidden')
 
         assert [sent['headers'].get('x-probe') for sent in other.requests] == ['1']
         for sent in [*other.requests, *base.requests]:
@@ -1011,16 +995,16 @@ class TestRequest:
 
     @pytest.mark.bhv("options951")
     async def test_the_request_method_sends_the_credential_of_the_client_to_an_absolute_url_on_the_origin_of_the_base_url_and_to_the_origins_the_call_allows_and_to_no_other(
-        self,
+        self, own_server: Any
     ) -> None:
-        with _Answering() as base, _Answering() as other:
-            client = self._client(base)
+        base, other = _Answering(own_server), _Answering(own_server)
+        client = self._client(base)
 
-            await client.request('GET', f'{base.url}/v1/things')
-            for origin in (other.url, 'https://files.example.com', 'not a url', 'https://h:port'):
-                await client.request(
-                    'GET', f'{other.url}/elsewhere', options=RequestOptions(credential_origins=[origin])
-                )
+        await client.request('GET', f'{base.url}/v1/things')
+        for origin in (other.url, 'https://files.example.com', 'not a url', 'https://h:port'):
+            await client.request(
+                'GET', f'{other.url}/elsewhere', options=RequestOptions(credential_origins=[origin])
+            )
 
         assert [sent['headers'].get('authorization') for sent in base.requests] == ['Bearer test-token']
         assert [sent['headers'].get('authorization') for sent in other.requests] == [

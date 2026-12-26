@@ -1322,11 +1322,11 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
 
   @tag bhv: "misc028"
   test "a transport failure during the code exchange reaches the caller as the same error" do
-    {:ok, listen_socket} =
-      :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
-
-    {:ok, port} = :inet.port(listen_socket)
-    :gen_tcp.close(listen_socket)
+    # The socket stays bound for the whole test and never listens, so it refuses the connection.
+    {:ok, socket} = :socket.open(:inet, :stream, :tcp)
+    :ok = :socket.bind(socket, %{family: :inet, addr: {127, 0, 0, 1}, port: 0})
+    {:ok, %{port: port}} = :socket.sockname(socket)
+    on_exit(fn -> :socket.close(socket) end)
 
     auth =
       PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.new(

@@ -16,7 +16,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"reflect"
 	"strings"
 	"testing"
@@ -1965,10 +1964,9 @@ func TestApiException_A5xxStatusWithNoSpecificClassIsAGenericServerErrorAndAnyOt
 // bhv: misc025
 func TestPetApi_ATypedOperationCallFailsWhenTheServerAnswersWithAClientErrorStatus(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
 	}))
-	defer server.Close()
 	client, err := petstore.NewClientWithToken(server.URL, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)

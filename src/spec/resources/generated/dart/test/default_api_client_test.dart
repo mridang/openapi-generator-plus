@@ -582,9 +582,12 @@ void main() {
       },
     );
 
+    /* The child process compiles the SDK before it sends the request, which a
+     * busy machine can take longer over than the default 30 seconds. */
     test(
       'ignores ambient proxy environment variables when no proxy is configured',
       tags: ['transport009'],
+      timeout: const Timeout(Duration(minutes: 2)),
       () async {
         final dir = await Directory.systemTemp.createTemp('ambient-proxy');
         try {
@@ -601,7 +604,7 @@ Future<void> main(List<String> args) async {
           final packages = io.File(
             '${Directory.current.path}/.dart_tool/package_config.json',
           );
-          const deadProxy = 'http://127.0.0.1:1';
+          const deadProxy = 'http://proxy.invalid';
           final result = await Process.run(
             io.Platform.resolvedExecutable,
             [

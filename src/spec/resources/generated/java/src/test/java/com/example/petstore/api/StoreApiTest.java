@@ -34,13 +34,12 @@ import com.example.petstore.models.Priority;
 import com.example.petstore.models.StockItem;
 import com.example.petstore.models.Swatch;
 import com.example.petstore.models.TreeNode;
-import com.sun.net.httpserver.HttpServer;
-import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -52,6 +51,9 @@ class StoreApiTest {
 
   private StoreApi api;
 
+  /** The mounts of the test that have no end of their own. */
+  private final List<ChasmContainer.Mount> mounts = new java.util.ArrayList<>();
+
   @BeforeEach
   void setUp() {
     String baseUrl = ChasmContainer.getBaseUrl();
@@ -61,6 +63,11 @@ class StoreApiTest {
             .defaultHeader("Authorization", "Bearer test-token")
             .build();
     api = new StoreApi(new DefaultApiClient(), config);
+  }
+
+  @AfterEach
+  void unmount() {
+    mounts.forEach(ChasmContainer.Mount::close);
   }
 
   @Test
@@ -152,18 +159,17 @@ class StoreApiTest {
 
   private StoreApi newStoreApiForMock(int status, String contentType, String body)
       throws Exception {
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          byte[] responseBytes = body.getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().set("Content-Type", contentType);
-          exchange.sendResponseHeaders(status, responseBytes.length);
-          exchange.getResponseBody().write(responseBytes);
-          exchange.getResponseBody().close();
-        });
-    server.start();
-    String baseUrl = "http://localhost:" + server.getAddress().getPort();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              byte[] responseBytes = body.getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().set("Content-Type", contentType);
+              exchange.sendResponseHeaders(status, responseBytes.length);
+              exchange.getResponseBody().write(responseBytes);
+              exchange.getResponseBody().close();
+            });
+    mounts.add(server);
+    String baseUrl = server.url();
     Configuration config = Configuration.builder().baseUrl(baseUrl).build();
     return new StoreApi(new DefaultApiClient(), config);
   }
@@ -305,19 +311,16 @@ class StoreApiTest {
     assertThat(result.password.expose()).isEqualTo("p");
   }
 
-  private static HttpServer unavailable(java.util.concurrent.atomic.AtomicInteger hits)
-      throws java.io.IOException {
-    HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          hits.incrementAndGet();
-          exchange.getRequestBody().readAllBytes();
-          exchange.getResponseHeaders().add("Retry-After", "0");
-          exchange.sendResponseHeaders(503, -1);
-          exchange.close();
-        });
-    server.start();
+  private static ChasmContainer.Mount unavailable(java.util.concurrent.atomic.AtomicInteger hits) {
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              hits.incrementAndGet();
+              exchange.getRequestBody().readAllBytes();
+              exchange.getResponseHeaders().add("Retry-After", "0");
+              exchange.sendResponseHeaders(503, -1);
+              exchange.close();
+            });
     return server;
   }
 
@@ -328,14 +331,11 @@ class StoreApiTest {
           + " shouldRetry say")
   void anOperationWhoseDocumentTurnsRetriesOffIsSentOnce() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer server = unavailable(hits);
+    ChasmContainer.Mount server = unavailable(hits);
     try {
       StoreApi store =
           new StoreApi(
-              new DefaultApiClient(),
-              Configuration.builder()
-                  .baseUrl("http://localhost:" + server.getAddress().getPort())
-                  .build());
+              new DefaultApiClient(), Configuration.builder().baseUrl(server.url()).build());
       com.example.petstore.models.Account account =
           com.example.petstore.models.Account.builder().username("u").password("p").build();
 
@@ -349,7 +349,7 @@ class StoreApiTest {
           .isInstanceOf(com.example.petstore.errors.ApiException.class);
       assertThat(hits.get()).isEqualTo(1);
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -358,14 +358,11 @@ class StoreApiTest {
   @DisplayName("the shouldRetry of the per call options decides for that call only")
   void theShouldRetryOfThePerCallOptionsDecidesForThatCallOnly() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer server = unavailable(hits);
+    ChasmContainer.Mount server = unavailable(hits);
     try {
       StoreApi store =
           new StoreApi(
-              new DefaultApiClient(),
-              Configuration.builder()
-                  .baseUrl("http://localhost:" + server.getAddress().getPort())
-                  .build());
+              new DefaultApiClient(), Configuration.builder().baseUrl(server.url()).build());
 
       assertThatThrownBy(
               () ->
@@ -378,7 +375,7 @@ class StoreApiTest {
           .isInstanceOf(com.example.petstore.errors.ApiException.class);
       assertThat(hits.get()).isEqualTo(4);
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -885,18 +882,31 @@ class StoreApiTest {
             });
   }
 
+  /**
+   * A port that refuses every connection: bound, so no other process gets it, and never listening.
+   */
+  private static java.net.Socket refusingPort() throws java.io.IOException {
+    java.net.Socket held = new java.net.Socket();
+    held.bind(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0));
+    return held;
+  }
+
   @Test
   @Tag("misc024")
   @DisplayName("a transport failure keeps the underlying transport error reachable as its cause")
-  void transportFailureKeepsTheUnderlyingTransportErrorReachableAsItsCause() {
-    StoreApi unreachable =
-        new StoreApi(
-            new DefaultApiClient(
-                com.example.petstore.TransportOptions.builder().maxRetries(0).build()),
-            Configuration.builder().baseUrl("http://127.0.0.1:1").build());
-    assertThatThrownBy(() -> unreachable.getInventory())
-        .isInstanceOf(com.example.petstore.errors.NetworkException.class)
-        .hasCauseInstanceOf(Throwable.class);
+  void transportFailureKeepsTheUnderlyingTransportErrorReachableAsItsCause() throws Exception {
+    try (java.net.Socket refusing = refusingPort()) {
+      StoreApi unreachable =
+          new StoreApi(
+              new DefaultApiClient(
+                  com.example.petstore.TransportOptions.builder().maxRetries(0).build()),
+              Configuration.builder()
+                  .baseUrl("http://127.0.0.1:" + refusing.getLocalPort())
+                  .build());
+      assertThatThrownBy(() -> unreachable.getInventory())
+          .isInstanceOf(com.example.petstore.errors.NetworkException.class)
+          .hasCauseInstanceOf(Throwable.class);
+    }
   }
 
   @Test
@@ -916,17 +926,21 @@ class StoreApiTest {
   @Tag("misc027")
   @DisplayName(
       "a transport failure with no response becomes a timeout or network error with its cause")
-  void transportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWithItsCause() {
-    StoreApi unreachable =
-        new StoreApi(
-            new DefaultApiClient(
-                com.example.petstore.TransportOptions.builder().maxRetries(0).build()),
-            Configuration.builder().baseUrl("http://127.0.0.1:1").build());
-    assertThatThrownBy(() -> unreachable.getInventory())
-        .isInstanceOfAny(
-            com.example.petstore.errors.NetworkException.class,
-            com.example.petstore.errors.NetworkTimeoutException.class)
-        .hasCauseInstanceOf(Throwable.class);
+  void transportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWithItsCause() throws Exception {
+    try (java.net.Socket refusing = refusingPort()) {
+      StoreApi unreachable =
+          new StoreApi(
+              new DefaultApiClient(
+                  com.example.petstore.TransportOptions.builder().maxRetries(0).build()),
+              Configuration.builder()
+                  .baseUrl("http://127.0.0.1:" + refusing.getLocalPort())
+                  .build());
+      assertThatThrownBy(() -> unreachable.getInventory())
+          .isInstanceOfAny(
+              com.example.petstore.errors.NetworkException.class,
+              com.example.petstore.errors.NetworkTimeoutException.class)
+          .hasCauseInstanceOf(Throwable.class);
+    }
   }
 
   @Test

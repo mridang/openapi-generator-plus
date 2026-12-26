@@ -3099,7 +3099,6 @@ mod tests {
                 let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
             }
         });
-        std::thread::sleep(std::time::Duration::from_millis(50));
         (base_url, captured)
     }
 
@@ -4918,7 +4917,6 @@ mod tests {
                 let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
             }
         });
-        std::thread::sleep(std::time::Duration::from_millis(50));
     }
 
     fn empty_ok_response() -> String {

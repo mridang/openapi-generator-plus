@@ -844,8 +844,7 @@ void main() {
       () async {
         List<String>? receivedUA;
         List<String>? receivedRequestId;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedUA = request.headers['user-agent'];
           receivedRequestId = request.headers['x-request-id'];
           request.response
@@ -853,25 +852,18 @@ void main() {
             ..close();
         });
 
-        try {
-          final transport = TransportOptionsBuilder()
-              .userAgent('Sdk/9.9')
-              .injectRequestId(true)
-              .defaultHeader('user-agent', 'MyApp')
-              .build();
-          final client = DefaultApiClient(transportOptions: transport);
+        final transport = TransportOptionsBuilder()
+            .userAgent('Sdk/9.9')
+            .injectRequestId(true)
+            .defaultHeader('user-agent', 'MyApp')
+            .build();
+        final client = DefaultApiClient(transportOptions: transport);
 
-          await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/test',
-            {'x-request-id': 'abc'},
-            null,
-          );
-          expect(receivedUA, equals(['MyApp']));
-          expect(receivedRequestId, equals(['abc']));
-        } finally {
-          await server.close();
-        }
+        await client.sendRequest('GET', '$serverUrl/test', {
+          'x-request-id': 'abc',
+        }, null);
+        expect(receivedUA, equals(['MyApp']));
+        expect(receivedRequestId, equals(['abc']));
       },
     );
 
@@ -881,8 +873,7 @@ void main() {
       () async {
         List<String>? receivedUA;
         List<String>? receivedRequestId;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedUA = request.headers['user-agent'];
           receivedRequestId = request.headers['x-request-id'];
           request.response
@@ -890,24 +881,18 @@ void main() {
             ..close();
         });
 
-        try {
-          final transport = TransportOptionsBuilder()
-              .userAgent('Sdk/9.9')
-              .injectRequestId(true)
-              .build();
-          final client = DefaultApiClient(transportOptions: transport);
+        final transport = TransportOptionsBuilder()
+            .userAgent('Sdk/9.9')
+            .injectRequestId(true)
+            .build();
+        final client = DefaultApiClient(transportOptions: transport);
 
-          await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/test',
-            {'User-Agent': 'MyApp', 'X-REQUEST-id': 'abc'},
-            null,
-          );
-          expect(receivedUA, equals(['MyApp']));
-          expect(receivedRequestId, equals(['abc']));
-        } finally {
-          await server.close();
-        }
+        await client.sendRequest('GET', '$serverUrl/test', {
+          'User-Agent': 'MyApp',
+          'X-REQUEST-id': 'abc',
+        }, null);
+        expect(receivedUA, equals(['MyApp']));
+        expect(receivedRequestId, equals(['abc']));
       },
     );
 
@@ -916,30 +901,20 @@ void main() {
       tags: ['transport041'],
       () async {
         String? receivedUA;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedUA = request.headers.value('user-agent');
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final transport = TransportOptionsBuilder()
-              .userAgent('TestAgent/1.0')
-              .build();
-          final client = DefaultApiClient(transportOptions: transport);
+        final transport = TransportOptionsBuilder()
+            .userAgent('TestAgent/1.0')
+            .build();
+        final client = DefaultApiClient(transportOptions: transport);
 
-          await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/test',
-            {},
-            null,
-          );
-          expect(receivedUA, equals('TestAgent/1.0'));
-        } finally {
-          await server.close();
-        }
+        await client.sendRequest('GET', '$serverUrl/test', {}, null);
+        expect(receivedUA, equals('TestAgent/1.0'));
       },
     );
 
@@ -991,27 +966,17 @@ void main() {
       tags: ['transport042'],
       () async {
         String? receivedUA;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedUA = request.headers.value('user-agent');
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/test',
-            {},
-            null,
-          );
-          expect(receivedUA, isNotNull);
-          expect(receivedUA, isNotEmpty);
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('GET', '$serverUrl/test', {}, null);
+        expect(receivedUA, isNotNull);
+        expect(receivedUA, isNotEmpty);
       },
     );
 
@@ -1020,31 +985,21 @@ void main() {
       tags: ['transport043'],
       () async {
         String? receivedRequestId;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedRequestId = request.headers.value('x-request-id');
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final transport = TransportOptionsBuilder()
-              .injectRequestId(true)
-              .build();
-          final client = DefaultApiClient(transportOptions: transport);
+        final transport = TransportOptionsBuilder()
+            .injectRequestId(true)
+            .build();
+        final client = DefaultApiClient(transportOptions: transport);
 
-          await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/test',
-            {},
-            null,
-          );
-          expect(receivedRequestId, isNotNull);
-          expect(receivedRequestId, isNotEmpty);
-        } finally {
-          await server.close();
-        }
+        await client.sendRequest('GET', '$serverUrl/test', {}, null);
+        expect(receivedRequestId, isNotNull);
+        expect(receivedRequestId, isNotEmpty);
       },
     );
 
@@ -1053,59 +1008,39 @@ void main() {
       tags: ['transport036'],
       () async {
         String? receivedRequestId;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedRequestId = request.headers.value('x-request-id');
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final transport = TransportOptionsBuilder()
-              .injectRequestId(false)
-              .build();
-          final client = DefaultApiClient(transportOptions: transport);
+        final transport = TransportOptionsBuilder()
+            .injectRequestId(false)
+            .build();
+        final client = DefaultApiClient(transportOptions: transport);
 
-          await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/test',
-            {},
-            null,
-          );
-          expect(receivedRequestId, isNull);
-        } finally {
-          await server.close();
-        }
+        await client.sendRequest('GET', '$serverUrl/test', {}, null);
+        expect(receivedRequestId, isNull);
       },
     );
 
     test('does not override caller request id', tags: ['options006'], () async {
       String? receivedRequestId;
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
+      final serverUrl = await mount((request) {
         receivedRequestId = request.headers.value('x-request-id');
         request.response
           ..statusCode = 200
           ..close();
       });
 
-      try {
-        final transport = TransportOptionsBuilder()
-            .injectRequestId(true)
-            .build();
-        final client = DefaultApiClient(transportOptions: transport);
+      final transport = TransportOptionsBuilder().injectRequestId(true).build();
+      final client = DefaultApiClient(transportOptions: transport);
 
-        await client.sendRequest(
-          'GET',
-          'http://localhost:${server.port}/test',
-          {'X-Request-ID': 'my-custom-id'},
-          null,
-        );
-        expect(receivedRequestId, equals('my-custom-id'));
-      } finally {
-        await server.close();
-      }
+      await client.sendRequest('GET', '$serverUrl/test', {
+        'X-Request-ID': 'my-custom-id',
+      }, null);
+      expect(receivedRequestId, equals('my-custom-id'));
     });
 
     test(
@@ -1113,30 +1048,20 @@ void main() {
       tags: ['transport010'],
       () async {
         String? receivedCustom;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedCustom = request.headers.value('x-default');
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final transport = TransportOptionsBuilder()
-              .defaultHeader('X-Default', 'default-value')
-              .build();
-          final client = DefaultApiClient(transportOptions: transport);
+        final transport = TransportOptionsBuilder()
+            .defaultHeader('X-Default', 'default-value')
+            .build();
+        final client = DefaultApiClient(transportOptions: transport);
 
-          await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/test',
-            {},
-            null,
-          );
-          expect(receivedCustom, equals('default-value'));
-        } finally {
-          await server.close();
-        }
+        await client.sendRequest('GET', '$serverUrl/test', {}, null);
+        expect(receivedCustom, equals('default-value'));
       },
     );
 
@@ -1213,41 +1138,30 @@ void main() {
       'a per call timeout replaces the transport timeout',
       tags: ['transport028'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           await Future<void>.delayed(const Duration(milliseconds: 400));
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final transport = TransportOptionsBuilder()
-              .timeout(5000)
-              .maxRetries(0)
-              .build();
-          final client = DefaultApiClient(transportOptions: transport);
+        final transport = TransportOptionsBuilder()
+            .timeout(5000)
+            .maxRetries(0)
+            .build();
+        final client = DefaultApiClient(transportOptions: transport);
 
-          await expectLater(
-            client.sendRequest(
-              'GET',
-              'http://localhost:${server.port}/test',
-              {},
-              null,
-              timeout: 50,
-            ),
-            throwsA(isA<NetworkTimeoutException>()),
-          );
-          final response = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/test',
-            {},
-            null,
-          );
-          expect(response.statusCode, equals(200));
-        } finally {
-          await server.close(force: true);
-        }
+        await expectLater(
+          client.sendRequest('GET', '$serverUrl/test', {}, null, timeout: 50),
+          throwsA(isA<NetworkTimeoutException>()),
+        );
+        final response = await client.sendRequest(
+          'GET',
+          '$serverUrl/test',
+          {},
+          null,
+        );
+        expect(response.statusCode, equals(200));
       },
     );
 
@@ -1336,30 +1250,22 @@ void main() {
       tags: ['options005'],
       () async {
         String? receivedCustom;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedCustom = request.headers.value('x-default');
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final transport = TransportOptionsBuilder()
-              .defaultHeader('X-Default', 'transport-value')
-              .build();
-          final client = DefaultApiClient(transportOptions: transport);
+        final transport = TransportOptionsBuilder()
+            .defaultHeader('X-Default', 'transport-value')
+            .build();
+        final client = DefaultApiClient(transportOptions: transport);
 
-          await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/test',
-            {'X-Default': 'caller-value'},
-            null,
-          );
-          expect(receivedCustom, equals('caller-value'));
-        } finally {
-          await server.close();
-        }
+        await client.sendRequest('GET', '$serverUrl/test', {
+          'X-Default': 'caller-value',
+        }, null);
+        expect(receivedCustom, equals('caller-value'));
       },
     );
 
@@ -1368,39 +1274,24 @@ void main() {
       tags: ['transport007'],
       () async {
         final List<String?> ids = [];
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           ids.add(request.headers.value('x-request-id'));
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final transport = TransportOptionsBuilder()
-              .injectRequestId(true)
-              .build();
-          final client = DefaultApiClient(transportOptions: transport);
+        final transport = TransportOptionsBuilder()
+            .injectRequestId(true)
+            .build();
+        final client = DefaultApiClient(transportOptions: transport);
 
-          await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/test',
-            {},
-            null,
-          );
-          await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/test',
-            {},
-            null,
-          );
-          expect(ids.length, equals(2));
-          expect(ids[0], isNotNull);
-          expect(ids[1], isNotNull);
-          expect(ids[0], isNot(equals(ids[1])));
-        } finally {
-          await server.close();
-        }
+        await client.sendRequest('GET', '$serverUrl/test', {}, null);
+        await client.sendRequest('GET', '$serverUrl/test', {}, null);
+        expect(ids.length, equals(2));
+        expect(ids[0], isNotNull);
+        expect(ids[1], isNotNull);
+        expect(ids[0], isNot(equals(ids[1])));
       },
     );
 
@@ -1408,8 +1299,7 @@ void main() {
       'sends get request and returns response',
       tags: ['transport054'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.contentType = ContentType.json
@@ -1417,25 +1307,20 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/echo',
-            {},
-            null,
-          );
-          expect(resp.statusCode, equals(200));
-          expect(resp.body, contains('GET'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/echo',
+          {},
+          null,
+        );
+        expect(resp.statusCode, equals(200));
+        expect(resp.body, contains('GET'));
       },
     );
 
     test('sends post with json body', tags: ['serializationwire052'], () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
+      final serverUrl = await mount((request) {
         request.response
           ..statusCode = 200
           ..headers.contentType = ContentType.json
@@ -1443,28 +1328,20 @@ void main() {
           ..close();
       });
 
-      try {
-        final client = DefaultApiClient();
-        final resp = await client.sendRequest(
-          'POST',
-          'http://localhost:${server.port}/echo',
-          {'Content-Type': 'application/json'},
-          '{"key":"value"}',
-        );
-        expect(resp.statusCode, equals(200));
-        expect(resp.body, contains('POST'));
-        expect(resp.body, contains('key'));
-      } finally {
-        await server.close();
-      }
+      final client = DefaultApiClient();
+      final resp = await client.sendRequest('POST', '$serverUrl/echo', {
+        'Content-Type': 'application/json',
+      }, '{"key":"value"}');
+      expect(resp.statusCode, equals(200));
+      expect(resp.body, contains('POST'));
+      expect(resp.body, contains('key'));
     });
 
     test(
       'the transport returns the response headers with the response',
       tags: ['transport051'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.add('X-Test-Header', 'test-value')
@@ -1472,20 +1349,16 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/echo',
-            {},
-            null,
-          );
-          expect(resp.statusCode, equals(200));
-          final headerValue = resp.headers.value('x-test-header');
-          expect(headerValue, equals('test-value'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/echo',
+          {},
+          null,
+        );
+        expect(resp.statusCode, equals(200));
+        final headerValue = resp.headers.value('x-test-header');
+        expect(headerValue, equals('test-value'));
       },
     );
 
@@ -1493,27 +1366,22 @@ void main() {
       'the transport returns the status code of a non-2xx response',
       tags: ['transport050'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 404
             ..write('not found')
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/not-found',
-            {},
-            null,
-          );
-          expect(resp.statusCode, equals(404));
-          expect(resp.body, equals('not found'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/not-found',
+          {},
+          null,
+        );
+        expect(resp.statusCode, equals(404));
+        expect(resp.body, equals('not found'));
       },
     );
 
@@ -1521,8 +1389,7 @@ void main() {
       'the transport sends a PUT request with its body',
       tags: ['transport055'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.contentType = ContentType.json
@@ -1530,19 +1397,15 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'PUT',
-            'http://localhost:${server.port}/echo',
-            {},
-            'update',
-          );
-          expect(resp.statusCode, equals(200));
-          expect(resp.body, contains('PUT'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'PUT',
+          '$serverUrl/echo',
+          {},
+          'update',
+        );
+        expect(resp.statusCode, equals(200));
+        expect(resp.body, contains('PUT'));
       },
     );
 
@@ -1550,8 +1413,7 @@ void main() {
       'the transport sends a DELETE request',
       tags: ['transport053'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.contentType = ContentType.json
@@ -1559,19 +1421,15 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'DELETE',
-            'http://localhost:${server.port}/echo',
-            {},
-            null,
-          );
-          expect(resp.statusCode, equals(200));
-          expect(resp.body, contains('DELETE'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'DELETE',
+          '$serverUrl/echo',
+          {},
+          null,
+        );
+        expect(resp.statusCode, equals(200));
+        expect(resp.body, contains('DELETE'));
       },
     );
 
@@ -1579,8 +1437,7 @@ void main() {
       'returns json body for vendor json content type',
       tags: ['serializationwire051'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.add('Content-Type', 'application/vnd.api+json')
@@ -1588,19 +1445,15 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/vendor-json',
-            {},
-            null,
-          );
-          expect(resp.statusCode, equals(200));
-          expect(resp.body, contains('vendor'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/vendor-json',
+          {},
+          null,
+        );
+        expect(resp.statusCode, equals(200));
+        expect(resp.body, contains('vendor'));
       },
     );
 
@@ -1609,8 +1462,7 @@ void main() {
       'a gzip content encoding over a plaintext body surfaces an API error',
       tags: ['transport030'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           // Lie about the encoding: claim gzip but send plain text.
           request.response.headers.set('Content-Encoding', 'gzip');
           request.response.statusCode = 200;
@@ -1618,31 +1470,22 @@ void main() {
           request.response.close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await expectLater(
-            client.sendRequest(
-              'GET',
-              'http://localhost:${server.port}/bad-gzip',
-              {},
-              null,
-            ),
-            // A response arrived, so this is an ApiException carrying its
-            // real status, never a NetworkException with status 0.
-            throwsA(
-              isA<ApiException>()
-                  .having((e) => e.runtimeType, 'runtimeType', ApiException)
-                  .having((e) => e.statusCode, 'statusCode', 200)
-                  .having(
-                    (e) => e.message,
-                    'message',
-                    contains('Failed to decompress gzip response body'),
-                  ),
-            ),
-          );
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await expectLater(
+          client.sendRequest('GET', '$serverUrl/bad-gzip', {}, null),
+          // A response arrived, so this is an ApiException carrying its
+          // real status, never a NetworkException with status 0.
+          throwsA(
+            isA<ApiException>()
+                .having((e) => e.runtimeType, 'runtimeType', ApiException)
+                .having((e) => e.statusCode, 'statusCode', 200)
+                .having(
+                  (e) => e.message,
+                  'message',
+                  contains('Failed to decompress gzip response body'),
+                ),
+          ),
+        );
       },
     );
 
@@ -1650,8 +1493,7 @@ void main() {
       'surfaces ApiError for an unsupported Content-Encoding',
       tags: ['errors042'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           // An unrecognised coding the client cannot decode.
           request.response.headers.set('Content-Encoding', 'made-up-codec');
           request.response.statusCode = 200;
@@ -1659,32 +1501,19 @@ void main() {
           request.response.close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await expectLater(
-            client.sendRequest(
-              'GET',
-              'http://localhost:${server.port}/unknown-encoding',
-              {},
-              null,
-            ),
-            // A response arrived, so this is an ApiException carrying its
-            // real status, never a NetworkException with status 0, and never
-            // the body handed back still encoded.
-            throwsA(
-              isA<ApiException>()
-                  .having((e) => e.runtimeType, 'runtimeType', ApiException)
-                  .having((e) => e.statusCode, 'statusCode', 200)
-                  .having(
-                    (e) => e.message,
-                    'message',
-                    contains('made-up-codec'),
-                  ),
-            ),
-          );
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await expectLater(
+          client.sendRequest('GET', '$serverUrl/unknown-encoding', {}, null),
+          // A response arrived, so this is an ApiException carrying its
+          // real status, never a NetworkException with status 0, and never
+          // the body handed back still encoded.
+          throwsA(
+            isA<ApiException>()
+                .having((e) => e.runtimeType, 'runtimeType', ApiException)
+                .having((e) => e.statusCode, 'statusCode', 200)
+                .having((e) => e.message, 'message', contains('made-up-codec')),
+          ),
+        );
       },
     );
 
@@ -1692,27 +1521,22 @@ void main() {
       'a content encoding of identity passes the body through undecoded',
       tags: ['transport033'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response.headers.set('Content-Encoding', 'identity');
           request.response.statusCode = 200;
           request.response.add(utf8.encode('payload'));
           request.response.close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final response = await client.sendRequest(
-            'GET',
-            'http://127.0.0.1:${server.port}/identity',
-            {},
-            null,
-          );
-          expect(response.statusCode, equals(200));
-          expect(response.body, equals('payload'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final response = await client.sendRequest(
+          'GET',
+          '$serverUrl/identity',
+          {},
+          null,
+        );
+        expect(response.statusCode, equals(200));
+        expect(response.body, equals('payload'));
       },
     );
 
@@ -1720,8 +1544,7 @@ void main() {
       'a deflate body that is not deflate data surfaces as an API error not a crash',
       tags: ['langdart086'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           // Lie about the encoding: claim deflate but send plain text.
           request.response.headers.set('Content-Encoding', 'deflate');
           request.response.statusCode = 200;
@@ -1729,31 +1552,22 @@ void main() {
           request.response.close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await expectLater(
-            client.sendRequest(
-              'GET',
-              'http://localhost:${server.port}/bad-deflate',
-              {},
-              null,
-            ),
-            // A response arrived, so this is an ApiException carrying its
-            // real status, never a NetworkException with status 0.
-            throwsA(
-              isA<ApiException>()
-                  .having((e) => e.runtimeType, 'runtimeType', ApiException)
-                  .having((e) => e.statusCode, 'statusCode', 200)
-                  .having(
-                    (e) => e.message,
-                    'message',
-                    contains('Failed to decompress deflate response body'),
-                  ),
-            ),
-          );
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await expectLater(
+          client.sendRequest('GET', '$serverUrl/bad-deflate', {}, null),
+          // A response arrived, so this is an ApiException carrying its
+          // real status, never a NetworkException with status 0.
+          throwsA(
+            isA<ApiException>()
+                .having((e) => e.runtimeType, 'runtimeType', ApiException)
+                .having((e) => e.statusCode, 'statusCode', 200)
+                .having(
+                  (e) => e.message,
+                  'message',
+                  contains('Failed to decompress deflate response body'),
+                ),
+          ),
+        );
       },
     );
 
@@ -1762,8 +1576,7 @@ void main() {
       'empty gzip body passes through as empty',
       tags: ['transport037'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           // A zero-byte body that still advertises gzip: nothing to inflate,
           // so the client must return the empty body unchanged rather than
           // raising on the absent gzip stream.
@@ -1772,19 +1585,15 @@ void main() {
           request.response.close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/empty-gzip',
-            {},
-            null,
-          );
-          expect(resp.statusCode, equals(200));
-          expect(resp.body, equals(''));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/empty-gzip',
+          {},
+          null,
+        );
+        expect(resp.statusCode, equals(200));
+        expect(resp.body, equals(''));
       },
     );
 
@@ -2227,8 +2036,7 @@ void main() {
       tags: ['misc177'],
       () async {
         String? contentType = 'unset';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           await request.drain<void>();
           contentType = request.headers.value('content-type');
           request.response
@@ -2236,22 +2044,13 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient(
-            transportOptions: TransportOptionsBuilder()
-                .defaultHeader('content-type', 'application/json')
-                .build(),
-          );
-          await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/x',
-            {},
-            null,
-          );
-          expect(contentType, isNull);
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .defaultHeader('content-type', 'application/json')
+              .build(),
+        );
+        await client.sendRequest('GET', '$serverUrl/x', {}, null);
+        expect(contentType, isNull);
       },
     );
 
@@ -2260,8 +2059,7 @@ void main() {
       tags: ['misc181'],
       () async {
         String? raw;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           await request.drain<void>();
           raw = request.headers.value('x-raw');
           request.response
@@ -2269,17 +2067,13 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient(
-            transportOptions: TransportOptionsBuilder().build(),
-          );
-          await client.sendRequest('GET', 'http://localhost:${server.port}/x', {
-            'X-Raw': 'a%20b c/d',
-          }, null);
-          expect(raw, equals('a%20b c/d'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder().build(),
+        );
+        await client.sendRequest('GET', '$serverUrl/x', {
+          'X-Raw': 'a%20b c/d',
+        }, null);
+        expect(raw, equals('a%20b c/d'));
       },
     );
 
@@ -2431,26 +2225,21 @@ void main() {
       tags: ['transport047'],
       () async {
         final values = <String>[];
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           values.addAll(request.headers['x-env'] ?? const <String>[]);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final transport = TransportOptionsBuilder()
-              .defaultHeader('x-env', 'default')
-              .build();
-          final client = DefaultApiClient(transportOptions: transport);
-          await client.sendRequest('GET', 'http://localhost:${server.port}/x', {
-            'X-Env': 'call',
-          }, null);
-          expect(values, equals(['call']));
-        } finally {
-          await server.close();
-        }
+        final transport = TransportOptionsBuilder()
+            .defaultHeader('x-env', 'default')
+            .build();
+        final client = DefaultApiClient(transportOptions: transport);
+        await client.sendRequest('GET', '$serverUrl/x', {
+          'X-Env': 'call',
+        }, null);
+        expect(values, equals(['call']));
       },
     );
 
@@ -2848,8 +2637,7 @@ void main() {
       'an ISO 8859 1 error response body decodes to UTF-8 text in the error',
       tags: ['misc237'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response.statusCode = 400;
           request.response.headers.set(
             'Content-Type',
@@ -2859,18 +2647,14 @@ void main() {
           request.response.close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://127.0.0.1:${server.port}/test',
-            {},
-            null,
-          );
-          expect(resp.body, equals('é'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/test',
+          {},
+          null,
+        );
+        expect(resp.body, equals('é'));
       },
     );
 
@@ -2879,8 +2663,7 @@ void main() {
       tags: ['misc240'],
       () async {
         final received = StringBuffer();
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           final bytes = await request.fold<List<int>>(
             [],
             (a, b) => a..addAll(b),
@@ -2889,18 +2672,14 @@ void main() {
           request.response.close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {'Content-Type': 'multipart/form-data; boundary=X'},
-            {'file': Uint8List.fromList(utf8.encode('hello'))},
-          );
-          expect(received.toString(), contains('hello'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest(
+          'POST',
+          '$serverUrl/upload',
+          {'Content-Type': 'multipart/form-data; boundary=X'},
+          {'file': Uint8List.fromList(utf8.encode('hello'))},
+        );
+        expect(received.toString(), contains('hello'));
       },
     );
 
@@ -2908,27 +2687,22 @@ void main() {
       'a per call timeout longer than the client timeout lets a slow response complete',
       tags: ['misc263'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           await Future<void>.delayed(const Duration(milliseconds: 1500));
           request.response.statusCode = 200;
           request.response.close();
         });
 
-        try {
-          final transport = TransportOptionsBuilder().timeout(1200).build();
-          final client = DefaultApiClient(transportOptions: transport);
-          final resp = await client.sendRequest(
-            'GET',
-            'http://127.0.0.1:${server.port}/slow',
-            {},
-            null,
-            timeout: 5000,
-          );
-          expect(resp.statusCode, equals(200));
-        } finally {
-          await server.close();
-        }
+        final transport = TransportOptionsBuilder().timeout(1200).build();
+        final client = DefaultApiClient(transportOptions: transport);
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/slow',
+          {},
+          null,
+          timeout: 5000,
+        );
+        expect(resp.statusCode, equals(200));
       },
     );
 
@@ -2974,34 +2748,24 @@ void main() {
       tags: ['misc266'],
       () async {
         final received = <String, List<String>>{};
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.headers.forEach(
             (name, values) => received[name.toLowerCase()] = values,
           );
           request.response.close();
         });
 
-        try {
-          final transport = TransportOptionsBuilder()
-              .injectRequestId(true)
-              .defaultHeaders({
-                'USER-AGENT': 'Caller/2.0',
-                'x-request-id': 'caller-42',
-              })
-              .build();
-          final client = DefaultApiClient(transportOptions: transport);
-          await client.sendRequest(
-            'GET',
-            'http://127.0.0.1:${server.port}/test',
-            {},
-            null,
-          );
-          expect(received['user-agent'], equals(['Caller/2.0']));
-          expect(received['x-request-id'], equals(['caller-42']));
-        } finally {
-          await server.close();
-        }
+        final transport = TransportOptionsBuilder()
+            .injectRequestId(true)
+            .defaultHeaders({
+              'USER-AGENT': 'Caller/2.0',
+              'x-request-id': 'caller-42',
+            })
+            .build();
+        final client = DefaultApiClient(transportOptions: transport);
+        await client.sendRequest('GET', '$serverUrl/test', {}, null);
+        expect(received['user-agent'], equals(['Caller/2.0']));
+        expect(received['x-request-id'], equals(['caller-42']));
       },
     );
 
@@ -3161,7 +2925,7 @@ void main() {
         final client = DefaultApiClient();
         client.close();
         await expectLater(
-          client.sendRequest('GET', 'http://127.0.0.1:1/after-close', {}, null),
+          client.sendRequest('GET', 'http://api.invalid/after-close', {}, null),
           throwsA(
             isA<StateError>()
                 .having(
@@ -3242,7 +3006,7 @@ void main() {
       () async {
         final client = DefaultApiClient();
         await expectLater(
-          client.sendRequest('GET', 'http://127.0.0.1:1/x', {
+          client.sendRequest('GET', 'http://api.invalid/x', {
             'X-Bad': 'a\r\nInjected: yes',
           }, null),
           throwsA(isA<ArgumentError>()),
@@ -3253,7 +3017,7 @@ void main() {
               .build(),
         );
         await expectLater(
-          withDefault.sendRequest('GET', 'http://127.0.0.1:1/x', {}, null),
+          withDefault.sendRequest('GET', 'http://api.invalid/x', {}, null),
           throwsA(
             isA<ArgumentError>().having(
               (e) => e.message,
@@ -3271,7 +3035,7 @@ void main() {
       () async {
         final client = DefaultApiClient();
         await expectLater(
-          client.sendRequest('GET', 'http://127.0.0.1:1/x', {
+          client.sendRequest('GET', 'http://api.invalid/x', {
             'Authorization': 'Bearer s3cr3t\r\nInjected: yes',
           }, null),
           throwsA(
@@ -3326,7 +3090,6 @@ void main() {
       'a UTF-16 body with a big-endian BOM is decoded as big endian',
       tags: ['serializationwire030'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         // UTF-16BE with BOM for the string "héllo"
         final payload = <int>[
           0xFE, 0xFF, // BOM (big-endian)
@@ -3336,7 +3099,7 @@ void main() {
           0x00, 0x6C, // l
           0x00, 0x6F, // o
         ];
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('Content-Type', 'text/plain; charset=utf-16')
@@ -3344,19 +3107,15 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://127.0.0.1:${server.port}/utf16',
-            {},
-            null,
-          );
-          expect(resp.statusCode, equals(200));
-          expect(resp.body, equals('héllo'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/utf16',
+          {},
+          null,
+        );
+        expect(resp.statusCode, equals(200));
+        expect(resp.body, equals('héllo'));
       },
     );
 
@@ -3364,7 +3123,6 @@ void main() {
       'a UTF-16 body with a little-endian BOM is decoded as little endian',
       tags: ['serializationwire054'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         // UTF-16LE with a little-endian byte-order mark for the string "Log".
         final payload = <int>[
           0xFF, 0xFE, // BOM (little-endian)
@@ -3372,7 +3130,7 @@ void main() {
           0x6F, 0x00, // o
           0x67, 0x00, // g
         ];
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('Content-Type', 'text/plain; charset=utf-16')
@@ -3380,19 +3138,15 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://127.0.0.1:${server.port}/utf16-le',
-            {},
-            null,
-          );
-          expect(resp.statusCode, equals(200));
-          expect(resp.body, equals('Log'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/utf16-le',
+          {},
+          null,
+        );
+        expect(resp.statusCode, equals(200));
+        expect(resp.body, equals('Log'));
       },
     );
 
@@ -3405,14 +3159,13 @@ void main() {
       'a UTF-16 body without a BOM is decoded as big endian',
       tags: ['serializationwire031'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         // UTF-16BE for "Tag", no BOM.
         final payload = <int>[
           0x00, 0x54, // T
           0x00, 0x61, // a
           0x00, 0x67, // g
         ];
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('Content-Type', 'text/plain; charset=utf-16')
@@ -3420,25 +3173,21 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://127.0.0.1:${server.port}/utf16-nobom',
-            {},
-            null,
-          );
-          expect(resp.statusCode, equals(200));
-          expect(resp.body, equals('Tag'));
-          // Prove the big-endian choice: the same bytes read little-endian
-          // would not yield "Tag".
-          expect(
-            resp.body,
-            isNot(equals(String.fromCharCodes(<int>[0x5400, 0x6100, 0x6700]))),
-          );
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/utf16-nobom',
+          {},
+          null,
+        );
+        expect(resp.statusCode, equals(200));
+        expect(resp.body, equals('Tag'));
+        // Prove the big-endian choice: the same bytes read little-endian
+        // would not yield "Tag".
+        expect(
+          resp.body,
+          isNot(equals(String.fromCharCodes(<int>[0x5400, 0x6100, 0x6700]))),
+        );
       },
     );
 
@@ -3446,8 +3195,7 @@ void main() {
       'a quoted charset parameter naming a Windows code page decodes the body with it',
       tags: ['langdart041'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('Content-Type', 'text/plain; charset="windows-1252"')
@@ -3455,18 +3203,14 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://127.0.0.1:${server.port}/quoted',
-            {},
-            null,
-          );
-          expect(resp.body, equals('A\u00E9'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/quoted',
+          {},
+          null,
+        );
+        expect(resp.body, equals('A\u00E9'));
       },
     );
 
@@ -3474,8 +3218,7 @@ void main() {
       'decodes response body using declared charset',
       tags: ['serializationwire033'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('Content-Type', 'text/plain; charset=windows-1252')
@@ -3483,18 +3226,14 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://127.0.0.1:${server.port}/cp1252',
-            {},
-            null,
-          );
-          expect(resp.body, equals('\u20AC\u201CA\u201D\u2122\u0081\u00E9'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/cp1252',
+          {},
+          null,
+        );
+        expect(resp.body, equals('\u20AC\u201CA\u201D\u2122\u0081\u00E9'));
       },
     );
 
@@ -3505,8 +3244,7 @@ void main() {
       'a response body with an unknown charset is decoded as UTF-8',
       tags: ['serializationwire035'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('Content-Type', 'text/plain; charset=shift_jis')
@@ -3514,20 +3252,16 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://127.0.0.1:${server.port}/sjis',
-            {},
-            null,
-          );
-          // Must not throw; lenient decode yields replacement chars.
-          expect(resp.statusCode, equals(200));
-          expect(resp.body, isNotNull);
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/sjis',
+          {},
+          null,
+        );
+        // Must not throw; lenient decode yields replacement chars.
+        expect(resp.statusCode, equals(200));
+        expect(resp.body, isNotNull);
       },
     );
 
@@ -4045,13 +3779,10 @@ void main() {
       'connection refused raises NetworkError',
       tags: ['transport032'],
       () async {
-        // Bind then release a port so nothing listens on it.
-        final probe = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-        final port = probe.port;
-        await probe.close();
+        final url = await refusedUrl();
         final client = DefaultApiClient();
         await expectLater(
-          client.sendRequest('GET', 'http://127.0.0.1:$port/refused', {}, null),
+          client.sendRequest('GET', '$url/refused', {}, null),
           throwsA(
             isA<NetworkException>()
                 .having((e) => e.runtimeType, 'runtimeType', NetworkException)
@@ -4074,13 +3805,14 @@ void main() {
       'a connect deadline raises a network timeout error',
       tags: ['transport031'],
       () async {
+        final url = await unansweredUrl();
         final client = DefaultApiClient(
           transportOptions: TransportOptionsBuilder().timeout(200).build(),
         );
         await expectLater(
-          // 192.0.2.0/24 (RFC 5737 TEST-NET-1) is unrouted, so the TCP
-          // handshake never completes and a connect deadline is what expires.
-          client.sendRequest('GET', 'http://192.0.2.1/never', {}, null),
+          // The TCP handshake never completes, so a connect deadline is what
+          // expires.
+          client.sendRequest('GET', '$url/never', {}, null),
           throwsA(
             isA<NetworkTimeoutException>()
                 .having(
@@ -4145,8 +3877,7 @@ void main() {
       'keeps multi value response headers as separate values',
       tags: ['transport044'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.noFolding('X-Custom-Value')
@@ -4156,22 +3887,15 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/multi-header',
-            {},
-            null,
-          );
-          expect(resp.statusCode, equals(200));
-          expect(
-            resp.headers.values('x-custom-value'),
-            equals(['val1', 'val2']),
-          );
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/multi-header',
+          {},
+          null,
+        );
+        expect(resp.statusCode, equals(200));
+        expect(resp.headers.values('x-custom-value'), equals(['val1', 'val2']));
       },
     );
 
@@ -4423,31 +4147,21 @@ void main() {
       tags: ['serialization057'],
       () async {
         var requests = 0;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           requests++;
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          for (final name in ['fi\r\nle', 'fi\x00le']) {
-            await expectLater(
-              client.sendRequest(
-                'POST',
-                'http://127.0.0.1:${server.port}/upload',
-                {},
-                {name: 'x'},
-              ),
-              throwsA(isA<ArgumentError>()),
-            );
-          }
-          expect(requests, equals(0));
-        } finally {
-          await server.close();
+        final client = DefaultApiClient();
+        for (final name in ['fi\r\nle', 'fi\x00le']) {
+          await expectLater(
+            client.sendRequest('POST', '$serverUrl/upload', {}, {name: 'x'}),
+            throwsA(isA<ArgumentError>()),
+          );
         }
+        expect(requests, equals(0));
       },
     );
 
@@ -4478,30 +4192,19 @@ void main() {
       tags: ['misc096'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {'title': 'hello'},
-          );
-          expect(
-            body,
-            contains('content-disposition: form-data; name="title"'),
-          );
-          expect(body, isNot(contains('content-transfer-encoding')));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'title': 'hello',
+        });
+        expect(body, contains('content-disposition: form-data; name="title"'));
+        expect(body, isNot(contains('content-transfer-encoding')));
       },
     );
 
@@ -4510,28 +4213,18 @@ void main() {
       tags: ['serializationwire039'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {
-              'image.png': Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]),
-            },
-          );
-          expect(body, contains('content-type: image/png'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'image.png': Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]),
+        });
+        expect(body, contains('content-type: image/png'));
       },
     );
 
@@ -4540,29 +4233,19 @@ void main() {
       tags: ['serializationwire047'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {
-              'caption': 'hello',
-              'avatar.png': Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]),
-            },
-          );
-          expect(body, contains('content-type: image/png'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'caption': 'hello',
+          'avatar.png': Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]),
+        });
+        expect(body, contains('content-type: image/png'));
       },
     );
 
@@ -4571,28 +4254,18 @@ void main() {
       tags: ['serializationwire038'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {
-              'doc.pdf': Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
-            },
-          );
-          expect(body, contains('content-type: application/pdf'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'doc.pdf': Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
+        });
+        expect(body, contains('content-type: application/pdf'));
       },
     );
 
@@ -4601,28 +4274,18 @@ void main() {
       tags: ['serializationwire040'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {
-              'blob': Uint8List.fromList([0x00, 0x01, 0x02]),
-            },
-          );
-          expect(body, contains('content-type: application/octet-stream'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'blob': Uint8List.fromList([0x00, 0x01, 0x02]),
+        });
+        expect(body, contains('content-type: application/octet-stream'));
       },
     );
 
@@ -4631,28 +4294,18 @@ void main() {
       tags: ['serializationwire056'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {
-              'blob.unknownext': Uint8List.fromList([0x00, 0x01, 0x02]),
-            },
-          );
-          expect(body, contains('content-type: application/octet-stream'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'blob.unknownext': Uint8List.fromList([0x00, 0x01, 0x02]),
+        });
+        expect(body, contains('content-type: application/octet-stream'));
       },
     );
 
@@ -4661,26 +4314,18 @@ void main() {
       tags: ['serializationwire037'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {'notes.txt': Uint8List.fromList(utf8.encode('hello'))},
-          );
-          expect(body, contains('content-type: text/plain'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'notes.txt': Uint8List.fromList(utf8.encode('hello')),
+        });
+        expect(body, contains('content-type: text/plain'));
       },
     );
 
@@ -4689,28 +4334,18 @@ void main() {
       tags: ['serializationwire036'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {
-              'PHOTO.PNG': Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]),
-            },
-          );
-          expect(body, contains('content-type: image/png'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'PHOTO.PNG': Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]),
+        });
+        expect(body, contains('content-type: image/png'));
       },
     );
 
@@ -4719,32 +4354,22 @@ void main() {
       tags: ['serializationwire045'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1Raw(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {
-              'meta': <String, Object?>{
-                'created_at': DateTime.utc(2024, 1, 15, 14, 30, 45),
-              },
-            },
-          );
-          expect(body, contains('"created_at"'));
-          expect(body, contains('2024-01-15T14:30:45'));
-          expect(body, isNot(contains('"createdAt"')));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'meta': <String, Object?>{
+            'created_at': DateTime.utc(2024, 1, 15, 14, 30, 45),
+          },
+        });
+        expect(body, contains('"created_at"'));
+        expect(body, contains('2024-01-15T14:30:45'));
+        expect(body, isNot(contains('"createdAt"')));
       },
     );
 
@@ -4753,29 +4378,21 @@ void main() {
       tags: ['serializationwire046'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {'nombre_ñ': 'x'},
-          );
-          expect(
-            body,
-            contains(latin1.decode(utf8.encode('nombre_ñ')).toLowerCase()),
-          );
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'nombre_ñ': 'x',
+        });
+        expect(
+          body,
+          contains(latin1.decode(utf8.encode('nombre_ñ')).toLowerCase()),
+        );
       },
     );
 
@@ -4784,37 +4401,27 @@ void main() {
       tags: ['misc097'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {
-              'tags': ['alpha', 'beta', 'gamma'],
-              'counts': [7, true],
-            },
-          );
-          expect(RegExp('name="tags"').allMatches(body), hasLength(3));
-          expect(body, contains('\r\n\r\nalpha\r\n'));
-          expect(body, contains('\r\n\r\nbeta\r\n'));
-          expect(body, contains('\r\n\r\ngamma\r\n'));
-          expect(body.indexOf('alpha'), lessThan(body.indexOf('beta')));
-          expect(body.indexOf('beta'), lessThan(body.indexOf('gamma')));
-          expect(RegExp('name="counts"').allMatches(body), hasLength(2));
-          expect(body, contains('\r\n\r\n7\r\n'));
-          expect(body, contains('\r\n\r\ntrue\r\n'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'tags': ['alpha', 'beta', 'gamma'],
+          'counts': [7, true],
+        });
+        expect(RegExp('name="tags"').allMatches(body), hasLength(3));
+        expect(body, contains('\r\n\r\nalpha\r\n'));
+        expect(body, contains('\r\n\r\nbeta\r\n'));
+        expect(body, contains('\r\n\r\ngamma\r\n'));
+        expect(body.indexOf('alpha'), lessThan(body.indexOf('beta')));
+        expect(body.indexOf('beta'), lessThan(body.indexOf('gamma')));
+        expect(RegExp('name="counts"').allMatches(body), hasLength(2));
+        expect(body, contains('\r\n\r\n7\r\n'));
+        expect(body, contains('\r\n\r\ntrue\r\n'));
       },
     );
 
@@ -4823,33 +4430,23 @@ void main() {
       tags: ['serialization060'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {
-              'metadata': {'caption': 'x'},
-            },
-          );
-          expect(
-            body.toLowerCase(),
-            contains('content-type: application/json\r\n'),
-          );
-          expect(body.toLowerCase(), isNot(contains('charset')));
-          expect(body, contains('\r\n\r\n{"caption":"x"}\r\n'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'metadata': {'caption': 'x'},
+        });
+        expect(
+          body.toLowerCase(),
+          contains('content-type: application/json\r\n'),
+        );
+        expect(body.toLowerCase(), isNot(contains('charset')));
+        expect(body, contains('\r\n\r\n{"caption":"x"}\r\n'));
       },
     );
 
@@ -4884,51 +4481,41 @@ void main() {
       tags: ['serializationwire048'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {
-              'flag': true,
-              'count': 3,
-              'at': DateTime.utc(2024, 1, 15, 10, 30),
-              'shade': Swatch.red,
-              'meta': {'k': 'v'},
-            },
-          );
-          final lower = body.toLowerCase();
-          for (final part in [
-            ('flag', 'true'),
-            ('count', '3'),
-            ('at', '2024-01-15t10:30:00.000+00:00'),
-            ('shade', 'red'),
-          ]) {
-            expect(
-              lower,
-              contains(
-                'content-disposition: form-data; name="${part.$1}"'
-                '\r\n\r\n${part.$2}\r\n',
-              ),
-              reason: '${part.$1} must be a text part, got: $body',
-            );
-          }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'flag': true,
+          'count': 3,
+          'at': DateTime.utc(2024, 1, 15, 10, 30),
+          'shade': Swatch.red,
+          'meta': {'k': 'v'},
+        });
+        final lower = body.toLowerCase();
+        for (final part in [
+          ('flag', 'true'),
+          ('count', '3'),
+          ('at', '2024-01-15t10:30:00.000+00:00'),
+          ('shade', 'red'),
+        ]) {
           expect(
-            RegExp('content-type: application/json').allMatches(lower),
-            hasLength(1),
+            lower,
+            contains(
+              'content-disposition: form-data; name="${part.$1}"'
+              '\r\n\r\n${part.$2}\r\n',
+            ),
+            reason: '${part.$1} must be a text part, got: $body',
           );
-        } finally {
-          await server.close();
         }
+        expect(
+          RegExp('content-type: application/json').allMatches(lower),
+          hasLength(1),
+        );
       },
     );
 
@@ -4937,27 +4524,19 @@ void main() {
       tags: ['langdart043'],
       () async {
         String body = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           body = await readBodyAsLatin1(request);
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://127.0.0.1:${server.port}/upload',
-            {},
-            {'note': 'hello'},
-          );
-          expect(RegExp('name="note"').allMatches(body), hasLength(1));
-          expect(body, contains('\r\n\r\nhello\r\n'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {}, {
+          'note': 'hello',
+        });
+        expect(RegExp('name="note"').allMatches(body), hasLength(1));
+        expect(body, contains('\r\n\r\nhello\r\n'));
       },
     );
 
@@ -5234,25 +4813,17 @@ void main() {
       tags: ['transport045'],
       () async {
         List<String>? received;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           received = request.headers['accept-encoding'];
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          await DefaultApiClient().sendRequest(
-            'GET',
-            'http://localhost:${server.port}/test',
-            {'accept-encoding': 'identity'},
-            null,
-          );
-          expect(received, equals(['identity']));
-        } finally {
-          await server.close();
-        }
+        await DefaultApiClient().sendRequest('GET', '$serverUrl/test', {
+          'accept-encoding': 'identity',
+        }, null);
+        expect(received, equals(['identity']));
       },
     );
 
@@ -5260,8 +4831,7 @@ void main() {
       'a decoded body drops the Content-Encoding and Content-Length headers',
       tags: ['transport027'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('Content-Encoding', 'gzip')
@@ -5269,19 +4839,15 @@ void main() {
             ..close();
         });
 
-        try {
-          final resp = await DefaultApiClient().sendRequest(
-            'GET',
-            'http://localhost:${server.port}/gzip',
-            {},
-            null,
-          );
-          expect(resp.body, equals('{"ok":true}'));
-          expect(resp.headers.value('content-encoding'), isNull);
-          expect(resp.headers.value('content-length'), isNull);
-        } finally {
-          await server.close();
-        }
+        final resp = await DefaultApiClient().sendRequest(
+          'GET',
+          '$serverUrl/gzip',
+          {},
+          null,
+        );
+        expect(resp.body, equals('{"ok":true}'));
+        expect(resp.headers.value('content-encoding'), isNull);
+        expect(resp.headers.value('content-length'), isNull);
       },
     );
   });
@@ -5798,31 +5364,26 @@ void main() {
       'a client built with default configuration or only a timeout completes a request',
       tags: ['transport082'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..write('ok')
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient(
-            transportOptions: TransportOptionsBuilder().timeout(5000).build(),
-          );
-          final response = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/ok',
-            {},
-            null,
-          );
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder().timeout(5000).build(),
+        );
+        final response = await client.sendRequest(
+          'GET',
+          '$serverUrl/ok',
+          {},
+          null,
+        );
 
-          expect(response.statusCode, equals(200));
-          expect(response.body, equals('ok'));
-          client.close();
-        } finally {
-          await server.close();
-        }
+        expect(response.statusCode, equals(200));
+        expect(response.body, equals('ok'));
+        client.close();
       },
     );
 
@@ -5865,12 +5426,13 @@ void main() {
       'a transport failure message never shows the query string of the request URL',
       tags: ['errors078'],
       () async {
+        final url = await refusedUrl();
         final client = DefaultApiClient();
         Object? failure;
         try {
           await client.sendRequest(
             'GET',
-            'http://127.0.0.1:1/items?token=secretvalue',
+            '$url/items?token=secretvalue',
             {},
             null,
           );
@@ -6142,19 +5704,12 @@ void main() {
       'a cancellation or deadline set by the caller surfaces as the callers own error',
       tags: ['misc029'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {});
-        addTearDown(() => server.close(force: true));
+        final serverUrl = await mount((request) {});
         final client = DefaultApiClient();
 
         await expectLater(
           client
-              .sendRequest(
-                'GET',
-                'http://localhost:${server.port}/hang',
-                {},
-                null,
-              )
+              .sendRequest('GET', '$serverUrl/hang', {}, null)
               .timeout(const Duration(milliseconds: 50)),
           throwsA(isA<TimeoutException>()),
         );
@@ -6381,27 +5936,17 @@ void main() {
         );
 
         // The engine must not write a header of its own either.
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         final received = <String?>[];
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           received.add(request.headers.value('user-agent'));
           request.response.close();
         });
-        try {
-          final real = DefaultApiClient(
-            transportOptions: TransportOptionsBuilder().userAgent(null).build(),
-          );
-          await real.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/a',
-            {},
-            null,
-          );
-          real.close();
-          expect(received, equals([null]));
-        } finally {
-          await server.close(force: true);
-        }
+        final real = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder().userAgent(null).build(),
+        );
+        await real.sendRequest('GET', '$serverUrl/a', {}, null);
+        real.close();
+        expect(received, equals([null]));
       },
     );
 
@@ -6419,8 +5964,7 @@ void main() {
           'no-such-charset': 'café',
           'utf-16': 'hi',
         };
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           final charset = request.uri.path.substring(1);
           request.response
             ..statusCode = 200
@@ -6429,19 +5973,15 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          for (final charset in cases.keys) {
-            final resp = await client.sendRequest(
-              'GET',
-              'http://127.0.0.1:${server.port}/$charset',
-              {},
-              null,
-            );
-            expect(resp.body, equals(expected[charset]), reason: charset);
-          }
-        } finally {
-          await server.close(force: true);
+        final client = DefaultApiClient();
+        for (final charset in cases.keys) {
+          final resp = await client.sendRequest(
+            'GET',
+            '$serverUrl/$charset',
+            {},
+            null,
+          );
+          expect(resp.body, equals(expected[charset]), reason: charset);
         }
       },
     );
@@ -6640,9 +6180,7 @@ void main() {
       tags: ['misc296'],
       () async {
         var hits = 0;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(() => server.close(force: true));
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           hits++;
           request.response
             ..statusCode = 503
@@ -6651,7 +6189,7 @@ void main() {
 
         final api = _NoWaitRetryApi(
           DefaultApiClient(transportOptions: TransportOptionsBuilder().build()),
-          'http://127.0.0.1:${server.port}',
+          serverUrl,
         );
         await expectLater(
           api.invokeApi(method: 'GET', path: '/flaky'),
@@ -6724,8 +6262,7 @@ void main() {
       'a response declared as bytes or string is returned unchanged whatever its content type',
       tags: ['serialization128'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('Content-Type', 'application/json')
@@ -6733,17 +6270,13 @@ void main() {
             ..close();
         });
 
-        try {
-          final resp = await DefaultApiClient().sendRequest(
-            'GET',
-            'http://127.0.0.1:${server.port}/raw',
-            {},
-            null,
-          );
-          expect(resp.body, equals('{"a":1}'));
-        } finally {
-          await server.close(force: true);
-        }
+        final resp = await DefaultApiClient().sendRequest(
+          'GET',
+          '$serverUrl/raw',
+          {},
+          null,
+        );
+        expect(resp.body, equals('{"a":1}'));
       },
     );
 
@@ -6751,30 +6284,25 @@ void main() {
       'a request that exceeds its timeout fails with the network timeout error within the budget',
       tags: ['transport086'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           await Future<void>.delayed(const Duration(seconds: 5));
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final stopwatch = Stopwatch()..start();
-          await expectLater(
-            DefaultApiClient().sendRequest(
-              'GET',
-              'http://127.0.0.1:${server.port}/slow',
-              {},
-              null,
-              timeout: 200,
-            ),
-            throwsA(isA<NetworkTimeoutException>()),
-          );
-          expect(stopwatch.elapsed, lessThan(const Duration(seconds: 4)));
-        } finally {
-          await server.close(force: true);
-        }
+        final stopwatch = Stopwatch()..start();
+        await expectLater(
+          DefaultApiClient().sendRequest(
+            'GET',
+            '$serverUrl/slow',
+            {},
+            null,
+            timeout: 200,
+          ),
+          throwsA(isA<NetworkTimeoutException>()),
+        );
+        expect(stopwatch.elapsed, lessThan(const Duration(seconds: 4)));
       },
     );
 
@@ -6782,16 +6310,9 @@ void main() {
       'a connection that cannot be established raises the SDKs network error',
       tags: ['transport087'],
       () async {
-        final probe = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-        final port = probe.port;
-        await probe.close();
+        final url = await refusedUrl();
         await expectLater(
-          DefaultApiClient().sendRequest(
-            'GET',
-            'http://127.0.0.1:$port/unreachable',
-            {},
-            null,
-          ),
+          DefaultApiClient().sendRequest('GET', '$url/unreachable', {}, null),
           throwsA(isA<NetworkException>()),
         );
       },
@@ -6839,8 +6360,7 @@ void main() {
       tags: ['transport068'],
       () async {
         var hits = 0;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           hits++;
           request.response
             ..statusCode = 200
@@ -6851,7 +6371,7 @@ void main() {
           final error = await client
               .sendRequest(
                 'GET',
-                'http://127.0.0.1:${server.port}/never',
+                '$serverUrl/never',
                 {},
                 null,
                 cancellationToken: CancellationToken()..cancel(),
@@ -6862,7 +6382,6 @@ void main() {
           expect(hits, equals(0));
         } finally {
           client.close();
-          await server.close(force: true);
         }
       },
     );
@@ -6999,7 +6518,7 @@ void main() {
         );
         try {
           final outcome = client
-              .sendRequest('GET', 'http://127.0.0.1:9/slow', {}, null)
+              .sendRequest('GET', 'http://api.invalid/slow', {}, null)
               .then<Object?>((_) => null, onError: (Object e) => e);
           await transport.sent;
           transport.cancelPending();
@@ -7020,8 +6539,7 @@ void main() {
       'a response body that is validly gzip encoded is decoded before it is returned',
       tags: ['transport088'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('Content-Encoding', 'gzip')
@@ -7029,17 +6547,13 @@ void main() {
             ..close();
         });
 
-        try {
-          final resp = await DefaultApiClient().sendRequest(
-            'GET',
-            'http://127.0.0.1:${server.port}/gzip',
-            {},
-            null,
-          );
-          expect(resp.body, equals('hello'));
-        } finally {
-          await server.close(force: true);
-        }
+        final resp = await DefaultApiClient().sendRequest(
+          'GET',
+          '$serverUrl/gzip',
+          {},
+          null,
+        );
+        expect(resp.body, equals('hello'));
       },
     );
 
@@ -7047,8 +6561,7 @@ void main() {
       'a response whose Content-Encoding does not match its body raises the API error not a crash',
       tags: ['transport089'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('Content-Encoding', 'gzip')
@@ -7056,19 +6569,15 @@ void main() {
             ..close();
         });
 
-        try {
-          await expectLater(
-            DefaultApiClient().sendRequest(
-              'GET',
-              'http://127.0.0.1:${server.port}/mismatch',
-              {},
-              null,
-            ),
-            throwsA(isA<ApiException>()),
-          );
-        } finally {
-          await server.close(force: true);
-        }
+        await expectLater(
+          DefaultApiClient().sendRequest(
+            'GET',
+            '$serverUrl/mismatch',
+            {},
+            null,
+          ),
+          throwsA(isA<ApiException>()),
+        );
       },
     );
 
@@ -7076,8 +6585,7 @@ void main() {
       'response headers repeated on the wire are returned with every value present',
       tags: ['transport090'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.noFolding('X-Multi')
@@ -7086,17 +6594,13 @@ void main() {
             ..close();
         });
 
-        try {
-          final resp = await DefaultApiClient().sendRequest(
-            'GET',
-            'http://127.0.0.1:${server.port}/multi',
-            {},
-            null,
-          );
-          expect(resp.headers.values('x-multi'), equals(['first', 'second']));
-        } finally {
-          await server.close(force: true);
-        }
+        final resp = await DefaultApiClient().sendRequest(
+          'GET',
+          '$serverUrl/multi',
+          {},
+          null,
+        );
+        expect(resp.headers.values('x-multi'), equals(['first', 'second']));
       },
     );
 
@@ -7431,27 +6935,17 @@ void main() {
       tags: ['headers810'],
       () async {
         final lengths = <String?>[];
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           lengths.add(request.headers.value('content-length'));
           request.response
             ..statusCode = 204
             ..close();
         });
-        try {
-          final client = DefaultApiClient();
-          for (final method in ['GET', 'DELETE', 'POST']) {
-            await client.sendRequest(
-              method,
-              'http://127.0.0.1:${server.port}/items',
-              {},
-              null,
-            );
-          }
-          expect(lengths, equals([null, null, '0']));
-        } finally {
-          await server.close();
+        final client = DefaultApiClient();
+        for (final method in ['GET', 'DELETE', 'POST']) {
+          await client.sendRequest(method, '$serverUrl/items', {}, null);
         }
+        expect(lengths, equals([null, null, '0']));
       },
     );
 
@@ -8584,29 +8078,23 @@ void main() {
   });
 
   group('DefaultApiClient maxResponseBytes', () {
-    Future<HttpServer> serving(
-      List<int> body, {
-      String? contentEncoding,
-    }) async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
-        request.response.statusCode = 200;
-        request.response.headers.contentType = ContentType.binary;
-        if (contentEncoding != null) {
-          request.response.headers.set('Content-Encoding', contentEncoding);
-        }
-        request.response
-          ..add(body)
-          ..close();
-      });
-      return server;
-    }
+    Future<String> serving(List<int> body, {String? contentEncoding}) =>
+        mount((request) {
+          request.response.statusCode = 200;
+          request.response.headers.contentType = ContentType.binary;
+          if (contentEncoding != null) {
+            request.response.headers.set('Content-Encoding', contentEncoding);
+          }
+          request.response
+            ..add(body)
+            ..close();
+        });
 
     test(
       'with a response size limit a larger buffered body fails with the too large error',
       tags: ['transport095'],
       () async {
-        final server = await serving(List<int>.filled(4096, 0x61));
+        final serverUrl = await serving(List<int>.filled(4096, 0x61));
         final limited = DefaultApiClient(
           transportOptions: TransportOptionsBuilder()
               .maxResponseBytes(1024)
@@ -8618,12 +8106,7 @@ void main() {
         );
         try {
           await expectLater(
-            limited.sendRequest(
-              'GET',
-              'http://127.0.0.1:${server.port}/payload',
-              {},
-              null,
-            ),
+            limited.sendRequest('GET', '$serverUrl/payload', {}, null),
             throwsA(
               isA<ResponseTooLargeException>()
                   .having(
@@ -8638,7 +8121,7 @@ void main() {
           );
           final response = await unlimited.sendRequest(
             'GET',
-            'http://127.0.0.1:${server.port}/payload',
+            '$serverUrl/payload',
             {},
             null,
           );
@@ -8647,7 +8130,6 @@ void main() {
         } finally {
           limited.close();
           unlimited.close();
-          await server.close(force: true);
         }
       },
     );
@@ -8658,7 +8140,7 @@ void main() {
       () async {
         final compressed = gzip.encode(List<int>.filled(100000, 0));
         expect(compressed.length, lessThan(1024));
-        final server = await serving(compressed, contentEncoding: 'gzip');
+        final serverUrl = await serving(compressed, contentEncoding: 'gzip');
         final client = DefaultApiClient(
           transportOptions: TransportOptionsBuilder()
               .maxResponseBytes(1024)
@@ -8667,12 +8149,7 @@ void main() {
         );
         try {
           await expectLater(
-            client.sendRequest(
-              'GET',
-              'http://127.0.0.1:${server.port}/payload',
-              {},
-              null,
-            ),
+            client.sendRequest('GET', '$serverUrl/payload', {}, null),
             throwsA(
               isA<ResponseTooLargeException>()
                   .having(
@@ -8686,7 +8163,6 @@ void main() {
           );
         } finally {
           client.close();
-          await server.close(force: true);
         }
       },
     );
