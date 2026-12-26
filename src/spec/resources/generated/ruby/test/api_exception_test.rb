@@ -526,7 +526,7 @@ describe Petstore::Client::Errors::ApiException do
   it 'an error body that starts with a BOM is parsed' do
     err = Petstore::Client::Errors::ApiException.from_response(400, {}, "\uFEFF{\"code\":7}")
 
-    _(err.error_body).must_equal('code' => 7)
+    _(err.error_body).must_equal({ 'code' => 7 })
   end
 
   # bhv: errors005

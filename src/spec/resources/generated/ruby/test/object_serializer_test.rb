@@ -1202,7 +1202,7 @@ describe Petstore::Client::ObjectSerializer do
     it 'a writeOnly property is serialized' do
       account = Petstore::Client::Models::Account.new(username: 'ann', password: Petstore::Client::SecretString.new('hunter2'))
       _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(account))).must_equal(
-        'username' => 'ann', 'password' => 'hunter2'
+        { 'username' => 'ann', 'password' => 'hunter2' }
       )
     end
 
@@ -1231,7 +1231,7 @@ describe Petstore::Client::ObjectSerializer do
     it 'a readOnly or writeOnly property has no wire effect and is read and written like others' do
       account = Petstore::Client::Models::Account.new(id: 7, username: 'ann', password: Petstore::Client::SecretString.new('hunter2'))
       _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(account))).must_equal(
-        'id' => 7, 'username' => 'ann', 'password' => 'hunter2'
+        { 'id' => 7, 'username' => 'ann', 'password' => 'hunter2' }
       )
       decoded = Petstore::Client::ObjectSerializer.deserialize('{"id":7,"username":"ann","password":"x"}', 'Account')
       _([decoded.id, decoded.password.expose]).must_equal([7, 'x'])
@@ -1385,7 +1385,7 @@ describe Petstore::Client::ObjectSerializer do
     # bhv: serializationobject202
     it 'a null field is omitted on serialize while non null fields are kept' do
       item = Petstore::Client::Models::StockItem.new(priority: 1, availability: nil)
-      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(item))).must_equal('priority' => 1)
+      _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(item))).must_equal({ 'priority' => 1 })
     end
 
     # bhv: serializationobject183
@@ -2014,7 +2014,7 @@ describe Petstore::Client::ObjectSerializer do
     it 'additional property re serializes at the top level not nested' do
       json = '{"createdAt":"2024-01-01T00:00:00Z","note":"x","owner":"ann"}'
       meta = Petstore::Client::ObjectSerializer.deserialize(json, 'Metadata')
-      _(meta.additional_properties).must_equal('note' => 'x', 'owner' => 'ann')
+      _(meta.additional_properties).must_equal({ 'note' => 'x', 'owner' => 'ann' })
       written = JSON.parse(Petstore::Client::ObjectSerializer.serialize(meta))
       _(written['note']).must_equal('x')
       _(written['owner']).must_equal('ann')
@@ -2027,7 +2027,7 @@ describe Petstore::Client::ObjectSerializer do
       _(JSON.parse(wire)['region']).must_equal('eu')
       _(JSON.parse(wire)).wont_include('additional_properties')
       again = Petstore::Client::ObjectSerializer.deserialize(wire, 'Metadata')
-      _(again.additional_properties).must_equal('region' => 'eu')
+      _(again.additional_properties).must_equal({ 'region' => 'eu' })
     end
   end
 
@@ -3294,7 +3294,7 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
     nested = '[' * 2000
     json = %({"a":"#{nested}"})
 
-    _(Petstore::Client::ObjectSerializer.deserialize(json, 'Object')).must_equal(a: nested)
+    _(Petstore::Client::ObjectSerializer.deserialize(json, 'Object')).must_equal({ a: nested })
   end
 
   # bhv: serialization025
@@ -3304,12 +3304,12 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
 
     _(items.first).must_be_kind_of(Petstore::Client::Models::TestFormatModel)
     _(items.first.note).must_equal('x')
-    _(by_key).must_equal('a' => 'on-hold')
+    _(by_key).must_equal({ 'a' => 'on-hold' })
   end
 
   # bhv: serialization026
   it 'a JSON object decodes to a map of its typed values and an empty object to an empty map' do
-    _(Petstore::Client::ObjectSerializer.deserialize('{"b":2,"a":1}', 'Hash<String, Integer>')).must_equal('a' => 1, 'b' => 2)
+    _(Petstore::Client::ObjectSerializer.deserialize('{"b":2,"a":1}', 'Hash<String, Integer>')).must_equal({ 'a' => 1, 'b' => 2 })
     _(Petstore::Client::ObjectSerializer.deserialize('{}', 'Hash<String, Integer>')).must_equal({})
   end
 
@@ -3510,21 +3510,21 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
   it 'a wire key named additional properties is kept as an extra rather than clashing with them' do
     meta = Petstore::Client::ObjectSerializer.deserialize('{"createdAt":"2024-01-01T00:00:00Z","additional_properties":"x"}', 'Metadata')
 
-    _(meta.additional_properties).must_equal('additional_properties' => 'x')
+    _(meta.additional_properties).must_equal({ 'additional_properties' => 'x' })
   end
 
   # bhv: misc288
   it 'a snake case input key at the top level of an object is captured as an undeclared extra' do
     meta = Petstore::Client::ObjectSerializer.deserialize('{"createdAt":"2024-01-01T00:00:00Z","created_at":"x"}', 'Metadata')
 
-    _(meta.additional_properties).must_equal('created_at' => 'x')
+    _(meta.additional_properties).must_equal({ 'created_at' => 'x' })
   end
 
   # bhv: misc289
   it 'a snake case input key inside a list element is captured as an undeclared extra' do
     items = Petstore::Client::ObjectSerializer.deserialize('[{"createdAt":"2024-01-01T00:00:00Z","created_at":"x"}]', 'Array<Metadata>')
 
-    _(items.first.additional_properties).must_equal('created_at' => 'x')
+    _(items.first.additional_properties).must_equal({ 'created_at' => 'x' })
   end
 
   # bhv: misc290
@@ -3533,7 +3533,7 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
     wire = Petstore::Client::ObjectSerializer.serialize(Petstore::Client::ObjectSerializer.deserialize(json, 'Freeform'))
     again = Petstore::Client::ObjectSerializer.deserialize(wire, 'Freeform')
 
-    _(again.additional_properties).must_equal('extra' => { 'k' => { 'n' => 1 } })
+    _(again.additional_properties).must_equal({ 'extra' => { 'k' => { 'n' => 1 } } })
   end
 
   # bhv: misc234
@@ -3541,7 +3541,7 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
     items = Petstore::Client::ObjectSerializer.deserialize('[{"createdAt":"2024-01-01T00:00:00Z","extra":"y"}]', 'Array<Metadata>')
     again = Petstore::Client::ObjectSerializer.deserialize(Petstore::Client::ObjectSerializer.serialize(items), 'Array<Metadata>')
 
-    _(again.first.additional_properties).must_equal('extra' => 'y')
+    _(again.first.additional_properties).must_equal({ 'extra' => 'y' })
   end
 
   # bhv: misc235
@@ -3570,7 +3570,7 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
   it 'a time of day in a plain object is serialized as a JSON string' do
     json = JSON.parse(Petstore::Client::ObjectSerializer.serialize({ 'at' => Tod::TimeOfDay.new(10, 20, 30) }))
 
-    _(json).must_equal('at' => '10:20:30')
+    _(json).must_equal({ 'at' => '10:20:30' })
   end
 
   # bhv: misc246
@@ -3596,7 +3596,7 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
   it 'a free form object field keeps its object and integer entries through a JSON round trip' do
     model = Petstore::Client::ObjectSerializer.deserialize('{"label":"x","nested":{"a":1},"count":2}', 'Object')
 
-    _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(model))).must_equal('label' => 'x', 'nested' => { 'a' => 1 }, 'count' => 2)
+    _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(model))).must_equal({ 'label' => 'x', 'nested' => { 'a' => 1 }, 'count' => 2 })
   end
 
   # bhv: misc251
@@ -3617,7 +3617,7 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
   it 'undeclared keys are kept as additional properties on every nested model read from the wire' do
     items = Petstore::Client::ObjectSerializer.deserialize('[{"customField":"a"}]', 'Array<Metadata>')
 
-    _(items.first.additional_properties).must_equal('customField' => 'a')
+    _(items.first.additional_properties).must_equal({ 'customField' => 'a' })
   end
 
   # bhv: serialization053
@@ -3630,7 +3630,7 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
 
   # bhv: serialization054
   it 'a free form value keeps its JSON type so a string stays a string and a null stays null' do
-    _(Petstore::Client::ObjectSerializer.deserialize('{"a":"x","b":null}', 'Object')).must_equal(a: 'x', b: nil)
+    _(Petstore::Client::ObjectSerializer.deserialize('{"a":"x","b":null}', 'Object')).must_equal({ a: 'x', b: nil })
   end
 
   # bhv: serialization042
@@ -3653,7 +3653,7 @@ describe Petstore::Client::ObjectSerializer, 'schema defaults, nullable values, 
   it 'a field the caller leaves unset is written with its schema default value' do
     model = Petstore::Client::Models::TestDefaultsModel.new({})
 
-    _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(model))).must_equal('retries' => 3, 'mode' => 'medium')
+    _(JSON.parse(Petstore::Client::ObjectSerializer.serialize(model))).must_equal({ 'retries' => 3, 'mode' => 'medium' })
   end
 
   # bhv: langruby064

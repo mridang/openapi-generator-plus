@@ -224,10 +224,12 @@ describe TelemetryCallHook do
 
     span = telemetry.spans.first
     _(span.attributes).must_equal(
-      'http.request.method' => 'GET',
-      'url.template' => '/items/{id}',
-      'server.address' => 'api.example.com',
-      'http.response.status_code' => 200
+      {
+        'http.request.method' => 'GET',
+        'url.template' => '/items/{id}',
+        'server.address' => 'api.example.com',
+        'http.response.status_code' => 200
+      }
     )
     _(span.status.code).must_equal OpenTelemetry::Trace::Status::UNSET
   end
