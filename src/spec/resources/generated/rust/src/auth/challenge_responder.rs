@@ -28,7 +28,10 @@ use crate::errors::{Error, SharedError};
 /// client that posts forms to the authorization server over the transport of the SDK.
 /// The credentials it returns are sent with the call once more and kept for later calls;
 /// `Ok(None)` leaves the caller the error of the API. An error it returns ends the call
-/// and reaches the caller. It must not use the client it answers for.
+/// and reaches the caller. Return the authenticator itself to say that its own credentials
+/// are good again. The callback must not use the client it answers for: a refused call that
+/// it awaits there gets the error of the API, and one that it spawns as a task waits for the
+/// callback to end.
 ///
 /// The refused call awaits the returned future, and so do the other calls that meet the
 /// same challenge. Dropping that call drops the future too, and the next call that waits
@@ -100,6 +103,12 @@ struct State {
     answers: HashMap<Asked, Answer>,
     /* How often the callback was set, which tells a run of an earlier callback. */
     version: u64,
+}
+
+tokio::task_local! {
+    /// The responders whose callback the current code is part of, by their address. A task
+    /// that a callback spawns does not have it.
+    static RUNNING_HERE: Vec<usize>;
 }
 
 /// The challenge callback of an authenticator and the credentials it gave. An internal
@@ -189,6 +198,14 @@ impl ChallengeResponder {
         runs_when_sent: u64,
     ) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
         let asked = Asked::of(&challenge);
+        let address = self as *const Self as usize;
+        let mut running_here = RUNNING_HERE.try_with(Vec::clone).unwrap_or_default();
+        /* Without a callback there is nothing to wait for, and a call that the callback makes
+         * itself, with the client it answers for, cannot wait for the end of the callback. */
+        if !self.is_active() || running_here.contains(&address) {
+            return Ok(false);
+        }
+        running_here.push(address);
         let _one_run = self.running.lock().await;
         let (callback, version) = {
             let state = self.state();
@@ -208,10 +225,10 @@ impl ChallengeResponder {
             };
             (callback, state.version)
         };
-        let answer = match callback(challenge, call, auth_server)
-            .await
-            .map_err(Error::from)
-        {
+        let run = RUNNING_HERE.scope(running_here, async move {
+            callback(challenge, call, auth_server).await
+        });
+        let answer = match run.await.map_err(Error::from) {
             Ok(answer) => Ok(answer),
             /* A cancelled run answers nothing for the other calls. */
             Err(Error::Other(error)) if error.is::<CancelledException>() => return Err(error),
@@ -219,28 +236,33 @@ impl ChallengeResponder {
         };
         let outcome = answer.as_ref().map(Option::is_some).map_err(Arc::clone);
         let mut state = self.state();
-        if state.version == version {
-            if let Ok(Some(given)) = answer {
-                /* The authenticator the callback is set on, or a view of it, sends its own. */
-                let is_owner = given
-                    .challenge_responder()
-                    .is_some_and(|responder| std::ptr::eq(responder.as_ref(), self));
-                state.given = (!is_owner).then_some(given);
-            }
-            /* A server that names a new scope on every call must not make this grow. */
-            if state.answers.len() >= 16 {
-                state.answers.clear();
-            }
-            state.runs += 1;
-            let run = state.runs;
-            state.answers.insert(
-                asked,
-                Answer {
-                    run,
-                    outcome: outcome.clone(),
-                },
-            );
+        if state.version != version {
+            /* A callback that was replaced meanwhile gives nothing. */
+            drop(state);
+            return outcome
+                .map(|_| false)
+                .map_err(|error| SharedError::hand_out(&error));
         }
+        if let Ok(Some(given)) = answer {
+            /* The authenticator the callback is set on, or a view of it, sends its own. */
+            let is_owner = given
+                .challenge_responder()
+                .is_some_and(|responder| std::ptr::eq(responder.as_ref(), self));
+            state.given = (!is_owner).then_some(given);
+        }
+        /* A server that names a new scope on every call must not make this grow. */
+        if state.answers.len() >= 16 {
+            state.answers.clear();
+        }
+        state.runs += 1;
+        let run = state.runs;
+        state.answers.insert(
+            asked,
+            Answer {
+                run,
+                outcome: outcome.clone(),
+            },
+        );
         outcome.map_err(|error| SharedError::hand_out(&error))
     }
 }

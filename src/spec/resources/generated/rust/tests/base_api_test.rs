@@ -8911,6 +8911,7 @@ mod challenge_callback {
     struct Received {
         method: String,
         path: String,
+        query: String,
         headers: HashMap<String, String>,
         body: String,
     }
@@ -8930,9 +8931,15 @@ mod challenge_callback {
             let log = requests.clone();
             let server = RawServer::serve(move |conn| {
                 let mut line = conn.head.split(' ').map(str::to_string);
+                let (method, target) = (
+                    line.next().expect("a method"),
+                    line.next().expect("a target"),
+                );
+                let (path, query) = target.split_once('?').unwrap_or((&target, ""));
                 let received = Received {
-                    method: line.next().expect("a method"),
-                    path: line.next().expect("a path"),
+                    method,
+                    path: path.to_string(),
+                    query: query.to_string(),
                     headers: header_names_of(&conn.head),
                     body: String::from_utf8(conn.read_body()).expect("a text body"),
                 };
@@ -9285,6 +9292,30 @@ mod challenge_callback {
         first.abort();
         assert_eq!(200, second.await.expect("the second call ends"));
         assert_eq!(2, runs.load(Ordering::SeqCst));
+
+        /* A call that the callback makes with the client it answers for does not wait for itself. */
+        let server = refusing_all_but("new", 401, &[STEP_UP]);
+        let own_client = Arc::new(std::sync::OnceLock::<Client>::new());
+        let (inner, host) = (own_client.clone(), server.url(""));
+        let authenticator = bearer(&host, "old");
+        authenticator.set_challenge_callback(Some(Arc::new(
+            move |_challenge, _call, _auth_server| {
+                let (inner, answer) = (inner.clone(), given(bearer(&host, "new")));
+                Box::pin(async move {
+                    let refused = refusal_of(inner.get().expect("the client")).await;
+                    assert!(matches!(refused, Error::Unauthorized(_)), "got: {refused}");
+                    Ok(answer)
+                })
+            },
+        )));
+        assert_eq!(
+            200,
+            status_of(own_client.get_or_init(|| client_of(authenticator))).await
+        );
+        assert_eq!(
+            vec!["Bearer old", "Bearer old", "Bearer new"],
+            server.sent("/items/7")
+        );
     }
 
     #[tokio::test]
@@ -9797,5 +9828,165 @@ mod challenge_callback {
             })
             .collect();
         assert_eq!(vec!["", "Digest", "Digest", "Bearer new"], kinds);
+    }
+
+    #[tokio::test]
+    /* bhv: challenge023 */
+    async fn a_callback_that_returns_the_authenticator_itself_sends_its_own_credentials_with_the_scopes_of_the_call(
+    ) {
+        let server = ChallengingServer::start(|received| match received.path.as_str() {
+            "/token" => (200, r#"{"access_token":"issued"}"#.to_string(), Vec::new()),
+            _ => accepting(received, "restored", 401, &[STEP_UP]),
+        });
+        let host = server.url("");
+        let scopes = vec!["items:read".to_string()];
+        let authenticator = Arc::new(OAuth2ClientCredentialsAuthenticator::new(
+            &host,
+            "id",
+            "secret",
+            &server.url("/token"),
+            scopes,
+        ));
+        let runs = Arc::new(AtomicUsize::new(0));
+        let (counted, own) = (runs.clone(), Arc::downgrade(&authenticator));
+        authenticator.set_challenge_callback(Some(Arc::new(
+            move |_challenge, _call, _auth_server| {
+                counted.fetch_add(1, Ordering::SeqCst);
+                let own = own.upgrade().expect("the client holds the authenticator");
+                Box::pin(async move {
+                    /* The scope that the operation below declares. */
+                    own.restore_token(petstore::auth::oauth::OAuth2Token {
+                        access_token: SecretString::new("restored"),
+                        refresh_token: None,
+                        expires_at: None,
+                        scopes: vec!["adoptions:read".to_string()],
+                    })
+                    .await;
+                    Ok(given(own))
+                })
+            },
+        )));
+        let client = client_of(authenticator);
+        for _ in 0..2 {
+            let call = client
+                .adoptions
+                .get_adoption_with_streaming_response(uuid::Uuid::nil(), None);
+            call.await
+                .map(|_| ())
+                .expect("the restored token is accepted");
+        }
+        assert_eq!(1, runs.load(Ordering::SeqCst));
+        let sent = server.sent(&format!("/adoptions/{}", uuid::Uuid::nil()));
+        assert_eq!(
+            vec!["Bearer issued", "Bearer restored", "Bearer restored"],
+            sent
+        );
+        assert_eq!(1, server.forms("/token").len());
+    }
+
+    #[tokio::test]
+    /* bhv: challenge024 */
+    async fn new_credentials_replace_a_default_header_of_the_same_name_and_remove_the_header_of_the_old_ones(
+    ) {
+        let server = ChallengingServer::start(|received| {
+            match received.headers.get("x-api-key").map(String::as_str) {
+                Some("secret") => (200, "{}".to_string(), Vec::new()),
+                _ => (401, "{}".to_string(), vec![STEP_UP]),
+            }
+        });
+        let host = server.url("");
+        let config = ConfigurationBuilder::new()
+            .base_url(&host)
+            .default_header("X-Api-Key", "public")
+            .build();
+        let authenticator = bearer(&host, "old");
+        authenticator.set_challenge_callback(Some(Arc::new(
+            move |_challenge, _call, _auth_server| {
+                let key =
+                    ApiKeyAuthenticator::new(&host, "X-Api-Key", "secret", ApiKeyLocation::Header);
+                Box::pin(async move { Ok(given(key?)) })
+            },
+        )));
+        let api = PetApi::new(
+            Arc::new(DefaultApiClient::new(None)),
+            config,
+            Some(Arc::new(authenticator)),
+        );
+        api.delete_pet(7, None)
+            .await
+            .expect("the new key is accepted");
+        assert_eq!(
+            vec!["public", "secret"],
+            server.each("/pet/7", |received| received.headers["x-api-key"].clone())
+        );
+        assert_eq!(vec!["Bearer old", ""], server.sent("/pet/7"));
+    }
+
+    #[tokio::test]
+    /* bhv: challenge025 */
+    async fn the_replay_takes_the_headers_of_new_credentials_only_and_a_later_call_their_query_as_well(
+    ) {
+        let requests = AtomicUsize::new(0);
+        let server = ChallengingServer::start(move |_received| {
+            match requests.fetch_add(1, Ordering::SeqCst) {
+                0 => (401, "{}".to_string(), vec![STEP_UP]),
+                _ => (200, "{}".to_string(), Vec::new()),
+            }
+        });
+        let host = server.url("");
+        let key = |host: &str, key: &str| {
+            ApiKeyAuthenticator::new(host, "key", key, ApiKeyLocation::Query)
+        };
+        let authenticator = key(&host, "old").expect("a valid key");
+        authenticator.set_challenge_callback(Some(Arc::new(
+            move |_challenge, _call, _auth_server| {
+                let renewed = key(&host, "new");
+                Box::pin(async move { Ok(given(renewed?)) })
+            },
+        )));
+        let client = client_of(authenticator);
+        assert_eq!(
+            (200, 200),
+            (status_of(&client).await, status_of(&client).await)
+        );
+        assert_eq!(
+            vec!["key=old", "key=old", "key=new"],
+            server.each("/items/7", |received| received.query.clone())
+        );
+    }
+
+    #[tokio::test]
+    /* bhv: challenge026 */
+    async fn a_callback_that_is_replaced_while_it_runs_gives_nothing() {
+        /* The error of such a run still reaches the call that ran it. */
+        for fails in [false, true] {
+            let server = refusing_all_but("new", 401, &[STEP_UP]);
+            let host = server.url("");
+            let authenticator = Arc::new(bearer(&host, "old"));
+            let own = Arc::downgrade(&authenticator);
+            authenticator.set_challenge_callback(Some(Arc::new(
+                move |_challenge, _call, _auth_server| {
+                    own.upgrade()
+                        .expect("the client holds the authenticator")
+                        .set_challenge_callback(None);
+                    let answer = given(bearer(&host, "new"));
+                    Box::pin(async move {
+                        if fails {
+                            Err(SaidNo.into())
+                        } else {
+                            Ok(answer)
+                        }
+                    })
+                },
+            )));
+            let refused = refusal_of(&client_of(authenticator)).await;
+            assert_eq!(fails, refused.is::<SaidNo>(), "got: {refused}");
+            assert_eq!(
+                !fails,
+                matches!(refused, Error::Unauthorized(_)),
+                "got: {refused}"
+            );
+            assert_eq!(vec!["Bearer old"], server.sent("/items/7"));
+        }
     }
 }
