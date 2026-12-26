@@ -38,8 +38,9 @@ before the project was renamed. This is what is published and what is not:
 | Container image | `ghcr.io/mridang/openapi-generator-plus:1.10.0` | Published for `linux/amd64`. There is no `latest` tag. |
 | Jar | `codegen-plus-1.10.0.jar` on the [release page](https://github.com/mridang/kaminoid/releases/tag/v1.10.0), and `io.github.mridang:codegen-plus:1.10.0` on Maven Central | Published |
 | Container image with the new name | `ghcr.io/mridang/kaminoid` | Not published yet |
-| Native binary, which needs no Java and no Docker | The release page | Not published yet |
-| Web page and npm package `@mridang/kaminoid-wasm` | GitHub Pages and npm | Not published yet |
+| Native binary for Linux x64, which needs no Java and no Docker | The release page | Not published yet |
+| Web page | GitHub Pages | Not published yet |
+| npm package `@mridang/kaminoid` | The release page and npm | Not published yet |
 
 This page describes the `master` branch, which is newer than v1.10.0. A feature
 that v1.10.0 does not have is marked "after v1.10.0". To use such a feature,

@@ -5,7 +5,7 @@
 #   etc/native-smoke.sh <binary>         the binary that gradle nativeCompile built, compared with the JVM
 #   etc/native-smoke.sh docker <image>   the image of Dockerfile.native, compared with nothing
 #
-# SPEC names another document, WORK a folder to keep the output in.
+# SPEC names another document, WORK a folder to keep the output in, CLASSPATH_FILE another list of the jars for the JVM.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -51,7 +51,7 @@ if [ "$1" != docker ]; then
   separator=:
   [ "${OS:-}" != Windows_NT ] || separator=';'
   # The jars nativeCompile put into the binary, the JavaScript engine included.
-  classpath="$(tr '\n' "$separator" < build/native/classpath.txt)"
+  classpath="$(tr '\n' "$separator" < "${CLASSPATH_FILE:-build/native/classpath.txt}")"
   generate jvm "${JAVA_HOME:?}/bin/java" -cp "$classpath" io.github.mridang.codegen.Main
 fi
 [ "$failed" -eq 0 ] || exit 1

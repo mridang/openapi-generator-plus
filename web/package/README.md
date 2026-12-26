@@ -1,9 +1,9 @@
-# @mridang/kaminoid-wasm
+# @mridang/kaminoid
 
 [kaminoid](https://github.com/mridang/kaminoid) as WebAssembly. It generates client SDKs from an OpenAPI document in twelve languages, in the browser, with no server.
 
 ```js
-import { loadGenerator } from '@mridang/kaminoid-wasm';
+import { loadGenerator } from '@mridang/kaminoid';
 
 const generator = await loadGenerator();
 const files = await generator.generate(openApiText, 'python', { packageName: 'petstore' });
