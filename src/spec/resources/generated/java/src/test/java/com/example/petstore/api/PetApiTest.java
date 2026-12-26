@@ -4026,7 +4026,7 @@ class PetApiTest {
   @Test
   @Tag("opmeta003")
   @DisplayName("a call hook refuses an operation by its tag and nothing is sent")
-  void aCallHookRefusesAnOperationByItsTagAndNothingIsSent() {
+  void callHookRefusesAnOperationByItsTagAndNothingIsSent() {
     List<String> sent = new java.util.ArrayList<>();
     IllegalStateException refusal = new IllegalStateException("refused");
     Configuration config =

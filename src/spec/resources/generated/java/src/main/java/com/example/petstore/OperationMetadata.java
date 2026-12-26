@@ -41,7 +41,7 @@ public record OperationMetadata(
   /** Copies the collections, so that the metadata cannot be changed. */
   public OperationMetadata {
     tags = List.copyOf(tags);
-    security = security.stream().map(List::copyOf).toList();
+    security = List.copyOf(security.stream().map(List::copyOf).toList());
     extensions = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(extensions));
   }
 

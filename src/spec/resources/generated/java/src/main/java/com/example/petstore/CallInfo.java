@@ -40,6 +40,13 @@ public record CallInfo(
     java.util.List<java.util.List<SecurityRequirement>> security,
     java.util.Map<String, String> extensions) {
 
+  /** Copies the collections, so that a hook cannot change them. */
+  public CallInfo {
+    tags = java.util.List.copyOf(tags);
+    security = java.util.List.copyOf(security);
+    extensions = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(extensions));
+  }
+
   /**
    * Creates the description of a call with no tags, summary, security or extensions.
    *
