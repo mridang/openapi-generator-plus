@@ -41,7 +41,7 @@ A `prefixItems` tuple (for example `GeoPoint`, a number, a number and a string) 
 
 ## Dependencies
 
-Runtime dependencies are `urllib3` (2.8 or newer, below 3), `pydantic` (2.11 or newer, below 3) and `pydantic-core` (2.33.2 or newer, below 3). The SDK imports two names from `pydantic-core`, so it declares it; each `pydantic` release pins its own exact version, so nothing more is installed. The HTTP transport is a synchronous urllib3 `PoolManager`, called from the async API through `asyncio.to_thread`.
+Runtime dependencies are `urllib3` (2.8 or newer, below 3), `pydantic` (2.11 or newer, below 3) and `pydantic-core` (2.33.0 or newer, below 3). The SDK imports two names from `pydantic-core`, so it declares it; each `pydantic` release pins its own exact version, so nothing more is installed. The HTTP transport is a synchronous urllib3 `PoolManager`, called from the async API through `asyncio.to_thread`.
 
 The async transport is an optional extra: `pip install <project-name>[httpx]` installs `httpx` (0.28 or newer, below 1). Only `<package>/_httpx_api_client.py` imports it, and only when `TransportOptions.async_transport` is on; see [Async transport](#async-transport).
 
