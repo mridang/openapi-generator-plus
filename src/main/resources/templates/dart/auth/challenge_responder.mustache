@@ -7,6 +7,7 @@ import '../errors/cancelled_exception.dart';
 import 'auth_server_client.dart';
 import 'authentication_challenge.dart';
 import 'authenticator.dart';
+import 'base_authenticator.dart';
 
 /// Answers the challenge of a refused call with new credentials, for step-up
 /// authentication (RFC 9470), more scopes (RFC 6750) or a sign-in on another
@@ -20,7 +21,8 @@ import 'authenticator.dart';
 /// It returns the credentials to send the call with once more and to keep for
 /// later calls, or null to leave the caller the error of the API. It may return
 /// a future, which the call waits for. An error it throws ends the call and
-/// reaches the caller. It must not use the client it answers for.
+/// reaches the caller. It must not use the client it answers for: the challenge
+/// of such a call is not answered.
 typedef ChallengeCallback = FutureOr<Authenticator?> Function(
   AuthenticationChallenge challenge,
   CallInfo call,
@@ -105,15 +107,13 @@ final class ChallengeResponder {
   /// calls wait for it. Returns whether there are new credentials to send the
   /// call with.
   ///
-  /// [owner] is the authenticator the callback is set on, and [runsWhenSent] is
-  /// what [runs] was before the call was sent. A call stops waiting when one of
-  /// its [tokens] is cancelled. The run itself goes on, and its answer serves
-  /// the other calls.
+  /// [runsWhenSent] is what [runs] was before the call was sent. A call stops
+  /// waiting when one of its [tokens] is cancelled. The run itself goes on, and
+  /// its answer serves the other calls.
   Future<bool> answer(
     AuthenticationChallenge challenge,
     CallInfo call,
     AuthServerClient authServer, {
-    required Authenticator owner,
     required int runsWhenSent,
     required Iterable<CancellationToken?> tokens,
   }) async {
@@ -125,6 +125,12 @@ final class ChallengeResponder {
       acrValues: challenge.acrValues,
       maxAge: challenge.maxAge,
     );
+    final around = Zone.current[this];
+    if (around != null && identical(around, _running)) {
+      /* The callback used the client it answers for, and its own call cannot wait
+       * for it. */
+      return false;
+    }
     while (true) {
       final earlier = _answers[asked];
       if (earlier != null && earlier.run > runsWhenSent) {
@@ -142,15 +148,17 @@ final class ChallengeResponder {
     }
     final ended = Completer<_Answer>();
     _running = ended.future;
-    unawaited(_run(() => callback(challenge, call, authServer), owner, asked)
-        .then(ended.complete));
+    unawaited(runZoned(
+      () => _run(() => callback(challenge, call, authServer), asked)
+          .then(ended.complete),
+      zoneValues: {this: ended.future},
+    ));
     final answer = await raceCancellation(ended.future, tokens);
     return answer.outcome();
   }
 
   Future<_Answer> _run(
     FutureOr<Authenticator?> Function() ask,
-    Authenticator owner,
     _Asked asked,
   ) async {
     final version = _version;
@@ -170,7 +178,9 @@ final class ChallengeResponder {
      * answers nothing for them either. */
     if (current && failure?.error is! CancelledException) {
       if (given != null) {
-        _given = identical(given, owner) ? null : given;
+        /* The authenticator itself, or a view of it, means that its own
+         * credentials are good again. */
+        _given = identical(challengeResponderOf(given), this) ? null : given;
       }
       /* A server that names a new scope on every call must not make this grow. */
       if (_answers.length >= {{{challenges.rememberedAnswers}}}) {
