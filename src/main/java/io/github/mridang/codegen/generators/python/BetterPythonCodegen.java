@@ -87,6 +87,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     /** The typed response-header classes written so far (D168), exported by the options barrel. */
     private final Set<String> responseHeadersClasses = new TreeSet<>();
 
+    private static final Pattern PLAIN_KEY = Pattern.compile("[A-Za-z][A-Za-z0-9_]*");
+
     private final PythonDictTypes dictTypes = new PythonDictTypes();
 
     /**
@@ -1139,7 +1141,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final String key = property.baseName;
         return !property.isEnum && !property.isEnumRef
                 && (property.isString || property.isInteger || property.isLong || property.isBoolean)
-                && key.length() > 1 && key.charAt(0) != key.charAt(1) && key.matches("[A-Za-z][A-Za-z0-9_]*")
+                && key.length() > 1 && key.charAt(0) != key.charAt(1) && PLAIN_KEY.matcher(key).matches()
                 && !KEYWORDS.contains(key);
     }
 
