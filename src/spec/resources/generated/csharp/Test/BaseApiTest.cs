@@ -6921,6 +6921,50 @@ public class BaseApiTest
     }
 
     [Fact(
+        DisplayName = "new credentials replace the answer that a Digest authenticator sent up front"
+    )]
+    [Trait("bhv", "challenge022")]
+    public async global::System.Threading.Tasks.Task NewCredentialsReplaceTheAnswerThatADigestAuthenticatorSentUpFront()
+    {
+        var answered = 0;
+        using var api = new ChallengingApi(request =>
+        {
+            ChallengedAnswer other = Accepting(
+                request,
+                "new",
+                401,
+                "Digest realm=\"items\", nonce=\"n\", qop=\"auth\""
+            );
+            return ++answered switch
+            {
+                2 => new ChallengedAnswer(200, "{}"),
+                3 => new ChallengedAnswer(401, "{}", StepUpChallenge),
+                _ => other,
+            };
+        });
+        var authenticator = new DigestAuthenticator(
+            ChallengingApi.Host,
+            "ada",
+            string.Concat("sec", "ret")
+        );
+        authenticator.SetChallengeCallback(
+            (challenge, call, authServer, cancellationToken) =>
+                global::System.Threading.Tasks.Task.FromResult<IAuthenticator?>(
+                    challenge.Error is null
+                        ? null
+                        : new BearerAuthenticator(ChallengingApi.Host, "new")
+                )
+        );
+        _ = await GetItemAsync(api, authenticator);
+        _ = await GetItemAsync(api, authenticator);
+        List<string?> sent = [.. api.Sent("/items/7")];
+        Assert.Equal(4, sent.Count);
+        Assert.StartsWith("Digest ", sent[1], StringComparison.Ordinal);
+        Assert.Contains("nc=00000002", sent[2], StringComparison.Ordinal);
+        Assert.Equal("Bearer new", sent[3]);
+    }
+
+    [Fact(
         DisplayName = "the string form of a challenge names its scheme and error and nothing else"
     )]
     [Trait("bhv", "challenge019")]

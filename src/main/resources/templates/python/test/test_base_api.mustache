@@ -4225,6 +4225,30 @@ class TestChallengeCallback:
         assert server.sent('/items/7') == ['Bearer old']
         assert len(server.forms('/token')) == 1
 
+{{#decided.clientWhen.hasDigestAuth}}
+    @pytest.mark.bhv("challenge022")
+    async def test_new_credentials_replace_the_answer_that_a_digest_authenticator_sent_up_front(
+        self, challenging: Any
+    ) -> None:
+        def answers(received: _Received) -> _ChallengingAnswer:
+            if not received.authorization.startswith('Digest'):
+                return _accepting(received, 'new', 401, 'Digest realm="items", nonce="n", qop="auth"')
+            if 'nc=00000002' in received.authorization:
+                return _ChallengingAnswer(401, '{}', _STEP_UP)
+            return _ChallengingAnswer(200, '{}')
+
+        server = challenging(answers)
+        authenticator = DigestAuthenticator(server.url, 'ada', ''.join(['sec', 'ret']))
+        authenticator.set_challenge_callback(
+            lambda challenge, call, auth_server: BearerAuthenticator(server.url, 'new') if challenge.error else None
+        )
+        api = _challenge_api(server, authenticator)
+        await _get_item(api)
+        await _get_item(api)
+        sent = [sent if sent.startswith('Bearer') else sent.partition(' ')[0] for sent in server.sent('/items/7')]
+        assert sent == ['', 'Digest', 'Digest', 'Bearer new']
+
+{{/decided.clientWhen.hasDigestAuth}}
     @pytest.mark.bhv("challenge019")
     def test_the_string_form_of_a_challenge_names_its_scheme_and_error_and_nothing_else(self) -> None:
         challenge = AuthenticationChallenge.parse(_STEP_UP)[0]

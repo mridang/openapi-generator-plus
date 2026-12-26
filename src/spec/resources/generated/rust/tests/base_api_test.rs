@@ -9750,4 +9750,52 @@ mod challenge_callback {
         assert_eq!(vec!["Bearer old"], server.sent("/items/7"));
         assert_eq!(1, server.forms("/token").len());
     }
+
+    #[tokio::test]
+    /* bhv: challenge022 */
+    async fn new_credentials_replace_the_answer_that_a_digest_authenticator_sent_up_front() {
+        let server = ChallengingServer::start(|received| {
+            let sent = received
+                .headers
+                .get("authorization")
+                .cloned()
+                .unwrap_or_default();
+            if !sent.starts_with("Digest") {
+                return accepting(
+                    received,
+                    "new",
+                    401,
+                    &[r#"Digest realm="items", nonce="n", qop="auth""#],
+                );
+            }
+            if sent.contains("nc=00000002") {
+                return (401, "{}".to_string(), vec![STEP_UP]);
+            }
+            (200, "{}".to_string(), Vec::new())
+        });
+        let host = server.url("");
+        let authenticator = petstore::auth::DigestAuthenticator::new(&host, "ada", "secret")
+            .expect("valid credentials");
+        authenticator.set_challenge_callback(Some(Arc::new(
+            move |challenge, _call, _auth_server| {
+                let answer = challenge.error.and_then(|_| given(bearer(&host, "new")));
+                Box::pin(async move { Ok(answer) })
+            },
+        )));
+        let client = client_of(authenticator);
+        assert_eq!(200, status_of(&client).await);
+        assert_eq!(200, status_of(&client).await);
+        let sent = server.sent("/items/7");
+        let kinds: Vec<&str> = sent
+            .iter()
+            .map(|sent| {
+                if sent.starts_with("Digest") {
+                    "Digest"
+                } else {
+                    sent
+                }
+            })
+            .collect();
+        assert_eq!(vec!["", "Digest", "Digest", "Bearer new"], kinds);
+    }
 }
