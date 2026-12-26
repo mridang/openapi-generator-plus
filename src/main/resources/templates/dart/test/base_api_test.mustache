@@ -7803,9 +7803,9 @@ void main() {
     }
 
     BaseApi apiOn(_ChallengingServer server, Authenticator authenticator,
-            {CallHook? hook, Clock? clock}) =>
+            {CallHook? hook, Clock? clock, Map<String, String> defaultHeaders = const {}}) =>
         _HookedApi(transport(clock: clock), hook,
-            authenticator: authenticator, baseUrl: server.url);
+            authenticator: authenticator, baseUrl: server.url, defaultHeaders: defaultHeaders);
 
     Future<ApiHttpResponse> get(BaseApi api,
             {int? timeout, Authenticator? auth, CancellationToken? cancellationToken}) =>
@@ -7976,6 +7976,17 @@ void main() {
       expect(shared.map((result) => result.statusCode), everyElement(200));
       expect(runs, equals(2),
           reason: 'the calls that waited for the cancelled run share the next one');
+
+      /* A callback that uses the client it answers for gets the error of the API and
+       * does not wait for itself. */
+      runs = 0;
+      waiting.setChallengeCallback((challenge, call, authServer) async {
+        runs++;
+        await expectLater(get(slowApi), throwsA(isA<UnauthorizedException>()));
+        return BearerAuthenticator(host: slow.url, token: 'new');
+      });
+      expect((await get(slowApi)).statusCode, equals(200));
+      expect(runs, equals(1));
     });
 
     test('a 403 challenge is answered and a refusal without a challenge is not', tags: ['challenge008'], () async {
@@ -8287,6 +8298,89 @@ void main() {
       );
     });
 {{/dartDigest}}
+
+    test('a callback that returns the authenticator itself sends its own credentials with the scopes of the call', tags: ['challenge023'], () async {
+      final server = await _ChallengingServer.start((received) => received.path == '/token'
+          ? const _ChallengeAnswer(200, '{"access_token":"issued"}')
+          : accepting(received, 'restored', 401, [stepUp]));
+      final authenticator = OAuth2ClientCredentialsAuthenticator(
+          server.url, 'id', 'secret', '${server.url}/token', const ['items:read']);
+      const scopes = ['items:write'];
+      authenticator.setChallengeCallback((challenge, call, authServer) {
+        runs++;
+        authenticator.restoreToken(OAuth2Token(
+            accessToken: {{secretTypeName}}('restored'), scopes: scopes));
+        return authenticator;
+      });
+      final api = apiOn(server, authenticator);
+      for (var call = 0; call < 2; call++) {
+        await get(api, auth: authenticator.withScopes(scopes));
+      }
+      expect(runs, equals(1));
+      expect(server.sent('/items/7'),
+          equals(['Bearer issued', 'Bearer restored', 'Bearer restored']));
+      expect(server.forms('/token'), hasLength(1));
+    });
+
+    test('new credentials replace a default header of the same name and remove the header of the old ones', tags: ['challenge024'], () async {
+      final server = await _ChallengingServer.start((received) =>
+          received.headers['x-api-key'] == 'secret'
+              ? const _ChallengeAnswer(200, '{}')
+              : const _ChallengeAnswer(401, '{}', [stepUp]));
+      final authenticator = BearerAuthenticator(host: server.url, token: 'old')
+        ..setChallengeCallback((challenge, call, authServer) => ApiKeyAuthenticator(
+              host: server.url,
+              keyParamName: 'X-Api-Key',
+              apiKey: 'secret',
+              location: ApiKeyLocation.header,
+            ));
+      final api = apiOn(server, authenticator, defaultHeaders: {'x-api-key': 'public'});
+      expect((await get(api)).statusCode, equals(200));
+      expect(server.requests.map((received) => received.headers['x-api-key']),
+          equals(['public', 'secret']));
+      expect(server.sent('/items/7'), equals(['Bearer old', 'null']));
+    });
+
+    test('the replay takes the headers of new credentials only and a later call their query as well', tags: ['challenge025'], () async {
+      var answered = 0;
+      final server = await _ChallengingServer.start((received) => ++answered == 1
+          ? const _ChallengeAnswer(401, '{}', [stepUp])
+          : const _ChallengeAnswer(200, '{}'));
+      ApiKeyAuthenticator inQuery(String key) => ApiKeyAuthenticator(
+            host: server.url,
+            keyParamName: 'key',
+            apiKey: key,
+            location: ApiKeyLocation.query,
+          );
+      final authenticator = inQuery('old')
+        ..setChallengeCallback((challenge, call, authServer) => inQuery('new'));
+      final api = apiOn(server, authenticator);
+      await get(api);
+      await get(api);
+      expect(server.requests.map((received) => received.query),
+          equals(['key=old', 'key=old', 'key=new']));
+    });
+
+    test('a callback that is replaced while it runs gives nothing', tags: ['challenge026'], () async {
+      final server = await _ChallengingServer.start(
+          (received) => accepting(received, 'new', 401, [stepUp]));
+      final authenticator = BearerAuthenticator(host: server.url, token: 'old');
+      authenticator.setChallengeCallback((challenge, call, authServer) {
+        authenticator.setChallengeCallback(null);
+        return BearerAuthenticator(host: server.url, token: 'new');
+      });
+      final api = apiOn(server, authenticator);
+      await expectLater(get(api), throwsA(isA<UnauthorizedException>()));
+      expect(server.sent('/items/7'), equals(['Bearer old']));
+
+      /* Its error still reaches the call that ran it. */
+      final failure = StateError('the user said no');
+      authenticator.setChallengeCallback((challenge, call, authServer) {
+        authenticator.setChallengeCallback(null);
+        throw failure;
+      });
+      await expectLater(get(api), throwsA(same(failure)));
+    });
   });
 }
 
@@ -8297,10 +8391,11 @@ void main() {
 
 /// A request that a [_ChallengingServer] received.
 class _ChallengeRequest {
-  _ChallengeRequest(this.method, this.path, this.headers, this.body);
+  _ChallengeRequest(this.method, this.path, this.query, this.headers, this.body);
 
   final String method;
   final String path;
+  final String query;
 
   /// The headers by lower-case name.
   final Map<String, String> headers;
@@ -8329,8 +8424,8 @@ class _ChallengingServer {
     final url = await mount((request) async {
       final headers = <String, String>{};
       request.headers.forEach((name, values) => headers[name] = values.join(', '));
-      final received = _ChallengeRequest(request.method, request.uri.path, headers,
-          await utf8.decodeStream(request));
+      final received = _ChallengeRequest(request.method, request.uri.path,
+          request.uri.query, headers, await utf8.decodeStream(request));
       requests.add(received);
       final answer = answers(received);
       final response = request.response..statusCode = answer.status;

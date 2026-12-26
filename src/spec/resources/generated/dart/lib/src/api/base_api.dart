@@ -566,7 +566,6 @@ class BaseApi {
           challenge,
           call,
           AuthServerClient(apiClient),
-          owner: challenged.owner,
           runsWhenSent: challenged.runs,
           tokens: prepared.tokens,
         );
@@ -638,7 +637,7 @@ class BaseApi {
         credentials.authHeadersAsync(cancellationToken: call.cancellationToken),
         tokens,
       );
-      headers.addAll(authHeaders);
+      _mergeHeaders(headers, authHeaders);
       authNames.addAll(authHeaders.keys.map((name) => name.toLowerCase()));
       /* HTTP Digest (D192): the answer to the remembered challenge, for
        * this method and request target, once the authenticator has one. */
@@ -2697,7 +2696,7 @@ class _PreparedCall {
 /// The authenticator of a call whose challenge callback is set, and the state it
 /// was sent in.
 class _Challenged {
-  _Challenged(this.configured, this.owner, this.responder)
+  _Challenged(this.configured, this.responder)
     : runs = responder.runs,
       given = responder.given;
 
@@ -2710,7 +2709,7 @@ class _Challenged {
     for (final part in parts) {
       final responder = challengeResponderOf(part);
       if (responder != null && responder.isActive) {
-        return _Challenged(configured, part, responder);
+        return _Challenged(configured, responder);
       }
     }
     return null;
@@ -2718,9 +2717,6 @@ class _Challenged {
 
   /// The authenticator of the call, which may be the composite of several.
   final Authenticator configured;
-
-  /// The authenticator the callback is set on.
-  final Authenticator owner;
 
   final ChallengeResponder responder;
 
@@ -2818,9 +2814,8 @@ class _CallRun {
         if (authNames.contains(name.toLowerCase())) {
           return;
         }
-        if (value == null) {
-          headers.remove(name);
-        } else {
+        headers.removeWhere((k, _) => k.toLowerCase() == name.toLowerCase());
+        if (value != null) {
           headers[name] = value;
         }
       });
