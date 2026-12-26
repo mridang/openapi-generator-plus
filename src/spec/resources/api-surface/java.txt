@@ -87,8 +87,10 @@ com.example.petstore.ByteStream: public java.lang.String toString()
 com.example.petstore.ByteStream: public void close()
 com.example.petstore.CallHook: public abstract com.example.petstore.CallObserver start(com.example.petstore.CallInfo, java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.CallHook: public static com.example.petstore.CallHook chain(com.example.petstore.CallHook...)
+com.example.petstore.CallInfo: public boolean deprecated()
 com.example.petstore.CallInfo: public com.example.petstore.CallInfo(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String)
 com.example.petstore.CallInfo: public com.example.petstore.CallInfo(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, com.example.petstore.Clock)
+com.example.petstore.CallInfo: public com.example.petstore.CallInfo(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, com.example.petstore.Clock, java.util.List<java.lang.String>, java.lang.String, boolean, java.util.List<java.util.List<com.example.petstore.SecurityRequirement>>, java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.CallInfo: public com.example.petstore.Clock clock()
 com.example.petstore.CallInfo: public final boolean equals(java.lang.Object)
 com.example.petstore.CallInfo: public final int hashCode()
@@ -96,8 +98,12 @@ com.example.petstore.CallInfo: public final java.lang.String toString()
 com.example.petstore.CallInfo: public java.lang.String method()
 com.example.petstore.CallInfo: public java.lang.String operationId()
 com.example.petstore.CallInfo: public java.lang.String serverAddress()
+com.example.petstore.CallInfo: public java.lang.String summary()
 com.example.petstore.CallInfo: public java.lang.String url()
 com.example.petstore.CallInfo: public java.lang.String urlTemplate()
+com.example.petstore.CallInfo: public java.util.List<java.lang.String> tags()
+com.example.petstore.CallInfo: public java.util.List<java.util.List<com.example.petstore.SecurityRequirement>> security()
+com.example.petstore.CallInfo: public java.util.Map<java.lang.String, java.lang.String> extensions()
 com.example.petstore.CallObserver: public abstract void finish(com.example.petstore.CallOutcome)
 com.example.petstore.CallObserver: public default void retry(com.example.petstore.RetryInfo)
 com.example.petstore.CallOutcome: public com.example.petstore.ApiHttpResponse$ResponseHeaders headers()
@@ -299,6 +305,32 @@ com.example.petstore.ObjectSerializer: public static java.time.OffsetDateTime pa
 com.example.petstore.OpenTelemetryCallHook: public com.example.petstore.CallObserver start(com.example.petstore.CallInfo, java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.OpenTelemetryCallHook: public static com.example.petstore.OpenTelemetryCallHook create()
 com.example.petstore.OpenTelemetryCallHook: public static com.example.petstore.OpenTelemetryCallHook create(io.opentelemetry.api.OpenTelemetry)
+com.example.petstore.OperationDetails$Alternative: public abstract com.example.petstore.OperationDetails$Requirement[] value()
+com.example.petstore.OperationDetails$Extension: public abstract java.lang.String name()
+com.example.petstore.OperationDetails$Extension: public abstract java.lang.String value()
+com.example.petstore.OperationDetails$Requirement: public abstract java.lang.String scheme()
+com.example.petstore.OperationDetails$Requirement: public abstract java.lang.String[] scopes()
+com.example.petstore.OperationDetails: public abstract boolean deprecated()
+com.example.petstore.OperationDetails: public abstract com.example.petstore.OperationDetails$Alternative[] security()
+com.example.petstore.OperationDetails: public abstract com.example.petstore.OperationDetails$Extension[] extensions()
+com.example.petstore.OperationDetails: public abstract java.lang.String method()
+com.example.petstore.OperationDetails: public abstract java.lang.String operationId()
+com.example.petstore.OperationDetails: public abstract java.lang.String summary()
+com.example.petstore.OperationDetails: public abstract java.lang.String urlTemplate()
+com.example.petstore.OperationDetails: public abstract java.lang.String[] tags()
+com.example.petstore.OperationMetadata: public boolean deprecated()
+com.example.petstore.OperationMetadata: public com.example.petstore.OperationMetadata(java.lang.String, java.lang.String, java.lang.String, java.util.List<java.lang.String>, java.lang.String, boolean, java.util.List<java.util.List<com.example.petstore.SecurityRequirement>>, java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.OperationMetadata: public final boolean equals(java.lang.Object)
+com.example.petstore.OperationMetadata: public final int hashCode()
+com.example.petstore.OperationMetadata: public final java.lang.String toString()
+com.example.petstore.OperationMetadata: public java.lang.String method()
+com.example.petstore.OperationMetadata: public java.lang.String operationId()
+com.example.petstore.OperationMetadata: public java.lang.String summary()
+com.example.petstore.OperationMetadata: public java.lang.String urlTemplate()
+com.example.petstore.OperationMetadata: public java.util.List<java.lang.String> tags()
+com.example.petstore.OperationMetadata: public java.util.List<java.util.List<com.example.petstore.SecurityRequirement>> security()
+com.example.petstore.OperationMetadata: public java.util.Map<java.lang.String, java.lang.String> extensions()
+com.example.petstore.OperationMetadata: public static com.example.petstore.OperationMetadata of(java.lang.String, java.lang.String, java.lang.String)
 com.example.petstore.Page: public C nextCursor()
 com.example.petstore.Page: public com.example.petstore.ApiResult<?> result()
 com.example.petstore.Page: public com.example.petstore.Page(java.util.List<T>, C, com.example.petstore.ApiResult<?>)
@@ -342,6 +374,12 @@ com.example.petstore.SecretString: public com.example.petstore.SecretString(java
 com.example.petstore.SecretString: public int hashCode()
 com.example.petstore.SecretString: public java.lang.String expose()
 com.example.petstore.SecretString: public java.lang.String toString()
+com.example.petstore.SecurityRequirement: public com.example.petstore.SecurityRequirement(java.lang.String, java.util.List<java.lang.String>)
+com.example.petstore.SecurityRequirement: public final boolean equals(java.lang.Object)
+com.example.petstore.SecurityRequirement: public final int hashCode()
+com.example.petstore.SecurityRequirement: public final java.lang.String toString()
+com.example.petstore.SecurityRequirement: public java.lang.String scheme()
+com.example.petstore.SecurityRequirement: public java.util.List<java.lang.String> scopes()
 com.example.petstore.ServerConfiguration: public com.example.petstore.ServerConfiguration(java.lang.String)
 com.example.petstore.ServerConfiguration: public com.example.petstore.ServerConfiguration(java.lang.String, java.lang.String)
 com.example.petstore.ServerConfiguration: public com.example.petstore.ServerConfiguration(java.lang.String, java.lang.String, java.util.Map<java.lang.String, com.example.petstore.ServerVariable>)
@@ -8280,11 +8318,13 @@ public final class com.example.petstore.ObjectSerializer$PartEncoding extends ja
 public final class com.example.petstore.ObjectSerializer$StringDecimalDeserializer extends com.fasterxml.jackson.databind.JsonDeserializer<java.math.BigDecimal>
 public final class com.example.petstore.ObjectSerializer$StringDecimalSerializer extends com.fasterxml.jackson.databind.JsonSerializer<java.math.BigDecimal>
 public final class com.example.petstore.OpenTelemetryCallHook implements com.example.petstore.CallHook
+public final class com.example.petstore.OperationMetadata extends java.lang.Record
 public final class com.example.petstore.Page<T, C> extends java.lang.Record
 public final class com.example.petstore.PatchValue<T>
 public final class com.example.petstore.RequestOptions
 public final class com.example.petstore.RetryInfo extends java.lang.Record
 public final class com.example.petstore.SecretString
+public final class com.example.petstore.SecurityRequirement extends java.lang.Record
 public final class com.example.petstore.ServerConfiguration
 public final class com.example.petstore.ServerSentEvent<T> extends java.lang.Record
 public final class com.example.petstore.ServerVariable
@@ -8709,6 +8749,10 @@ public interface com.example.petstore.CallHook
 public interface com.example.petstore.CallObserver
 public interface com.example.petstore.ClientInterface extends java.lang.AutoCloseable
 public interface com.example.petstore.Clock
+public interface com.example.petstore.OperationDetails extends java.lang.annotation.Annotation
+public interface com.example.petstore.OperationDetails$Alternative extends java.lang.annotation.Annotation
+public interface com.example.petstore.OperationDetails$Extension extends java.lang.annotation.Annotation
+public interface com.example.petstore.OperationDetails$Requirement extends java.lang.annotation.Annotation
 public interface com.example.petstore.Paginator<T, C> extends java.lang.Iterable<T>
 public interface com.example.petstore.TransportOptions$ContentDecoder
 public interface com.example.petstore.api.AdoptionsApiInterface
