@@ -40,6 +40,7 @@ pub mod {{snakeName}};
 {{/decided.clientErrorSchemas}}
 
 pub use {{errorPrefixSnake}}_exception::{{rootErrorClassName}};
+pub(crate) use {{errorPrefixSnake}}_exception::SharedError;
 pub use {{errorPrefixSnake}}_exception::Error;
 pub(crate) use {{errorPrefixSnake}}_exception::api_error_of;
 pub use api_exception::{ApiException, ApiErrorFields, ApiErrorInfo, ApiErrorKind, ErrorFactory};

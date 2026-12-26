@@ -20,7 +20,7 @@ use std::fmt;
 /// non-2xx answer) so callers can recover differently: typically a
 /// malformed-server-response bug needs operator attention rather than a
 /// client-side retry.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct OAuth2TokenException {
     message: String,
 }

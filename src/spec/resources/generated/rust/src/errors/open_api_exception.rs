@@ -357,8 +357,93 @@ impl Error {
             Self::OAuth2Token(e) => e.as_ref(),
             Self::OAuth2AuthorizationCode(e) => e.as_ref(),
             Self::Configuration(e) => e.as_ref(),
-            Self::Other(e) => e.as_ref(),
+            Self::Other(e) => match e.downcast_ref::<SharedError>() {
+                Some(shared) => shared.0.inner(),
+                None => e.as_ref(),
+            },
         }
+    }
+}
+
+/// One error that ends several calls: an error of a challenge callback reaches every call
+/// that waited for it. It prints as the error it holds, and [`Error::is`] and
+/// [`Error::downcast_ref`] look through it.
+pub(crate) struct SharedError(std::sync::Arc<Error>);
+
+impl SharedError {
+    /// The error for one of the calls: a copy of an error of the SDK, else the one error
+    /// behind a shared handle.
+    pub(crate) fn hand_out(
+        error: &std::sync::Arc<Error>,
+    ) -> Box<dyn std::error::Error + Send + Sync> {
+        macro_rules! copies {
+            ($($variant:ident),+ $(,)?) => {
+                match error.as_ref() {
+                    $(Error::$variant(held) => held.clone(),)+
+                    Error::Serialization(_) | Error::Other(_) => Box::new(Self(error.clone())),
+                }
+            };
+        }
+        copies!(
+            BadRequest,
+            Unauthorized,
+            Forbidden,
+            NotFound,
+            Conflict,
+            UnprocessableEntity,
+            TooManyRequests,
+            PaymentRequired,
+            MethodNotAllowed,
+            RequestTimeout,
+            Gone,
+            PayloadTooLarge,
+            UnsupportedMediaType,
+            Locked,
+            Client,
+            InternalServerErrorException,
+            NotImplemented,
+            BadGateway,
+            ServiceUnavailable,
+            GatewayTimeout,
+            Server,
+            Api,
+            ResponseTooLarge,
+            UnexpectedFailureException,
+            MemberNotFoundException,
+            ProjectNotFoundException,
+            RejectedRequestException,
+            UpstreamFailureException,
+            StateConflictException,
+            AccessRefusalException,
+            NotImplementedModelException,
+            ResponseTooLargeModelException,
+            Network,
+            NetworkTimeout,
+            Stream,
+            Pagination,
+            OAuth2Server,
+            OAuth2Token,
+            OAuth2AuthorizationCode,
+            Configuration,
+        )
+    }
+}
+
+impl fmt::Debug for SharedError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Debug::fmt(self.0.inner(), f)
+    }
+}
+
+impl fmt::Display for SharedError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self.0.inner(), f)
+    }
+}
+
+impl std::error::Error for SharedError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        self.0.inner().source()
     }
 }
 

@@ -7,14 +7,13 @@ use std::time::{Duration, Instant, SystemTime};
 
 use tokio::sync::Mutex;
 
-use crate::api_client::{ApiClient, RequestBody, RequestOptions};
+use crate::api_client::ApiClient;
+use crate::auth::auth_server_client;
 use crate::auth::oauth::oauth2_token::{OAuth2Token, TokenListener};
 use crate::clock::{Clock, SystemClock};
 use crate::errors::configuration_exception::ConfigurationException;
-use crate::errors::oauth2_server_exception::OAuth2ServerException;
 use crate::errors::oauth2_token_exception::OAuth2TokenException;
 use crate::secret_string::SecretString;
-use crate::utils::form_url_encode;
 
 /// OAuth2TokenManager manages the OAuth2 token lifecycle: fetching, caching,
 /// and refreshing.
@@ -538,7 +537,8 @@ impl OAuth2TokenManager {
 
     /// POSTs `params` as a form in the token-request key order to `url`
     /// through the injected client, with redirects refused, and returns the
-    /// body of a 2xx answer. A non-2xx answer is an [`OAuth2ServerException`].
+    /// body of a 2xx answer. A non-2xx answer is an
+    /// [`OAuth2ServerException`](crate::errors::OAuth2ServerException).
     /// The token, revocation and device authorization requests use it; it
     /// leaves the session alone and adds no token parameters.
     pub(crate) async fn post_form(
@@ -547,60 +547,7 @@ impl OAuth2TokenManager {
         params: &HashMap<String, String>,
         extra_headers: &HashMap<String, String>,
     ) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
-        let client = self.client()?;
-        let mut headers = HashMap::new();
-        headers.insert(
-            "Content-Type".to_string(),
-            "application/x-www-form-urlencoded".to_string(),
-        );
-        headers.insert("Accept".to_string(), "application/json".to_string());
-        for (k, v) in extra_headers {
-            headers.insert(k.clone(), v.clone());
-        }
-
-        let body: String = ordered_params(params)
-            .into_iter()
-            .map(|(k, v)| format!("{}={}", form_url_encode(k), form_url_encode(v)))
-            .collect::<Vec<_>>()
-            .join("&");
-
-        /* Refuse 307/308 redirects on the token POST. The body
-         * carries the client_secret / refresh_token / authorization code;
-         * a 307/308 from a compromised or misconfigured IdP would replay
-         * those credentials verbatim to an attacker-chosen URL. 301/302/303
-         * still drop the body so they remain permitted by the redirect
-         * loop. */
-        let request_options = RequestOptions::new()
-            .no_redirect(true)
-            .no_default_headers(true)
-            .max_retries(Some(0));
-        let response = client
-            .send_request_with_options(
-                "POST",
-                url,
-                &headers,
-                Some(&RequestBody::Bytes(body.into_bytes())),
-                &request_options,
-            )
-            .await?;
-
-        if response.status_code() < 200 || response.status_code() >= 300 {
-            /* Any non-2xx answer is an OAuth2ServerException carrying its status,
-             * including a 3xx: RFC 6749 §3.2 forbids redirects at the token
-             * endpoint, and with no_redirect set the transport surfaces the
-             * 3xx verbatim instead of replaying the credential-bearing POST.
-             *
-             * RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
-             * `error` (required), `error_description`, `error_uri`. Parse
-             * them into a typed OAuth2ServerException so callers can recover
-             * via downcast_ref. Fall back to the raw body when the response
-             * is not a valid error object. */
-            return Err(Box::new(parse_oauth2_server_error(
-                response.status_code(),
-                response.body(),
-            )) as Box<dyn std::error::Error + Send + Sync>);
-        }
-        Ok(response.body().to_string())
+        auth_server_client::post(self.client()?.as_ref(), url, params, extra_headers).await
     }
 
     /// Performs the token exchange while the caller already holds the
@@ -735,62 +682,6 @@ impl OAuth2TokenManager {
  * trait object can be constructed without those bounds. The wrapping
  * `RwLock` / `Mutex` ensures interior access is synchronised; callers must
  * supply a Send + Sync `ApiClient`, which our `DefaultApiClient` is. */
-
-/// Parse an RFC 6749 §5.2 OAuth2 error response body into a typed
-/// [`OAuth2ServerException`]. Falls back to a generic error using the raw body
-/// when the body is not a valid OAuth2 error object.
-/// Wire order of the token-request body, shared by every SDK. Keys not listed
-/// here follow in ascending order.
-const TOKEN_PARAM_ORDER: [&str; 9] = [
-    "grant_type",
-    "code",
-    "refresh_token",
-    "username",
-    "password",
-    "client_id",
-    "client_secret",
-    "redirect_uri",
-    "scope",
-];
-
-/// Returns the token-request parameters in the canonical wire order, so the
-/// body bytes do not depend on the `HashMap` iteration order.
-pub(crate) fn ordered_params(params: &HashMap<String, String>) -> Vec<(&String, &String)> {
-    let mut entries: Vec<(&String, &String)> = params.iter().collect();
-    entries.sort_by(|(a, _), (b, _)| {
-        let rank = |k: &str| {
-            TOKEN_PARAM_ORDER
-                .iter()
-                .position(|p| *p == k)
-                .unwrap_or(TOKEN_PARAM_ORDER.len())
-        };
-        rank(a).cmp(&rank(b)).then_with(|| a.cmp(b))
-    });
-    entries
-}
-
-fn parse_oauth2_server_error(status_code: u16, body: &str) -> OAuth2ServerException {
-    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body) {
-        if let Some(code) = parsed.get("error").and_then(|v| v.as_str()) {
-            if !code.is_empty() {
-                return OAuth2ServerException::new(
-                    status_code,
-                    Some(code.to_string()),
-                    parsed
-                        .get("error_description")
-                        .and_then(|v| v.as_str())
-                        .map(|s| s.to_string()),
-                    parsed
-                        .get("error_uri")
-                        .and_then(|v| v.as_str())
-                        .map(|s| s.to_string()),
-                    body.to_string(),
-                );
-            }
-        }
-    }
-    OAuth2ServerException::new(status_code, None, None, None, body.to_string())
-}
 
 /// Defensive parse of the OAuth2 `expires_in` field per RFC 6749 §5.1.
 ///

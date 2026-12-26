@@ -1,1 +1,2 @@
 # Rust types allowed to be unreachable or internal-but-exported: <type> | <reason>
+petstore::auth::ChallengeResponder | The type of a hidden method of the Authenticator trait, which a crate-private type cannot be; it has no public member

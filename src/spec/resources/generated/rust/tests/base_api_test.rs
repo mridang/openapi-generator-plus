@@ -8755,3 +8755,999 @@ async fn a_streamed_body_and_a_call_with_its_own_content_encoding_are_not_compre
         assert!(server.text(0).contains(r#""name":"tom""#));
     }
 }
+
+// -- Challenge callback --
+
+mod challenge_callback {
+    use std::future::Future;
+    use std::pin::Pin;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::time::Duration;
+
+    use super::*;
+    use petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator;
+    use petstore::auth::{
+        ApiKeyAuthenticator, ApiKeyLocation, AuthServerClient, AuthenticationChallenge,
+        Authenticator, BearerAuthenticator, ChallengeCallback,
+    };
+    use petstore::Error;
+
+    /* The two recipes of the README, run by the tests below. */
+    /// Your own sign-in: it sends the user to the authorization server and returns the new access token.
+    type SignIn = Arc<
+        dyn Fn(
+                Option<String>,
+                Option<u32>,
+                Option<String>,
+            ) -> Pin<Box<dyn Future<Output = Result<String, Error>> + Send>>
+            + Send
+            + Sync,
+    >;
+
+    fn create_step_up_client(host: &str, token: &str, sign_in: SignIn) -> Result<Client, Error> {
+        let authenticator = BearerAuthenticator::new(host, token)?;
+        let host = host.to_string();
+        authenticator.set_challenge_callback(Some(Arc::new(
+            move |challenge, _call, _auth_server| {
+                let (host, sign_in) = (host.clone(), sign_in.clone());
+                Box::pin(async move {
+                    let error = challenge.error.as_deref();
+                    // Any other challenge keeps its error.
+                    if !matches!(
+                        error,
+                        Some("insufficient_user_authentication" | "insufficient_scope")
+                    ) {
+                        return Ok(None);
+                    }
+                    let new_token =
+                        sign_in(challenge.acr_values, challenge.max_age, challenge.scope).await?;
+                    Ok(Some(Arc::new(BearerAuthenticator::new(&host, new_token)?)
+                        as Arc<dyn Authenticator>))
+                })
+            },
+        )));
+        Ok(Client::new(Box::new(authenticator), None))
+    }
+
+    struct BackchannelSignIn {
+        host: String,
+        backchannel_url: String,
+        token_url: String,
+        client_id: String,
+        client_secret: String,
+        login_hint: String,
+    }
+
+    impl BackchannelSignIn {
+        fn callback(self) -> ChallengeCallback {
+            let sign_in = Arc::new(self);
+            Arc::new(move |challenge, call, auth_server| {
+                let sign_in = sign_in.clone();
+                Box::pin(async move { Ok(sign_in.answer(challenge, call, auth_server).await?) })
+            })
+        }
+
+        async fn answer(
+            &self,
+            challenge: AuthenticationChallenge,
+            call: CallInfo,
+            auth_server: AuthServerClient,
+        ) -> Result<Option<Arc<dyn Authenticator>>, Error> {
+            // Any other challenge keeps its error.
+            if challenge.error.as_deref() != Some("insufficient_user_authentication") {
+                return Ok(None);
+            }
+
+            // Ask the authorization server to contact the user.
+            let mut request = HashMap::from([
+                ("client_id".to_string(), self.client_id.clone()),
+                ("client_secret".to_string(), self.client_secret.clone()),
+                ("login_hint".to_string(), self.login_hint.clone()),
+                ("scope".to_string(), "openid".to_string()),
+                (
+                    "binding_message".to_string(),
+                    format!("Approve {}", call.operation_id),
+                ),
+            ]);
+            if let Some(acr_values) = challenge.acr_values {
+                request.insert("acr_values".to_string(), acr_values);
+            }
+            let started = auth_server
+                .post_form(&self.backchannel_url, &request)
+                .await?;
+
+            // Poll the token endpoint until the user has answered.
+            let text = |value: Option<&JsonValue>| {
+                value
+                    .and_then(JsonValue::as_str)
+                    .unwrap_or_default()
+                    .to_string()
+            };
+            let poll = HashMap::from([
+                (
+                    "grant_type".to_string(),
+                    "urn:openid:params:grant-type:ciba".to_string(),
+                ),
+                ("auth_req_id".to_string(), text(started.get("auth_req_id"))),
+                ("client_id".to_string(), self.client_id.clone()),
+                ("client_secret".to_string(), self.client_secret.clone()),
+            ]);
+            let interval = started.get("interval").and_then(JsonValue::as_i64);
+            let mut interval = interval
+                .and_then(|seconds| u64::try_from(seconds).ok())
+                .unwrap_or(5);
+            loop {
+                call.clock.sleep(Duration::from_secs(interval)).await;
+                let refusal = match auth_server.post_form(&self.token_url, &poll).await {
+                    Ok(token) => {
+                        let new_token = text(token.get("access_token"));
+                        return Ok(Some(Arc::new(BearerAuthenticator::new(
+                            &self.host, new_token,
+                        )?)));
+                    }
+                    Err(Error::OAuth2Server(refusal)) => refusal,
+                    Err(error) => return Err(error),
+                };
+                let code = refusal.code().unwrap_or_default();
+                if code == "slow_down" {
+                    // The server asks for five more seconds between two polls.
+                    interval += 5;
+                } else if code == "expired_token" {
+                    // The user did not answer in time, so the caller gets the error of the API.
+                    return Ok(None);
+                } else if code != "authorization_pending" {
+                    // Any other refusal, such as access_denied, reaches the caller.
+                    return Err(Error::OAuth2Server(refusal));
+                }
+            }
+        }
+    }
+
+    const STEP_UP: &str =
+        r#"Bearer error="insufficient_user_authentication", acr_values="urn:mfa", max_age="300""#;
+    const MORE_SCOPE: &str = r#"Bearer error="insufficient_scope", scope="items:read items:write""#;
+
+    /// A received request.
+    struct Received {
+        method: String,
+        path: String,
+        headers: HashMap<String, String>,
+        body: String,
+    }
+
+    /// An answer: its status, its body and the lines of its `WWW-Authenticate` header.
+    type Reply = (u16, String, Vec<&'static str>);
+
+    /// An API and an authorization server on one local port; a function answers each request.
+    struct ChallengingServer {
+        server: RawServer,
+        requests: Arc<Mutex<Vec<Received>>>,
+    }
+
+    impl ChallengingServer {
+        fn start(answers: impl Fn(&Received) -> Reply + Send + Sync + 'static) -> Self {
+            let requests = Arc::new(Mutex::new(Vec::new()));
+            let log = requests.clone();
+            let server = RawServer::serve(move |conn| {
+                let mut line = conn.head.split(' ').map(str::to_string);
+                let received = Received {
+                    method: line.next().expect("a method"),
+                    path: line.next().expect("a path"),
+                    headers: header_names_of(&conn.head),
+                    body: String::from_utf8(conn.read_body()).expect("a text body"),
+                };
+                let (status, body, challenges) = answers(&received);
+                log.lock().unwrap().push(received);
+                let mut headers = vec![
+                    "Content-Type: application/json".to_string(),
+                    format!("Content-Length: {}", body.len()),
+                ];
+                headers.extend(
+                    challenges
+                        .iter()
+                        .map(|challenge| format!("WWW-Authenticate: {challenge}")),
+                );
+                let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
+                let _ = conn.head(status, &headers);
+                let _ = conn.write(body.as_bytes());
+            });
+            Self { server, requests }
+        }
+
+        fn url(&self, path: &str) -> String {
+            self.server.url(path)
+        }
+
+        fn hits(&self) -> usize {
+            self.requests.lock().unwrap().len()
+        }
+
+        /// What `read` takes from each request to a path, in the order they arrived.
+        fn each(&self, path: &str, read: impl Fn(&Received) -> String) -> Vec<String> {
+            self.requests
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|received| received.path == path)
+                .map(read)
+                .collect()
+        }
+
+        /// The credentials of the requests to a path.
+        fn sent(&self, path: &str) -> Vec<String> {
+            self.each(path, |received| {
+                received
+                    .headers
+                    .get("authorization")
+                    .cloned()
+                    .unwrap_or_default()
+            })
+        }
+
+        /// The form bodies posted to a path.
+        fn forms(&self, path: &str) -> Vec<String> {
+            self.each(path, |received| received.body.clone())
+        }
+    }
+
+    /// Accepts one token and refuses every other one with a challenge.
+    fn accepting(
+        received: &Received,
+        token: &str,
+        status: u16,
+        challenges: &[&'static str],
+    ) -> Reply {
+        if received.headers.get("authorization") == Some(&format!("Bearer {token}")) {
+            (200, r#"{"ok":true}"#.to_string(), Vec::new())
+        } else {
+            (status, "{}".to_string(), challenges.to_vec())
+        }
+    }
+
+    fn refusing_all_but(
+        token: &'static str,
+        status: u16,
+        challenges: &'static [&'static str],
+    ) -> ChallengingServer {
+        ChallengingServer::start(move |received| accepting(received, token, status, challenges))
+    }
+
+    fn bearer(host: &str, token: &str) -> BearerAuthenticator {
+        BearerAuthenticator::new(host, token).expect("a valid token")
+    }
+
+    fn given(authenticator: impl Authenticator + 'static) -> Option<Arc<dyn Authenticator>> {
+        Some(Arc::new(authenticator))
+    }
+
+    /// An authenticator with an old token whose callback gives `new_token`, and its number of runs.
+    fn answering(
+        host: &str,
+        new_token: Option<&'static str>,
+    ) -> (BearerAuthenticator, Arc<AtomicUsize>) {
+        let runs = Arc::new(AtomicUsize::new(0));
+        let (counted, api) = (runs.clone(), host.to_string());
+        let authenticator = bearer(host, "old");
+        authenticator.set_challenge_callback(Some(Arc::new(
+            move |_challenge, _call, _auth_server| {
+                counted.fetch_add(1, Ordering::SeqCst);
+                let answer = new_token.and_then(|token| given(bearer(&api, token)));
+                Box::pin(async move { Ok(answer) })
+            },
+        )));
+        (authenticator, runs)
+    }
+
+    fn client_of(authenticator: impl Authenticator + 'static) -> Client {
+        Client::new(Box::new(authenticator), None)
+    }
+
+    async fn get(client: &Client) -> Result<ApiResult<JsonValue>, Error> {
+        client
+            .request("GET", "/items/7", None, None, None, None)
+            .await
+    }
+
+    async fn status_of(client: &Client) -> u16 {
+        get(client).await.expect("the call succeeds").status_code()
+    }
+
+    async fn refusal_of(client: &Client) -> Error {
+        get(client)
+            .await
+            .map(|_| ())
+            .expect_err("the call is refused")
+    }
+
+    fn challenges_of(refused: &Error) -> Vec<String> {
+        let refused = refused
+            .api_error()
+            .and_then(ApiException::response_headers)
+            .expect("response headers");
+        refused.get_all("www-authenticate")
+    }
+
+    #[test]
+    /* bhv: challenge001 */
+    fn a_challenge_header_is_read_the_same_way_by_every_sdk_and_a_malformed_one_never_fails() {
+        let cases = [
+            ("Bearer error=\"insufficient_user_authentication\", error_description=\"Sign in again\", acr_values=\"urn:mfa urn:hardware\", max_age=\"300\"", "Bearer|-|insufficient_user_authentication|Sign in again|-|urn:mfa urn:hardware|300"),
+            ("Bearer realm=\"orders\", error=\"insufficient_scope\", scope=\"orders:read orders:write\"", "Bearer|orders|insufficient_scope|-|orders:read orders:write|-|-"),
+            ("Bearer realm=orders, error=invalid_token, max_age=60", "Bearer|orders|invalid_token|-|-|-|60"),
+            ("bEaReR ERROR=\"insufficient_scope\", Scope=\"a\"", "bEaReR|-|insufficient_scope|-|a|-|-"),
+            ("Basic realm=\"files\", Bearer error=\"insufficient_scope\", scope=\"a\"", "Basic|files|-|-|-|-|-;Bearer|-|insufficient_scope|-|a|-|-"),
+            ("Negotiate, Basic realm=\"files\"", "Negotiate|-|-|-|-|-|-;Basic|files|-|-|-|-|-"),
+            ("Negotiate YIIB/a+b==, Bearer error=\"invalid_token\"", "Negotiate|-|-|-|-|-|-;Bearer|-|invalid_token|-|-|-|-"),
+            ("Bearer realm=\"a \\\"quoted\\\" name, with a comma\", error=\"invalid_token\"", "Bearer|a \"quoted\" name, with a comma|invalid_token|-|-|-|-"),
+            ("Bearer realm = \"spaced\" ,, error = invalid_token", "Bearer|spaced|invalid_token|-|-|-|-"),
+            ("Bearer realm=\"no commas\" error=\"invalid_token\" scope=\"a b\"", "Bearer|no commas|invalid_token|-|a b|-|-"),
+            ("Bearer error=\"first\", error=\"second\"", "Bearer|-|first|-|-|-|-"),
+            ("Bearer error=\"\", scope=\"a\"", "Bearer|-||-|a|-|-"),
+            ("Bearer max_age=\"soon\"", "Bearer|-|-|-|-|-|-"),
+            ("Bearer max_age=\"-1\"", "Bearer|-|-|-|-|-|-"),
+            ("Bearer max_age=\"4000000000\"", "Bearer|-|-|-|-|-|-"),
+            ("Bearer error=\"never closed, scope=a", "Bearer|-|never closed, scope=a|-|-|-|-"),
+            ("Bearer error=\"ends with a backslash\\", "Bearer|-|ends with a backslash\\|-|-|-|-"),
+            ("Bearer @ error=\"invalid_token\"", "Bearer|-|invalid_token|-|-|-|-"),
+            ("error=\"no scheme\", Bearer scope=\"a\"", "Bearer|-|-|-|a|-|-"),
+            ("=\"stray\", Bearer scope=\"a\"", "Bearer|-|-|-|a|-|-"),
+            ("Bearer", "Bearer|-|-|-|-|-|-"),
+            (" , ,", ""),
+            ("", ""),
+        ];
+        for (header, expected) in cases {
+            let read: Vec<String> = AuthenticationChallenge::parse(header)
+                .into_iter()
+                .map(|challenge| {
+                    assert_eq!(header, challenge.raw_header);
+                    assert_eq!(challenge.error.as_ref(), challenge.parameters.get("error"));
+                    [
+                        Some(challenge.scheme),
+                        challenge.realm,
+                        challenge.error,
+                        challenge.error_description,
+                        challenge.scope,
+                        challenge.acr_values,
+                        challenge.max_age.map(|seconds| seconds.to_string()),
+                    ]
+                    .map(|value| value.unwrap_or("-".to_string()))
+                    .join("|")
+                })
+                .collect();
+            assert_eq!(expected, read.join(";"), "{header}");
+        }
+    }
+
+    #[tokio::test]
+    /* bhv: challenge002 */
+    async fn new_credentials_from_the_callback_are_sent_once_more_and_kept_for_later_calls() {
+        let server = refusing_all_but("new", 401, &[r#"Basic realm="items""#, STEP_UP]);
+        let authenticator = bearer(&server.url(""), "old");
+        let asked = Arc::new(Mutex::new(Vec::new()));
+        let (log, host) = (asked.clone(), server.url(""));
+        authenticator.set_challenge_callback(Some(Arc::new(
+            move |challenge, call, _auth_server| {
+                log.lock().unwrap().push(format!(
+                    "{} {:?} {:?} {:?} {} {} {} {}",
+                    challenge.scheme,
+                    challenge.error,
+                    challenge.acr_values,
+                    challenge.max_age,
+                    call.operation_id,
+                    call.method,
+                    call.url_template,
+                    call.url
+                ));
+                let answer = given(bearer(&host, "new"));
+                Box::pin(async move { Ok(answer) })
+            },
+        )));
+        let client = client_of(authenticator);
+
+        client
+            .pet
+            .delete_pet(7, None)
+            .await
+            .expect("the new token is accepted");
+        client
+            .pet
+            .delete_pet(7, None)
+            .await
+            .expect("the new token is kept");
+
+        assert_eq!(
+            vec!["Bearer old", "Bearer new", "Bearer new"],
+            server.sent("/pet/7")
+        );
+        let (template, url) = ("/pet/{petId}", server.url("/pet/7"));
+        assert_eq!(
+            vec![format!(
+                r#"Bearer Some("insufficient_user_authentication") Some("urn:mfa") Some(300) deletePet DELETE {template} {url}"#
+            )],
+            *asked.lock().unwrap()
+        );
+    }
+
+    #[tokio::test]
+    /* bhv: challenge003 */
+    async fn a_callback_that_gives_nothing_leaves_the_error_and_sends_nothing_more() {
+        let server = refusing_all_but("new", 401, &[STEP_UP]);
+        let (authenticator, runs) = answering(&server.url(""), None);
+        let refused = refusal_of(&client_of(authenticator)).await;
+        assert!(matches!(refused, Error::Unauthorized(_)), "got: {refused}");
+        assert_eq!(vec![STEP_UP], challenges_of(&refused));
+        assert_eq!((1, 1), (runs.load(Ordering::SeqCst), server.hits()));
+    }
+
+    #[tokio::test]
+    /* bhv: challenge004 */
+    async fn without_a_callback_a_challenge_is_the_error_it_was_before() {
+        let server = refusing_all_but("new", 403, &[MORE_SCOPE]);
+        let refused = refusal_of(&client_of(bearer(&server.url(""), "old"))).await;
+        assert!(matches!(refused, Error::Forbidden(_)), "got: {refused}");
+        assert_eq!(vec![MORE_SCOPE], challenges_of(&refused));
+        assert_eq!(1, server.hits());
+    }
+
+    #[tokio::test]
+    /* bhv: challenge005 */
+    async fn a_second_refusal_is_reported_and_the_callback_is_not_asked_again() {
+        let server = refusing_all_but("other", 401, &[STEP_UP]);
+        let (authenticator, runs) = answering(&server.url(""), Some("new"));
+        let refused = refusal_of(&client_of(authenticator)).await;
+        assert!(matches!(refused, Error::Unauthorized(_)), "got: {refused}");
+        assert_eq!(1, runs.load(Ordering::SeqCst));
+        assert_eq!(vec!["Bearer old", "Bearer new"], server.sent("/items/7"));
+    }
+
+    #[tokio::test]
+    /* bhv: challenge006 */
+    async fn a_body_that_can_be_sent_only_once_is_not_sent_again_and_the_callback_is_not_asked() {
+        let server = refusing_all_but("new", 401, &[STEP_UP]);
+        let (authenticator, runs) = answering(&server.url(""), Some("new"));
+        let refused = client_of(authenticator)
+            .adoptions
+            .upload_adoption_contract(uuid::Uuid::nil(), single_use_file(), None)
+            .await
+            .expect_err("the call is refused");
+        assert!(matches!(refused, Error::Unauthorized(_)), "got: {refused}");
+        assert_eq!((0, 1), (runs.load(Ordering::SeqCst), server.server.hits()));
+    }
+
+    /// A server that counts its refusals in permits, so that a callback can wait until calls
+    /// that were sent with the old token have been refused.
+    fn counting_refusals() -> (ChallengingServer, Arc<tokio::sync::Semaphore>) {
+        let refused = Arc::new(tokio::sync::Semaphore::new(0));
+        let counted = refused.clone();
+        let server = ChallengingServer::start(move |received| {
+            let answer = accepting(received, "new", 401, &[STEP_UP]);
+            counted.add_permits(usize::from(answer.0 == 401));
+            answer
+        });
+        (server, refused)
+    }
+
+    #[tokio::test]
+    /* bhv: challenge007 */
+    async fn concurrent_calls_that_meet_one_challenge_run_the_callback_once_and_share_its_answer() {
+        let calls = 8;
+        let (server, refused) = counting_refusals();
+        let runs = Arc::new(AtomicUsize::new(0));
+        let authenticator = bearer(&server.url(""), "old");
+        let (counted, host) = (runs.clone(), server.url(""));
+        authenticator.set_challenge_callback(Some(Arc::new(move |_challenge, _call, _auth_server| {
+            let (refused, counted, host) = (refused.clone(), counted.clone(), host.clone());
+            Box::pin(async move {
+                /* Every call has been sent with the old token before the first answer is given. */
+                let _all = refused.acquire_many(calls).await?;
+                counted.fetch_add(1, Ordering::SeqCst);
+                Ok(given(bearer(&host, "new")))
+            })
+        })));
+        let client = client_of(authenticator);
+        let statuses = futures_util::future::join_all((0..calls).map(|_| status_of(&client))).await;
+        assert_eq!(vec![200; calls as usize], statuses);
+        assert_eq!(
+            (1, 2 * calls as usize),
+            (runs.load(Ordering::SeqCst), server.hits())
+        );
+
+        /* A run whose call is dropped is no answer: the call that waits for it runs the callback. */
+        let (server, refused) = counting_refusals();
+        let started = Arc::new(tokio::sync::Semaphore::new(0));
+        let authenticator = bearer(&server.url(""), "old");
+        let runs = Arc::new(AtomicUsize::new(0));
+        let (log, counted, host) = (started.clone(), runs.clone(), server.url(""));
+        authenticator.set_challenge_callback(Some(Arc::new(
+            move |_challenge, _call, _auth_server| {
+                let is_first = counted.fetch_add(1, Ordering::SeqCst) == 0;
+                log.add_permits(1);
+                let answer = given(bearer(&host, "new"));
+                Box::pin(async move {
+                    if is_first {
+                        std::future::pending::<()>().await;
+                    }
+                    Ok(answer)
+                })
+            },
+        )));
+        let client = Arc::new(client_of(authenticator));
+        let call = |client: Arc<Client>| tokio::spawn(async move { status_of(&client).await });
+        let first = call(client.clone());
+        drop(started.acquire().await.expect("the callback runs"));
+        let second = call(client.clone());
+        drop(
+            refused
+                .acquire_many(2)
+                .await
+                .expect("both calls are refused"),
+        );
+        first.abort();
+        assert_eq!(200, second.await.expect("the second call ends"));
+        assert_eq!(2, runs.load(Ordering::SeqCst));
+    }
+
+    #[tokio::test]
+    /* bhv: challenge008 */
+    async fn a_403_challenge_is_answered_and_a_refusal_without_a_challenge_is_not() {
+        let server = refusing_all_but("new", 403, &[MORE_SCOPE]);
+        let (authenticator, runs) = answering(&server.url(""), Some("new"));
+        assert_eq!(200, status_of(&client_of(authenticator)).await);
+        assert_eq!(1, runs.load(Ordering::SeqCst));
+        for status in [401, 403] {
+            let server = refusing_all_but("new", status, &[]);
+            let (authenticator, runs) = answering(&server.url(""), Some("new"));
+            let refused = refusal_of(&client_of(authenticator)).await;
+            assert_eq!(
+                Some(status),
+                refused.api_error().map(ApiException::status_code)
+            );
+            assert_eq!((0, 1), (runs.load(Ordering::SeqCst), server.hits()));
+        }
+    }
+
+    #[tokio::test]
+    /* bhv: challenge009 */
+    async fn the_callback_is_asked_before_a_token_is_renewed_and_the_token_is_renewed_when_it_gives_nothing(
+    ) {
+        let issued = Arc::new(AtomicUsize::new(0));
+        let counted = issued.clone();
+        let server = ChallengingServer::start(move |received| {
+            if received.path == "/token" {
+                let number = counted.fetch_add(1, Ordering::SeqCst) + 1;
+                return (
+                    200,
+                    format!(r#"{{"access_token":"t{number}"}}"#),
+                    Vec::new(),
+                );
+            }
+            accepting(received, "t2", 401, &[r#"Bearer error="invalid_token""#])
+        });
+        let authenticator = OAuth2ClientCredentialsAuthenticator::new(
+            &server.url(""),
+            "id",
+            "secret",
+            &server.url("/token"),
+            vec![],
+        );
+        let asked = Arc::new(Mutex::new(Vec::new()));
+        let log = asked.clone();
+        authenticator.set_challenge_callback(Some(Arc::new(
+            move |challenge, _call, _auth_server| {
+                log.lock()
+                    .unwrap()
+                    .push((challenge.error, issued.load(Ordering::SeqCst)));
+                Box::pin(async { Ok(None) })
+            },
+        )));
+        assert_eq!(200, status_of(&client_of(authenticator)).await);
+        assert_eq!(
+            vec![(Some("invalid_token".to_string()), 1)],
+            *asked.lock().unwrap()
+        );
+        assert_eq!(vec!["Bearer t1", "Bearer t2"], server.sent("/items/7"));
+    }
+
+    #[tokio::test]
+    /* bhv: challenge010 */
+    async fn a_streamed_call_is_answered_like_a_buffered_one() {
+        let server = refusing_all_but("new", 401, &[STEP_UP]);
+        let (authenticator, runs) = answering(&server.url(""), Some("new"));
+        let mut stream = client_of(authenticator)
+            .store
+            .get_audit_trail_with_streaming_response(None)
+            .await
+            .expect("the new token is accepted");
+        assert_eq!(
+            br#"{"ok":true}"#.to_vec(),
+            stream.read_all().await.expect("the body")
+        );
+        assert_eq!((1, 2), (runs.load(Ordering::SeqCst), server.hits()));
+    }
+
+    #[derive(Debug, PartialEq)]
+    struct SaidNo;
+
+    impl std::fmt::Display for SaidNo {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.write_str("the user said no")
+        }
+    }
+
+    impl std::error::Error for SaidNo {}
+
+    #[tokio::test]
+    /* bhv: challenge011 */
+    async fn an_error_of_the_callback_ends_the_call_and_reaches_the_caller() {
+        /* Alone, and shared by two calls that meet the same challenge. */
+        for calls in [1, 2] {
+            let (server, refused) = counting_refusals();
+            let runs = Arc::new(AtomicUsize::new(0));
+            let counted = runs.clone();
+            let authenticator = bearer(&server.url(""), "old");
+            authenticator.set_challenge_callback(Some(Arc::new(
+                move |_challenge, _call, _auth_server| {
+                    counted.fetch_add(1, Ordering::SeqCst);
+                    let refused = refused.clone();
+                    Box::pin(async move {
+                        let _all = refused.acquire_many(calls).await?;
+                        Err(SaidNo.into())
+                    })
+                },
+            )));
+            let client = client_of(authenticator);
+            for error in
+                futures_util::future::join_all((0..calls).map(|_| refusal_of(&client))).await
+            {
+                assert_eq!(Some(&SaidNo), error.downcast_ref::<SaidNo>());
+                assert_eq!("the user said no", error.to_string());
+            }
+            assert_eq!(
+                (1, calls as usize),
+                (runs.load(Ordering::SeqCst), server.hits())
+            );
+        }
+    }
+
+    #[tokio::test]
+    /* bhv: challenge012 */
+    async fn the_time_of_the_callback_does_not_count_against_the_timeout_of_the_call() {
+        let server = refusing_all_but("new", 401, &[STEP_UP]);
+        let authenticator = bearer(&server.url(""), "old");
+        let host = server.url("");
+        authenticator.set_challenge_callback(Some(Arc::new(
+            move |_challenge, call, _auth_server| {
+                let answer = given(bearer(&host, "new"));
+                Box::pin(async move {
+                    call.clock.sleep(Duration::from_secs(600)).await;
+                    Ok(answer)
+                })
+            },
+        )));
+        let clock = Arc::new(SleepRecordingClock::new());
+        let transport = TransportOptions::builder()
+            .clock(clock.clone())
+            .build()
+            .expect("valid options");
+        let client = Client::new(Box::new(authenticator), Some(transport));
+        let options = RequestOptions::new().timeout(Duration::from_secs(30));
+        let answer = client
+            .request("GET", "/items/7", None, None, None, Some(options))
+            .await;
+        assert_eq!(200, answer.expect("the call succeeds").status_code());
+        assert_eq!(
+            (2, vec![Duration::from_secs(600)]),
+            (server.hits(), clock.sleeps())
+        );
+    }
+
+    #[tokio::test]
+    /* bhv: challenge013 */
+    async fn credentials_of_the_callback_that_a_401_refuses_later_are_dropped_for_the_authenticators_own(
+    ) {
+        let accepted = Arc::new(Mutex::new("new"));
+        let current = accepted.clone();
+        let server = ChallengingServer::start(move |received| {
+            let token = *current.lock().unwrap();
+            accepting(received, token, 401, &[STEP_UP])
+        });
+        let runs = AtomicUsize::new(0);
+        let host = server.url("");
+        let authenticator = bearer(&host, "old");
+        authenticator.set_challenge_callback(Some(Arc::new(
+            move |_challenge, _call, _auth_server| {
+                let is_first = runs.fetch_add(1, Ordering::SeqCst) == 0;
+                let answer = given(bearer(&host, "new")).filter(|_| is_first);
+                Box::pin(async move { Ok(answer) })
+            },
+        )));
+        let client = client_of(authenticator);
+        assert_eq!(200, status_of(&client).await);
+        *accepted.lock().unwrap() = "old";
+        assert!(matches!(refusal_of(&client).await, Error::Unauthorized(_)));
+        assert_eq!(200, status_of(&client).await);
+        assert_eq!(
+            vec!["Bearer old", "Bearer new", "Bearer new", "Bearer old"],
+            server.sent("/items/7")
+        );
+    }
+
+    #[tokio::test]
+    /* bhv: challenge014 */
+    async fn the_callback_works_on_a_credential_of_a_security_scheme_that_is_sent_together_with_another(
+    ) {
+        let server = refusing_all_but("new", 401, &[STEP_UP]);
+        let host = server.url("");
+        let key = ApiKeyAuthenticator::new(&host, "X-API-Key", "k", ApiKeyLocation::Header)
+            .expect("a valid key");
+        let credentials = Credentials::new()
+            .with_api_key_header(key)
+            .with_pet_store_bearer(answering(&host, Some("new")).0);
+        let client = Client::with_credentials(&host, credentials, None);
+        client
+            .store
+            .get_audit_trail_with_streaming_response(None)
+            .await
+            .map(|_| ())
+            .expect("the new token is accepted");
+        assert_eq!(
+            vec!["Bearer old", "Bearer new"],
+            server.sent("/store/audit")
+        );
+        assert_eq!(
+            vec!["k", "k"],
+            server.each("/store/audit", |received| received.headers["x-api-key"]
+                .clone())
+        );
+    }
+
+    #[tokio::test]
+    /* bhv: challenge015 */
+    async fn the_client_for_the_authorization_server_posts_one_form_over_the_transport_without_its_default_headers(
+    ) {
+        let server = ChallengingServer::start(|received| match received.path.as_str() {
+            "/ok" => (200, r#"{"interval":2,"id":"a"}"#.to_string(), Vec::new()),
+            "/list" => (200, r#"["secret-token"]"#.to_string(), Vec::new()),
+            _ => (
+                503,
+                r#"{"error":"busy","error_description":"later"}"#.to_string(),
+                Vec::new(),
+            ),
+        });
+        let transport = TransportOptions::builder()
+            .default_headers(HashMap::from([(
+                "X-Internal".to_string(),
+                "secret".to_string(),
+            )]))
+            .build()
+            .expect("valid options");
+        let auth_server = AuthServerClient::new(Arc::new(DefaultApiClient::new(Some(transport))));
+
+        let fields = HashMap::from([
+            ("scope".to_string(), "a b".to_string()),
+            ("client_id".to_string(), "c&d".to_string()),
+        ]);
+        let answer = auth_server
+            .post_form(&server.url("/ok"), &fields)
+            .await
+            .expect("a JSON object");
+        assert_eq!(2, answer.len());
+        assert_eq!(Some(2), answer["interval"].as_i64());
+        assert_eq!(Some("a"), answer["id"].as_str());
+        let sent = server.each("/ok", |received| {
+            let header = |name: &str| received.headers.get(name).cloned();
+            format!(
+                "{} {} {:?} {:?}",
+                received.method,
+                received.body,
+                header("content-type"),
+                header("x-internal")
+            )
+        });
+        assert_eq!(
+            vec![
+                r#"POST client_id=c%26d&scope=a+b Some("application/x-www-form-urlencoded") None"#
+            ],
+            sent
+        );
+
+        let error = auth_server
+            .post_form(&server.url("/busy"), &HashMap::new())
+            .await
+            .expect_err("a refusal");
+        let Error::OAuth2Server(busy) = error else {
+            panic!("got: {error}")
+        };
+        assert_eq!(
+            (503, Some("busy"), Some("later")),
+            (busy.status_code(), busy.code(), busy.description())
+        );
+        assert_eq!(2, server.hits());
+
+        let error = auth_server
+            .post_form(&server.url("/list"), &HashMap::new())
+            .await
+            .expect_err("no JSON object");
+        assert!(matches!(error, Error::OAuth2Token(_)), "got: {error}");
+        assert_eq!(
+            "The authorization server did not answer with a JSON object",
+            error.to_string()
+        );
+    }
+
+    #[tokio::test]
+    /* bhv: challenge016 */
+    async fn the_step_up_recipe_of_the_readme_signs_the_user_in_again_for_more_authentication_and_more_scopes(
+    ) {
+        let invalid = r#"Bearer error="invalid_token""#;
+        for (status, challenge, expected) in [
+            (401, STEP_UP, Some(r#"Some("urn:mfa") Some(300) None"#)),
+            (
+                403,
+                MORE_SCOPE,
+                Some(r#"None None Some("items:read items:write")"#),
+            ),
+            (401, invalid, None),
+        ] {
+            let server = ChallengingServer::start(move |received| {
+                accepting(received, "stronger", status, &[challenge])
+            });
+            let sign_ins = Arc::new(Mutex::new(Vec::new()));
+            let log = sign_ins.clone();
+            let sign_in: SignIn = Arc::new(move |acr_values, max_age, scope| {
+                log.lock()
+                    .unwrap()
+                    .push(format!("{acr_values:?} {max_age:?} {scope:?}"));
+                Box::pin(async { Ok("stronger".to_string()) })
+            });
+            let client = create_step_up_client(&server.url(""), "weak", sign_in).expect("a client");
+            if expected.is_some() {
+                assert_eq!(200, status_of(&client).await);
+                assert_eq!(
+                    vec!["Bearer weak", "Bearer stronger"],
+                    server.sent("/items/7")
+                );
+            } else {
+                assert!(matches!(refusal_of(&client).await, Error::Unauthorized(_)));
+            }
+            assert_eq!(Vec::from_iter(expected), *sign_ins.lock().unwrap());
+        }
+    }
+
+    /// Answers the backchannel request, and the polls with the scripted answers.
+    fn backchannel_server(poll_answers: &'static [&'static str]) -> ChallengingServer {
+        let polls = AtomicUsize::new(0);
+        ChallengingServer::start(move |received| match received.path.as_str() {
+            "/bc-authorize" => (
+                200,
+                r#"{"auth_req_id":"req-1","expires_in":120,"interval":2}"#.to_string(),
+                Vec::new(),
+            ),
+            "/token" => {
+                let answer = poll_answers[polls.fetch_add(1, Ordering::SeqCst)];
+                match answer.strip_prefix("token:") {
+                    Some(token) => (200, format!(r#"{{"access_token":"{token}"}}"#), Vec::new()),
+                    None => (400, format!(r#"{{"error":"{answer}"}}"#), Vec::new()),
+                }
+            }
+            _ => accepting(received, "approved", 401, &[STEP_UP]),
+        })
+    }
+
+    fn backchannel_client(server: &ChallengingServer, clock: Arc<SleepRecordingClock>) -> Client {
+        let authenticator = bearer(&server.url(""), "old");
+        let sign_in = BackchannelSignIn {
+            host: server.url(""),
+            backchannel_url: server.url("/bc-authorize"),
+            token_url: server.url("/token"),
+            client_id: "my-client".to_string(),
+            client_secret: "my-secret".to_string(),
+            login_hint: "ada@example.com".to_string(),
+        };
+        authenticator.set_challenge_callback(Some(sign_in.callback()));
+        let transport = TransportOptions::builder()
+            .clock(clock)
+            .build()
+            .expect("valid options");
+        Client::new(Box::new(authenticator), Some(transport))
+    }
+
+    #[tokio::test]
+    /* bhv: challenge017 */
+    async fn the_ciba_recipe_of_the_readme_polls_at_the_pace_of_the_server_and_sends_the_call_with_the_new_token(
+    ) {
+        let clock = Arc::new(SleepRecordingClock::new());
+        let server = backchannel_server(&["authorization_pending", "slow_down", "token:approved"]);
+        assert_eq!(
+            200,
+            status_of(&backchannel_client(&server, clock.clone())).await
+        );
+        assert_eq!(
+            vec![concat!(
+                "client_id=my-client&client_secret=my-secret&scope=openid&acr_values=urn%3Amfa",
+                "&binding_message=Approve+request&login_hint=ada%40example.com"
+            )],
+            server.forms("/bc-authorize")
+        );
+        let poll = concat!(
+            "grant_type=urn%3Aopenid%3Aparams%3Agrant-type%3Aciba&client_id=my-client",
+            "&client_secret=my-secret&auth_req_id=req-1"
+        );
+        assert_eq!(vec![poll; 3], server.forms("/token"));
+        assert_eq!(
+            vec!["Bearer old", "Bearer approved"],
+            server.sent("/items/7")
+        );
+        assert_eq!([2, 2, 7].map(Duration::from_secs).to_vec(), clock.sleeps());
+    }
+
+    #[tokio::test]
+    /* bhv: challenge018 */
+    async fn the_ciba_recipe_of_the_readme_leaves_the_error_of_the_api_when_the_user_does_not_answer_in_time(
+    ) {
+        let server =
+            backchannel_server(&["authorization_pending", "expired_token", "access_denied"]);
+        let client = backchannel_client(&server, Arc::new(SleepRecordingClock::new()));
+        assert!(matches!(refusal_of(&client).await, Error::Unauthorized(_)));
+        assert_eq!(2, server.forms("/token").len());
+
+        let error = refusal_of(&client).await;
+        let Error::OAuth2Server(denied) = error else {
+            panic!("got: {error}")
+        };
+        assert_eq!(Some("access_denied"), denied.code());
+        assert_eq!(vec!["Bearer old", "Bearer old"], server.sent("/items/7"));
+    }
+
+    #[test]
+    /* bhv: challenge019 */
+    fn the_string_form_of_a_challenge_names_its_scheme_and_error_and_nothing_else() {
+        assert_eq!(
+            r#"AuthenticationChallenge { scheme: "Bearer", error: Some("insufficient_user_authentication") }"#,
+            format!("{:?}", AuthenticationChallenge::parse(STEP_UP)[0])
+        );
+    }
+
+    #[tokio::test]
+    /* bhv: challenge020 */
+    async fn a_header_that_the_call_hook_changed_stays_when_the_call_is_sent_with_new_credentials()
+    {
+        let server = refusing_all_but("new", 401, &[STEP_UP]);
+        let (authenticator, runs) = answering(&server.url(""), Some("new"));
+        let (hook, _log) = RecordingHook::setting("Authorization", "Bearer hooked");
+        let refused = refusal_of(&client_of(authenticator).with_call_hook(hook)).await;
+        assert!(matches!(refused, Error::Unauthorized(_)), "got: {refused}");
+        assert_eq!(1, runs.load(Ordering::SeqCst));
+        assert_eq!(
+            vec!["Bearer hooked", "Bearer hooked"],
+            server.sent("/items/7")
+        );
+    }
+
+    #[tokio::test]
+    /* bhv: challenge021 */
+    async fn new_credentials_that_cannot_be_read_leave_the_error_of_the_api() {
+        let server = ChallengingServer::start(|received| match received.path.as_str() {
+            "/token" => (400, r#"{"error":"invalid_client"}"#.to_string(), Vec::new()),
+            _ => accepting(received, "new", 401, &[STEP_UP]),
+        });
+        let authenticator = bearer(&server.url(""), "old");
+        let (host, token_url) = (server.url(""), server.url("/token"));
+        authenticator.set_challenge_callback(Some(Arc::new(
+            move |_challenge, _call, _auth_server| {
+                let answer = given(OAuth2ClientCredentialsAuthenticator::new(
+                    &host,
+                    "id",
+                    "secret",
+                    &token_url,
+                    vec![],
+                ));
+                Box::pin(async move { Ok(answer) })
+            },
+        )));
+        let refused = refusal_of(&client_of(authenticator)).await;
+        assert!(matches!(refused, Error::Unauthorized(_)), "got: {refused}");
+        assert_eq!(vec!["Bearer old"], server.sent("/items/7"));
+        assert_eq!(1, server.forms("/token").len());
+    }
+}
