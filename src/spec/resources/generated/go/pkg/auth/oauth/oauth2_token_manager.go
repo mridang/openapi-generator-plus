@@ -50,7 +50,7 @@ var ErrApiClientNotInjected = errors.New("API client has not been injected; " +
 // errors.Is.
 //
 //lint:ignore ST1005 the text is the same in all twelve SDKs (D954)
-var ErrNoRevocationURL = errors.New("No revocation URL is configured; pass one when revoking the token")
+var ErrNoRevocationURL = errors.New("No revocation URL is configured; pass one when revoking the token") //nolint:staticcheck // ST1005: see above
 
 // OAuth2TokenManager manages the OAuth2 token lifecycle, including fetching,
 // caching, and refreshing tokens.

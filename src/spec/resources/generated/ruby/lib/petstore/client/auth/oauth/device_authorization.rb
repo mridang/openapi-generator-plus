@@ -42,7 +42,7 @@ module Petstore::Client
           "#<#{self.class.name} user_code=#{user_code.inspect} verification_uri=#{verification_uri.inspect} " \
             "expires_in=#{expires_in} interval=#{interval}>"
         end
-        alias_method :to_s, :inspect
+        alias to_s inspect
 
         # +pp+ prints every member of a Data value unless it is told otherwise.
         def pretty_print(printer)
