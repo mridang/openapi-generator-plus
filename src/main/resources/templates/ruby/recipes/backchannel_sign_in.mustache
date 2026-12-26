@@ -1,0 +1,44 @@
+def backchannel_sign_in(host, backchannel_url, token_url, client_id, client_secret, login_hint)
+  lambda do |challenge, call, auth_server|
+    # Any other challenge keeps its error.
+    next unless challenge.error == 'insufficient_user_authentication'
+
+    # Ask the authorization server to contact the user.
+    request = {
+      'client_id' => client_id,
+      'client_secret' => client_secret,
+      'login_hint' => login_hint,
+      'scope' => 'openid',
+      'binding_message' => "Approve #{call.operation_id}"
+    }
+    request['acr_values'] = challenge.acr_values if challenge.acr_values
+    started = auth_server.post_form(backchannel_url, request)
+
+    # Poll the token endpoint until the user has answered.
+    poll = {
+      'grant_type' => 'urn:openid:params:grant-type:ciba',
+      'auth_req_id' => started['auth_req_id'],
+      'client_id' => client_id,
+      'client_secret' => client_secret
+    }
+    interval = started.fetch('interval', 5)
+    loop do
+      call.clock.sleep(interval)
+      token = auth_server.post_form(token_url, poll)
+      break {{moduleName}}::Auth::BearerAuthenticator.new(host, token['access_token'])
+    rescue {{moduleName}}::Errors::OAuth2ServerException => e
+      code = e.code
+      case code
+      when 'slow_down'
+        # The server asks for five more seconds between two polls.
+        interval += 5
+      when 'expired_token'
+        # The user did not answer in time, so the caller gets the error of the API.
+        break
+      else
+        # Any other refusal, such as access_denied, reaches the caller.
+        raise unless code == 'authorization_pending'
+      end
+    end
+  end
+end

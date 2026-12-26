@@ -223,6 +223,9 @@ describe 'Client' do
       namespace = Petstore::Client
       segments.each do |segment|
         name = namespace.constants(false).find { |c| normalize.call(c) == normalize.call(segment) }
+        # A private constant is not in the list, but it can still be asked for by its name.
+        private_name = segment.split('_').map(&:capitalize).join
+        name ||= private_name if namespace.const_defined?(private_name, false)
         if name.nil?
           problems << "#{file} does not declare #{namespace}::<#{segment}>"
           break

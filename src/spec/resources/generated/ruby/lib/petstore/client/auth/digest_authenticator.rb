@@ -11,7 +11,6 @@
 
 require 'digest'
 require 'securerandom'
-require 'strscan'
 
 module Petstore::Client
   module Auth
@@ -32,9 +31,6 @@ module Petstore::Client
         'SHA-256' => Digest::SHA256,
         'SHA-256-SESS' => Digest::SHA256
       }.freeze
-
-      # An RFC 9110 token: a scheme or parameter name, or an unquoted value.
-      TOKEN = /[!#$%&'*+\-.^_`|~0-9A-Za-z]+/
 
       attr_reader :host
 
@@ -113,13 +109,13 @@ module Petstore::Client
       # @param www_authenticate [String, Array<String>]
       # @return [Boolean] whether a challenge was accepted
       def accept_challenge(www_authenticate)
-        text = Array(www_authenticate).join(', ')
-        chosen = parse_challenges(text).find do |scheme, params|
-          scheme.casecmp?('Digest') && acceptable?(params)
+        challenges = AuthenticationChallenge.parse(Array(www_authenticate).join(', '))
+        chosen = challenges.find do |challenge|
+          challenge.scheme.casecmp?('Digest') && acceptable?(challenge.parameters)
         end
         return false if chosen.nil?
 
-        params = chosen.last
+        params = chosen.parameters
         @mutex.synchronize do
           @challenge = {
             realm: params['realm'].to_s, nonce: params['nonce'].to_s, opaque: params['opaque'],
@@ -167,41 +163,6 @@ module Petstore::Client
 
       def quoted(value)
         "\"#{value.to_s.gsub(/[\\"]/) { |char| "\\#{char}" }}\""
-      end
-
-      # The challenges of a header value as [scheme, params] pairs; parameter
-      # names are lower-cased and quoted values unescaped.
-      def parse_challenges(text)
-        challenges = [] # : Array[[String, Hash[String, String]]]
-        scanner = StringScanner.new(text)
-        until scanner.eos?
-          next if scanner.skip(/[\s,]+/)
-
-          token = scanner.scan(TOKEN)
-          if token.nil?
-            scanner.getch
-            next
-          end
-          if scanner.skip(/[ \t]*=[ \t]*/)
-            value = scanner.peek(1) == '"' ? quoted_value(scanner) : scanner.scan(TOKEN).to_s
-            challenges.last&.last&.store(token.downcase, value)
-          else
-            challenges << [token, {}]
-          end
-        end
-        challenges
-      end
-
-      def quoted_value(scanner)
-        scanner.getch
-        value = +''
-        until scanner.eos?
-          char = scanner.getch
-          break if char == '"'
-
-          value << (char == '\\' && !scanner.eos? ? scanner.getch.to_s : char.to_s)
-        end
-        value
       end
     end
   end

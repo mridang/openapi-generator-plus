@@ -1,0 +1,13 @@
+# Your own sign-in: it sends the user to the authorization server and returns the new access token.
+def create_step_up_client(host, token, sign_in)
+  authenticator = {{moduleName}}::Auth::BearerAuthenticator.new(host, token)
+  authenticator.challenge_callback = lambda do |challenge, _call, _auth_server|
+    error = challenge.error
+    # Any other challenge keeps its error.
+    next unless %w[insufficient_user_authentication insufficient_scope].include?(error)
+
+    new_token = sign_in.call(challenge.acr_values, challenge.max_age, challenge.scope)
+    {{moduleName}}::Auth::BearerAuthenticator.new(host, new_token)
+  end
+  {{moduleName}}::{{clientClassName}}.with_authenticator(authenticator)
+end

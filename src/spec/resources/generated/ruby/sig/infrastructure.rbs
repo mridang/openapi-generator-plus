@@ -1128,13 +1128,82 @@ module Petstore::Client
       def cookie_params: () -> Hash[String, String]
     end
 
+    class AuthenticationChallenge
+      TOKEN: Regexp
+      TOKEN68: Regexp
+      attr_reader scheme: String
+      attr_reader realm: String?
+      attr_reader error: String?
+      attr_reader error_description: String?
+      attr_reader scope: String?
+      attr_reader acr_values: String?
+      attr_reader max_age: Integer?
+      attr_reader parameters: Hash[String, String]
+      attr_reader raw_header: String
+      def initialize: (scheme: String, ?realm: String?, ?error: String?, ?error_description: String?, ?scope: String?, ?acr_values: String?, ?max_age: Integer?, ?parameters: Hash[String, String], ?raw_header: String) -> void
+      def self.parse: (String) -> Array[AuthenticationChallenge]
+      def inspect: () -> String
+      def to_s: () -> String
+
+      private
+
+      def self.quoted_text: (StringScanner) -> String
+      def self.from_parameters: (String, Hash[String, String], String) -> AuthenticationChallenge
+    end
+
+    class AuthServerClient
+      FORM_KEY_ORDER: Array[String]
+      @api_client: ApiClient
+      def initialize: (ApiClient) -> void
+      def post_form: (String, Hash[String, String]) -> Hash[String, untyped]
+
+      private
+
+      def post: (String, Hash[String, String], Hash[String, String]) -> String
+      def form_pairs: (Hash[String, String]) -> Array[[String, String]]
+      def server_error: (Integer, String) -> ::Petstore::Client::Errors::OAuth2ServerException
+      def parse_json: (String) -> untyped
+    end
+
+    class ChallengeResponder
+      class Answer < Data
+        attr_reader run: Integer
+        attr_reader given: bool
+        attr_reader failure: StandardError?
+        def self.new: (run: Integer, given: bool, failure: StandardError?) -> Answer
+      end
+      @mutex: Thread::Mutex
+      @callback: (^(AuthenticationChallenge, CallInfo, AuthServerClient) -> Authenticator?)?
+      @given: Authenticator?
+      @runs: Integer
+      @answers: Hash[Array[untyped], Answer]
+      attr_reader given: Authenticator?
+      attr_reader runs: Integer
+      def initialize: () -> void
+      def callback=: ((^(AuthenticationChallenge, CallInfo, AuthServerClient) -> Authenticator?)?) -> void
+      def active?: () -> bool
+      def forget: (Authenticator) -> void
+      def to_answer: (String) -> AuthenticationChallenge?
+      def answer: (AuthenticationChallenge, CallInfo, AuthServerClient, Authenticator, Integer) -> bool
+
+      private
+
+      def run: (Array[untyped], Authenticator) { () -> Authenticator? } -> bool
+      def outcome_of: (Answer) -> bool
+      def remember: (Array[untyped], bool, StandardError?) -> void
+    end
+
     class BaseAuthenticator < Authenticator
       ENV_PREFIX: String
+      @challenge_responder: ChallengeResponder?
+      def initialize: () -> void
+      def challenge_callback=: ((^(AuthenticationChallenge, CallInfo, AuthServerClient) -> Authenticator?)?) -> void
       def query_params: () -> Hash[String, String]
       def cookie_params: () -> Hash[String, String]
 
       private
 
+      attr_reader challenge_responder: ChallengeResponder?
       def credential_from: (String?, String, untyped) -> String?
       def require_credential: (String?, String, String, untyped) -> String
     end
@@ -1175,7 +1244,6 @@ module Petstore::Client
 
     class DigestAuthenticator < BaseAuthenticator
       HASHES: Hash[String, singleton(Digest::Base)]
-      TOKEN: Regexp
       attr_writer cnonce_source: ^() -> String
       @username: String
       @password: String
@@ -1194,8 +1262,6 @@ module Petstore::Client
       def acceptable?: (Hash[String, String]) -> bool
       def answer: (Hash[Symbol, untyped], String, String, String) -> String
       def quoted: (untyped) -> String
-      def parse_challenges: (String) -> Array[[String, Hash[String, String]]]
-      def quoted_value: (StringScanner) -> String
     end
 
     class BearerAuthenticator < BaseAuthenticator
@@ -1345,7 +1411,6 @@ module Petstore::Client
       class OAuth2TokenManager
         EXPIRY_SAFETY_MARGIN_S: Integer
         MAX_EXPIRES_IN_S: Integer
-        TOKEN_FORM_KEY_ORDER: Array[String]
         attr_writer api_client: ApiClient?
         attr_reader refresh_token: String?
         def initialize: () -> void
@@ -1383,9 +1448,7 @@ module Petstore::Client
         def try_refresh_token: (String, Hash[String, String], Hash[String, String]) -> bool
         def build_refresh_params: (String, Hash[String, String]) -> Hash[String, String]
         def fetch_token: (String, Hash[String, String], ?Hash[String, String]) -> void
-        def post_token_form: (String, Hash[String, String], Hash[String, String]) -> ApiHttpResponse
-        def parse_oauth2_server_error: (Integer, String) -> ::Petstore::Client::Errors::OAuth2ServerException
-        def token_form_pairs: (Hash[String, String]) -> Array[[String, String]]
+        def post_token_form: (String, Hash[String, String], Hash[String, String]) -> String
         def parse_token_response: (String?) -> Hash[String, untyped]
         def require_api_client: () -> ApiClient
         def apply_token_response: (Hash[String, untyped]) -> void
@@ -1460,7 +1523,17 @@ module Petstore::Client
         attr_reader omitted: Array[String]
         attr_reader merged_body: String?
         attr_reader attempt_header: String?
-        def initialize: (String, Hash[String, String], untyped, Hash[String, String], Array[String], String?, String?) -> void
+        attr_accessor credentials: untyped
+        attr_reader challenged: ChallengedCall?
+        def initialize: (String, Hash[String, String], untyped, Hash[String, String], Array[String], String?, String?, untyped, ChallengedCall?) -> void
+      end
+      class ChallengedCall < Data
+        attr_reader configured: Auth::Authenticator
+        attr_reader owner: Auth::Authenticator
+        attr_reader responder: Auth::ChallengeResponder
+        attr_reader given: Auth::Authenticator?
+        attr_reader runs: Integer
+        def self.new: (configured: Auth::Authenticator, owner: Auth::Authenticator, responder: Auth::ChallengeResponder, given: Auth::Authenticator?, runs: Integer) -> ChallengedCall
       end
       private
       def prepare_call: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, untyped, bool, untyped) -> PreparedCall
@@ -1475,9 +1548,15 @@ module Petstore::Client
       def gzip: (String) -> String
       def attempt_header_for: (Hash[String, String], Array[String]) -> String?
       def add_idempotency_key: (Hash[String, String], Symbol, Array[String]) -> void
-      def authenticated_headers: (Hash[String, String], untyped, untyped, String, Hash[String, String]) -> Hash[String, String]
-      def credentialed_headers: (Hash[String, String], untyped, untyped, String, Hash[String, String]) -> Hash[String, String]
-      def rebuilt_headers: (Hash[String, String], untyped, bool, Hash[Symbol, untyped]?, bool, untyped, String, Hash[String, String]) -> Hash[String, String]
+      def authenticated_headers: (Hash[String, String], PreparedCall, untyped) -> Hash[String, String]
+      def credentialed_headers: (Hash[String, String], PreparedCall, untyped) -> Hash[String, String]
+      def rebuilt_headers: (Hash[String, String], PreparedCall, bool, Hash[Symbol, untyped]?, bool, untyped) -> Hash[String, String]
+      def challenged_call: (untyped) -> ChallengedCall?
+      def challenge_responder_of: (untyped) -> Auth::ChallengeResponder?
+      def current_credentials: (untyped) -> Auth::Authenticator
+      def answered_by_callback?: (ChallengedCall, untyped, untyped, CallInfo) -> bool
+      def answered_headers: (PreparedCall, ChallengedCall, ^(?bool, ?bool) -> Hash[String, String]) -> Hash[String, String]?
+      def closing_on_error: [T] (untyped) { () -> T } -> T
       def request_target_of: (String) -> String
       def header_delta: (Hash[String, String], Hash[String, String]) -> Hash[Symbol, untyped]
       def apply_header_delta: (Hash[String, String], Hash[Symbol, untyped], Array[String]) -> void

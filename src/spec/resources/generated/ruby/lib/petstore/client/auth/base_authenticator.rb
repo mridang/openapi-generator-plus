@@ -21,6 +21,28 @@ module Petstore::Client
       # named after the scheme when two schemes share a field.
       ENV_PREFIX = 'SWAGGER_PETSTORE_OPEN_API_3_0'
 
+      # Creates an authenticator without a challenge callback.
+      def initialize
+        super
+        @challenge_responder = ChallengeResponder.new
+      end
+
+      # Set the callable that answers the challenge of a call the API refused with
+      # 401 or 403; nil removes it. When it returns new credentials the call
+      # is sent once more with them, and later calls use them too. When it returns
+      # nil, the caller gets the error of the API; an error it raises reaches the
+      # caller. Setting a callback goes back to the credentials of this
+      # authenticator. It must not use the client it answers for.
+      #
+      # @param callback [#call, nil] called with an {AuthenticationChallenge}, the
+      #   {CallInfo} of the refused call and an {AuthServerClient}; returns an
+      #   {Authenticator} or nil
+      # @return [void]
+      def challenge_callback=(callback)
+        # A subclass whose constructor does not call super has no responder yet.
+        (@challenge_responder ||= ChallengeResponder.new).callback = callback
+      end
+
       # Returns the base URL of the API.
       # Subclasses must override this method.
       # @return [String]
@@ -48,6 +70,9 @@ module Petstore::Client
       end
 
       private
+
+      # The state of the challenge callback, which the API classes read.
+      attr_reader :challenge_responder
 
       # The credential to use: the explicit +value+ when one is given, else the
       # environment variable +env_name+, read now and not again. An empty
