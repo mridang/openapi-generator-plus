@@ -418,13 +418,8 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       operationName: "getFallback",
       requestOptions,
       errorSchemas: {
-        default: (statusCode, responseHeaders, responseBody, request) =>
-          UnexpectedFailureException.fromErrorResponse(
-            statusCode,
-            responseHeaders,
-            responseBody,
-            request,
-          ),
+        default:
+          UnexpectedFailureException.describedFactory("Any other failure"),
       },
       metadata: getFallbackOperation,
     });
@@ -559,13 +554,9 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       operationName: "getMember",
       requestOptions,
       errorSchemas: {
-        "404": (statusCode, responseHeaders, responseBody, request) =>
-          MemberNotFoundException.fromErrorResponse(
-            statusCode,
-            responseHeaders,
-            responseBody,
-            request,
-          ),
+        "404": MemberNotFoundException.describedFactory(
+          "The member does not exist",
+        ),
       },
       metadata: getMemberOperation,
     });
@@ -700,13 +691,9 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       operationName: "getProject",
       requestOptions,
       errorSchemas: {
-        "404": (statusCode, responseHeaders, responseBody, request) =>
-          ProjectNotFoundException.fromErrorResponse(
-            statusCode,
-            responseHeaders,
-            responseBody,
-            request,
-          ),
+        "404": ProjectNotFoundException.describedFactory(
+          "The project does not exist",
+        ),
       },
       metadata: getProjectOperation,
     });
@@ -841,13 +828,9 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       operationName: "getRange",
       requestOptions,
       errorSchemas: {
-        "4XX": (statusCode, responseHeaders, responseBody, request) =>
-          RejectedRequestException.fromErrorResponse(
-            statusCode,
-            responseHeaders,
-            responseBody,
-            request,
-          ),
+        "4XX": RejectedRequestException.describedFactory(
+          "The request was rejected",
+        ),
       },
       metadata: getRangeOperation,
     });
@@ -982,13 +965,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       operationName: "getUpstream",
       requestOptions,
       errorSchemas: {
-        "5XX": (statusCode, responseHeaders, responseBody, request) =>
-          UpstreamFailureException.fromErrorResponse(
-            statusCode,
-            responseHeaders,
-            responseBody,
-            request,
-          ),
+        "5XX": UpstreamFailureException.describedFactory("The upstream failed"),
       },
       metadata: getUpstreamOperation,
     });
@@ -1125,20 +1102,12 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       operationName: "takeLock",
       requestOptions,
       errorSchemas: {
-        "409": (statusCode, responseHeaders, responseBody, request) =>
-          StateConflictException.fromErrorResponse(
-            statusCode,
-            responseHeaders,
-            responseBody,
-            request,
-          ),
-        "423": (statusCode, responseHeaders, responseBody, request) =>
-          StateConflictException.fromErrorResponse(
-            statusCode,
-            responseHeaders,
-            responseBody,
-            request,
-          ),
+        "409": StateConflictException.describedFactory(
+          "The lock is in a conflicting state",
+        ),
+        "423": StateConflictException.describedFactory(
+          "The lock is held elsewhere",
+        ),
       },
       metadata: takeLockOperation,
     });

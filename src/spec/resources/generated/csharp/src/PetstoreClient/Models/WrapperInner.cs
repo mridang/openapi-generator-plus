@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record WrapperInner
 {
-    
     [JsonConverter(typeof(ModesEnumConverter))]
     public enum ModesEnum
     {
@@ -30,25 +29,41 @@ public record WrapperInner
     /// </summary>
     internal sealed class ModesEnumConverter : JsonConverter<ModesEnum>
     {
-        public override ModesEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override ModesEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "low" => ModesEnum.Low,
                 "high" => ModesEnum.High,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ModesEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum ModesEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, ModesEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            ModesEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                ModesEnum.Low => "low",
-                ModesEnum.High => "high",
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ModesEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    ModesEnum.Low => "low",
+                    ModesEnum.High => "high",
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum ModesEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -57,14 +72,16 @@ public record WrapperInner
 
     [JsonPropertyName("extra")]
     public string? Extra { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(WrapperInner? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Modes, other.Modes)
-                    && EqualityComparer<string?>.Default.Equals(this.Extra, other.Extra));
+                    && EqualityComparer<string?>.Default.Equals(this.Extra, other.Extra)
+            );
     }
 
     public override int GetHashCode()

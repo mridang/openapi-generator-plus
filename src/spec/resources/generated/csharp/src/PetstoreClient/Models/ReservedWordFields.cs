@@ -24,10 +24,7 @@ public record ReservedWordFields : global::System.Text.Json.Serialization.IJsonO
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public ReservedWordFields()
-    {
-
-    }
+    public ReservedWordFields() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record ReservedWordFields : global::System.Text.Json.Serialization.IJsonO
     public ReservedWordFields(string _default)
     {
         this.Default = _default;
-
     }
 
     [JsonRequired]
@@ -52,7 +48,7 @@ public record ReservedWordFields : global::System.Text.Json.Serialization.IJsonO
     }
 
     private readonly string _default = null!;
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -63,7 +59,10 @@ public record ReservedWordFields : global::System.Text.Json.Serialization.IJsonO
     {
         if (_default is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("default", "Required property 'default' on ReservedWordFields was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "default",
+                "Required property 'default' on ReservedWordFields was null"
+            );
         }
     }
 
@@ -73,8 +72,10 @@ public record ReservedWordFields : global::System.Text.Json.Serialization.IJsonO
     public virtual bool Equals(ReservedWordFields? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<string>.Default.Equals(this.Default, other.Default));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<string>.Default.Equals(this.Default, other.Default)
+            );
     }
 
     public override int GetHashCode()
@@ -89,7 +90,8 @@ public record ReservedWordFields : global::System.Text.Json.Serialization.IJsonO
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Default=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Default));
+        sb.Append("Default=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Default));
         sb.Append('}');
         return sb.ToString();
     }

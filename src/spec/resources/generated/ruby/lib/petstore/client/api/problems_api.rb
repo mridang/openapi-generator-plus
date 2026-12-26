@@ -131,7 +131,7 @@ module Petstore::Client
             ::Petstore::Client::Api::BaseApi::NO_AUTH,
             {
               error_schemas: {
-                'default' => ::Petstore::Client::Errors::UnexpectedFailureException
+                'default' => [::Petstore::Client::Errors::UnexpectedFailureException, 'Any other failure']
               },
               operation_id: 'ProblemsApi.get_fallback',
               spec_operation_id: 'getFallback',
@@ -255,7 +255,7 @@ module Petstore::Client
             ::Petstore::Client::Api::BaseApi::NO_AUTH,
             {
               error_schemas: {
-                '404' => ::Petstore::Client::Errors::MemberNotFoundException
+                '404' => [::Petstore::Client::Errors::MemberNotFoundException, 'The member does not exist']
               },
               operation_id: 'ProblemsApi.get_member',
               spec_operation_id: 'getMember',
@@ -379,7 +379,7 @@ module Petstore::Client
             ::Petstore::Client::Api::BaseApi::NO_AUTH,
             {
               error_schemas: {
-                '404' => ::Petstore::Client::Errors::ProjectNotFoundException
+                '404' => [::Petstore::Client::Errors::ProjectNotFoundException, 'The project does not exist']
               },
               operation_id: 'ProblemsApi.get_project',
               spec_operation_id: 'getProject',
@@ -503,7 +503,7 @@ module Petstore::Client
             ::Petstore::Client::Api::BaseApi::NO_AUTH,
             {
               error_schemas: {
-                '4XX' => ::Petstore::Client::Errors::RejectedRequestException
+                '4XX' => [::Petstore::Client::Errors::RejectedRequestException, 'The request was rejected']
               },
               operation_id: 'ProblemsApi.get_range',
               spec_operation_id: 'getRange',
@@ -627,7 +627,7 @@ module Petstore::Client
             ::Petstore::Client::Api::BaseApi::NO_AUTH,
             {
               error_schemas: {
-                '5XX' => ::Petstore::Client::Errors::UpstreamFailureException
+                '5XX' => [::Petstore::Client::Errors::UpstreamFailureException, 'The upstream failed']
               },
               operation_id: 'ProblemsApi.get_upstream',
               spec_operation_id: 'getUpstream',
@@ -754,8 +754,8 @@ module Petstore::Client
             ::Petstore::Client::Api::BaseApi::NO_AUTH,
             {
               error_schemas: {
-                '409' => ::Petstore::Client::Errors::StateConflictException,
-                '423' => ::Petstore::Client::Errors::StateConflictException
+                '409' => [::Petstore::Client::Errors::StateConflictException, 'The lock is in a conflicting state'],
+                '423' => [::Petstore::Client::Errors::StateConflictException, 'The lock is held elsewhere']
               },
               operation_id: 'ProblemsApi.take_lock',
               spec_operation_id: 'takeLock',

@@ -14,16 +14,20 @@ namespace PetstoreClient.Models;
 
 public record NestedMapHolder
 {
-    
     [JsonPropertyName("scopes")]
     public Dictionary<string, Dictionary<string, Tag>>? Scopes { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(NestedMapHolder? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Scopes, other.Scopes));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    this.Scopes,
+                    other.Scopes
+                )
+            );
     }
 
     public override int GetHashCode()

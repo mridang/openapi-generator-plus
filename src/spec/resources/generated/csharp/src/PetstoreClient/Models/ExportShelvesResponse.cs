@@ -17,7 +17,9 @@ namespace PetstoreClient.Models;
 /// One of the success responses of exportShelves.
 /// </summary>
 [JsonConverter(typeof(ExportShelvesResponseConverter))]
-public class ExportShelvesResponse(object value) : IEquatable<ExportShelvesResponse>, global::PetstoreClient.IOneOfWrapper
+public class ExportShelvesResponse(object value)
+    : IEquatable<ExportShelvesResponse>,
+        global::PetstoreClient.IOneOfWrapper
 {
     /// <summary>The wrapped variant. The wrapper is immutable: to change it, build another one.</summary>
     public object? ActualInstance { get; } = value;
@@ -78,7 +80,8 @@ public class ExportShelvesResponse(object value) : IEquatable<ExportShelvesRespo
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<byte[], TResult> onByte,
-        Func<ReservationReceipt, TResult> onReservationReceipt)
+        Func<ReservationReceipt, TResult> onReservationReceipt
+    )
     {
         ArgumentNullException.ThrowIfNull(onByte);
         ArgumentNullException.ThrowIfNull(onReservationReceipt);
@@ -90,21 +93,25 @@ public class ExportShelvesResponse(object value) : IEquatable<ExportShelvesRespo
         {
             return onReservationReceipt(heldReservationReceipt);
         }
-        throw new InvalidOperationException("The ExportShelvesResponse union holds no declared variant");
+        throw new InvalidOperationException(
+            "The ExportShelvesResponse union holds no declared variant"
+        );
     }
 
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
-        false
-        || ActualInstance is byte[]
-        || ActualInstance is ReservationReceipt
-        ;
+        false || ActualInstance is byte[] || ActualInstance is ReservationReceipt;
 
     /// <summary>Value equality on the wrapped variant.</summary>
     public bool Equals(ExportShelvesResponse? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(ActualInstance, other.ActualInstance));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    ActualInstance,
+                    other.ActualInstance
+                )
+            );
     }
 
     public override bool Equals(object? obj)
@@ -119,15 +126,32 @@ public class ExportShelvesResponse(object value) : IEquatable<ExportShelvesRespo
 
     internal sealed class ExportShelvesResponseConverter : JsonConverter<ExportShelvesResponse>
     {
-        public override ExportShelvesResponse? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override ExportShelvesResponse? Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        )
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             /* Variants are tried in schema declaration order (composedSchemas
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
-            try { return new ExportShelvesResponse(global::PetstoreClient.ObjectSerializer.ReadJson<byte[]>(raw, options)!); }
+            try
+            {
+                return new ExportShelvesResponse(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<byte[]>(raw, options)!
+                );
+            }
             catch (JsonException) { }
-            try { return new ExportShelvesResponse(global::PetstoreClient.ObjectSerializer.ReadJson<ReservationReceipt>(raw, options)!); }
+            try
+            {
+                return new ExportShelvesResponse(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<ReservationReceipt>(
+                        raw,
+                        options
+                    )!
+                );
+            }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
              * store a raw value (or, like Dart, an empty object). The 7-SDK
@@ -135,17 +159,27 @@ public class ExportShelvesResponse(object value) : IEquatable<ExportShelvesRespo
              * surfaces oneOf no-match as a deserialize error so data-shape
              * bugs fail loudly instead of producing type-confused data. */
             throw new JsonException(
-                $"JSON did not match any schema in the ExportShelvesResponse union: {raw}");
+                $"JSON did not match any schema in the ExportShelvesResponse union: {raw}"
+            );
         }
 
-        public override void Write(Utf8JsonWriter writer, ExportShelvesResponse value, JsonSerializerOptions options)
+        public override void Write(
+            Utf8JsonWriter writer,
+            ExportShelvesResponse value,
+            JsonSerializerOptions options
+        )
         {
             if (!((global::PetstoreClient.IOneOfWrapper)value).HoldsVariant)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the ExportShelvesResponse union");
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the ExportShelvesResponse union"
+                );
             }
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

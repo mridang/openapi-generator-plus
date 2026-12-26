@@ -311,10 +311,10 @@ class JavaOperationViewTest {
     @Test
     void errorFactoriesAreSeparatedByTheirTrail() {
         assertEquals(List.of("null,"), view.untypedErrorLines());
-        assertEquals(NO, view.when().getOrDefault("callTypedErrors", List.of()));
-        decorators.put("hasErrorSchemaResponses", true);
-        decorators.put("errorSchemaResponses", List.of(Map.of("status", "400"), Map.of("status", "404", "isLast", true)));
-        assertEquals(YES, view.when().getOrDefault("callTypedErrors", List.of()));
+        assertEquals(NO, view.when().getOrDefault("callErrorsBuilt", List.of()));
+        decorators.put("hasErrorBuilders", true);
+        decorators.put("errorBuilders", List.of(Map.of("status", "400"), Map.of("status", "404", "isLast", true)));
+        assertEquals(YES, view.when().getOrDefault("callErrorsBuilt", List.of()));
         assertEquals(List.of(), view.untypedErrorLines());
         assertEquals(",", view.errorFactories().get(0).get("trail"));
         assertEquals("", view.errorFactories().get(1).get("trail"));

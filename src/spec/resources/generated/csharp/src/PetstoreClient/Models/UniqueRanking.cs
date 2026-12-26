@@ -14,20 +14,27 @@ namespace PetstoreClient.Models;
 
 public record UniqueRanking
 {
-    
     [JsonPropertyName("measurements")]
     public HashSet<Measurement>? Measurements { get; init; }
 
     [JsonPropertyName("labels")]
     public HashSet<Label>? Labels { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(UniqueRanking? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Measurements, other.Measurements)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Labels, other.Labels));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    this.Measurements,
+                    other.Measurements
+                )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Labels,
+                        other.Labels
+                    )
+            );
     }
 
     public override int GetHashCode()
@@ -43,8 +50,10 @@ public record UniqueRanking
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Measurements=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Measurements));
-        sb.Append(", Labels=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Labels));
+        sb.Append("Measurements=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Measurements));
+        sb.Append(", Labels=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Labels));
         sb.Append('}');
         return sb.ToString();
     }

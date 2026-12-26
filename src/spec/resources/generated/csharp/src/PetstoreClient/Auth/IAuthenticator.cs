@@ -46,7 +46,9 @@ public interface IAuthenticator
     /// cancelled call stops that request.
     /// </summary>
     /// <param name="cancellationToken">Cancels the work done to obtain the headers.</param>
-    global::System.Threading.Tasks.Task<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
+    global::System.Threading.Tasks.Task<Dictionary<string, string>> GetAuthHeadersAsync(
+        CancellationToken cancellationToken
+    )
     {
         return GetAuthHeadersAsync();
     }

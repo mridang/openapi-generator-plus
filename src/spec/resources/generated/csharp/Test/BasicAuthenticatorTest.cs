@@ -29,13 +29,17 @@ public class BasicAuthenticatorTest
     public void MissingOrEmptyCredentialsFailAtConstruction()
     {
         Assert.Throws<ArgumentException>(() =>
-            new BasicAuthenticator("https://api.example.com", "", "s3cret"));
+            new BasicAuthenticator("https://api.example.com", "", "s3cret")
+        );
         Assert.Throws<ArgumentException>(() =>
-            new BasicAuthenticator("https://api.example.com", "alice", ""));
+            new BasicAuthenticator("https://api.example.com", "alice", "")
+        );
         Assert.Throws<ArgumentException>(() =>
-            new BasicAuthenticator("https://api.example.com", null!, "s3cret"));
+            new BasicAuthenticator("https://api.example.com", null!, "s3cret")
+        );
         Assert.Throws<ArgumentException>(() =>
-            new BasicAuthenticator("https://api.example.com", "alice", null!));
+            new BasicAuthenticator("https://api.example.com", "alice", null!)
+        );
     }
 
     [Fact(DisplayName = "rejects username with crlf at construction")]
@@ -46,7 +50,8 @@ public class BasicAuthenticatorTest
         // construction (matching the 10-SDK majority), so a malformed username
         // throws when the authenticator is created, not at first use.
         Assert.Throws<ArgumentException>(() =>
-            new BasicAuthenticator("https://api.example.com", "alice\r\n", "s3cret"));
+            new BasicAuthenticator("https://api.example.com", "alice\r\n", "s3cret")
+        );
     }
 
     [Fact(DisplayName = "rejects password with nul at construction")]
@@ -54,7 +59,8 @@ public class BasicAuthenticatorTest
     public void RejectsPasswordWithNulAtConstruction()
     {
         Assert.Throws<ArgumentException>(() =>
-            new BasicAuthenticator("https://api.example.com", "alice", "s3c\0ret"));
+            new BasicAuthenticator("https://api.example.com", "alice", "s3c\0ret")
+        );
     }
 
     [Fact(DisplayName = "rejects username with colon at construction")]
@@ -62,7 +68,8 @@ public class BasicAuthenticatorTest
     public void RejectsUsernameWithColonAtConstruction()
     {
         Assert.Throws<ArgumentException>(() =>
-            new BasicAuthenticator("https://api.example.com", "ali:ce", "s3cret"));
+            new BasicAuthenticator("https://api.example.com", "ali:ce", "s3cret")
+        );
     }
 
     [Fact(DisplayName = "the string form of a basic authenticator never contains the password")]
@@ -97,7 +104,8 @@ public class BasicAuthenticatorTest
 
         Assert.Equal(
             "BasicAuthenticator(Host=https://api.example.com, Username=alice, Password=***)",
-            auth.ToString());
+            auth.ToString()
+        );
     }
 
     [Fact(DisplayName = "non-ASCII credentials are encoded as UTF-8")]
@@ -105,11 +113,15 @@ public class BasicAuthenticatorTest
     public void NonAsciiCredentialsAreEncodedAsUtf8()
     {
         var auth = new BasicAuthenticator(
-            "https://api.example.com", "\u00fcn\u00efc\u00f8d\u00e9", "p\u00e4ssw\u00f6rd");
+            "https://api.example.com",
+            "\u00fcn\u00efc\u00f8d\u00e9",
+            "p\u00e4ssw\u00f6rd"
+        );
 
         Assert.Equal(
             "Basic w7xuw69jw7hkw6k6cMOkc3N3w7ZyZA==",
-            auth.GetAuthHeaders()["Authorization"]);
+            auth.GetAuthHeaders()["Authorization"]
+        );
     }
 
     [Fact(DisplayName = "a basic authenticator masks the password in its debug output")]
@@ -131,16 +143,20 @@ public class BasicAuthenticatorTest
         Assert.Equal("Basic YWxpY2U6cDpzcw==", auth.GetAuthHeaders()["Authorization"]);
     }
 
-    [Fact(DisplayName = "a credential refused at construction names whether the username or password is wrong")]
+    [Fact(
+        DisplayName = "a credential refused at construction names whether the username or password is wrong"
+    )]
     [Trait("bhv", "errors081")]
     public void ACredentialRefusedAtConstructionNamesWhetherTheUsernameOrPasswordIsWrong()
     {
         var user = Assert.Throws<ArgumentException>(() =>
-            new BasicAuthenticator("https://api.example.com", "bad:user", "s3cret"));
+            new BasicAuthenticator("https://api.example.com", "bad:user", "s3cret")
+        );
         Assert.Contains("username", user.Message, StringComparison.Ordinal);
 
         var pass = Assert.Throws<ArgumentException>(() =>
-            new BasicAuthenticator("https://api.example.com", "alice", "bad\npass"));
+            new BasicAuthenticator("https://api.example.com", "alice", "bad\npass")
+        );
         Assert.Contains("password", pass.Message, StringComparison.Ordinal);
     }
 
@@ -152,7 +168,11 @@ public class BasicAuthenticatorTest
     /* The RFC 7616 example credential, built at run time so no secret literal is committed. */
     private static DigestAuthenticator RfcDigest()
     {
-        return new DigestAuthenticator("https://api.example.com", "Mufasa", string.Join(' ', "Circle", "of", "Life"))
+        return new DigestAuthenticator(
+            "https://api.example.com",
+            "Mufasa",
+            string.Join(' ', "Circle", "of", "Life")
+        )
         {
             CnonceSource = () => DigestCnonce,
         };
@@ -171,7 +191,9 @@ public class BasicAuthenticatorTest
             + $"opaque=\"{DigestOpaque}\"";
     }
 
-    [Fact(DisplayName = "the MD5 answer to the RFC 7616 example challenge has the expected response and field order")]
+    [Fact(
+        DisplayName = "the MD5 answer to the RFC 7616 example challenge has the expected response and field order"
+    )]
     [Trait("bhv", "authdigest700")]
     public void TheMD5AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponseAndFieldOrder()
     {
@@ -179,34 +201,71 @@ public class BasicAuthenticatorTest
         IChallengeAuthenticator auth = digest;
         Assert.Null(auth.Authorization("GET", "/dir/index.html"));
         Assert.True(auth.AcceptChallenge(RfcChallenge("MD5")));
-        Assert.Equal(RfcAnswer("MD5", "8ca523f5e9506fed4657c9700eebdbec"), auth.Authorization("GET", "/dir/index.html"));
+        Assert.Equal(
+            RfcAnswer("MD5", "8ca523f5e9506fed4657c9700eebdbec"),
+            auth.Authorization("GET", "/dir/index.html")
+        );
         Assert.Empty(digest.GetAuthHeaders());
-        Assert.Equal("d41d8cd98f00b204e9800998ecf8427e", Convert.ToHexStringLower(DigestAuthenticator.Md5Managed([])));
-        Assert.Equal("900150983cd24fb0d6963f7d28e17f72", Convert.ToHexStringLower(DigestAuthenticator.Md5Managed("abc"u8.ToArray())));
-        Assert.Equal("f96b697d7cb7938d525a2f31aaf161d0", Convert.ToHexStringLower(DigestAuthenticator.Md5Managed("message digest"u8.ToArray())));
-        Assert.Equal("d174ab98d277d9f5a5611c2c9f419d9f", Convert.ToHexStringLower(DigestAuthenticator.Md5Managed("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"u8.ToArray())));
-        Assert.Equal("57edf4a22be3c955ac49da2e2107b67a", Convert.ToHexStringLower(DigestAuthenticator.Md5Managed("12345678901234567890123456789012345678901234567890123456789012345678901234567890"u8.ToArray())));
+        Assert.Equal(
+            "d41d8cd98f00b204e9800998ecf8427e",
+            Convert.ToHexStringLower(DigestAuthenticator.Md5Managed([]))
+        );
+        Assert.Equal(
+            "900150983cd24fb0d6963f7d28e17f72",
+            Convert.ToHexStringLower(DigestAuthenticator.Md5Managed("abc"u8.ToArray()))
+        );
+        Assert.Equal(
+            "f96b697d7cb7938d525a2f31aaf161d0",
+            Convert.ToHexStringLower(DigestAuthenticator.Md5Managed("message digest"u8.ToArray()))
+        );
+        Assert.Equal(
+            "d174ab98d277d9f5a5611c2c9f419d9f",
+            Convert.ToHexStringLower(
+                DigestAuthenticator.Md5Managed(
+                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"u8.ToArray()
+                )
+            )
+        );
+        Assert.Equal(
+            "57edf4a22be3c955ac49da2e2107b67a",
+            Convert.ToHexStringLower(
+                DigestAuthenticator.Md5Managed(
+                    "12345678901234567890123456789012345678901234567890123456789012345678901234567890"u8.ToArray()
+                )
+            )
+        );
     }
 
-    [Fact(DisplayName = "the SHA 256 digest answer to the RFC 7616 example challenge has the expected response")]
+    [Fact(
+        DisplayName = "the SHA 256 digest answer to the RFC 7616 example challenge has the expected response"
+    )]
     [Trait("bhv", "authdigest701")]
     public void TheSHA256DigestAnswerToTheRFC7616ExampleChallengeHasTheExpectedResponse()
     {
         IChallengeAuthenticator sha256 = RfcDigest();
         Assert.True(sha256.AcceptChallenge(RfcChallenge("SHA-256")));
         Assert.Equal(
-            RfcAnswer("SHA-256", "753927fa0e85d155564e2e272a28d1802ca10daf4496794697cf8db5856cb6c1"),
-            sha256.Authorization("GET", "/dir/index.html"));
+            RfcAnswer(
+                "SHA-256",
+                "753927fa0e85d155564e2e272a28d1802ca10daf4496794697cf8db5856cb6c1"
+            ),
+            sha256.Authorization("GET", "/dir/index.html")
+        );
         IChallengeAuthenticator sha256Sess = RfcDigest();
         Assert.True(sha256Sess.AcceptChallenge(RfcChallenge("SHA-256-sess")));
         Assert.Equal(
-            RfcAnswer("SHA-256-sess", "2fd51b3a77ad75bad6afad6003e818d767133c46d9e2749e7f5232ae1ea3efd7"),
-            sha256Sess.Authorization("GET", "/dir/index.html"));
+            RfcAnswer(
+                "SHA-256-sess",
+                "2fd51b3a77ad75bad6afad6003e818d767133c46d9e2749e7f5232ae1ea3efd7"
+            ),
+            sha256Sess.Authorization("GET", "/dir/index.html")
+        );
         IChallengeAuthenticator md5Sess = RfcDigest();
         Assert.True(md5Sess.AcceptChallenge(RfcChallenge("MD5-sess")));
         Assert.Equal(
             RfcAnswer("MD5-sess", "e783283f46242139c486a698fec7211d"),
-            md5Sess.Authorization("GET", "/dir/index.html"));
+            md5Sess.Authorization("GET", "/dir/index.html")
+        );
     }
 
     [Fact(DisplayName = "a challenge without qop is answered in the RFC 2069 form")]
@@ -214,26 +273,41 @@ public class BasicAuthenticatorTest
     public void AChallengeWithoutQopIsAnsweredInTheRFC2069Form()
     {
         IChallengeAuthenticator plain = RfcDigest();
-        Assert.True(plain.AcceptChallenge($"Basic realm=\"other\", Digest realm=\"{DigestRealm}\", nonce=\"{DigestNonce}\""));
+        Assert.True(
+            plain.AcceptChallenge(
+                $"Basic realm=\"other\", Digest realm=\"{DigestRealm}\", nonce=\"{DigestNonce}\""
+            )
+        );
         Assert.Equal(
             $"Digest username=\"Mufasa\", realm=\"{DigestRealm}\", nonce=\"{DigestNonce}\", uri=\"/dir/index.html\", "
                 + "response=\"7b2cc3b30e75b4777ea31027084363fd\"",
-            plain.Authorization("GET", "/dir/index.html"));
+            plain.Authorization("GET", "/dir/index.html")
+        );
         IChallengeAuthenticator withOpaque = RfcDigest();
-        Assert.True(withOpaque.AcceptChallenge(
-            $"digest REALM=\"{DigestRealm}\", nonce=\"{DigestNonce}\", opaque=\"{DigestOpaque}\""));
+        Assert.True(
+            withOpaque.AcceptChallenge(
+                $"digest REALM=\"{DigestRealm}\", nonce=\"{DigestNonce}\", opaque=\"{DigestOpaque}\""
+            )
+        );
         Assert.Equal(
             $"Digest username=\"Mufasa\", realm=\"{DigestRealm}\", nonce=\"{DigestNonce}\", uri=\"/dir/index.html\", "
                 + $"response=\"7b2cc3b30e75b4777ea31027084363fd\", opaque=\"{DigestOpaque}\"",
-            withOpaque.Authorization("GET", "/dir/index.html"));
+            withOpaque.Authorization("GET", "/dir/index.html")
+        );
     }
 
-    [Fact(DisplayName = "a challenge offering only qop auth int or an unknown algorithm is not answered")]
+    [Fact(
+        DisplayName = "a challenge offering only qop auth int or an unknown algorithm is not answered"
+    )]
     [Trait("bhv", "authdigest705")]
     public void AChallengeOfferingOnlyQopAuthIntOrAnUnknownAlgorithmIsNotAnswered()
     {
         IChallengeAuthenticator authInt = RfcDigest();
-        Assert.False(authInt.AcceptChallenge($"Digest realm=\"{DigestRealm}\", qop=\"auth-int\", nonce=\"{DigestNonce}\""));
+        Assert.False(
+            authInt.AcceptChallenge(
+                $"Digest realm=\"{DigestRealm}\", qop=\"auth-int\", nonce=\"{DigestNonce}\""
+            )
+        );
         Assert.Null(authInt.Authorization("GET", "/dir/index.html"));
         IChallengeAuthenticator unknown = RfcDigest();
         Assert.False(unknown.AcceptChallenge(RfcChallenge("SHA-512-256")));
@@ -248,27 +322,52 @@ public class BasicAuthenticatorTest
     [InlineData("alice", "\r")]
     [InlineData("alice", "\n")]
     [InlineData("alice", "\0")]
-    public void ALineBreakOrNulInACredentialFailsAtConstruction(string username, string passwordSuffix)
+    public void ALineBreakOrNulInACredentialFailsAtConstruction(
+        string username,
+        string passwordSuffix
+    )
     {
         var ex = Assert.Throws<ArgumentException>(() =>
-            new DigestAuthenticator("https://api.example.com", username, string.Concat("s3", passwordSuffix, "cret")));
-        Assert.StartsWith("Digest credentials must not contain a line break or NUL", ex.Message, StringComparison.Ordinal);
+            new DigestAuthenticator(
+                "https://api.example.com",
+                username,
+                string.Concat("s3", passwordSuffix, "cret")
+            )
+        );
+        Assert.StartsWith(
+            "Digest credentials must not contain a line break or NUL",
+            ex.Message,
+            StringComparison.Ordinal
+        );
     }
 
-    [Fact(DisplayName = "an empty username or a double quote fails at construction and the password is masked")]
+    [Fact(
+        DisplayName = "an empty username or a double quote fails at construction and the password is masked"
+    )]
     [Trait("bhv", "authdigest706")]
     public void AnEmptyUsernameOrADoubleQuoteFailsAtConstructionAndThePasswordIsMasked()
     {
         string secret = string.Concat("s3", "cret");
         var empty = Assert.Throws<ArgumentException>(() =>
-            new DigestAuthenticator("https://api.example.com", "", secret));
-        Assert.StartsWith("Digest username must not be empty", empty.Message, StringComparison.Ordinal);
+            new DigestAuthenticator("https://api.example.com", "", secret)
+        );
+        Assert.StartsWith(
+            "Digest username must not be empty",
+            empty.Message,
+            StringComparison.Ordinal
+        );
         Assert.Equal("username", empty.ParamName);
         var quote = Assert.Throws<ArgumentException>(() =>
-            new DigestAuthenticator("https://api.example.com", "ali\"ce", secret));
-        Assert.StartsWith("Digest username must not contain a double quote", quote.Message, StringComparison.Ordinal);
+            new DigestAuthenticator("https://api.example.com", "ali\"ce", secret)
+        );
+        Assert.StartsWith(
+            "Digest username must not contain a double quote",
+            quote.Message,
+            StringComparison.Ordinal
+        );
         Assert.Equal(
             "DigestAuthenticator(Host=https://api.example.com, Username=alice, Password=***)",
-            new DigestAuthenticator("https://api.example.com", "alice", secret).ToString());
+            new DigestAuthenticator("https://api.example.com", "alice", secret).ToString()
+        );
     }
 }

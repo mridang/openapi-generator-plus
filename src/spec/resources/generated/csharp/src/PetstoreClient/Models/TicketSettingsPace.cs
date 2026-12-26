@@ -14,7 +14,9 @@ using System.Text.Json.Serialization;
 namespace PetstoreClient.Models;
 
 [JsonConverter(typeof(TicketSettingsPaceConverter))]
-public class TicketSettingsPace(object value) : IEquatable<TicketSettingsPace>, global::PetstoreClient.IOneOfWrapper
+public class TicketSettingsPace(object value)
+    : IEquatable<TicketSettingsPace>,
+        global::PetstoreClient.IOneOfWrapper
 {
     /// <summary>The wrapped variant. The wrapper is immutable: to change it, build another one.</summary>
     public object? ActualInstance { get; } = value;
@@ -75,7 +77,8 @@ public class TicketSettingsPace(object value) : IEquatable<TicketSettingsPace>, 
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<TicketMood, TResult> onTicketMood,
-        Func<TicketTempo, TResult> onTicketTempo)
+        Func<TicketTempo, TResult> onTicketTempo
+    )
     {
         ArgumentNullException.ThrowIfNull(onTicketMood);
         ArgumentNullException.ThrowIfNull(onTicketTempo);
@@ -87,21 +90,25 @@ public class TicketSettingsPace(object value) : IEquatable<TicketSettingsPace>, 
         {
             return onTicketTempo(heldTicketTempo);
         }
-        throw new InvalidOperationException("The TicketSettingsPace union holds no declared variant");
+        throw new InvalidOperationException(
+            "The TicketSettingsPace union holds no declared variant"
+        );
     }
 
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
-        false
-        || ActualInstance is TicketMood
-        || ActualInstance is TicketTempo
-        ;
+        false || ActualInstance is TicketMood || ActualInstance is TicketTempo;
 
     /// <summary>Value equality on the wrapped variant.</summary>
     public bool Equals(TicketSettingsPace? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(ActualInstance, other.ActualInstance));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    ActualInstance,
+                    other.ActualInstance
+                )
+            );
     }
 
     public override bool Equals(object? obj)
@@ -116,15 +123,29 @@ public class TicketSettingsPace(object value) : IEquatable<TicketSettingsPace>, 
 
     internal sealed class TicketSettingsPaceConverter : JsonConverter<TicketSettingsPace>
     {
-        public override TicketSettingsPace? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override TicketSettingsPace? Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        )
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             /* Variants are tried in schema declaration order (composedSchemas
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
-            try { return new TicketSettingsPace(global::PetstoreClient.ObjectSerializer.ReadJson<TicketMood>(raw, options)!); }
+            try
+            {
+                return new TicketSettingsPace(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<TicketMood>(raw, options)!
+                );
+            }
             catch (JsonException) { }
-            try { return new TicketSettingsPace(global::PetstoreClient.ObjectSerializer.ReadJson<TicketTempo>(raw, options)!); }
+            try
+            {
+                return new TicketSettingsPace(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<TicketTempo>(raw, options)!
+                );
+            }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
              * store a raw value (or, like Dart, an empty object). The 7-SDK
@@ -132,17 +153,27 @@ public class TicketSettingsPace(object value) : IEquatable<TicketSettingsPace>, 
              * surfaces oneOf no-match as a deserialize error so data-shape
              * bugs fail loudly instead of producing type-confused data. */
             throw new JsonException(
-                $"JSON did not match any schema in the TicketSettingsPace union: {raw}");
+                $"JSON did not match any schema in the TicketSettingsPace union: {raw}"
+            );
         }
 
-        public override void Write(Utf8JsonWriter writer, TicketSettingsPace value, JsonSerializerOptions options)
+        public override void Write(
+            Utf8JsonWriter writer,
+            TicketSettingsPace value,
+            JsonSerializerOptions options
+        )
         {
             if (!((global::PetstoreClient.IOneOfWrapper)value).HoldsVariant)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TicketSettingsPace union");
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TicketSettingsPace union"
+                );
             }
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

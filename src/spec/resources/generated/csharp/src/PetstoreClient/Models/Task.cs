@@ -14,16 +14,17 @@ namespace PetstoreClient.Models;
 
 public record Task
 {
-    
     [JsonPropertyName("title")]
     public string? Title { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Task? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<string?>.Default.Equals(this.Title, other.Title));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<string?>.Default.Equals(this.Title, other.Title)
+            );
     }
 
     public override int GetHashCode()

@@ -16,7 +16,6 @@ namespace PetstoreClient.Models;
 /// <summary>
 /// Stock availability, non-lowercase string enum
 /// </summary>
-
 [JsonConverter(typeof(AvailabilityConverter))]
 public enum Availability
 {
@@ -44,7 +43,11 @@ public enum Availability
 /// </summary>
 internal sealed class AvailabilityConverter : JsonConverter<Availability>
 {
-    public override Availability Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override Availability Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
@@ -56,22 +59,30 @@ internal sealed class AvailabilityConverter : JsonConverter<Availability>
             "a\\b" => Availability.AB,
             "$eq" => Availability.Eq,
             "#{x}" => Availability.X,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Availability")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Availability"),
         };
     }
 
-    public override void Write(Utf8JsonWriter writer, Availability value, JsonSerializerOptions options)
+    public override void Write(
+        Utf8JsonWriter writer,
+        Availability value,
+        JsonSerializerOptions options
+    )
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-        {
-            Availability.Available => "Available",
-            Availability.Sold => "Sold",
-            Availability.OnHold => "on-hold",
-            Availability.Oclock => "o'clock",
-            Availability.AB => "a\\b",
-            Availability.Eq => "$eq",
-            Availability.X => "#{x}",
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Availability")
-        }, options);
+        global::PetstoreClient.ObjectSerializer.WriteJson(
+            writer,
+            value switch
+            {
+                Availability.Available => "Available",
+                Availability.Sold => "Sold",
+                Availability.OnHold => "on-hold",
+                Availability.Oclock => "o'clock",
+                Availability.AB => "a\\b",
+                Availability.Eq => "$eq",
+                Availability.X => "#{x}",
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Availability"),
+            },
+            options
+        );
     }
 }

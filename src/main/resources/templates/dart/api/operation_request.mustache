@@ -58,12 +58,12 @@
       eventStream: {{vendorExtensions.dartOp.eventStream}},
       streamOptions: streamOptions,
 {{/vendorExtensions.decided.when.opStreamOnly}}
-{{#vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
-      errorSchemas: const {
-{{#vendorExtensions.decided.opErrorSchemaResponses}}
-        '{{{status}}}': {{{schemaClassName}}}.fromErrorResponse,
-{{/vendorExtensions.decided.opErrorSchemaResponses}}
+{{#vendorExtensions.dartOp.when.opHasErrorBuilders}}
+      errorSchemas: {
+{{#vendorExtensions.decided.opErrorBuilders}}
+        '{{{status}}}': {{{builderClassName}}}.describedFactory({{{descriptionLiteral}}}),
+{{/vendorExtensions.decided.opErrorBuilders}}
       },
-{{/vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
+{{/vendorExtensions.dartOp.when.opHasErrorBuilders}}
     ));
   }

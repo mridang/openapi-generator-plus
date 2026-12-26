@@ -59,11 +59,21 @@ public class OAuth2ClientCredentialsAuthenticator
     /// <inheritdoc/>
     public IHttpAwareAuthenticator WithScopes(IReadOnlyList<string> scopes)
     {
-        if (scopes.Count == 0 || new HashSet<string>(scopes, StringComparer.Ordinal).SetEquals(_scopes))
+        if (
+            scopes.Count == 0
+            || new HashSet<string>(scopes, StringComparer.Ordinal).SetEquals(_scopes)
+        )
         {
             return this;
         }
-        return new OAuth2ClientCredentialsAuthenticator(_host, _clientId, _clientSecret, _tokenUrl, [.. scopes], _clientAuthMethod)
+        return new OAuth2ClientCredentialsAuthenticator(
+            _host,
+            _clientId,
+            _clientSecret,
+            _tokenUrl,
+            [.. scopes],
+            _clientAuthMethod
+        )
         {
             _tokenManager = _tokenManager.ForScopes(scopes),
         };
@@ -93,7 +103,9 @@ public class OAuth2ClientCredentialsAuthenticator
     /// it. It must not call the authenticator.
     /// </summary>
     /// <param name="listener">The function, or null to remove it.</param>
-    public void SetTokenListener(Func<OAuth2Token, CancellationToken, global::System.Threading.Tasks.Task>? listener)
+    public void SetTokenListener(
+        Func<OAuth2Token, CancellationToken, global::System.Threading.Tasks.Task>? listener
+    )
     {
         _tokenManager.SetTokenListener(listener);
     }
@@ -116,7 +128,10 @@ public class OAuth2ClientCredentialsAuthenticator
     /// <param name="revocationUrl">The revocation endpoint URL of the authorization server.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <exception cref="PetstoreClient.Errors.OAuth2ServerException">The server refused.</exception>
-    public global::System.Threading.Tasks.Task RevokeTokenAsync(Uri revocationUrl, CancellationToken cancellationToken = default)
+    public global::System.Threading.Tasks.Task RevokeTokenAsync(
+        Uri revocationUrl,
+        CancellationToken cancellationToken = default
+    )
     {
         return _tokenManager.RevokeTokenAsync(
             revocationUrl,
@@ -169,16 +184,26 @@ public class OAuth2ClientCredentialsAuthenticator
     }
 
     /// <inheritdoc/>
-    public override async global::System.Threading.Tasks.Task<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
+    public override async global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
-        Dictionary<string, string> parameters = ClientCredentials.Parameters(_clientAuthMethod, _clientId, _clientSecret);
+        Dictionary<string, string> parameters = ClientCredentials.Parameters(
+            _clientAuthMethod,
+            _clientId,
+            _clientSecret
+        );
         parameters["grant_type"] = "client_credentials";
         if (_scopes.Length > 0)
         {
             parameters["scope"] = string.Join(" ", _scopes);
         }
 
-        Dictionary<string, string>? extraHeaders = ClientCredentials.Headers(_clientAuthMethod, _clientId, _clientSecret);
+        Dictionary<string, string>? extraHeaders = ClientCredentials.Headers(
+            _clientAuthMethod,
+            _clientId,
+            _clientSecret
+        );
         string token = await _tokenManager
             .GetAccessTokenAsync(_tokenUrl, parameters, extraHeaders, null, cancellationToken)
             .ConfigureAwait(false);

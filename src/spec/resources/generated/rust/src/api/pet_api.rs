@@ -1505,7 +1505,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("400", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Invalid input"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -1645,7 +1654,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -1799,7 +1817,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -2008,7 +2035,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "Vec<Photo>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -3062,7 +3098,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("400", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Invalid pet value"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -3236,7 +3281,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Document not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -3669,7 +3723,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "Vec<Pet>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("400", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Invalid status value"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -4165,7 +4228,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -4334,7 +4406,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "Vec<u8>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -4539,7 +4620,28 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[
+                ("400", |status, headers, body, method, path| {
+                    crate::errors::ApiException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("Invalid ID supplied"),
+                    )
+                }),
+                ("404", |status, headers, body, method, path| {
+                    crate::errors::ApiException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("Pet not found"),
+                    )
+                }),
+            ],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -5192,7 +5294,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "PetPassport",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -5365,7 +5476,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Photo not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -5538,7 +5658,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Photo not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -5711,7 +5840,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Photo not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -5986,7 +6124,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "String",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -9083,7 +9230,16 @@ impl PetApi {
             content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -9649,7 +9805,16 @@ self.record_pet_catalog_entry_prepared_call(
             content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -10092,7 +10257,16 @@ self.record_pet_catalog_entry_prepared_call(
             content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -10239,7 +10413,16 @@ self.record_pet_catalog_entry_prepared_call(
             content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -10386,7 +10569,16 @@ self.record_pet_catalog_entry_prepared_call(
             content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -10542,7 +10734,16 @@ self.record_pet_catalog_entry_prepared_call(
             content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -10781,7 +10982,16 @@ self.record_pet_catalog_entry_prepared_call(
             content_type: request_content_type.to_string(),
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -10955,7 +11165,28 @@ self.record_pet_catalog_entry_prepared_call(
             content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[
+                ("400", |status, headers, body, method, path| {
+                    crate::errors::ApiException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("Invalid ID supplied"),
+                    )
+                }),
+                ("404", |status, headers, body, method, path| {
+                    crate::errors::ApiException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("Pet not found"),
+                    )
+                }),
+            ],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -11282,7 +11513,16 @@ self.record_pet_catalog_entry_prepared_call(
             content_type: request_content_type.to_string(),
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -11508,7 +11748,16 @@ self.record_pet_catalog_entry_prepared_call(
             content_type: request_content_type.to_string(),
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -11690,7 +11939,16 @@ self.record_pet_catalog_entry_prepared_call(
             content_type: request_content_type.to_string(),
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -11897,7 +12155,16 @@ self.record_pet_catalog_entry_prepared_call(
             content_type: request_content_type.to_string(),
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Pet not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),

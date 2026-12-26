@@ -27,5 +27,9 @@ public sealed class PetStoreBasicAuthenticator : BasicAuthenticator
     /// <param name="username">The username, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME</c>.</param>
     /// <param name="password">The password, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD</c>.</param>
     public PetStoreBasicAuthenticator(string host, string? username = null, string? password = null)
-        : base(host, ResolveCredential(username, "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME"), ResolveCredential(password, "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD")) { }
+        : base(
+            host,
+            ResolveCredential(username, "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME"),
+            ResolveCredential(password, "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD")
+        ) { }
 }

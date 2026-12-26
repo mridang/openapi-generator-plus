@@ -40,18 +40,16 @@ public class ResponseTooLargeException : ApiException
     /// <param name="statusCode">The status code of the response.</param>
     /// <param name="limit">The limit in bytes that the body passed.</param>
     /// <param name="responseHeaders">The lower-cased response headers.</param>
-    public ResponseTooLargeException(
-        int statusCode,
-        long limit,
-        ResponseHeaders? responseHeaders
-    )
+    public ResponseTooLargeException(int statusCode, long limit, ResponseHeaders? responseHeaders)
         : base(
             statusCode,
             string.Create(
                 CultureInfo.InvariantCulture,
-                $"Response body exceeds the limit of {limit} bytes"),
+                $"Response body exceeds the limit of {limit} bytes"
+            ),
             responseHeaders,
-            string.Empty)
+            string.Empty
+        )
     {
         Limit = limit;
     }

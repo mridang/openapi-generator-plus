@@ -19,24 +19,29 @@ namespace PetstoreClient.Errors;
 /// and <see cref="Uri"/> are the optional human-readable description and a
 /// URL to a page describing the error. <see cref="RawBody"/> preserves the
 /// original response payload for diagnostics when the body is not a
-/// well-formed OAuth2 error object.
+/// well-formed OAuth2 error object. The message is the server's own words,
+/// such as <see cref="Description"/>, by the rule of <see cref="ApiException"/>.
 /// </summary>
 /* CA1032: only thrown from one site; extra constructors are unused. */
 /* CA1054/CA1056: error_uri in RFC 6749 §5.2 is a freeform URI string from
    the OAuth2 server response -- keep as `string` to round-trip verbatim
    what the server sent without forcing System.Uri's stricter parsing. */
-/* IDE0290: primary-constructor form is awkward with the BuildMessage call. */
+/* IDE0290: primary-constructor form is awkward with the MessageOf call. */
 /* CA1032/CA1054/CA1056/IDE0290 are silenced project-wide in .editorconfig. */
 public sealed class OAuth2ServerException : OpenAPIException
 {
     /// <summary>HTTP status code returned by the token endpoint.</summary>
     public int StatusCode { get; }
+
     /// <summary>OAuth2 error code from the response body (RFC 6749 §5.2).</summary>
     public string? Code { get; }
+
     /// <summary>Optional human-readable error description.</summary>
     public string? Description { get; }
+
     /// <summary>Optional URL to a page describing the error.</summary>
     public string? Uri { get; }
+
     /// <summary>Raw response body for diagnostics.</summary>
     public string RawBody { get; }
 
@@ -48,25 +53,12 @@ public sealed class OAuth2ServerException : OpenAPIException
         string? uri,
         string rawBody
     )
-        : base(BuildMessage(statusCode, code, description, rawBody))
+        : base(ApiException.MessageOf(statusCode, rawBody, null, description ?? code))
     {
         StatusCode = statusCode;
         Code = code;
         Description = description;
         Uri = uri;
         RawBody = rawBody;
-    }
-
-    private static string BuildMessage(int statusCode, string? code, string? description, string rawBody)
-    {
-        if (code is null)
-        {
-            return $"Token request failed with status {statusCode}: {rawBody}";
-        }
-        if (description is not null)
-        {
-            return $"Token request failed with status {statusCode}: {code} -- {description}";
-        }
-        return $"Token request failed with status {statusCode}: {code}";
     }
 }

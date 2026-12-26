@@ -32,7 +32,10 @@ public sealed class StreamOptions
         get => _idleTimeout;
         init =>
             _idleTimeout = value is < 0
-                ? throw new ArgumentException($"Invalid idleTimeout: must be a non-negative number of milliseconds (got {value})", nameof(value))
+                ? throw new ArgumentException(
+                    $"Invalid idleTimeout: must be a non-negative number of milliseconds (got {value})",
+                    nameof(value)
+                )
                 : value;
     }
 
@@ -47,7 +50,10 @@ public sealed class StreamOptions
         get => _maxReconnects;
         init =>
             _maxReconnects = value is < -1
-                ? throw new ArgumentException($"Invalid maxReconnects: must be -1 or more (got {value})", nameof(value))
+                ? throw new ArgumentException(
+                    $"Invalid maxReconnects: must be -1 or more (got {value})",
+                    nameof(value)
+                )
                 : value;
     }
 
@@ -62,7 +68,10 @@ public sealed class StreamOptions
         get => _reconnectDelay;
         init =>
             _reconnectDelay = value is < 0
-                ? throw new ArgumentException($"Invalid reconnectDelay: must not be negative (got {value})", nameof(value))
+                ? throw new ArgumentException(
+                    $"Invalid reconnectDelay: must not be negative (got {value})",
+                    nameof(value)
+                )
                 : value;
     }
 
@@ -76,7 +85,10 @@ public sealed class StreamOptions
         get => _maxEventBytes;
         init =>
             _maxEventBytes = value is <= 0
-                ? throw new ArgumentException($"Invalid maxEventBytes: must be positive (got {value})", nameof(value))
+                ? throw new ArgumentException(
+                    $"Invalid maxEventBytes: must be positive (got {value})",
+                    nameof(value)
+                )
                 : value;
     }
 

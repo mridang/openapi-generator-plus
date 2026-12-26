@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record Order
 {
-    
     [JsonConverter(typeof(StatusEnumConverter))]
     public enum StatusEnum
     {
@@ -32,7 +31,11 @@ public record Order
     /// </summary>
     internal sealed class StatusEnumConverter : JsonConverter<StatusEnum>
     {
-        public override StatusEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override StatusEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
@@ -40,19 +43,31 @@ public record Order
                 "placed" => StatusEnum.Placed,
                 "approved" => StatusEnum.Approved,
                 "delivered" => StatusEnum.Delivered,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum StatusEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum StatusEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, StatusEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            StatusEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                StatusEnum.Placed => "placed",
-                StatusEnum.Approved => "approved",
-                StatusEnum.Delivered => "delivered",
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum StatusEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    StatusEnum.Placed => "placed",
+                    StatusEnum.Approved => "approved",
+                    StatusEnum.Delivered => "delivered",
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum StatusEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -83,19 +98,24 @@ public record Order
 
     [JsonPropertyName("complete")]
     public bool? Complete { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Order? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<long?>.Default.Equals(this.Id, other.Id)
                     && EqualityComparer<long?>.Default.Equals(this.PetId, other.PetId)
                     && EqualityComparer<int?>.Default.Equals(this.Quantity, other.Quantity)
                     && EqualityComparer<Guid?>.Default.Equals(this.TrackingId, other.TrackingId)
-                    && EqualityComparer<DateTimeOffset?>.Default.Equals(this.ShipDate, other.ShipDate)
+                    && EqualityComparer<DateTimeOffset?>.Default.Equals(
+                        this.ShipDate,
+                        other.ShipDate
+                    )
                     && EqualityComparer<StatusEnum?>.Default.Equals(this.Status, other.Status)
-                    && EqualityComparer<bool?>.Default.Equals(this.Complete, other.Complete));
+                    && EqualityComparer<bool?>.Default.Equals(this.Complete, other.Complete)
+            );
     }
 
     public override int GetHashCode()
@@ -118,11 +138,16 @@ public record Order
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Id=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Id));
         sb.Append(", PetId=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.PetId));
-        sb.Append(", Quantity=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Quantity));
-        sb.Append(", TrackingId=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.TrackingId));
-        sb.Append(", ShipDate=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.ShipDate));
-        sb.Append(", Status=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Status));
-        sb.Append(", Complete=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Complete));
+        sb.Append(", Quantity=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Quantity));
+        sb.Append(", TrackingId=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.TrackingId));
+        sb.Append(", ShipDate=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ShipDate));
+        sb.Append(", Status=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Status));
+        sb.Append(", Complete=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Complete));
         sb.Append('}');
         return sb.ToString();
     }

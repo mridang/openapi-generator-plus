@@ -25,7 +25,8 @@ namespace PetstoreClient.Errors;
 public sealed class OAuth2TokenException : OpenAPIException
 {
     /// <summary>Creates a new <see cref="OAuth2TokenException"/> with the given message.</summary>
-    public OAuth2TokenException(string message) : base(message) { }
+    public OAuth2TokenException(string message)
+        : base(message) { }
 
     /// <summary>Creates a new <see cref="OAuth2TokenException"/> with the given message and cause.</summary>
     public OAuth2TokenException(string message, Exception innerException)

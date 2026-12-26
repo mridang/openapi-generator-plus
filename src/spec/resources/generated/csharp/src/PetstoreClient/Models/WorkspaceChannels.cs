@@ -20,8 +20,13 @@ public record WorkspaceChannels
     public virtual bool Equals(WorkspaceChannels? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(MatchedInstances, other.MatchedInstances));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    MatchedInstances,
+                    other.MatchedInstances
+                )
+            );
     }
 
     public override int GetHashCode()
@@ -38,11 +43,7 @@ public record WorkspaceChannels
     /// <summary>Whether the union holds at least one value and every value it holds is one of its variants.</summary>
     private bool HoldsOnlyVariants =>
         MatchedInstances.Count > 0
-        && MatchedInstances.All(instance =>
-            false
-            || instance is List<string>
-            || instance is bool
-        );
+        && MatchedInstances.All(instance => false || instance is List<string> || instance is bool);
 
     /// <summary>
     /// Every union variant that successfully validated against the payload.
@@ -97,7 +98,10 @@ public record WorkspaceChannels
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public List<string>? AsListString()
     {
-        return MatchedInstances.OfType<List<string>>().Select(instance => (List<string>?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<List<string>>()
+            .Select(instance => (List<string>?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>Wraps a <c>bool</c> value as this union.</summary>
@@ -134,7 +138,8 @@ public record WorkspaceChannels
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<List<string>, TResult> onListString,
-        Func<bool, TResult> onBool)
+        Func<bool, TResult> onBool
+    )
     {
         ArgumentNullException.ThrowIfNull(onListString);
         ArgumentNullException.ThrowIfNull(onBool);
@@ -146,20 +151,38 @@ public record WorkspaceChannels
         {
             return onBool(heldBool);
         }
-        throw new InvalidOperationException("The WorkspaceChannels union holds no declared variant");
+        throw new InvalidOperationException(
+            "The WorkspaceChannels union holds no declared variant"
+        );
     }
 
     internal sealed class WorkspaceChannelsConverter : JsonConverter<WorkspaceChannels>
     {
-        public override WorkspaceChannels? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override WorkspaceChannels? Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        )
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             List<object> matched = new List<object>();
             /* Declaration order: the bare anyOf set is alphabetical. */
-            try { AddDistinct(matched, global::PetstoreClient.ObjectSerializer.ReadJson<List<string>>(raw, options)!); }
+            try
+            {
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<List<string>>(raw, options)!
+                );
+            }
             catch (JsonException) { }
-            try { AddDistinct(matched, global::PetstoreClient.ObjectSerializer.ReadJson<bool>(raw, options)!); }
+            try
+            {
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<bool>(raw, options)!
+                );
+            }
             catch (JsonException) { }
             if (matched.Count > 0)
             {
@@ -171,24 +194,34 @@ public record WorkspaceChannels
              * (C# here, plus Java/Kotlin/PHP/Ruby/Node/Elixir) so data-
              * shape bugs surface loudly. */
             throw new JsonException(
-                $"JSON did not match any schema in the WorkspaceChannels union: {raw}");
+                $"JSON did not match any schema in the WorkspaceChannels union: {raw}"
+            );
         }
 
         /// <summary>Keeps a match once when two variants decode to equal values, so a decoded value equals one built by a factory.</summary>
         private static void AddDistinct(List<object> matched, object candidate)
         {
-            if (!matched.Any(existing => global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)))
+            if (
+                !matched.Any(existing =>
+                    global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)
+                )
+            )
             {
                 matched.Add(candidate);
             }
         }
 
-        public override void Write(Utf8JsonWriter writer, WorkspaceChannels value, JsonSerializerOptions options)
+        public override void Write(
+            Utf8JsonWriter writer,
+            WorkspaceChannels value,
+            JsonSerializerOptions options
+        )
         {
             if (!value.HoldsOnlyVariants)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the WorkspaceChannels union");
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the WorkspaceChannels union"
+                );
             }
             /* anyOf is inclusive, so emit the union of every retained variant's
              * fields. Serialize each matched variant to its own JSON object and
@@ -198,20 +231,31 @@ public record WorkspaceChannels
              * losslessly. Each key is emitted exactly once (no duplicate). */
             if (value.MatchedInstances.Count == 1)
             {
-                global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
+                global::PetstoreClient.ObjectSerializer.WriteJson(
+                    writer,
+                    value.MatchedInstances[0],
+                    options
+                );
                 return;
             }
             List<string> order = new List<string>();
-            Dictionary<string, string> merged = new Dictionary<string, string>(StringComparer.Ordinal);
+            Dictionary<string, string> merged = new Dictionary<string, string>(
+                StringComparer.Ordinal
+            );
             foreach (object instance in value.MatchedInstances)
             {
                 using JsonDocument part = JsonDocument.Parse(
-                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options));
+                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options)
+                );
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
                     /* A value that is not an object cannot be merged with another variant: it is
                      * the whole value, so the first retained variant is written. */
-                    global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
+                    global::PetstoreClient.ObjectSerializer.WriteJson(
+                        writer,
+                        value.MatchedInstances[0],
+                        options
+                    );
                     return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())

@@ -505,13 +505,15 @@ impl {{classname}} {
             content_type: request_content_type.to_string(),
             return_type: "{{{vendorExtensions.rust.returnTypeName}}}",
             call: {{{vendorExtensions.rust.callSettings}}},
-{{#vendorExtensions.rust.when.opHasErrorSchemaResponses}}
+{{#vendorExtensions.rust.when.opHasErrorBuilders}}
             error_schemas: &[
-{{#vendorExtensions.decided.opErrorSchemaResponses}}
-                ("{{{status}}}", crate::errors::{{{schemaClassName}}}::from_error_response as crate::errors::api_exception::ErrorFactory),
-{{/vendorExtensions.decided.opErrorSchemaResponses}}
+{{#vendorExtensions.decided.opErrorBuilders}}
+                ("{{{status}}}", |status, headers, body, method, path| {
+                    crate::errors::{{{builderClassName}}}::from_described_response(status, headers, body, method, path, {{{descriptionLiteral}}})
+                }),
+{{/vendorExtensions.decided.opErrorBuilders}}
             ],
-{{/vendorExtensions.rust.when.opHasErrorSchemaResponses}}
+{{/vendorExtensions.rust.when.opHasErrorBuilders}}
 {{#vendorExtensions.rust.emptyErrorSchemaLines}}
             {{{.}}}
 {{/vendorExtensions.rust.emptyErrorSchemaLines}}

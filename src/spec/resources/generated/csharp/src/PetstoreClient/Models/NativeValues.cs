@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record NativeValues
 {
-    
     /// <example>192.0.2.1</example>
     [JsonConverter(typeof(Ipv4AddressConverter))]
     [JsonPropertyName("address4")]
@@ -59,23 +58,37 @@ public record NativeValues
     /// <example>a@example.com</example>
     [JsonPropertyName("contact")]
     public string? Contact { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(NativeValues? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<System.Net.IPAddress?>.Default.Equals(this.Address4, other.Address4)
-                    && EqualityComparer<System.Net.IPAddress?>.Default.Equals(this.Address6, other.Address6)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Addresses, other.Addresses)
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<System.Net.IPAddress?>.Default.Equals(
+                    this.Address4,
+                    other.Address4
+                )
+                    && EqualityComparer<System.Net.IPAddress?>.Default.Equals(
+                        this.Address6,
+                        other.Address6
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Addresses,
+                        other.Addresses
+                    )
                     && EqualityComparer<Uri?>.Default.Equals(this.Homepage, other.Homepage)
                     && EqualityComparer<decimal?>.Default.Equals(this.Amount, other.Amount)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Amounts, other.Amounts)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Amounts,
+                        other.Amounts
+                    )
                     && EqualityComparer<decimal?>.Default.Equals(this.Ledger, other.Ledger)
                     && EqualityComparer<TimeSpan?>.Default.Equals(this.Wait, other.Wait)
                     && EqualityComparer<DateOnly?>.Default.Equals(this.Since, other.Since)
                     && EqualityComparer<string?>.Default.Equals(this.Host, other.Host)
-                    && EqualityComparer<string?>.Default.Equals(this.Contact, other.Contact));
+                    && EqualityComparer<string?>.Default.Equals(this.Contact, other.Contact)
+            );
     }
 
     public override int GetHashCode()
@@ -100,17 +113,25 @@ public record NativeValues
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Address4=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Address4));
-        sb.Append(", Address6=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Address6));
-        sb.Append(", Addresses=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Addresses));
-        sb.Append(", Homepage=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Homepage));
-        sb.Append(", Amount=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Amount));
-        sb.Append(", Amounts=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Amounts));
-        sb.Append(", Ledger=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Ledger));
+        sb.Append("Address4=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Address4));
+        sb.Append(", Address6=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Address6));
+        sb.Append(", Addresses=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Addresses));
+        sb.Append(", Homepage=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Homepage));
+        sb.Append(", Amount=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Amount));
+        sb.Append(", Amounts=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Amounts));
+        sb.Append(", Ledger=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Ledger));
         sb.Append(", Wait=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Wait));
         sb.Append(", Since=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Since));
         sb.Append(", Host=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Host));
-        sb.Append(", Contact=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Contact));
+        sb.Append(", Contact=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Contact));
         sb.Append('}');
         return sb.ToString();
     }

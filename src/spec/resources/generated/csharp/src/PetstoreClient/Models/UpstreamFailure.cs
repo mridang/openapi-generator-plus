@@ -14,20 +14,21 @@ namespace PetstoreClient.Models;
 
 public record UpstreamFailure
 {
-    
     [JsonPropertyName("code")]
     public int? Code { get; init; }
 
     [JsonPropertyName("message")]
     public string? Message { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(UpstreamFailure? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<int?>.Default.Equals(this.Code, other.Code)
-                    && EqualityComparer<string?>.Default.Equals(this.Message, other.Message));
+                    && EqualityComparer<string?>.Default.Equals(this.Message, other.Message)
+            );
     }
 
     public override int GetHashCode()
@@ -44,7 +45,8 @@ public record UpstreamFailure
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Code=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Code));
-        sb.Append(", Message=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Message));
+        sb.Append(", Message=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Message));
         sb.Append('}');
         return sb.ToString();
     }

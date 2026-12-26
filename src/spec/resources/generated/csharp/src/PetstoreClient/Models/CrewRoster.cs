@@ -24,10 +24,7 @@ public record CrewRoster : global::System.Text.Json.Serialization.IJsonOnDeseria
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public CrewRoster()
-    {
-
-    }
+    public CrewRoster() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record CrewRoster : global::System.Text.Json.Serialization.IJsonOnDeseria
     public CrewRoster(List<string> names)
     {
         this.Names = names;
-
     }
 
     [JsonRequired]
@@ -52,7 +48,7 @@ public record CrewRoster : global::System.Text.Json.Serialization.IJsonOnDeseria
     }
 
     private readonly List<string> _names = null!;
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -63,7 +59,10 @@ public record CrewRoster : global::System.Text.Json.Serialization.IJsonOnDeseria
     {
         if (_names is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("names", "Required property 'names' on CrewRoster was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "names",
+                "Required property 'names' on CrewRoster was null"
+            );
         }
     }
 
@@ -73,8 +72,10 @@ public record CrewRoster : global::System.Text.Json.Serialization.IJsonOnDeseria
     public virtual bool Equals(CrewRoster? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Names, other.Names));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Names, other.Names)
+            );
     }
 
     public override int GetHashCode()

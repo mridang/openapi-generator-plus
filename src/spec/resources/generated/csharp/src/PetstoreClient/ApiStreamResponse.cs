@@ -64,8 +64,10 @@ public sealed class ApiStreamResponse : IDisposable, IAsyncDisposable
             int total = 0;
             while (total < maxBytes)
             {
-                int count = await Body
-                    .ReadAsync(bytes.AsMemory(total, maxBytes - total), cancellationToken)
+                int count = await Body.ReadAsync(
+                        bytes.AsMemory(total, maxBytes - total),
+                        cancellationToken
+                    )
                     .ConfigureAwait(false);
                 if (count == 0)
                 {
@@ -76,12 +78,17 @@ public sealed class ApiStreamResponse : IDisposable, IAsyncDisposable
             byte[] body = bytes[..total];
             string? contentType = ResponseHeaders.FirstOf(Headers.GetValues("content-type"));
             _ = System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(
-                contentType, out System.Net.Http.Headers.MediaTypeHeaderValue? media);
+                contentType,
+                out System.Net.Http.Headers.MediaTypeHeaderValue? media
+            );
             string text;
             if (DefaultApiClient.IsTextContentType(media?.MediaType))
             {
                 System.Text.Encoding encoding = DefaultApiClient.GetEncodingFromContentType(
-                    contentType, body, out int preambleLength);
+                    contentType,
+                    body,
+                    out int preambleLength
+                );
                 text = encoding.GetString(body, preambleLength, body.Length - preambleLength);
             }
             else

@@ -25,5 +25,10 @@ public sealed class InternalApiKeyAuthenticator : ApiKeyAuthenticator
     /// <param name="host">API base URL.</param>
     /// <param name="apiKey">The apiKey, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY</c>.</param>
     public InternalApiKeyAuthenticator(string host, string? apiKey = null)
-        : base(host, "X-Internal-Key", ResolveCredential(apiKey, "SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY"), ApiKeyLocation.Header) { }
+        : base(
+            host,
+            "X-Internal-Key",
+            ResolveCredential(apiKey, "SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY"),
+            ApiKeyLocation.Header
+        ) { }
 }

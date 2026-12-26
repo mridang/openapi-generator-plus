@@ -478,7 +478,7 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 
 An `ApiException` and every subclass carry `requestMethod` and `requestPath` (the
 path without its query string) next to `statusCode` and `responseBody`, and the
-error description shows them on a `Request:` line, such as `Request: GET /items/7`, and the message stays `API returned status code 404`. The query
+error description shows them on a `Request:` line, such as `Request: GET /items/7`, and the message is what the server sent, or `API returned status code 404` when it sent no words. The query
 string is left out so a key or token sent in it never reaches a log.
 
 When a body fails to decode inside a nested value, the error text ends with the path of the property, such as `items[2].price`.

@@ -41,7 +41,9 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
     {
         ArgumentNullException.ThrowIfNull(info);
         ArgumentNullException.ThrowIfNull(headers);
-        string requestHeaderNames = _logger.IsEnabled(LogLevel.Trace) ? NamesOf(headers.Keys) : string.Empty;
+        string requestHeaderNames = _logger.IsEnabled(LogLevel.Trace)
+            ? NamesOf(headers.Keys)
+            : string.Empty;
         return new Observer(_logger, info, TraceIdOf(headers), requestHeaderNames);
     }
 
@@ -60,10 +62,18 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
     }
 
     private static string NamesOf(IEnumerable<string> names) =>
-        LowerCase(string.Join(',', names.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)));
+        LowerCase(
+            string.Join(
+                ',',
+                names
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Order(StringComparer.OrdinalIgnoreCase)
+            )
+        );
 
     /* Header names and media types are ASCII and are written in lower case in every SDK. */
-    private static string LowerCase(string text) => string.Concat(text.Select(char.ToLowerInvariant));
+    private static string LowerCase(string text) =>
+        string.Concat(text.Select(char.ToLowerInvariant));
 
     /* The pairs of one record. The text form is for a provider that prints no state. */
     private sealed class Record(string message) : List<KeyValuePair<string, object?>>
@@ -78,11 +88,19 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
 
         public override string ToString() =>
             message
-            + string.Concat(this.Select(pair => string.Create(CultureInfo.InvariantCulture, $" {pair.Key}={pair.Value}")));
+            + string.Concat(
+                this.Select(pair =>
+                    string.Create(CultureInfo.InvariantCulture, $" {pair.Key}={pair.Value}")
+                )
+            );
     }
 
-    private sealed class Observer(ILogger logger, CallInfo call, string? traceId, string requestHeaderNames)
-        : ICallObserver
+    private sealed class Observer(
+        ILogger logger,
+        CallInfo call,
+        string? traceId,
+        string requestHeaderNames
+    ) : ICallObserver
     {
         private int _attempts = 1;
 
@@ -97,7 +115,10 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
             record.Add(new("retry.reason", ReasonOf(info)));
             record.Add(new("retry.attempt", info.Attempt));
             record.Add(new("retry.delay", info.Delay.TotalSeconds));
-            record.AddIfPresent("http.response.status_code", info.StatusCode > 0 ? info.StatusCode : null);
+            record.AddIfPresent(
+                "http.response.status_code",
+                info.StatusCode > 0 ? info.StatusCode : null
+            );
             record.AddIfPresent("trace_id", traceId);
             Write(LogLevel.Warning, Retried, record);
         }
@@ -108,14 +129,26 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
             if (logger.IsEnabled(LogLevel.Debug))
             {
                 Record record = Described("HTTP call finished", string.Join(',', info.Tags));
-                record.AddIfPresent("http.response.status_code", outcome.StatusCode > 0 ? outcome.StatusCode : null);
+                record.AddIfPresent(
+                    "http.response.status_code",
+                    outcome.StatusCode > 0 ? outcome.StatusCode : null
+                );
                 record.Add(new("http.client.request.duration", outcome.Duration.TotalSeconds));
                 record.Add(new("http.request.attempts", _attempts));
                 record.AddIfPresent("http.request.body.size", outcome.RequestBodySize);
-                record.AddIfPresent("http.response.body.size", SizeOf(headers?.FirstValue("content-length")));
-                record.AddIfPresent("http.response.content_type", MediaTypeOf(headers?.FirstValue("content-type")));
+                record.AddIfPresent(
+                    "http.response.body.size",
+                    SizeOf(headers?.FirstValue("content-length"))
+                );
+                record.AddIfPresent(
+                    "http.response.content_type",
+                    MediaTypeOf(headers?.FirstValue("content-type"))
+                );
                 record.AddIfPresent("error.type", ErrorTypeOf(outcome));
-                record.AddIfPresent("http.response.request_id", headers?.FirstValue("x-request-id"));
+                record.AddIfPresent(
+                    "http.response.request_id",
+                    headers?.FirstValue("x-request-id")
+                );
                 record.AddIfPresent("trace_id", traceId);
                 Write(LogLevel.Debug, Finished, record);
             }
@@ -145,7 +178,14 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
         }
 
         private static long? SizeOf(string? contentLength) =>
-            long.TryParse(contentLength, NumberStyles.None, CultureInfo.InvariantCulture, out long size) ? size : null;
+            long.TryParse(
+                contentLength,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out long size
+            )
+                ? size
+                : null;
 
         private static string? MediaTypeOf(string? contentType) =>
             contentType is null ? null : LowerCase(contentType.Split(';', 2)[0].Trim());

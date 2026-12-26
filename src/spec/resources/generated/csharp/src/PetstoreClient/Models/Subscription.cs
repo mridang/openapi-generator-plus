@@ -24,10 +24,7 @@ public record Subscription
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public Subscription()
-    {
-
-    }
+    public Subscription() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record Subscription
     public Subscription(Rank rank)
     {
         this.Rank = rank;
-
     }
 
     [JsonConverter(typeof(IntervalEnumConverter))]
@@ -64,25 +60,41 @@ public record Subscription
     /// </summary>
     internal sealed class IntervalEnumConverter : JsonConverter<IntervalEnum>
     {
-        public override IntervalEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override IntervalEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "month" => IntervalEnum.MONTHLY,
                 "year" => IntervalEnum.YEARLY,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum IntervalEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum IntervalEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, IntervalEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            IntervalEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                IntervalEnum.MONTHLY => "month",
-                IntervalEnum.YEARLY => "year",
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum IntervalEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    IntervalEnum.MONTHLY => "month",
+                    IntervalEnum.YEARLY => "year",
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum IntervalEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -101,19 +113,21 @@ public record Subscription
 
     [JsonPropertyName("interval")]
     public IntervalEnum? Interval { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(Subscription? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<Tier?>.Default.Equals(this.Tier, other.Tier)
                     && EqualityComparer<Rank>.Default.Equals(this.Rank, other.Rank)
                     && EqualityComparer<Stage?>.Default.Equals(this.Stage, other.Stage)
                     && EqualityComparer<Bucket?>.Default.Equals(this.Bucket, other.Bucket)
-                    && EqualityComparer<IntervalEnum?>.Default.Equals(this.Interval, other.Interval));
+                    && EqualityComparer<IntervalEnum?>.Default.Equals(this.Interval, other.Interval)
+            );
     }
 
     public override int GetHashCode()
@@ -135,8 +149,10 @@ public record Subscription
         sb.Append("Tier=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tier));
         sb.Append(", Rank=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Rank));
         sb.Append(", Stage=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Stage));
-        sb.Append(", Bucket=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Bucket));
-        sb.Append(", Interval=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Interval));
+        sb.Append(", Bucket=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Bucket));
+        sb.Append(", Interval=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Interval));
         sb.Append('}');
         return sb.ToString();
     }

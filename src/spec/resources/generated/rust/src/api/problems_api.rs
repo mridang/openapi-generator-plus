@@ -314,11 +314,16 @@ impl ProblemsApi {
             content_type: request_content_type.to_string(),
             return_type: "ModelResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[(
-                "default",
-                crate::errors::UnexpectedFailureException::from_error_response
-                    as crate::errors::api_exception::ErrorFactory,
-            )],
+            error_schemas: &[("default", |status, headers, body, method, path| {
+                crate::errors::UnexpectedFailureException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Any other failure"),
+                )
+            })],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
              * suppress auth entirely rather than fall back to the client-level
@@ -485,11 +490,16 @@ impl ProblemsApi {
             content_type: request_content_type.to_string(),
             return_type: "ModelResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[(
-                "404",
-                crate::errors::MemberNotFoundException::from_error_response
-                    as crate::errors::api_exception::ErrorFactory,
-            )],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::MemberNotFoundException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("The member does not exist"),
+                )
+            })],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
              * suppress auth entirely rather than fall back to the client-level
@@ -659,11 +669,16 @@ impl ProblemsApi {
             content_type: request_content_type.to_string(),
             return_type: "ModelResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[(
-                "404",
-                crate::errors::ProjectNotFoundException::from_error_response
-                    as crate::errors::api_exception::ErrorFactory,
-            )],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ProjectNotFoundException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("The project does not exist"),
+                )
+            })],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
              * suppress auth entirely rather than fall back to the client-level
@@ -830,11 +845,16 @@ impl ProblemsApi {
             content_type: request_content_type.to_string(),
             return_type: "ModelResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[(
-                "4XX",
-                crate::errors::RejectedRequestException::from_error_response
-                    as crate::errors::api_exception::ErrorFactory,
-            )],
+            error_schemas: &[("4XX", |status, headers, body, method, path| {
+                crate::errors::RejectedRequestException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("The request was rejected"),
+                )
+            })],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
              * suppress auth entirely rather than fall back to the client-level
@@ -1006,11 +1026,16 @@ impl ProblemsApi {
             content_type: request_content_type.to_string(),
             return_type: "ModelResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[(
-                "5XX",
-                crate::errors::UpstreamFailureException::from_error_response
-                    as crate::errors::api_exception::ErrorFactory,
-            )],
+            error_schemas: &[("5XX", |status, headers, body, method, path| {
+                crate::errors::UpstreamFailureException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("The upstream failed"),
+                )
+            })],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
              * suppress auth entirely rather than fall back to the client-level
@@ -1179,16 +1204,26 @@ impl ProblemsApi {
             return_type: "ModelResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[
-                (
-                    "409",
-                    crate::errors::StateConflictException::from_error_response
-                        as crate::errors::api_exception::ErrorFactory,
-                ),
-                (
-                    "423",
-                    crate::errors::StateConflictException::from_error_response
-                        as crate::errors::api_exception::ErrorFactory,
-                ),
+                ("409", |status, headers, body, method, path| {
+                    crate::errors::StateConflictException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("The lock is in a conflicting state"),
+                    )
+                }),
+                ("423", |status, headers, body, method, path| {
+                    crate::errors::StateConflictException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("The lock is held elsewhere"),
+                    )
+                }),
             ],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi

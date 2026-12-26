@@ -14,16 +14,17 @@ namespace PetstoreClient.Models;
 
 public record AcknowledgeNoticeRequest
 {
-    
     [JsonPropertyName("reference")]
     public string? Reference { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(AcknowledgeNoticeRequest? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<string?>.Default.Equals(this.Reference, other.Reference));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<string?>.Default.Equals(this.Reference, other.Reference)
+            );
     }
 
     public override int GetHashCode()
@@ -38,7 +39,8 @@ public record AcknowledgeNoticeRequest
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Reference=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Reference));
+        sb.Append("Reference=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Reference));
         sb.Append('}');
         return sb.ToString();
     }

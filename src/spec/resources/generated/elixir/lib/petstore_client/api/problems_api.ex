@@ -592,7 +592,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
         |> Keyword.put(:operation, {"getFallback", "/fallbacks/{fallbackId}"})
         |> Keyword.put(:metadata, @get_fallback_metadata),
       errors: %{
-        "default" => PetstoreClient.Errors.UnexpectedFailureException
+        "default" => {PetstoreClient.Errors.UnexpectedFailureException, "Any other failure"}
       }
     })
   end
@@ -870,7 +870,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
         |> Keyword.put(:operation, {"getMember", "/members/{memberId}"})
         |> Keyword.put(:metadata, @get_member_metadata),
       errors: %{
-        "404" => PetstoreClient.Errors.MemberNotFoundException
+        "404" => {PetstoreClient.Errors.MemberNotFoundException, "The member does not exist"}
       }
     })
   end
@@ -1151,7 +1151,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
         |> Keyword.put(:operation, {"getProject", "/projects/{projectId}"})
         |> Keyword.put(:metadata, @get_project_metadata),
       errors: %{
-        "404" => PetstoreClient.Errors.ProjectNotFoundException
+        "404" => {PetstoreClient.Errors.ProjectNotFoundException, "The project does not exist"}
       }
     })
   end
@@ -1429,7 +1429,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
         |> Keyword.put(:operation, {"getRange", "/ranges/{rangeId}"})
         |> Keyword.put(:metadata, @get_range_metadata),
       errors: %{
-        "4XX" => PetstoreClient.Errors.RejectedRequestException
+        "4XX" => {PetstoreClient.Errors.RejectedRequestException, "The request was rejected"}
       }
     })
   end
@@ -1705,7 +1705,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
         |> Keyword.put(:operation, {"getUpstream", "/upstreams/{upstreamId}"})
         |> Keyword.put(:metadata, @get_upstream_metadata),
       errors: %{
-        "5XX" => PetstoreClient.Errors.UpstreamFailureException
+        "5XX" => {PetstoreClient.Errors.UpstreamFailureException, "The upstream failed"}
       }
     })
   end
@@ -1985,8 +1985,9 @@ defmodule PetstoreClient.Api.ProblemsApi do
         |> Keyword.put(:operation, {"takeLock", "/locks/{lockId}"})
         |> Keyword.put(:metadata, @take_lock_metadata),
       errors: %{
-        "409" => PetstoreClient.Errors.StateConflictException,
-        "423" => PetstoreClient.Errors.StateConflictException
+        "409" =>
+          {PetstoreClient.Errors.StateConflictException, "The lock is in a conflicting state"},
+        "423" => {PetstoreClient.Errors.StateConflictException, "The lock is held elsewhere"}
       }
     })
   end

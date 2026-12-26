@@ -14,16 +14,17 @@ namespace PetstoreClient.Models;
 
 public record DossierSigner
 {
-    
     [JsonPropertyName("initials")]
     public string? Initials { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(DossierSigner? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<string?>.Default.Equals(this.Initials, other.Initials));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<string?>.Default.Equals(this.Initials, other.Initials)
+            );
     }
 
     public override int GetHashCode()
@@ -38,7 +39,8 @@ public record DossierSigner
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Initials=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Initials));
+        sb.Append("Initials=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Initials));
         sb.Append('}');
         return sb.ToString();
     }

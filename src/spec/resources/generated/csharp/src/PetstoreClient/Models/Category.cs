@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record Category
 {
-    
     /// <example>1</example>
     [JsonPropertyName("id")]
     public long? Id { get; init; }
@@ -34,16 +33,21 @@ public record Category
 
     [JsonPropertyName("type")]
     public string? Type { get; init; } = "standard";
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Category? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<long?>.Default.Equals(this.Id, other.Id)
                     && EqualityComparer<string?>.Default.Equals(this.Name, other.Name)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Annotation, other.Annotation)
-                    && EqualityComparer<string?>.Default.Equals(this.Type, other.Type));
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Annotation,
+                        other.Annotation
+                    )
+                    && EqualityComparer<string?>.Default.Equals(this.Type, other.Type)
+            );
     }
 
     public override int GetHashCode()
@@ -63,7 +67,8 @@ public record Category
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Id=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Id));
         sb.Append(", Name=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Name));
-        sb.Append(", Annotation=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Annotation));
+        sb.Append(", Annotation=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Annotation));
         sb.Append(", Type=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Type));
         sb.Append('}');
         return sb.ToString();

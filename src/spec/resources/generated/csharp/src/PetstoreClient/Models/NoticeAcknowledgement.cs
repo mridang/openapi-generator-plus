@@ -24,10 +24,7 @@ public record NoticeAcknowledgement
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public NoticeAcknowledgement()
-    {
-
-    }
+    public NoticeAcknowledgement() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record NoticeAcknowledgement
     public NoticeAcknowledgement(bool ok)
     {
         this.Ok = ok;
-
     }
 
     [JsonRequired]
@@ -52,16 +48,18 @@ public record NoticeAcknowledgement
     /// </summary>
     [JsonPropertyName("hosts")]
     public string? Hosts { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(NoticeAcknowledgement? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<bool>.Default.Equals(this.Ok, other.Ok)
-                    && EqualityComparer<string?>.Default.Equals(this.Hosts, other.Hosts));
+                    && EqualityComparer<string?>.Default.Equals(this.Hosts, other.Hosts)
+            );
     }
 
     public override int GetHashCode()

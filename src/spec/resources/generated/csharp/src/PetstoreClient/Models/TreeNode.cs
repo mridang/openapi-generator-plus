@@ -24,10 +24,7 @@ public record TreeNode : global::System.Text.Json.Serialization.IJsonOnDeseriali
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public TreeNode()
-    {
-
-    }
+    public TreeNode() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record TreeNode : global::System.Text.Json.Serialization.IJsonOnDeseriali
     public TreeNode(string value)
     {
         this.Value = value;
-
     }
 
     [JsonRequired]
@@ -55,7 +51,7 @@ public record TreeNode : global::System.Text.Json.Serialization.IJsonOnDeseriali
 
     [JsonPropertyName("child")]
     public TreeNode? Child { get; init; }
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -66,7 +62,10 @@ public record TreeNode : global::System.Text.Json.Serialization.IJsonOnDeseriali
     {
         if (_value is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("value", "Required property 'value' on TreeNode was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "value",
+                "Required property 'value' on TreeNode was null"
+            );
         }
     }
 
@@ -76,9 +75,11 @@ public record TreeNode : global::System.Text.Json.Serialization.IJsonOnDeseriali
     public virtual bool Equals(TreeNode? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Value, other.Value)
-                    && EqualityComparer<TreeNode?>.Default.Equals(this.Child, other.Child));
+                    && EqualityComparer<TreeNode?>.Default.Equals(this.Child, other.Child)
+            );
     }
 
     public override int GetHashCode()

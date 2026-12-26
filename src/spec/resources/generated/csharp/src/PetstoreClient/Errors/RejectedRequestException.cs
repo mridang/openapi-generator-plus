@@ -78,12 +78,47 @@ public class RejectedRequestException : ClientException
         string? responseBody
     )
     {
-        ApiException status = ApiException.FromResponse(
+        return BuildDescribed(
+            requestMethod,
+            requestPath,
+            statusCode,
+            responseHeaders,
+            responseBody,
+            null
+        );
+    }
+
+    /// <summary>
+    /// The factory of a response declared with this schema. The message of its exception is the
+    /// description when the server sent no words.
+    /// </summary>
+    internal static new ErrorFactory DescribedFactory(string? description)
+    {
+        return (method, path, statusCode, headers, body) =>
+            BuildDescribed(method, path, statusCode, headers, body, description);
+    }
+
+    /* The member of the body the document marks as the message, or null when it marks none. */
+    private const string? MessageField = null;
+
+    private static ApiException BuildDescribed(
+        string requestMethod,
+        string requestPath,
+        int statusCode,
+        ResponseHeaders? responseHeaders,
+        string? responseBody,
+        string? description
+    )
+    {
+        ApiException status = ApiException.Build(
             statusCode,
             responseHeaders,
             responseBody,
             requestMethod,
-            requestPath
+            requestPath,
+            MessageField,
+            description,
+            null
         );
         if (string.IsNullOrEmpty(responseBody))
         {
@@ -108,6 +143,8 @@ public class RejectedRequestException : ClientException
                 responseBody,
                 requestMethod,
                 requestPath,
+                MessageField,
+                description,
                 e
             );
         }

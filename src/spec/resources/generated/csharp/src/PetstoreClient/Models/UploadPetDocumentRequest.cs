@@ -24,10 +24,7 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public UploadPetDocumentRequest()
-    {
-
-    }
+    public UploadPetDocumentRequest() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
     public UploadPetDocumentRequest(System.IO.Stream file)
     {
         this.File = file;
-
     }
 
     [JsonConverter(typeof(DocumentTypeEnumConverter))]
@@ -60,7 +56,11 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
     /// </summary>
     internal sealed class DocumentTypeEnumConverter : JsonConverter<DocumentTypeEnum>
     {
-        public override DocumentTypeEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override DocumentTypeEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
@@ -68,19 +68,31 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
                 "health_certificate" => DocumentTypeEnum.HealthCertificate,
                 "vaccination_record" => DocumentTypeEnum.VaccinationRecord,
                 "microchip_record" => DocumentTypeEnum.MicrochipRecord,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum DocumentTypeEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum DocumentTypeEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, DocumentTypeEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            DocumentTypeEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                DocumentTypeEnum.HealthCertificate => "health_certificate",
-                DocumentTypeEnum.VaccinationRecord => "vaccination_record",
-                DocumentTypeEnum.MicrochipRecord => "microchip_record",
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum DocumentTypeEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    DocumentTypeEnum.HealthCertificate => "health_certificate",
+                    DocumentTypeEnum.VaccinationRecord => "vaccination_record",
+                    DocumentTypeEnum.MicrochipRecord => "microchip_record",
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum DocumentTypeEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -111,7 +123,7 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
 
     [JsonPropertyName("swatch")]
     public Swatch? Swatch { get; init; } = global::PetstoreClient.Models.Swatch.Green;
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -122,7 +134,10 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
     {
         if (_file is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("file", "Required property 'file' on UploadPetDocumentRequest was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "file",
+                "Required property 'file' on UploadPetDocumentRequest was null"
+            );
         }
     }
 
@@ -132,14 +147,19 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
     public virtual bool Equals(UploadPetDocumentRequest? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.File, other.File)
-                    && EqualityComparer<DocumentTypeEnum?>.Default.Equals(this.DocumentType, other.DocumentType)
+                    && EqualityComparer<DocumentTypeEnum?>.Default.Equals(
+                        this.DocumentType,
+                        other.DocumentType
+                    )
                     && EqualityComparer<string?>.Default.Equals(this.Notes, other.Notes)
                     && EqualityComparer<bool?>.Default.Equals(this.IsPrimary, other.IsPrimary)
                     && EqualityComparer<long?>.Default.Equals(this.PageCount, other.PageCount)
                     && EqualityComparer<DateTimeOffset?>.Default.Equals(this.TakenAt, other.TakenAt)
-                    && EqualityComparer<Swatch?>.Default.Equals(this.Swatch, other.Swatch));
+                    && EqualityComparer<Swatch?>.Default.Equals(this.Swatch, other.Swatch)
+            );
     }
 
     public override int GetHashCode()
@@ -161,12 +181,17 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("File=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.File));
-        sb.Append(", DocumentType=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.DocumentType));
+        sb.Append(", DocumentType=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.DocumentType));
         sb.Append(", Notes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Notes));
-        sb.Append(", IsPrimary=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.IsPrimary));
-        sb.Append(", PageCount=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.PageCount));
-        sb.Append(", TakenAt=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.TakenAt));
-        sb.Append(", Swatch=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Swatch));
+        sb.Append(", IsPrimary=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.IsPrimary));
+        sb.Append(", PageCount=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.PageCount));
+        sb.Append(", TakenAt=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.TakenAt));
+        sb.Append(", Swatch=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Swatch));
         sb.Append('}');
         return sb.ToString();
     }

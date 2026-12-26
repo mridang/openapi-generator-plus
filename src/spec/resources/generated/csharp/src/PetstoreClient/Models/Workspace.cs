@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record Workspace
 {
-    
     [JsonConverter(typeof(OutcomeEnumConverter))]
     public enum OutcomeEnum
     {
@@ -30,25 +29,41 @@ public record Workspace
     /// </summary>
     internal sealed class OutcomeEnumConverter : JsonConverter<OutcomeEnum>
     {
-        public override OutcomeEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override OutcomeEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "reserved_name" => OutcomeEnum.ReservedName,
                 "invalid_profile" => OutcomeEnum.InvalidProfile,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum OutcomeEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum OutcomeEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, OutcomeEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            OutcomeEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                OutcomeEnum.ReservedName => "reserved_name",
-                OutcomeEnum.InvalidProfile => "invalid_profile",
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum OutcomeEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    OutcomeEnum.ReservedName => "reserved_name",
+                    OutcomeEnum.InvalidProfile => "invalid_profile",
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum OutcomeEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -93,18 +108,22 @@ public record Workspace
 
     [JsonPropertyName("outcome")]
     public OutcomeEnum? Outcome { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Workspace? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.Accept, other.Accept)
                     && EqualityComparer<File?>.Default.Equals(this.Attachment, other.Attachment)
                     && EqualityComparer<Thread?>.Default.Equals(this.Worker, other.Worker)
                     && EqualityComparer<Environment?>.Default.Equals(this.Stage, other.Stage)
                     && EqualityComparer<ModelDefault?>.Default.Equals(this.Fallback, other.Fallback)
-                    && EqualityComparer<WorkspaceChannels?>.Default.Equals(this.Channels, other.Channels)
+                    && EqualityComparer<WorkspaceChannels?>.Default.Equals(
+                        this.Channels,
+                        other.Channels
+                    )
                     && EqualityComparer<Range?>.Default.Equals(this.Span, other.Span)
                     && EqualityComparer<Network?>.Default.Equals(this.Route, other.Route)
                     && EqualityComparer<ParcelList?>.Default.Equals(this.Parcels, other.Parcels)
@@ -112,7 +131,8 @@ public record Workspace
                     && EqualityComparer<Runtime?>.Default.Equals(this.Engine, other.Engine)
                     && EqualityComparer<Platform?>.Default.Equals(this.Host, other.Host)
                     && EqualityComparer<IPAM?>.Default.Equals(this.IPAM, other.IPAM)
-                    && EqualityComparer<OutcomeEnum?>.Default.Equals(this.Outcome, other.Outcome));
+                    && EqualityComparer<OutcomeEnum?>.Default.Equals(this.Outcome, other.Outcome)
+            );
     }
 
     public override int GetHashCode()
@@ -141,19 +161,26 @@ public record Workspace
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Accept=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Accept));
-        sb.Append(", Attachment=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Attachment));
-        sb.Append(", Worker=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Worker));
+        sb.Append(", Attachment=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Attachment));
+        sb.Append(", Worker=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Worker));
         sb.Append(", Stage=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Stage));
-        sb.Append(", Fallback=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Fallback));
-        sb.Append(", Channels=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Channels));
+        sb.Append(", Fallback=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Fallback));
+        sb.Append(", Channels=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Channels));
         sb.Append(", Span=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Span));
         sb.Append(", Route=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Route));
-        sb.Append(", Parcels=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Parcels));
+        sb.Append(", Parcels=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Parcels));
         sb.Append(", Seal=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Seal));
-        sb.Append(", Engine=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Engine));
+        sb.Append(", Engine=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Engine));
         sb.Append(", Host=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Host));
         sb.Append(", IPAM=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.IPAM));
-        sb.Append(", Outcome=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Outcome));
+        sb.Append(", Outcome=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Outcome));
         sb.Append('}');
         return sb.ToString();
     }

@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record Letter : Parcel
 {
-    
     [JsonPropertyName("kind")]
     public string Kind { get; init; } = "letter";
 
@@ -23,15 +22,17 @@ public record Letter : Parcel
 
     [JsonPropertyName("route")]
     public (string, int)? Route { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Letter? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Kind, other.Kind)
                     && EqualityComparer<int?>.Default.Equals(this.Pages, other.Pages)
-                    && EqualityComparer<(string, int)?>.Default.Equals(this.Route, other.Route));
+                    && EqualityComparer<(string, int)?>.Default.Equals(this.Route, other.Route)
+            );
     }
 
     public override int GetHashCode()

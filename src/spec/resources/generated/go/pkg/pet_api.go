@@ -1451,6 +1451,9 @@ func (a *PetApi) addPetParams(ctx context.Context, pet Pet, options *opts.AddPet
 		auth:         nil,
 		schemes:      []string{"apiKeyHeader", "petStoreBearer"},
 		schemeGroups: [][]string{{"apiKeyHeader"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"400": describedApiException("Invalid input"),
+		},
 	}), nil
 }
 
@@ -1597,6 +1600,9 @@ func (a *PetApi) addPetLabelParams(ctx context.Context, petId int64, petLabel Pe
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -1733,6 +1739,9 @@ func (a *PetApi) addPetLabelFormParams(ctx context.Context, petId int64, options
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -1934,6 +1943,9 @@ func (a *PetApi) addPetPhotosParams(ctx context.Context, petId int64, options *o
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -3077,6 +3089,9 @@ func (a *PetApi) deletePetParams(ctx context.Context, petId int64, options *opts
 		schemes:      []string{"adminBasic", "machineAuth"},
 		schemeGroups: [][]string{{"adminBasic"}, {"machineAuth"}},
 		scopes:       map[string][]string{"machineAuth": {"pets:write"}},
+		errorFactories: map[string]errorFactory{
+			"400": describedApiException("Invalid pet value"),
+		},
 	}), nil
 }
 
@@ -3225,6 +3240,9 @@ func (a *PetApi) downloadPetDocumentParams(ctx context.Context, petId int64, doc
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Document not found"),
+		},
 	}), nil
 }
 
@@ -3665,6 +3683,9 @@ func (a *PetApi) findPetsByStatusParams(ctx context.Context, options *opts.FindP
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"400": describedApiException("Invalid status value"),
+		},
 	}), nil
 }
 
@@ -4248,6 +4269,9 @@ func (a *PetApi) getPetAvatarParams(ctx context.Context, petId int64, callOption
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -4437,6 +4461,9 @@ func (a *PetApi) getPetAvatarThumbnailParams(ctx context.Context, petId int64, c
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -4666,6 +4693,10 @@ func (a *PetApi) getPetByIdParams(ctx context.Context, petId int64, server GetPe
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"400": describedApiException("Invalid ID supplied"),
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -5338,6 +5369,9 @@ func (a *PetApi) getPetPassportParams(ctx context.Context, petId int64, callOpti
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -5509,6 +5543,9 @@ func (a *PetApi) getPetPhotoParams(ctx context.Context, petId int64, photoId int
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Photo not found"),
+		},
 	}), nil
 }
 
@@ -5657,6 +5694,9 @@ func (a *PetApi) getPetPhotoJpegParams(ctx context.Context, petId int64, photoId
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Photo not found"),
+		},
 	}), nil
 }
 
@@ -5805,6 +5845,9 @@ func (a *PetApi) getPetPhotoPngParams(ctx context.Context, petId int64, photoId 
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Photo not found"),
+		},
 	}), nil
 }
 
@@ -6051,6 +6094,9 @@ func (a *PetApi) getPetSummaryParams(ctx context.Context, petId int64, asOf civi
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -9319,6 +9365,9 @@ func (a *PetApi) readPetAsMachineParams(ctx context.Context, petId int64, option
 		schemes:      []string{"machineAuth"},
 		schemeGroups: [][]string{{"machineAuth"}},
 		scopes:       map[string][]string{"machineAuth": {"pets:read"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -9759,6 +9808,9 @@ func (a *PetApi) schedulePetReminderParams(ctx context.Context, petId int64, opt
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -10166,6 +10218,9 @@ func (a *PetApi) setPetAvatarParams(ctx context.Context, petId int64, setPetAvat
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -10292,6 +10347,9 @@ func (a *PetApi) setPetAvatarJpegParams(ctx context.Context, petId int64, body *
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -10418,6 +10476,9 @@ func (a *PetApi) setPetAvatarPngParams(ctx context.Context, petId int64, body *B
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -10543,6 +10604,9 @@ func (a *PetApi) setPetAvatarThumbnailParams(ctx context.Context, petId int64, s
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -10787,6 +10851,9 @@ func (a *PetApi) setPetPreferencesParams(ctx context.Context, petId int64, optio
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -10999,6 +11066,10 @@ func (a *PetApi) updatePetParams(ctx context.Context, petId int64, pet Pet, call
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"400": describedApiException("Invalid ID supplied"),
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -11340,6 +11411,9 @@ func (a *PetApi) uploadPetCertificateParams(ctx context.Context, petId int64, op
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -11578,6 +11652,9 @@ func (a *PetApi) uploadPetDocumentParams(ctx context.Context, petId int64, optio
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -11788,6 +11865,9 @@ func (a *PetApi) uploadPetDocumentOctetParams(ctx context.Context, petId int64, 
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 
@@ -11990,6 +12070,9 @@ func (a *PetApi) uploadPetScanParams(ctx context.Context, petId int64, body *Bod
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Pet not found"),
+		},
 	}), nil
 }
 

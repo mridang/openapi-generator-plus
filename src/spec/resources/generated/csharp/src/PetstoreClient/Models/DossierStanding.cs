@@ -24,10 +24,7 @@ public record DossierStanding : global::System.Text.Json.Serialization.IJsonOnDe
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public DossierStanding()
-    {
-
-    }
+    public DossierStanding() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record DossierStanding : global::System.Text.Json.Serialization.IJsonOnDe
     public DossierStanding(string credit)
     {
         this.Credit = credit;
-
     }
 
     [JsonRequired]
@@ -52,7 +48,7 @@ public record DossierStanding : global::System.Text.Json.Serialization.IJsonOnDe
     }
 
     private readonly string _credit = null!;
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -63,7 +59,10 @@ public record DossierStanding : global::System.Text.Json.Serialization.IJsonOnDe
     {
         if (_credit is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("credit", "Required property 'credit' on DossierStanding was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "credit",
+                "Required property 'credit' on DossierStanding was null"
+            );
         }
     }
 
@@ -73,8 +72,10 @@ public record DossierStanding : global::System.Text.Json.Serialization.IJsonOnDe
     public virtual bool Equals(DossierStanding? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<string>.Default.Equals(this.Credit, other.Credit));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<string>.Default.Equals(this.Credit, other.Credit)
+            );
     }
 
     public override int GetHashCode()

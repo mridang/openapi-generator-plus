@@ -14,16 +14,17 @@ namespace PetstoreClient.Models;
 
 public record NotImplemented
 {
-    
     [JsonPropertyName("reason")]
     public string? Reason { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(NotImplemented? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<string?>.Default.Equals(this.Reason, other.Reason));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<string?>.Default.Equals(this.Reason, other.Reason)
+            );
     }
 
     public override int GetHashCode()

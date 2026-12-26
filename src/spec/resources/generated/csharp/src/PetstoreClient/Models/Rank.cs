@@ -36,11 +36,17 @@ public enum Rank
 /// </summary>
 internal sealed class RankConverter : JsonConverter<Rank>
 {
-    public override Rank Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override Rank Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
     {
         if (reader.TokenType != JsonTokenType.Number)
         {
-            throw new JsonException($"Expected a JSON number for enum Rank but got {reader.TokenType}.");
+            throw new JsonException(
+                $"Expected a JSON number for enum Rank but got {reader.TokenType}."
+            );
         }
 
         long value = reader.GetInt64();
@@ -49,18 +55,20 @@ internal sealed class RankConverter : JsonConverter<Rank>
             1 => Rank.LOW,
             2 => Rank.MEDIUM,
             3 => Rank.HIGH,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Rank")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Rank"),
         };
     }
 
     public override void Write(Utf8JsonWriter writer, Rank value, JsonSerializerOptions options)
     {
-        writer.WriteNumberValue(value switch
-        {
-            Rank.LOW => 1,
-            Rank.MEDIUM => 2,
-            Rank.HIGH => 3,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Rank")
-        });
+        writer.WriteNumberValue(
+            value switch
+            {
+                Rank.LOW => 1,
+                Rank.MEDIUM => 2,
+                Rank.HIGH => 3,
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Rank"),
+            }
+        );
     }
 }

@@ -24,10 +24,7 @@ public record ReservationReceipt : global::System.Text.Json.Serialization.IJsonO
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public ReservationReceipt()
-    {
-
-    }
+    public ReservationReceipt() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -41,7 +38,6 @@ public record ReservationReceipt : global::System.Text.Json.Serialization.IJsonO
     {
         this.ReceiptCode = receiptCode;
         this.ExpiresAt = expiresAt;
-
     }
 
     /// <example>rcpt-77</example>
@@ -62,7 +58,7 @@ public record ReservationReceipt : global::System.Text.Json.Serialization.IJsonO
 
     [JsonPropertyName("treatment")]
     public TreatmentChoice? Treatment { get; init; }
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -73,7 +69,10 @@ public record ReservationReceipt : global::System.Text.Json.Serialization.IJsonO
     {
         if (_receiptCode is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("receiptCode", "Required property 'receiptCode' on ReservationReceipt was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "receiptCode",
+                "Required property 'receiptCode' on ReservationReceipt was null"
+            );
         }
     }
 
@@ -83,10 +82,18 @@ public record ReservationReceipt : global::System.Text.Json.Serialization.IJsonO
     public virtual bool Equals(ReservationReceipt? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.ReceiptCode, other.ReceiptCode)
-                    && EqualityComparer<DateTimeOffset>.Default.Equals(this.ExpiresAt, other.ExpiresAt)
-                    && EqualityComparer<TreatmentChoice?>.Default.Equals(this.Treatment, other.Treatment));
+                    && EqualityComparer<DateTimeOffset>.Default.Equals(
+                        this.ExpiresAt,
+                        other.ExpiresAt
+                    )
+                    && EqualityComparer<TreatmentChoice?>.Default.Equals(
+                        this.Treatment,
+                        other.Treatment
+                    )
+            );
     }
 
     public override int GetHashCode()
@@ -103,9 +110,12 @@ public record ReservationReceipt : global::System.Text.Json.Serialization.IJsonO
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("ReceiptCode=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.ReceiptCode));
-        sb.Append(", ExpiresAt=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.ExpiresAt));
-        sb.Append(", Treatment=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Treatment));
+        sb.Append("ReceiptCode=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ReceiptCode));
+        sb.Append(", ExpiresAt=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ExpiresAt));
+        sb.Append(", Treatment=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Treatment));
         sb.Append('}');
         return sb.ToString();
     }

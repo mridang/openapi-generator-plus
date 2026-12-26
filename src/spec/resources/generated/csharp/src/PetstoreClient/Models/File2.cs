@@ -14,16 +14,17 @@ namespace PetstoreClient.Models;
 
 public record File2
 {
-    
     [JsonPropertyName("checksum")]
     public string? Checksum { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(File2? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<string?>.Default.Equals(this.Checksum, other.Checksum));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<string?>.Default.Equals(this.Checksum, other.Checksum)
+            );
     }
 
     public override int GetHashCode()
@@ -38,7 +39,8 @@ public record File2
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Checksum=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Checksum));
+        sb.Append("Checksum=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Checksum));
         sb.Append('}');
         return sb.ToString();
     }

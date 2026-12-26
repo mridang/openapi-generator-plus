@@ -247,9 +247,33 @@ defmodule PetstoreClient.Errors.ApiException do
   """
   @spec from_response(integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) ::
           Exception.t()
-  def from_response(status_code, headers, body) do
+  def from_response(status_code, headers, body),
+    do: status_error(status_code, headers, body, nil, nil)
+
+  @doc false
+  # Builds the error of a response the document describes without a schema of its own: the status
+  # error, whose message is the description when the server sent no words.
+  @spec from_error_response(
+          integer(),
+          PetstoreClient.ResponseHeaders.t() | nil,
+          String.t() | nil,
+          String.t() | nil
+        ) :: Exception.t()
+  def from_error_response(status_code, headers, body, description),
+    do: status_error(status_code, headers, body, nil, description)
+
+  @doc false
+  # The error of a status, with the message of `message_of/4`.
+  @spec status_error(
+          integer(),
+          PetstoreClient.ResponseHeaders.t() | nil,
+          String.t() | nil,
+          String.t() | nil,
+          String.t() | nil
+        ) :: Exception.t()
+  def status_error(status_code, headers, body, marked_field, description) do
     exception_module(status_code).exception(%{
-      message: "API returned status code #{status_code}",
+      message: message_of(status_code, body, marked_field, description),
       status_code: status_code,
       response_body: body,
       response_headers:
@@ -263,7 +287,7 @@ defmodule PetstoreClient.Errors.ApiException do
   the operation declares.
 
   `errors` maps a declared status (`"404"`, a range `"4XX"` or `"5XX"`, or `"default"`) to the error
-  module of its schema. The module for the status is chosen by the exact status first, then the
+  module of its schema, alone or as `{module, description}` with the description of the response. The module for the status is chosen by the exact status first, then the
   range, then `"default"`, and its `from_error_response/3` builds the error. A body that does not
   match the schema never hides the real error: the result is then the one `from_response/3` gives,
   with the raw body and the decoding failure as its `cause`. A status that no entry names, or an empty
@@ -276,11 +300,12 @@ defmodule PetstoreClient.Errors.ApiException do
           integer(),
           PetstoreClient.ResponseHeaders.t() | nil,
           String.t() | nil,
-          %{optional(String.t()) => module()}
+          %{optional(String.t()) => module() | {module(), String.t() | nil}}
         ) :: Exception.t()
   def from_response(status_code, headers, body, errors) when is_map(errors) do
     case error_module(errors, status_code) do
       nil -> from_response(status_code, headers, body)
+      {module, description} -> module.from_error_response(status_code, headers, body, description)
       module -> module.from_error_response(status_code, headers, body)
     end
   end
@@ -369,6 +394,64 @@ defmodule PetstoreClient.Errors.ApiException do
     do: ServerException
 
   defp exception_module(_status_code), do: __MODULE__
+
+  # The members of a JSON error body that hold a message, in the order they are read.
+  @message_fields ["message", "error_description", "error", "detail", "title"]
+
+  # The most bytes of a message taken from a response.
+  @max_message_bytes 512
+
+  @doc false
+  # The message of an error the API returned: the words the server sent, then the description of
+  # the declared response, then the default text. `marked_field` is the member of the body the
+  # document marks as the message, or `nil`.
+  @spec message_of(integer(), String.t() | nil, String.t() | nil, String.t() | nil) :: String.t()
+  def message_of(status_code, body, marked_field \\ nil, description \\ nil) do
+    server_message(parse_error_body(body), body, marked_field) || description ||
+      "API returned status code #{status_code}"
+  end
+
+  # The words the server sent: a member of a JSON object, a JSON string or a short plain text body.
+  defp server_message(nil, body, _marked_field), do: plain_text(body)
+
+  defp server_message(%{} = members, _body, marked_field),
+    do: Enum.find_value([marked_field | @message_fields], &words(Map.get(members, &1)))
+
+  defp server_message(decoded, _body, _marked_field), do: words(decoded)
+
+  # A text, or the `message` of an object, on one line and cut at a fixed number of bytes, never
+  # inside a character; `nil` for any other value and for a blank text.
+  defp words(%{"message" => text}) when is_binary(text), do: words(text)
+
+  defp words(text) when is_binary(text) do
+    case text |> String.replace(~r/[\x00-\x20\x7f]+/, " ") |> String.trim(" ") do
+      "" -> nil
+      line when byte_size(line) <= @max_message_bytes -> line
+      line -> cut(line, @max_message_bytes) <> "..."
+    end
+  end
+
+  defp words(_value), do: nil
+
+  defp cut(line, size) do
+    kept = binary_part(line, 0, size)
+    if size == 0 or String.valid?(kept), do: kept, else: cut(line, size - 1)
+  end
+
+  # The body itself when it is one short line of plain text; a page of markup or broken JSON is not.
+  defp plain_text(body) when is_binary(body) and byte_size(body) <= @max_message_bytes do
+    line =
+      ~r/\A(?:\x{FEFF})?[ \t\r\n]*([^\x00-\x20\x7f\x{FFFD}<{\[][^\x00-\x1f\x7f\x{FFFD}]*?)[ \t\r\n]*\z/u
+
+    with true <- String.valid?(body),
+         [_all, text] when text != "null" <- Regex.run(line, body) do
+      text
+    else
+      _ -> nil
+    end
+  end
+
+  defp plain_text(_body), do: nil
 
   # Route through ObjectSerializer.parse_json so the nesting-depth cap refuses a
   # deeply-nested error payload before it can recurse through the call stack.

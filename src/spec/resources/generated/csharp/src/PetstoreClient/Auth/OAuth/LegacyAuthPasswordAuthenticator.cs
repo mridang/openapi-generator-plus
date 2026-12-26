@@ -30,6 +30,24 @@ public sealed class LegacyAuthPasswordAuthenticator : OAuth2PasswordAuthenticato
     /// <param name="clientSecret">The clientSecret, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET</c>.</param>
     /// <param name="username">The username, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME</c>.</param>
     /// <param name="password">The password, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD</c>.</param>
-    public LegacyAuthPasswordAuthenticator(string host, string? clientId = null, string? clientSecret = null, string? username = null, string? password = null)
-        : base(host, ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID"), ResolveCredential(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET"), new Uri("https://auth.example.com/oauth/token"), ResolveCredential(username, "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME"), ResolveCredential(password, "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD"), ["read"], new Uri("https://auth.example.com/oauth/refresh")) { }
+    public LegacyAuthPasswordAuthenticator(
+        string host,
+        string? clientId = null,
+        string? clientSecret = null,
+        string? username = null,
+        string? password = null
+    )
+        : base(
+            host,
+            ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID"),
+            ResolveCredential(
+                clientSecret,
+                "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET"
+            ),
+            new Uri("https://auth.example.com/oauth/token"),
+            ResolveCredential(username, "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME"),
+            ResolveCredential(password, "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD"),
+            ["read"],
+            new Uri("https://auth.example.com/oauth/refresh")
+        ) { }
 }

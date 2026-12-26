@@ -391,6 +391,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "400" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Invalid input"),
+                ),
             operation = "PetApi.addPet",
             metadata = ADD_PET_METADATA,
         )
@@ -590,6 +596,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.addPetLabel",
             metadata = ADD_PET_LABEL_METADATA,
         )
@@ -755,6 +767,12 @@ class PetApi :
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
             shouldRetry = options.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.addPetLabelForm",
             metadata = ADD_PET_LABEL_FORM_METADATA,
         )
@@ -933,6 +951,12 @@ class PetApi :
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
             shouldRetry = options.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.addPetPhotos",
             metadata = ADD_PET_PHOTOS_METADATA,
         )
@@ -2081,6 +2105,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "400" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Invalid pet value"),
+                ),
             operation = "PetApi.deletePet",
             metadata = DELETE_PET_METADATA,
         )
@@ -2255,6 +2285,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Document not found"),
+                ),
             metadata = DOWNLOAD_PET_DOCUMENT_METADATA,
         )
     }
@@ -2632,6 +2668,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "400" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Invalid status value"),
+                ),
             operation = "PetApi.findPetsByStatus",
             metadata = FIND_PETS_BY_STATUS_METADATA,
         )
@@ -3250,6 +3292,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             metadata = GET_PET_AVATAR_METADATA,
         )
     }
@@ -3411,6 +3459,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.getPetAvatarThumbnail",
             metadata = GET_PET_AVATAR_THUMBNAIL_METADATA,
         )
@@ -3631,6 +3685,15 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "400" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Invalid ID supplied"),
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.getPetById",
             metadata = GET_PET_BY_ID_METADATA,
         )
@@ -4242,6 +4305,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.getPetPassport",
             metadata = GET_PET_PASSPORT_METADATA,
         )
@@ -4455,6 +4524,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Photo not found"),
+                ),
             metadata = GET_PET_PHOTO_METADATA,
         )
     }
@@ -4628,6 +4703,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Photo not found"),
+                ),
             metadata = GET_PET_PHOTO_JPEG_METADATA,
         )
     }
@@ -4801,6 +4882,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Photo not found"),
+                ),
             metadata = GET_PET_PHOTO_PNG_METADATA,
         )
     }
@@ -5007,6 +5094,12 @@ class PetApi :
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
             shouldRetry = options.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.getPetSummary",
             metadata = GET_PET_SUMMARY_METADATA,
         )
@@ -7750,6 +7843,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.readPetAsMachine",
             metadata = READ_PET_AS_MACHINE_METADATA,
         )
@@ -8279,6 +8378,12 @@ class PetApi :
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
             shouldRetry = options.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.schedulePetReminder",
             metadata = SCHEDULE_PET_REMINDER_METADATA,
         )
@@ -8675,6 +8780,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.setPetAvatar",
             metadata = SET_PET_AVATAR_METADATA,
         )
@@ -8839,6 +8950,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.setPetAvatarJpeg",
             metadata = SET_PET_AVATAR_JPEG_METADATA,
         )
@@ -9003,6 +9120,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.setPetAvatarPng",
             metadata = SET_PET_AVATAR_PNG_METADATA,
         )
@@ -9167,6 +9290,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.setPetAvatarThumbnail",
             metadata = SET_PET_AVATAR_THUMBNAIL_METADATA,
         )
@@ -9380,6 +9509,12 @@ class PetApi :
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
             shouldRetry = options.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.setPetPreferences",
             metadata = SET_PET_PREFERENCES_METADATA,
         )
@@ -9586,6 +9721,15 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "400" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Invalid ID supplied"),
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.updatePet",
             metadata = UPDATE_PET_METADATA,
         )
@@ -9954,6 +10098,12 @@ class PetApi :
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
             shouldRetry = options.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.uploadPetCertificate",
             metadata = UPLOAD_PET_CERTIFICATE_METADATA,
         )
@@ -10176,6 +10326,12 @@ class PetApi :
             omitHeaders = options.omitHeaders,
             requestUrl = options.requestUrl,
             shouldRetry = options.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.uploadPetDocument",
             metadata = UPLOAD_PET_DOCUMENT_METADATA,
         )
@@ -10382,6 +10538,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             operation = "PetApi.uploadPetDocumentOctet",
             metadata = UPLOAD_PET_DOCUMENT_OCTET_METADATA,
         )
@@ -10619,6 +10781,12 @@ class PetApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Pet not found"),
+                ),
             metadata = UPLOAD_PET_SCAN_METADATA,
         )
     }

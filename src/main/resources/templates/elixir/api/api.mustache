@@ -330,7 +330,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         |> Keyword.put(:metadata, @{{{vendorExtensions.ex.metadataName}}}),
       errors: {{#vendorExtensions.ex.emptyErrorMaps}}{{{.}}}{{/vendorExtensions.ex.emptyErrorMaps}}{{#vendorExtensions.ex.errorModules}}%{
 {{#exRows}}
-        "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{sep}}
+        "{{{status}}}" => { {{moduleName}}.Errors.{{{builderClassName}}}, {{{descriptionLiteral}}} }{{sep}}
 {{/exRows}}
       }{{/vendorExtensions.ex.errorModules}}
     })

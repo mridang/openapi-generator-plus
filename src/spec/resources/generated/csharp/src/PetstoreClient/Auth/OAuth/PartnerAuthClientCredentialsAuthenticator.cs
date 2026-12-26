@@ -26,6 +26,19 @@ public sealed class PartnerAuthClientCredentialsAuthenticator : OAuth2ClientCred
     /// <param name="host">API base URL.</param>
     /// <param name="clientId">The clientId, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID</c>.</param>
     /// <param name="clientSecret">The clientSecret, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET</c>.</param>
-    public PartnerAuthClientCredentialsAuthenticator(string host, string? clientId = null, string? clientSecret = null)
-        : base(host, ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID"), ResolveCredential(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET"), new Uri("https://auth.example.com/o'neil/token"), ["read:o'neil"]) { }
+    public PartnerAuthClientCredentialsAuthenticator(
+        string host,
+        string? clientId = null,
+        string? clientSecret = null
+    )
+        : base(
+            host,
+            ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID"),
+            ResolveCredential(
+                clientSecret,
+                "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET"
+            ),
+            new Uri("https://auth.example.com/o'neil/token"),
+            ["read:o'neil"]
+        ) { }
 }

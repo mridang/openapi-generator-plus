@@ -14,7 +14,9 @@ using System.Text.Json.Serialization;
 namespace PetstoreClient.Models;
 
 [JsonConverter(typeof(TracingConfigurationConverter))]
-public class TracingConfiguration(object value) : IEquatable<TracingConfiguration>, global::PetstoreClient.IOneOfWrapper
+public class TracingConfiguration(object value)
+    : IEquatable<TracingConfiguration>,
+        global::PetstoreClient.IOneOfWrapper
 {
     /// <summary>The wrapped variant. The wrapper is immutable: to change it, build another one.</summary>
     public object? ActualInstance { get; } = value;
@@ -75,7 +77,8 @@ public class TracingConfiguration(object value) : IEquatable<TracingConfiguratio
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<string, TResult> onString,
-        Func<TracingConfiguration2, TResult> onTracingConfiguration2)
+        Func<TracingConfiguration2, TResult> onTracingConfiguration2
+    )
     {
         ArgumentNullException.ThrowIfNull(onString);
         ArgumentNullException.ThrowIfNull(onTracingConfiguration2);
@@ -87,21 +90,25 @@ public class TracingConfiguration(object value) : IEquatable<TracingConfiguratio
         {
             return onTracingConfiguration2(heldTracingConfiguration2);
         }
-        throw new InvalidOperationException("The TracingConfiguration union holds no declared variant");
+        throw new InvalidOperationException(
+            "The TracingConfiguration union holds no declared variant"
+        );
     }
 
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
-        false
-        || ActualInstance is string
-        || ActualInstance is TracingConfiguration2
-        ;
+        false || ActualInstance is string || ActualInstance is TracingConfiguration2;
 
     /// <summary>Value equality on the wrapped variant.</summary>
     public bool Equals(TracingConfiguration? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(ActualInstance, other.ActualInstance));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    ActualInstance,
+                    other.ActualInstance
+                )
+            );
     }
 
     public override bool Equals(object? obj)
@@ -116,15 +123,32 @@ public class TracingConfiguration(object value) : IEquatable<TracingConfiguratio
 
     internal sealed class TracingConfigurationConverter : JsonConverter<TracingConfiguration>
     {
-        public override TracingConfiguration? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override TracingConfiguration? Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        )
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             /* Variants are tried in schema declaration order (composedSchemas
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
-            try { return new TracingConfiguration(global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!); }
+            try
+            {
+                return new TracingConfiguration(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!
+                );
+            }
             catch (JsonException) { }
-            try { return new TracingConfiguration(global::PetstoreClient.ObjectSerializer.ReadJson<TracingConfiguration2>(raw, options)!); }
+            try
+            {
+                return new TracingConfiguration(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<TracingConfiguration2>(
+                        raw,
+                        options
+                    )!
+                );
+            }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
              * store a raw value (or, like Dart, an empty object). The 7-SDK
@@ -132,17 +156,27 @@ public class TracingConfiguration(object value) : IEquatable<TracingConfiguratio
              * surfaces oneOf no-match as a deserialize error so data-shape
              * bugs fail loudly instead of producing type-confused data. */
             throw new JsonException(
-                $"JSON did not match any schema in the TracingConfiguration union: {raw}");
+                $"JSON did not match any schema in the TracingConfiguration union: {raw}"
+            );
         }
 
-        public override void Write(Utf8JsonWriter writer, TracingConfiguration value, JsonSerializerOptions options)
+        public override void Write(
+            Utf8JsonWriter writer,
+            TracingConfiguration value,
+            JsonSerializerOptions options
+        )
         {
             if (!((global::PetstoreClient.IOneOfWrapper)value).HoldsVariant)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TracingConfiguration union");
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TracingConfiguration union"
+                );
             }
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

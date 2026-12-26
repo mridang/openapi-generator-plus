@@ -24,10 +24,7 @@ public record ApprovedAdoption : AdoptionResult
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public ApprovedAdoption()
-    {
-
-    }
+    public ApprovedAdoption() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -41,7 +38,6 @@ public record ApprovedAdoption : AdoptionResult
     {
         this.AdoptionId = adoptionId;
         this.ApprovedAt = approvedAt;
-
     }
 
     [JsonPropertyName("outcome")]
@@ -54,17 +50,22 @@ public record ApprovedAdoption : AdoptionResult
     [JsonRequired]
     [JsonPropertyName("approvedAt")]
     public required DateTimeOffset ApprovedAt { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(ApprovedAdoption? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Outcome, other.Outcome)
                     && EqualityComparer<Guid>.Default.Equals(this.AdoptionId, other.AdoptionId)
-                    && EqualityComparer<DateTimeOffset>.Default.Equals(this.ApprovedAt, other.ApprovedAt));
+                    && EqualityComparer<DateTimeOffset>.Default.Equals(
+                        this.ApprovedAt,
+                        other.ApprovedAt
+                    )
+            );
     }
 
     public override int GetHashCode()
@@ -81,9 +82,12 @@ public record ApprovedAdoption : AdoptionResult
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Outcome=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Outcome));
-        sb.Append(", AdoptionId=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.AdoptionId));
-        sb.Append(", ApprovedAt=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.ApprovedAt));
+        sb.Append("Outcome=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Outcome));
+        sb.Append(", AdoptionId=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.AdoptionId));
+        sb.Append(", ApprovedAt=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ApprovedAt));
         sb.Append('}');
         return sb.ToString();
     }

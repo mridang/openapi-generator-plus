@@ -20,12 +20,29 @@ namespace PetstoreClient.Auth.OAuth;
 /// <item><description><c>SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET</c> for <c>clientSecret</c></description></item>
 /// </list>
 /// </summary>
-public sealed class AdoptionClientAuthClientCredentialsAuthenticator : OAuth2ClientCredentialsAuthenticator
+public sealed class AdoptionClientAuthClientCredentialsAuthenticator
+    : OAuth2ClientCredentialsAuthenticator
 {
     /// <summary>Creates the authenticator, reading each credential left null from the environment.</summary>
     /// <param name="host">API base URL.</param>
     /// <param name="clientId">The clientId, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID</c>.</param>
     /// <param name="clientSecret">The clientSecret, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET</c>.</param>
-    public AdoptionClientAuthClientCredentialsAuthenticator(string host, string? clientId = null, string? clientSecret = null)
-        : base(host, ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID"), ResolveCredential(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET"), new Uri("https://auth.example.com/oauth/token"), ["adoptions:read"]) { }
+    public AdoptionClientAuthClientCredentialsAuthenticator(
+        string host,
+        string? clientId = null,
+        string? clientSecret = null
+    )
+        : base(
+            host,
+            ResolveCredential(
+                clientId,
+                "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID"
+            ),
+            ResolveCredential(
+                clientSecret,
+                "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET"
+            ),
+            new Uri("https://auth.example.com/oauth/token"),
+            ["adoptions:read"]
+        ) { }
 }

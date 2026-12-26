@@ -84,11 +84,18 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
         _method = method;
         _path = path;
         _maxLineBytes = maxLineBytes;
-        string[] parameters = (ResponseHeaders.FirstOf(source.Headers.GetValues("content-type")) ?? "").Split(';');
+        string[] parameters = (
+            ResponseHeaders.FirstOf(source.Headers.GetValues("content-type")) ?? ""
+        ).Split(';');
         string mediaType = parameters[0].Trim();
-        _multipart = string.Equals(mediaType, "multipart/mixed", StringComparison.OrdinalIgnoreCase);
+        _multipart = string.Equals(
+            mediaType,
+            "multipart/mixed",
+            StringComparison.OrdinalIgnoreCase
+        );
         /* The media type of the response names the framing; the declared one is for a type that names none. */
-        _recordSeparated = mediaType[(mediaType.LastIndexOfAny(['/', '+']) + 1)..].ToUpperInvariant() switch
+        _recordSeparated = mediaType[(mediaType.LastIndexOfAny(['/', '+']) + 1)..]
+            .ToUpperInvariant() switch
         {
             "JSON-SEQ" => true,
             "X-NDJSON" or "JSONL" or "JSONLINES" => false,
@@ -99,8 +106,14 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
         {
             string parameter = raw.Trim();
             int equals = parameter.IndexOf('=', StringComparison.Ordinal);
-            if (equals > 0
-                && string.Equals(parameter[..equals].Trim(), "boundary", StringComparison.OrdinalIgnoreCase))
+            if (
+                equals > 0
+                && string.Equals(
+                    parameter[..equals].Trim(),
+                    "boundary",
+                    StringComparison.OrdinalIgnoreCase
+                )
+            )
             {
                 found = parameter[(equals + 1)..].Trim();
                 if (found.Length >= 2 && found[0] == '"' && found[^1] == '"')
@@ -123,7 +136,9 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
     /// <summary>Iterates the items; the stream ends when the response does.</summary>
     /// <param name="cancellationToken">Token that cancels the read.</param>
     /// <returns>The enumerator.</returns>
-    public async IAsyncEnumerator<T> GetAsyncEnumerator(CancellationToken cancellationToken = default)
+    public async IAsyncEnumerator<T> GetAsyncEnumerator(
+        CancellationToken cancellationToken = default
+    )
     {
         try
         {
@@ -162,13 +177,17 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
         catch (EventStream.TooLongException tooLong)
         {
             await DisposeAsync().ConfigureAwait(false);
-            string unit = _multipart
-                ? $"Part {(_part is null ? _partNumber + 1 : _partNumber)} of the multipart"
-                : _recordSeparated
-                    ? $"Record {_recordNumber + 1} of the JSON sequence"
-                    : $"Line {_lineNumber + 1} of the JSON Lines";
-            throw Attach(new SerializationException(
-                $"{unit} response is too long: {tooLong.Message}", tooLong));
+            string unit =
+                _multipart
+                    ? $"Part {(_part is null ? _partNumber + 1 : _partNumber)} of the multipart"
+                : _recordSeparated ? $"Record {_recordNumber + 1} of the JSON sequence"
+                : $"Line {_lineNumber + 1} of the JSON Lines";
+            throw Attach(
+                new SerializationException(
+                    $"{unit} response is too long: {tooLong.Message}",
+                    tooLong
+                )
+            );
         }
         catch (ObjectDisposedException) when (Volatile.Read(ref _done) != 0)
         {
@@ -259,7 +278,11 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
         if (_boundary is null)
         {
             await DisposeAsync().ConfigureAwait(false);
-            throw Attach(new SerializationException("The multipart response has no boundary in its Content-Type"));
+            throw Attach(
+                new SerializationException(
+                    "The multipart response has no boundary in its Content-Type"
+                )
+            );
         }
         string delimiter = "--" + _boundary;
         string closing = delimiter + "--";
@@ -317,7 +340,9 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
             }
             if (open.Length + line.Length + 1 > _maxLineBytes)
             {
-                throw new EventStream.TooLongException($"A part is longer than {_maxLineBytes} bytes");
+                throw new EventStream.TooLongException(
+                    $"A part is longer than {_maxLineBytes} bytes"
+                );
             }
             if (_partHasLine)
             {
@@ -343,11 +368,20 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
         }
         catch (SerializationException failure)
         {
-            throw Attach(new SerializationException(
-                $"Part {number} of the multipart response does not decode: {failure.Message}", failure));
+            throw Attach(
+                new SerializationException(
+                    $"Part {number} of the multipart response does not decode: {failure.Message}",
+                    failure
+                )
+            );
         }
-        _current = item ?? throw Attach(new SerializationException(
-            $"Part {number} of the multipart response does not decode: the item is null"));
+        _current =
+            item
+            ?? throw Attach(
+                new SerializationException(
+                    $"Part {number} of the multipart response does not decode: the item is null"
+                )
+            );
         return true;
     }
 
@@ -366,18 +400,28 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
         }
         catch (SerializationException failure)
         {
-            throw Attach(new SerializationException(
-                $"Record {number} of the JSON sequence response does not decode: {failure.Message}", failure));
+            throw Attach(
+                new SerializationException(
+                    $"Record {number} of the JSON sequence response does not decode: {failure.Message}",
+                    failure
+                )
+            );
         }
-        _current = item ?? throw Attach(new SerializationException(
-            $"Record {number} of the JSON sequence response does not decode: the item is null"));
+        _current =
+            item
+            ?? throw Attach(
+                new SerializationException(
+                    $"Record {number} of the JSON sequence response does not decode: the item is null"
+                )
+            );
         return true;
     }
 
     private static SerializationException MissingSeparator()
     {
         return new SerializationException(
-            "Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)");
+            "Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)"
+        );
     }
 
     private T Decode(string line)
@@ -389,11 +433,19 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
         }
         catch (SerializationException failure)
         {
-            throw Attach(new SerializationException(
-                $"Line {_lineNumber} of the JSON Lines response does not decode: {failure.Message}", failure));
+            throw Attach(
+                new SerializationException(
+                    $"Line {_lineNumber} of the JSON Lines response does not decode: {failure.Message}",
+                    failure
+                )
+            );
         }
-        return item ?? throw Attach(new SerializationException(
-            $"Line {_lineNumber} of the JSON Lines response does not decode: the item is null"));
+        return item
+            ?? throw Attach(
+                new SerializationException(
+                    $"Line {_lineNumber} of the JSON Lines response does not decode: the item is null"
+                )
+            );
     }
 
     private SerializationException Attach(SerializationException failure)
@@ -423,7 +475,10 @@ public sealed class JsonLinesStream<T> : IAsyncEnumerable<T>, IAsyncDisposable, 
     /// <returns>The redacted description.</returns>
     public override string ToString()
     {
-        long read = _multipart ? _partNumber : _recordSeparated ? _recordNumber : Interlocked.Read(ref _lineNumber);
+        long read =
+            _multipart ? _partNumber
+            : _recordSeparated ? _recordNumber
+            : Interlocked.Read(ref _lineNumber);
         return $"{GetType().Name}(StatusCode={StatusCode}, LinesRead={read})";
     }
 }

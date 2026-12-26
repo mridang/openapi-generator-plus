@@ -30,24 +30,32 @@ public enum Phase2
 /// </summary>
 internal sealed class Phase2Converter : JsonConverter<Phase2>
 {
-    public override Phase2 Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override Phase2 Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
         {
             "warmup" => Phase2.Warmup,
             "steady" => Phase2.Steady,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Phase2")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Phase2"),
         };
     }
 
     public override void Write(Utf8JsonWriter writer, Phase2 value, JsonSerializerOptions options)
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-        {
-            Phase2.Warmup => "warmup",
-            Phase2.Steady => "steady",
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Phase2")
-        }, options);
+        global::PetstoreClient.ObjectSerializer.WriteJson(
+            writer,
+            value switch
+            {
+                Phase2.Warmup => "warmup",
+                Phase2.Steady => "steady",
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Phase2"),
+            },
+            options
+        );
     }
 }

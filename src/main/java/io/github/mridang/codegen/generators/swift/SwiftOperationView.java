@@ -574,11 +574,12 @@ public final class SwiftOperationView {
     /** The error responses that have a schema, each with what follows it in the dictionary. */
     public List<Map<String, Object>> errorSchemas() {
         final List<Map<String, Object>> schemas = new ArrayList<>();
-        for (final Object row : listOf(decorators.get("errorSchemaResponses"))) {
+        for (final Object row : listOf(decorators.get("errorBuilders"))) {
             final Map<?, ?> values = (Map<?, ?>) row;
             schemas.add(Map.of(
                     "status", Objects.toString(values.get("status"), ""),
-                    "schemaClassName", Objects.toString(values.get("schemaClassName"), ""),
+                    "builderClassName", Objects.toString(values.get("builderClassName"), ""),
+                    "descriptionLiteral", Objects.toString(values.get("descriptionLiteral"), ""),
                     "lineSeparator", OptionalBlock.isSet(values.get("isLast")) ? "" : ","));
         }
         return schemas;

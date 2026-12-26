@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record DecimalContainers
 {
-    
     [JsonPropertyName("amounts")]
     public List<decimal>? Amounts { get; init; }
 
@@ -23,15 +22,26 @@ public record DecimalContainers
 
     [JsonPropertyName("amountsByName")]
     public Dictionary<string, decimal>? AmountsByName { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(DecimalContainers? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Amounts, other.Amounts)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.UniqueAmounts, other.UniqueAmounts)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.AmountsByName, other.AmountsByName));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    this.Amounts,
+                    other.Amounts
+                )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.UniqueAmounts,
+                        other.UniqueAmounts
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.AmountsByName,
+                        other.AmountsByName
+                    )
+            );
     }
 
     public override int GetHashCode()
@@ -48,9 +58,12 @@ public record DecimalContainers
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Amounts=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Amounts));
-        sb.Append(", UniqueAmounts=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.UniqueAmounts));
-        sb.Append(", AmountsByName=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.AmountsByName));
+        sb.Append("Amounts=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Amounts));
+        sb.Append(", UniqueAmounts=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.UniqueAmounts));
+        sb.Append(", AmountsByName=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.AmountsByName));
         sb.Append('}');
         return sb.ToString();
     }

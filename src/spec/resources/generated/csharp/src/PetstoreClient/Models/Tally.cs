@@ -78,7 +78,8 @@ public class Tally(object value) : IEquatable<Tally>, global::PetstoreClient.IOn
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<Dictionary<string, int>, TResult> onDictionaryStringInt,
-        Func<Medication, TResult> onMedication)
+        Func<Medication, TResult> onMedication
+    )
     {
         ArgumentNullException.ThrowIfNull(onDictionaryStringInt);
         ArgumentNullException.ThrowIfNull(onMedication);
@@ -94,17 +95,19 @@ public class Tally(object value) : IEquatable<Tally>, global::PetstoreClient.IOn
     }
 
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
-        false
-        || ActualInstance is Dictionary<string, int>
-        || ActualInstance is Medication
-        ;
+        false || ActualInstance is Dictionary<string, int> || ActualInstance is Medication;
 
     /// <summary>Value equality on the wrapped variant.</summary>
     public bool Equals(Tally? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(ActualInstance, other.ActualInstance));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    ActualInstance,
+                    other.ActualInstance
+                )
+            );
     }
 
     public override bool Equals(object? obj)
@@ -119,33 +122,58 @@ public class Tally(object value) : IEquatable<Tally>, global::PetstoreClient.IOn
 
     internal sealed class TallyConverter : JsonConverter<Tally>
     {
-        public override Tally? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override Tally? Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        )
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             /* Variants are tried in schema declaration order (composedSchemas
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
-            try { return new Tally(global::PetstoreClient.ObjectSerializer.ReadJson<Dictionary<string, int>>(raw, options)!); }
+            try
+            {
+                return new Tally(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Dictionary<string, int>>(
+                        raw,
+                        options
+                    )!
+                );
+            }
             catch (JsonException) { }
-            try { return new Tally(global::PetstoreClient.ObjectSerializer.ReadJson<Medication>(raw, options)!); }
+            try
+            {
+                return new Tally(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Medication>(raw, options)!
+                );
+            }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
              * store a raw value (or, like Dart, an empty object). The 7-SDK
              * majority (Python/Swift/Dart/Go/Rust plus Java/Kotlin/Node here)
              * surfaces oneOf no-match as a deserialize error so data-shape
              * bugs fail loudly instead of producing type-confused data. */
-            throw new JsonException(
-                $"JSON did not match any schema in the Tally union: {raw}");
+            throw new JsonException($"JSON did not match any schema in the Tally union: {raw}");
         }
 
-        public override void Write(Utf8JsonWriter writer, Tally value, JsonSerializerOptions options)
+        public override void Write(
+            Utf8JsonWriter writer,
+            Tally value,
+            JsonSerializerOptions options
+        )
         {
             if (!((global::PetstoreClient.IOneOfWrapper)value).HoldsVariant)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the Tally union");
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the Tally union"
+                );
             }
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

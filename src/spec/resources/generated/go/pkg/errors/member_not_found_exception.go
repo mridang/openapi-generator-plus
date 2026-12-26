@@ -38,16 +38,30 @@ func (e *MemberNotFoundException) Unwrap() error {
 // error with the raw body and the decoding failure as its cause, so the real failure is
 // never masked. The method and path of the request are recorded, the path without its query.
 func NewMemberNotFoundExceptionFromResponse(method, path string, statusCode int, headers ResponseHeaders, body string) error {
+	return DescribedMemberNotFoundException("")(method, path, statusCode, headers, body)
+}
+
+// DescribedMemberNotFoundException returns the factory of a response declared with this schema. The
+// message of its error is the description when the server sent no words.
+func DescribedMemberNotFoundException(description string) ErrorFactory {
+	return func(method, path string, statusCode int, headers ResponseHeaders, body string) error {
+		return buildMemberNotFoundException(method, path, statusCode, headers, body, description)
+	}
+}
+
+func buildMemberNotFoundException(method, path string, statusCode int, headers ResponseHeaders, body, description string) error {
+	// The member of the body the document marks as the message, empty when it marks none.
+	const messageField = ""
 	if body == "" {
-		return statusFallback(method, path, statusCode, headers, body, nil)
+		return statusFallback(method, path, statusCode, headers, body, messageField, description, nil)
 	}
 	var decoded models.MemberNotFound
 	if err := unmarshalErrorBody([]byte(body), &decoded); err != nil {
-		return statusFallback(method, path, statusCode, headers, body, err)
+		return statusFallback(method, path, statusCode, headers, body, messageField, description, err)
 	}
-	parent, ok := FromResponse(statusCode, headers, body).(*NotFoundException)
+	parent, ok := statusError(statusCode, headers, body, messageField, description).(*NotFoundException)
 	if !ok {
-		return statusFallback(method, path, statusCode, headers, body, nil)
+		return statusFallback(method, path, statusCode, headers, body, messageField, description, nil)
 	}
 	parent.errorBody = &decoded
 	typed := &MemberNotFoundException{NotFoundException: *parent, body: &decoded}

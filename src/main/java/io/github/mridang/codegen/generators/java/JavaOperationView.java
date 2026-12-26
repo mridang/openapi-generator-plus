@@ -739,8 +739,10 @@ public final class JavaOperationView {
     /** The error responses with a class of their own, each with the separator that follows it. */
     public List<Map<String, Object>> errorFactories() {
         final List<Map<String, Object>> out = new ArrayList<>();
-        for (final Map<String, Object> row : rows("errorSchemaResponses")) {
+        for (final Map<String, Object> row : rows("errorBuilders")) {
             final Map<String, Object> item = new HashMap<>(row);
+            // A static method of a subclass with the same signature would hide the one of ApiException.
+            item.put("builderMethod", OptionalBlock.isSet(row.get("hasSchema")) ? "schemaFactory" : "describedFactory");
             item.put("trail", OptionalBlock.isSet(row.get("isLast")) ? "" : ",");
             out.add(item);
         }
@@ -802,7 +804,7 @@ public final class JavaOperationView {
 
     /** The {@code null} argument that passes no typed error factories, when the call has none. */
     public List<String> untypedErrorLines() {
-        return line(!call().callTypedErrors(), "null,");
+        return line(!call().callErrorsBuilt(), "null,");
     }
 
     /** One item when the info method delegates to the method that takes a page URL. */

@@ -14,10 +14,9 @@ namespace PetstoreClient.Models;
 
 public record Metadata
 {
-    
     [JsonPropertyName("createdAt")]
     public DateTimeOffset? CreatedAt { get; init; }
-    
+
     /// <summary>
     /// The additional, undeclared properties. They are decoded and encoded through the
     /// same converters as a declared property, so a value of the wrong JSON type, or a
@@ -32,24 +31,36 @@ public record Metadata
     /// converts it to and from <see cref="AdditionalProperties"/>.
     /// </summary>
     [JsonExtensionData]
-    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-    public Dictionary<string, global::System.Text.Json.JsonElement> AdditionalPropertiesWire { get; init; } = new();
+    [global::System.ComponentModel.EditorBrowsable(
+        global::System.ComponentModel.EditorBrowsableState.Never
+    )]
+    public Dictionary<
+        string,
+        global::System.Text.Json.JsonElement
+    > AdditionalPropertiesWire { get; init; } = new();
 
     /// <summary>Value-equality based on all declared fields
     /// (including the AdditionalProperties dictionary).</summary>
     public virtual bool Equals(Metadata? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<DateTimeOffset?>.Default.Equals(this.CreatedAt, other.CreatedAt)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties));
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.AdditionalProperties,
+                        other.AdditionalProperties
+                    )
+            );
     }
 
     public override int GetHashCode()
     {
         HashCode hash = default;
         hash.Add(this.CreatedAt);
-        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));
+        hash.Add(
+            global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.AdditionalProperties)
+        );
         return hash.ToHashCode();
     }
 
@@ -58,8 +69,10 @@ public record Metadata
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("CreatedAt=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.CreatedAt));
-        sb.Append(", AdditionalProperties=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.AdditionalProperties));
+        sb.Append("CreatedAt=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.CreatedAt));
+        sb.Append(", AdditionalProperties=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.AdditionalProperties));
         sb.Append('}');
         return sb.ToString();
     }

@@ -49,6 +49,7 @@ public static class TraceContextUtil
                 {
                     target[key] = value;
                 }
-            });
+            }
+        );
     }
 }

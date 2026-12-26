@@ -658,8 +658,8 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 ### Errors
 
 An `ApiException` and every subclass carry `RequestMethod` and `RequestPath` (the path
-without its query string) next to `StatusCode` and `ResponseBody`. The message is only
-`API returned status code 404`, and the text of `ToString()` names the request on its own
+without its query string) next to `StatusCode` and `ResponseBody`. The message is what
+the server sent, or `API returned status code 404` when it sent no words, and the text of `ToString()` names the request on its own
 `Request: GET /items/7` line, right after the `HTTP status code` line. The query string is
 left out so a key or token sent in it never reaches a log.
 

@@ -24,10 +24,7 @@ public record Ledger
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public Ledger()
-    {
-
-    }
+    public Ledger() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record Ledger
     public Ledger(long entryId)
     {
         this.EntryId = entryId;
-
     }
 
     [JsonRequired]
@@ -49,16 +45,21 @@ public record Ledger
 
     [JsonPropertyName("entryIds")]
     public List<long>? EntryIds { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(Ledger? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<long>.Default.Equals(this.EntryId, other.EntryId)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.EntryIds, other.EntryIds));
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.EntryIds,
+                        other.EntryIds
+                    )
+            );
     }
 
     public override int GetHashCode()
@@ -74,8 +75,10 @@ public record Ledger
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("EntryId=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.EntryId));
-        sb.Append(", EntryIds=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.EntryIds));
+        sb.Append("EntryId=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.EntryId));
+        sb.Append(", EntryIds=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.EntryIds));
         sb.Append('}');
         return sb.ToString();
     }

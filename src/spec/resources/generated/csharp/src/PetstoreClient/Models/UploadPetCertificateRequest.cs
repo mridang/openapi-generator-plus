@@ -12,7 +12,8 @@ using System.Text.Json.Serialization;
 
 namespace PetstoreClient.Models;
 
-public record UploadPetCertificateRequest : global::System.Text.Json.Serialization.IJsonOnDeserialized
+public record UploadPetCertificateRequest
+    : global::System.Text.Json.Serialization.IJsonOnDeserialized
 {
     /// <summary>
     /// Parameterless constructor used by System.Text.Json. Required members are
@@ -24,10 +25,7 @@ public record UploadPetCertificateRequest : global::System.Text.Json.Serializati
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public UploadPetCertificateRequest()
-    {
-
-    }
+    public UploadPetCertificateRequest() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +38,6 @@ public record UploadPetCertificateRequest : global::System.Text.Json.Serializati
     public UploadPetCertificateRequest(System.IO.Stream file)
     {
         this.File = file;
-
     }
 
     [JsonRequired]
@@ -52,7 +49,7 @@ public record UploadPetCertificateRequest : global::System.Text.Json.Serializati
     }
 
     private readonly System.IO.Stream _file = null!;
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -63,7 +60,10 @@ public record UploadPetCertificateRequest : global::System.Text.Json.Serializati
     {
         if (_file is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("file", "Required property 'file' on UploadPetCertificateRequest was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "file",
+                "Required property 'file' on UploadPetCertificateRequest was null"
+            );
         }
     }
 
@@ -73,8 +73,10 @@ public record UploadPetCertificateRequest : global::System.Text.Json.Serializati
     public virtual bool Equals(UploadPetCertificateRequest? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.File, other.File));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.File, other.File)
+            );
     }
 
     public override int GetHashCode()

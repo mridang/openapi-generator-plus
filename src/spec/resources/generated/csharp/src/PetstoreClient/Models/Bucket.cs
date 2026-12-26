@@ -36,11 +36,17 @@ public enum Bucket
 /// </summary>
 internal sealed class BucketConverter : JsonConverter<Bucket>
 {
-    public override Bucket Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override Bucket Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
     {
         if (reader.TokenType != JsonTokenType.Number)
         {
-            throw new JsonException($"Expected a JSON number for enum Bucket but got {reader.TokenType}.");
+            throw new JsonException(
+                $"Expected a JSON number for enum Bucket but got {reader.TokenType}."
+            );
         }
 
         long value = reader.GetInt64();
@@ -52,21 +58,23 @@ internal sealed class BucketConverter : JsonConverter<Bucket>
             4 => Bucket.Number4,
             8 => Bucket.Number8,
             12 => Bucket.Number12,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Bucket")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Bucket"),
         };
     }
 
     public override void Write(Utf8JsonWriter writer, Bucket value, JsonSerializerOptions options)
     {
-        writer.WriteNumberValue(value switch
-        {
-            Bucket.Number0 => 0,
-            Bucket.Number1 => 1,
-            Bucket.Number2 => 2,
-            Bucket.Number4 => 4,
-            Bucket.Number8 => 8,
-            Bucket.Number12 => 12,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Bucket")
-        });
+        writer.WriteNumberValue(
+            value switch
+            {
+                Bucket.Number0 => 0,
+                Bucket.Number1 => 1,
+                Bucket.Number2 => 2,
+                Bucket.Number4 => 4,
+                Bucket.Number8 => 8,
+                Bucket.Number12 => 12,
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Bucket"),
+            }
+        );
     }
 }

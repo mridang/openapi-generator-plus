@@ -308,7 +308,7 @@ func (a *ProblemsApi) getFallbackParams(ctx context.Context, fallbackId string, 
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
-			"default": NewUnexpectedFailureExceptionFromResponse,
+			"default": describedUnexpectedFailureException("Any other failure"),
 		},
 	}), nil
 }
@@ -514,7 +514,7 @@ func (a *ProblemsApi) getMemberParams(ctx context.Context, memberId string, call
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
-			"404": NewMemberNotFoundExceptionFromResponse,
+			"404": describedMemberNotFoundException("The member does not exist"),
 		},
 	}), nil
 }
@@ -720,7 +720,7 @@ func (a *ProblemsApi) getProjectParams(ctx context.Context, projectId string, ca
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
-			"404": NewProjectNotFoundExceptionFromResponse,
+			"404": describedProjectNotFoundException("The project does not exist"),
 		},
 	}), nil
 }
@@ -926,7 +926,7 @@ func (a *ProblemsApi) getRangeParams(ctx context.Context, rangeId string, callOp
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
-			"4XX": NewRejectedRequestExceptionFromResponse,
+			"4XX": describedRejectedRequestException("The request was rejected"),
 		},
 	}), nil
 }
@@ -1132,7 +1132,7 @@ func (a *ProblemsApi) getUpstreamParams(ctx context.Context, upstreamId string, 
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
-			"5XX": NewUpstreamFailureExceptionFromResponse,
+			"5XX": describedUpstreamFailureException("The upstream failed"),
 		},
 	}), nil
 }
@@ -1340,8 +1340,8 @@ func (a *ProblemsApi) takeLockParams(ctx context.Context, lockId string, callOpt
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
-			"409": NewStateConflictExceptionFromResponse,
-			"423": NewStateConflictExceptionFromResponse,
+			"409": describedStateConflictException("The lock is in a conflicting state"),
+			"423": describedStateConflictException("The lock is held elsewhere"),
 		},
 	}), nil
 }

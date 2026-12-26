@@ -14,10 +14,9 @@ namespace PetstoreClient.Models;
 
 public record Freeform
 {
-    
     [JsonPropertyName("label")]
     public string? Label { get; init; }
-    
+
     [JsonExtensionData]
     public Dictionary<string, object> AdditionalProperties { get; init; } = new();
 
@@ -26,16 +25,23 @@ public record Freeform
     public virtual bool Equals(Freeform? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.Label, other.Label)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties));
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.AdditionalProperties,
+                        other.AdditionalProperties
+                    )
+            );
     }
 
     public override int GetHashCode()
     {
         HashCode hash = default;
         hash.Add(this.Label);
-        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));
+        hash.Add(
+            global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.AdditionalProperties)
+        );
         return hash.ToHashCode();
     }
 
@@ -45,7 +51,8 @@ public record Freeform
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Label=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Label));
-        sb.Append(", AdditionalProperties=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.AdditionalProperties));
+        sb.Append(", AdditionalProperties=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.AdditionalProperties));
         sb.Append('}');
         return sb.ToString();
     }

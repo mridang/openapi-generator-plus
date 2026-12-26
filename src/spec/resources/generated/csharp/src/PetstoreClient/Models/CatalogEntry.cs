@@ -18,7 +18,11 @@ public abstract record CatalogEntry
 {
     internal sealed class CatalogEntryConverter : JsonConverter<CatalogEntry>
     {
-        public override CatalogEntry? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override CatalogEntry? Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        )
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
@@ -27,12 +31,14 @@ public abstract record CatalogEntry
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
                     throw new JsonException(
-                        "Missing discriminator property 'type' in CatalogEntry");
+                        "Missing discriminator property 'type' in CatalogEntry"
+                    );
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
                     throw new JsonException(
-                        $"Discriminator property 'type' of CatalogEntry must be a string, got {disc.ValueKind}");
+                        $"Discriminator property 'type' of CatalogEntry must be a string, got {disc.ValueKind}"
+                    );
                 }
                 string? discValue = disc.GetString();
                 return discValue switch
@@ -40,15 +46,25 @@ public abstract record CatalogEntry
                     "track" => global::PetstoreClient.DecodePath.Read<TrackEntry>(raw, options),
                     "episode" => global::PetstoreClient.DecodePath.Read<EpisodeEntry>(raw, options),
                     _ => throw new JsonException(
-                        $"Unknown discriminator value '{discValue}' for CatalogEntry")
+                        $"Unknown discriminator value '{discValue}' for CatalogEntry"
+                    ),
                 };
             }
             throw new JsonException("Missing discriminator property 'type' in CatalogEntry");
         }
 
-        public override void Write(Utf8JsonWriter writer, CatalogEntry value, JsonSerializerOptions options)
+        public override void Write(
+            Utf8JsonWriter writer,
+            CatalogEntry value,
+            JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value, value.GetType(), options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value,
+                value.GetType(),
+                options
+            );
         }
     }
 
@@ -64,7 +80,8 @@ public abstract record CatalogEntry
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<TrackEntry, TResult> onTrackEntry,
-        Func<EpisodeEntry, TResult> onEpisodeEntry)
+        Func<EpisodeEntry, TResult> onEpisodeEntry
+    )
     {
         ArgumentNullException.ThrowIfNull(onTrackEntry);
         ArgumentNullException.ThrowIfNull(onEpisodeEntry);

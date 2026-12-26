@@ -44,9 +44,9 @@
 {{/vendorExtensions.py.decodeSuccessArgument}}
 {{#vendorExtensions.py.when.typedErrors}}
             error_schemas={
-{{#vendorExtensions.op.errorSchemaResponses}}
-                '{{{status}}}': _errors.{{{schemaClassName}}}.from_error_response,
-{{/vendorExtensions.op.errorSchemaResponses}}
+{{#vendorExtensions.op.errorBuilders}}
+                '{{{status}}}': _errors.{{{builderClassName}}}._described_factory({{{descriptionLiteral}}}),
+{{/vendorExtensions.op.errorBuilders}}
             },
 {{/vendorExtensions.py.when.typedErrors}}
         )

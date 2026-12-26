@@ -74,14 +74,14 @@ class NodeOperationBlocksTest {
     @Test
     void declaredErrorBodiesAreDecodedByStatus() {
         assertEquals(List.of("undefined,"), view(new CodegenOperation(), Map.of()).get("absentErrorDecoderLines"));
-        final Map<String, Object> view = view(new CodegenOperation(), Map.of("hasErrorSchemaResponses", true,
-                "errorSchemaResponses", List.of(
-                        Map.of("status", "400", "schemaClassName", "A"),
-                        Map.of("status", "404", "schemaClassName", "B", "isLast", true))));
+        final Map<String, Object> view = view(new CodegenOperation(), Map.of("hasErrorBuilders", true,
+                "errorBuilders", List.of(
+                        Map.of("status", "400", "builderClassName", "A", "descriptionLiteral", "null"),
+                        Map.of("status", "404", "builderClassName", "B", "descriptionLiteral", "'Gone'", "isLast", true))));
         assertEquals(List.of(), view.get("absentErrorDecoderLines"));
         assertEquals(List.of(Map.of("decoders", List.of(
-                Map.of("status", "400", "className", "A", "separator", ","),
-                Map.of("status", "404", "className", "B", "separator", "")))), view.get("errorDecoderBlocks"));
+                Map.of("status", "400", "className", "A", "description", "null", "separator", ","),
+                Map.of("status", "404", "className", "B", "description", "'Gone'", "separator", "")))), view.get("errorDecoderBlocks"));
     }
 
     @Test

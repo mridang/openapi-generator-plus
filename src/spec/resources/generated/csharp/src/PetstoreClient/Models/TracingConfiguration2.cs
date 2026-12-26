@@ -14,20 +14,21 @@ namespace PetstoreClient.Models;
 
 public record TracingConfiguration2
 {
-    
     [JsonPropertyName("workflowName")]
     public string? WorkflowName { get; init; }
 
     [JsonPropertyName("teamKey")]
     public string? TeamKey { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(TracingConfiguration2? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.WorkflowName, other.WorkflowName)
-                    && EqualityComparer<string?>.Default.Equals(this.TeamKey, other.TeamKey));
+                    && EqualityComparer<string?>.Default.Equals(this.TeamKey, other.TeamKey)
+            );
     }
 
     public override int GetHashCode()
@@ -43,8 +44,10 @@ public record TracingConfiguration2
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("WorkflowName=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.WorkflowName));
-        sb.Append(", TeamKey=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.TeamKey));
+        sb.Append("WorkflowName=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.WorkflowName));
+        sb.Append(", TeamKey=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.TeamKey));
         sb.Append('}');
         return sb.ToString();
     }

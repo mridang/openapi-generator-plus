@@ -251,7 +251,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "400": ApiException.describedFactory("Invalid input")
+        ]
       ))
   }
 
@@ -372,7 +375,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -488,7 +494,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         rawBodyFields: options.rawBody,
-        requestUrl: options.requestUrl
+        requestUrl: options.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -609,7 +618,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         rawBodyFields: options.rawBody,
-        requestUrl: options.requestUrl
+        requestUrl: options.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -1356,7 +1368,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "400": ApiException.describedFactory("Invalid pet value")
+        ]
       ))
   }
 
@@ -1479,7 +1494,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Document not found")
+        ]
       ))
   }
 
@@ -1754,7 +1772,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "400": ApiException.describedFactory("Invalid status value")
+        ]
       ))
   }
 
@@ -2160,7 +2181,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -2273,7 +2297,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -2433,7 +2460,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "400": ApiException.describedFactory("Invalid ID supplied"),
+          "404": ApiException.describedFactory("Pet not found"),
+        ]
       ))
   }
 
@@ -2827,7 +2858,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -2965,7 +2999,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Photo not found")
+        ]
       ))
   }
 
@@ -3088,7 +3125,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Photo not found")
+        ]
       ))
   }
 
@@ -3211,7 +3251,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Photo not found")
+        ]
       ))
   }
 
@@ -3369,7 +3412,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         rawBodyFields: options.rawBody,
-        requestUrl: options.requestUrl
+        requestUrl: options.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -5345,7 +5391,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -5735,7 +5784,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         rawBodyFields: options.rawBody,
-        requestUrl: options.requestUrl
+        requestUrl: options.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -6020,7 +6072,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -6128,7 +6183,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -6236,7 +6294,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -6347,7 +6408,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -6514,7 +6578,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         rawBodyFields: options.rawBody,
-        requestUrl: options.requestUrl
+        requestUrl: options.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -6644,7 +6711,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "400": ApiException.describedFactory("Invalid ID supplied"),
+          "404": ApiException.describedFactory("Pet not found"),
+        ]
       ))
   }
 
@@ -6884,7 +6955,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         rawBodyFields: options.rawBody,
-        requestUrl: options.requestUrl
+        requestUrl: options.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -7038,7 +7112,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options.shouldRetry,
         rawQuery: options.rawQuery,
         rawBodyFields: options.rawBody,
-        requestUrl: options.requestUrl
+        requestUrl: options.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -7169,7 +7246,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 
@@ -7335,7 +7415,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Pet not found")
+        ]
       ))
   }
 

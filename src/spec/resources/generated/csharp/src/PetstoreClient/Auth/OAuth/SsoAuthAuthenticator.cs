@@ -28,6 +28,18 @@ public sealed class SsoAuthAuthenticator : OpenIdConnectAuthenticator
     /// <param name="clientId">The clientId, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID</c>.</param>
     /// <param name="clientSecret">The clientSecret, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET</c>.</param>
     /// <param name="redirectUri">The redirectUri, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI</c>.</param>
-    public SsoAuthAuthenticator(string host, string? clientId = null, string? clientSecret = null, Uri? redirectUri = null)
-        : base(host, new Uri("https://auth.example.com/.well-known/openid-configuration"), ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID"), ResolveCredential(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET"), ResolveUri(redirectUri, "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI"), []) { }
+    public SsoAuthAuthenticator(
+        string host,
+        string? clientId = null,
+        string? clientSecret = null,
+        Uri? redirectUri = null
+    )
+        : base(
+            host,
+            new Uri("https://auth.example.com/.well-known/openid-configuration"),
+            ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID"),
+            ResolveCredential(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET"),
+            ResolveUri(redirectUri, "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI"),
+            []
+        ) { }
 }

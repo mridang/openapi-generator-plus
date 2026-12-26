@@ -25,11 +25,17 @@ public sealed class PetStoreBearerAuthenticator : BearerAuthenticator
     /// <param name="host">API base URL.</param>
     /// <param name="token">The token, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN</c>.</param>
     public PetStoreBearerAuthenticator(string host, string? token = null)
-        : base(host, ResolveCredential(token, "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN")) { }
+        : base(
+            host,
+            ResolveCredential(token, "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN")
+        ) { }
 
     /// <summary>Creates the authenticator with a token that a callback returns before every request.</summary>
     /// <param name="host">API base URL.</param>
     /// <param name="tokenProvider">Returns the current bearer token; it wins over the environment.</param>
-    public PetStoreBearerAuthenticator(string host, Func<CancellationToken, Task<string>> tokenProvider)
+    public PetStoreBearerAuthenticator(
+        string host,
+        Func<CancellationToken, Task<string>> tokenProvider
+    )
         : base(host, tokenProvider) { }
 }

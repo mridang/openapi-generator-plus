@@ -46,7 +46,10 @@ public sealed class SecretString
     /// <summary>Compares the raw values in constant time.</summary>
     public override bool Equals(object? obj) =>
         obj is SecretString other
-        && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(_value), Encoding.UTF8.GetBytes(other._value));
+        && CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(_value),
+            Encoding.UTF8.GetBytes(other._value)
+        );
 
     /// <summary>The hash of the raw value; it does not print the value.</summary>
     public override int GetHashCode() => _value.GetHashCode(StringComparison.Ordinal);

@@ -14,7 +14,9 @@ using System.Text.Json.Serialization;
 namespace PetstoreClient.Models;
 
 [JsonConverter(typeof(AliasOfUnionConverter))]
-public class AliasOfUnion(object value) : IEquatable<AliasOfUnion>, global::PetstoreClient.IOneOfWrapper
+public class AliasOfUnion(object value)
+    : IEquatable<AliasOfUnion>,
+        global::PetstoreClient.IOneOfWrapper
 {
     /// <summary>The wrapped variant. The wrapper is immutable: to change it, build another one.</summary>
     public object? ActualInstance { get; } = value;
@@ -73,9 +75,7 @@ public class AliasOfUnion(object value) : IEquatable<AliasOfUnion>, global::Pets
     /// <param name="onNote">Called with the held <c>Note</c>.</param>
     /// <returns>What the called function returned.</returns>
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
-    public TResult Match<TResult>(
-        Func<string, TResult> onString,
-        Func<Note, TResult> onNote)
+    public TResult Match<TResult>(Func<string, TResult> onString, Func<Note, TResult> onNote)
     {
         ArgumentNullException.ThrowIfNull(onString);
         ArgumentNullException.ThrowIfNull(onNote);
@@ -91,17 +91,19 @@ public class AliasOfUnion(object value) : IEquatable<AliasOfUnion>, global::Pets
     }
 
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
-        false
-        || ActualInstance is string
-        || ActualInstance is Note
-        ;
+        false || ActualInstance is string || ActualInstance is Note;
 
     /// <summary>Value equality on the wrapped variant.</summary>
     public bool Equals(AliasOfUnion? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(ActualInstance, other.ActualInstance));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    ActualInstance,
+                    other.ActualInstance
+                )
+            );
     }
 
     public override bool Equals(object? obj)
@@ -116,15 +118,29 @@ public class AliasOfUnion(object value) : IEquatable<AliasOfUnion>, global::Pets
 
     internal sealed class AliasOfUnionConverter : JsonConverter<AliasOfUnion>
     {
-        public override AliasOfUnion? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override AliasOfUnion? Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        )
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             /* Variants are tried in schema declaration order (composedSchemas
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
-            try { return new AliasOfUnion(global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!); }
+            try
+            {
+                return new AliasOfUnion(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!
+                );
+            }
             catch (JsonException) { }
-            try { return new AliasOfUnion(global::PetstoreClient.ObjectSerializer.ReadJson<Note>(raw, options)!); }
+            try
+            {
+                return new AliasOfUnion(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Note>(raw, options)!
+                );
+            }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
              * store a raw value (or, like Dart, an empty object). The 7-SDK
@@ -132,17 +148,27 @@ public class AliasOfUnion(object value) : IEquatable<AliasOfUnion>, global::Pets
              * surfaces oneOf no-match as a deserialize error so data-shape
              * bugs fail loudly instead of producing type-confused data. */
             throw new JsonException(
-                $"JSON did not match any schema in the AliasOfUnion union: {raw}");
+                $"JSON did not match any schema in the AliasOfUnion union: {raw}"
+            );
         }
 
-        public override void Write(Utf8JsonWriter writer, AliasOfUnion value, JsonSerializerOptions options)
+        public override void Write(
+            Utf8JsonWriter writer,
+            AliasOfUnion value,
+            JsonSerializerOptions options
+        )
         {
             if (!((global::PetstoreClient.IOneOfWrapper)value).HoldsVariant)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the AliasOfUnion union");
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the AliasOfUnion union"
+                );
             }
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

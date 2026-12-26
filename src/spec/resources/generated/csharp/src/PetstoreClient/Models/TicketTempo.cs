@@ -28,11 +28,17 @@ public enum TicketTempo
 /// </summary>
 internal sealed class TicketTempoConverter : JsonConverter<TicketTempo>
 {
-    public override TicketTempo Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override TicketTempo Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
     {
         if (reader.TokenType != JsonTokenType.Number)
         {
-            throw new JsonException($"Expected a JSON number for enum TicketTempo but got {reader.TokenType}.");
+            throw new JsonException(
+                $"Expected a JSON number for enum TicketTempo but got {reader.TokenType}."
+            );
         }
 
         long value = reader.GetInt64();
@@ -40,17 +46,23 @@ internal sealed class TicketTempoConverter : JsonConverter<TicketTempo>
         {
             1 => TicketTempo.Number1,
             2 => TicketTempo.Number2,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum TicketTempo")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum TicketTempo"),
         };
     }
 
-    public override void Write(Utf8JsonWriter writer, TicketTempo value, JsonSerializerOptions options)
+    public override void Write(
+        Utf8JsonWriter writer,
+        TicketTempo value,
+        JsonSerializerOptions options
+    )
     {
-        writer.WriteNumberValue(value switch
-        {
-            TicketTempo.Number1 => 1,
-            TicketTempo.Number2 => 2,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum TicketTempo")
-        });
+        writer.WriteNumberValue(
+            value switch
+            {
+                TicketTempo.Number1 => 1,
+                TicketTempo.Number2 => 2,
+                _ => throw new JsonException($"Unexpected value '{value}' for enum TicketTempo"),
+            }
+        );
     }
 }

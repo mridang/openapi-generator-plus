@@ -1769,7 +1769,13 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "400",
+                com.example.petstore.errors.ApiException.describedFactory("Invalid ID supplied")),
+            java.util.Map.entry(
+                "404",
+                com.example.petstore.errors.ApiException.describedFactory("Order not found"))),
         DELETE_ORDER_METADATA,
         callRawQuery,
         callRawBody,
@@ -4370,7 +4376,14 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404",
+                com.example.petstore.errors.ApiException.describedFactory(
+                    "The memo does not exist")),
+            java.util.Map.entry(
+                "5XX",
+                com.example.petstore.errors.ApiException.describedFactory("The server failed"))),
         GET_MEMO_METADATA,
         callRawQuery,
         callRawBody,
@@ -5004,7 +5017,13 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "400",
+                com.example.petstore.errors.ApiException.describedFactory("Invalid ID supplied")),
+            java.util.Map.entry(
+                "404",
+                com.example.petstore.errors.ApiException.describedFactory("Order not found"))),
         GET_ORDER_BY_ID_METADATA,
         callRawQuery,
         callRawBody,
@@ -7336,7 +7355,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "400", com.example.petstore.errors.ApiException.describedFactory("Invalid Order"))),
         PLACE_ORDER_METADATA,
         callRawQuery,
         callRawBody,
@@ -7667,7 +7688,10 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "400",
+                com.example.petstore.errors.ApiException.describedFactory("Invalid reservation"))),
         RESERVE_STOCK_METADATA,
         callRawQuery,
         callRawBody,
@@ -8297,16 +8321,16 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "403",
-                (com.example.petstore.errors.ErrorFactory)
-                    com.example.petstore.errors.AccessRefusalException::fromErrorResponse),
+                com.example.petstore.errors.AccessRefusalException.schemaFactory(
+                    "The caller may not submit tickets")),
             java.util.Map.entry(
                 "501",
-                (com.example.petstore.errors.ErrorFactory)
-                    com.example.petstore.errors.NotImplementedModelException::fromErrorResponse),
+                com.example.petstore.errors.NotImplementedModelException.schemaFactory(
+                    "Tickets are not supported here")),
             java.util.Map.entry(
                 "503",
-                (com.example.petstore.errors.ErrorFactory)
-                    com.example.petstore.errors.ResponseTooLargeModelException::fromErrorResponse)),
+                com.example.petstore.errors.ResponseTooLargeModelException.schemaFactory(
+                    "The answer of the ticket system is too large"))),
         SUBMIT_TICKET_METADATA,
         callRawQuery,
         callRawBody,

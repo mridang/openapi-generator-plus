@@ -165,10 +165,8 @@ class ProblemsApi :
             errorSchemas =
                 mapOf(
                     "default" to
-                        com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                            com.example.petstore.errors.UnexpectedFailureException
-                                .fromErrorResponse(method, requestPath, status, headers, body)
-                        },
+                        com.example.petstore.errors.UnexpectedFailureException
+                            .describedFactory("Any other failure"),
                 ),
             operation = "ProblemsApi.getFallback",
             metadata = GET_FALLBACK_METADATA,
@@ -312,10 +310,8 @@ class ProblemsApi :
             errorSchemas =
                 mapOf(
                     "404" to
-                        com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                            com.example.petstore.errors.MemberNotFoundException
-                                .fromErrorResponse(method, requestPath, status, headers, body)
-                        },
+                        com.example.petstore.errors.MemberNotFoundException
+                            .describedFactory("The member does not exist"),
                 ),
             operation = "ProblemsApi.getMember",
             metadata = GET_MEMBER_METADATA,
@@ -459,10 +455,8 @@ class ProblemsApi :
             errorSchemas =
                 mapOf(
                     "404" to
-                        com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                            com.example.petstore.errors.ProjectNotFoundException
-                                .fromErrorResponse(method, requestPath, status, headers, body)
-                        },
+                        com.example.petstore.errors.ProjectNotFoundException
+                            .describedFactory("The project does not exist"),
                 ),
             operation = "ProblemsApi.getProject",
             metadata = GET_PROJECT_METADATA,
@@ -606,10 +600,8 @@ class ProblemsApi :
             errorSchemas =
                 mapOf(
                     "4XX" to
-                        com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                            com.example.petstore.errors.RejectedRequestException
-                                .fromErrorResponse(method, requestPath, status, headers, body)
-                        },
+                        com.example.petstore.errors.RejectedRequestException
+                            .describedFactory("The request was rejected"),
                 ),
             operation = "ProblemsApi.getRange",
             metadata = GET_RANGE_METADATA,
@@ -753,10 +745,8 @@ class ProblemsApi :
             errorSchemas =
                 mapOf(
                     "5XX" to
-                        com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                            com.example.petstore.errors.UpstreamFailureException
-                                .fromErrorResponse(method, requestPath, status, headers, body)
-                        },
+                        com.example.petstore.errors.UpstreamFailureException
+                            .describedFactory("The upstream failed"),
                 ),
             operation = "ProblemsApi.getUpstream",
             metadata = GET_UPSTREAM_METADATA,
@@ -901,15 +891,11 @@ class ProblemsApi :
             errorSchemas =
                 mapOf(
                     "409" to
-                        com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                            com.example.petstore.errors.StateConflictException
-                                .fromErrorResponse(method, requestPath, status, headers, body)
-                        },
+                        com.example.petstore.errors.StateConflictException
+                            .describedFactory("The lock is in a conflicting state"),
                     "423" to
-                        com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                            com.example.petstore.errors.StateConflictException
-                                .fromErrorResponse(method, requestPath, status, headers, body)
-                        },
+                        com.example.petstore.errors.StateConflictException
+                            .describedFactory("The lock is held elsewhere"),
                 ),
             operation = "ProblemsApi.takeLock",
             metadata = TAKE_LOCK_METADATA,

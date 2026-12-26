@@ -17,7 +17,10 @@ public class BearerAuthenticator : BaseAuthenticator
 {
     private readonly string _host;
     private readonly SecretString _token;
-    private readonly Func<CancellationToken, global::System.Threading.Tasks.Task<string>>? _tokenProvider;
+    private readonly Func<
+        CancellationToken,
+        global::System.Threading.Tasks.Task<string>
+    >? _tokenProvider;
 
     /// <summary>
     /// Create a Bearer authenticator. The token is validated eagerly at
@@ -40,9 +43,7 @@ public class BearerAuthenticator : BaseAuthenticator
     /// <param name="host">API base URL.</param>
     /// <param name="token">The bearer token.</param>
     public BearerAuthenticator(string host, SecretString token)
-        : this(host, (token ?? throw new ArgumentNullException(nameof(token))).Expose())
-    {
-    }
+        : this(host, (token ?? throw new ArgumentNullException(nameof(token))).Expose()) { }
 
     /// <summary>
     /// Create a Bearer authenticator whose token comes from a callback. The
@@ -51,7 +52,10 @@ public class BearerAuthenticator : BaseAuthenticator
     /// </summary>
     /// <param name="host">API base URL.</param>
     /// <param name="tokenProvider">Returns the current bearer token.</param>
-    public BearerAuthenticator(string host, Func<CancellationToken, global::System.Threading.Tasks.Task<string>> tokenProvider)
+    public BearerAuthenticator(
+        string host,
+        Func<CancellationToken, global::System.Threading.Tasks.Task<string>> tokenProvider
+    )
     {
         ArgumentNullException.ThrowIfNull(tokenProvider);
         _host = host;
@@ -67,9 +71,7 @@ public class BearerAuthenticator : BaseAuthenticator
          * guard and the harmonised cross-SDK canonical. */
         if (token.All(c => c is ' ' or '\t' or '\n' or '\r' or '\f' or '\v'))
         {
-            throw new ArgumentException(
-                "Bearer token must not be empty",
-                paramName);
+            throw new ArgumentException("Bearer token must not be empty", paramName);
         }
         /* RFC 7230 §3.2.6 — field-value is HTAB / SP / VCHAR / obs-text.
          * Reject anything outside printable ASCII + TAB so callers see a
@@ -79,7 +81,8 @@ public class BearerAuthenticator : BaseAuthenticator
         {
             throw new ArgumentException(
                 "Bearer token must contain only printable ASCII characters (RFC 7230 §3.2.6)",
-                paramName);
+                paramName
+            );
         }
     }
 
@@ -96,13 +99,18 @@ public class BearerAuthenticator : BaseAuthenticator
         {
             /* The callback is asynchronous; run it off the caller's
              * synchronization context so waiting for it cannot deadlock. */
-            return global::System.Threading.Tasks.Task.Run(() => GetAuthHeadersAsync(CancellationToken.None)).GetAwaiter().GetResult();
+            return global::System
+                .Threading.Tasks.Task.Run(() => GetAuthHeadersAsync(CancellationToken.None))
+                .GetAwaiter()
+                .GetResult();
         }
         return HeadersFor(_token.Expose());
     }
 
     /// <inheritdoc/>
-    public override async global::System.Threading.Tasks.Task<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
+    public override async global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         if (_tokenProvider is null)
         {

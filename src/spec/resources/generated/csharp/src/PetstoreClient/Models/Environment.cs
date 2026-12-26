@@ -14,16 +14,17 @@ namespace PetstoreClient.Models;
 
 public record Environment
 {
-    
     [JsonPropertyName("region")]
     public string? Region { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Environment? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<string?>.Default.Equals(this.Region, other.Region));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<string?>.Default.Equals(this.Region, other.Region)
+            );
     }
 
     public override int GetHashCode()

@@ -14,10 +14,9 @@ namespace PetstoreClient.Models;
 
 public record Sparse
 {
-    
     [JsonPropertyName("label")]
     public string? Label { get; init; }
-    
+
     /// <summary>
     /// The additional, undeclared properties. They are decoded and encoded through the
     /// same converters as a declared property, so a value of the wrong JSON type, or a
@@ -32,24 +31,36 @@ public record Sparse
     /// converts it to and from <see cref="AdditionalProperties"/>.
     /// </summary>
     [JsonExtensionData]
-    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-    public Dictionary<string, global::System.Text.Json.JsonElement> AdditionalPropertiesWire { get; init; } = new();
+    [global::System.ComponentModel.EditorBrowsable(
+        global::System.ComponentModel.EditorBrowsableState.Never
+    )]
+    public Dictionary<
+        string,
+        global::System.Text.Json.JsonElement
+    > AdditionalPropertiesWire { get; init; } = new();
 
     /// <summary>Value-equality based on all declared fields
     /// (including the AdditionalProperties dictionary).</summary>
     public virtual bool Equals(Sparse? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.Label, other.Label)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties));
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.AdditionalProperties,
+                        other.AdditionalProperties
+                    )
+            );
     }
 
     public override int GetHashCode()
     {
         HashCode hash = default;
         hash.Add(this.Label);
-        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));
+        hash.Add(
+            global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.AdditionalProperties)
+        );
         return hash.ToHashCode();
     }
 
@@ -59,7 +70,8 @@ public record Sparse
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Label=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Label));
-        sb.Append(", AdditionalProperties=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.AdditionalProperties));
+        sb.Append(", AdditionalProperties=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.AdditionalProperties));
         sb.Append('}');
         return sb.ToString();
     }

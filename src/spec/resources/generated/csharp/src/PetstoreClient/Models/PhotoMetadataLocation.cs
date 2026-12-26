@@ -14,20 +14,21 @@ namespace PetstoreClient.Models;
 
 public record PhotoMetadataLocation
 {
-    
     [JsonPropertyName("lat")]
     public double? Lat { get; init; }
 
     [JsonPropertyName("lng")]
     public double? Lng { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PhotoMetadataLocation? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<double?>.Default.Equals(this.Lat, other.Lat)
-                    && EqualityComparer<double?>.Default.Equals(this.Lng, other.Lng));
+                    && EqualityComparer<double?>.Default.Equals(this.Lng, other.Lng)
+            );
     }
 
     public override int GetHashCode()

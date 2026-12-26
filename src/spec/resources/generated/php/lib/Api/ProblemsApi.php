@@ -169,7 +169,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             'securityRequirements' => [],
             'errorSchemas' => [
 
-                'default' => \PetstoreClient\Errors\UnexpectedFailureException::fromErrorResponse(...),
+                'default' => \PetstoreClient\Errors\UnexpectedFailureException::describedFactory('Any other failure'),
             ],
             'metadata' => OperationMetadata::fromArray(self::GET_FALLBACK_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
@@ -349,7 +349,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             'securityRequirements' => [],
             'errorSchemas' => [
 
-                '404' => \PetstoreClient\Errors\MemberNotFoundException::fromErrorResponse(...),
+                '404' => \PetstoreClient\Errors\MemberNotFoundException::describedFactory('The member does not exist'),
             ],
             'metadata' => OperationMetadata::fromArray(self::GET_MEMBER_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
@@ -528,7 +528,8 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             'securityRequirements' => [],
             'errorSchemas' => [
 
-                '404' => \PetstoreClient\Errors\ProjectNotFoundException::fromErrorResponse(...),
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                '404' => \PetstoreClient\Errors\ProjectNotFoundException::describedFactory('The project does not exist'),
             ],
             'metadata' => OperationMetadata::fromArray(self::GET_PROJECT_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
@@ -707,7 +708,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             'securityRequirements' => [],
             'errorSchemas' => [
 
-                '4XX' => \PetstoreClient\Errors\RejectedRequestException::fromErrorResponse(...),
+                '4XX' => \PetstoreClient\Errors\RejectedRequestException::describedFactory('The request was rejected'),
             ],
             'metadata' => OperationMetadata::fromArray(self::GET_RANGE_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
@@ -886,7 +887,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             'securityRequirements' => [],
             'errorSchemas' => [
 
-                '5XX' => \PetstoreClient\Errors\UpstreamFailureException::fromErrorResponse(...),
+                '5XX' => \PetstoreClient\Errors\UpstreamFailureException::describedFactory('The upstream failed'),
             ],
             'metadata' => OperationMetadata::fromArray(self::GET_UPSTREAM_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
@@ -1070,8 +1071,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             'securityRequirements' => [],
             'errorSchemas' => [
 
-                '409' => \PetstoreClient\Errors\StateConflictException::fromErrorResponse(...),
-                '423' => \PetstoreClient\Errors\StateConflictException::fromErrorResponse(...),
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                '409' => \PetstoreClient\Errors\StateConflictException::describedFactory('The lock is in a conflicting state'),
+                '423' => \PetstoreClient\Errors\StateConflictException::describedFactory('The lock is held elsewhere'),
             ],
             'metadata' => OperationMetadata::fromArray(self::TAKE_LOCK_OPERATION),
             'cancellationToken' => $options?->cancellationToken,

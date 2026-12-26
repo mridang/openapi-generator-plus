@@ -20,8 +20,13 @@ public record DossierSeconds
     public virtual bool Equals(DossierSeconds? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(MatchedInstances, other.MatchedInstances));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    MatchedInstances,
+                    other.MatchedInstances
+                )
+            );
     }
 
     public override int GetHashCode()
@@ -38,11 +43,7 @@ public record DossierSeconds
     /// <summary>Whether the union holds at least one value and every value it holds is one of its variants.</summary>
     private bool HoldsOnlyVariants =>
         MatchedInstances.Count > 0
-        && MatchedInstances.All(instance =>
-            false
-            || instance is decimal
-            || instance is decimal
-        );
+        && MatchedInstances.All(instance => false || instance is decimal || instance is decimal);
 
     /// <summary>
     /// Every union variant that successfully validated against the payload.
@@ -97,7 +98,10 @@ public record DossierSeconds
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public decimal? AsDecimal()
     {
-        return MatchedInstances.OfType<decimal>().Select(instance => (decimal?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<decimal>()
+            .Select(instance => (decimal?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>Wraps a <c>decimal</c> value as this union.</summary>
@@ -119,7 +123,10 @@ public record DossierSeconds
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public decimal? AsDecimal2()
     {
-        return MatchedInstances.OfType<decimal>().Select(instance => (decimal?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<decimal>()
+            .Select(instance => (decimal?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>
@@ -134,7 +141,8 @@ public record DossierSeconds
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<decimal, TResult> onDecimal,
-        Func<decimal, TResult> onDecimal2)
+        Func<decimal, TResult> onDecimal2
+    )
     {
         ArgumentNullException.ThrowIfNull(onDecimal);
         ArgumentNullException.ThrowIfNull(onDecimal2);
@@ -151,15 +159,31 @@ public record DossierSeconds
 
     internal sealed class DossierSecondsConverter : JsonConverter<DossierSeconds>
     {
-        public override DossierSeconds? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override DossierSeconds? Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        )
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             List<object> matched = new List<object>();
             /* Declaration order: the bare anyOf set is alphabetical. */
-            try { AddDistinct(matched, global::PetstoreClient.ObjectSerializer.ReadJson<decimal>(raw, options)!); }
+            try
+            {
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<decimal>(raw, options)!
+                );
+            }
             catch (JsonException) { }
-            try { AddDistinct(matched, global::PetstoreClient.ObjectSerializer.ReadJson<decimal>(raw, options)!); }
+            try
+            {
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<decimal>(raw, options)!
+                );
+            }
             catch (JsonException) { }
             if (matched.Count > 0)
             {
@@ -171,24 +195,34 @@ public record DossierSeconds
              * (C# here, plus Java/Kotlin/PHP/Ruby/Node/Elixir) so data-
              * shape bugs surface loudly. */
             throw new JsonException(
-                $"JSON did not match any schema in the DossierSeconds union: {raw}");
+                $"JSON did not match any schema in the DossierSeconds union: {raw}"
+            );
         }
 
         /// <summary>Keeps a match once when two variants decode to equal values, so a decoded value equals one built by a factory.</summary>
         private static void AddDistinct(List<object> matched, object candidate)
         {
-            if (!matched.Any(existing => global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)))
+            if (
+                !matched.Any(existing =>
+                    global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)
+                )
+            )
             {
                 matched.Add(candidate);
             }
         }
 
-        public override void Write(Utf8JsonWriter writer, DossierSeconds value, JsonSerializerOptions options)
+        public override void Write(
+            Utf8JsonWriter writer,
+            DossierSeconds value,
+            JsonSerializerOptions options
+        )
         {
             if (!value.HoldsOnlyVariants)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the DossierSeconds union");
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the DossierSeconds union"
+                );
             }
             /* anyOf is inclusive, so emit the union of every retained variant's
              * fields. Serialize each matched variant to its own JSON object and
@@ -198,20 +232,31 @@ public record DossierSeconds
              * losslessly. Each key is emitted exactly once (no duplicate). */
             if (value.MatchedInstances.Count == 1)
             {
-                global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
+                global::PetstoreClient.ObjectSerializer.WriteJson(
+                    writer,
+                    value.MatchedInstances[0],
+                    options
+                );
                 return;
             }
             List<string> order = new List<string>();
-            Dictionary<string, string> merged = new Dictionary<string, string>(StringComparer.Ordinal);
+            Dictionary<string, string> merged = new Dictionary<string, string>(
+                StringComparer.Ordinal
+            );
             foreach (object instance in value.MatchedInstances)
             {
                 using JsonDocument part = JsonDocument.Parse(
-                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options));
+                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options)
+                );
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
                     /* A value that is not an object cannot be merged with another variant: it is
                      * the whole value, so the first retained variant is written. */
-                    global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
+                    global::PetstoreClient.ObjectSerializer.WriteJson(
+                        writer,
+                        value.MatchedInstances[0],
+                        options
+                    );
                     return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())

@@ -32,7 +32,11 @@ public enum Swatch
 /// </summary>
 internal sealed class SwatchConverter : JsonConverter<Swatch>
 {
-    public override Swatch Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override Swatch Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
@@ -40,18 +44,22 @@ internal sealed class SwatchConverter : JsonConverter<Swatch>
             "red" => Swatch.Red,
             "green" => Swatch.Green,
             "blue" => Swatch.Blue,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Swatch")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Swatch"),
         };
     }
 
     public override void Write(Utf8JsonWriter writer, Swatch value, JsonSerializerOptions options)
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-        {
-            Swatch.Red => "red",
-            Swatch.Green => "green",
-            Swatch.Blue => "blue",
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Swatch")
-        }, options);
+        global::PetstoreClient.ObjectSerializer.WriteJson(
+            writer,
+            value switch
+            {
+                Swatch.Red => "red",
+                Swatch.Green => "green",
+                Swatch.Blue => "blue",
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Swatch"),
+            },
+            options
+        );
     }
 }

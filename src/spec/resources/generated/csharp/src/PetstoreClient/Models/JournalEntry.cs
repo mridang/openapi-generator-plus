@@ -20,8 +20,13 @@ public record JournalEntry
     public virtual bool Equals(JournalEntry? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(MatchedInstances, other.MatchedInstances));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    MatchedInstances,
+                    other.MatchedInstances
+                )
+            );
     }
 
     public override int GetHashCode()
@@ -39,9 +44,7 @@ public record JournalEntry
     private bool HoldsOnlyVariants =>
         MatchedInstances.Count > 0
         && MatchedInstances.All(instance =>
-            false
-            || instance is TextEntry
-            || instance is LinesEntry
+            false || instance is TextEntry || instance is LinesEntry
         );
 
     /// <summary>
@@ -97,7 +100,10 @@ public record JournalEntry
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public TextEntry? AsTextEntry()
     {
-        return MatchedInstances.OfType<TextEntry>().Select(instance => (TextEntry?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<TextEntry>()
+            .Select(instance => (TextEntry?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>Wraps a <c>LinesEntry</c> value as this union.</summary>
@@ -119,7 +125,10 @@ public record JournalEntry
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public LinesEntry? AsLinesEntry()
     {
-        return MatchedInstances.OfType<LinesEntry>().Select(instance => (LinesEntry?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<LinesEntry>()
+            .Select(instance => (LinesEntry?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>
@@ -134,7 +143,8 @@ public record JournalEntry
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<TextEntry, TResult> onTextEntry,
-        Func<LinesEntry, TResult> onLinesEntry)
+        Func<LinesEntry, TResult> onLinesEntry
+    )
     {
         ArgumentNullException.ThrowIfNull(onTextEntry);
         ArgumentNullException.ThrowIfNull(onLinesEntry);
@@ -151,15 +161,31 @@ public record JournalEntry
 
     internal sealed class JournalEntryConverter : JsonConverter<JournalEntry>
     {
-        public override JournalEntry? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override JournalEntry? Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        )
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             List<object> matched = new List<object>();
             /* Declaration order: the bare anyOf set is alphabetical. */
-            try { AddDistinct(matched, global::PetstoreClient.ObjectSerializer.ReadJson<TextEntry>(raw, options)!); }
+            try
+            {
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<TextEntry>(raw, options)!
+                );
+            }
             catch (JsonException) { }
-            try { AddDistinct(matched, global::PetstoreClient.ObjectSerializer.ReadJson<LinesEntry>(raw, options)!); }
+            try
+            {
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<LinesEntry>(raw, options)!
+                );
+            }
             catch (JsonException) { }
             if (matched.Count > 0)
             {
@@ -171,24 +197,34 @@ public record JournalEntry
              * (C# here, plus Java/Kotlin/PHP/Ruby/Node/Elixir) so data-
              * shape bugs surface loudly. */
             throw new JsonException(
-                $"JSON did not match any schema in the JournalEntry union: {raw}");
+                $"JSON did not match any schema in the JournalEntry union: {raw}"
+            );
         }
 
         /// <summary>Keeps a match once when two variants decode to equal values, so a decoded value equals one built by a factory.</summary>
         private static void AddDistinct(List<object> matched, object candidate)
         {
-            if (!matched.Any(existing => global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)))
+            if (
+                !matched.Any(existing =>
+                    global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)
+                )
+            )
             {
                 matched.Add(candidate);
             }
         }
 
-        public override void Write(Utf8JsonWriter writer, JournalEntry value, JsonSerializerOptions options)
+        public override void Write(
+            Utf8JsonWriter writer,
+            JournalEntry value,
+            JsonSerializerOptions options
+        )
         {
             if (!value.HoldsOnlyVariants)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the JournalEntry union");
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the JournalEntry union"
+                );
             }
             /* anyOf is inclusive, so emit the union of every retained variant's
              * fields. Serialize each matched variant to its own JSON object and
@@ -198,20 +234,31 @@ public record JournalEntry
              * losslessly. Each key is emitted exactly once (no duplicate). */
             if (value.MatchedInstances.Count == 1)
             {
-                global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
+                global::PetstoreClient.ObjectSerializer.WriteJson(
+                    writer,
+                    value.MatchedInstances[0],
+                    options
+                );
                 return;
             }
             List<string> order = new List<string>();
-            Dictionary<string, string> merged = new Dictionary<string, string>(StringComparer.Ordinal);
+            Dictionary<string, string> merged = new Dictionary<string, string>(
+                StringComparer.Ordinal
+            );
             foreach (object instance in value.MatchedInstances)
             {
                 using JsonDocument part = JsonDocument.Parse(
-                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options));
+                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options)
+                );
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
                     /* A value that is not an object cannot be merged with another variant: it is
                      * the whole value, so the first retained variant is written. */
-                    global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
+                    global::PetstoreClient.ObjectSerializer.WriteJson(
+                        writer,
+                        value.MatchedInstances[0],
+                        options
+                    );
                     return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())

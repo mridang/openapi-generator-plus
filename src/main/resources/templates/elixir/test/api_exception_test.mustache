@@ -406,28 +406,28 @@ defmodule {{moduleName}}.ApiExceptionTest do
           description: "refresh token expired"
         )
 
-      assert Exception.message(raw) == "Token request failed with status 502: <html>bad gateway</html>"
-      assert Exception.message(code) == "Token request failed with status 400: invalid_grant"
+      assert Exception.message(raw) == "API returned status code 502"
+      assert Exception.message(code) == "invalid_grant"
       assert Exception.message(described) ==
-               "Token request failed with status 400: invalid_grant -- refresh token expired"
+               "refresh token expired"
     end
 
     @tag bhv: "authoauthtwotokenmgr047"
-    test "an OAuth2 server error without an error code names the status and the raw body" do
+    test "an OAuth2 server error without an error code takes its message from the raw body" do
       err = {{moduleName}}.Errors.OAuth2ServerException.exception(status_code: 502, raw_body: "Bad Gateway")
 
-      assert Exception.message(err) == "Token request failed with status 502: Bad Gateway"
+      assert Exception.message(err) == "Bad Gateway"
     end
 
     @tag bhv: "errors049"
-    test "an OAuth2 server error message names the status and the error code" do
+    test "an OAuth2 server error with no description takes the error code as its message" do
       err = {{moduleName}}.Errors.OAuth2ServerException.exception(status_code: 400, code: "invalid_grant")
 
-      assert Exception.message(err) == "Token request failed with status 400: invalid_grant"
+      assert Exception.message(err) == "invalid_grant"
     end
 
     @tag bhv: "authoauthtwotokenmgr042"
-    test "a token server error names the status and any error code and description" do
+    test "a token server error shows the words of the server as its message" do
       err =
         {{moduleName}}.Errors.OAuth2ServerException.exception(
           status_code: 400,
@@ -436,7 +436,7 @@ defmodule {{moduleName}}.ApiExceptionTest do
         )
 
       assert Exception.message(err) ==
-               "Token request failed with status 400: invalid_grant -- refresh token expired"
+               "refresh token expired"
     end
   end
 
@@ -543,6 +543,74 @@ defmodule {{moduleName}}.ApiExceptionTest do
     assert %{{moduleName}}.Errors.BadGatewayException{} = from.(502, %{})
     assert %{{moduleName}}.Errors.NotFoundException{} = from.(404, %{"5XX" => RangeFactory})
   end
+
+  @tag bhv: "errors209"
+  test "the message of an API error is the words of the server read in one fixed order" do
+    for {body, expected} <- [
+          {~s({"message":"first","error_description":"second","error":"third","detail":"fourth","title":"fifth"}), "first"},
+          {~s({"title":"fifth","detail":"fourth","error":"third","error_description":"second"}), "second"},
+          {~s({"title":"fifth","detail":"fourth","error":"third"}), "third"},
+          {~s({"error":{"code":"denied","message":"nested words"}}), "nested words"},
+          {~s({"title":"fifth","detail":"fourth"}), "fourth"},
+          {~s({"title":"fifth"}), "fifth"},
+          {~s({"message":" ","title":"fifth"}), "fifth"},
+          {~s({"message":7,"errors":[]}), "API returned status code 400"},
+          {~s("just words"), "just words"},
+          {~s(["words"]), "API returned status code 400"}
+        ] do
+      assert {{moduleName}}.Errors.ApiException.from_response(400, %{}, body).message == expected, body
+    end
+  end
+
+  @tag bhv: "errors210"
+  test "a short line of plain text is the message of its error and markup is not" do
+    for {body, expected} <- [
+          {"gone\n", "gone"},
+          {"<html>gone</html>", "API returned status code 400"},
+          {~s({"message":), "API returned status code 400"},
+          {"one\ntwo", "API returned status code 400"},
+          {"null", "API returned status code 400"},
+          {"", "API returned status code 400"}
+        ] do
+      assert {{moduleName}}.Errors.ApiException.from_response(400, %{}, body).message == expected, body
+    end
+
+    long_text = {{moduleName}}.Errors.ApiException.from_response(400, %{}, String.duplicate("a", 513))
+    assert long_text.message == "API returned status code 400"
+  end
+
+  @tag bhv: "errors211"
+  test "a message taken from a response is one line and is cut at a fixed size" do
+    message_of = fn words -> {{moduleName}}.Errors.ApiException.from_response(400, %{}, ~s({"message":") <> words <> ~s("})).message end
+
+    assert message_of.("a\\n\\t b") == "a b"
+    assert message_of.(String.duplicate("a", 512)) == String.duplicate("a", 512)
+    assert message_of.(String.duplicate("a", 600)) == String.duplicate("a", 512) <> "..."
+    assert message_of.(String.duplicate("a", 511) <> "\u00e9") == String.duplicate("a", 511) <> "..."
+  end
+
+  @tag bhv: "errors213"
+  test "an error with no words from the server takes the description of its response" do
+    errors = %{"404" => { {{moduleName}}.Errors.ApiException, "The thing does not exist"} }
+
+    for body <- [nil, "", "{}", "<html></html>"] do
+      error = {{moduleName}}.Errors.ApiException.from_response(404, %{}, body, errors)
+      assert error.message == "The thing does not exist"
+      assert %{{moduleName}}.Errors.NotFoundException{} = error
+    end
+
+    assert {{moduleName}}.Errors.ApiException.from_response(404, %{}, ~s({"message":"server words"}), errors).message == "server words"
+  end
+{{#markedErrorSchemas}}
+
+  @tag bhv: "errors212"
+  test "the member a declared error schema marks as its message is read first" do
+    for title <- [~s("other"), "7"] do
+      body = ~s({"title":) <> title <> ~s(,"{{messageField}}":"marked words"})
+      assert {{moduleName}}.Errors.{{className}}.from_error_response({{sampleStatus}}, %{}, body).message == "marked words"
+    end
+  end
+{{/markedErrorSchemas}}
 {{#ex.firstErrorSchemas}}
 
   @tag bhv: "errors204"
@@ -1028,7 +1096,7 @@ defmodule {{moduleName}}.ApiExceptionTest do
     assert err.status_code == 502
     assert err.code == nil
     assert err.raw_body == "<html>bad gateway</html>"
-    assert Exception.message(err) == "Token request failed with status 502: <html>bad gateway</html>"
+    assert Exception.message(err) == "API returned status code 502"
   end
 
   @tag bhv: "misc019"

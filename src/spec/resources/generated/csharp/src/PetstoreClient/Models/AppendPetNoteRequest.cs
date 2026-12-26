@@ -14,20 +14,21 @@ namespace PetstoreClient.Models;
 
 public record AppendPetNoteRequest
 {
-    
     [JsonPropertyName("note")]
     public string? Note { get; init; }
 
     [JsonPropertyName("pinned")]
     public bool? Pinned { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(AppendPetNoteRequest? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.Note, other.Note)
-                    && EqualityComparer<bool?>.Default.Equals(this.Pinned, other.Pinned));
+                    && EqualityComparer<bool?>.Default.Equals(this.Pinned, other.Pinned)
+            );
     }
 
     public override int GetHashCode()
@@ -44,7 +45,8 @@ public record AppendPetNoteRequest
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Note=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Note));
-        sb.Append(", Pinned=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Pinned));
+        sb.Append(", Pinned=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Pinned));
         sb.Append('}');
         return sb.ToString();
     }

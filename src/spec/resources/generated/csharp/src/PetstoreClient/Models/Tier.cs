@@ -41,7 +41,11 @@ public enum Tier
 /// </summary>
 internal sealed class TierConverter : JsonConverter<Tier>
 {
-    public override Tier Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override Tier Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
@@ -49,18 +53,22 @@ internal sealed class TierConverter : JsonConverter<Tier>
             "s" => Tier.Small,
             "m" => Tier.Medium,
             "l" => Tier.Large,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Tier")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Tier"),
         };
     }
 
     public override void Write(Utf8JsonWriter writer, Tier value, JsonSerializerOptions options)
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-        {
-            Tier.Small => "s",
-            Tier.Medium => "m",
-            Tier.Large => "l",
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Tier")
-        }, options);
+        global::PetstoreClient.ObjectSerializer.WriteJson(
+            writer,
+            value switch
+            {
+                Tier.Small => "s",
+                Tier.Medium => "m",
+                Tier.Large => "l",
+                _ => throw new JsonException($"Unexpected value '{value}' for enum Tier"),
+            },
+            options
+        );
     }
 }

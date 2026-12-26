@@ -210,7 +210,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['apiKeyHeader'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid input'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::ADD_PET_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -373,7 +376,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::ADD_PET_LABEL_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -516,7 +522,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options->rawQuery,
             'extraBody' => $options->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::ADD_PET_LABEL_FORM_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -676,7 +685,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options->rawQuery,
             'extraBody' => $options->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::ADD_PET_PHOTOS_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -1699,7 +1711,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['adminBasic'], ['machineAuth' => ['pets:write']]],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid pet value'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::DELETE_PET_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -1865,7 +1880,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Document not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::DOWNLOAD_PET_DOCUMENT_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -2244,7 +2262,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid status value'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::FIND_PETS_BY_STATUS_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -2798,7 +2819,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::GET_PET_AVATAR_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -2951,7 +2975,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::GET_PET_AVATAR_THUMBNAIL_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -3155,7 +3182,11 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid ID supplied'),
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::GET_PET_BY_ID_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -3728,7 +3759,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::GET_PET_PASSPORT_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -3914,7 +3948,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Photo not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::GET_PET_PHOTO_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -4076,7 +4113,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Photo not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::GET_PET_PHOTO_JPEG_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -4239,7 +4279,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Photo not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::GET_PET_PHOTO_PNG_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -4442,7 +4485,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options->rawQuery,
             'extraBody' => $options->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::GET_PET_SUMMARY_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -7433,7 +7479,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['machineAuth' => ['pets:read']]],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::READ_PET_AS_MACHINE_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -7920,7 +7969,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options->rawQuery,
             'extraBody' => $options->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::SCHEDULE_PET_REMINDER_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -8325,7 +8377,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::SET_PET_AVATAR_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -8466,7 +8521,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::SET_PET_AVATAR_JPEG_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -8607,7 +8665,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::SET_PET_AVATAR_PNG_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -8748,7 +8809,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::SET_PET_AVATAR_THUMBNAIL_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -8958,7 +9022,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options->rawQuery,
             'extraBody' => $options->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::SET_PET_PREFERENCES_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -9142,7 +9209,11 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid ID supplied'),
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::UPDATE_PET_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -9467,7 +9538,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options->rawQuery,
             'extraBody' => $options->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::UPLOAD_PET_CERTIFICATE_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -9663,7 +9737,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options->rawQuery,
             'extraBody' => $options->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::UPLOAD_PET_DOCUMENT_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -9842,7 +9919,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::UPLOAD_PET_DOCUMENT_OCTET_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -10059,7 +10139,10 @@ class PetApi extends BaseApi implements PetApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::UPLOAD_PET_SCAN_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],

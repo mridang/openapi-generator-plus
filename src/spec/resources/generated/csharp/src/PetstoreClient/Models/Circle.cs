@@ -26,9 +26,7 @@ public record Circle : Shape
     [global::System.Text.Json.Serialization.JsonConstructor]
     public Circle()
     {
-
         this.ShapeType = "Circle";
-
     }
 
     /// <summary>
@@ -44,23 +42,24 @@ public record Circle : Shape
         this.Radius = radius;
 
         this.ShapeType = "Circle";
-
     }
 
     [JsonRequired]
     [JsonPropertyName("radius")]
     public required double Radius { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(Circle? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.ShapeType, other.ShapeType)
                     && EqualityComparer<string?>.Default.Equals(this.Label, other.Label)
-                    && EqualityComparer<double>.Default.Equals(this.Radius, other.Radius));
+                    && EqualityComparer<double>.Default.Equals(this.Radius, other.Radius)
+            );
     }
 
     public override int GetHashCode()
@@ -77,9 +76,11 @@ public record Circle : Shape
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("ShapeType=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.ShapeType));
+        sb.Append("ShapeType=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ShapeType));
         sb.Append(", Label=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Label));
-        sb.Append(", Radius=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Radius));
+        sb.Append(", Radius=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Radius));
         sb.Append('}');
         return sb.ToString();
     }

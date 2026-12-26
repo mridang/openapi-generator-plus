@@ -14,20 +14,21 @@ namespace PetstoreClient.Models;
 
 public record Packet : Parcel
 {
-    
     [JsonPropertyName("kind")]
     public string Kind { get; init; } = "packet";
 
     [JsonPropertyName("weightKg")]
     public double? WeightKg { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Packet? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Kind, other.Kind)
-                    && EqualityComparer<double?>.Default.Equals(this.WeightKg, other.WeightKg));
+                    && EqualityComparer<double?>.Default.Equals(this.WeightKg, other.WeightKg)
+            );
     }
 
     public override int GetHashCode()
@@ -44,7 +45,8 @@ public record Packet : Parcel
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Kind=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Kind));
-        sb.Append(", WeightKg=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.WeightKg));
+        sb.Append(", WeightKg=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.WeightKg));
         sb.Append('}');
         return sb.ToString();
     }

@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record PetProfileUpdate
 {
-    
     [JsonConverter(typeof(TemperamentEnumConverter))]
     public enum TemperamentEnum
     {
@@ -30,25 +29,41 @@ public record PetProfileUpdate
     /// </summary>
     internal sealed class TemperamentEnumConverter : JsonConverter<TemperamentEnum>
     {
-        public override TemperamentEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override TemperamentEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "calm" => TemperamentEnum.Calm,
                 "playful" => TemperamentEnum.Playful,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum TemperamentEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum TemperamentEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, TemperamentEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            TemperamentEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                TemperamentEnum.Calm => "calm",
-                TemperamentEnum.Playful => "playful",
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum TemperamentEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    TemperamentEnum.Calm => "calm",
+                    TemperamentEnum.Playful => "playful",
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum TemperamentEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -118,29 +133,70 @@ public record PetProfileUpdate
 
     [JsonPropertyName("kennel")]
     public PetKennelUpdate? Kennel { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PetProfileUpdate? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<PatchValue<string?>>.Default.Equals(this.Nickname, other.Nickname)
-                    && EqualityComparer<PatchValue<double?>>.Default.Equals(this.Weight, other.Weight)
-                    && EqualityComparer<PatchValue<DateOnly?>>.Default.Equals(this.Birthday, other.Birthday)
-                    && EqualityComparer<PatchValue<DateTimeOffset?>>.Default.Equals(this.CheckedAt, other.CheckedAt)
-                    && EqualityComparer<PatchValue<TemperamentEnum?>>.Default.Equals(this.Temperament, other.Temperament)
-                    && EqualityComparer<PatchValue<List<string>?>>.Default.Equals(this.Aliases, other.Aliases)
-                    && EqualityComparer<PatchValue<SecretString?>>.Default.Equals(this.AccessCode, other.AccessCode)
-                    && EqualityComparer<PatchValue<Guid?>>.Default.Equals(this.TrackerId, other.TrackerId)
-                    && EqualityComparer<PatchValue<decimal?>>.Default.Equals(this.InsuredFor, other.InsuredFor)
-                    && EqualityComparer<PatchValue<TimeSpan?>>.Default.Equals(this.WalkTime, other.WalkTime)
-                    && EqualityComparer<PatchValue<byte[]?>>.Default.Equals(this.PawPrint, other.PawPrint)
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<PatchValue<string?>>.Default.Equals(
+                    this.Nickname,
+                    other.Nickname
+                )
+                    && EqualityComparer<PatchValue<double?>>.Default.Equals(
+                        this.Weight,
+                        other.Weight
+                    )
+                    && EqualityComparer<PatchValue<DateOnly?>>.Default.Equals(
+                        this.Birthday,
+                        other.Birthday
+                    )
+                    && EqualityComparer<PatchValue<DateTimeOffset?>>.Default.Equals(
+                        this.CheckedAt,
+                        other.CheckedAt
+                    )
+                    && EqualityComparer<PatchValue<TemperamentEnum?>>.Default.Equals(
+                        this.Temperament,
+                        other.Temperament
+                    )
+                    && EqualityComparer<PatchValue<List<string>?>>.Default.Equals(
+                        this.Aliases,
+                        other.Aliases
+                    )
+                    && EqualityComparer<PatchValue<SecretString?>>.Default.Equals(
+                        this.AccessCode,
+                        other.AccessCode
+                    )
+                    && EqualityComparer<PatchValue<Guid?>>.Default.Equals(
+                        this.TrackerId,
+                        other.TrackerId
+                    )
+                    && EqualityComparer<PatchValue<decimal?>>.Default.Equals(
+                        this.InsuredFor,
+                        other.InsuredFor
+                    )
+                    && EqualityComparer<PatchValue<TimeSpan?>>.Default.Equals(
+                        this.WalkTime,
+                        other.WalkTime
+                    )
+                    && EqualityComparer<PatchValue<byte[]?>>.Default.Equals(
+                        this.PawPrint,
+                        other.PawPrint
+                    )
                     && EqualityComparer<PatchValue<string?>>.Default.Equals(this.Motto, other.Motto)
-                    && EqualityComparer<PatchValue<PetKeeperUpdate?>>.Default.Equals(this.Keeper, other.Keeper)
+                    && EqualityComparer<PatchValue<PetKeeperUpdate?>>.Default.Equals(
+                        this.Keeper,
+                        other.Keeper
+                    )
                     && EqualityComparer<bool?>.Default.Equals(this.Listed, other.Listed)
-                    && EqualityComparer<PatchValue<PetTreatUpdate?>>.Default.Equals(this.Treat, other.Treat)
+                    && EqualityComparer<PatchValue<PetTreatUpdate?>>.Default.Equals(
+                        this.Treat,
+                        other.Treat
+                    )
                     && EqualityComparer<PatchValue<object?>>.Default.Equals(this.Notes, other.Notes)
-                    && EqualityComparer<PetKennelUpdate?>.Default.Equals(this.Kennel, other.Kennel));
+                    && EqualityComparer<PetKennelUpdate?>.Default.Equals(this.Kennel, other.Kennel)
+            );
     }
 
     public override int GetHashCode()
@@ -171,23 +227,37 @@ public record PetProfileUpdate
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Nickname=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Nickname));
-        sb.Append(", Weight=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Weight));
-        sb.Append(", Birthday=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Birthday));
-        sb.Append(", CheckedAt=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.CheckedAt));
-        sb.Append(", Temperament=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Temperament));
-        sb.Append(", Aliases=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Aliases));
-        sb.Append(", AccessCode=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.AccessCode));
-        sb.Append(", TrackerId=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.TrackerId));
-        sb.Append(", InsuredFor=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.InsuredFor));
-        sb.Append(", WalkTime=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.WalkTime));
-        sb.Append(", PawPrint=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.PawPrint));
+        sb.Append("Nickname=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Nickname));
+        sb.Append(", Weight=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Weight));
+        sb.Append(", Birthday=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Birthday));
+        sb.Append(", CheckedAt=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.CheckedAt));
+        sb.Append(", Temperament=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Temperament));
+        sb.Append(", Aliases=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Aliases));
+        sb.Append(", AccessCode=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.AccessCode));
+        sb.Append(", TrackerId=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.TrackerId));
+        sb.Append(", InsuredFor=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.InsuredFor));
+        sb.Append(", WalkTime=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.WalkTime));
+        sb.Append(", PawPrint=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.PawPrint));
         sb.Append(", Motto=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Motto));
-        sb.Append(", Keeper=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Keeper));
-        sb.Append(", Listed=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Listed));
+        sb.Append(", Keeper=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Keeper));
+        sb.Append(", Listed=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Listed));
         sb.Append(", Treat=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Treat));
         sb.Append(", Notes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Notes));
-        sb.Append(", Kennel=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Kennel));
+        sb.Append(", Kennel=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Kennel));
         sb.Append('}');
         return sb.ToString();
     }

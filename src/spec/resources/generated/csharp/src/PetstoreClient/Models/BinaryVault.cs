@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record BinaryVault
 {
-    
     /// <summary>
     /// A bare byte array; equality compares its contents.
     /// </summary>
@@ -32,15 +31,23 @@ public record BinaryVault
     /// </summary>
     [JsonPropertyName("labels")]
     public Dictionary<string, byte[]>? Labels { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(BinaryVault? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Seal, other.Seal)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Shards, other.Shards)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Labels, other.Labels));
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Shards,
+                        other.Shards
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Labels,
+                        other.Labels
+                    )
+            );
     }
 
     public override int GetHashCode()
@@ -58,8 +65,10 @@ public record BinaryVault
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Seal=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Seal));
-        sb.Append(", Shards=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Shards));
-        sb.Append(", Labels=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Labels));
+        sb.Append(", Shards=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Shards));
+        sb.Append(", Labels=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Labels));
         sb.Append('}');
         return sb.ToString();
     }

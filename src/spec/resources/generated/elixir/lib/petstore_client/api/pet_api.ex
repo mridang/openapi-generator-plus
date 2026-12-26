@@ -3298,7 +3298,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"addPet", "/pet"})
         |> Keyword.put(:metadata, @add_pet_metadata),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid input"}
+      }
     })
   end
 
@@ -3572,7 +3574,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"addPetLabel", "/pet/{petId}/label"})
         |> Keyword.put(:metadata, @add_pet_label_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -3808,7 +3812,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"addPetLabel_form", "/pet/{petId}/label"})
         |> Keyword.put(:metadata, @add_pet_label_form_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -4061,7 +4067,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"addPetPhotos", "/pet/{petId}/photos"})
         |> Keyword.put(:metadata, @add_pet_photos_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -5767,7 +5775,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"deletePet", "/pet/{petId}"})
         |> Keyword.put(:metadata, @delete_pet_metadata),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid pet value"}
+      }
     })
   end
 
@@ -6038,7 +6048,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"downloadPetDocument", "/pet/{petId}/documents/{documentId}"})
         |> Keyword.put(:metadata, @download_pet_document_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Document not found"}
+      }
     })
   end
 
@@ -6662,7 +6674,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"findPetsByStatus", "/pet/findByStatus"})
         |> Keyword.put(:metadata, @find_pets_by_status_metadata),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid status value"}
+      }
     })
   end
 
@@ -7579,7 +7593,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"getPetAvatar", "/pet/{petId}/avatar"})
         |> Keyword.put(:metadata, @get_pet_avatar_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -7822,7 +7838,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"getPetAvatarThumbnail", "/pet/{petId}/avatar/thumbnail"})
         |> Keyword.put(:metadata, @get_pet_avatar_thumbnail_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -8157,7 +8175,10 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"getPetById", "/pet/{petId}"})
         |> Keyword.put(:metadata, @get_pet_by_id_metadata),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid ID supplied"},
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -9073,7 +9094,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"getPetPassport", "/pet/{petId}/passport"})
         |> Keyword.put(:metadata, @get_pet_passport_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -9402,7 +9425,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"getPetPhoto", "/pet/{petId}/photos/{photoId}"})
         |> Keyword.put(:metadata, @get_pet_photo_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Photo not found"}
+      }
     })
   end
 
@@ -9678,7 +9703,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"getPetPhoto_jpeg", "/pet/{petId}/photos/{photoId}"})
         |> Keyword.put(:metadata, @get_pet_photo_jpeg_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Photo not found"}
+      }
     })
   end
 
@@ -9966,7 +9993,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"getPetPhoto_png", "/pet/{petId}/photos/{photoId}"})
         |> Keyword.put(:metadata, @get_pet_photo_png_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Photo not found"}
+      }
     })
   end
 
@@ -10311,7 +10340,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"getPetSummary", "/pet/{petId}/summary/{asOf}"})
         |> Keyword.put(:metadata, @get_pet_summary_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -14798,7 +14829,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"readPetAsMachine", "/pet/{petId}/machine-read"})
         |> Keyword.put(:metadata, @read_pet_as_machine_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -15729,7 +15762,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"schedulePetReminder", "/pet/{petId}/reminder"})
         |> Keyword.put(:metadata, @schedule_pet_reminder_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -16408,7 +16443,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"setPetAvatar", "/pet/{petId}/avatar"})
         |> Keyword.put(:metadata, @set_pet_avatar_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -16661,7 +16698,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"setPetAvatar_jpeg", "/pet/{petId}/avatar"})
         |> Keyword.put(:metadata, @set_pet_avatar_jpeg_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -16914,7 +16953,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"setPetAvatar_png", "/pet/{petId}/avatar"})
         |> Keyword.put(:metadata, @set_pet_avatar_png_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -17194,7 +17235,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"setPetAvatarThumbnail", "/pet/{petId}/avatar/thumbnail"})
         |> Keyword.put(:metadata, @set_pet_avatar_thumbnail_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -17544,7 +17587,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"setPetPreferences", "/pet/{petId}/preferences"})
         |> Keyword.put(:metadata, @set_pet_preferences_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -17842,7 +17887,10 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"updatePet", "/pet/{petId}"})
         |> Keyword.put(:metadata, @update_pet_metadata),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid ID supplied"},
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -18410,7 +18458,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"uploadPetCertificate", "/pet/{petId}/certificate"})
         |> Keyword.put(:metadata, @upload_pet_certificate_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -18735,7 +18785,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"uploadPetDocument", "/pet/{petId}/documents"})
         |> Keyword.put(:metadata, @upload_pet_document_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -19041,7 +19093,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"uploadPetDocument_octet", "/pet/{petId}/documents"})
         |> Keyword.put(:metadata, @upload_pet_document_octet_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -19406,7 +19460,9 @@ defmodule PetstoreClient.Api.PetApi do
         call
         |> Keyword.put(:operation, {"uploadPetScan", "/pet/{petId}/scan"})
         |> Keyword.put(:metadata, @upload_pet_scan_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 

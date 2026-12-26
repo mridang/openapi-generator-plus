@@ -10,6 +10,10 @@ import '{{.}}.dart';
 /// Exception for a response whose body is a [{{schemaName}}], declared under HTTP
 /// {{#dartStatuses}}{{status}}{{separator}}{{/dartStatuses}}.
 class {{className}} extends {{parentClassName}} {
+  /// The member of the body the document marks as the message, or null when it
+  /// marks none.
+  static const String? _messageField = {{{messageFieldLiteral}}};
+
   const {{className}}({
 {{#dartFamily}}
     required super.statusCode,
@@ -40,13 +44,26 @@ class {{className}} extends {{parentClassName}} {
     String? responseBody,
     String? requestMethod,
     String? requestPath,
-  }) {
+  }) =>
+      _build(statusCode, responseHeaders, responseBody, requestMethod,
+          requestPath, null);
+
+  static ApiException _build(
+    int statusCode,
+    ResponseHeaders? responseHeaders,
+    String? responseBody,
+    String? requestMethod,
+    String? requestPath,
+    String? description,
+  ) {
     final status = ApiException.fromResponse(
       statusCode,
       responseHeaders,
       responseBody,
       requestMethod: requestMethod,
       requestPath: requestPath,
+      messageField: _messageField,
+      description: description,
     );
     if (responseBody == null || responseBody.isEmpty) {
       return status;
@@ -78,7 +95,21 @@ class {{className}} extends {{parentClassName}} {
         requestMethod: requestMethod,
         requestPath: requestPath,
         cause: e,
+        messageField: _messageField,
+        description: description,
       );
     }
   }
+
+  /// The factory of a response declared with this schema, with the
+  /// [description] the document gives it.
+  static ErrorFactory describedFactory(String? description) => ({
+        required int statusCode,
+        ResponseHeaders? responseHeaders,
+        String? responseBody,
+        String? requestMethod,
+        String? requestPath,
+      }) =>
+          _build(statusCode, responseHeaders, responseBody, requestMethod,
+              requestPath, description);
 }

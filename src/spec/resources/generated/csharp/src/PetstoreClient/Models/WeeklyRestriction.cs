@@ -14,16 +14,17 @@ namespace PetstoreClient.Models;
 
 public record WeeklyRestriction
 {
-    
     [JsonPropertyName("start_day_of_week")]
     public long? StartDayOfWeek { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(WeeklyRestriction? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<long?>.Default.Equals(this.StartDayOfWeek, other.StartDayOfWeek));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<long?>.Default.Equals(this.StartDayOfWeek, other.StartDayOfWeek)
+            );
     }
 
     public override int GetHashCode()
@@ -38,7 +39,8 @@ public record WeeklyRestriction
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("StartDayOfWeek=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.StartDayOfWeek));
+        sb.Append("StartDayOfWeek=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.StartDayOfWeek));
         sb.Append('}');
         return sb.ToString();
     }

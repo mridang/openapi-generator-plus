@@ -3326,7 +3326,10 @@ defmodule PetstoreClient.Api.StoreApi do
         call
         |> Keyword.put(:operation, {"deleteOrder", "/store/order/{orderId}"})
         |> Keyword.put(:metadata, @delete_order_metadata),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid ID supplied"},
+        "404" => {PetstoreClient.Errors.ApiException, "Order not found"}
+      }
     })
   end
 
@@ -7026,7 +7029,10 @@ defmodule PetstoreClient.Api.StoreApi do
         call
         |> Keyword.put(:operation, {"getMemo", "/store/memos/{memoId}"})
         |> Keyword.put(:metadata, @get_memo_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "The memo does not exist"},
+        "5XX" => {PetstoreClient.Errors.ApiException, "The server failed"}
+      }
     })
   end
 
@@ -7880,7 +7886,10 @@ defmodule PetstoreClient.Api.StoreApi do
         call
         |> Keyword.put(:operation, {"getOrderById", "/store/order/{orderId}"})
         |> Keyword.put(:metadata, @get_order_by_id_metadata),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid ID supplied"},
+        "404" => {PetstoreClient.Errors.ApiException, "Order not found"}
+      }
     })
   end
 
@@ -11131,7 +11140,9 @@ defmodule PetstoreClient.Api.StoreApi do
         call
         |> Keyword.put(:operation, {"placeOrder", "/store/order"})
         |> Keyword.put(:metadata, @place_order_metadata),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid Order"}
+      }
     })
   end
 
@@ -11602,7 +11613,9 @@ defmodule PetstoreClient.Api.StoreApi do
         call
         |> Keyword.put(:operation, {"reserveStock", "/store/reservation"})
         |> Keyword.put(:metadata, @reserve_stock_metadata),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid reservation"}
+      }
     })
   end
 
@@ -12359,9 +12372,13 @@ defmodule PetstoreClient.Api.StoreApi do
         |> Keyword.put(:operation, {"submitTicket", "/store/tickets"})
         |> Keyword.put(:metadata, @submit_ticket_metadata),
       errors: %{
-        "403" => PetstoreClient.Errors.AccessRefusalException,
-        "501" => PetstoreClient.Errors.NotImplementedModelException,
-        "503" => PetstoreClient.Errors.ResponseTooLargeModelException
+        "403" =>
+          {PetstoreClient.Errors.AccessRefusalException, "The caller may not submit tickets"},
+        "501" =>
+          {PetstoreClient.Errors.NotImplementedModelException, "Tickets are not supported here"},
+        "503" =>
+          {PetstoreClient.Errors.ResponseTooLargeModelException,
+           "The answer of the ticket system is too large"}
       }
     })
   end

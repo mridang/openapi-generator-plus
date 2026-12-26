@@ -24,10 +24,7 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public Memo()
-    {
-
-    }
+    public Memo() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
     public Memo(string memoId)
     {
         this.MemoId = memoId;
-
     }
 
     [JsonRequired]
@@ -61,7 +57,7 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
 
     [JsonPropertyName("quota")]
     public Quota? Quota { get; init; }
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -72,7 +68,10 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
     {
         if (_memoId is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("memoId", "Required property 'memoId' on Memo was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "memoId",
+                "Required property 'memoId' on Memo was null"
+            );
         }
     }
 
@@ -82,11 +81,13 @@ public record Memo : global::System.Text.Json.Serialization.IJsonOnDeserialized
     public virtual bool Equals(Memo? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.MemoId, other.MemoId)
                     && EqualityComparer<string?>.Default.Equals(this.Text, other.Text)
                     && EqualityComparer<PackageRoots?>.Default.Equals(this.Roots, other.Roots)
-                    && EqualityComparer<Quota?>.Default.Equals(this.Quota, other.Quota));
+                    && EqualityComparer<Quota?>.Default.Equals(this.Quota, other.Quota)
+            );
     }
 
     public override int GetHashCode()

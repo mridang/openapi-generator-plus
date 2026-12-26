@@ -24,10 +24,7 @@ public record NullableContainers
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public NullableContainers()
-    {
-
-    }
+    public NullableContainers() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -41,7 +38,6 @@ public record NullableContainers
     {
         this.Labels = labels;
         this.Counters = counters;
-
     }
 
     [JsonRequired]
@@ -56,19 +52,33 @@ public record NullableContainers
     public Dictionary<string, string>? Aliases { get; init; }
 
     [JsonPropertyName("counters")]
-    public Dictionary<string, long> Counters { get; init; } = new() {  };
-    
+    public Dictionary<string, long> Counters { get; init; } = new() { };
+
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(NullableContainers? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Labels, other.Labels)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Tags, other.Tags)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Aliases, other.Aliases)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Counters, other.Counters));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    this.Labels,
+                    other.Labels
+                )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Tags,
+                        other.Tags
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Aliases,
+                        other.Aliases
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Counters,
+                        other.Counters
+                    )
+            );
     }
 
     public override int GetHashCode()
@@ -88,8 +98,10 @@ public record NullableContainers
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Labels=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Labels));
         sb.Append(", Tags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tags));
-        sb.Append(", Aliases=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Aliases));
-        sb.Append(", Counters=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Counters));
+        sb.Append(", Aliases=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Aliases));
+        sb.Append(", Counters=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Counters));
         sb.Append('}');
         return sb.ToString();
     }

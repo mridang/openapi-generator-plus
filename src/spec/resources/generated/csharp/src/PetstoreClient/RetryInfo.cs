@@ -18,9 +18,4 @@ namespace PetstoreClient;
 /// <param name="Delay">The wait before the next attempt.</param>
 /// <param name="StatusCode">The HTTP status code of the failed attempt, or 0 when no response arrived.</param>
 /// <param name="Error">The error that caused the retry, or null when a status did.</param>
-public sealed record RetryInfo(
-    int Attempt,
-    TimeSpan Delay,
-    int StatusCode,
-    Exception? Error
-);
+public sealed record RetryInfo(int Attempt, TimeSpan Delay, int StatusCode, Exception? Error);

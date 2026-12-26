@@ -14,26 +14,28 @@ namespace PetstoreClient.Models;
 
 public record PetKennelUpdate : PetHousingUpdate
 {
-
     public PetKennelUpdate()
     {
-
         this.Kind = "kennel";
-
     }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [JsonPropertyName("doors")]
     public PatchValue<int?> Doors { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PetKennelUpdate? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Kind, other.Kind)
-                    && EqualityComparer<PatchValue<string?>>.Default.Equals(this.Address, other.Address)
-                    && EqualityComparer<PatchValue<int?>>.Default.Equals(this.Doors, other.Doors));
+                    && EqualityComparer<PatchValue<string?>>.Default.Equals(
+                        this.Address,
+                        other.Address
+                    )
+                    && EqualityComparer<PatchValue<int?>>.Default.Equals(this.Doors, other.Doors)
+            );
     }
 
     public override int GetHashCode()
@@ -51,7 +53,8 @@ public record PetKennelUpdate : PetHousingUpdate
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Kind=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Kind));
-        sb.Append(", Address=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Address));
+        sb.Append(", Address=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Address));
         sb.Append(", Doors=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Doors));
         sb.Append('}');
         return sb.ToString();

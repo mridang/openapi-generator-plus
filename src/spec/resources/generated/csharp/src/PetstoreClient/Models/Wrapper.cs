@@ -14,16 +14,17 @@ namespace PetstoreClient.Models;
 
 public record Wrapper
 {
-    
     [JsonPropertyName("inner")]
     public WrapperInner? Inner { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Wrapper? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<WrapperInner?>.Default.Equals(this.Inner, other.Inner));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<WrapperInner?>.Default.Equals(this.Inner, other.Inner)
+            );
     }
 
     public override int GetHashCode()

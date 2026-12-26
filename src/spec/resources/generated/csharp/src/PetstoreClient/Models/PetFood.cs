@@ -21,7 +21,11 @@ public abstract record PetFood
 {
     internal sealed class PetFoodConverter : JsonConverter<PetFood>
     {
-        public override PetFood? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override PetFood? Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        )
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
@@ -29,13 +33,13 @@ public abstract record PetFood
             {
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
-                    throw new JsonException(
-                        "Missing discriminator property 'foodType' in PetFood");
+                    throw new JsonException("Missing discriminator property 'foodType' in PetFood");
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
                     throw new JsonException(
-                        $"Discriminator property 'foodType' of PetFood must be a string, got {disc.ValueKind}");
+                        $"Discriminator property 'foodType' of PetFood must be a string, got {disc.ValueKind}"
+                    );
                 }
                 string? discValue = disc.GetString();
                 return discValue switch
@@ -43,15 +47,25 @@ public abstract record PetFood
                     "dry" => global::PetstoreClient.DecodePath.Read<DryFood>(raw, options),
                     "wet" => global::PetstoreClient.DecodePath.Read<WetFood>(raw, options),
                     _ => throw new JsonException(
-                        $"Unknown discriminator value '{discValue}' for PetFood")
+                        $"Unknown discriminator value '{discValue}' for PetFood"
+                    ),
                 };
             }
             throw new JsonException("Missing discriminator property 'foodType' in PetFood");
         }
 
-        public override void Write(Utf8JsonWriter writer, PetFood value, JsonSerializerOptions options)
+        public override void Write(
+            Utf8JsonWriter writer,
+            PetFood value,
+            JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value, value.GetType(), options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value,
+                value.GetType(),
+                options
+            );
         }
     }
 
@@ -67,7 +81,8 @@ public abstract record PetFood
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<DryFood, TResult> onDryFood,
-        Func<WetFood, TResult> onWetFood)
+        Func<WetFood, TResult> onWetFood
+    )
     {
         ArgumentNullException.ThrowIfNull(onDryFood);
         ArgumentNullException.ThrowIfNull(onWetFood);

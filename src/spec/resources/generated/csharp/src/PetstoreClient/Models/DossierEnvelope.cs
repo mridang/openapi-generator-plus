@@ -20,8 +20,13 @@ public record DossierEnvelope
     public virtual bool Equals(DossierEnvelope? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(MatchedInstances, other.MatchedInstances));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    MatchedInstances,
+                    other.MatchedInstances
+                )
+            );
     }
 
     public override int GetHashCode()
@@ -39,9 +44,7 @@ public record DossierEnvelope
     private bool HoldsOnlyVariants =>
         MatchedInstances.Count > 0
         && MatchedInstances.All(instance =>
-            false
-            || instance is DossierLetter
-            || instance is DossierParcel
+            false || instance is DossierLetter || instance is DossierParcel
         );
 
     /// <summary>
@@ -97,7 +100,10 @@ public record DossierEnvelope
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public DossierLetter? AsDossierLetter()
     {
-        return MatchedInstances.OfType<DossierLetter>().Select(instance => (DossierLetter?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<DossierLetter>()
+            .Select(instance => (DossierLetter?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>Wraps a <c>DossierParcel</c> value as this union.</summary>
@@ -119,7 +125,10 @@ public record DossierEnvelope
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public DossierParcel? AsDossierParcel()
     {
-        return MatchedInstances.OfType<DossierParcel>().Select(instance => (DossierParcel?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<DossierParcel>()
+            .Select(instance => (DossierParcel?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>
@@ -134,7 +143,8 @@ public record DossierEnvelope
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<DossierLetter, TResult> onDossierLetter,
-        Func<DossierParcel, TResult> onDossierParcel)
+        Func<DossierParcel, TResult> onDossierParcel
+    )
     {
         ArgumentNullException.ThrowIfNull(onDossierLetter);
         ArgumentNullException.ThrowIfNull(onDossierParcel);
@@ -151,15 +161,31 @@ public record DossierEnvelope
 
     internal sealed class DossierEnvelopeConverter : JsonConverter<DossierEnvelope>
     {
-        public override DossierEnvelope? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override DossierEnvelope? Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        )
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             List<object> matched = new List<object>();
             /* Declaration order: the bare anyOf set is alphabetical. */
-            try { AddDistinct(matched, global::PetstoreClient.ObjectSerializer.ReadJson<DossierLetter>(raw, options)!); }
+            try
+            {
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<DossierLetter>(raw, options)!
+                );
+            }
             catch (JsonException) { }
-            try { AddDistinct(matched, global::PetstoreClient.ObjectSerializer.ReadJson<DossierParcel>(raw, options)!); }
+            try
+            {
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<DossierParcel>(raw, options)!
+                );
+            }
             catch (JsonException) { }
             if (matched.Count > 0)
             {
@@ -171,24 +197,34 @@ public record DossierEnvelope
              * (C# here, plus Java/Kotlin/PHP/Ruby/Node/Elixir) so data-
              * shape bugs surface loudly. */
             throw new JsonException(
-                $"JSON did not match any schema in the DossierEnvelope union: {raw}");
+                $"JSON did not match any schema in the DossierEnvelope union: {raw}"
+            );
         }
 
         /// <summary>Keeps a match once when two variants decode to equal values, so a decoded value equals one built by a factory.</summary>
         private static void AddDistinct(List<object> matched, object candidate)
         {
-            if (!matched.Any(existing => global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)))
+            if (
+                !matched.Any(existing =>
+                    global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)
+                )
+            )
             {
                 matched.Add(candidate);
             }
         }
 
-        public override void Write(Utf8JsonWriter writer, DossierEnvelope value, JsonSerializerOptions options)
+        public override void Write(
+            Utf8JsonWriter writer,
+            DossierEnvelope value,
+            JsonSerializerOptions options
+        )
         {
             if (!value.HoldsOnlyVariants)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the DossierEnvelope union");
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the DossierEnvelope union"
+                );
             }
             /* anyOf is inclusive, so emit the union of every retained variant's
              * fields. Serialize each matched variant to its own JSON object and
@@ -198,20 +234,31 @@ public record DossierEnvelope
              * losslessly. Each key is emitted exactly once (no duplicate). */
             if (value.MatchedInstances.Count == 1)
             {
-                global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
+                global::PetstoreClient.ObjectSerializer.WriteJson(
+                    writer,
+                    value.MatchedInstances[0],
+                    options
+                );
                 return;
             }
             List<string> order = new List<string>();
-            Dictionary<string, string> merged = new Dictionary<string, string>(StringComparer.Ordinal);
+            Dictionary<string, string> merged = new Dictionary<string, string>(
+                StringComparer.Ordinal
+            );
             foreach (object instance in value.MatchedInstances)
             {
                 using JsonDocument part = JsonDocument.Parse(
-                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options));
+                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options)
+                );
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
                     /* A value that is not an object cannot be merged with another variant: it is
                      * the whole value, so the first retained variant is written. */
-                    global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
+                    global::PetstoreClient.ObjectSerializer.WriteJson(
+                        writer,
+                        value.MatchedInstances[0],
+                        options
+                    );
                     return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())

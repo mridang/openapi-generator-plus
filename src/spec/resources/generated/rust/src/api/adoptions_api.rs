@@ -570,7 +570,16 @@ impl AdoptionsApi {
             content_type: request_content_type.to_string(),
             return_type: "Vec<Pet>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("400", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Invalid status value"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -791,7 +800,16 @@ impl AdoptionsApi {
             content_type: request_content_type.to_string(),
             return_type: "AdoptionResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Adoption not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -942,7 +960,16 @@ impl AdoptionsApi {
             content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("404", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Adoption not found"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),

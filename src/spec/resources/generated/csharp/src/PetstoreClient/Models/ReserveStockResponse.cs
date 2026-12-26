@@ -17,7 +17,9 @@ namespace PetstoreClient.Models;
 /// One of the success responses of reserveStock.
 /// </summary>
 [JsonConverter(typeof(ReserveStockResponseConverter))]
-public class ReserveStockResponse(object value) : IEquatable<ReserveStockResponse>, global::PetstoreClient.IOneOfWrapper
+public class ReserveStockResponse(object value)
+    : IEquatable<ReserveStockResponse>,
+        global::PetstoreClient.IOneOfWrapper
 {
     /// <summary>The wrapped variant. The wrapper is immutable: to change it, build another one.</summary>
     public object? ActualInstance { get; } = value;
@@ -78,7 +80,8 @@ public class ReserveStockResponse(object value) : IEquatable<ReserveStockRespons
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<Reservation, TResult> onReservation,
-        Func<ReservationReceipt, TResult> onReservationReceipt)
+        Func<ReservationReceipt, TResult> onReservationReceipt
+    )
     {
         ArgumentNullException.ThrowIfNull(onReservation);
         ArgumentNullException.ThrowIfNull(onReservationReceipt);
@@ -90,21 +93,25 @@ public class ReserveStockResponse(object value) : IEquatable<ReserveStockRespons
         {
             return onReservationReceipt(heldReservationReceipt);
         }
-        throw new InvalidOperationException("The ReserveStockResponse union holds no declared variant");
+        throw new InvalidOperationException(
+            "The ReserveStockResponse union holds no declared variant"
+        );
     }
 
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
-        false
-        || ActualInstance is Reservation
-        || ActualInstance is ReservationReceipt
-        ;
+        false || ActualInstance is Reservation || ActualInstance is ReservationReceipt;
 
     /// <summary>Value equality on the wrapped variant.</summary>
     public bool Equals(ReserveStockResponse? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(ActualInstance, other.ActualInstance));
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    ActualInstance,
+                    other.ActualInstance
+                )
+            );
     }
 
     public override bool Equals(object? obj)
@@ -119,15 +126,32 @@ public class ReserveStockResponse(object value) : IEquatable<ReserveStockRespons
 
     internal sealed class ReserveStockResponseConverter : JsonConverter<ReserveStockResponse>
     {
-        public override ReserveStockResponse? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override ReserveStockResponse? Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        )
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             /* Variants are tried in schema declaration order (composedSchemas
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
-            try { return new ReserveStockResponse(global::PetstoreClient.ObjectSerializer.ReadJson<Reservation>(raw, options)!); }
+            try
+            {
+                return new ReserveStockResponse(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Reservation>(raw, options)!
+                );
+            }
             catch (JsonException) { }
-            try { return new ReserveStockResponse(global::PetstoreClient.ObjectSerializer.ReadJson<ReservationReceipt>(raw, options)!); }
+            try
+            {
+                return new ReserveStockResponse(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<ReservationReceipt>(
+                        raw,
+                        options
+                    )!
+                );
+            }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
              * store a raw value (or, like Dart, an empty object). The 7-SDK
@@ -135,17 +159,27 @@ public class ReserveStockResponse(object value) : IEquatable<ReserveStockRespons
              * surfaces oneOf no-match as a deserialize error so data-shape
              * bugs fail loudly instead of producing type-confused data. */
             throw new JsonException(
-                $"JSON did not match any schema in the ReserveStockResponse union: {raw}");
+                $"JSON did not match any schema in the ReserveStockResponse union: {raw}"
+            );
         }
 
-        public override void Write(Utf8JsonWriter writer, ReserveStockResponse value, JsonSerializerOptions options)
+        public override void Write(
+            Utf8JsonWriter writer,
+            ReserveStockResponse value,
+            JsonSerializerOptions options
+        )
         {
             if (!((global::PetstoreClient.IOneOfWrapper)value).HoldsVariant)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the ReserveStockResponse union");
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the ReserveStockResponse union"
+                );
             }
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

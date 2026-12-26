@@ -4,7 +4,7 @@
 {{#vendorExtensions.rubyOp.typedErrorBlocks}}
               error_schemas: {
 {{#vendorExtensions.rubyOp.errorSchemas}}
-                '{{{status}}}' => ::{{{moduleName}}}::Errors::{{{schemaClassName}}}{{separator}}
+                '{{{status}}}' => [::{{{moduleName}}}::Errors::{{{builderClassName}}}, {{{descriptionLiteral}}}]{{separator}}
 {{/vendorExtensions.rubyOp.errorSchemas}}
               },
 {{/vendorExtensions.rubyOp.typedErrorBlocks}}

@@ -24,10 +24,7 @@ public record LinesEntry : global::System.Text.Json.Serialization.IJsonOnDeseria
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public LinesEntry()
-    {
-
-    }
+    public LinesEntry() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -41,7 +38,6 @@ public record LinesEntry : global::System.Text.Json.Serialization.IJsonOnDeseria
     {
         this.Type = type;
         this.Lines = lines;
-
     }
 
     [JsonConverter(typeof(TypeEnumConverter))]
@@ -57,23 +53,39 @@ public record LinesEntry : global::System.Text.Json.Serialization.IJsonOnDeseria
     /// </summary>
     internal sealed class TypeEnumConverter : JsonConverter<TypeEnum>
     {
-        public override TypeEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override TypeEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "entry" => TypeEnum.Entry,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum TypeEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum TypeEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, TypeEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            TypeEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                TypeEnum.Entry => "entry",
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum TypeEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    TypeEnum.Entry => "entry",
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum TypeEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -89,7 +101,7 @@ public record LinesEntry : global::System.Text.Json.Serialization.IJsonOnDeseria
     }
 
     private readonly List<string> _lines = null!;
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -100,7 +112,10 @@ public record LinesEntry : global::System.Text.Json.Serialization.IJsonOnDeseria
     {
         if (_lines is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("lines", "Required property 'lines' on LinesEntry was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "lines",
+                "Required property 'lines' on LinesEntry was null"
+            );
         }
     }
 
@@ -110,9 +125,14 @@ public record LinesEntry : global::System.Text.Json.Serialization.IJsonOnDeseria
     public virtual bool Equals(LinesEntry? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<TypeEnum>.Default.Equals(this.Type, other.Type)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Lines, other.Lines));
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Lines,
+                        other.Lines
+                    )
+            );
     }
 
     public override int GetHashCode()

@@ -21,13 +21,31 @@ namespace PetstoreClient.Auth.OAuth;
 /// <item><description><c>SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI</c> for <c>redirectUri</c></description></item>
 /// </list>
 /// </summary>
-public sealed class AdoptionAuthAuthorizationCodeAuthenticator : OAuth2AuthorizationCodeAuthenticator
+public sealed class AdoptionAuthAuthorizationCodeAuthenticator
+    : OAuth2AuthorizationCodeAuthenticator
 {
     /// <summary>Creates the authenticator, reading each credential left null from the environment.</summary>
     /// <param name="host">API base URL.</param>
     /// <param name="clientId">The clientId, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID</c>.</param>
     /// <param name="clientSecret">The clientSecret, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET</c>.</param>
     /// <param name="redirectUri">The redirectUri, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI</c>.</param>
-    public AdoptionAuthAuthorizationCodeAuthenticator(string host, string? clientId = null, string? clientSecret = null, Uri? redirectUri = null)
-        : base(host, ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID"), ResolveCredential(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET"), new Uri("https://auth.example.com/authorize"), new Uri("https://auth.example.com/oauth/token"), ResolveUri(redirectUri, "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI"), ["adoptions:read", "adoptions:write"], new Uri("https://auth.example.com/oauth/refresh")) { }
+    public AdoptionAuthAuthorizationCodeAuthenticator(
+        string host,
+        string? clientId = null,
+        string? clientSecret = null,
+        Uri? redirectUri = null
+    )
+        : base(
+            host,
+            ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID"),
+            ResolveCredential(
+                clientSecret,
+                "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET"
+            ),
+            new Uri("https://auth.example.com/authorize"),
+            new Uri("https://auth.example.com/oauth/token"),
+            ResolveUri(redirectUri, "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI"),
+            ["adoptions:read", "adoptions:write"],
+            new Uri("https://auth.example.com/oauth/refresh")
+        ) { }
 }

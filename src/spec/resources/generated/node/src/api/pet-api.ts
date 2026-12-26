@@ -3150,7 +3150,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "addPet",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "400": ApiException.describedFactory("Invalid input"),
+      },
       metadata: addPetOperation,
       bodyType: "Pet",
     });
@@ -3282,7 +3284,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "addPetLabel",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: addPetLabelOperation,
       bodyType: "PetLabel",
     });
@@ -3399,7 +3403,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "addPetLabelForm",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: addPetLabelFormOperation,
     });
   }
@@ -3546,7 +3552,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "addPetPhotos",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: addPetPhotosOperation,
     });
   }
@@ -4414,7 +4422,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "deletePet",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "400": ApiException.describedFactory("Invalid pet value"),
+      },
       metadata: deletePetOperation,
     });
   }
@@ -4554,7 +4564,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "downloadPetDocument",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Document not found"),
+      },
       metadata: downloadPetDocumentOperation,
     });
   }
@@ -4862,7 +4874,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "findPetsByStatus",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "400": ApiException.describedFactory("Invalid status value"),
+      },
       metadata: findPetsByStatusOperation,
     });
   }
@@ -5294,7 +5308,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "getPetAvatar",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: getPetAvatarOperation,
     });
   }
@@ -5409,7 +5425,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "getPetAvatarThumbnail",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: getPetAvatarThumbnailOperation,
     });
   }
@@ -5569,7 +5587,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "getPetById",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "400": ApiException.describedFactory("Invalid ID supplied"),
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: getPetByIdOperation,
     });
   }
@@ -6050,7 +6071,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "getPetPassport",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: getPetPassportOperation,
     });
   }
@@ -6212,7 +6235,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "getPetPhoto",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Photo not found"),
+      },
       metadata: getPetPhotoOperation,
     });
   }
@@ -6351,7 +6376,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "getPetPhotoJpeg",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Photo not found"),
+      },
       metadata: getPetPhotoJpegOperation,
     });
   }
@@ -6490,7 +6517,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "getPetPhotoPng",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Photo not found"),
+      },
       metadata: getPetPhotoPngOperation,
     });
   }
@@ -6682,7 +6711,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "getPetSummary",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: getPetSummaryOperation,
     });
   }
@@ -9143,7 +9174,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "readPetAsMachine",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: readPetAsMachineOperation,
     });
   }
@@ -9585,7 +9618,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "schedulePetReminder",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: schedulePetReminderOperation,
       bodyType: "PetLabel",
     });
@@ -9940,7 +9975,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "setPetAvatar",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: setPetAvatarOperation,
       bodyType: "SetPetAvatarRequest",
     });
@@ -10051,7 +10088,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: true,
       operationName: "setPetAvatarJpeg",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: setPetAvatarJpegOperation,
     });
   }
@@ -10161,7 +10200,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: true,
       operationName: "setPetAvatarPng",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: setPetAvatarPngOperation,
     });
   }
@@ -10283,7 +10324,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "setPetAvatarThumbnail",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: setPetAvatarThumbnailOperation,
       bodyType: "SetPetAvatarThumbnailRequest",
     });
@@ -10494,7 +10537,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "setPetPreferences",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: setPetPreferencesOperation,
     });
   }
@@ -10645,7 +10690,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "updatePet",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "400": ApiException.describedFactory("Invalid ID supplied"),
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: updatePetOperation,
       bodyType: "Pet",
     });
@@ -10917,7 +10965,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "uploadPetCertificate",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: uploadPetCertificateOperation,
     });
   }
@@ -11097,7 +11147,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: false,
       operationName: "uploadPetDocument",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: uploadPetDocumentOperation,
     });
   }
@@ -11248,7 +11300,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: true,
       operationName: "uploadPetDocumentOctet",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: uploadPetDocumentOctetOperation,
     });
   }
@@ -11434,7 +11488,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
       rawBody: true,
       operationName: "uploadPetScan",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Pet not found"),
+      },
       metadata: uploadPetScanOperation,
     });
   }

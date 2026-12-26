@@ -24,10 +24,7 @@ public record Reading : global::System.Text.Json.Serialization.IJsonOnDeserializ
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public Reading()
-    {
-
-    }
+    public Reading() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record Reading : global::System.Text.Json.Serialization.IJsonOnDeserializ
     public Reading(ReadingLevel level)
     {
         this.Level = level;
-
     }
 
     [JsonRequired]
@@ -61,7 +57,7 @@ public record Reading : global::System.Text.Json.Serialization.IJsonOnDeserializ
 
     [JsonPropertyName("nothing")]
     public object? Nothing { get; init; }
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -72,7 +68,10 @@ public record Reading : global::System.Text.Json.Serialization.IJsonOnDeserializ
     {
         if (_level is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("level", "Required property 'level' on Reading was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "level",
+                "Required property 'level' on Reading was null"
+            );
         }
     }
 
@@ -82,11 +81,19 @@ public record Reading : global::System.Text.Json.Serialization.IJsonOnDeserializ
     public virtual bool Equals(Reading? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<ReadingLevel>.Default.Equals(this.Level, other.Level)
                     && EqualityComparer<ReadingShape?>.Default.Equals(this.Shape, other.Shape)
-                    && EqualityComparer<ReadingInlineLevel?>.Default.Equals(this.InlineLevel, other.InlineLevel)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Nothing, other.Nothing));
+                    && EqualityComparer<ReadingInlineLevel?>.Default.Equals(
+                        this.InlineLevel,
+                        other.InlineLevel
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Nothing,
+                        other.Nothing
+                    )
+            );
     }
 
     public override int GetHashCode()
@@ -106,8 +113,10 @@ public record Reading : global::System.Text.Json.Serialization.IJsonOnDeserializ
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Level=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Level));
         sb.Append(", Shape=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Shape));
-        sb.Append(", InlineLevel=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.InlineLevel));
-        sb.Append(", Nothing=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Nothing));
+        sb.Append(", InlineLevel=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.InlineLevel));
+        sb.Append(", Nothing=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Nothing));
         sb.Append('}');
         return sb.ToString();
     }

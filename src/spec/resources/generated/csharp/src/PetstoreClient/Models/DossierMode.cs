@@ -30,24 +30,36 @@ public enum DossierMode
 /// </summary>
 internal sealed class DossierModeConverter : JsonConverter<DossierMode>
 {
-    public override DossierMode Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override DossierMode Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
         {
             "default" => DossierMode.Default,
             "strict" => DossierMode.Strict,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum DossierMode")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum DossierMode"),
         };
     }
 
-    public override void Write(Utf8JsonWriter writer, DossierMode value, JsonSerializerOptions options)
+    public override void Write(
+        Utf8JsonWriter writer,
+        DossierMode value,
+        JsonSerializerOptions options
+    )
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-        {
-            DossierMode.Default => "default",
-            DossierMode.Strict => "strict",
-            _ => throw new JsonException($"Unexpected value '{value}' for enum DossierMode")
-        }, options);
+        global::PetstoreClient.ObjectSerializer.WriteJson(
+            writer,
+            value switch
+            {
+                DossierMode.Default => "default",
+                DossierMode.Strict => "strict",
+                _ => throw new JsonException($"Unexpected value '{value}' for enum DossierMode"),
+            },
+            options
+        );
     }
 }

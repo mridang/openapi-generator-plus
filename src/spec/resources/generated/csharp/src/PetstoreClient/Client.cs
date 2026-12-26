@@ -120,8 +120,16 @@ public sealed class Client : IClient
         IAuthenticator authenticator,
         TransportOptions? transportOptions,
         ICallHook? callHook = null,
-        IReadOnlyDictionary<string, object?>? defaultQueryParams = null)
-        : this(HostOf(authenticator), authenticator, NoSchemeAuthenticators, transportOptions, callHook, defaultQueryParams) { }
+        IReadOnlyDictionary<string, object?>? defaultQueryParams = null
+    )
+        : this(
+            HostOf(authenticator),
+            authenticator,
+            NoSchemeAuthenticators,
+            transportOptions,
+            callHook,
+            defaultQueryParams
+        ) { }
 
     /// <summary>
     /// Creates a new client that holds one optional credential per security scheme the spec
@@ -175,12 +183,14 @@ public sealed class Client : IClient
         PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator? deviceAuth = null,
         PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator? adoptionAuth = null,
         PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator? pkceAuth = null,
-        PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator? adoptionClientAuth = null,
+        PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator? adoptionClientAuth =
+            null,
         PetstoreClient.Auth.OAuth.SsoAuthAuthenticator? ssoAuth = null,
         PetstoreClient.Auth.OAuth.PartnerAuthClientCredentialsAuthenticator? partnerAuth = null,
         TransportOptions? transportOptions = null,
         ICallHook? callHook = null,
-        IReadOnlyDictionary<string, object?>? defaultQueryParams = null)
+        IReadOnlyDictionary<string, object?>? defaultQueryParams = null
+    )
         : this(
             host,
             null,
@@ -208,7 +218,8 @@ public sealed class Client : IClient
             ),
             transportOptions,
             callHook,
-            defaultQueryParams) { }
+            defaultQueryParams
+        ) { }
 
     private Client(
         string host,
@@ -216,7 +227,8 @@ public sealed class Client : IClient
         IReadOnlyDictionary<string, IAuthenticator> schemeAuthenticators,
         TransportOptions? transportOptions,
         ICallHook? callHook,
-        IReadOnlyDictionary<string, object?>? defaultQueryParams)
+        IReadOnlyDictionary<string, object?>? defaultQueryParams
+    )
     {
         ArgumentNullException.ThrowIfNull(host);
         transportOptions ??= TransportOptions.Builder().Build();
@@ -262,7 +274,8 @@ public sealed class Client : IClient
     }
 
     private static Dictionary<string, IAuthenticator> SchemeAuthenticatorMap(
-        params (string Scheme, IAuthenticator? Authenticator)[] entries)
+        params (string Scheme, IAuthenticator? Authenticator)[] entries
+    )
     {
         var map = new Dictionary<string, IAuthenticator>();
         foreach ((string scheme, IAuthenticator? authenticator) in entries)
@@ -287,9 +300,20 @@ public sealed class Client : IClient
     /// version, or null for none. One the call sends itself under the same name wins.
     /// </param>
     /// <returns>Configured client instance.</returns>
-    public static Client WithToken(string host, string accessToken, TransportOptions? transportOptions = null, ICallHook? callHook = null, IReadOnlyDictionary<string, object?>? defaultQueryParams = null)
+    public static Client WithToken(
+        string host,
+        string accessToken,
+        TransportOptions? transportOptions = null,
+        ICallHook? callHook = null,
+        IReadOnlyDictionary<string, object?>? defaultQueryParams = null
+    )
     {
-        return new Client(new BearerAuthenticator(host, accessToken), transportOptions ?? TransportOptions.Builder().Build(), callHook, defaultQueryParams);
+        return new Client(
+            new BearerAuthenticator(host, accessToken),
+            transportOptions ?? TransportOptions.Builder().Build(),
+            callHook,
+            defaultQueryParams
+        );
     }
 
     /// <summary>
@@ -318,13 +342,15 @@ public sealed class Client : IClient
         Func<CancellationToken, global::System.Threading.Tasks.Task<string>>? tokenProvider = null,
         TransportOptions? transportOptions = null,
         ICallHook? callHook = null,
-        IReadOnlyDictionary<string, object?>? defaultQueryParams = null)
+        IReadOnlyDictionary<string, object?>? defaultQueryParams = null
+    )
     {
         string? resolvedHost = FirstSet(host, "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL");
         if (resolvedHost is null)
         {
             throw new InvalidOperationException(
-                "No API host: pass host or set the SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL environment variable");
+                "No API host: pass host or set the SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL environment variable"
+            );
         }
         /* A token together with a provider is refused. Otherwise the explicit token is kept as
          * given (an empty one is refused by the authenticator, never replaced by the environment),
@@ -332,23 +358,42 @@ public sealed class Client : IClient
          * variable (D108), then the environment variable. */
         if (token is not null && tokenProvider is not null)
         {
-            throw new ArgumentException("Pass either token or tokenProvider, not both", nameof(tokenProvider));
+            throw new ArgumentException(
+                "Pass either token or tokenProvider, not both",
+                nameof(tokenProvider)
+            );
         }
         if (token is not null)
         {
-            return new Client(new BearerAuthenticator(resolvedHost, token), transportOptions, callHook, defaultQueryParams);
+            return new Client(
+                new BearerAuthenticator(resolvedHost, token),
+                transportOptions,
+                callHook,
+                defaultQueryParams
+            );
         }
         if (tokenProvider is not null)
         {
-            return new Client(new BearerAuthenticator(resolvedHost, tokenProvider), transportOptions, callHook, defaultQueryParams);
+            return new Client(
+                new BearerAuthenticator(resolvedHost, tokenProvider),
+                transportOptions,
+                callHook,
+                defaultQueryParams
+            );
         }
         string? fromEnvironment = FirstSet(null, "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
         if (fromEnvironment is not null)
         {
-            return new Client(new BearerAuthenticator(resolvedHost, fromEnvironment), transportOptions, callHook, defaultQueryParams);
+            return new Client(
+                new BearerAuthenticator(resolvedHost, fromEnvironment),
+                transportOptions,
+                callHook,
+                defaultQueryParams
+            );
         }
         throw new InvalidOperationException(
-            "No credential: pass token or tokenProvider, or set the SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN environment variable");
+            "No credential: pass token or tokenProvider, or set the SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN environment variable"
+        );
     }
 
     private static string? FirstSet(string? explicitValue, string variable)
@@ -379,9 +424,19 @@ public sealed class Client : IClient
     /// version, or null for none. One the call sends itself under the same name wins.
     /// </param>
     /// <returns>Configured client instance.</returns>
-    public static Client WithAuthenticator(IAuthenticator authenticator, TransportOptions? transportOptions = null, ICallHook? callHook = null, IReadOnlyDictionary<string, object?>? defaultQueryParams = null)
+    public static Client WithAuthenticator(
+        IAuthenticator authenticator,
+        TransportOptions? transportOptions = null,
+        ICallHook? callHook = null,
+        IReadOnlyDictionary<string, object?>? defaultQueryParams = null
+    )
     {
-        return new Client(authenticator, transportOptions ?? TransportOptions.Builder().Build(), callHook, defaultQueryParams);
+        return new Client(
+            authenticator,
+            transportOptions ?? TransportOptions.Builder().Build(),
+            callHook,
+            defaultQueryParams
+        );
     }
 
     /// <summary>
@@ -499,7 +554,9 @@ public sealed class Client : IClient
                     nameof(path)
                 );
             }
-            Dictionary<string, object?> queryParams = PresentQuery(query ?? new Dictionary<string, object?>());
+            Dictionary<string, object?> queryParams = PresentQuery(
+                query ?? new Dictionary<string, object?>()
+            );
             Dictionary<string, string> headerParams = [];
             ApiResult<object?> result = await InvokeForResultAsync<object?>(
                     new ApiOperationCall
@@ -511,7 +568,13 @@ public sealed class Client : IClient
                         Body = body,
                         Accepts = JsonAccepts,
                         ContentType = "application/json",
-                        Auth = CredentialAllowed(path, Config.BaseUrl, options?.CredentialOrigins ?? []) ? null : NoAuth.Instance,
+                        Auth = CredentialAllowed(
+                            path,
+                            Config.BaseUrl,
+                            options?.CredentialOrigins ?? []
+                        )
+                            ? null
+                            : NoAuth.Instance,
                         OperationName = "Client.request",
                         OperationId = "request",
                         UrlTemplate = path,

@@ -49,7 +49,13 @@ internal interface IChallengeAuthenticator
 /// </summary>
 public class DigestAuthenticator : BaseAuthenticator, IChallengeAuthenticator
 {
-    private static readonly string[] SupportedAlgorithms = ["MD5", "MD5-SESS", "SHA-256", "SHA-256-SESS"];
+    private static readonly string[] SupportedAlgorithms =
+    [
+        "MD5",
+        "MD5-SESS",
+        "SHA-256",
+        "SHA-256-SESS",
+    ];
 
     private readonly string _host;
     private readonly string _username;
@@ -74,11 +80,15 @@ public class DigestAuthenticator : BaseAuthenticator, IChallengeAuthenticator
         {
             throw new ArgumentException(
                 "Digest credentials must not contain a line break or NUL",
-                HasLineBreakOrNul(username) ? nameof(username) : nameof(password));
+                HasLineBreakOrNul(username) ? nameof(username) : nameof(password)
+            );
         }
         if (username.Contains('"', StringComparison.Ordinal))
         {
-            throw new ArgumentException("Digest username must not contain a double quote", nameof(username));
+            throw new ArgumentException(
+                "Digest username must not contain a double quote",
+                nameof(username)
+            );
         }
         _host = host;
         _username = username;
@@ -161,7 +171,11 @@ public class DigestAuthenticator : BaseAuthenticator, IChallengeAuthenticator
     /// <inheritdoc/>
     bool IChallengeAuthenticator.AcceptChallenge(string wwwAuthenticate)
     {
-        foreach ((string scheme, Dictionary<string, string> parameters) in ParseChallenges(wwwAuthenticate))
+        foreach (
+            (string scheme, Dictionary<string, string> parameters) in ParseChallenges(
+                wwwAuthenticate
+            )
+        )
         {
             if (!IsAnswerable(scheme, parameters))
             {
@@ -172,7 +186,8 @@ public class DigestAuthenticator : BaseAuthenticator, IChallengeAuthenticator
                 parameters.GetValueOrDefault("nonce", string.Empty),
                 parameters.GetValueOrDefault("opaque"),
                 parameters.GetValueOrDefault("algorithm"),
-                parameters.ContainsKey("qop"));
+                parameters.ContainsKey("qop")
+            );
             lock (_challengeLock)
             {
                 _challenge = accepted;
@@ -205,8 +220,13 @@ public class DigestAuthenticator : BaseAuthenticator, IChallengeAuthenticator
         {
             return false;
         }
-        if (parameters.TryGetValue("qop", out string? qop)
-            && !qop.Split(',').Any(option => string.Equals(option.Trim(), "auth", StringComparison.OrdinalIgnoreCase)))
+        if (
+            parameters.TryGetValue("qop", out string? qop)
+            && !qop.Split(',')
+                .Any(option =>
+                    string.Equals(option.Trim(), "auth", StringComparison.OrdinalIgnoreCase)
+                )
+        )
         {
             return false;
         }
@@ -216,8 +236,11 @@ public class DigestAuthenticator : BaseAuthenticator, IChallengeAuthenticator
 
     private static string Quote(string value)
     {
-        return "\"" + value.Replace("\\", "\\\\", StringComparison.Ordinal)
-            .Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
+        return "\""
+            + value
+                .Replace("\\", "\\\\", StringComparison.Ordinal)
+                .Replace("\"", "\\\"", StringComparison.Ordinal)
+            + "\"";
     }
 
     /* HTTP Digest (RFC 7616) names MD5 as its default algorithm, so a server that offers only
@@ -225,9 +248,10 @@ public class DigestAuthenticator : BaseAuthenticator, IChallengeAuthenticator
     private static string Hash(bool sha256, string text)
     {
         byte[] bytes = Encoding.UTF8.GetBytes(text);
-        byte[] digest = sha256
-            ? SHA256.HashData(bytes)
-            : OperatingSystem.IsBrowser() ? Md5Managed(bytes) : MD5.HashData(bytes);
+        byte[] digest =
+            sha256 ? SHA256.HashData(bytes)
+            : OperatingSystem.IsBrowser() ? Md5Managed(bytes)
+            : MD5.HashData(bytes);
         return Convert.ToHexStringLower(digest);
     }
 
@@ -237,10 +261,70 @@ public class DigestAuthenticator : BaseAuthenticator, IChallengeAuthenticator
     {
         ReadOnlySpan<int> shifts =
         [
-            7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
-            5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
-            4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
-            6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
+            7,
+            12,
+            17,
+            22,
+            7,
+            12,
+            17,
+            22,
+            7,
+            12,
+            17,
+            22,
+            7,
+            12,
+            17,
+            22,
+            5,
+            9,
+            14,
+            20,
+            5,
+            9,
+            14,
+            20,
+            5,
+            9,
+            14,
+            20,
+            5,
+            9,
+            14,
+            20,
+            4,
+            11,
+            16,
+            23,
+            4,
+            11,
+            16,
+            23,
+            4,
+            11,
+            16,
+            23,
+            4,
+            11,
+            16,
+            23,
+            6,
+            10,
+            15,
+            21,
+            6,
+            10,
+            15,
+            21,
+            6,
+            10,
+            15,
+            21,
+            6,
+            10,
+            15,
+            21,
         ];
         uint[] k = new uint[64];
         for (int i = 0; i < 64; i++)
@@ -378,7 +462,9 @@ public class DigestAuthenticator : BaseAuthenticator, IChallengeAuthenticator
     /* Splits a WWW-Authenticate value into its challenges: a scheme name followed by
        name=token or name="quoted" parameters (backslash escapes), separated by commas.
        Parameter names are matched without regard to case. */
-    private static List<(string Scheme, Dictionary<string, string> Parameters)> ParseChallenges(string header)
+    private static List<(string Scheme, Dictionary<string, string> Parameters)> ParseChallenges(
+        string header
+    )
     {
         List<(string Scheme, Dictionary<string, string> Parameters)> challenges = [];
         Dictionary<string, string>? current = null;
@@ -416,5 +502,11 @@ public class DigestAuthenticator : BaseAuthenticator, IChallengeAuthenticator
         return challenges;
     }
 
-    private sealed record Challenge(string Realm, string Nonce, string? Opaque, string? Algorithm, bool Qop);
+    private sealed record Challenge(
+        string Realm,
+        string Nonce,
+        string? Opaque,
+        string? Algorithm,
+        bool Qop
+    );
 }

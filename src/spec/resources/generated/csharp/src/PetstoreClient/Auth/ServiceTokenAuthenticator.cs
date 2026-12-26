@@ -25,11 +25,15 @@ public sealed class ServiceTokenAuthenticator : BearerAuthenticator
     /// <param name="host">API base URL.</param>
     /// <param name="token">The token, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN</c>.</param>
     public ServiceTokenAuthenticator(string host, string? token = null)
-        : base(host, ResolveCredential(token, "SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN")) { }
+        : base(host, ResolveCredential(token, "SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN"))
+    { }
 
     /// <summary>Creates the authenticator with a token that a callback returns before every request.</summary>
     /// <param name="host">API base URL.</param>
     /// <param name="tokenProvider">Returns the current bearer token; it wins over the environment.</param>
-    public ServiceTokenAuthenticator(string host, Func<CancellationToken, Task<string>> tokenProvider)
+    public ServiceTokenAuthenticator(
+        string host,
+        Func<CancellationToken, Task<string>> tokenProvider
+    )
         : base(host, tokenProvider) { }
 }

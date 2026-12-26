@@ -270,7 +270,10 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "400": ApiException.describedFactory("Invalid status value")
+        ]
       ))
   }
 
@@ -424,7 +427,10 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Adoption not found")
+        ]
       ))
   }
 
@@ -549,7 +555,10 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("Adoption not found")
+        ]
       ))
   }
 

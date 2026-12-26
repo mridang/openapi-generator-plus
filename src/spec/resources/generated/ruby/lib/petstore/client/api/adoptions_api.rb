@@ -283,6 +283,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '400' => [::Petstore::Client::Errors::ApiException, 'Invalid status value']
+              },
               operation_id: 'AdoptionsApi.find_pets_by_status',
               spec_operation_id: 'findPetsByStatus',
               url_template: '/pet/findByStatus',
@@ -425,6 +428,9 @@ module Petstore::Client
             ],
             scheme_authenticator('adoptionClientAuth', scopes: { 'adoptionClientAuth' => ['adoptions:read'] }),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Adoption not found']
+              },
               operation_id: 'AdoptionsApi.get_adoption',
               spec_operation_id: 'getAdoption',
               url_template: '/adoptions/{adoptionId}',
@@ -533,6 +539,9 @@ module Petstore::Client
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
               raw_body: true,
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Adoption not found']
+              },
               operation_id: 'AdoptionsApi.upload_adoption_contract',
               spec_operation_id: 'uploadAdoptionContract',
               url_template: '/adoptions/{adoptionId}/contract',

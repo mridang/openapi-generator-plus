@@ -24,10 +24,7 @@ public record TicketKeyProof : global::System.Text.Json.Serialization.IJsonOnDes
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public TicketKeyProof()
-    {
-
-    }
+    public TicketKeyProof() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record TicketKeyProof : global::System.Text.Json.Serialization.IJsonOnDes
     public TicketKeyProof(string signature)
     {
         this.Signature = signature;
-
     }
 
     [JsonPropertyName("method")]
@@ -55,7 +51,7 @@ public record TicketKeyProof : global::System.Text.Json.Serialization.IJsonOnDes
     }
 
     private readonly string _signature = null!;
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -66,7 +62,10 @@ public record TicketKeyProof : global::System.Text.Json.Serialization.IJsonOnDes
     {
         if (_signature is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("signature", "Required property 'signature' on TicketKeyProof was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "signature",
+                "Required property 'signature' on TicketKeyProof was null"
+            );
         }
     }
 
@@ -76,9 +75,11 @@ public record TicketKeyProof : global::System.Text.Json.Serialization.IJsonOnDes
     public virtual bool Equals(TicketKeyProof? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Method, other.Method)
-                    && EqualityComparer<string>.Default.Equals(this.Signature, other.Signature));
+                    && EqualityComparer<string>.Default.Equals(this.Signature, other.Signature)
+            );
     }
 
     public override int GetHashCode()
@@ -95,7 +96,8 @@ public record TicketKeyProof : global::System.Text.Json.Serialization.IJsonOnDes
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Method=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Method));
-        sb.Append(", Signature=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Signature));
+        sb.Append(", Signature=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Signature));
         sb.Append('}');
         return sb.ToString();
     }

@@ -22,33 +22,59 @@ public abstract record Vessel : global::System.Text.Json.Serialization.IJsonOnDe
     /// </summary>
     internal sealed class VesselConverter : JsonConverter<Vessel>
     {
-        public override Vessel? Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override Vessel? Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            using global::System.Text.Json.JsonDocument doc = global::System.Text.Json.JsonDocument.ParseValue(ref reader);
+            using global::System.Text.Json.JsonDocument doc =
+                global::System.Text.Json.JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
-            if (doc.RootElement.TryGetProperty("vesselType", out global::System.Text.Json.JsonElement disc)
-                && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null)
+            if (
+                doc.RootElement.TryGetProperty(
+                    "vesselType",
+                    out global::System.Text.Json.JsonElement disc
+                )
+                && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null
+            )
             {
-                if (disc.ValueKind != global::System.Text.Json.JsonValueKind.String && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null)
+                if (
+                    disc.ValueKind != global::System.Text.Json.JsonValueKind.String
+                    && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null
+                )
                 {
                     throw new global::System.Text.Json.JsonException(
-                        $"Discriminator property 'vesselType' of Vessel must be a string, got {disc.ValueKind}");
+                        $"Discriminator property 'vesselType' of Vessel must be a string, got {disc.ValueKind}"
+                    );
                 }
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
                     "boat" => global::PetstoreClient.DecodePath.Read<Boat>(raw, options),
                     "ship" => global::PetstoreClient.DecodePath.Read<Ship>(raw, options),
-                        _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown discriminator value '{discValue}' for Vessel")
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unknown discriminator value '{discValue}' for Vessel"
+                    ),
                 };
             }
-            throw new global::System.Text.Json.JsonException("Missing discriminator property 'vesselType' in Vessel");
+            throw new global::System.Text.Json.JsonException(
+                "Missing discriminator property 'vesselType' in Vessel"
+            );
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Vessel value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            Vessel value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value, value.GetType(), options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value,
+                value.GetType(),
+                options
+            );
         }
     }
 
@@ -62,10 +88,7 @@ public abstract record Vessel : global::System.Text.Json.Serialization.IJsonOnDe
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    protected Vessel()
-    {
-
-    }
+    protected Vessel() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -78,7 +101,6 @@ public abstract record Vessel : global::System.Text.Json.Serialization.IJsonOnDe
     protected Vessel(string registration)
     {
         this.Registration = registration;
-
     }
 
     [JsonPropertyName("vesselType")]
@@ -93,7 +115,7 @@ public abstract record Vessel : global::System.Text.Json.Serialization.IJsonOnDe
     }
 
     private readonly string _registration = null!;
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -104,7 +126,10 @@ public abstract record Vessel : global::System.Text.Json.Serialization.IJsonOnDe
     {
         if (_registration is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("registration", "Required property 'registration' on Vessel was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "registration",
+                "Required property 'registration' on Vessel was null"
+            );
         }
     }
 
@@ -114,9 +139,14 @@ public abstract record Vessel : global::System.Text.Json.Serialization.IJsonOnDe
     public virtual bool Equals(Vessel? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.VesselType, other.VesselType)
-                    && EqualityComparer<string>.Default.Equals(this.Registration, other.Registration));
+                    && EqualityComparer<string>.Default.Equals(
+                        this.Registration,
+                        other.Registration
+                    )
+            );
     }
 
     public override int GetHashCode()
@@ -132,8 +162,10 @@ public abstract record Vessel : global::System.Text.Json.Serialization.IJsonOnDe
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("VesselType=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.VesselType));
-        sb.Append(", Registration=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Registration));
+        sb.Append("VesselType=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.VesselType));
+        sb.Append(", Registration=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Registration));
         sb.Append('}');
         return sb.ToString();
     }

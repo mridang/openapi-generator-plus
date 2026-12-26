@@ -20,7 +20,10 @@ public class ApiKeyAuthenticator : BaseAuthenticator
     private readonly string _keyParamName;
     private readonly SecretString _apiKey;
     private readonly ApiKeyLocation _location;
-    private readonly Func<CancellationToken, global::System.Threading.Tasks.Task<string>>? _keyProvider;
+    private readonly Func<
+        CancellationToken,
+        global::System.Threading.Tasks.Task<string>
+    >? _keyProvider;
 
     /// <summary>
     /// Create an API key authenticator whose key is a secret. It is checked like a plain one.
@@ -33,10 +36,14 @@ public class ApiKeyAuthenticator : BaseAuthenticator
         string host,
         string keyParamName,
         SecretString apiKey,
-        ApiKeyLocation location)
-        : this(host, keyParamName, (apiKey ?? throw new ArgumentNullException(nameof(apiKey))).Expose(), location)
-    {
-    }
+        ApiKeyLocation location
+    )
+        : this(
+            host,
+            keyParamName,
+            (apiKey ?? throw new ArgumentNullException(nameof(apiKey))).Expose(),
+            location
+        ) { }
 
     /// <summary>
     /// Create an API-key authenticator. The key is validated eagerly at
@@ -52,7 +59,8 @@ public class ApiKeyAuthenticator : BaseAuthenticator
         string host,
         string keyParamName,
         string apiKey,
-        ApiKeyLocation location)
+        ApiKeyLocation location
+    )
     {
         ValidateKey(keyParamName, apiKey, location, nameof(apiKey));
         _host = host;
@@ -74,7 +82,8 @@ public class ApiKeyAuthenticator : BaseAuthenticator
         string host,
         string keyParamName,
         Func<CancellationToken, global::System.Threading.Tasks.Task<string>> keyProvider,
-        ApiKeyLocation location)
+        ApiKeyLocation location
+    )
     {
         ArgumentNullException.ThrowIfNull(keyProvider);
         _host = host;
@@ -84,7 +93,12 @@ public class ApiKeyAuthenticator : BaseAuthenticator
         _keyProvider = keyProvider;
     }
 
-    private static void ValidateKey(string keyParamName, string apiKey, ApiKeyLocation location, string paramName)
+    private static void ValidateKey(
+        string keyParamName,
+        string apiKey,
+        ApiKeyLocation location,
+        string paramName
+    )
     {
         /* Validation applies to ALL locations: empty/whitespace API keys
          * and CR/LF/NUL are always programmer errors. RFC 7230 §3.2.6
@@ -93,20 +107,25 @@ public class ApiKeyAuthenticator : BaseAuthenticator
         {
             throw new ArgumentException(
                 $"API key value for '{keyParamName}' must not be empty",
-                paramName);
+                paramName
+            );
         }
         if (apiKey.Any(c => c == '\r' || c == '\n' || c == '\0'))
         {
             throw new ArgumentException(
                 $"API key value for '{keyParamName}' contains forbidden control characters (CR/LF/NUL)",
-                paramName);
+                paramName
+            );
         }
-        if (location == ApiKeyLocation.Header &&
-            apiKey.Any(c => c != '\t' && c is < (char)0x20 or >= (char)0x7F))
+        if (
+            location == ApiKeyLocation.Header
+            && apiKey.Any(c => c != '\t' && c is < (char)0x20 or >= (char)0x7F)
+        )
         {
             throw new ArgumentException(
                 $"API key for header '{keyParamName}' must contain only printable ASCII characters (RFC 7230 §3.2.6)",
-                paramName);
+                paramName
+            );
         }
     }
 
@@ -116,10 +135,15 @@ public class ApiKeyAuthenticator : BaseAuthenticator
     {
         return _keyProvider is null
             ? _apiKey.Expose()
-            : global::System.Threading.Tasks.Task.Run(() => CurrentKeyAsync(CancellationToken.None)).GetAwaiter().GetResult();
+            : global::System
+                .Threading.Tasks.Task.Run(() => CurrentKeyAsync(CancellationToken.None))
+                .GetAwaiter()
+                .GetResult();
     }
 
-    private async global::System.Threading.Tasks.Task<string> CurrentKeyAsync(CancellationToken cancellationToken)
+    private async global::System.Threading.Tasks.Task<string> CurrentKeyAsync(
+        CancellationToken cancellationToken
+    )
     {
         if (_keyProvider is null)
         {
@@ -147,13 +171,18 @@ public class ApiKeyAuthenticator : BaseAuthenticator
     }
 
     /// <inheritdoc/>
-    public override async global::System.Threading.Tasks.Task<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
+    public override async global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         if (_location != ApiKeyLocation.Header)
         {
             return [];
         }
-        return new() { [_keyParamName] = await CurrentKeyAsync(cancellationToken).ConfigureAwait(false) };
+        return new()
+        {
+            [_keyParamName] = await CurrentKeyAsync(cancellationToken).ConfigureAwait(false),
+        };
     }
 
     /// <inheritdoc/>

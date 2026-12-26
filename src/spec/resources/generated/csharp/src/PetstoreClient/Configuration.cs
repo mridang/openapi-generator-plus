@@ -111,7 +111,9 @@ public sealed class Configuration
     public override string ToString()
     {
         string query = TransportOptions.RedactHeaders(
-            DefaultQueryParams.Select(p => KeyValuePair.Create(p.Key, ObjectSerializer.Describe(p.Value)))
+            DefaultQueryParams.Select(p =>
+                KeyValuePair.Create(p.Key, ObjectSerializer.Describe(p.Value))
+            )
         );
         return $"{GetType().Name}(BaseUrl={BaseUrl}, DefaultHeaders={TransportOptions.RedactHeaders(DefaultHeaders)}, DefaultQueryParams={query})";
     }
@@ -173,7 +175,10 @@ public sealed class ConfigurationBuilder
     /// <param name="variables">Optional variable overrides. Defaults are used for unspecified variables.</param>
     /// <returns>This builder.</returns>
     /// <exception cref="ArgumentException">If an override value is not in the variable's enum values.</exception>
-    public ConfigurationBuilder Server(ServerConfiguration serverConfig, Dictionary<string, string>? variables = null)
+    public ConfigurationBuilder Server(
+        ServerConfiguration serverConfig,
+        Dictionary<string, string>? variables = null
+    )
     {
         ArgumentNullException.ThrowIfNull(serverConfig);
         _baseUrl = serverConfig.GetUrl(variables ?? []);
@@ -192,7 +197,9 @@ public sealed class ConfigurationBuilder
     /// them (the name repeats). A null value is left out.
     /// </param>
     /// <returns>This builder.</returns>
-    public ConfigurationBuilder DefaultQueryParams(IEnumerable<KeyValuePair<string, object?>> parameters)
+    public ConfigurationBuilder DefaultQueryParams(
+        IEnumerable<KeyValuePair<string, object?>> parameters
+    )
     {
         ArgumentNullException.ThrowIfNull(parameters);
         foreach (KeyValuePair<string, object?> parameter in parameters)

@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record DocumentShapes
 {
-    
     [JsonConverter(typeof(SignersEnumConverter))]
     public enum SignersEnum
     {
@@ -28,23 +27,39 @@ public record DocumentShapes
     /// </summary>
     internal sealed class SignersEnumConverter : JsonConverter<SignersEnum>
     {
-        public override SignersEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override SignersEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "email" => SignersEnum.Email,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum SignersEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum SignersEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, SignersEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            SignersEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                SignersEnum.Email => "email",
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum SignersEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    SignersEnum.Email => "email",
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum SignersEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -63,25 +78,41 @@ public record DocumentShapes
     /// </summary>
     internal sealed class ModeEnumConverter : JsonConverter<ModeEnum>
     {
-        public override ModeEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override ModeEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "on" => ModeEnum.On,
                 "off" => ModeEnum.Off,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ModeEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum ModeEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, ModeEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            ModeEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                ModeEnum.On => "on",
-                ModeEnum.Off => "off",
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ModeEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    ModeEnum.On => "on",
+                    ModeEnum.Off => "off",
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum ModeEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -104,7 +135,11 @@ public record DocumentShapes
     /// </summary>
     internal sealed class DirectionEnumConverter : JsonConverter<DirectionEnum>
     {
-        public override DirectionEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override DirectionEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
@@ -113,20 +148,32 @@ public record DocumentShapes
                 "DESC" => DirectionEnum.DESC,
                 "asc" => DirectionEnum.Asc2,
                 "desc" => DirectionEnum.Desc2,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum DirectionEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum DirectionEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, DirectionEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            DirectionEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                DirectionEnum.ASC => "ASC",
-                DirectionEnum.DESC => "DESC",
-                DirectionEnum.Asc2 => "asc",
-                DirectionEnum.Desc2 => "desc",
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum DirectionEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    DirectionEnum.ASC => "ASC",
+                    DirectionEnum.DESC => "DESC",
+                    DirectionEnum.Asc2 => "asc",
+                    DirectionEnum.Desc2 => "desc",
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum DirectionEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -152,16 +199,24 @@ public record DocumentShapes
     /// </summary>
     [JsonPropertyName("direction")]
     public DirectionEnum? Direction { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(DocumentShapes? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Signers, other.Signers)
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    this.Signers,
+                    other.Signers
+                )
                     && EqualityComparer<ModeEnum?>.Default.Equals(this.Mode, other.Mode)
                     && EqualityComparer<string?>.Default.Equals(this.Validation, other.Validation)
-                    && EqualityComparer<DirectionEnum?>.Default.Equals(this.Direction, other.Direction));
+                    && EqualityComparer<DirectionEnum?>.Default.Equals(
+                        this.Direction,
+                        other.Direction
+                    )
+            );
     }
 
     public override int GetHashCode()
@@ -179,10 +234,13 @@ public record DocumentShapes
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Signers=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Signers));
+        sb.Append("Signers=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Signers));
         sb.Append(", Mode=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Mode));
-        sb.Append(", Validation=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Validation));
-        sb.Append(", Direction=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Direction));
+        sb.Append(", Validation=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Validation));
+        sb.Append(", Direction=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Direction));
         sb.Append('}');
         return sb.ToString();
     }

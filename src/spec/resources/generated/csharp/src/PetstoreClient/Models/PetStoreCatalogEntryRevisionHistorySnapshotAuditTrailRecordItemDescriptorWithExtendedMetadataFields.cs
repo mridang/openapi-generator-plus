@@ -14,20 +14,23 @@ namespace PetstoreClient.Models;
 
 public record PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 {
-    
     [JsonPropertyName("label")]
     public string? Label { get; init; }
 
     [JsonPropertyName("note")]
     public string? Note { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
-    public virtual bool Equals(PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields? other)
+    public virtual bool Equals(
+        PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields? other
+    )
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.Label, other.Label)
-                    && EqualityComparer<string?>.Default.Equals(this.Note, other.Note));
+                    && EqualityComparer<string?>.Default.Equals(this.Note, other.Note)
+            );
     }
 
     public override int GetHashCode()

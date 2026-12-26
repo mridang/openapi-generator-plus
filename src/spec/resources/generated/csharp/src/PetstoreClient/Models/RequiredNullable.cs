@@ -24,10 +24,7 @@ public record RequiredNullable
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public RequiredNullable()
-    {
-
-    }
+    public RequiredNullable() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,22 +37,23 @@ public record RequiredNullable
     public RequiredNullable(string? note)
     {
         this.Note = note;
-
     }
 
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     [JsonPropertyName("note")]
     public required string? Note { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(RequiredNullable? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<string?>.Default.Equals(this.Note, other.Note));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<string?>.Default.Equals(this.Note, other.Note)
+            );
     }
 
     public override int GetHashCode()

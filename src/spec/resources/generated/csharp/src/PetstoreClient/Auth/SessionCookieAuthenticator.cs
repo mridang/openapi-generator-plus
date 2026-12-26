@@ -25,5 +25,10 @@ public sealed class SessionCookieAuthenticator : ApiKeyAuthenticator
     /// <param name="host">API base URL.</param>
     /// <param name="apiKey">The apiKey, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY</c>.</param>
     public SessionCookieAuthenticator(string host, string? apiKey = null)
-        : base(host, "SESSION_ID", ResolveCredential(apiKey, "SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY"), ApiKeyLocation.Cookie) { }
+        : base(
+            host,
+            "SESSION_ID",
+            ResolveCredential(apiKey, "SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY"),
+            ApiKeyLocation.Cookie
+        ) { }
 }

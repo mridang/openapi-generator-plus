@@ -30,24 +30,38 @@ public enum DossierStepKind
 /// </summary>
 internal sealed class DossierStepKindConverter : JsonConverter<DossierStepKind>
 {
-    public override DossierStepKind Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override DossierStepKind Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
         {
             "review" => DossierStepKind.Review,
             "approve" => DossierStepKind.Approve,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum DossierStepKind")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum DossierStepKind"),
         };
     }
 
-    public override void Write(Utf8JsonWriter writer, DossierStepKind value, JsonSerializerOptions options)
+    public override void Write(
+        Utf8JsonWriter writer,
+        DossierStepKind value,
+        JsonSerializerOptions options
+    )
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-        {
-            DossierStepKind.Review => "review",
-            DossierStepKind.Approve => "approve",
-            _ => throw new JsonException($"Unexpected value '{value}' for enum DossierStepKind")
-        }, options);
+        global::PetstoreClient.ObjectSerializer.WriteJson(
+            writer,
+            value switch
+            {
+                DossierStepKind.Review => "review",
+                DossierStepKind.Approve => "approve",
+                _ => throw new JsonException(
+                    $"Unexpected value '{value}' for enum DossierStepKind"
+                ),
+            },
+            options
+        );
     }
 }

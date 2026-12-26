@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record PetPassport
 {
-    
     [JsonPropertyName("pet")]
     public Pet? Pet { get; init; }
 
@@ -39,17 +38,31 @@ public record PetPassport
     /// </summary>
     [JsonPropertyName("biometricChip")]
     public byte[]? BiometricChip { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PetPassport? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<Pet?>.Default.Equals(this.Pet, other.Pet)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Thumbnail, other.Thumbnail)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Scans, other.Scans)
-                    && EqualityComparer<DateTimeOffset?>.Default.Equals(this.IssuedAt, other.IssuedAt)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.BiometricChip, other.BiometricChip));
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Thumbnail,
+                        other.Thumbnail
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Scans,
+                        other.Scans
+                    )
+                    && EqualityComparer<DateTimeOffset?>.Default.Equals(
+                        this.IssuedAt,
+                        other.IssuedAt
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.BiometricChip,
+                        other.BiometricChip
+                    )
+            );
     }
 
     public override int GetHashCode()
@@ -69,10 +82,13 @@ public record PetPassport
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Pet=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Pet));
-        sb.Append(", Thumbnail=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Thumbnail));
+        sb.Append(", Thumbnail=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Thumbnail));
         sb.Append(", Scans=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Scans));
-        sb.Append(", IssuedAt=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.IssuedAt));
-        sb.Append(", BiometricChip=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.BiometricChip));
+        sb.Append(", IssuedAt=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.IssuedAt));
+        sb.Append(", BiometricChip=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.BiometricChip));
         sb.Append('}');
         return sb.ToString();
     }

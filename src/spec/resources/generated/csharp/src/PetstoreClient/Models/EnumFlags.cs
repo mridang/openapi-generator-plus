@@ -24,10 +24,7 @@ public record EnumFlags
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public EnumFlags()
-    {
-
-    }
+    public EnumFlags() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record EnumFlags
     public EnumFlags(FlagEnum flag)
     {
         this.Flag = flag;
-
     }
 
     [JsonConverter(typeof(FlagEnumConverter))]
@@ -56,23 +52,39 @@ public record EnumFlags
     /// </summary>
     internal sealed class FlagEnumConverter : JsonConverter<FlagEnum>
     {
-        public override FlagEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override FlagEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             bool? value = global::PetstoreClient.DecodePath.Read<bool>(ref reader, options);
             return value switch
             {
                 true => FlagEnum.True,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum FlagEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum FlagEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, FlagEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            FlagEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                FlagEnum.True => true,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum FlagEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    FlagEnum.True => true,
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum FlagEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -91,25 +103,41 @@ public record EnumFlags
     /// </summary>
     internal sealed class RatioEnumConverter : JsonConverter<RatioEnum>
     {
-        public override RatioEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override RatioEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             double? value = global::PetstoreClient.DecodePath.Read<double>(ref reader, options);
             return value switch
             {
                 1.5 => RatioEnum.Number1Dot5,
                 2.5 => RatioEnum.Number2Dot5,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum RatioEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum RatioEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, RatioEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            RatioEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                RatioEnum.Number1Dot5 => 1.5,
-                RatioEnum.Number2Dot5 => 2.5,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum RatioEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    RatioEnum.Number1Dot5 => 1.5,
+                    RatioEnum.Number2Dot5 => 2.5,
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum RatioEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -121,17 +149,19 @@ public record EnumFlags
 
     [JsonPropertyName("name")]
     public string? Name { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(EnumFlags? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<FlagEnum>.Default.Equals(this.Flag, other.Flag)
                     && EqualityComparer<RatioEnum?>.Default.Equals(this.Ratio, other.Ratio)
-                    && EqualityComparer<string?>.Default.Equals(this.Name, other.Name));
+                    && EqualityComparer<string?>.Default.Equals(this.Name, other.Name)
+            );
     }
 
     public override int GetHashCode()

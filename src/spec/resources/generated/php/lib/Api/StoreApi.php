@@ -796,7 +796,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid ID supplied'),
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Order not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::DELETE_ORDER_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -3154,7 +3158,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('The memo does not exist'),
+                '5XX' => \PetstoreClient\Errors\ApiException::describedFactory('The server failed'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::GET_MEMO_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -3715,7 +3723,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid ID supplied'),
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Order not found'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::GET_ORDER_BY_ID_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -5832,7 +5844,10 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid Order'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::PLACE_ORDER_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -6159,7 +6174,10 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid reservation'),
+            ],
             'metadata' => OperationMetadata::fromArray(self::RESERVE_STOCK_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
@@ -6660,9 +6678,12 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'securityRequirements' => [],
             'errorSchemas' => [
 
-                '403' => \PetstoreClient\Errors\AccessRefusalException::fromErrorResponse(...),
-                '501' => \PetstoreClient\Errors\NotImplementedModelException::fromErrorResponse(...),
-                '503' => \PetstoreClient\Errors\ResponseTooLargeModelException::fromErrorResponse(...),
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                '403' => \PetstoreClient\Errors\AccessRefusalException::describedFactory('The caller may not submit tickets'),
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                '501' => \PetstoreClient\Errors\NotImplementedModelException::describedFactory('Tickets are not supported here'),
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                '503' => \PetstoreClient\Errors\ResponseTooLargeModelException::describedFactory('The answer of the ticket system is too large'),
             ],
             'metadata' => OperationMetadata::fromArray(self::SUBMIT_TICKET_OPERATION),
             'cancellationToken' => $options?->cancellationToken,

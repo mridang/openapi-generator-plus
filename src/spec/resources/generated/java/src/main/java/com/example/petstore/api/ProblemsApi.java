@@ -336,8 +336,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "default",
-                (com.example.petstore.errors.ErrorFactory)
-                    com.example.petstore.errors.UnexpectedFailureException::fromErrorResponse)),
+                com.example.petstore.errors.UnexpectedFailureException.schemaFactory(
+                    "Any other failure"))),
         GET_FALLBACK_METADATA,
         callRawQuery,
         callRawBody,
@@ -530,8 +530,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404",
-                (com.example.petstore.errors.ErrorFactory)
-                    com.example.petstore.errors.MemberNotFoundException::fromErrorResponse)),
+                com.example.petstore.errors.MemberNotFoundException.schemaFactory(
+                    "The member does not exist"))),
         GET_MEMBER_METADATA,
         callRawQuery,
         callRawBody,
@@ -724,8 +724,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404",
-                (com.example.petstore.errors.ErrorFactory)
-                    com.example.petstore.errors.ProjectNotFoundException::fromErrorResponse)),
+                com.example.petstore.errors.ProjectNotFoundException.schemaFactory(
+                    "The project does not exist"))),
         GET_PROJECT_METADATA,
         callRawQuery,
         callRawBody,
@@ -918,8 +918,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "4XX",
-                (com.example.petstore.errors.ErrorFactory)
-                    com.example.petstore.errors.RejectedRequestException::fromErrorResponse)),
+                com.example.petstore.errors.RejectedRequestException.schemaFactory(
+                    "The request was rejected"))),
         GET_RANGE_METADATA,
         callRawQuery,
         callRawBody,
@@ -1115,8 +1115,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "5XX",
-                (com.example.petstore.errors.ErrorFactory)
-                    com.example.petstore.errors.UpstreamFailureException::fromErrorResponse)),
+                com.example.petstore.errors.UpstreamFailureException.schemaFactory(
+                    "The upstream failed"))),
         GET_UPSTREAM_METADATA,
         callRawQuery,
         callRawBody,
@@ -1316,12 +1316,12 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "409",
-                (com.example.petstore.errors.ErrorFactory)
-                    com.example.petstore.errors.StateConflictException::fromErrorResponse),
+                com.example.petstore.errors.StateConflictException.schemaFactory(
+                    "The lock is in a conflicting state")),
             java.util.Map.entry(
                 "423",
-                (com.example.petstore.errors.ErrorFactory)
-                    com.example.petstore.errors.StateConflictException::fromErrorResponse)),
+                com.example.petstore.errors.StateConflictException.schemaFactory(
+                    "The lock is held elsewhere"))),
         TAKE_LOCK_METADATA,
         callRawQuery,
         callRawBody,

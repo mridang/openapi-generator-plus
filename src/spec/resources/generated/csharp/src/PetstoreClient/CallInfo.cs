@@ -41,5 +41,6 @@ public sealed record CallInfo(
     public IReadOnlyList<IReadOnlyList<SecurityRequirement>> Security { get; init; } = [];
 
     /// <summary>The vendor extensions of the operation, each value as JSON text.</summary>
-    public IReadOnlyDictionary<string, string> Extensions { get; init; } = System.Collections.ObjectModel.ReadOnlyDictionary<string, string>.Empty;
+    public IReadOnlyDictionary<string, string> Extensions { get; init; } =
+        System.Collections.ObjectModel.ReadOnlyDictionary<string, string>.Empty;
 }

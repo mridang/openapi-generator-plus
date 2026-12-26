@@ -27,13 +27,13 @@ func (a *{{operations.classname}}) {{vendorExtensions.go.paramsName}}(ctx contex
 		schemes:      []string{ {{#vendorExtensions.go.schemes}}"{{{name}}}"{{separator}}{{/vendorExtensions.go.schemes}} },
 		schemeGroups: [][]string{ {{#vendorExtensions.go.schemeGroups}}{ {{#schemeIds}}"{{{schemeId}}}"{{separator}}{{/schemeIds}} }, {{/vendorExtensions.go.schemeGroups}} },{{#vendorExtensions.op.scopedCalls}}
 		scopes:       map[string][]string{ {{#schemes}}"{{{schemeLiteral}}}": { {{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}} }{{{separator}}}{{/schemes}} },{{/vendorExtensions.op.scopedCalls}}
-{{#vendorExtensions.decided.when.opHasErrorSchemaResponses}}
+{{#vendorExtensions.decided.when.opHasErrorBuilders}}
 		errorFactories: map[string]errorFactory{
-{{#vendorExtensions.decided.opErrorSchemaResponses}}
-			"{{{status}}}": New{{{schemaClassName}}}FromResponse,
-{{/vendorExtensions.decided.opErrorSchemaResponses}}
+{{#vendorExtensions.decided.opErrorBuilders}}
+			"{{{status}}}": described{{{builderClassName}}}({{{descriptionLiteral}}}),
+{{/vendorExtensions.decided.opErrorBuilders}}
 		},
-{{/vendorExtensions.decided.when.opHasErrorSchemaResponses}}
+{{/vendorExtensions.decided.when.opHasErrorBuilders}}
 	}), nil
 }
 

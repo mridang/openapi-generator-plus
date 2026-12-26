@@ -14,16 +14,17 @@ namespace PetstoreClient.Models;
 
 public record File
 {
-    
     [JsonPropertyName("size")]
     public long? Size { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(File? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<long?>.Default.Equals(this.Size, other.Size));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<long?>.Default.Equals(this.Size, other.Size)
+            );
     }
 
     public override int GetHashCode()

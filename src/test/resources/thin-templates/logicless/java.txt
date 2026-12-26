@@ -405,6 +405,8 @@ loop javaFiles.constrainedParts
 loop partModels
 loop secretOverloads
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop idempotency.safeMethods

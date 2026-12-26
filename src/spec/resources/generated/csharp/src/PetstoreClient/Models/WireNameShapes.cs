@@ -17,7 +17,6 @@ namespace PetstoreClient.Models;
 /// </summary>
 public record WireNameShapes
 {
-    
     /// <summary>
     /// A wire name that starts with a dollar sign.
     /// </summary>
@@ -42,16 +41,18 @@ public record WireNameShapes
     /// <example>^[a-zA-Z-._%+-]+</example>
     [JsonPropertyName("code")]
     public string? Code { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(WireNameShapes? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.Parent, other.Parent)
                     && EqualityComparer<string?>.Default.Equals(this.Type, other.Type)
                     && EqualityComparer<string?>.Default.Equals(this.AB, other.AB)
-                    && EqualityComparer<string?>.Default.Equals(this.Code, other.Code));
+                    && EqualityComparer<string?>.Default.Equals(this.Code, other.Code)
+            );
     }
 
     public override int GetHashCode()

@@ -26,11 +26,24 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     private const string ScopeName = "PetstoreClient";
     private const string ParentSource = "test.otel.parent";
 
-    private static readonly CallInfo Info =
-        new("spec_operation", "GET", "/items/{id}", "http://example.com/items/7", "example.com", TimeProvider.System);
+    private static readonly CallInfo Info = new(
+        "spec_operation",
+        "GET",
+        "/items/{id}",
+        "http://example.com/items/7",
+        "example.com",
+        TimeProvider.System
+    );
 
     private readonly List<Activity> _stopped = [];
-    private readonly List<(string Name, string Unit, string? Description, object Value, Dictionary<string, object?> Tags, Meter Meter)> _measurements = [];
+    private readonly List<(
+        string Name,
+        string Unit,
+        string? Description,
+        object Value,
+        Dictionary<string, object?> Tags,
+        Meter Meter
+    )> _measurements = [];
     private readonly ActivityListener _activities;
     private readonly MeterListener _meters = new();
     private readonly ActivitySource _parentSource = new(ParentSource);
@@ -40,7 +53,8 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         _activities = new ActivityListener
         {
             ShouldListenTo = source => source.Name == ScopeName || source.Name == ParentSource,
-            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) =>
+                ActivitySamplingResult.AllDataAndRecorded,
             ActivityStopped = activity =>
             {
                 lock (_stopped)
@@ -65,7 +79,12 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         _meters.Start();
     }
 
-    private void Record<T>(Instrument instrument, T measurement, ReadOnlySpan<KeyValuePair<string, object?>> tags, object? state)
+    private void Record<T>(
+        Instrument instrument,
+        T measurement,
+        ReadOnlySpan<KeyValuePair<string, object?>> tags,
+        object? state
+    )
         where T : struct
     {
         var copy = new Dictionary<string, object?>();
@@ -75,7 +94,16 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         }
         lock (_measurements)
         {
-            _measurements.Add((instrument.Name, instrument.Unit ?? string.Empty, instrument.Description, measurement, copy, instrument.Meter));
+            _measurements.Add(
+                (
+                    instrument.Name,
+                    instrument.Unit ?? string.Empty,
+                    instrument.Description,
+                    measurement,
+                    copy,
+                    instrument.Meter
+                )
+            );
         }
     }
 
@@ -89,7 +117,11 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     private static Dictionary<string, object?> TagsOf(Activity activity) =>
         activity.TagObjects.ToDictionary(t => t.Key, t => t.Value);
 
-    private static void Run(OpenTelemetryCallHook hook, CallOutcome outcome, Dictionary<string, string>? headers = null)
+    private static void Run(
+        OpenTelemetryCallHook hook,
+        CallOutcome outcome,
+        Dictionary<string, string>? headers = null
+    )
     {
         ICallObserver? observer = hook.Start(Info, headers ?? []);
         Assert.NotNull(observer);
@@ -111,7 +143,9 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         Assert.Equal(ActivityKind.Client, span.Kind);
     }
 
-    [Fact(DisplayName = "a 2xx response sets the method, URL template, server address and status code on the span and leaves the span status unset")]
+    [Fact(
+        DisplayName = "a 2xx response sets the method, URL template, server address and status code on the span and leaves the span status unset"
+    )]
     [Trait("bhv", "telemetry002")]
     public void A2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeSpanUnset()
     {
@@ -129,7 +163,9 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         Assert.Equal(ActivityStatusCode.Unset, span.Status);
     }
 
-    [Theory(DisplayName = "a 4xx or 5xx response sets the error type to the status code and marks the span as an error")]
+    [Theory(
+        DisplayName = "a 4xx or 5xx response sets the error type to the status code and marks the span as an error"
+    )]
     [Trait("bhv", "telemetry003")]
     [InlineData(404)]
     [InlineData(503)]
@@ -140,28 +176,37 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         Run(hook, new CallOutcome(status, NoHeaders, new ApiException("failed"), TimeSpan.Zero));
 
         Activity span = Assert.Single(_stopped);
-        Assert.Equal(status.ToString(System.Globalization.CultureInfo.InvariantCulture), TagsOf(span)["error.type"]);
+        Assert.Equal(
+            status.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            TagsOf(span)["error.type"]
+        );
         Assert.Equal(ActivityStatusCode.Error, span.Status);
         Assert.Null(span.StatusDescription);
     }
 
-    private static Exception ErrorOfKind(string kind) => kind switch
-    {
-        "timeout" => new NetworkTimeoutException("slow"),
-        "network_error" => new NetworkException("down"),
-        "serialization_error" => new SerializationException("bad"),
-        "cancelled" => new OperationCanceledException(),
-        _ => new InvalidOperationException("other"),
-    };
+    private static Exception ErrorOfKind(string kind) =>
+        kind switch
+        {
+            "timeout" => new NetworkTimeoutException("slow"),
+            "network_error" => new NetworkException("down"),
+            "serialization_error" => new SerializationException("bad"),
+            "cancelled" => new OperationCanceledException(),
+            _ => new InvalidOperationException("other"),
+        };
 
-    [Theory(DisplayName = "the error type is timeout network error serialization error cancelled or OTHER as matched")]
+    [Theory(
+        DisplayName = "the error type is timeout network error serialization error cancelled or OTHER as matched"
+    )]
     [Trait("bhv", "telemetry004")]
     [InlineData("timeout", "timeout")]
     [InlineData("network_error", "network_error")]
     [InlineData("serialization_error", "serialization_error")]
     [InlineData("cancelled", "cancelled")]
     [InlineData("other", "_OTHER")]
-    public void TheErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOrOTHERAsMatched(string kind, string expected)
+    public void TheErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOrOTHERAsMatched(
+        string kind,
+        string expected
+    )
     {
         using var hook = new OpenTelemetryCallHook();
 
@@ -186,12 +231,23 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     private sealed class OtelApi(IApiClient client, ICallHook hook)
         : BaseApi(client, new Configuration("http://example.com", null, hook))
     {
-        public global::System.Threading.Tasks.Task<ApiResult<object>> CallAsync(IAuthenticator? auth = null)
+        public global::System.Threading.Tasks.Task<ApiResult<object>> CallAsync(
+            IAuthenticator? auth = null
+        )
         {
             return InvokeApiForResultAsync<object>(
-                "GET", "/items/7", new Dictionary<string, object?>(), new Dictionary<string, string>(), null,
-                ["application/json"], "application/json", typeof(object), auth,
-                operationId: "spec_operation", urlTemplate: "/items/{id}");
+                "GET",
+                "/items/7",
+                new Dictionary<string, object?>(),
+                new Dictionary<string, string>(),
+                null,
+                ["application/json"],
+                "application/json",
+                typeof(object),
+                auth,
+                operationId: "spec_operation",
+                urlTemplate: "/items/{id}"
+            );
         }
     }
 
@@ -200,7 +256,11 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         public List<Dictionary<string, string>> Sent { get; } = [];
 
         public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
-            string method, Uri url, Dictionary<string, string> headers, object? body)
+            string method,
+            Uri url,
+            Dictionary<string, string> headers,
+            object? body
+        )
         {
             throw new NotSupportedException();
         }
@@ -214,7 +274,8 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
             Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
             int? timeout,
             int? maxRetries,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken
+        )
         {
             Dictionary<string, string> current = headers;
             while (true)
@@ -233,7 +294,10 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     private static async global::System.Threading.Tasks.Task<ScriptedClient> CallThroughTheSdkAsync(
-        OpenTelemetryCallHook hook, IAuthenticator? auth = null, params int[] statuses)
+        OpenTelemetryCallHook hook,
+        IAuthenticator? auth = null,
+        params int[] statuses
+    )
     {
         var client = new ScriptedClient(statuses.Length == 0 ? [200] : statuses);
         try
@@ -247,7 +311,9 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         return client;
     }
 
-    [Fact(DisplayName = "the span is a child of the callers active span and the traceparent names it as parent")]
+    [Fact(
+        DisplayName = "the span is a child of the callers active span and the traceparent names it as parent"
+    )]
     [Trait("bhv", "telemetry006")]
     public async global::System.Threading.Tasks.Task TheSpanIsAChildOfTheCallersActiveSpanAndTheTraceparentNamesItAsParent()
     {
@@ -260,7 +326,8 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         Activity span = Assert.Single(_stopped);
         Assert.Equal(outer.Id, span.ParentId);
         Assert.Same(outer, Activity.Current);
-        string[] traceparents = client.Sent.Single()
+        string[] traceparents = client
+            .Sent.Single()
             .Where(h => h.Key.Equals("traceparent", StringComparison.OrdinalIgnoreCase))
             .Select(h => h.Value)
             .ToArray();
@@ -281,7 +348,9 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         Assert.Single(_measurements, m => m.Name == "http.client.request.count");
     }
 
-    [Fact(DisplayName = "the request count is incremented once per call with the same attributes as the span")]
+    [Fact(
+        DisplayName = "the request count is incremented once per call with the same attributes as the span"
+    )]
     [Trait("bhv", "telemetry008")]
     public void TheRequestCountIsIncrementedOncePerCallWithTheSameAttributesAsTheSpan()
     {
@@ -296,7 +365,9 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         Assert.Equal(TagsOf(Assert.Single(_stopped)), count.Tags);
     }
 
-    [Fact(DisplayName = "the duration histogram records one value in seconds per call with the spans attributes")]
+    [Fact(
+        DisplayName = "the duration histogram records one value in seconds per call with the spans attributes"
+    )]
     [Trait("bhv", "telemetry009")]
     public void TheDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpansAttributes()
     {
@@ -323,7 +394,9 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         Assert.Equal(1.5, (double)duration.Value);
     }
 
-    [Fact(DisplayName = "the instrumentation scope is named after the published package and carries the SDK version")]
+    [Fact(
+        DisplayName = "the instrumentation scope is named after the published package and carries the SDK version"
+    )]
     [Trait("bhv", "telemetry010")]
     public void TheInstrumentationScopeIsNamedAfterThePublishedPackageAndCarriesTheSDKVersion()
     {
@@ -334,11 +407,14 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         Activity span = Assert.Single(_stopped);
         Assert.Equal("PetstoreClient", span.Source.Name);
         Assert.Equal("2.4.1", span.Source.Version);
-        Assert.All(_measurements, m =>
-        {
-            Assert.Equal("PetstoreClient", m.Meter.Name);
-            Assert.Equal("2.4.1", m.Meter.Version);
-        });
+        Assert.All(
+            _measurements,
+            m =>
+            {
+                Assert.Equal("PetstoreClient", m.Meter.Name);
+                Assert.Equal("2.4.1", m.Meter.Version);
+            }
+        );
         Assert.NotEmpty(_measurements);
     }
 
@@ -347,21 +423,32 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     {
         public override IReadOnlyCollection<string> Fields { get; } = ["x-marker"];
 
-        public override void Inject(Activity? activity, object? carrier, PropagatorSetterCallback? setter) =>
-            setter?.Invoke(carrier, "x-marker", activity?.SpanId.ToString() ?? string.Empty);
+        public override void Inject(
+            Activity? activity,
+            object? carrier,
+            PropagatorSetterCallback? setter
+        ) => setter?.Invoke(carrier, "x-marker", activity?.SpanId.ToString() ?? string.Empty);
 
         public override void ExtractTraceIdAndState(
-            object? carrier, PropagatorGetterCallback? getter, out string? traceId, out string? traceState)
+            object? carrier,
+            PropagatorGetterCallback? getter,
+            out string? traceId,
+            out string? traceState
+        )
         {
             traceId = null;
             traceState = null;
         }
 
         public override IEnumerable<KeyValuePair<string, string?>>? ExtractBaggage(
-            object? carrier, PropagatorGetterCallback? getter) => null;
+            object? carrier,
+            PropagatorGetterCallback? getter
+        ) => null;
     }
 
-    [Fact(DisplayName = "a propagator handed to the adapter writes the trace headers instead of the global one")]
+    [Fact(
+        DisplayName = "a propagator handed to the adapter writes the trace headers instead of the global one"
+    )]
     [Trait("bhv", "telemetry040")]
     public void APropagatorHandedToTheAdapterWritesTheTraceHeadersInsteadOfTheGlobalOne()
     {
@@ -371,7 +458,12 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         Run(hook, new CallOutcome(200, NoHeaders, null, TimeSpan.Zero), headers);
 
         Assert.Equal(
-            new Dictionary<string, string> { ["x-marker"] = Assert.Single(_stopped).SpanId.ToString() }, headers);
+            new Dictionary<string, string>
+            {
+                ["x-marker"] = Assert.Single(_stopped).SpanId.ToString(),
+            },
+            headers
+        );
     }
 
     private sealed class RecordingMeterFactory : IMeterFactory
@@ -409,7 +501,9 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         Assert.NotEmpty(_measurements);
     }
 
-    [Fact(DisplayName = "with no provider configured the adapter does nothing and the call is unchanged")]
+    [Fact(
+        DisplayName = "with no provider configured the adapter does nothing and the call is unchanged"
+    )]
     [Trait("bhv", "telemetry012")]
     public async global::System.Threading.Tasks.Task WithNoProviderConfiguredTheAdapterDoesNothingAndTheCallIsUnchanged()
     {
@@ -421,7 +515,9 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         ScriptedClient client = await CallThroughTheSdkAsync(hook);
 
         Dictionary<string, string> sent = Assert.Single(client.Sent);
-        Assert.True(sent.Keys.Count(k => k.Equals("traceparent", StringComparison.OrdinalIgnoreCase)) <= 1);
+        Assert.True(
+            sent.Keys.Count(k => k.Equals("traceparent", StringComparison.OrdinalIgnoreCase)) <= 1
+        );
         Assert.Null(Activity.Current);
         Assert.Empty(_stopped);
         Assert.Empty(_measurements);
@@ -443,9 +539,15 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     private sealed class SecretAuthenticator : IAuthenticator
     {
         public string GetHost() => "";
-        public Dictionary<string, string> GetAuthHeaders() => new() { ["Authorization"] = "Bearer s3cret-header" };
-        public Dictionary<string, string> GetQueryParams() => new() { ["api_key"] = "s3cret-query" };
-        public Dictionary<string, string> GetCookieParams() => new() { ["session"] = "s3cret-cookie" };
+
+        public Dictionary<string, string> GetAuthHeaders() =>
+            new() { ["Authorization"] = "Bearer s3cret-header" };
+
+        public Dictionary<string, string> GetQueryParams() =>
+            new() { ["api_key"] = "s3cret-query" };
+
+        public Dictionary<string, string> GetCookieParams() =>
+            new() { ["session"] = "s3cret-cookie" };
     }
 
     [Fact(DisplayName = "no attribute carries a query string a header value or a credential")]
@@ -457,16 +559,28 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         _ = await CallThroughTheSdkAsync(hook, new SecretAuthenticator(), 404);
 
         var all = new List<string>();
-        all.AddRange(TagsOf(Assert.Single(_stopped)).Values.Select(v => Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture)!));
+        all.AddRange(
+            TagsOf(Assert.Single(_stopped))
+                .Values.Select(v =>
+                    Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture)!
+                )
+        );
         foreach (var measurement in _measurements)
         {
-            all.AddRange(measurement.Tags.Values.Select(v => Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture)!));
+            all.AddRange(
+                measurement.Tags.Values.Select(v =>
+                    Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture)!
+                )
+            );
         }
         Assert.NotEmpty(all);
-        Assert.All(all, value =>
-        {
-            Assert.DoesNotContain("s3cret", value, StringComparison.Ordinal);
-            Assert.DoesNotContain("?", value, StringComparison.Ordinal);
-        });
+        Assert.All(
+            all,
+            value =>
+            {
+                Assert.DoesNotContain("s3cret", value, StringComparison.Ordinal);
+                Assert.DoesNotContain("?", value, StringComparison.Ordinal);
+            }
+        );
     }
 }

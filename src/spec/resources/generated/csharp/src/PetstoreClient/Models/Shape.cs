@@ -22,33 +22,59 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
     /// </summary>
     internal sealed class ShapeConverter : JsonConverter<Shape>
     {
-        public override Shape? Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override Shape? Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            using global::System.Text.Json.JsonDocument doc = global::System.Text.Json.JsonDocument.ParseValue(ref reader);
+            using global::System.Text.Json.JsonDocument doc =
+                global::System.Text.Json.JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
-            if (doc.RootElement.TryGetProperty("shapeType", out global::System.Text.Json.JsonElement disc)
-                && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null)
+            if (
+                doc.RootElement.TryGetProperty(
+                    "shapeType",
+                    out global::System.Text.Json.JsonElement disc
+                )
+                && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null
+            )
             {
-                if (disc.ValueKind != global::System.Text.Json.JsonValueKind.String && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null)
+                if (
+                    disc.ValueKind != global::System.Text.Json.JsonValueKind.String
+                    && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null
+                )
                 {
                     throw new global::System.Text.Json.JsonException(
-                        $"Discriminator property 'shapeType' of Shape must be a string, got {disc.ValueKind}");
+                        $"Discriminator property 'shapeType' of Shape must be a string, got {disc.ValueKind}"
+                    );
                 }
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
                     "Circle" => global::PetstoreClient.DecodePath.Read<Circle>(raw, options),
                     "Square" => global::PetstoreClient.DecodePath.Read<Square>(raw, options),
-                        _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown discriminator value '{discValue}' for Shape")
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unknown discriminator value '{discValue}' for Shape"
+                    ),
                 };
             }
-            throw new global::System.Text.Json.JsonException("Missing discriminator property 'shapeType' in Shape");
+            throw new global::System.Text.Json.JsonException(
+                "Missing discriminator property 'shapeType' in Shape"
+            );
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Shape value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            Shape value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value, value.GetType(), options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value,
+                value.GetType(),
+                options
+            );
         }
     }
 
@@ -62,10 +88,7 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    protected Shape()
-    {
-
-    }
+    protected Shape() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -78,7 +101,6 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
     protected Shape(string shapeType)
     {
         this.ShapeType = shapeType;
-
     }
 
     [JsonRequired]
@@ -93,7 +115,7 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
 
     [JsonPropertyName("label")]
     public string? Label { get; init; }
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -104,7 +126,10 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
     {
         if (_shapeType is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("shapeType", "Required property 'shapeType' on Shape was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "shapeType",
+                "Required property 'shapeType' on Shape was null"
+            );
         }
     }
 
@@ -114,9 +139,11 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
     public virtual bool Equals(Shape? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.ShapeType, other.ShapeType)
-                    && EqualityComparer<string?>.Default.Equals(this.Label, other.Label));
+                    && EqualityComparer<string?>.Default.Equals(this.Label, other.Label)
+            );
     }
 
     public override int GetHashCode()
@@ -132,7 +159,8 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("ShapeType=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.ShapeType));
+        sb.Append("ShapeType=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ShapeType));
         sb.Append(", Label=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Label));
         sb.Append('}');
         return sb.ToString();

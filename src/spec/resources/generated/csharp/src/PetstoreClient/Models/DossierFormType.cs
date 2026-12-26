@@ -32,7 +32,11 @@ public enum DossierFormType
 /// </summary>
 internal sealed class DossierFormTypeConverter : JsonConverter<DossierFormType>
 {
-    public override DossierFormType Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override DossierFormType Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
@@ -40,18 +44,28 @@ internal sealed class DossierFormTypeConverter : JsonConverter<DossierFormType>
             "DOSSIER_FORM_TYPE_UNKNOWN" => DossierFormType.DOSSIERFORMTYPEUNKNOWN,
             "DOSSIER_FORM_TYPE_SHORT" => DossierFormType.DOSSIERFORMTYPESHORT,
             "DOSSIER_FORM_TYPE_LONG" => DossierFormType.DOSSIERFORMTYPELONG,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum DossierFormType")
+            _ => throw new JsonException($"Unexpected value '{value}' for enum DossierFormType"),
         };
     }
 
-    public override void Write(Utf8JsonWriter writer, DossierFormType value, JsonSerializerOptions options)
+    public override void Write(
+        Utf8JsonWriter writer,
+        DossierFormType value,
+        JsonSerializerOptions options
+    )
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-        {
-            DossierFormType.DOSSIERFORMTYPEUNKNOWN => "DOSSIER_FORM_TYPE_UNKNOWN",
-            DossierFormType.DOSSIERFORMTYPESHORT => "DOSSIER_FORM_TYPE_SHORT",
-            DossierFormType.DOSSIERFORMTYPELONG => "DOSSIER_FORM_TYPE_LONG",
-            _ => throw new JsonException($"Unexpected value '{value}' for enum DossierFormType")
-        }, options);
+        global::PetstoreClient.ObjectSerializer.WriteJson(
+            writer,
+            value switch
+            {
+                DossierFormType.DOSSIERFORMTYPEUNKNOWN => "DOSSIER_FORM_TYPE_UNKNOWN",
+                DossierFormType.DOSSIERFORMTYPESHORT => "DOSSIER_FORM_TYPE_SHORT",
+                DossierFormType.DOSSIERFORMTYPELONG => "DOSSIER_FORM_TYPE_LONG",
+                _ => throw new JsonException(
+                    $"Unexpected value '{value}' for enum DossierFormType"
+                ),
+            },
+            options
+        );
     }
 }

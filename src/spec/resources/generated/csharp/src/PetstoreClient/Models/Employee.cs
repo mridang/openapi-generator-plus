@@ -24,10 +24,7 @@ public record Employee : global::System.Text.Json.Serialization.IJsonOnDeseriali
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public Employee()
-    {
-
-    }
+    public Employee() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record Employee : global::System.Text.Json.Serialization.IJsonOnDeseriali
     public Employee(string name)
     {
         this.Name = name;
-
     }
 
     [JsonRequired]
@@ -55,7 +51,7 @@ public record Employee : global::System.Text.Json.Serialization.IJsonOnDeseriali
 
     [JsonPropertyName("department")]
     public Department? Department { get; init; }
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -66,7 +62,10 @@ public record Employee : global::System.Text.Json.Serialization.IJsonOnDeseriali
     {
         if (_name is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("name", "Required property 'name' on Employee was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "name",
+                "Required property 'name' on Employee was null"
+            );
         }
     }
 
@@ -76,9 +75,14 @@ public record Employee : global::System.Text.Json.Serialization.IJsonOnDeseriali
     public virtual bool Equals(Employee? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Name, other.Name)
-                    && EqualityComparer<Department?>.Default.Equals(this.Department, other.Department));
+                    && EqualityComparer<Department?>.Default.Equals(
+                        this.Department,
+                        other.Department
+                    )
+            );
     }
 
     public override int GetHashCode()
@@ -95,7 +99,8 @@ public record Employee : global::System.Text.Json.Serialization.IJsonOnDeseriali
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Name=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Name));
-        sb.Append(", Department=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Department));
+        sb.Append(", Department=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Department));
         sb.Append('}');
         return sb.ToString();
     }

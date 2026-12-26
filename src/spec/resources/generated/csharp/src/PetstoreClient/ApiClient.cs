@@ -151,7 +151,8 @@ public interface IApiClient : IDisposable
         int? timeout,
         int? maxRetries,
         CancellationToken cancellationToken
-    ) => SendRequestAsync(method, url, headers, body, noRedirect, refreshHeaders, cancellationToken);
+    ) =>
+        SendRequestAsync(method, url, headers, body, noRedirect, refreshHeaders, cancellationToken);
 
     /// <summary>
     /// Send an HTTP request like the nine-argument overload, and leave the
@@ -186,17 +187,18 @@ public interface IApiClient : IDisposable
         int? timeout,
         int? maxRetries,
         CancellationToken cancellationToken
-    ) => SendRequestAsync(
-        method,
-        url,
-        headers,
-        body,
-        noRedirect,
-        refreshHeaders,
-        timeout,
-        maxRetries,
-        cancellationToken
-    );
+    ) =>
+        SendRequestAsync(
+            method,
+            url,
+            headers,
+            body,
+            noRedirect,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            cancellationToken
+        );
 
     /// <summary>
     /// Send an HTTP request like the nine-argument overload, and report each retry to
@@ -226,17 +228,18 @@ public interface IApiClient : IDisposable
         int? maxRetries,
         Action<RetryInfo>? onRetry,
         CancellationToken cancellationToken
-    ) => SendRequestAsync(
-        method,
-        url,
-        headers,
-        body,
-        noRedirect,
-        refreshHeaders,
-        timeout,
-        maxRetries,
-        cancellationToken
-    );
+    ) =>
+        SendRequestAsync(
+            method,
+            url,
+            headers,
+            body,
+            noRedirect,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            cancellationToken
+        );
 
     /// <summary>
     /// Send an HTTP request like the ten-argument overload with <paramref name="onRetry"/>, leave the
@@ -284,18 +287,19 @@ public interface IApiClient : IDisposable
         Func<object?>? plainBody,
         Func<RetryInfo, bool, bool>? shouldRetry,
         CancellationToken cancellationToken
-    ) => SendRequestAsync(
-        method,
-        url,
-        headers,
-        body,
-        noRedirect,
-        refreshHeaders,
-        timeout,
-        maxRetries,
-        onRetry,
-        cancellationToken
-    );
+    ) =>
+        SendRequestAsync(
+            method,
+            url,
+            headers,
+            body,
+            noRedirect,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            onRetry,
+            cancellationToken
+        );
 
     /// <summary>
     /// Send an HTTP request and return as soon as the response headers are
@@ -342,7 +346,9 @@ public interface IApiClient : IDisposable
             new NotSupportedException(
                 GetType().FullName
                     + " cannot stream: it does not implement SendStreamingAsync, so an operation"
-                    + " that returns a stream cannot be called through it"));
+                    + " that returns a stream cannot be called through it"
+            )
+        );
     }
 
     /// <summary>
@@ -373,17 +379,18 @@ public interface IApiClient : IDisposable
         int? idleTimeout,
         Action<RetryInfo>? onRetry,
         CancellationToken cancellationToken
-    ) => SendStreamingAsync(
-        method,
-        url,
-        headers,
-        body,
-        refreshHeaders,
-        timeout,
-        maxRetries,
-        idleTimeout,
-        cancellationToken
-    );
+    ) =>
+        SendStreamingAsync(
+            method,
+            url,
+            headers,
+            body,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            idleTimeout,
+            cancellationToken
+        );
 
     /// <summary>
     /// Send a streaming request like the ten-argument overload, leave the default headers of the
@@ -424,18 +431,19 @@ public interface IApiClient : IDisposable
         Func<object?>? plainBody,
         Func<RetryInfo, bool, bool>? shouldRetry,
         CancellationToken cancellationToken
-    ) => SendStreamingAsync(
-        method,
-        url,
-        headers,
-        body,
-        refreshHeaders,
-        timeout,
-        maxRetries,
-        idleTimeout,
-        onRetry,
-        cancellationToken
-    );
+    ) =>
+        SendStreamingAsync(
+            method,
+            url,
+            headers,
+            body,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            idleTimeout,
+            onRetry,
+            cancellationToken
+        );
 
     /// <summary>
     /// The header an operation call puts its generated idempotency key in, or <c>null</c> for no

@@ -12,7 +12,9 @@ using System.Text.Json.Serialization;
 
 namespace PetstoreClient.Models;
 
-public record EpisodeEntry : CatalogEntry, global::System.Text.Json.Serialization.IJsonOnDeserialized
+public record EpisodeEntry
+    : CatalogEntry,
+        global::System.Text.Json.Serialization.IJsonOnDeserialized
 {
     /// <summary>
     /// Parameterless constructor used by System.Text.Json. Required members are
@@ -24,10 +26,7 @@ public record EpisodeEntry : CatalogEntry, global::System.Text.Json.Serializatio
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public EpisodeEntry()
-    {
-
-    }
+    public EpisodeEntry() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +39,6 @@ public record EpisodeEntry : CatalogEntry, global::System.Text.Json.Serializatio
     public EpisodeEntry(string legacyCode)
     {
         this.LegacyCode = legacyCode;
-
     }
 
     [JsonConverter(typeof(TypeEnumConverter))]
@@ -56,23 +54,39 @@ public record EpisodeEntry : CatalogEntry, global::System.Text.Json.Serializatio
     /// </summary>
     internal sealed class TypeEnumConverter : JsonConverter<TypeEnum>
     {
-        public override TypeEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override TypeEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "episode" => TypeEnum.Episode,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum TypeEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum TypeEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, TypeEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            TypeEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                TypeEnum.Episode => "episode",
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum TypeEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    TypeEnum.Episode => "episode",
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum TypeEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -90,7 +104,7 @@ public record EpisodeEntry : CatalogEntry, global::System.Text.Json.Serializatio
 
     [JsonPropertyName("type")]
     public TypeEnum Type { get; init; } = TypeEnum.Episode;
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -101,7 +115,10 @@ public record EpisodeEntry : CatalogEntry, global::System.Text.Json.Serializatio
     {
         if (_legacyCode is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("legacyCode", "Required property 'legacyCode' on EpisodeEntry was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "legacyCode",
+                "Required property 'legacyCode' on EpisodeEntry was null"
+            );
         }
     }
 
@@ -111,9 +128,11 @@ public record EpisodeEntry : CatalogEntry, global::System.Text.Json.Serializatio
     public virtual bool Equals(EpisodeEntry? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.LegacyCode, other.LegacyCode)
-                    && EqualityComparer<TypeEnum>.Default.Equals(this.Type, other.Type));
+                    && EqualityComparer<TypeEnum>.Default.Equals(this.Type, other.Type)
+            );
     }
 
     public override int GetHashCode()
@@ -129,7 +148,8 @@ public record EpisodeEntry : CatalogEntry, global::System.Text.Json.Serializatio
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("LegacyCode=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.LegacyCode));
+        sb.Append("LegacyCode=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.LegacyCode));
         sb.Append(", Type=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Type));
         sb.Append('}');
         return sb.ToString();

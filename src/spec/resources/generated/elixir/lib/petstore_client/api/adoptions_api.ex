@@ -828,7 +828,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
         call
         |> Keyword.put(:operation, {"findPetsByStatus", "/pet/findByStatus"})
         |> Keyword.put(:metadata, @find_pets_by_status_metadata),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid status value"}
+      }
     })
   end
 
@@ -1171,7 +1173,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
         call
         |> Keyword.put(:operation, {"getAdoption", "/adoptions/{adoptionId}"})
         |> Keyword.put(:metadata, @get_adoption_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Adoption not found"}
+      }
     })
   end
 
@@ -1465,7 +1469,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
         call
         |> Keyword.put(:operation, {"uploadAdoptionContract", "/adoptions/{adoptionId}/contract"})
         |> Keyword.put(:metadata, @upload_adoption_contract_metadata),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Adoption not found"}
+      }
     })
   end
 

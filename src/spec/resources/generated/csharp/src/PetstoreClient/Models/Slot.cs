@@ -14,16 +14,17 @@ namespace PetstoreClient.Models;
 
 public record Slot
 {
-    
     [JsonPropertyName("choice")]
     public SlotChoice2? Choice { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Slot? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<SlotChoice2?>.Default.Equals(this.Choice, other.Choice));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<SlotChoice2?>.Default.Equals(this.Choice, other.Choice)
+            );
     }
 
     public override int GetHashCode()

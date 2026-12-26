@@ -24,10 +24,7 @@ public record LabelMatch : global::System.Text.Json.Serialization.IJsonOnDeseria
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public LabelMatch()
-    {
-
-    }
+    public LabelMatch() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record LabelMatch : global::System.Text.Json.Serialization.IJsonOnDeseria
     public LabelMatch(string label)
     {
         this.Label = label;
-
     }
 
     [JsonRequired]
@@ -52,7 +48,7 @@ public record LabelMatch : global::System.Text.Json.Serialization.IJsonOnDeseria
     }
 
     private readonly string _label = null!;
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -63,7 +59,10 @@ public record LabelMatch : global::System.Text.Json.Serialization.IJsonOnDeseria
     {
         if (_label is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("label", "Required property 'label' on LabelMatch was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "label",
+                "Required property 'label' on LabelMatch was null"
+            );
         }
     }
 
@@ -73,8 +72,10 @@ public record LabelMatch : global::System.Text.Json.Serialization.IJsonOnDeseria
     public virtual bool Equals(LabelMatch? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<string>.Default.Equals(this.Label, other.Label));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<string>.Default.Equals(this.Label, other.Label)
+            );
     }
 
     public override int GetHashCode()

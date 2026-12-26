@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record DossierStep
 {
-    
     [JsonConverter(typeof(EffectEnumConverter))]
     public enum EffectEnum
     {
@@ -30,25 +29,41 @@ public record DossierStep
     /// </summary>
     internal sealed class EffectEnumConverter : JsonConverter<EffectEnum>
     {
-        public override EffectEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override EffectEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "attach" => EffectEnum.Attach,
                 "detach" => EffectEnum.Detach,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum EffectEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum EffectEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, EffectEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            EffectEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                EffectEnum.Attach => "attach",
-                EffectEnum.Detach => "detach",
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum EffectEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    EffectEnum.Attach => "attach",
+                    EffectEnum.Detach => "detach",
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum EffectEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -84,21 +99,29 @@ public record DossierStep
 
     [JsonPropertyName("tag")]
     public DossierTag? Tag { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(DossierStep? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Outputs, other.Outputs)
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    this.Outputs,
+                    other.Outputs
+                )
                     && EqualityComparer<DossierStepGate?>.Default.Equals(this.Gate, other.Gate)
                     && EqualityComparer<EffectEnum?>.Default.Equals(this.Effect, other.Effect)
                     && EqualityComparer<DossierStepKind?>.Default.Equals(this.Kind, other.Kind)
                     && EqualityComparer<DossierVerdict?>.Default.Equals(this.Verdict, other.Verdict)
                     && EqualityComparer<DossierStepKind?>.Default.Equals(this.Phase, other.Phase)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Labels, other.Labels)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Labels,
+                        other.Labels
+                    )
                     && EqualityComparer<DossierMode?>.Default.Equals(this.Mode, other.Mode)
-                    && EqualityComparer<DossierTag?>.Default.Equals(this.Tag, other.Tag));
+                    && EqualityComparer<DossierTag?>.Default.Equals(this.Tag, other.Tag)
+            );
     }
 
     public override int GetHashCode()
@@ -121,13 +144,17 @@ public record DossierStep
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Outputs=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Outputs));
+        sb.Append("Outputs=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Outputs));
         sb.Append(", Gate=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Gate));
-        sb.Append(", Effect=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Effect));
+        sb.Append(", Effect=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Effect));
         sb.Append(", Kind=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Kind));
-        sb.Append(", Verdict=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Verdict));
+        sb.Append(", Verdict=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Verdict));
         sb.Append(", Phase=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Phase));
-        sb.Append(", Labels=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Labels));
+        sb.Append(", Labels=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Labels));
         sb.Append(", Mode=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Mode));
         sb.Append(", Tag=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tag));
         sb.Append('}');

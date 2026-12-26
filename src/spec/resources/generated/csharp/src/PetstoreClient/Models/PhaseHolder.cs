@@ -14,16 +14,17 @@ namespace PetstoreClient.Models;
 
 public record PhaseHolder
 {
-    
     [JsonPropertyName("phase")]
     public Phase2? Phase { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PhaseHolder? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<Phase2?>.Default.Equals(this.Phase, other.Phase));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<Phase2?>.Default.Equals(this.Phase, other.Phase)
+            );
     }
 
     public override int GetHashCode()

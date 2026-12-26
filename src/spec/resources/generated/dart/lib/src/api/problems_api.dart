@@ -365,8 +365,10 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
-        errorSchemas: const {
-          'default': UnexpectedFailureException.fromErrorResponse,
+        errorSchemas: {
+          'default': UnexpectedFailureException.describedFactory(
+            'Any other failure',
+          ),
         },
       ),
     );
@@ -515,7 +517,11 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
-        errorSchemas: const {'404': MemberNotFoundException.fromErrorResponse},
+        errorSchemas: {
+          '404': MemberNotFoundException.describedFactory(
+            'The member does not exist',
+          ),
+        },
       ),
     );
   }
@@ -666,7 +672,11 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
-        errorSchemas: const {'404': ProjectNotFoundException.fromErrorResponse},
+        errorSchemas: {
+          '404': ProjectNotFoundException.describedFactory(
+            'The project does not exist',
+          ),
+        },
       ),
     );
   }
@@ -814,7 +824,11 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
-        errorSchemas: const {'4XX': RejectedRequestException.fromErrorResponse},
+        errorSchemas: {
+          '4XX': RejectedRequestException.describedFactory(
+            'The request was rejected',
+          ),
+        },
       ),
     );
   }
@@ -968,7 +982,11 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
-        errorSchemas: const {'5XX': UpstreamFailureException.fromErrorResponse},
+        errorSchemas: {
+          '5XX': UpstreamFailureException.describedFactory(
+            'The upstream failed',
+          ),
+        },
       ),
     );
   }
@@ -1118,9 +1136,13 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
-        errorSchemas: const {
-          '409': StateConflictException.fromErrorResponse,
-          '423': StateConflictException.fromErrorResponse,
+        errorSchemas: {
+          '409': StateConflictException.describedFactory(
+            'The lock is in a conflicting state',
+          ),
+          '423': StateConflictException.describedFactory(
+            'The lock is held elsewhere',
+          ),
         },
       ),
     );

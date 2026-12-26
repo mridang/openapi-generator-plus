@@ -399,7 +399,9 @@ class ProblemsApi(BaseApi):
             metadata=self._get_fallback_operation,
             request_options=options,
             error_schemas={
-                "default": _errors.UnexpectedFailureException.from_error_response,
+                "default": _errors.UnexpectedFailureException._described_factory(
+                    "Any other failure"
+                ),
             },
         )
 
@@ -547,7 +549,9 @@ class ProblemsApi(BaseApi):
             metadata=self._get_member_operation,
             request_options=options,
             error_schemas={
-                "404": _errors.MemberNotFoundException.from_error_response,
+                "404": _errors.MemberNotFoundException._described_factory(
+                    "The member does not exist"
+                ),
             },
         )
 
@@ -695,7 +699,9 @@ class ProblemsApi(BaseApi):
             metadata=self._get_project_operation,
             request_options=options,
             error_schemas={
-                "404": _errors.ProjectNotFoundException.from_error_response,
+                "404": _errors.ProjectNotFoundException._described_factory(
+                    "The project does not exist"
+                ),
             },
         )
 
@@ -843,7 +849,9 @@ class ProblemsApi(BaseApi):
             metadata=self._get_range_operation,
             request_options=options,
             error_schemas={
-                "4XX": _errors.RejectedRequestException.from_error_response,
+                "4XX": _errors.RejectedRequestException._described_factory(
+                    "The request was rejected"
+                ),
             },
         )
 
@@ -991,7 +999,9 @@ class ProblemsApi(BaseApi):
             metadata=self._get_upstream_operation,
             request_options=options,
             error_schemas={
-                "5XX": _errors.UpstreamFailureException.from_error_response,
+                "5XX": _errors.UpstreamFailureException._described_factory(
+                    "The upstream failed"
+                ),
             },
         )
 
@@ -1141,8 +1151,12 @@ class ProblemsApi(BaseApi):
             metadata=self._take_lock_operation,
             request_options=options,
             error_schemas={
-                "409": _errors.StateConflictException.from_error_response,
-                "423": _errors.StateConflictException.from_error_response,
+                "409": _errors.StateConflictException._described_factory(
+                    "The lock is in a conflicting state"
+                ),
+                "423": _errors.StateConflictException._described_factory(
+                    "The lock is held elsewhere"
+                ),
             },
         )
 

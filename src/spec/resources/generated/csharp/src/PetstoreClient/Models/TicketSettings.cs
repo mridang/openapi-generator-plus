@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record TicketSettings
 {
-    
     [JsonPropertyName("options")]
     public SubmitTicketOptionsModel? Options { get; init; }
 
@@ -26,16 +25,24 @@ public record TicketSettings
 
     [JsonPropertyName("proof")]
     public TicketProof? Proof { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(TicketSettings? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<SubmitTicketOptionsModel?>.Default.Equals(this.Options, other.Options)
-                    && EqualityComparer<GetStagingPetInfoServerModel?>.Default.Equals(this.Server, other.Server)
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<SubmitTicketOptionsModel?>.Default.Equals(
+                    this.Options,
+                    other.Options
+                )
+                    && EqualityComparer<GetStagingPetInfoServerModel?>.Default.Equals(
+                        this.Server,
+                        other.Server
+                    )
                     && EqualityComparer<TicketSettingsPace?>.Default.Equals(this.Pace, other.Pace)
-                    && EqualityComparer<TicketProof?>.Default.Equals(this.Proof, other.Proof));
+                    && EqualityComparer<TicketProof?>.Default.Equals(this.Proof, other.Proof)
+            );
     }
 
     public override int GetHashCode()
@@ -53,8 +60,10 @@ public record TicketSettings
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Options=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Options));
-        sb.Append(", Server=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Server));
+        sb.Append("Options=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Options));
+        sb.Append(", Server=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Server));
         sb.Append(", Pace=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Pace));
         sb.Append(", Proof=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Proof));
         sb.Append('}');

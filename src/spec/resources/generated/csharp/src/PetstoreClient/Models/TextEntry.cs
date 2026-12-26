@@ -24,10 +24,7 @@ public record TextEntry : global::System.Text.Json.Serialization.IJsonOnDeserial
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public TextEntry()
-    {
-
-    }
+    public TextEntry() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -41,7 +38,6 @@ public record TextEntry : global::System.Text.Json.Serialization.IJsonOnDeserial
     {
         this.Type = type;
         this.Text = text;
-
     }
 
     [JsonConverter(typeof(TypeEnumConverter))]
@@ -57,23 +53,39 @@ public record TextEntry : global::System.Text.Json.Serialization.IJsonOnDeserial
     /// </summary>
     internal sealed class TypeEnumConverter : JsonConverter<TypeEnum>
     {
-        public override TypeEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        public override TypeEnum Read(
+            ref global::System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "entry" => TypeEnum.Entry,
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum TypeEnum")
+                _ => throw new global::System.Text.Json.JsonException(
+                    $"Unexpected value '{value}' for enum TypeEnum"
+                ),
             };
         }
 
-        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, TypeEnum value, global::System.Text.Json.JsonSerializerOptions options)
+        public override void Write(
+            global::System.Text.Json.Utf8JsonWriter writer,
+            TypeEnum value,
+            global::System.Text.Json.JsonSerializerOptions options
+        )
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
-            {
-                TypeEnum.Entry => "entry",
-                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum TypeEnum")
-            }, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value switch
+                {
+                    TypeEnum.Entry => "entry",
+                    _ => throw new global::System.Text.Json.JsonException(
+                        $"Unexpected value '{value}' for enum TypeEnum"
+                    ),
+                },
+                options
+            );
         }
     }
 
@@ -90,7 +102,7 @@ public record TextEntry : global::System.Text.Json.Serialization.IJsonOnDeserial
     }
 
     private readonly string _text = null!;
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -101,7 +113,10 @@ public record TextEntry : global::System.Text.Json.Serialization.IJsonOnDeserial
     {
         if (_text is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("text", "Required property 'text' on TextEntry was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "text",
+                "Required property 'text' on TextEntry was null"
+            );
         }
     }
 
@@ -111,9 +126,11 @@ public record TextEntry : global::System.Text.Json.Serialization.IJsonOnDeserial
     public virtual bool Equals(TextEntry? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<TypeEnum>.Default.Equals(this.Type, other.Type)
-                    && EqualityComparer<string>.Default.Equals(this.Text, other.Text));
+                    && EqualityComparer<string>.Default.Equals(this.Text, other.Text)
+            );
     }
 
     public override int GetHashCode()

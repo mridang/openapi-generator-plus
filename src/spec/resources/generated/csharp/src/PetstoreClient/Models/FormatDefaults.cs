@@ -14,29 +14,36 @@ namespace PetstoreClient.Models;
 
 public record FormatDefaults
 {
-    
     [JsonPropertyName("identifier")]
-    public Guid? Identifier { get; init; } = global::System.Guid.Parse("3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f");
+    public Guid? Identifier { get; init; } =
+        global::System.Guid.Parse("3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f");
 
     [JsonPropertyName("homepage")]
     public Uri? Homepage { get; init; } = new global::System.Uri("https://example.com/start");
 
     [JsonPropertyName("alarm")]
-    public TimeOnly? Alarm { get; init; } = global::System.TimeOnly.Parse("08:30:15", global::System.Globalization.CultureInfo.InvariantCulture);
+    public TimeOnly? Alarm { get; init; } =
+        global::System.TimeOnly.Parse(
+            "08:30:15",
+            global::System.Globalization.CultureInfo.InvariantCulture
+        );
 
     [JsonPropertyName("interval")]
-    public TimeSpan? Interval { get; init; } = global::System.TimeSpan.FromTicks(5400000000000L / 100);
+    public TimeSpan? Interval { get; init; } =
+        global::System.TimeSpan.FromTicks(5400000000000L / 100);
 
     [JsonPropertyName("token")]
     public byte[]? Token { get; init; } = global::System.Convert.FromBase64String("aGVsbG8=");
 
     [JsonConverter(typeof(Ipv4AddressConverter))]
     [JsonPropertyName("gateway")]
-    public System.Net.IPAddress? Gateway { get; init; } = global::System.Net.IPAddress.Parse("192.0.2.1");
+    public System.Net.IPAddress? Gateway { get; init; } =
+        global::System.Net.IPAddress.Parse("192.0.2.1");
 
     [JsonConverter(typeof(Ipv6AddressConverter))]
     [JsonPropertyName("relay")]
-    public System.Net.IPAddress? Relay { get; init; } = global::System.Net.IPAddress.Parse("2001:db8::1");
+    public System.Net.IPAddress? Relay { get; init; } =
+        global::System.Net.IPAddress.Parse("2001:db8::1");
 
     [JsonPropertyName("fee")]
     public decimal? Fee { get; init; } = 12.5m;
@@ -46,27 +53,49 @@ public record FormatDefaults
     public decimal? Total { get; init; } = 7.25m;
 
     [JsonPropertyName("createdOn")]
-    public DateOnly? CreatedOn { get; init; } = global::System.DateOnly.Parse("2024-01-02", global::System.Globalization.CultureInfo.InvariantCulture);
+    public DateOnly? CreatedOn { get; init; } =
+        global::System.DateOnly.Parse(
+            "2024-01-02",
+            global::System.Globalization.CultureInfo.InvariantCulture
+        );
 
     [JsonPropertyName("createdAt")]
-    public DateTimeOffset? CreatedAt { get; init; } = global::System.DateTimeOffset.Parse("2024-01-02T03:04:05Z", global::System.Globalization.CultureInfo.InvariantCulture);
-    
+    public DateTimeOffset? CreatedAt { get; init; } =
+        global::System.DateTimeOffset.Parse(
+            "2024-01-02T03:04:05Z",
+            global::System.Globalization.CultureInfo.InvariantCulture
+        );
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(FormatDefaults? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || EqualityComparer<Guid?>.Default.Equals(this.Identifier, other.Identifier)
                     && EqualityComparer<Uri?>.Default.Equals(this.Homepage, other.Homepage)
                     && EqualityComparer<TimeOnly?>.Default.Equals(this.Alarm, other.Alarm)
                     && EqualityComparer<TimeSpan?>.Default.Equals(this.Interval, other.Interval)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Token, other.Token)
-                    && EqualityComparer<System.Net.IPAddress?>.Default.Equals(this.Gateway, other.Gateway)
-                    && EqualityComparer<System.Net.IPAddress?>.Default.Equals(this.Relay, other.Relay)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Token,
+                        other.Token
+                    )
+                    && EqualityComparer<System.Net.IPAddress?>.Default.Equals(
+                        this.Gateway,
+                        other.Gateway
+                    )
+                    && EqualityComparer<System.Net.IPAddress?>.Default.Equals(
+                        this.Relay,
+                        other.Relay
+                    )
                     && EqualityComparer<decimal?>.Default.Equals(this.Fee, other.Fee)
                     && EqualityComparer<decimal?>.Default.Equals(this.Total, other.Total)
                     && EqualityComparer<DateOnly?>.Default.Equals(this.CreatedOn, other.CreatedOn)
-                    && EqualityComparer<DateTimeOffset?>.Default.Equals(this.CreatedAt, other.CreatedAt));
+                    && EqualityComparer<DateTimeOffset?>.Default.Equals(
+                        this.CreatedAt,
+                        other.CreatedAt
+                    )
+            );
     }
 
     public override int GetHashCode()
@@ -91,17 +120,23 @@ public record FormatDefaults
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Identifier=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Identifier));
-        sb.Append(", Homepage=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Homepage));
+        sb.Append("Identifier=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Identifier));
+        sb.Append(", Homepage=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Homepage));
         sb.Append(", Alarm=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Alarm));
-        sb.Append(", Interval=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Interval));
+        sb.Append(", Interval=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Interval));
         sb.Append(", Token=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Token));
-        sb.Append(", Gateway=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Gateway));
+        sb.Append(", Gateway=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Gateway));
         sb.Append(", Relay=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Relay));
         sb.Append(", Fee=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Fee));
         sb.Append(", Total=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Total));
-        sb.Append(", CreatedOn=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.CreatedOn));
-        sb.Append(", CreatedAt=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.CreatedAt));
+        sb.Append(", CreatedOn=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.CreatedOn));
+        sb.Append(", CreatedAt=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.CreatedAt));
         sb.Append('}');
         return sb.ToString();
     }

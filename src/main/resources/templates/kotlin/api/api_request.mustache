@@ -33,9 +33,7 @@
 {{#vendorExtensions.kt.typedErrors}}
                 errorSchemas = mapOf(
 {{#vendorExtensions.kt.errorSchemas}}
-                    "{{{status}}}" to {{{invokerPackage}}}.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                        {{{invokerPackage}}}.errors.{{{schemaClassName}}}.fromErrorResponse(method, requestPath, status, headers, body)
-                    }{{separator}}
+                    "{{{status}}}" to {{{invokerPackage}}}.errors.{{{builderClassName}}}.describedFactory({{{descriptionLiteral}}}){{separator}}
 {{/vendorExtensions.kt.errorSchemas}}
                 ),
 {{/vendorExtensions.kt.typedErrors}}

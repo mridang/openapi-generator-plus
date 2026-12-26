@@ -14,7 +14,6 @@ namespace PetstoreClient.Models;
 
 public record Audit
 {
-    
     [JsonPropertyName("tags")]
     public List<string>? Tags { get; init; }
 
@@ -26,15 +25,17 @@ public record Audit
     /// </summary>
     [JsonPropertyName("payload")]
     public string? Payload { get; init; }
-    
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Audit? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
+            && (
+                ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Tags, other.Tags)
                     && EqualityComparer<int?>.Default.Equals(this.Score, other.Score)
-                    && EqualityComparer<string?>.Default.Equals(this.Payload, other.Payload));
+                    && EqualityComparer<string?>.Default.Equals(this.Payload, other.Payload)
+            );
     }
 
     public override int GetHashCode()
@@ -53,7 +54,8 @@ public record Audit
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Tags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tags));
         sb.Append(", Score=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Score));
-        sb.Append(", Payload=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Payload));
+        sb.Append(", Payload=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Payload));
         sb.Append('}');
         return sb.ToString();
     }

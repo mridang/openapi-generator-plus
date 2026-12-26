@@ -24,10 +24,7 @@ public record LabelNot : global::System.Text.Json.Serialization.IJsonOnDeseriali
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public LabelNot()
-    {
-
-    }
+    public LabelNot() { }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,7 +37,6 @@ public record LabelNot : global::System.Text.Json.Serialization.IJsonOnDeseriali
     public LabelNot(LabelFilter not)
     {
         this.Not = not;
-
     }
 
     [JsonRequired]
@@ -52,7 +48,7 @@ public record LabelNot : global::System.Text.Json.Serialization.IJsonOnDeseriali
     }
 
     private readonly LabelFilter _not = null!;
-    
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -63,7 +59,10 @@ public record LabelNot : global::System.Text.Json.Serialization.IJsonOnDeseriali
     {
         if (_not is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse("not", "Required property 'not' on LabelNot was null");
+            throw global::PetstoreClient.DecodePath.Refuse(
+                "not",
+                "Required property 'not' on LabelNot was null"
+            );
         }
     }
 
@@ -73,8 +72,10 @@ public record LabelNot : global::System.Text.Json.Serialization.IJsonOnDeseriali
     public virtual bool Equals(LabelNot? other)
     {
         return other is not null
-            && (ReferenceEquals(this, other)
-                || EqualityComparer<LabelFilter>.Default.Equals(this.Not, other.Not));
+            && (
+                ReferenceEquals(this, other)
+                || EqualityComparer<LabelFilter>.Default.Equals(this.Not, other.Not)
+            );
     }
 
     public override int GetHashCode()

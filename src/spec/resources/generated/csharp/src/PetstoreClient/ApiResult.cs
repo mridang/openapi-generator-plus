@@ -36,12 +36,8 @@ public interface IApiResult
 /// raw body, and headers. Returned by <c>WithHttpInfoAsync</c> methods.
 /// </summary>
 /// <typeparam name="T">The type of the deserialized response data.</typeparam>
-public class ApiResult<T>(
-    int statusCode,
-    T? data,
-    string rawBody,
-    ResponseHeaders headers
-) : IApiResult
+public class ApiResult<T>(int statusCode, T? data, string rawBody, ResponseHeaders headers)
+    : IApiResult
 {
     /// <summary>The HTTP status code.</summary>
     public int StatusCode { get; } = statusCode;
@@ -53,7 +49,8 @@ public class ApiResult<T>(
     public string RawBody { get; } = rawBody;
 
     /// <summary>The response headers (unmodifiable), with every repeated line kept.</summary>
-    public ResponseHeaders Headers { get; } = headers ?? throw new ArgumentNullException(nameof(headers));
+    public ResponseHeaders Headers { get; } =
+        headers ?? throw new ArgumentNullException(nameof(headers));
 
     /// <inheritdoc/>
     object? IApiResult.Data => Data;

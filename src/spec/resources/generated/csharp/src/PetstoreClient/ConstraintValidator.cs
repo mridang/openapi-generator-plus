@@ -27,7 +27,9 @@ namespace PetstoreClient;
 internal static class ConstraintValidator
 {
     /* The compiled patterns by their text; null when the .NET engine cannot compile one. */
-    private static readonly ConcurrentDictionary<string, Regex?> Patterns = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, Regex?> Patterns = new(
+        StringComparer.Ordinal
+    );
 
     /// <summary>Check a request body.</summary>
     /// <param name="body">The request body.</param>
@@ -55,52 +57,87 @@ internal static class ConstraintValidator
         {
             return;
         }
-        if (value is global::PetstoreClient.Models.Allowance allowanceModel && value.GetType() == typeof(global::PetstoreClient.Models.Allowance))
+        if (
+            value is global::PetstoreClient.Models.Allowance allowanceModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.Allowance)
+        )
         {
             ValidateAllowance(allowanceModel, prefix);
             return;
         }
-        if (value is global::PetstoreClient.Models.AllowanceBadge allowanceBadgeModel && value.GetType() == typeof(global::PetstoreClient.Models.AllowanceBadge))
+        if (
+            value is global::PetstoreClient.Models.AllowanceBadge allowanceBadgeModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.AllowanceBadge)
+        )
         {
             ValidateAllowanceBadge(allowanceBadgeModel, prefix);
             return;
         }
-        if (value is global::PetstoreClient.Models.AllowanceTier allowanceTierModel && value.GetType() == typeof(global::PetstoreClient.Models.AllowanceTier))
+        if (
+            value is global::PetstoreClient.Models.AllowanceTier allowanceTierModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.AllowanceTier)
+        )
         {
             ValidateAllowanceTier(allowanceTierModel, prefix);
             return;
         }
-        if (value is global::PetstoreClient.Models.Memo memoModel && value.GetType() == typeof(global::PetstoreClient.Models.Memo))
+        if (
+            value is global::PetstoreClient.Models.Memo memoModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.Memo)
+        )
         {
             ValidateMemo(memoModel, prefix);
             return;
         }
-        if (value is global::PetstoreClient.Models.Order orderModel && value.GetType() == typeof(global::PetstoreClient.Models.Order))
+        if (
+            value is global::PetstoreClient.Models.Order orderModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.Order)
+        )
         {
             ValidateOrder(orderModel, prefix);
             return;
         }
-        if (value is global::PetstoreClient.Models.Pet petModel && value.GetType() == typeof(global::PetstoreClient.Models.Pet))
+        if (
+            value is global::PetstoreClient.Models.Pet petModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.Pet)
+        )
         {
             ValidatePet(petModel, prefix);
             return;
         }
-        if (value is global::PetstoreClient.Models.PetProfileUpdate petProfileUpdateModel && value.GetType() == typeof(global::PetstoreClient.Models.PetProfileUpdate))
+        if (
+            value is global::PetstoreClient.Models.PetProfileUpdate petProfileUpdateModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.PetProfileUpdate)
+        )
         {
             ValidatePetProfileUpdate(petProfileUpdateModel, prefix);
             return;
         }
-        if (value is global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsModel && value.GetType() == typeof(global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields))
+        if (
+            value
+                is global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsModel
+            && value.GetType()
+                == typeof(global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)
+        )
         {
-            ValidatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsModel, prefix);
+            ValidatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
+                petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsModel,
+                prefix
+            );
             return;
         }
-        if (value is global::PetstoreClient.Models.PetWithOwner petWithOwnerModel && value.GetType() == typeof(global::PetstoreClient.Models.PetWithOwner))
+        if (
+            value is global::PetstoreClient.Models.PetWithOwner petWithOwnerModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.PetWithOwner)
+        )
         {
             ValidatePetWithOwner(petWithOwnerModel, prefix);
             return;
         }
-        if (value is global::PetstoreClient.Models.Quota quotaModel && value.GetType() == typeof(global::PetstoreClient.Models.Quota))
+        if (
+            value is global::PetstoreClient.Models.Quota quotaModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.Quota)
+        )
         {
             ValidateQuota(quotaModel, prefix);
             return;
@@ -116,23 +153,29 @@ internal static class ConstraintValidator
         int index = 0;
         foreach (T item in items)
         {
-            ValidateModel(item, prefix + name + "[" + index.ToString(CultureInfo.InvariantCulture) + "].");
+            ValidateModel(
+                item,
+                prefix + name + "[" + index.ToString(CultureInfo.InvariantCulture) + "]."
+            );
             index++;
         }
     }
 
-    private static void ValidateAllowance(global::PetstoreClient.Models.Allowance model, string prefix)
+    private static void ValidateAllowance(
+        global::PetstoreClient.Models.Allowance model,
+        string prefix
+    )
     {
         MinLength(model.Label, 2, prefix, "label", "must be at least 2 characters long");
         MaxLength(model.Label, 5, prefix, "label", "must be at most 5 characters long");
         Pattern(model.Label, "^[a-z]+$", prefix, "label", "must match the pattern ^[a-z]+$");
-        Minimum((double?) model.Count, 1.0, prefix, "count", "must be greater than or equal to 1");
-        Maximum((double?) model.Count, 10.0, prefix, "count", "must be less than or equal to 10");
-        ExclusiveMinimum((double?) model.Ratio, 0.0, prefix, "ratio", "must be greater than 0");
-        ExclusiveMaximum((double?) model.Ratio, 1.0, prefix, "ratio", "must be less than 1");
-        MultipleOf((double?) model.Step, 5.0, prefix, "step", "must be a multiple of 5");
-        Maximum((double?) model.Fee, 100.0, prefix, "fee", "must be less than or equal to 100");
-        MultipleOf((double?) model.Fee, 0.01, prefix, "fee", "must be a multiple of 0.01");
+        Minimum((double?)model.Count, 1.0, prefix, "count", "must be greater than or equal to 1");
+        Maximum((double?)model.Count, 10.0, prefix, "count", "must be less than or equal to 10");
+        ExclusiveMinimum((double?)model.Ratio, 0.0, prefix, "ratio", "must be greater than 0");
+        ExclusiveMaximum((double?)model.Ratio, 1.0, prefix, "ratio", "must be less than 1");
+        MultipleOf((double?)model.Step, 5.0, prefix, "step", "must be a multiple of 5");
+        Maximum((double?)model.Fee, 100.0, prefix, "fee", "must be less than or equal to 100");
+        MultipleOf((double?)model.Fee, 0.01, prefix, "fee", "must be a multiple of 0.01");
         MinSize(model.Codes, 1, prefix, "codes", "must have at least 1 items");
         MaxSize(model.Codes, 3, prefix, "codes", "must have at most 3 items");
         MinEntries(model.Limits, 1, prefix, "limits", "must have at least 1 properties");
@@ -142,16 +185,28 @@ internal static class ConstraintValidator
         ValidateItems(model.Badges, prefix, "badges");
     }
 
-    private static void ValidateAllowanceBadge(global::PetstoreClient.Models.AllowanceBadge model, string prefix)
+    private static void ValidateAllowanceBadge(
+        global::PetstoreClient.Models.AllowanceBadge model,
+        string prefix
+    )
     {
         Pattern(model.Code, "^[A-Z]+$", prefix, "code", "must match the pattern ^[A-Z]+$");
     }
 
-    private static void ValidateAllowanceTier(global::PetstoreClient.Models.AllowanceTier model, string prefix)
+    private static void ValidateAllowanceTier(
+        global::PetstoreClient.Models.AllowanceTier model,
+        string prefix
+    )
     {
-        Minimum((double?) model.Level, 0.0, prefix, "level", "must be greater than or equal to 0");
+        Minimum((double?)model.Level, 0.0, prefix, "level", "must be greater than or equal to 0");
         MaxLength(model.Name, 3, prefix, "name", "must be at most 3 characters long");
-        Maximum((decimal?) model.Serial, 18014398509481983m, prefix, "serial", "must be less than or equal to 18014398509481983");
+        Maximum(
+            (decimal?)model.Serial,
+            18014398509481983m,
+            prefix,
+            "serial",
+            "must be less than or equal to 18014398509481983"
+        );
     }
 
     private static void ValidateMemo(global::PetstoreClient.Models.Memo model, string prefix)
@@ -161,38 +216,77 @@ internal static class ConstraintValidator
 
     private static void ValidateOrder(global::PetstoreClient.Models.Order model, string prefix)
     {
-        Minimum((double?) model.Quantity, 1.0, prefix, "quantity", "must be greater than or equal to 1");
-        Maximum((double?) model.Quantity, 100.0, prefix, "quantity", "must be less than or equal to 100");
+        Minimum(
+            (double?)model.Quantity,
+            1.0,
+            prefix,
+            "quantity",
+            "must be greater than or equal to 1"
+        );
+        Maximum(
+            (double?)model.Quantity,
+            100.0,
+            prefix,
+            "quantity",
+            "must be less than or equal to 100"
+        );
     }
 
     private static void ValidatePet(global::PetstoreClient.Models.Pet model, string prefix)
     {
         MinLength(model.Nickname, 2, prefix, "nickname", "must be at least 2 characters long");
         MaxLength(model.Nickname, 8, prefix, "nickname", "must be at most 8 characters long");
-        Pattern(model.Nickname, "^(?!admin)[a-z']+$", prefix, "nickname", "must match the pattern ^(?!admin)[a-z']+$");
+        Pattern(
+            model.Nickname,
+            "^(?!admin)[a-z']+$",
+            prefix,
+            "nickname",
+            "must match the pattern ^(?!admin)[a-z']+$"
+        );
     }
 
-    private static void ValidatePetProfileUpdate(global::PetstoreClient.Models.PetProfileUpdate model, string prefix)
+    private static void ValidatePetProfileUpdate(
+        global::PetstoreClient.Models.PetProfileUpdate model,
+        string prefix
+    )
     {
-        MaxLength(model.Nickname.Value, 40, prefix, "nickname", "must be at most 40 characters long");
+        MaxLength(
+            model.Nickname.Value,
+            40,
+            prefix,
+            "nickname",
+            "must be at most 40 characters long"
+        );
     }
 
-    private static void ValidatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model, string prefix)
+    private static void ValidatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
+        global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model,
+        string prefix
+    )
     {
         MaxLength(model.Label, 40, prefix, "label", "must be at most 40 characters long");
         MaxLength(model.Note, 120, prefix, "note", "must be at most 120 characters long");
     }
 
-    private static void ValidatePetWithOwner(global::PetstoreClient.Models.PetWithOwner model, string prefix)
+    private static void ValidatePetWithOwner(
+        global::PetstoreClient.Models.PetWithOwner model,
+        string prefix
+    )
     {
         MinLength(model.Nickname, 2, prefix, "nickname", "must be at least 2 characters long");
         MaxLength(model.Nickname, 8, prefix, "nickname", "must be at most 8 characters long");
-        Pattern(model.Nickname, "^(?!admin)[a-z']+$", prefix, "nickname", "must match the pattern ^(?!admin)[a-z']+$");
+        Pattern(
+            model.Nickname,
+            "^(?!admin)[a-z']+$",
+            prefix,
+            "nickname",
+            "must match the pattern ^(?!admin)[a-z']+$"
+        );
     }
 
     private static void ValidateQuota(global::PetstoreClient.Models.Quota model, string prefix)
     {
-        MultipleOf((double?) model.Rate, 0.01, prefix, "rate", "must be a multiple of 0.01");
+        MultipleOf((double?)model.Rate, 0.01, prefix, "rate", "must be a multiple of 0.01");
         ValidateItems(model.History, prefix, "history");
     }
 
@@ -201,7 +295,13 @@ internal static class ConstraintValidator
         return new ArgumentException("Invalid request body: " + prefix + name + " " + message);
     }
 
-    internal static void MinLength(string? value, int limit, string prefix, string name, string message)
+    internal static void MinLength(
+        string? value,
+        int limit,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value is not null && value.EnumerateRunes().Count() < limit)
         {
@@ -209,7 +309,13 @@ internal static class ConstraintValidator
         }
     }
 
-    internal static void MaxLength(string? value, int limit, string prefix, string name, string message)
+    internal static void MaxLength(
+        string? value,
+        int limit,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value is not null && value.EnumerateRunes().Count() > limit)
         {
@@ -218,7 +324,13 @@ internal static class ConstraintValidator
     }
 
     /* A pattern is searched, not anchored; one the .NET engine cannot compile is not enforced. */
-    internal static void Pattern(string? value, string regex, string prefix, string name, string message)
+    internal static void Pattern(
+        string? value,
+        string regex,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value is null)
         {
@@ -270,7 +382,13 @@ internal static class ConstraintValidator
         return anchored.ToString();
     }
 
-    internal static void Minimum(double? value, double limit, string prefix, string name, string message)
+    internal static void Minimum(
+        double? value,
+        double limit,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value is double number && (double.IsNaN(number) || number < limit))
         {
@@ -279,7 +397,13 @@ internal static class ConstraintValidator
     }
 
     /* An integer bound beyond 2^53 is compared as a decimal, which holds every integer of a 64-bit property exactly. */
-    internal static void Minimum(decimal? value, decimal limit, string prefix, string name, string message)
+    internal static void Minimum(
+        decimal? value,
+        decimal limit,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value < limit)
         {
@@ -287,7 +411,13 @@ internal static class ConstraintValidator
         }
     }
 
-    internal static void Maximum(double? value, double limit, string prefix, string name, string message)
+    internal static void Maximum(
+        double? value,
+        double limit,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value is double number && (double.IsNaN(number) || number > limit))
         {
@@ -296,7 +426,13 @@ internal static class ConstraintValidator
     }
 
     /* An integer bound beyond 2^53 is compared as a decimal, which holds every integer of a 64-bit property exactly. */
-    internal static void Maximum(decimal? value, decimal limit, string prefix, string name, string message)
+    internal static void Maximum(
+        decimal? value,
+        decimal limit,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value > limit)
         {
@@ -304,7 +440,13 @@ internal static class ConstraintValidator
         }
     }
 
-    internal static void ExclusiveMinimum(double? value, double limit, string prefix, string name, string message)
+    internal static void ExclusiveMinimum(
+        double? value,
+        double limit,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value is double number && (double.IsNaN(number) || number <= limit))
         {
@@ -313,7 +455,13 @@ internal static class ConstraintValidator
     }
 
     /* An integer bound beyond 2^53 is compared as a decimal, which holds every integer of a 64-bit property exactly. */
-    internal static void ExclusiveMinimum(decimal? value, decimal limit, string prefix, string name, string message)
+    internal static void ExclusiveMinimum(
+        decimal? value,
+        decimal limit,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value <= limit)
         {
@@ -321,7 +469,13 @@ internal static class ConstraintValidator
         }
     }
 
-    internal static void ExclusiveMaximum(double? value, double limit, string prefix, string name, string message)
+    internal static void ExclusiveMaximum(
+        double? value,
+        double limit,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value is double number && (double.IsNaN(number) || number >= limit))
         {
@@ -330,7 +484,13 @@ internal static class ConstraintValidator
     }
 
     /* An integer bound beyond 2^53 is compared as a decimal, which holds every integer of a 64-bit property exactly. */
-    internal static void ExclusiveMaximum(decimal? value, decimal limit, string prefix, string name, string message)
+    internal static void ExclusiveMaximum(
+        decimal? value,
+        decimal limit,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value >= limit)
         {
@@ -338,7 +498,13 @@ internal static class ConstraintValidator
         }
     }
 
-    internal static void MultipleOf(double? value, double limit, string prefix, string name, string message)
+    internal static void MultipleOf(
+        double? value,
+        double limit,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value is not double number)
         {
@@ -351,7 +517,13 @@ internal static class ConstraintValidator
         }
     }
 
-    internal static void MinSize<T>(IReadOnlyCollection<T>? value, int limit, string prefix, string name, string message)
+    internal static void MinSize<T>(
+        IReadOnlyCollection<T>? value,
+        int limit,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value is not null && value.Count < limit)
         {
@@ -359,7 +531,13 @@ internal static class ConstraintValidator
         }
     }
 
-    internal static void MaxSize<T>(IReadOnlyCollection<T>? value, int limit, string prefix, string name, string message)
+    internal static void MaxSize<T>(
+        IReadOnlyCollection<T>? value,
+        int limit,
+        string prefix,
+        string name,
+        string message
+    )
     {
         if (value is not null && value.Count > limit)
         {

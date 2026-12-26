@@ -22,7 +22,8 @@ public class ApiHttpResponse(int statusCode, string body, ResponseHeaders header
     public string Body { get; } = body;
 
     /// <summary>The response headers (unmodifiable), with every repeated line kept.</summary>
-    public ResponseHeaders Headers { get; } = headers ?? throw new ArgumentNullException(nameof(headers));
+    public ResponseHeaders Headers { get; } =
+        headers ?? throw new ArgumentNullException(nameof(headers));
 }
 
 /// <summary>
@@ -52,7 +53,9 @@ public sealed class ResponseHeaders
     /// </summary>
     /// <param name="headers">The headers as the transport received them.</param>
     /// <returns>The immutable response headers.</returns>
-    public static ResponseHeaders From(IEnumerable<KeyValuePair<string, IEnumerable<string>>> headers)
+    public static ResponseHeaders From(
+        IEnumerable<KeyValuePair<string, IEnumerable<string>>> headers
+    )
     {
         ArgumentNullException.ThrowIfNull(headers);
         Dictionary<string, List<string>> collected = new(StringComparer.Ordinal);
@@ -89,7 +92,10 @@ public sealed class ResponseHeaders
     {
         ArgumentNullException.ThrowIfNull(headers);
         return From(
-            headers.Select(header => new KeyValuePair<string, IEnumerable<string>>(header.Key, [header.Value]))
+            headers.Select(header => new KeyValuePair<string, IEnumerable<string>>(
+                header.Key,
+                [header.Value]
+            ))
         );
     }
 
@@ -101,7 +107,10 @@ public sealed class ResponseHeaders
     /// <returns>The values (read-only), empty when the response does not carry the header.</returns>
     public IReadOnlyList<string> GetValues(string name)
     {
-        return _lines.TryGetValue(DefaultApiClient.AsciiLower(name), out IReadOnlyList<string>? values)
+        return _lines.TryGetValue(
+            DefaultApiClient.AsciiLower(name),
+            out IReadOnlyList<string>? values
+        )
             ? values
             : [];
     }
@@ -112,7 +121,8 @@ public sealed class ResponseHeaders
     public string? FirstValue(string name) => FirstOf(GetValues(name));
 
     /// <summary>The first of a list of values, or null when the list is empty.</summary>
-    internal static string? FirstOf(IReadOnlyList<string> values) => values is [var first, ..] ? first : null;
+    internal static string? FirstOf(IReadOnlyList<string> values) =>
+        values is [var first, ..] ? first : null;
 
     /// <summary>
     /// Returns whether the response carries a header, and its values when it does, the way
