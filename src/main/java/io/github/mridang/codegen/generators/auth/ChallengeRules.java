@@ -142,7 +142,7 @@ public final class ChallengeRules {
                 + " polls the token endpoint at the pace the server sets and returns the new token. Set it on the"
                 + " authenticator as in the section above. The client it is given"
                 + " posts forms over the transport of the SDK, with its proxy, TLS and timeout settings, sends each form"
-                + " once and raises the OAuth 2 server error for a refusal. The clock of the call does the waiting, so a"
-                + " test can replace it.";
+                + " once and raises the OAuth 2 server error for a refusal. The recipe waits through the call, so a test"
+                + " can replace the wait.";
     }
 }
